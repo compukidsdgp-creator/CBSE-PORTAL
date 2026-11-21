@@ -86,6 +86,7 @@ SUBJECT_META = {
     "history":      {"emoji": "🏛️", "tag": "#History",      "pill": "History"},
     "geography":    {"emoji": "🌍", "tag": "#Geography",    "pill": "Geography"},
     "science":      {"emoji": "🔬", "tag": "#Science",      "pill": "Science"},
+    "ai":           {"emoji": "🤖", "tag": "#ArtificialIntelligence", "pill": "AI"},
 }
 
 CLASS_HASHTAGS = {
@@ -97,24 +98,46 @@ CLASS_HASHTAGS = {
 
 COMMON_TAGS = "#CBSEMock #FormulaFlash #CBSERevision #StudySmart #BoardPrep"
 
+_NOISE_WORDS = {"formulaflash", "concept8", "neonyellow", "neon", "infographic",
+                "poster", "guide", "study", "cbse", "card", "v2"}
+
 def parse_filename(stem: str) -> dict:
     """
     Parse image filename stem into subject / topic / class.
-    Format: {subject}_{topic...}_{classN}  or  {subject}_{topic...}
+
+    Works with any of:
+      physics_em_induction_class12
+      03_FormulaFlash_Chemistry_pH              (order prefix + style words are ignored)
+      01b_Physics_Alternating_Current_class12
+      Chemical Kinetics Class 12 Infographic    (spaces work too)
+    The subject is the first recognised subject word anywhere in the name.
     """
-    parts = stem.lower().split("_")
-    subject = parts[0] if parts else "cbse"
-    class_part = ""
-    topic_parts = parts[1:]
+    import re
+    tokens = [t for t in re.split(r"[_\s\-]+", stem) if t]
+    subject, class_part, topic_tokens = "", "", []
+    k = 0
+    while k < len(tokens):
+        tok = tokens[k]; low = tok.lower()
+        m = re.fullmatch(r"class(\d{1,2})", low)
+        if m:
+            class_part = f"class{m.group(1)}"
+        elif low == "class" and k + 1 < len(tokens) and tokens[k + 1].isdigit():
+            class_part = f"class{tokens[k + 1]}"; k += 1
+        elif re.fullmatch(r"\d+([a-z]\d*)?", low) or low in _NOISE_WORDS:
+            pass                                   # order prefix, part number, style word
+        elif not subject and low in SUBJECT_META:
+            subject = low
+        else:
+            topic_tokens.append(tok)
+        k += 1
 
-    # Check if last part is a class indicator
-    if topic_parts and topic_parts[-1].startswith("class"):
-        class_part = topic_parts[-1]
-        topic_parts = topic_parts[:-1]
-
-    topic = " ".join(w.capitalize() for w in topic_parts) if topic_parts else "Formula Flash"
-
-    return {"subject": subject, "topic": topic, "class": class_part}
+    words = []
+    for tok in topic_tokens:
+        w = tok.capitalize() if (tok.islower() and len(tok) > 3) else tok
+        if not words or words[-1].lower() != w.lower():      # drop immediate repeats
+            words.append(w)
+    topic = " ".join(words) if words else "Formula Flash"
+    return {"subject": subject or "cbse", "topic": topic, "class": class_part}
 
 def build_caption(stem: str, slot: str = "morning") -> str:
     """Auto-generate a rich caption from the image filename."""
@@ -122,7 +145,7 @@ def build_caption(stem: str, slot: str = "morning") -> str:
     subj    = info["subject"]
     topic   = info["topic"]
     cls     = info["class"]
-    meta    = SUBJECT_META.get(subj, {"emoji": "📚", "tag": f"#{subj.capitalize()}", "pill": subj.capitalize()})
+    meta    = SUBJECT_META.get(subj, {"emoji": "📚", "tag": "#CBSE", "pill": "CBSE"})
     emoji   = meta["emoji"]
     subj_tag = meta["tag"]
     cls_tags = CLASS_HASHTAGS.get(cls, "#CBSE")
@@ -135,7 +158,10 @@ def build_caption(stem: str, slot: str = "morning") -> str:
         greeting = "Evening revision time! 🌙 Lock in this formula before tomorrow."
         cta = "Screenshot & save — your tomorrow self will thank you! 💪"
 
-    caption = f"""{emoji} Formula Flash — {subj_cap} | {topic}
+    series = "Concept in 8 Seconds" if "concept8" in stem.lower() else "Formula Flash"
+    if series != "Formula Flash":
+        greeting = greeting.replace("today's Formula Flash", "a concept in 8 seconds").replace("Lock in this formula", "Lock in this concept")
+    caption = f"""{emoji} {series} — {subj_cap} | {topic}
 
 {greeting}
 
@@ -148,14 +174,21 @@ def build_caption(stem: str, slot: str = "morning") -> str:
 🌐 Full revision portal → cbsemock.org.in
 Practice tests, formula sheets, virtual labs — all free!
 
-{subj_tag} {cls_tags} {COMMON_TAGS} #FormulaCard #{topic.replace(' ','')}"""
+{subj_tag} {cls_tags} {COMMON_TAGS} #FormulaCard #{''.join(c for c in topic if c.isalnum())}"""
 
     return caption.strip()
 
 # ── GitHub raw URL for image ───────────────────────────────────────────────────
 def get_public_image_url(filename: str) -> str:
-    """Return publicly accessible raw GitHub URL for the image."""
-    return f"{GH_RAW_BASE}/formula-posts/queue/{filename}"
+    """Return publicly accessible raw GitHub URL for the image (filename may be '<set folder>/<file>')."""
+    return f"{GH_RAW_BASE}/formula-posts/queue/{urllib.parse.quote(filename)}"
+
+IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def set_images(folder: Path) -> list:
+    """Slides of a carousel set: a folder in the queue holding 2–10 images (posted in name order)."""
+    return sorted(f for f in folder.iterdir() if f.suffix.lower() in IMG_EXTS and not f.name.startswith("."))
 
 # ── Facebook Graph API ────────────────────────────────────────────────────────
 def _fb_api(endpoint: str, data: dict, dry_run: bool = False) -> dict:
@@ -253,13 +286,58 @@ def post_to_instagram(image_url: str, caption: str, dry_run: bool = False) -> st
         print(f"[IG FAIL] {publish}")
         return None
 
+# ── Carousel (a set folder in the queue) ─────────────────────────────────────
+def post_carousel_facebook(image_urls: list, caption: str, dry_run: bool = False) -> str | None:
+    """Multi-photo Page post: upload each photo unpublished, then one feed post that attaches them all."""
+    print(f"[FB] Posting a {len(image_urls)}-photo set to Facebook Page {PAGE_ID}…")
+    if not FB_TOKEN:
+        print("[FB ERROR] FB_PAGE_ACCESS_TOKEN not set."); return None
+    ids = []
+    for u in image_urls:
+        r = _fb_api(f"{PAGE_ID}/photos", {"url": u, "published": "false", "access_token": FB_TOKEN}, dry_run=dry_run)
+        if "id" not in r:
+            print(f"[FB FAIL] photo upload: {r}"); return None
+        ids.append(r["id"])
+    data = {"message": caption, "access_token": FB_TOKEN}
+    for i, pid in enumerate(ids):
+        data[f"attached_media[{i}]"] = json.dumps({"media_fbid": pid})
+    r = _fb_api(f"{PAGE_ID}/feed", data, dry_run=dry_run)
+    if "id" in r:
+        print(f"[FB OK] Post ID: {r['id']}"); return r["id"]
+    print(f"[FB FAIL] {r}"); return None
+
+
+def post_carousel_instagram(image_urls: list, caption: str, dry_run: bool = False) -> str | None:
+    """Instagram carousel: one container per slide, a CAROUSEL container, then publish."""
+    print(f"[IG] Creating a {len(image_urls)}-slide carousel on Instagram account {IG_ACCT_ID}…")
+    if not IG_TOKEN:
+        print("[IG ERROR] INSTAGRAM_ACCESS_TOKEN not set."); return None
+    kids = []
+    for u in image_urls:
+        r = _ig_api(f"{IG_ACCT_ID}/media", {"image_url": u, "is_carousel_item": "true", "access_token": IG_TOKEN}, dry_run=dry_run)
+        if "id" not in r:
+            print(f"[IG FAIL] slide container: {r}"); return None
+        kids.append(r["id"])
+    if not dry_run:
+        time.sleep(5)
+    c = _ig_api(f"{IG_ACCT_ID}/media", {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption,
+                                         "access_token": IG_TOKEN}, dry_run=dry_run)
+    if "id" not in c:
+        print(f"[IG FAIL] carousel container: {c}"); return None
+    if not dry_run:
+        time.sleep(8)
+    r = _ig_api(f"{IG_ACCT_ID}/media_publish", {"creation_id": c["id"], "access_token": IG_TOKEN}, dry_run=dry_run)
+    if "id" in r:
+        print(f"[IG OK] Media ID: {r['id']}"); return r["id"]
+    print(f"[IG FAIL] {r}"); return None
+
+
 # ── Queue management ──────────────────────────────────────────────────────────
 def get_next_image() -> Path | None:
     """Return the next image file from the queue (alphabetical order)."""
-    exts = {".jpg", ".jpeg", ".png", ".webp"}
     files = sorted(
         f for f in QUEUE_DIR.iterdir()
-        if f.suffix.lower() in exts and not f.name.startswith(".")
+        if not f.name.startswith(".") and (f.suffix.lower() in IMG_EXTS or (f.is_dir() and len(set_images(f)) >= 2))
     )
     return files[0] if files else None
 
@@ -344,6 +422,33 @@ def main():
 
     print(f"[INFO] Next image: {img_path.name}")
 
+    import social_links as SL
+    if img_path.is_dir():                      # carousel set
+        slides = set_images(img_path)[:10]
+        cap_file = img_path / "caption.txt"
+        caption = cap_file.read_text(encoding="utf-8").strip() if cap_file.exists() else build_caption(img_path.name, slot)
+        urls = [get_public_image_url(f"{img_path.name}/{f.name}") for f in slides]
+        print(f"\n── Caption preview ──\n{caption}\n────────────────────")
+        print("\n── Slides ──\n" + "\n".join(urls) + "\n────────────────────\n")
+        fb_id = post_carousel_facebook(urls, caption, dry_run=args.dry_run)
+        ig_id = post_carousel_instagram(urls, SL.ig_caption(caption), dry_run=args.dry_run)
+        log_post(img_path.name + "/", slot, fb_id, ig_id, caption, args.dry_run)
+        if not args.dry_run and (fb_id or ig_id):
+            dest = POSTED_DIR / img_path.name
+            if dest.exists():
+                dest = POSTED_DIR / f"{img_path.name}_{now_ist().strftime('%Y%m%d_%H%M')}"
+            shutil.move(str(img_path), str(dest))
+            print(f"[INFO] Moved set to posted/: {dest.name}")
+        elif not args.dry_run:
+            # both platforms refused the set: park it so the next slot posts a normal image instead of failing again
+            hold = QUEUE_DIR.parent / "hold"
+            hold.mkdir(exist_ok=True)
+            shutil.move(str(img_path), str(hold / img_path.name))
+            print(f"[WARN] Carousel failed on both platforms — moved to formula-posts/hold/{img_path.name}")
+        ok = bool(fb_id and ig_id)
+        print(f"\n{'✅' if ok else '⚠️ '}  Done — FB: {fb_id or 'FAILED'}  |  IG: {ig_id or 'FAILED'}")
+        sys.exit(0 if ok else 1)
+
     caption     = build_caption(img_path.stem, slot)
     image_url   = get_public_image_url(img_path.name)
 
@@ -351,8 +456,12 @@ def main():
     print(f"\n── Image URL ──\n{image_url}\n────────────────────\n")
 
     # Post to both platforms
+    info = parse_filename(img_path.stem)
+    links = SL.links_for_formula_image(info["subject"], info["topic"], info["class"])
     fb_id = post_to_facebook(image_url, caption, dry_run=args.dry_run)
-    ig_id = post_to_instagram(image_url, caption, dry_run=args.dry_run)
+    if fb_id:
+        SL.post_fb_comment(fb_id, SL.comment_text(links, info["topic"]), FB_TOKEN, dry_run=args.dry_run)
+    ig_id = post_to_instagram(image_url, SL.ig_caption(caption), dry_run=args.dry_run)
 
     # Log result
     log_post(img_path.name, slot, fb_id, ig_id, caption, args.dry_run)
