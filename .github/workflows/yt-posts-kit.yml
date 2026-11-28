@@ -1,0 +1,45 @@
+name: YouTube Posts Kit (weekly)
+
+# Every Sunday: prepare next week's 7 YouTube posts (3 image posts, 2 quizzes, 2 polls) and send them to the owner's
+# private Telegram chat. They also appear in the admin panel → YouTube Posts. The owner schedules them in YouTube Studio.
+on:
+  schedule:
+    - cron: "35 3 * * 0"       # ~09:05 IST Sunday (a late GitHub run is harmless: the kit is for the coming week)
+  workflow_dispatch:
+    inputs:
+      monday:
+        description: "Week to build (a Monday, YYYY-MM-DD). Empty = the coming week."
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: yt-posts-kit
+  cancel-in-progress: false
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet pillow
+      - name: Build and send
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          M="${{ github.event.inputs.monday }}"
+          ARG=""; [ -n "$M" ] && ARG="--monday $M"
+          if [ -n "$M" ] && [ -f "youtube/posts/$M.json" ]; then echo "kit exists — re-sending"; else python3 yt_posts_kit.py build $ARG; fi
+          python3 yt_posts_kit.py send $ARG
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add youtube/posts youtube/posts_used.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "youtube: posts kit [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
