@@ -174,13 +174,22 @@ def playlist_keys(e):
     return keys
 
 
-def _yt(token, method, path, body=None, params=None):
+def _yt(token, method, path, body=None, params=None, tries=5):
+    """YouTube Data API call; retries YouTube's short-lived 409 'operation aborted' / 5xx errors."""
+    import time
     q = urllib.parse.urlencode(params or {})
-    req = urllib.request.Request(f"https://www.googleapis.com/youtube/v3/{path}?{q}", method=method,
-                                 data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for i in range(tries):
+        req = urllib.request.Request(f"https://www.googleapis.com/youtube/v3/{path}?{q}", method=method,
+                                     data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (409, 500, 503) and i < tries - 1:
+                time.sleep(3 * (i + 1))
+                continue
+            raise
 
 
 def playlist_id(token, key, cache):
