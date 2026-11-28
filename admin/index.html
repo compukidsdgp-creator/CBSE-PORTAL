@@ -116,6 +116,18 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .ytp.s-Skipped{background:#3d2a12;color:#ffc27a}.ytp.s-Missed{background:#3a1520;color:#ff9fb3}
 .ytser{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;background:var(--panel2)}
 #yt-table tr.today td{background:rgba(255,209,102,.06)}
+/* youtube posts kit */
+.kp{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.kp:first-child{border-top:0}
+.kp .when{font-size:13px;color:var(--muted)}.kp .when b{display:block;color:var(--text);font-size:14px}
+.kp .ty{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.kp .ty.image{background:#173156;color:#8ec5ff}.kp .ty.quiz{background:#143b2a;color:#7be0a8}.kp .ty.poll{background:#3d2a12;color:#ffc27a}
+.kp .body{min-width:0}.kp h3{margin:0 0 8px;font-size:14px}
+.kp pre{white-space:pre-wrap;word-break:break-word;background:var(--panel2);border-radius:8px;padding:10px;margin:0 0 8px;font:13px/1.5 Inter,system-ui,sans-serif}
+.kp .opts{display:grid;gap:6px;margin-bottom:8px}.kp .opt{display:flex;gap:8px;align-items:center;font-size:13px}
+.kp .opt span{flex:1;background:var(--panel2);border-radius:8px;padding:7px 10px}.kp .opt.ok span{outline:2px solid var(--green)}
+.kp img{max-width:220px;width:100%;border-radius:10px;display:block;margin-bottom:8px}
+@media(max-width:640px){.kp{grid-template-columns:1fr}}
 /* monitor */
 .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;vertical-align:1px}
 .lv{display:inline-block;width:10px;height:10px;border-radius:50%}
@@ -154,6 +166,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <button class="tab on" data-tab="dash">Dashboard</button>
       <button class="tab" data-tab="tracker">Content tracker</button>
       <button class="tab" data-tab="youtube">YouTube Shorts</button>
+      <button class="tab" data-tab="ytposts">YouTube Posts</button>
       <button class="tab" data-tab="monitor">Monitor <span id="mon-dot" class="mdot"></span></button>
       <button class="tab" data-tab="ads">Ad blocks</button>
     </nav>
@@ -212,6 +225,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         </div>
         <div class="scroll yt-scroll"><table id="yt-table"><thead><tr><th>Date</th><th>Day</th><th>Time (IST)</th><th>Series</th><th>YouTube title</th><th>Status</th><th>YouTube link</th><th>Class / subject</th><th>Drive file</th><th></th></tr></thead><tbody></tbody></table></div>
         <p class="note" id="yt-stamp"></p>
+      </div>
+    </section>
+
+    <!-- YOUTUBE POSTS KIT -->
+    <section id="tab-ytposts" class="hidden">
+      <div class="card">
+        <h2>YouTube Posts Kit <small>7 posts a week · schedule them once in YouTube Studio</small></h2>
+        <p class="note" style="margin:0 0 10px">YouTube Studio on a computer → <b>Create → Create post</b> → choose Image / Poll / Quiz → paste with the buttons below → <b>▾ next to Post → Schedule post</b> → the date shown, 4:30 PM IST. A new kit arrives every Sunday (also on Telegram).</p>
+        <div class="yt-filters"><label>Week <select id="kp-week"></select></label><button class="btn ghost sm" id="kp-reload" type="button">↻ Reload</button></div>
+        <div id="kp-list"></div>
       </div>
     </section>
 
@@ -342,9 +365,10 @@ $('#logoutBtn').onclick = () => { try { sessionStorage.removeItem('cbse_admin_pw
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  ['dash', 'tracker', 'youtube', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
+  ['dash', 'tracker', 'youtube', 'ytposts', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
   if (t.dataset.tab === 'monitor') renderMonitor();
   if (t.dataset.tab === 'youtube') loadYouTube();
+  if (t.dataset.tab === 'ytposts') loadKits();
   if (t.dataset.tab === 'ads' && !ADS) loadAds();
   if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
 });
@@ -518,6 +542,53 @@ async function ytSkip(path, skip, btn) {
 ['#yt-series', '#yt-status', '#yt-when'].forEach(id => $(id).addEventListener('change', () => YT && renderYouTube()));
 $('#yt-q').addEventListener('input', () => YT && renderYouTube());
 $('#yt-reload').addEventListener('click', () => loadYouTube(true));
+
+// ── YouTube Posts Kit ────────────────────────────────────────────────────────
+let KITS = null;
+async function loadKits(force) {
+  const box = $('#kp-list');
+  if (KITS && !force) return renderKit();
+  box.innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    const list = await gh('/contents/youtube/posts?ref=main&t=' + Date.now());
+    const files = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
+    KITS = {files, cache: {}};
+    const sel = $('#kp-week'); sel.innerHTML = '';
+    files.forEach(f => sel.add(new Option('Week of ' + dfmt(f.replace('.json', '')), f)));
+    const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+    const cur = files.slice().reverse().find(f => { const m = f.replace('.json', ''); const end = new Date(m + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() + 6); return end.toISOString().slice(0, 10) >= today; });
+    if (cur) sel.value = cur;
+    renderKit();
+  } catch (e) { box.innerHTML = '<p class="empty">No kit yet — the first one is built on Sunday.</p>'; }
+}
+async function renderKit() {
+  const f = $('#kp-week').value, box = $('#kp-list');
+  if (!f) { box.innerHTML = '<p class="empty">No kit yet.</p>'; return; }
+  if (!KITS.cache[f]) { const r = await gh('/contents/youtube/posts/' + f + '?ref=main'); KITS.cache[f] = JSON.parse(fromB64(r.content)); }
+  const kit = KITS.cache[f], C = [];
+  const copyBtn = txt => { C.push(txt); return `<button class="btn ghost sm kp-copy" data-i="${C.length - 1}" type="button">Copy</button>`; };
+  box.innerHTML = kit.posts.map(p => {
+    const when = `<div class="when"><b>${YT_DAYS[new Date(p.date + 'T12:00:00Z').getUTCDay()]} ${dfmt(p.date)}</b>4:30 PM IST<br><span class="ty ${p.type}">${p.type === 'image' ? 'Image post' : p.type === 'quiz' ? 'Quiz' : 'Poll'}</span></div>`;
+    let body = `<h3>${esc(p.title)}</h3>`;
+    if (p.type === 'image') {
+      body += `<a href="/${esc(p.image)}" target="_blank" rel="noopener" download><img src="/${esc(p.image)}" alt="" loading="lazy"></a>
+        <div style="margin-bottom:8px"><a class="btn ghost sm" href="/${esc(p.image)}" target="_blank" rel="noopener" download>Open image to save</a></div>
+        <pre>${esc(p.text)}</pre>${copyBtn(p.text)}`;
+    } else {
+      body += `<pre>${esc(p.question)}</pre><div style="margin:-2px 0 8px">${copyBtn(p.question)} <small class="note">question</small></div><div class="opts">` +
+        p.options.map((o, i) => `<div class="opt${p.type === 'quiz' && i === p.correct ? ' ok' : ''}"><span>${p.type === 'quiz' && i === p.correct ? '✅ ' : ''}${esc(o)}</span>${copyBtn(o)}</div>`).join('') + '</div>';
+      if (p.type === 'quiz') body += `<p class="note" style="margin:0 0 6px">Mark the ✅ answer as correct. Explanation (optional):</p><pre>${esc(p.explanation)}</pre>${copyBtn(p.explanation)}`;
+    }
+    return `<div class="kp">${when}<div class="body">${body}</div></div>`;
+  }).join('');
+  box.querySelectorAll('.kp-copy').forEach(b => b.onclick = async () => {
+    const t = C[+b.dataset.i];
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => b.textContent = 'Copy', 1500);
+  });
+}
+$('#kp-week').addEventListener('change', () => KITS && renderKit());
+$('#kp-reload').addEventListener('click', () => loadKits(true));
 
 // ── Monitor ──────────────────────────────────────────────────────────────────
 const LV_RANK = {green: 0, grey: 0, amber: 1, red: 2};
