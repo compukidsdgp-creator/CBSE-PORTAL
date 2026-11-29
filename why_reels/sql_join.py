@@ -132,3 +132,45 @@ def draw(c):
             if a > 0:
                 c.ax.text(0.5, 0.322 - k * 0.043, s_, ha="center", va="center", fontsize=30, color=col, family=MONO,
                           fontweight="bold", alpha=a, zorder=10, transform=c.ax.transAxes)
+
+
+HINDI = {
+    "title": "SQL JOIN कैसे काम करता है?",
+    "end_text": "और WHY? वीडियो के लिए फ़ॉलो करें",
+    "beats": {
+        "hook":      ("एस क्यू एल जॉइन दो तालिकाओं को कैसे जोड़ता है? सारा खेल एक साझा कॉलम का है।",
+                      "SQL JOIN दो तालिकाओं को कैसे जोड़ता है? सारा खेल एक साझा कॉलम का है।"),
+        "tables":    ("यह रही स्टूडेंट्स तालिका, और यह मार्क्स तालिका। दोनों में रोल नंबर का कॉलम है।",
+                      "Students तालिका और Marks तालिका — दोनों में ROLL कॉलम है।"),
+        "match":     ("जॉइन वे पंक्तियाँ ढूँढता है, जिनके रोल नंबर बराबर हों।",
+                      "JOIN वे पंक्तियाँ ढूँढता है जिनके रोल नंबर बराबर हों।"),
+        "result":    ("मिलती पंक्तियाँ जुड़कर एक परिणाम बनाती हैं। अमन के बानवे, रिया के अट्ठासी।",
+                      "मिलती पंक्तियाँ जुड़ जाती हैं: Aman → 92, Riya → 88"),
+        "unmatched": ("कबीर के अंक नहीं, रोल चार का छात्र नहीं, इसलिए इनर जॉइन इन्हें छोड़ देता है।",
+                      "Kabir के अंक नहीं, रोल 4 का छात्र नहीं → INNER JOIN इन्हें छोड़ देता है।"),
+        "left":      ("लेफ़्ट जॉइन हर छात्र को रखता है, और जहाँ अंक नहीं हैं, वहाँ नल भर देता है।",
+                      "LEFT JOIN हर छात्र को रखता है, गायब अंकों की जगह NULL"),
+        "math":      ("एस क्यू एल में लिखते हैं: सेलेक्ट नेम, मार्क्स, फ्रॉम स्टूडेंट्स जॉइन मार्क्स, ऑन रोल नंबर।",
+                      "SELECT name, marks FROM Students JOIN Marks ON Students.roll = Marks.roll;"),
+        "end":       ("और ऐसे ही व्हाई वीडियो के लिए सी बी एस ई मॉक को फ़ॉलो करें।",
+                      "और WHY? वीडियो के लिए @cbsemock को फ़ॉलो करें"),
+    },
+    "caption": """🗄️ WHY? (हिंदी) — SQL JOIN पंक्तियों को कैसे मिलाता है?
+
+Students(roll, name) + Marks(roll, marks)
+JOIN वे पंक्तियाँ ढूँढता है जहाँ roll = roll, और उन्हें जोड़ देता है 🔗
+Aman → 92 ✅  Riya → 88 ✅
+Kabir (अंक नहीं) और roll 4 (छात्र नहीं) → INNER JOIN इन्हें छोड़ देता है ❌
+LEFT JOIN हर छात्र को रखता है → गायब अंक = NULL
+
+SELECT name, marks FROM Students JOIN Marks ON Students.roll = Marks.roll;
+
+कक्षा 12 कंप्यूटर साइंस SQL — अब JOIN पक्का समझ आएगा। 🧠
+
+💾 सेव करें · 📤 अपने CS के साथियों से शेयर करें
+
+🌐 फ्री नोट्स और मॉक पेपर → https://cbsemock.org.in
+📲 Telegram: t.me/cbsemockportal
+
+#WhySeries #CBSEMock #HindiMedium #SQL #MySQL #Database #ComputerScience #CSClass12""",
+}
