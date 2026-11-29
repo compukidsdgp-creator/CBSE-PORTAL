@@ -195,7 +195,7 @@ PAGES = {
     },
     "jee-neet-why-hindi": {
         "items": comp_hindi_items, "title": "JEE & NEET WHY? हिंदी में", "accent": "#ff9f43",
-        "h1": 'JEE &amp; NEET <span>WHY?</span> हिंदी में',
+        "h1": 'JEE &amp; NEET <span>WHY?</span><br>हिंदी में',
         "lead": "__COUNT__ प्रीमियम एनिमेटेड रील — JEE Main और NEET के भौतिकी, रसायन, गणित और जीवविज्ञान के “क्यों” का जवाब, हिंदी में। "
                 '<a href="../jee-neet-why/" style="color:#ffd23f;font-weight:700;white-space:nowrap">English →</a>',
         "meta": "JEE Main और NEET WHY? रील हिंदी में — __COUNT__ फ्री एनिमेटेड वीडियो: भौतिकी, रसायन, गणित और जीवविज्ञान के कॉन्सेप्ट एक मिनट से कम में।",
