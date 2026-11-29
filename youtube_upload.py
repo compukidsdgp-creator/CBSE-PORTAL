@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 IST = timezone(timedelta(hours=5, minutes=30))
 PLAN, DONE = ROOT / "youtube" / "plan.json", ROOT / "youtube" / "uploaded.json"
-LANE = {"Formula": "Formula", "WHY": "WHY"}          # everything else goes in the 1:30 PM "extra" lane
+LANE = {"Formula": "Formula", "WHY": "WHY", "JEE NEET": "Comp"}   # everything else goes in the 1:30 PM "extra" lane
 TAGS = ["CBSE", "CBSE board exam", "board exam 2027", "Class 10", "Class 12", "CBSEMock", "revision", "Shorts"]
 
 
@@ -140,6 +140,10 @@ PLAYLISTS = {   # key → (title, description)
     "c12-cs":      ("Class 12 Computer Science — Python Shorts", "Class 12 Computer Science and Python concepts explained in under a minute. https://cbsemock.org.in"),
     "why":         ("WHY? Series — Understand, Don't Memorise", "One concept, one picture, under a minute. Why is sin²θ + cos²θ = 1? Why is a circle's area πr²? CBSE Class 10 & 12 concepts explained so you never have to cram them. Free notes & mock papers: https://cbsemock.org.in"),
     "board-plan":  ("Board Exam Strategy 2027 — Shorts", "Smart CBSE board-exam strategy: step marking, time management, board FAQs and daily score hacks. https://cbsemock.org.in"),
+    "jee-physics":   ("JEE & NEET Physics — WHY? Shorts", "Why does physics work the way it does? JEE Main & NEET Physics concepts in under a minute, in premium animation. Free notes & mock papers: https://cbsemock.org.in"),
+    "jee-chemistry": ("JEE & NEET Chemistry — WHY? Shorts", "The 'why' behind JEE Main & NEET Chemistry — bonding, equilibrium, organic — explained in under a minute. https://cbsemock.org.in"),
+    "jee-maths":     ("JEE Maths — WHY? Shorts", "Why do JEE Maths rules work? Calculus, algebra, vectors and more, one idea per Short. https://cbsemock.org.in"),
+    "neet-biology":  ("NEET Biology — WHY? Shorts", "NEET Biology concepts explained visually — cell, genetics, physiology, ecology — in under a minute. https://cbsemock.org.in"),
     "hindi":       ("हिंदी में WHY? — CBSE Shorts (Hindi)", "CBSE कक्षा 10 और 12 के कॉन्सेप्ट हिंदी में, एक मिनट से कम में। फ्री नोट्स और मॉक पेपर: https://cbsemock.org.in"),
 }
 
@@ -167,6 +171,20 @@ def playlist_keys(e):
             keys.append("c12-chemistry")
         else:
             keys.append("c12-physics")
+    if e.get("series") == "JEE NEET":
+        keys += [{"JEE Physics": "jee-physics", "JEE Chemistry": "jee-chemistry", "JEE Maths": "jee-maths",
+                  "NEET Biology": "neet-biology"}.get(g, "jee-physics")]
+        return keys
+    if e.get("series") == "WHY":     # CBSE WHY? reels that also answer a JEE/NEET question join those playlists
+        comp = {"Class 12 Physics": "jee-physics", "Class 12 Chemistry": "jee-chemistry", "Class 12 Maths": "jee-maths",
+                "Class 12 Biology": "neet-biology"}.get(g)
+        mod = Path(e.get("drive_path", "")).stem.split("why_", 1)[-1]
+        comp = comp or {"lenz_minus": "jee-physics", "car_lightning": "jee-physics", "integral_area": "jee-maths",
+                        "mitosis_meiosis": "neet-biology", "atp_count": "neet-biology", "double_circ": "neet-biology"}.get(mod)
+        if comp:
+            import competitive as CP
+            if CP.enabled():
+                keys.append(comp)
     if e.get("series") == "WHY":
         keys.append("why")
     if e.get("series") == "WHY Hindi":
@@ -301,13 +319,18 @@ def extend():
     data = jload(PLAN, {})
     plan, slots = data.get("plan", []), data.get("slots", {"Formula": "07:30", "extra": "13:30", "WHY": "18:30"})
     have = {e["drive_path"] for e in plan}
-    series_of = {"1": "WHY", "2": "WHY Hindi", "3": "Formula", "4": "Mistake Bank", "6": "Board Plan"}
+    series_of = {"1": "WHY", "2": "WHY Hindi", "3": "Formula", "4": "Mistake Bank", "6": "Board Plan", "10": "JEE NEET"}
+    slots.setdefault("Comp", "21:00")
+    data["slots"] = slots
+    import competitive as CP
+    comp_on = CP.enabled()          # JEE/NEET Shorts join the plan only after the owner approved the pilot
     added = []
     first_day = (datetime.now(IST) + timedelta(days=2)).date()
     for rel, drive, cap in MB.items():
-        if not rel.endswith(".mp4") or drive in have or drive[0] not in series_of or drive.startswith("9 "):
+        num = drive.split(" ", 1)[0]
+        if not rel.endswith(".mp4") or drive in have or num not in series_of or (num == "10" and not comp_on):
             continue
-        s = series_of[drive[0]]
+        s = series_of[num]
         lane = LANE.get(s, "extra")
         lane_dates = [datetime.fromisoformat(e["date"]).date() for e in plan if e["time"] == slots[lane]]
         day = max([first_day - timedelta(days=1)] + lane_dates) + timedelta(days=1)
@@ -315,7 +338,8 @@ def extend():
         t, grp = (m.group(1).strip() if m else Path(drive).stem), drive.split("/")[1]
         title = {"WHY": f"{t} | {grp} #Shorts", "WHY Hindi": f"{t} | {grp} (हिंदी) #Shorts",
                  "Formula": f"{t.replace(' — Formula Flash', '')} – Formula Revision | {grp} #Shorts",
-                 "Mistake Bank": f"Board Exam Mistake: {t.split('—', 1)[-1].strip()} | {grp} #Shorts"}.get(s, f"{t} | CBSE Board Exam 2027 #Shorts")
+                 "Mistake Bank": f"Board Exam Mistake: {t.split('—', 1)[-1].strip()} | {grp} #Shorts",
+                 "JEE NEET": f"{t} | {grp} WHY? #Shorts"}.get(s, f"{t} | CBSE Board Exam 2027 #Shorts")
         e = {"date": day.isoformat(), "time": slots[lane], "series": s, "group": grp,
              "title": title if len(title) <= 100 else title[:97] + "…", "drive_path": drive}
         plan.append(e); have.add(drive); added.append(e)

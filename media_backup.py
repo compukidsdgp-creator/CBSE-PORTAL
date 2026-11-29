@@ -22,6 +22,7 @@ Drive layout:
       6 Board Plan Campaign - English/<pillar>/             7 Board Plan Campaign - Hindi/<pillar>/
       8 Images/<Formula images/<subject> | Social images | Promo posters>/
       9 From history/<old folder>/      (reels recovered from git history)
+      10 JEE & NEET WHY/<JEE Physics | JEE Chemistry | JEE Maths | NEET Biology>/
 """
 import csv
 import hashlib
@@ -118,6 +119,16 @@ def items():
             txt = f.with_suffix(".txt")
             desc = txt.read_text(encoding="utf-8").strip() if txt.exists() else hi.get("caption", "")
             add(f, f"2 WHY Series - Hindi/{why_group(mod, m)}/{f.name}", f"TITLE: {hi.get('title', f.stem)}\n\nDESCRIPTION:\n{desc}")
+    # JEE / NEET WHY? series (premium) — "10 JEE & NEET WHY/<JEE Physics | JEE Chemistry | JEE Maths | NEET Biology>"
+    for d in ("queue", "posted"):
+        for f in sorted((ROOT / "formula-posts/competitive" / d).glob("*.mp4")):
+            mod = f.stem.split("why_", 1)[-1]
+            m = why_mod_cap(mod)
+            txt = f.with_suffix(".txt")
+            desc = txt.read_text(encoding="utf-8").strip() if txt.exists() else (m.CAPTION.strip() if m else "")
+            grp = SAFE(getattr(m, "TAGS", "JEE").split("·")[0].strip()) if m else "Other"
+            title = plain_title(getattr(m, "TITLE", f.stem)) if m else f.stem
+            add(f, f"10 JEE & NEET WHY/{grp}/{f.name}", f"TITLE: {title}\n\nDESCRIPTION:\n{desc}")
     # Formula reels
     import post_formula_reel as P
     for it in R.formula_items():

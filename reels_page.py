@@ -123,6 +123,32 @@ def why_items():
     return items
 
 
+def comp_items():
+    """JEE / NEET WHY? series (competitive.py) — only once the owner approved the pilot."""
+    import competitive as C
+    if not C.enabled():
+        return []
+    files = find(C.QUEUE, C.POSTED)
+    items = []
+    for name, f in files.items():
+        m = re.match(r"(\d+)_why_(.+)\.mp4$", name)
+        if not m:
+            continue
+        slug = m.group(2)
+        try:
+            mod = importlib.import_module("why_reels." + slug)
+        except ModuleNotFoundError:
+            continue
+        if getattr(mod, "EXAM", None) not in ("JEE", "NEET"):
+            continue
+        title = mod.CAPTION.strip().splitlines()[0].split("WHY? —", 1)[-1].strip()
+        cat = getattr(mod, "TAGS", "").split("·")[0].strip() or mod.EXAM
+        items.append({"id": f"{m.group(1)}-{slug}", "n": int(m.group(1)), "title": title, "cat": cat, "cls": "",
+                      "src": str(f.relative_to(ROOT)), "links": page_links(why_links(name))})
+    items.sort(key=lambda d: d["n"])
+    return items
+
+
 PAGES = {
     "formula-reels": {
         "items": formula_items, "title": "Formula Reels", "accent": "#2ad4ff",
@@ -137,6 +163,13 @@ PAGES = {
         "lead": "__COUNT__ animated answers to the \"why\" behind Maths, Science, AI and Computer Science. New every Sunday &amp; Wednesday.",
         "meta": "Watch __COUNT__ free animated WHY? reels — why formulas work in Maths, Science, AI and Computer Science for CBSE Class 10 and 12.",
         "cats": ["Maths", "Science", "AI", "CS"],
+    },
+    "jee-neet-why": {
+        "items": comp_items, "title": "JEE & NEET WHY? Reels", "accent": "#4da3ff",
+        "h1": 'JEE &amp; NEET <span>WHY?</span> Reels',
+        "lead": "__COUNT__ premium animated answers to the \"why\" behind JEE Main and NEET Physics, Chemistry, Maths and Biology.",
+        "meta": "Watch __COUNT__ free JEE Main and NEET WHY? reels — Physics, Chemistry, Maths and Biology concepts explained in under a minute.",
+        "cats": ["JEE Physics", "JEE Chemistry", "JEE Maths", "NEET Biology"],
     },
 }
 
@@ -456,12 +489,14 @@ __INDEX__
 
 def main():
     for slug, cfg in PAGES.items():
+        if slug == "jee-neet-why" and not cfg["items"]():
+            continue                     # page appears only after the JEE/NEET pilot is approved
         build(slug, cfg)
 
 
 if __name__ == "__main__":
     main()
     import favicon_tags                       # favicon links on the pages just written
-    for _g in "why-reels/*.html formula-reels/*.html".split():
+    for _g in "why-reels/*.html formula-reels/*.html jee-neet-why/*.html".split():
         for _f in sorted(favicon_tags.ROOT.glob(_g)):
             favicon_tags.add(_f)

@@ -129,13 +129,17 @@ def _init(g):
     G["mod"] = importlib.import_module(f"why_reels.{g['reel']}")
 
 
-def draw_header(ax):
+def draw_header(ax, exam=None):
     ax.add_patch(FancyBboxPatch((0, 0.918), 1, 0.082, boxstyle="square,pad=0",
                                 facecolor=R.BAR_BG, edgecolor="none", zorder=5, transform=ax.transAxes))
     ax.plot([0, 1], [0.918, 0.918], color=GOLD, lw=2, alpha=0.75, transform=ax.transAxes, zorder=6)
     img = R.logo_img()
     if img is not None:
         lax = ax.figure.add_axes([0.012, 0.9225, 0.50, 0.0735]); lax.imshow(img); lax.axis("off")
+    if exam:
+        import premium as P
+        P.exam_badge(ax, exam, R.flat_text, R.pill, R.rgba)
+        return
     R.flat_text(ax, 0.97, 0.969, "WHY? series", size=16, color=GOLD, ha="right")
     R.flat_text(ax, 0.97, 0.948, "cbsemock.org.in", size=13, color=R.LTGREY, weight="normal", ha="right")
 
@@ -146,9 +150,14 @@ def render_frame(fi):
     fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
     fig.patch.set_facecolor(NAVY)
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    st = G["stars"]
-    ax.scatter(st[:, 0], st[:, 1], s=st[:, 2], color="white", alpha=0.22,
-               transform=ax.transAxes, zorder=0, linewidths=0)
+    exam = getattr(mod, "EXAM", None)          # JEE / NEET series → premium 2.5D look (premium.py)
+    if exam:
+        import premium as P
+        P.draw_background(ax, t, exam)
+    else:
+        st = G["stars"]
+        ax.scatter(st[:, 0], st[:, 1], s=st[:, 2], color="white", alpha=0.22,
+                   transform=ax.transAxes, zorder=0, linewidths=0)
     c = Ctx(t, beats, fig, ax)
 
     # question box
@@ -181,12 +190,17 @@ def render_frame(fi):
     cur = c.cur
     sp = cur["speech"]
     frac = min(1.0, max(0.0, (t - cur["start"] - LEAD) / sp)) if sp else 1.0
-    R.pill(ax, 0.5, 0.140, 0.92, 0.120, fill=R.rgba("#000814", 0.6), edge=R.rgba(GOLD, 0.45),
-           lw=1.3, zorder=8)
+    if exam:
+        import premium as P
+        R.pill(ax, 0.5, 0.140, 0.92, 0.120, fill=R.rgba("#0b1428", 0.78), edge=R.rgba(P.EXAM_COL[exam], 0.55),
+               lw=1.6, zorder=8)
+    else:
+        R.pill(ax, 0.5, 0.140, 0.92, 0.120, fill=R.rgba("#000814", 0.6), edge=R.rgba(GOLD, 0.45),
+               lw=1.3, zorder=8)
     if not hindi:
         V.karaoke(ax, cur["cap"], frac, 0.168, GOLD, size=26, width=38, line_h=0.038)
 
-    draw_header(ax)
+    draw_header(ax, exam)
     R.draw_footer(ax, t, GOLD)
     fig.savefig(str(Path(G["frame_dir"]) / f"frame_{fi:05d}.png"), dpi=DPI, facecolor=NAVY)
     plt.close(fig)

@@ -67,3 +67,21 @@ HINDI = {"title": "… क्यों?",                 # Devanagari + the for
 3. Commit the module, `formula-posts/why/plan.json` (if you added skips) and the new backup .mp4 + .txt:
    first line `why: backup #<rank> <short title>`, blank line, `Co-Authored-By: Claude <noreply@anthropic.com>`.
    `git pull --no-rebase`, push (retry up to 4 times). A workflow sends the owner a private Telegram preview.
+
+## JEE / NEET WHY? series (premium look) — `competitive.py`
+Library: `competitive/library.json` (owner's sheet, cleaned). `python3 competitive.py next` gives the idea to make.
+Only JEE and NEET; CA / MBA / B.Tech rows are `parked` (future second channel) — never make them here.
+- File: `why_reels/jee_<short>.py` or `why_reels/neet_<short>.py` with `EXAM = "JEE"` / `"NEET"` and
+  `COMP_ID = <library id>`. No `PLAN_RANK`, no `HINDI` (Hindi comes later, if the owner asks).
+- `EXAM` switches on the premium 2.5D look (premium.py): gradient + light shafts + bokeh background, exam badge.
+  Use its helpers: `P.sphere` (lit 3D ball), `P.shadow`, `P.glow`, `P.label` (outlined, glowing label),
+  `P.axes3d` + `P.ball3d` for real 3D (molecules, fields, helices, orbits — rotate with `azim` over time),
+  `P.ease_io`, `P.spring`. Reference reels: `jee_weightless.py`, `jee_water_angle.py`, `neet_dna_semicons.py`.
+- Accuracy: JEE Main 2026 / NEET UG 2026 syllabus (NTA/NMC). Compute every number. If the library premise is wrong,
+  fix the framing and note it in the library entry (`fix`), or set `status: "dropped"` with the reason.
+- Length 38–46 s; 7–8 beats; narration ≤ 16 words per beat (Kokoro is slow); labels ≥ 20 pt; drawing big enough
+  to read on a phone (check the stills!). `END_TEXT = "Follow for more JEE WHY? videos"` (or NEET).
+- Caption: same shape as the reference reels, first line `🎯 JEE WHY? — …` / `🧬 NEET WHY? — …`, hashtags start
+  `#JEEWhy` or `#NEETWhy`, then `#WhySeries #CBSEMock`.
+- Check: `python3 why_kit.py --reel <name> --preview /tmp/p` and look at every still. Pushing the module makes the
+  "JEE/NEET WHY? — render" workflow render it and send the owner a Telegram preview.

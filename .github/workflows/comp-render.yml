@@ -1,0 +1,67 @@
+name: JEE/NEET WHY? — render
+
+# A why_reels module with EXAM = "JEE" | "NEET" gets rendered (premium 2.5D look, Kokoro voice) into
+# formula-posts/competitive/queue/. Each new video goes to the owner's private Telegram chat as a preview.
+on:
+  push:
+    branches: [main]
+    paths: ["why_reels/jee_*.py", "why_reels/neet_*.py", "premium.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: comp-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Anything to do?
+        id: todo
+        run: |
+          n=$(python3 -c "import competitive as C; print(sum(1 for m in C.modules() if not C.video(m)))")
+          echo "missing=$n" >> $GITHUB_OUTPUT; echo "$n JEE/NEET video(s) missing"
+      - name: Install
+        if: steps.todo.outputs.missing != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet numpy kokoro-onnx soundfile pillow matplotlib
+      - name: Render
+        if: steps.todo.outputs.missing != '0'
+        run: python3 competitive.py render-missing | tee /tmp/render.log; grep '^formula-posts/competitive/' /tmp/render.log > /tmp/new.txt || true
+      - name: Save
+        if: steps.todo.outputs.missing != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add formula-posts/competitive competitive/library.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "competitive: JEE/NEET WHY? videos [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
+      - name: Private preview to the owner
+        if: steps.todo.outputs.missing != '0'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          [ -s /tmp/new.txt ] || exit 0
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from tg_photo import send_video
+          import competitive as C
+          on = C.enabled()
+          for f in Path("/tmp/new.txt").read_text().split():
+              cap = Path(f).with_suffix(".txt")
+              first = cap.read_text(encoding="utf-8").splitlines()[0] if cap.exists() else Path(f).stem
+              note = ("Queued: FB/IG Mon/Tue/Thu/Sat, YouTube 9 PM lane." if on else
+                      "PILOT — nothing posts until you approve. Tell Claude 'JEE NEET approved' or what to change.")
+              send_video(Path(f), f"🎯 New JEE/NEET WHY? reel\n{first}\n\n{note}", chat=os.environ.get("SEO_REPORT_CHAT_ID"))
+          PY
