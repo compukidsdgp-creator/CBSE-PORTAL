@@ -261,9 +261,9 @@ def add_to_playlists(token, plan=None, limit=60):
 def schedule(hours=54, dry=False):
     plan, done = jload(PLAN, {}).get("plan", []), jload(DONE, {})
     now = datetime.now(IST)
-    due = [e for e in plan if e["drive_path"] not in done and e.get("status") != "skip"
+    due = [e for e in plan if e["drive_path"] not in done and e.get("status") not in ("skip", "hold")
            and now + timedelta(minutes=20) < when(e) <= now + timedelta(hours=hours)]
-    late = [e for e in plan if e["drive_path"] not in done and e.get("status") != "skip" and when(e) <= now + timedelta(minutes=20)
+    late = [e for e in plan if e["drive_path"] not in done and e.get("status") not in ("skip", "hold") and when(e) <= now + timedelta(minutes=20)
             and when(e) > now - timedelta(days=3)]
     print(f"[yt] {len(due)} Short(s) to schedule in the next {hours} h · {len(late)} missed slot(s)")
     if not due and not late:
