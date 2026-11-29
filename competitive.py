@@ -137,7 +137,11 @@ def render_hindi():
         if not (ROOT / "formula-posts" / "why" / "voice_hi" / name / "end.wav").exists():
             print(f"[comp-hi] {name}: Hindi voice missing — skipped"); continue
         en = video(name)
-        num = en.name.split("_", 1)[0] if en else "900"
+        if en:
+            num = en.name.split("_", 1)[0]
+        else:                                   # same number the English render will get
+            cid = modules()[name][1]
+            num = f"{PILOT.index(name) + 1 if name in PILOT else order_of(cid) + 3:03d}"
         out = HI_DIR / f"{num}_why_{name}_hi.mp4"
         print(f"[comp-hi] rendering {name} → {out.name} …", flush=True)
         r = subprocess.run([sys.executable, str(ROOT / "why_kit.py"), "--reel", name, "--lang", "hi", "--out", str(out)])

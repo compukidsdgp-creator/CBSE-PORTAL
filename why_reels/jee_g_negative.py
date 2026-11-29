@@ -17,6 +17,8 @@ T_LAND = 2 * T_TOP               # 4.0 s
 TITLE = "Why is g NEGATIVE when UP is positive?"
 TAGS = "JEE Physics · Kinematics"
 BEATS = [
+    ("challenge", "J E E and NEET aspirants, can you answer this?",
+                  "JEE + NEET aspirants — can you answer this?", 2.6),
     ("hook",  "Throw a ball up. Why is its acceleration written as minus nine point eight?",
               "Ball thrown UP… so why do we write a = −9.8 m/s²?", 4.4),
     ("axis",  "First, choose a positive direction. Here, up is positive.",
@@ -232,6 +234,8 @@ HINDI = {
     "title": "ऊपर धनात्मक, तो g ऋणात्मक क्यों?",
     "end_text": "और JEE WHY? वीडियो के लिए फ़ॉलो करें",
     "beats": {
+        "challenge": ("जे ई ई और नीट की तैयारी कर रहे हो? इसका जवाब दो!",
+                      "JEE + NEET की तैयारी? इसका जवाब दो!"),
         "hook":  ("गेंद को सीधा ऊपर फेंको। फिर उसका त्वरण माइनस नौ दशमलव आठ क्यों लिखते हैं?",
                   "गेंद ऊपर जा रही है… फिर a = −9.8 m/s² क्यों?"),
         "axis":  ("पहले हम एक दिशा को धनात्मक चुनते हैं। यहाँ ऊपर की दिशा धनात्मक है।",
