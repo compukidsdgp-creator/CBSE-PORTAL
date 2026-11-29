@@ -149,6 +149,27 @@ def comp_items():
     return items
 
 
+def comp_hindi_items():
+    """Hindi versions of the JEE / NEET WHY? reels (formula-posts/competitive/hindi)."""
+    import competitive as C
+    if not C.enabled() or not C.HI_DIR.exists():
+        return []
+    items = []
+    for f in sorted(C.HI_DIR.glob("*_why_*_hi.mp4")):
+        m = re.match(r"(\d+)_why_(.+)_hi\.mp4$", f.name)
+        if not m:
+            continue
+        try:
+            mod = importlib.import_module("why_reels." + m.group(2))
+        except ModuleNotFoundError:
+            continue
+        cat = getattr(mod, "TAGS", "").split("·")[0].strip() or mod.EXAM
+        items.append({"id": f"{m.group(1)}-{m.group(2)}-hi", "n": int(m.group(1)), "title": mod.HINDI["title"], "cat": cat,
+                      "cls": "", "src": str(f.relative_to(ROOT)), "links": page_links(why_links(m.group(2)))})
+    items.sort(key=lambda d: d["n"])
+    return items
+
+
 PAGES = {
     "formula-reels": {
         "items": formula_items, "title": "Formula Reels", "accent": "#2ad4ff",
@@ -167,8 +188,17 @@ PAGES = {
     "jee-neet-why": {
         "items": comp_items, "title": "JEE & NEET WHY? Reels", "accent": "#4da3ff",
         "h1": 'JEE &amp; NEET <span>WHY?</span> Reels',
-        "lead": "__COUNT__ premium animated answers to the \"why\" behind JEE Main and NEET Physics, Chemistry, Maths and Biology.",
+        "lead": "__COUNT__ premium animated answers to the \"why\" behind JEE Main and NEET Physics, Chemistry, Maths and Biology. "
+                '<a href="../jee-neet-why-hindi/" style="color:#ffd23f;font-weight:700;white-space:nowrap">हिंदी में देखें →</a>',
         "meta": "Watch __COUNT__ free JEE Main and NEET WHY? reels — Physics, Chemistry, Maths and Biology concepts explained in under a minute.",
+        "cats": ["JEE Physics", "JEE Chemistry", "JEE Maths", "NEET Biology"],
+    },
+    "jee-neet-why-hindi": {
+        "items": comp_hindi_items, "title": "JEE & NEET WHY? हिंदी में", "accent": "#ff9f43",
+        "h1": 'JEE &amp; NEET <span>WHY?</span> हिंदी में',
+        "lead": "__COUNT__ प्रीमियम एनिमेटेड रील — JEE Main और NEET के भौतिकी, रसायन, गणित और जीवविज्ञान के “क्यों” का जवाब, हिंदी में। "
+                '<a href="../jee-neet-why/" style="color:#ffd23f;font-weight:700;white-space:nowrap">English →</a>',
+        "meta": "JEE Main और NEET WHY? रील हिंदी में — __COUNT__ फ्री एनिमेटेड वीडियो: भौतिकी, रसायन, गणित और जीवविज्ञान के कॉन्सेप्ट एक मिनट से कम में।",
         "cats": ["JEE Physics", "JEE Chemistry", "JEE Maths", "NEET Biology"],
     },
 }
@@ -489,7 +519,7 @@ __INDEX__
 
 def main():
     for slug, cfg in PAGES.items():
-        if slug == "jee-neet-why" and not cfg["items"]():
+        if slug.startswith("jee-neet-why") and not cfg["items"]():
             continue                     # page appears only after the JEE/NEET pilot is approved
         build(slug, cfg)
 
@@ -497,6 +527,6 @@ def main():
 if __name__ == "__main__":
     main()
     import favicon_tags                       # favicon links on the pages just written
-    for _g in "why-reels/*.html formula-reels/*.html jee-neet-why/*.html".split():
+    for _g in "why-reels/*.html formula-reels/*.html jee-neet-why/*.html jee-neet-why-hindi/*.html".split():
         for _f in sorted(favicon_tags.ROOT.glob(_g)):
             favicon_tags.add(_f)

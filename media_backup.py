@@ -23,6 +23,7 @@ Drive layout:
       8 Images/<Formula images/<subject> | Social images | Promo posters>/
       9 From history/<old folder>/      (reels recovered from git history)
       10 JEE & NEET WHY/<JEE Physics | JEE Chemistry | JEE Maths | NEET Biology>/
+      11 JEE & NEET WHY - Hindi/<same>/
 """
 import csv
 import hashlib
@@ -129,6 +130,15 @@ def items():
             grp = SAFE(getattr(m, "TAGS", "JEE").split("·")[0].strip()) if m else "Other"
             title = plain_title(getattr(m, "TITLE", f.stem)) if m else f.stem
             add(f, f"10 JEE & NEET WHY/{grp}/{f.name}", f"TITLE: {title}\n\nDESCRIPTION:\n{desc}")
+    for d in ("hindi", "hindi/posted"):
+        for f in sorted((ROOT / "formula-posts/competitive" / d).glob("*_hi.mp4")):
+            mod = f.stem.split("why_", 1)[-1][:-len("_hi")]
+            m = why_mod_cap(mod)
+            hi = getattr(m, "HINDI", {}) if m else {}
+            txt = f.with_suffix(".txt")
+            desc = txt.read_text(encoding="utf-8").strip() if txt.exists() else hi.get("caption", "")
+            grp = SAFE(getattr(m, "TAGS", "JEE").split("·")[0].strip()) if m else "Other"
+            add(f, f"11 JEE & NEET WHY - Hindi/{grp}/{f.name}", f"TITLE: {hi.get('title', f.stem)}\n\nDESCRIPTION:\n{desc}")
     # Formula reels
     import post_formula_reel as P
     for it in R.formula_items():

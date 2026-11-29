@@ -56,7 +56,10 @@ def order():
     """Every WHY? module in Hindi posting order (pilot → posted in English → main queue → backup → the rest)."""
     seen, out = set(), []
     def add(n):
-        if n not in seen and (ROOT / "why_reels" / f"{n}.py").exists():
+        f = ROOT / "why_reels" / f"{n}.py"
+        if f.exists() and re.search(r'^EXAM\s*=', f.read_text(encoding="utf-8"), re.M):
+            return                      # JEE/NEET series: Hindi handled by competitive.py
+        if n not in seen and f.exists():
             seen.add(n); out.append(n)
     for n in PILOT:
         add(n)

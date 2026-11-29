@@ -15,6 +15,8 @@ formula-posts/competitive/ENABLED must exist.
 
     python3 competitive.py next              the library idea the daily writer should make next (JSON)
     python3 competitive.py render-missing    render every EXAM module without a video (prints new files)
+    python3 competitive.py render-hindi      render the Hindi version of every module with a HINDI block and its voice
+                                             (voice: tools/parler_voice.py in the "WHY? Hindi" workflow)
     python3 competitive.py due               exit 0 if a JEE/NEET reel should post in today's slot
     python3 competitive.py post [--dry-run]
     python3 competitive.py status
@@ -32,6 +34,7 @@ ROOT = Path(__file__).resolve().parent
 LIB = ROOT / "competitive" / "library.json"
 BASE = ROOT / "formula-posts" / "competitive"
 QUEUE, POSTED, ENABLED = BASE / "queue", BASE / "posted", BASE / "ENABLED"
+HI_DIR = BASE / "hindi"             # parallel Hindi versions (portal tab /jee-neet-why-hindi/)
 LOG = BASE / "comp_log.csv"
 IST = timezone(timedelta(hours=5, minutes=30))
 DAYS = {0, 1, 3, 5}                 # Mon, Tue, Thu, Sat (Monday = 0)
@@ -116,6 +119,33 @@ def render_missing():
     return new
 
 
+def hindi_video(name):
+    return next(iter(HI_DIR.glob(f"*_why_{name}_hi.mp4")), None) if HI_DIR.exists() else None
+
+
+def render_hindi():
+    HI_DIR.mkdir(parents=True, exist_ok=True)
+    new = []
+    for name in modules():
+        f = ROOT / "why_reels" / f"{name}.py"
+        if not re.search(r"^HINDI\s*=", f.read_text(encoding="utf-8"), re.M) or hindi_video(name):
+            continue
+        if not (ROOT / "formula-posts" / "why" / "voice_hi" / name / "end.wav").exists():
+            print(f"[comp-hi] {name}: Hindi voice missing — skipped"); continue
+        en = video(name)
+        num = en.name.split("_", 1)[0] if en else "900"
+        out = HI_DIR / f"{num}_why_{name}_hi.mp4"
+        print(f"[comp-hi] rendering {name} → {out.name} …", flush=True)
+        r = subprocess.run([sys.executable, str(ROOT / "why_kit.py"), "--reel", name, "--lang", "hi", "--out", str(out)])
+        if r.returncode or not out.exists():
+            print(f"[comp-hi] {name}: render failed"); continue
+        mod = importlib.import_module(f"why_reels.{name}")
+        out.with_suffix(".txt").write_text(mod.HINDI["caption"].strip() + "\n", encoding="utf-8")
+        new.append(str(out.relative_to(ROOT)))
+    print("\n".join(new) if new else "[comp-hi] nothing to render")
+    return new
+
+
 def due():
     if not enabled():
         print("[comp] not enabled yet (pilot awaiting approval)"); return False
@@ -172,6 +202,8 @@ if __name__ == "__main__":
         print(json.dumps(next_job(), ensure_ascii=False, indent=1))
     elif cmd == "render-missing":
         render_missing()
+    elif cmd == "render-hindi":
+        render_hindi()
     elif cmd == "due":
         sys.exit(0 if due() else 1)
     elif cmd == "post":
