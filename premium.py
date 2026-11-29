@@ -170,3 +170,71 @@ def ball3d(a3, x, y, z, r, color, alpha=1.0, n=22, zorder=5):
     s = a3.plot_surface(X, Y, Z, color=color, shade=True, lightsource=ls, linewidth=0, antialiased=True,
                         alpha=alpha, zorder=zorder)
     return s
+
+
+# ---------------------------------------------------------------- 0–3 s hook ("challenge" beat)
+def audience(mod):
+    """Who the hook calls out: Physics/Chemistry → JEE + NEET, Maths → JEE, Biology → NEET."""
+    tags = getattr(mod, "TAGS", "")
+    if "Biology" in tags:
+        return "NEET"
+    if "Maths" in tags or "Mathematics" in tags:
+        return "JEE"
+    return "JEE + NEET"
+
+
+HOOK_SAY = {"JEE + NEET": "J E E and NEET aspirants, can you answer this?",
+            "JEE": "J E E aspirants, can you answer this?",
+            "NEET": "NEET aspirants, can you answer this?"}
+HOOK_SAY_HI = {"JEE + NEET": "जे ई ई और नीट की तैयारी कर रहे हो? इसका जवाब दो!",
+               "JEE": "जे ई ई की तैयारी कर रहे हो? इसका जवाब दो!",
+               "NEET": "नीट की तैयारी कर रहे हो? इसका जवाब दो!"}
+HOOK_CAP_HI = {"JEE + NEET": "JEE + NEET की तैयारी? इसका जवाब दो!",
+               "JEE": "JEE की तैयारी? इसका जवाब दो!",
+               "NEET": "NEET की तैयारी? इसका जवाब दो!"}
+
+
+def challenge(c, mod, hindi=False):
+    """Full-width call-out over the drawing area during the 'challenge' beat (fades out as the hook starts)."""
+    b = c.beat("challenge")
+    nxt = next((x for x in c.beats if x["start"] >= b["end"] - 1e-6), None)
+    t = c.t
+    if nxt and t > nxt["start"] + 0.35:
+        return
+    a_in = ease_io((t - b["start"]) / 0.35)
+    a_out = 1 - ease_io((t - (nxt["start"] if nxt else b["end"])) / 0.35) if nxt else 1
+    a = max(0.0, min(a_in, a_out))
+    if a <= 0.01:
+        return
+    import why_kit as K
+    exam = getattr(mod, "EXAM", "JEE")
+    col = EXAM_COL.get(exam, "#4da3ff")
+    aud = audience(mod)
+    ax = c.ax
+    x0, y0, w, h = K.DRAW_BOX
+    cy = y0 + h * 0.55
+    pulse = 1 + 0.04 * math.sin(t * 7)
+    # glow disc + big question mark
+    for k in range(6):
+        ax.add_patch(Ellipse((0.5, cy + 0.06), (0.30 + k * 0.05) * pulse, (0.17 + k * 0.028) * pulse, color=col,
+                             alpha=a * 0.05, lw=0, zorder=8, transform=ax.transAxes))
+    q = ax.text(0.5, cy + 0.06, "?", ha="center", va="center", fontsize=150 * pulse, fontweight="bold", color="white",
+                alpha=a, zorder=9, transform=ax.transAxes)
+    glow(q, col, widths=(30, 18, 8), alpha=0.25)
+    s = 1 + 0.12 * (1 - ease_io((t - b["start"]) / 0.5))
+    t1 = ax.text(0.5, cy - 0.105, aud if hindi else f"{aud} ASPIRANTS", ha="center", va="center", fontsize=46 * s, fontweight="bold",
+                 color=col, alpha=a, zorder=9, transform=ax.transAxes)
+    t1.set_path_effects([pe.Stroke(linewidth=16, foreground=col, alpha=0.18 * a), pe.withStroke(linewidth=8, foreground=NAVY),
+                         pe.Normal()])
+    if not hindi:
+        t2 = ax.text(0.5, cy - 0.165, "Can you answer this?", ha="center", va="center", fontsize=38, fontweight="bold",
+                     color="#ffd23f", alpha=a * ease_io((t - b["start"] - 0.25) / 0.35), zorder=9, transform=ax.transAxes)
+        t2.set_path_effects([pe.withStroke(linewidth=8, foreground=NAVY), pe.Normal()])
+    # 3-2-1 ring timer
+    frac = max(0.0, min(1.0, (t - b["start"]) / max(0.5, b["end"] - b["start"])))
+    th = np.linspace(math.pi / 2, math.pi / 2 - 2 * math.pi * (1 - frac), 60)
+    ax.plot(0.5 + 0.035 * np.cos(th) * (1920 / 1080), cy - 0.235 + 0.035 * np.sin(th), color=col, lw=5, alpha=a,
+            zorder=9, transform=ax.transAxes, solid_capstyle="round")
+    n = max(1, 3 - int(frac * 3))
+    ax.text(0.5, cy - 0.235, str(n), ha="center", va="center", fontsize=28, fontweight="bold", color="white", alpha=a,
+            zorder=9, transform=ax.transAxes)

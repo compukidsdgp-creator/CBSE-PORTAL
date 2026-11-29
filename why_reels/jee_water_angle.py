@@ -11,6 +11,8 @@ COMP_ID = 195
 TITLE = r"Why is water's angle LESS than 109.5°?"
 TAGS = "JEE Chemistry · Chemical Bonding"
 BEATS = [
+    ("challenge", "J E E and NEET aspirants, can you answer this?",
+                 "JEE + NEET aspirants — can you answer this?", 2.6),
     ("hook",    "Four electron pairs should give a perfect one oh nine point five degree angle. Water's is one oh four point five. Why?",
                 "4 electron pairs → perfect tetrahedron = 109.5°. But water's H–O–H is only 104.5°. Why?", 4.6),
     ("pairs",   "Oxygen has two bond pairs and two lone pairs.",
@@ -187,6 +189,8 @@ HINDI = {
     "title": "पानी का कोण 109.5° से कम क्यों?",
     "end_text": "और JEE WHY? वीडियो के लिए फ़ॉलो करें",
     "beats": {
+        "challenge": ("जे ई ई और नीट की तैयारी कर रहे हो? इसका जवाब दो!",
+                      "JEE + NEET की तैयारी? इसका जवाब दो!"),
         "hook":    ("चार इलेक्ट्रॉन युग्म हों तो कोण एक सौ नौ दशमलव पाँच डिग्री होना चाहिए। पानी में एक सौ चार दशमलव पाँच क्यों?",
                     "4 इलेक्ट्रॉन युग्म → 109.5°. पर पानी में H–O–H सिर्फ़ 104.5° क्यों?"),
         "pairs":   ("ऑक्सीजन पर दो आबंध युग्म और दो एकाकी युग्म होते हैं।",

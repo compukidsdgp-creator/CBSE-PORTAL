@@ -79,7 +79,14 @@ Only JEE and NEET; CA / MBA / B.Tech rows are `parked` (future second channel) �
   `P.ease_io`, `P.spring`. Reference reels: `jee_weightless.py`, `jee_water_angle.py`, `neet_dna_semicons.py`.
 - Accuracy: JEE Main 2026 / NEET UG 2026 syllabus (NTA/NMC). Compute every number. If the library premise is wrong,
   fix the framing and note it in the library entry (`fix`), or set `status: "dropped"` with the reason.
-- Length 38–46 s; 7–8 beats; narration ≤ 16 words per beat (Kokoro is slow); labels ≥ 20 pt; drawing big enough
+- **0–3 s hook (mandatory):** the FIRST beat is `("challenge", <say>, <cap>, 2.6)` calling out the audience —
+  Physics/Chemistry: "J E E and NEET aspirants, can you answer this?" · Maths: "J E E aspirants, can you answer this?" ·
+  Biology: "NEET aspirants, can you answer this?" (caption e.g. "JEE + NEET aspirants — can you answer this?").
+  Its HINDI beat comes first too: say "जे ई ई और नीट की तैयारी कर रहे हो? इसका जवाब दो!" (or जे ई ई / नीट alone),
+  cap "JEE + NEET की तैयारी? इसका जवाब दो!". Use `premium.HOOK_SAY` / `HOOK_SAY_HI` / `HOOK_CAP_HI` with
+  `premium.audience(mod)`. why_kit draws the call-out (big glowing ?, "JEE + NEET ASPIRANTS", 3-2-1 ring) by itself;
+  draw(c) must show nothing until the "hook" beat (scene alphas start from `c.phase("hook", …)`).
+- Length 38–46 s after the challenge beat; 7–8 beats + challenge; narration ≤ 16 words per beat (Kokoro is slow); labels ≥ 20 pt; drawing big enough
   to read on a phone (check the stills!). `END_TEXT = "Follow for more JEE WHY? videos"` (or NEET).
 - Caption: same shape as the reference reels, first line `🎯 JEE WHY? — …` / `🧬 NEET WHY? — …`, hashtags start
   `#JEEWhy` or `#NEETWhy`, then `#WhySeries #CBSEMock`.

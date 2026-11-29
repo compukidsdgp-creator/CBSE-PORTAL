@@ -176,6 +176,9 @@ def render_frame(fi):
             R.flat_text(ax, 0.5, 0.818, mod.PART, size=19, color="white", alpha=min(1, qp))
 
     mod.draw(c)
+    if exam and beats[0]["name"] == "challenge":      # 0–3 s hook: "JEE + NEET aspirants, can you answer this?"
+        import premium as P
+        P.challenge(c, mod, hindi)
 
     # follow pill on the last beat
     if any(b["name"] == "end" for b in beats) and c.at("end"):
@@ -253,6 +256,12 @@ def hindi_ass(mod, beats, total, path):
     ev.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(total)},Title,,0,0,0,,{{\\pos(540,253)\\fad(250,0)}}{_greek(HI['title'])}")
     if HI.get("part"):
         ev.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(total)},Pill,,0,0,0,,{{\\pos(540,349)\\fs32}}{_greek(HI['part'])}")
+    if beats and beats[0]["name"] == "challenge" and getattr(mod, "EXAM", None):
+        import premium as P
+        from why_kit import DRAW_BOX as _DB
+        cyy = 1920 * (1 - (_DB[1] + _DB[3] * 0.55 - 0.165))
+        ev.append(f"Dialogue: 1,{_ass_time(beats[0]['start'] + 0.25)},{_ass_time(beats[1]['start'] + 0.3)},Title,,0,0,0,,"
+                  f"{{\\pos(540,{cyy:.0f})\\fad(200,250)\\fs50}}{_greek(P.HOOK_CAP_HI[P.audience(mod)][len(P.audience(mod)):].strip())}")
     for b in beats:
         import re as _re
         words = _re.sub(r"\b(sin|cos|tan|sec|cosec|cot|log) (?=\S)", r"\1\\h", b["cap"]).split()

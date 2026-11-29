@@ -11,6 +11,8 @@ COMP_ID = 292
 TITLE = "Why is DNA copying SEMI-conservative?"
 TAGS = "NEET Biology · Molecular Basis of Inheritance"
 BEATS = [
+    ("challenge", "NEET aspirants, can you answer this?",
+                 "NEET aspirants — can you answer this?", 2.6),
     ("hook",     "Every time a cell divides, its DNA is copied. Why is this copying called semi conservative?",
                  "Every cell division copies the DNA. Why is it called SEMI-conservative?", 4.4),
     ("unzip",    "First, helicase unzips the double helix, breaking the hydrogen bonds between bases.",
@@ -194,6 +196,8 @@ HINDI = {
     "title": "DNA प्रतिकृति अर्ध-संरक्षी क्यों?",
     "end_text": "और NEET WHY? वीडियो के लिए फ़ॉलो करें",
     "beats": {
+        "challenge": ("नीट की तैयारी कर रहे हो? इसका जवाब दो!",
+                      "NEET की तैयारी? इसका जवाब दो!"),
         "hook":     ("हर कोशिका विभाजन में डी एन ए की प्रतिलिपि बनती है। इसे अर्ध संरक्षी क्यों कहते हैं?",
                      "हर कोशिका विभाजन में DNA की प्रतिलिपि बनती है। इसे अर्ध-संरक्षी क्यों कहते हैं?"),
         "unzip":    ("पहले हेलिकेस द्विकुंडली को खोलता है, क्षारकों के बीच हाइड्रोजन बंध टूटते हैं।",

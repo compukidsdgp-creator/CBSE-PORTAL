@@ -12,6 +12,8 @@ COMP_ID = 146
 TITLE = "Why WEIGHTLESS if gravity still acts?"
 TAGS = "JEE Physics · Gravitation"
 BEATS = [
+    ("challenge", "J E E and NEET aspirants, can you answer this?",
+                 "JEE + NEET aspirants — can you answer this?", 2.6),
     ("hook",  "Astronauts float in the space station, yet gravity there is still ninety percent of Earth's. So why?",
               "Astronauts FLOAT… but gravity at the ISS is still ~89% of Earth's. So why weightless?", 5.6),
     ("calc",  "At four hundred kilometres, g is still about eight point seven metres per second squared.",
@@ -204,6 +206,8 @@ HINDI = {
     "title": "गुरुत्व है, फिर भी भारहीन क्यों?",
     "end_text": "और JEE WHY? वीडियो के लिए फ़ॉलो करें",
     "beats": {
+        "challenge": ("जे ई ई और नीट की तैयारी कर रहे हो? इसका जवाब दो!",
+                      "JEE + NEET की तैयारी? इसका जवाब दो!"),
         "hook":  ("अंतरिक्ष स्टेशन में यात्री तैरते हैं, जबकि वहाँ गुरुत्व पृथ्वी का लगभग नब्बे प्रतिशत है। क्यों?",
                   "यात्री तैरते हैं… पर ISS पर गुरुत्व अब भी ~89% है। क्यों?"),
         "calc":  ("चार सौ किलोमीटर की ऊँचाई पर जी लगभग आठ दशमलव सात मीटर प्रति सेकंड स्क्वेयर्ड है।",
