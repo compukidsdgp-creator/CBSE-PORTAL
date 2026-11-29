@@ -123,6 +123,23 @@ def why_items():
     return items
 
 
+def comp_links(mod, hindi=False):
+    """Gallery links for a JEE/NEET reel: its explainer page first, then notes / mock papers for the subject."""
+    import comp_explainer as CE
+    lib = {e["id"]: e for e in json.loads((ROOT / "competitive" / "library.json").read_text(encoding="utf-8"))["ideas"]}
+    e = lib.get(getattr(mod, "COMP_ID", 0), {})
+    slug = e.get("slug") or CE.slugify(e.get("title") or mod.TITLE)
+    subj = getattr(mod, "TAGS", "").split("·")[0].strip()
+    _, notes, mock = CE.SUBJ.get(subj, ("", "", ""))
+    base = "../jee-neet-why/" if hindi else ""
+    out = [["🎯 पूरा समझें (explainer)" if hindi else "🎯 Full explanation", f"{base}{slug}/" + ("#hi" if hindi else ""), "learn"]]
+    if notes:
+        out.append(["📒 Class 12 notes", "../" + notes, "notes"])
+    if mock:
+        out.append(["📝 Mock papers", "../" + mock, "paper"])
+    return out
+
+
 def comp_items():
     """JEE / NEET WHY? series (competitive.py) — only once the owner approved the pilot."""
     import competitive as C
@@ -144,7 +161,7 @@ def comp_items():
         title = mod.CAPTION.strip().splitlines()[0].split("WHY? —", 1)[-1].strip()
         cat = getattr(mod, "TAGS", "").split("·")[0].strip() or mod.EXAM
         items.append({"id": f"{m.group(1)}-{slug}", "n": int(m.group(1)), "title": title, "cat": cat, "cls": "",
-                      "src": str(f.relative_to(ROOT)), "links": page_links(why_links(name))})
+                      "src": str(f.relative_to(ROOT)), "links": comp_links(mod)})
     items.sort(key=lambda d: d["n"])
     return items
 
@@ -165,7 +182,7 @@ def comp_hindi_items():
             continue
         cat = getattr(mod, "TAGS", "").split("·")[0].strip() or mod.EXAM
         items.append({"id": f"{m.group(1)}-{m.group(2)}-hi", "n": int(m.group(1)), "title": mod.HINDI["title"], "cat": cat,
-                      "cls": "", "src": str(f.relative_to(ROOT)), "links": page_links(why_links(m.group(2)))})
+                      "cls": "", "src": str(f.relative_to(ROOT)), "links": comp_links(mod, hindi=True)})
     items.sort(key=lambda d: d["n"])
     return items
 
