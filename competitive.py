@@ -19,6 +19,7 @@ formula-posts/competitive/ENABLED must exist.
                                              (voice: tools/parler_voice.py in the "WHY? Hindi" workflow)
     python3 competitive.py due               exit 0 if a JEE/NEET reel should post in today's slot
     python3 competitive.py post [--dry-run]
+    python3 competitive.py due-hi | post-hi [--dry-run]   the Hindi version (Mon/Tue/Thu/Sat 7 PM, comp-post-hi.yml)
     python3 competitive.py status
 """
 import importlib
@@ -120,7 +121,10 @@ def render_missing():
 
 
 def hindi_video(name):
-    return next(iter(HI_DIR.glob(f"*_why_{name}_hi.mp4")), None) if HI_DIR.exists() else None
+    for d in (HI_DIR, HI_DIR / "posted"):
+        for f in d.glob(f"*_why_{name}_hi.mp4") if d.exists() else []:
+            return f
+    return None
 
 
 def render_hindi():
@@ -144,6 +148,48 @@ def render_hindi():
         new.append(str(out.relative_to(ROOT)))
     print("\n".join(new) if new else "[comp-hi] nothing to render")
     return new
+
+
+HI_POSTED = HI_DIR / "posted"
+
+
+def due_hi():
+    """Hindi version: same days (Mon/Tue/Thu/Sat), its own 7 PM slot."""
+    if not enabled():
+        print("[comp-hi] not enabled"); return False
+    if datetime.now(IST).weekday() not in DAYS:
+        print("[comp-hi] not a JEE/NEET day"); return False
+    if not any(HI_DIR.glob("*_hi.mp4")):
+        print("[comp-hi] Hindi queue empty"); return False
+    return True
+
+
+def post_hi(dry=False):
+    import post_formula_reel as PF
+    import social_links as SL
+    PF.LOG_CSV = BASE / "comp_hi_log.csv"
+    q = sorted(HI_DIR.glob("*_hi.mp4"))
+    if not q:
+        print("::warning::JEE/NEET Hindi queue is empty"); return False
+    reel = q[0]
+    txt = reel.with_suffix(".txt")
+    caption = txt.read_text(encoding="utf-8").strip()
+    print(f"[comp-hi] {reel.name} ({len(q)} in queue)\n{caption[:200]}\n")
+    fb = PF._upload_video_fb(reel, caption, dry_run=dry)
+    if fb:
+        title = caption.splitlines()[0].split("—", 1)[-1].strip()
+        link = ("📺 और JEE & NEET WHY? रील हिंदी में → https://cbsemock.org.in/jee-neet-why-hindi/\n"
+                "🌐 फ्री नोट्स और मॉक पेपर → https://cbsemock.org.in")
+        SL.post_fb_comment(fb, f"{title}\n\n{link}", PF.FB_TOKEN, dry_run=dry)
+    ig = PF._upload_reel_instagram(reel, SL.ig_caption(caption), dry_run=dry)
+    if not dry and (fb or ig):
+        HI_POSTED.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(reel), str(HI_POSTED / reel.name))
+        if txt.exists():
+            shutil.move(str(txt), str(HI_POSTED / txt.name))
+    PF.log_reel(reel.name, fb, ig, dry)
+    print(f"FB: {fb or 'FAILED'} | IG: {ig or 'FAILED'}")
+    return bool(fb and ig)
 
 
 def due():
@@ -204,6 +250,10 @@ if __name__ == "__main__":
         render_missing()
     elif cmd == "render-hindi":
         render_hindi()
+    elif cmd == "due-hi":
+        sys.exit(0 if due_hi() else 1)
+    elif cmd == "post-hi":
+        sys.exit(0 if post_hi("--dry-run" in sys.argv) else 1)
     elif cmd == "due":
         sys.exit(0 if due() else 1)
     elif cmd == "post":

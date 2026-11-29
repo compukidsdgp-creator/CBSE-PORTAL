@@ -155,7 +155,7 @@ def comp_hindi_items():
     if not C.enabled() or not C.HI_DIR.exists():
         return []
     items = []
-    for f in sorted(C.HI_DIR.glob("*_why_*_hi.mp4")):
+    for f in sorted(list(C.HI_DIR.glob("*_why_*_hi.mp4")) + list((C.HI_DIR / "posted").glob("*_why_*_hi.mp4"))):
         m = re.match(r"(\d+)_why_(.+)_hi\.mp4$", f.name)
         if not m:
             continue

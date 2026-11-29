@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 IST = timezone(timedelta(hours=5, minutes=30))
 PLAN, DONE = ROOT / "youtube" / "plan.json", ROOT / "youtube" / "uploaded.json"
-LANE = {"Formula": "Formula", "WHY": "WHY", "JEE NEET": "Comp"}   # everything else goes in the 1:30 PM "extra" lane
+LANE = {"Formula": "Formula", "WHY": "WHY", "JEE NEET": "Comp", "JEE NEET Hindi": "CompHi"}   # everything else goes in the 1:30 PM "extra" lane
 TAGS = ["CBSE", "CBSE board exam", "board exam 2027", "Class 10", "Class 12", "CBSEMock", "revision", "Shorts"]
 
 
@@ -144,6 +144,7 @@ PLAYLISTS = {   # key → (title, description)
     "jee-chemistry": ("JEE & NEET Chemistry — WHY? Shorts", "The 'why' behind JEE Main & NEET Chemistry — bonding, equilibrium, organic — explained in under a minute. https://cbsemock.org.in"),
     "jee-maths":     ("JEE Maths — WHY? Shorts", "Why do JEE Maths rules work? Calculus, algebra, vectors and more, one idea per Short. https://cbsemock.org.in"),
     "neet-biology":  ("NEET Biology — WHY? Shorts", "NEET Biology concepts explained visually — cell, genetics, physiology, ecology — in under a minute. https://cbsemock.org.in"),
+    "jee-neet-hindi": ("JEE & NEET WHY? — हिंदी में", "JEE Main और NEET के भौतिकी, रसायन, गणित और जीवविज्ञान के कॉन्सेप्ट हिंदी में, एक मिनट से कम में। फ्री नोट्स और मॉक पेपर: https://cbsemock.org.in"),
     "hindi":       ("हिंदी में WHY? — CBSE Shorts (Hindi)", "CBSE कक्षा 10 और 12 के कॉन्सेप्ट हिंदी में, एक मिनट से कम में। फ्री नोट्स और मॉक पेपर: https://cbsemock.org.in"),
 }
 
@@ -171,6 +172,8 @@ def playlist_keys(e):
             keys.append("c12-chemistry")
         else:
             keys.append("c12-physics")
+    if e.get("series") == "JEE NEET Hindi":
+        return ["jee-neet-hindi"]
     if e.get("series") == "JEE NEET":
         keys += [{"JEE Physics": "jee-physics", "JEE Chemistry": "jee-chemistry", "JEE Maths": "jee-maths",
                   "NEET Biology": "neet-biology"}.get(g, "jee-physics")]
@@ -214,7 +217,7 @@ def playlist_id(token, key, cache):
     if key in cache:
         return cache[key]
     title, desc = PLAYLISTS[key]
-    res = _yt(token, "POST", "playlists", {"snippet": {"title": title, "description": desc, "defaultLanguage": "hi" if key == "hindi" else "en"},
+    res = _yt(token, "POST", "playlists", {"snippet": {"title": title, "description": desc, "defaultLanguage": "hi" if key in ("hindi", "jee-neet-hindi") else "en"},
                                           "status": {"privacyStatus": "public"}}, {"part": "snippet,status"})
     cache[key] = res["id"]
     jsave(PLAYLISTS_FILE, cache)
@@ -319,8 +322,9 @@ def extend():
     data = jload(PLAN, {})
     plan, slots = data.get("plan", []), data.get("slots", {"Formula": "07:30", "extra": "13:30", "WHY": "18:30"})
     have = {e["drive_path"] for e in plan}
-    series_of = {"1": "WHY", "2": "WHY Hindi", "3": "Formula", "4": "Mistake Bank", "6": "Board Plan", "10": "JEE NEET"}
+    series_of = {"1": "WHY", "2": "WHY Hindi", "3": "Formula", "4": "Mistake Bank", "6": "Board Plan", "10": "JEE NEET", "11": "JEE NEET Hindi"}
     slots.setdefault("Comp", "21:00")
+    slots.setdefault("CompHi", "21:30")
     data["slots"] = slots
     import competitive as CP
     comp_on = CP.enabled()          # JEE/NEET Shorts join the plan only after the owner approved the pilot
@@ -328,7 +332,7 @@ def extend():
     first_day = (datetime.now(IST) + timedelta(days=2)).date()
     for rel, drive, cap in MB.items():
         num = drive.split(" ", 1)[0]
-        if not rel.endswith(".mp4") or drive in have or num not in series_of or (num == "10" and not comp_on):
+        if not rel.endswith(".mp4") or drive in have or num not in series_of or (num in ("10", "11") and not comp_on):
             continue
         s = series_of[num]
         lane = LANE.get(s, "extra")
@@ -339,7 +343,8 @@ def extend():
         title = {"WHY": f"{t} | {grp} #Shorts", "WHY Hindi": f"{t} | {grp} (हिंदी) #Shorts",
                  "Formula": f"{t.replace(' — Formula Flash', '')} – Formula Revision | {grp} #Shorts",
                  "Mistake Bank": f"Board Exam Mistake: {t.split('—', 1)[-1].strip()} | {grp} #Shorts",
-                 "JEE NEET": f"{t} | {grp} WHY? #Shorts"}.get(s, f"{t} | CBSE Board Exam 2027 #Shorts")
+                 "JEE NEET": f"{t} | {grp} WHY? #Shorts",
+                 "JEE NEET Hindi": f"{t} | {grp} (हिंदी) #Shorts"}.get(s, f"{t} | CBSE Board Exam 2027 #Shorts")
         e = {"date": day.isoformat(), "time": slots[lane], "series": s, "group": grp,
              "title": title if len(title) <= 100 else title[:97] + "…", "drive_path": drive}
         plan.append(e); have.add(drive); added.append(e)

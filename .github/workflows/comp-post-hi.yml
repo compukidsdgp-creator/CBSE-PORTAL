@@ -1,0 +1,69 @@
+name: JEE/NEET WHY? Hindi reel (Mon + Tue + Thu + Sat 7 PM — exact time from cron-job.org)
+
+# Posts the next HINDI JEE/NEET WHY? reel (formula-posts/competitive/hindi) to Facebook + Instagram. Does nothing until the owner approves the pilot
+# (formula-posts/competitive/ENABLED) or on Sun/Wed/Fri (the CBSE WHY? days).
+on:
+  schedule:
+    - cron: '30 14 * * 1,2,4,6'     # fallback only (cron-job.org calls it at 13:30 UTC = 7 PM IST)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (true/false)'
+        required: false
+        default: 'false'
+      force:
+        description: 'Post even if one already went out today (true/false)'
+        required: false
+        default: ''
+concurrency:
+  group: comp-post-hi
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Due today?
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! python3 competitive.py due-hi; then echo "go=no" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.force }}" ]; then
+            echo "go=yes" >> $GITHUB_OUTPUT; exit 0
+          fi
+          [ "$(python3 already_posted_today.py comp-post-hi.yml)" = "yes" ] && echo "go=no" >> $GITHUB_OUTPUT || echo "go=yes" >> $GITHUB_OUTPUT
+      - name: Install page builder dependencies
+        if: steps.guard.outputs.go == 'yes'
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; } || true
+          pip install --quiet matplotlib numpy pillow || true
+      - name: Post
+        if: steps.guard.outputs.go == 'yes'
+        env:
+          FB_PAGE_ID:             ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN:   ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID:   ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          GITHUB_REPOSITORY:      ${{ github.repository }}
+          GITHUB_REF_NAME:        ${{ github.ref_name }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then python3 competitive.py post-hi --dry-run; else python3 competitive.py post-hi; fi
+      - name: Save progress
+        if: always() && github.event.inputs.dry_run != 'true' && steps.guard.outputs.go == 'yes'
+        run: |
+          git config user.name  "social-post-bot"
+          git config user.email "bot@cbsemock.org.in"
+          python3 reels_page.py || echo "::warning::Reel pages were not refreshed"
+          git add -A formula-posts/competitive jee-neet-why jee-neet-why-hindi why-reels formula-reels || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: JEE/NEET WHY? Hindi reel posted [skip ci]"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash -q origin main && git push -q origin main && exit 0
+            sleep $((i * 6))
+          done
