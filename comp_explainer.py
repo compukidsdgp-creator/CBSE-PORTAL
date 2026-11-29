@@ -82,7 +82,8 @@ def entries():
         chapter = mod.TAGS.split("·", 1)[-1].strip()
         hi = C.hindi_video(name)
         out.append({"name": name, "mod": mod, "exam": exam, "id": cid, "q": q, "slug": slug, "subj": subj,
-                    "chapter": chapter, "en": en, "hi": hi, "n": int(en.name.split("_", 1)[0])})
+                    "chapter": chapter, "en": en, "hi": hi, "n": int(en.name.split("_", 1)[0]),
+                    "num": en.name.split("_", 1)[0]})
     if changed:
         C.save_library(lib)
     out.sort(key=lambda d: d["n"])
@@ -107,9 +108,9 @@ def player(d, lang):
         return ""
     yt = yt_video("11 JEE & NEET WHY - Hindi/" if lang == "hi" else "10 JEE & NEET WHY/", fname)
     src = d["hi"] if lang == "hi" else d["en"]
-    thumb = f"../thumb/{d['n']}-{d['name']}.jpg"
-    if lang == "hi" and (ROOT / "jee-neet-why-hindi" / "thumb" / f"{d['n']}-{d['name']}-hi.jpg").exists():
-        thumb = f"../../jee-neet-why-hindi/thumb/{d['n']}-{d['name']}-hi.jpg"
+    thumb = f"../thumb/{d['num']}-{d['name']}.jpg"
+    if lang == "hi" and (ROOT / "jee-neet-why-hindi" / "thumb" / f"{d['num']}-{d['name']}-hi.jpg").exists():
+        thumb = f"../../jee-neet-why-hindi/thumb/{d['num']}-{d['name']}-hi.jpg"
     label = "हिंदी" if lang == "hi" else "English"
     if yt:
         vid = yt[0]
@@ -133,7 +134,7 @@ def page(d, all_items):
     desc = f"{d['q']} — {short} Watch the 1-minute {d['exam']} WHY? reel (English & Hindi) and read the step-by-step explanation."
     desc = re.sub(r"\s+", " ", desc)[:300]
     yt = yt_video("10 JEE & NEET WHY/", d["en"].name)
-    thumb_abs = f"{SITE}/jee-neet-why/thumb/{d['n']}-{d['name']}.jpg"
+    thumb_abs = f"{SITE}/jee-neet-why/thumb/{d['num']}-{d['name']}.jpg"
     video_ld = {"@type": "VideoObject", "name": d["q"], "description": desc, "thumbnailUrl": [thumb_abs],
                 "uploadDate": (yt[1].isoformat() if yt else first_date(d["en"])), "inLanguage": "en",
                 "publisher": {"@type": "Organization", "name": "CBSEMock", "url": SITE}}
@@ -155,7 +156,7 @@ def page(d, all_items):
     if len(more) < 3:
         more += [x for x in all_items if x["subj"] != subj and x["name"] != d["name"]][:6 - len(more)]
     more_html = "".join(
-        f'<a class="mc" href="../{x["slug"]}/"><img src="../thumb/{x["n"]}-{x["name"]}.jpg" alt="" loading="lazy" '
+        f'<a class="mc" href="../{x["slug"]}/"><img src="../thumb/{x["num"]}-{x["name"]}.jpg" alt="" loading="lazy" '
         f'width="120" height="213"><span><b>{E(x["q"])}</b><small>{E(x["subj"])} · {E(x["chapter"])}</small></span></a>'
         for x in more)
     tabs = ('<div class="tabs" role="tablist"><button class="on" data-t="en" role="tab">English</button>'
