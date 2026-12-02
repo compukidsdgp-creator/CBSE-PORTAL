@@ -75,6 +75,12 @@ def description(drive_path):
     return body[:4900]
 
 
+def yt_safe(s):
+    """YouTube refuses '<' and '>' anywhere in a title or description (invalidDescription / invalidTitle).
+    Swap them for the look-alike full-width signs, so 'LP–LP > LP–BP' still reads the same."""
+    return s.replace("<", "＜").replace(">", "＞")
+
+
 # ── Google auth + upload ─────────────────────────────────────────────────────
 def access_token():
     need = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
@@ -96,6 +102,7 @@ def upload(token, video, title, desc, publish_at=None):
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "embeddable": True}
     if publish_at:
         status["publishAt"] = publish_at.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    title, desc = yt_safe(title), yt_safe(desc)     # YouTube rejects "<" and ">" in titles and descriptions
     meta = {"snippet": {"title": title[:100], "description": desc, "tags": TAGS, "categoryId": "27",
                         "defaultLanguage": "hi" if re.search(r"[ऀ-ॿ]", title) else "en"},
             "status": status}
