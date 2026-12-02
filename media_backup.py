@@ -284,6 +284,20 @@ def upload(entries, conf, source):
     entries = keep
     done = manifest()
     todo = [e for e in entries if not (e[3] in done and done[e[3]]["drive_path"] == e[1] and done[e[3]]["md5"] == md5(e[0]))]
+    # Second guard: never replace a Drive video/image with a much smaller file at the same path (that is a light copy).
+    if todo:
+        ls0 = subprocess.run(["rclone", "--config", str(conf), "lsjson", "-R", "--files-only", REMOTE],
+                             capture_output=True, text=True)
+        rsize = {e["Path"]: e.get("Size", 0) for e in json.loads(ls0.stdout or "[]")}
+        safe = []
+        for e in todo:
+            big = rsize.get(e[1], 0)
+            if Path(e[0]).suffix.lower() in MEDIA and big and Path(e[0]).stat().st_size < big * 0.7:
+                print(f"::warning::[backup] NOT replacing {e[1]} ({big / 1e6:.1f} MB in Drive) with a smaller "
+                      f"{Path(e[0]).stat().st_size / 1e6:.1f} MB file — looks like a light copy")
+                continue
+            safe.append(e)
+        todo = safe
     print(f"[backup] {len(entries)} file(s) · {len(todo)} new or changed")
     stage = Path(tempfile.mkdtemp(prefix="stage_"))
     want = {}
