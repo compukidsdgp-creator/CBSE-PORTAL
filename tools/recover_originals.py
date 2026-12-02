@@ -53,9 +53,18 @@ def access_token(conf):
 
 
 def api(token, url):
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+    import time
+    import urllib.error
+    for attempt in range(6):
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="ignore")[:400]
+            if e.code in (403, 429, 500, 503) and ("rate" in body.lower() or e.code != 403) and attempt < 5:
+                time.sleep(4 * 2 ** attempt); continue
+            raise RuntimeError(f"HTTP {e.code}: {body}")
 
 
 def from_drive_revisions(conf, token, drive_path, want):
