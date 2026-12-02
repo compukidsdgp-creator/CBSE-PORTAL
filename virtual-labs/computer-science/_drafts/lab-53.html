@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Binary File and Pickle Record Explorer — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Real Python binary-file lab: pickle student records into student.dat, search a roll number, update marks with seek(), and read every byte and the file pointer.">
+<meta name="cbse-lab-standard" content="2026-11">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-53.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Binary file and pickle record explorer in Python — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-53.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Binary files in Python","pickle.dump() and pickle.load()","Binary file modes wb, rb, ab and rb+","Searching a record in a binary file","Updating a record with tell() and seek()","EOFError at the end of a binary file","Size of a pickled record"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab code{background:#1d2c45;color:#ffe9a8}
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:#93a6bf}
+.py{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#c9d6e6;background:#101a2b;border:1px solid #23344d;border-radius:99px;padding:5px 12px}
+.py i{width:9px;height:9px;border-radius:50%;background:#6b7a90;display:inline-block}
+.py.load i{background:#e8cc6a;animation:blink 1s infinite}.py.ok i{background:#4cc2a4}.py.bad i{background:#ff8a80}
+@keyframes blink{50%{opacity:.25}}
+.row2{display:grid;grid-template-columns:1fr 360px;gap:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* editor */
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+#code{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;min-height:620px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+.ed:focus-within{border-color:var(--gold)}
+.lock{margin-top:8px;border:1px dashed #3a5276;border-radius:12px;padding:8px 12px;font:13px/1.55 'JetBrains Mono',monospace;color:#9fb3cc;background:#0d1524;overflow-x:auto;white-space:pre}
+.lock b{font-family:Inter,sans-serif;color:#e8cc6a;font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px;white-space:normal}
+.cardops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.op{font:700 13px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:8px;background:#182a45;border:1px solid #33496a;color:#dfe8f3}
+.op.cur{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+.hintbox li{margin-left:18px}
+.rc{width:100%;border-collapse:collapse;font:13px/1.5 'JetBrains Mono',monospace;margin-top:4px}
+.rc th{font:700 12px Inter,sans-serif;color:#93a6bf;text-align:left;padding:4px 6px;border-bottom:1px solid #23344d}
+.rc td{padding:5px 6px;border-top:1px solid #1e2d44;color:#dfe8f3}
+.rc tr.tg td{color:#ffe9a8}
+/* trace */
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button:hover{background:#21385c}.ctrl button:active{transform:translateY(1px)}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.now{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.84rem;margin-top:4px;color:#c9d6e6}
+.now .mono{background:#0a101b;border:1px solid #2b3e5a;border-radius:8px;padding:4px 10px;color:#ffe9a8;overflow-x:auto;max-width:100%;white-space:pre}
+.tgrid{display:grid;grid-template-columns:1fr 470px;gap:12px;margin-top:12px}
+@media(max-width:1060px){.tgrid{grid-template-columns:1fr 400px}}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}.tgrid .memp{order:-1}}
+.cv{overflow-x:auto;max-height:430px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch;position:relative}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.drv{background:rgba(232,204,106,.05);color:#b9c7d8}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.cv li.cur::before{color:var(--gold2);font-weight:700}
+.cv li.err{background:rgba(255,100,80,.18);box-shadow:inset 4px 0 0 #ff6b57}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:4px 2px 0}
+.card .swipe{color:var(--muted)}
+@media(max-width:700px){.swipe{display:block}}
+#con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:110px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#con .new{color:#ffe9a8;background:rgba(232,204,106,.12)}
+#con .err{color:#ffab9e}
+#con .dim{color:#5f7390}
+/* the binary file: hex dump with file pointer */
+.hxwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#05080e;border:1px solid #1f2d42;padding:8px 6px 10px;max-height:440px;overflow-y:auto}
+.hx{font:13px/1 'JetBrains Mono',monospace;min-width:max-content}
+.hr{display:flex;align-items:stretch;white-space:nowrap}
+.hr.hd{color:#56688a;font-size:12px;border-bottom:1px solid #1f2d42;margin-bottom:4px}
+.hr .off{flex:0 0 42px;text-align:right;padding:6px 8px 6px 0;color:#7f93b0;font-size:12px}
+.hr .b{flex:0 0 25px;text-align:center;padding:6px 0;color:#cfe0f5;position:relative;border-radius:3px}
+.hr.hd .b,.hr.hd .asc{color:#56688a;padding-top:2px;padding-bottom:6px}
+.hr .b.z{color:#4d5f7a}
+.hr .asc{padding:6px 0 6px 10px;color:#9ff0d0;letter-spacing:0;display:flex}
+.hr .asc span{width:8px;text-align:center;border-radius:2px}
+.hr .asc span.np{color:#3f506a}
+.b.r0,.asc span.r0{background:rgba(232,204,106,.16)}.b.r1,.asc span.r1{background:rgba(95,168,255,.17)}
+.b.mv,.asc span.mv{background:rgba(232,204,106,.5)!important;color:#fff}
+.b.wr,.asc span.wr{background:rgba(76,194,164,.5)!important;color:#fff}
+.hr .b.mv,.hr .b.wr{color:#fff}
+.b.ptr{box-shadow:inset 3px 0 0 #ff4d4d}
+.b.ptr::before{content:'';position:absolute;left:-4px;top:-3px;border:5px solid transparent;border-top:7px solid #ff4d4d}
+.b.eof{color:#ff8a80;font-size:12px}
+.hxleg{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:#93a6bf;margin-top:8px}
+.hxleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.hxread{font:13px/1.5 'JetBrains Mono',monospace;color:#ffe9a8;margin-top:6px;min-height:1.5em}
+.recs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.recs span{font:700 12px 'JetBrains Mono',monospace;border-radius:6px;padding:4px 8px;border:1px solid #33496a;color:#dfe8f3}
+.recs span.r0{background:rgba(232,204,106,.16)}.recs span.r1{background:rgba(95,168,255,.17)}
+.fh{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.fh span{font:700 12px 'JetBrains Mono',monospace;background:#182a45;border:1px solid #33496a;border-radius:6px;padding:4px 8px;color:#dfe8f3}
+.fh span.cl{opacity:.6;text-decoration:line-through}
+.locals{width:100%;border-collapse:collapse;font:13px/1.5 'JetBrains Mono',monospace;margin-top:8px}
+.locals td{border-top:1px solid #1e2d44;padding:5px 6px;color:#dfe8f3;word-break:break-all}
+.locals td:first-child{color:#8fc1ff;width:30%;word-break:normal}
+.frames{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:#93a6bf;margin-top:6px}
+.frames span{font:700 12px 'JetBrains Mono',monospace;background:#182a45;border:1px solid #33496a;border-radius:6px;padding:3px 8px;color:#dfe8f3}
+.frames span:last-child{border-color:var(--gold);color:#ffe9a8}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:820px;font-size:.88rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs tfoot td{font-weight:800;background:var(--soft);font-family:'JetBrains Mono',monospace}
+.obs input,.sx input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:.95rem;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:40px;width:74px;text-align:center}
+.obs input.wide,.sx input.wide{width:120px}
+.obs input.bad,.sx input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good,.sx input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.sx{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;font-size:.9rem;align-items:center}
+.sx label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green);grid-column:1/-1}
+.rbox.true b{font-size:.95rem;white-space:pre-wrap;display:block;margin-top:4px}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.95rem;overflow-x:auto}
+pre.py3{font:13.5px/1.55 'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.mt{overflow-x:auto}
+table.modes{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
+.modes th,.modes td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.modes th{background:var(--soft);font-size:.8rem}
+.modes td:first-child{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .ptrB{animation:ptr 8s steps(1) infinite}
+@keyframes ptr{0%{transform:translate(0,0)}12.5%{transform:translate(27px,0)}25%{transform:translate(54px,0)}37.5%{transform:translate(81px,0)}50%{transform:translate(108px,0)}62.5%{transform:translate(135px,0)}75%{transform:translate(162px,0)}87.5%{transform:translate(189px,0)}100%{transform:translate(0,0)}}
+.sceneB .flowB{stroke-dasharray:6 7;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.sceneB .cardB{animation:lift 3.2s ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(-5px)}}
+.sceneB .litB{animation:lit 1.6s ease-in-out infinite alternate}
+@keyframes lit{from{opacity:.25}to{opacity:.85}}
+.sceneB .cur{animation:blink 1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.sceneB .ptrB,.sceneB .flowB,.sceneB .cardB,.sceneB .litB,.sceneB .cur,.py.load i{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.labbar,.op,.frames span,.note,.tab small,.hv .chips span,.crumb,.fh span,.swipe,.hxleg,.recs span,.rc th,.hr .off,.hr.hd{font-size:12px}
+ #code,.obs input,.sx input{font-size:16px}.gut{font-size:16px}
+ #code{min-height:560px}.lock{font-size:13px}.ctrl button{font-size:.8rem}
+ .lab{padding:10px}.panel{padding:10px}.hr .b{flex-basis:24px}.hr .off{flex-basis:36px;padding-right:6px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › Binary file &amp; pickle</nav>
+   <div class="eyebrow">Experiment · Python editor + student.dat</div>
+   <h1><span class="g1">Binary Files</span><span class="g2">pickling student records in Python</span></h1>
+   <p>Complete three binary-file functions, run them in real Python inside your browser and watch every byte of student.dat being written, searched and updated while the file pointer moves. Then measure each record like a practical file.</p>
+   <div class="chips"><span>Class 12 · CS 083 · File handling</span><span>Practical file: search &amp; update</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Open the editor ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a414b"/><stop offset="1" stop-color="#1b1f26"/></linearGradient>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a525d"/><stop offset=".5" stop-color="#b9c1cc"/><stop offset="1" stop-color="#4a525d"/></linearGradient>
+ <linearGradient id="b-paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf7ea"/><stop offset="1" stop-color="#e3dbc3"/></linearGradient>
+ <linearGradient id="b-disk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a40"/><stop offset="1" stop-color="#0b121e"/></linearGradient>
+ <radialGradient id="b-scr" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#13213a"/><stop offset="1" stop-color="#070c15"/></radialGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".33"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="b-lamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<ellipse cx="210" cy="160" rx="240" ry="150" fill="url(#b-glow)"/>
+<ellipse cx="590" cy="150" rx="190" ry="140" fill="url(#b-lamp)"/>
+<!-- monitor with the Python editor -->
+<path d="M180 270 h60 l14 30 h-88z" fill="url(#b-steel)"/>
+<rect x="20" y="38" width="380" height="234" rx="12" fill="url(#b-bez)" stroke="#59626e"/>
+<rect x="32" y="50" width="356" height="206" rx="4" fill="url(#b-scr)"/>
+<rect x="32" y="50" width="356" height="18" fill="#1b2638"/><circle cx="44" cy="59" r="3.5" fill="#ff6b57"/><circle cx="56" cy="59" r="3.5" fill="#e8cc6a"/><circle cx="68" cy="59" r="3.5" fill="#4cc2a4"/>
+<text x="210" y="63" fill="#8ea2bd" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">binary_lab.py — Python 3.12</text>
+<g font-family="JetBrains Mono,monospace" font-size="12.5">
+ <text x="44" y="90"><tspan fill="#ff9d7a">import</tspan><tspan fill="#d7e1ee"> pickle</tspan></text>
+ <text x="44" y="114"><tspan fill="#ff9d7a">with</tspan><tspan fill="#d7e1ee"> open(</tspan><tspan fill="#9ff0d0">"student.dat"</tspan><tspan fill="#d7e1ee">, </tspan><tspan fill="#9ff0d0">"wb"</tspan><tspan fill="#d7e1ee">) </tspan><tspan fill="#ff9d7a">as</tspan><tspan fill="#d7e1ee"> f:</tspan></text>
+ <text x="70" y="136"><tspan fill="#ff9d7a">for</tspan><tspan fill="#d7e1ee"> rec </tspan><tspan fill="#ff9d7a">in</tspan><tspan fill="#d7e1ee"> records:</tspan></text>
+ <text x="96" y="158" fill="#d7e1ee">pickle.<tspan fill="#8fc1ff">dump</tspan>(rec, f)</text>
+ <rect class="litB" x="40" y="145" width="250" height="19" rx="3" fill="#e8cc6a" opacity=".2"/>
+ <text x="44" y="190" fill="#5f7390">&gt;&gt;&gt; f.tell()</text>
+ <text x="44" y="214" fill="#7fe0b8">27</text><rect class="cur" x="66" y="203" width="7" height="14" fill="#e8cc6a" opacity=".8"/>
+ <text x="44" y="240" fill="#5f7390"># record = 23 + letters bytes</text>
+</g>
+<rect x="90" y="306" width="240" height="16" rx="4" fill="#2d333c" stroke="#59626e"/>
+<path d="M100 314h220" stroke="#59626e" stroke-dasharray="10 4" stroke-width="5"/>
+<!-- record card: the Python list being pickled -->
+<g class="cardB">
+ <rect x="474" y="52" width="232" height="70" rx="6" fill="#000" opacity=".25" transform="translate(5 5)"/>
+ <rect x="474" y="52" width="232" height="70" rx="6" fill="url(#b-paper)"/>
+ <rect x="474" y="52" width="232" height="20" rx="6" fill="#e7dfc7"/>
+ <text x="486" y="66" fill="#5a4d2e" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">rec  (Python list)</text>
+ <text x="590" y="102" fill="#2a2418" font-family="JetBrains Mono,monospace" font-size="17" font-weight="700" text-anchor="middle">[12, "Asha", 78]</text>
+</g>
+<path class="flowB" d="M590 132 V168" stroke="#e8cc6a" stroke-width="2.5" fill="none"/>
+<path d="M582 164 l8 10 l8 -10z" fill="#e8cc6a"/>
+<text x="600" y="156" fill="#e8cc6a" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">pickle.dump()</text>
+<!-- student.dat as bytes on disk -->
+<rect x="440" y="180" width="300" height="104" rx="10" fill="url(#b-disk)" stroke="#33496a"/>
+<text x="452" y="198" fill="#93a6bf" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">student.dat · 'wb'</text>
+<g font-family="JetBrains Mono,monospace" font-size="12" text-anchor="middle">
+ <rect x="452" y="210" width="243" height="26" fill="#e8cc6a" opacity=".16"/>
+ <rect x="695" y="210" width="27" height="26" fill="#5fa8ff" opacity=".18"/>
+ <rect x="452" y="240" width="270" height="26" fill="#5fa8ff" opacity=".18"/>
+ <g fill="#cfe0f5">
+  <text x="465" y="228">80</text><text x="492" y="228">04</text><text x="519" y="228">95</text><text x="546" y="228">10</text><text x="573" y="228">00</text><text x="600" y="228">…</text><text x="627" y="228">5d</text><text x="654" y="228">94</text><text x="681" y="228">2e</text><text x="708" y="228">80</text>
+  <text x="465" y="258">04</text><text x="492" y="258">95</text><text x="519" y="258">11</text><text x="546" y="258">…</text><text x="573" y="258">4b</text><text x="600" y="258">05</text><text x="627" y="258">8c</text><text x="654" y="258">05</text><text x="681" y="258">4b</text><text x="708" y="258">61</text>
+ </g>
+ <g class="ptrB"><path d="M452 206 l7 0 l-3.5 6z" fill="#ff4d4d"/><rect x="452" y="210" width="2.5" height="26" fill="#ff4d4d"/></g>
+</g>
+<text x="210" y="28" class="tB">PYTHON EDITOR</text><text x="590" y="40" class="tB">RECORD → BYTES</text><text x="590" y="300" class="tB" style="font-size:11px">STUDENT.DAT · FILE POINTER ▼</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Complete 7 blanks</li><li><b>2</b>Run &amp; trace student.dat</li><li><b>3</b>Record &amp; graph</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Python editor, student.dat byte view and file pointer">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="code" role="tab" type="button"><b>Step 1 · Complete the code</b><small>Fill the 7 blanks, then run the tests</small></button>
+   <button class="tab" data-mode="trace" role="tab" type="button"><b>Step 2 · Run &amp; trace student.dat</b><small>Watch the bytes and the file pointer</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labbar"><span class="py" id="py"><i></i><span id="pyTxt">Python not loaded yet</span></span><span>File card <b class="mono" id="taskId" style="color:#e8cc6a">B-?</b> · your code really runs in Python (Pyodide)</span></div>
+
+  <div id="codeMode" class="row2">
+   <div class="panel">
+    <h4><span>binary_lab.py — your functions</span><span>edit freely</span></h4>
+    <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea></div>
+    <div class="lock" id="lockBox"></div>
+   </div>
+   <div class="panel">
+    <h4><span>Test bench</span><span id="testTag">not run</span></h4>
+    <div class="tools" style="margin-top:0">
+     <button class="btn gold" id="runTests" type="button">▶ Run tests</button>
+     <button class="btn ghost" id="hintBtn" type="button">💡 Hint</button>
+     <button class="btn ghost" id="resetCode" type="button">↺ Reset code</button>
+    </div>
+    <div class="hintbox" id="hints" hidden></div>
+    <ul class="tests" id="tests"></ul>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+    <h4 style="margin-top:12px"><span>Program output (tests)</span></h4>
+    <pre id="tout" style="font:13px/1.5 'JetBrains Mono',monospace;background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:8px 10px;min-height:48px;max-height:160px;overflow:auto;white-space:pre-wrap;color:#cfe3d5"></pre>
+    <h4 style="margin-top:12px"><span>Records on this file card</span><span id="cardTag"></span></h4>
+    <table class="rc" id="cardRecs"></table>
+    <p class="note" style="color:#93a6bf;margin-top:6px" id="cardNote"></p>
+   </div>
+  </div>
+
+  <div id="traceMode" hidden>
+   <div class="panel">
+    <h4><span id="opNow">Statement – of –</span><span id="stepNow">step 0 / 0</span></h4>
+    <div class="cardops" id="cardOps"></div>
+    <div class="tools" style="margin:0 0 10px">
+     <button class="btn gold" id="runTrace" type="button">▶ Run &amp; record trace</button>
+     <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+     <span style="flex:1"></span>
+     <button class="btn ghost" id="newTask" type="button">↺ New file card</button>
+    </div>
+    <div class="msg" id="msg2" aria-live="polite" style="margin:0 0 8px"></div>
+    <div class="ctrl" id="ctrl">
+     <button type="button" data-a="op-" aria-label="Previous pointer move">⏮ ptr</button>
+     <button type="button" data-a="ln-" aria-label="Previous step">◀ step</button>
+     <button type="button" data-a="play" class="play" id="playBtn" aria-label="Play">▶ play</button>
+     <button type="button" data-a="ln+" aria-label="Next step">step ▶</button>
+     <button type="button" data-a="op+" aria-label="Next pointer move">ptr ⏭</button>
+    </div>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Trace step">
+    <div class="now"><span>Next line to run:</span><span class="mono" id="nowLine">—</span></div>
+   </div>
+   <div class="tgrid">
+    <div style="min-width:0">
+     <div class="panel">
+      <h4><span>Code (current line highlighted)</span><span>arrow keys step</span></h4>
+      <div class="cv" id="cv" tabindex="0" aria-label="Program trace"><ol id="cvl"></ol></div>
+      <div class="swipe">⟷ swipe the code sideways for long lines</div>
+     </div>
+     <div class="panel" style="margin-top:12px">
+      <h4><span>Console (output so far)</span><span id="conTag"></span></h4>
+      <pre id="con"></pre>
+     </div>
+    </div>
+    <div class="panel memp">
+     <h4><span>student.dat · bytes on the disk</span><span id="flTag"></span></h4>
+     <div class="hxwrap" id="hxwrap"><div class="hx" id="hx"></div></div>
+     <div class="swipe">⟷ swipe the bytes sideways if they are cut off</div>
+     <div class="hxleg"><span><i style="background:#ff4d4d"></i>▼ file pointer (next byte)</span><span><i style="background:rgba(232,204,106,.6)"></i>bytes just read</span><span><i style="background:rgba(76,194,164,.6)"></i>bytes just written</span></div>
+     <p class="note" style="color:#93a6bf;margin-top:6px">Byte position = row number (left) + column number (top). Positions start at 0.</p>
+     <div class="hxread" id="hxread"></div>
+     <div class="recs" id="recs"></div>
+     <div class="fh" id="handles"></div>
+     <div class="frames" id="frames"></div>
+     <table class="locals" id="locals"></table>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 6</span></h2>
+  <p class="lead">Fill one row for each record in <span class="mono">student.dat</span>, in the order the final loop reads them. <b>Start byte</b> is where the pointer ▼ stands just before <span class="mono">pickle.load(f)</span> reads the record; <b>end byte</b> is where it stands just after. Read both from the byte view (row + column). Roll, name and marks are the values in the file <b>after</b> the update.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Record<br>no.</th><th>Start byte<br>(pointer before load)</th><th>End byte<br>(pointer after load)</th><th>Size (bytes)<br>= end − start</th><th>Roll<br>no.</th><th>Name</th><th>Letters<br>in name</th><th>Marks<br>(after update)</th></tr></thead>
+   <tbody id="tb"></tbody>
+   <tfoot id="tf"></tfoot>
+  </table></div>
+  <div class="swipe">⟷ swipe the table sideways</div>
+  <div class="sx" id="sx"></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">The first graph appears after 5 correct rows; the file map is drawn from whatever you have typed.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="600" height="450"></canvas><figcaption><b>Record size vs letters in the name.</b> A straight line: its slope is the bytes used per letter and its y-intercept is the fixed overhead pickle adds to every record.</figcaption></figure>
+   <figure><canvas id="g2" width="600" height="450"></canvas><figcaption><b>File map of student.dat.</b> Your start and end bytes for each record. Records written by pickle.dump() lie back to back, so there should be no gap (red) and no overlap.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Size of student.dat (table)</small><b id="rT">—</b></div>
+   <div class="rbox"><small>Records stored</small><b id="rN">—</b></div>
+   <div class="rbox"><small>Name found for roll</small><b id="rS">—</b></div>
+   <div class="rbox"><small>Overhead per record (intercept)</small><b id="rG1">—</b></div>
+   <div class="rbox"><small>Bytes per letter (slope)</small><b id="rG2">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Python's actual student.dat</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal Python's actual file</button><span class="note" id="err"></span></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To write a Python program that (a) creates a binary file <code>student.dat</code> of student records [roll number, name, marks] using <code>pickle</code>, (b) searches for a given roll number and displays the name, or a suitable message if it is not found, and (c) updates the marks of a given roll number in the file.</p>
+    <h3>Requirements</h3>
+    <p>A computer or phone with a web browser; Python 3 (here Python 3.12 running in the browser through Pyodide) with its standard <code>pickle</code> module; the records on this session's file card.</p>
+    <h3>Theory</h3>
+    <p>A <b>binary file</b> stores data exactly as bytes (values 0–255), with no conversion to readable characters and no line endings. A Python object such as a list cannot be written to a file directly; it must first be turned into bytes. This is called <b>pickling</b> (serialisation). Turning the bytes back into the same object is <b>unpickling</b>.</p>
+    <ul>
+     <li><code>pickle.dump(obj, f)</code> pickles <code>obj</code> and writes its bytes to the binary file object <code>f</code> at the pointer.</li>
+     <li><code>pickle.load(f)</code> reads <b>one</b> pickled object from the pointer onwards and returns it. When no bytes are left it raises <code>EOFError</code>, so a loop that reads all records is written as <code>while True:</code> inside <code>try … except EOFError</code>.</li>
+     <li><code>f.tell()</code> returns the position of the file pointer, counted in bytes from the start (0). <code>f.seek(pos)</code> moves the pointer to byte <code>pos</code>.</li>
+    </ul>
+    <div class="mt"><table class="modes">
+     <tr><th>Mode</th><th>Meaning</th><th>If the file is missing</th></tr>
+     <tr><td>"rb"</td><td>read only, pointer at 0</td><td>FileNotFoundError</td></tr>
+     <tr><td>"wb"</td><td>write; old contents erased</td><td>creates it</td></tr>
+     <tr><td>"ab"</td><td>append at the end</td><td>creates it</td></tr>
+     <tr><td>"rb+"</td><td>read and write, nothing erased, pointer at 0</td><td>FileNotFoundError</td></tr>
+     <tr><td>"wb+"</td><td>write and read; old contents erased</td><td>creates it</td></tr>
+    </table></div>
+    <p><b>Updating in place:</b> remember where a record starts with <code>pos = f.tell()</code>, read it with <code>load()</code> (the pointer is now at its end), change it, go back with <code>f.seek(pos)</code> and <code>dump()</code> it again. This is safe only when the new record has exactly the same number of bytes as the old one.</p>
+    <p><b>Size of one record.</b> Python 3.12 pickles with protocol 4. For a record such as <code>[12, "Asha", 78]</code> (roll and marks from 0 to 255, a name in English letters) the 27 bytes are:</p>
+    <p class="eq">80 04 | 95 + 8-byte length | 5d 94 28 | 4b 0c | 8c 04 A s h a | 94 | 4b 4e | 65 | 2e</p>
+    <p>PROTO 4 (2 bytes) · FRAME (9) · empty list, memo, mark (3) · roll (2) · name: 2 bytes + 1 byte per letter · memo (1) · marks (2) · APPENDS (1) · STOP <code>.</code> (1). So</p>
+    <p class="eq">size of a record = 23 + (letters in the name) bytes &nbsp;·&nbsp; file size = sum of all record sizes</p>
+    <p>A graph of size against letters is therefore a straight line with slope 1 byte per letter and intercept 23 bytes. Because marks from 0 to 255 always take 2 bytes, changing 64 to 91 does not change the size, which is why the update can overwrite the record in place.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Read the starter program. The functions <code>write_records()</code>, <code>search()</code> and <code>update_marks()</code> have seven blanks <code>___</code>.</li>
+     <li>Fill each blank with the right file mode, pickle function, exception or file method.</li>
+     <li>Press <b>Run tests</b>. Your code runs in real Python on small test files; read any error and its line number, correct the code and run again until every test passes.</li>
+     <li>Open Step 2 and press <b>Run &amp; record trace</b>. The locked file card writes this session's six records to <code>student.dat</code>, searches two roll numbers, updates one record and then reads every record back.</li>
+     <li>Step through the trace. <b>ptr ⏭</b> jumps to the next time the file pointer moves. Watch the bytes being written (green), read (gold), and the red pointer ▼.</li>
+     <li>In the final loop, stop on <code>print(pickle.load(f))</code> for each record and read the start byte, then step once and read the end byte. Copy the record from the console.</li>
+     <li>Fill the search result and the marks before the update, press <b>Check my table</b>, correct any flagged readings, then study the graphs and compare with Python's actual file.</li>
+    </ol>
+    <h3>Program (complete version)</h3>
+    <pre class="py3">import pickle
+
+def write_records(fname, recs):
+    with open(fname, "wb") as f:
+        for rec in recs:
+            pickle.dump(rec, f)
+
+def search(fname, roll):
+    with open(fname, "rb") as f:
+        try:
+            while True:
+                rec = pickle.load(f)
+                if rec[0] == roll:
+                    return rec[1]
+        except EOFError:
+            return None
+
+def update_marks(fname, roll, new_marks):
+    found = False
+    with open(fname, "rb+") as f:
+        try:
+            while True:
+                pos = f.tell()
+                rec = pickle.load(f)
+                if rec[0] == roll:
+                    rec[2] = new_marks
+                    f.seek(pos)
+                    pickle.dump(rec, f)
+                    found = True
+                    break
+        except EOFError:
+            pass
+    return found</pre>
+    <p class="note">Shown for revision. Try the lab before you look.</p>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Always open a pickle file in a binary mode (<code>"wb"</code>, <code>"rb"</code>, <code>"ab"</code>, <code>"rb+"</code>); text mode raises <code>TypeError</code> because pickle works with bytes.</li>
+     <li>Use <code>"wb"</code> only to create the file: it erases everything already in it. Use <code>"ab"</code> to add records and <code>"rb+"</code> to change them.</li>
+     <li>Catch <code>EOFError</code> when reading records in a loop; it is the normal signal that the file has ended, not a mistake.</li>
+     <li>Before overwriting a record, go back to its start with <code>seek()</code>; otherwise <code>dump()</code> writes over the next record.</li>
+     <li>Update in place only if the new record has the same size; otherwise read all records, change the list and write them again (or copy them to a temporary file).</li>
+     <li>Close the file (or use <code>with</code>) so that the buffered bytes are really written to the disk.</li>
+     <li>Unpickle only files you created or trust: loading a pickle can run code hidden in it.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>The byte sizes are for pickle protocol 4 (Python 3.8 to 3.13), roll numbers and marks from 0 to 255 and names in English letters. Larger numbers, Hindi names or another protocol change the sizes.</li>
+     <li>To show the file live, the lab flushes Python's write buffer after every step. A normal program may keep a few kilobytes in memory until <code>close()</code>.</li>
+     <li>The trace follows only the lines in the editor; <code>pickle.dump()</code> and <code>pickle.load()</code> each run in one step. A run is stopped after 6000 steps so an endless loop cannot freeze the page.</li>
+     <li>The first run downloads Python (a few megabytes), so it needs an internet connection. student.dat lives in the browser's memory, not on your device.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about binary files. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 Class 12 CS mock papers</a></li>
+   <li><a href="../../../resources/cs-xii.html">📘 Class 11 &amp; 12 CS portal</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-50.html">🧪 Text file read &amp; write (Lab 50)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-52.html">🧪 Text file lines &amp; words (Lab 52)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script type="text/x-python" id="pyh">
+import sys, io, json, traceback, os, pickle, types
+
+FN = "student.dat"
+BIN = (io.BufferedReader, io.BufferedWriter, io.BufferedRandom)
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() is not needed in this lab: the file card supplies the values")
+
+def _err(e):
+    if isinstance(e, SyntaxError):
+        return {"msg": "SyntaxError: %s (line %s)" % (e.msg, e.lineno), "line": e.lineno}
+    tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<lab>"]
+    ln = tb[-1].lineno if tb else None
+    return {"msg": "%s: %s" % (type(e).__name__, e) + (" (line %d)" % ln if ln else ""), "line": ln}
+
+def lab_setup(x=None):
+    if os.path.exists(FN):
+        os.remove(FN)
+    return "ok"
+
+def lab_truth(fname=FN):
+    recs = []
+    try:
+        data = open(fname, "rb").read()
+        with open(fname, "rb") as f:
+            while True:
+                s = f.tell()
+                try:
+                    r = pickle.load(f)
+                except EOFError:
+                    break
+                recs.append({"s": s, "e": f.tell(), "r": r[0], "n": r[1], "m": r[2]})
+        return json.dumps({"ok": True, "recs": recs, "size": os.path.getsize(fname), "proto": pickle.DEFAULT_PROTOCOL, "hex": data.hex()})
+    except Exception as e:
+        return json.dumps({"ok": False, "msg": "%s: %s" % (type(e).__name__, e)})
+
+def _r(v):
+    if isinstance(v, BIN) or isinstance(v, io.TextIOWrapper):
+        return "<file %r, mode %r%s>" % (v.name, v.mode, ", closed" if v.closed else "")
+    r = repr(v)
+    return r if len(r) <= 120 else r[:117] + "..."
+
+def lab_trace(src, limit=6000):
+    ev = []
+    fv = []
+    fvi = {}
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    try:
+        code = compile(src, "<lab>", "exec")
+    except SyntaxError as e:
+        return json.dumps({"ok": False, "err": _err(e), "ev": [], "fv": [], "out": ""})
+
+    def filebytes(frame):
+        f = frame
+        while f is not None and f.f_code.co_filename == "<lab>":
+            for v in list(f.f_locals.values()):
+                if isinstance(v, (io.BufferedWriter, io.BufferedRandom)) and not v.closed:
+                    try:
+                        v.flush()
+                    except Exception:
+                        pass
+            f = f.f_back
+        if not os.path.exists(FN):
+            return -1
+        with open(FN, "rb") as h:
+            hx = h.read().hex()
+        if hx not in fvi:
+            fvi[hx] = len(fv)
+            fv.append(hx)
+        return fvi[hx]
+
+    def snap(frame, kind, arg=None):
+        calls = []
+        f = frame
+        while f is not None and f.f_code.co_filename == "<lab>":
+            calls.append(f.f_code.co_name)
+            f = f.f_back
+        loc = []
+        files = []
+        L = frame.f_locals
+        for k, v in L.items():
+            if k.startswith("__") or isinstance(v, types.ModuleType) or (callable(v) and not isinstance(v, io.IOBase)):
+                continue
+            if isinstance(v, BIN) or isinstance(v, io.TextIOWrapper):
+                t = None
+                if not v.closed:
+                    try:
+                        t = v.tell()
+                    except Exception:
+                        t = None
+                files.append([k, v.name, v.mode, v.closed, t])
+            loc.append([k, _r(v)])
+        m = frame
+        while m.f_back is not None and m.f_back.f_code.co_filename == "<lab>":
+            m = m.f_back
+        e = {"l": frame.f_lineno, "k": kind, "c": calls[::-1], "o": len(out.getvalue()), "v": loc, "f": files,
+             "fv": filebytes(frame), "ml": m.f_lineno if m.f_code.co_name == "<module>" else None}
+        if kind == "return":
+            e["r"] = _r(arg)
+        ev.append(e)
+        if len(ev) > limit:
+            raise RuntimeError("stopped after %d steps: check for an endless loop" % limit)
+
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event in ("line", "return"):
+            snap(frame, event, arg)
+        return tr
+
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    sys.settrace(tr)
+    try:
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    end = {"l": None, "k": "end", "c": [], "o": len(out.getvalue()), "v": [], "f": [], "fv": -1}
+    if os.path.exists(FN):
+        with open(FN, "rb") as h:
+            hx = h.read().hex()
+        if hx not in fvi:
+            fvi[hx] = len(fv)
+            fv.append(hx)
+        end["fv"] = fvi[hx]
+    ev.append(end)
+    return json.dumps({"ok": err is None, "err": err, "ev": ev, "fv": fv, "out": out.getvalue()})
+
+def _mk(name, recs):
+    with open(name, "wb") as f:
+        for r in recs:
+            pickle.dump(r, f)
+
+def _readall(name):
+    got = []
+    try:
+        with open(name, "rb") as f:
+            while True:
+                try:
+                    got.append(pickle.load(f))
+                except EOFError:
+                    break
+    except Exception as e:
+        return "corrupt (%s)" % type(e).__name__
+    return got
+
+def lab_test(src):
+    out = io.StringIO()
+    g = {"__name__": "lab_test", "input": _no_input}
+    res = []
+    cnt = [0]
+
+    def guard(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line":
+            cnt[0] += 1
+            if cnt[0] > 20000:
+                raise RuntimeError("stopped after 20000 steps: check for an endless loop")
+        return guard
+
+    def arm():
+        cnt[0] = 0
+        sys.settrace(guard)
+
+    def capture(fn, *a):
+        buf = io.StringIO()
+        o2 = sys.stdout
+        sys.stdout = buf
+        try:
+            r = fn(*a)
+        finally:
+            sys.stdout = o2
+        return r, buf.getvalue()
+
+    old = sys.stdout
+    sys.stdout = out
+    try:
+        try:
+            arm()
+            exec(compile(src, "<lab>", "exec"), g)
+        except BaseException as e:
+            return json.dumps({"load": _err(e), "res": [], "out": out.getvalue()})
+        finally:
+            sys.settrace(None)
+        names = ("write_records", "search", "update_marks")
+        miss = [n for n in names if not callable(g.get(n))]
+        if miss:
+            return json.dumps({"load": {"msg": "Missing function(s): " + ", ".join(miss), "line": None}, "res": [], "out": out.getvalue()})
+        write_records, search, update_marks = (g[n] for n in names)
+
+        def T(name, fn):
+            try:
+                arm()
+                why = fn()
+                res.append([name, not why, why or ""])
+            except Exception as e:
+                m = _err(e)["msg"]
+                if "___" in m:
+                    m += " (a blank ___ is still empty)"
+                elif isinstance(e, UnicodeDecodeError) or (isinstance(e, TypeError) and ("bytes" in m or "str" in m)):
+                    m += " (pickle works with bytes: the file must be opened in a binary mode such as \"wb\" or \"rb\")"
+                elif isinstance(e, EOFError):
+                    m += " (EOFError escaped: pickle.load() raises it at the end of the file, so catch it with except EOFError)"
+                res.append([name, False, m])
+            finally:
+                sys.settrace(None)
+
+        A = [[4, "Asha", 70], [9, "Kabir", 55], [15, "Zoya", 88]]
+
+        def t1():
+            _mk("_t1.dat", [[99, "OLD", 1]])
+            recs = [[1, "Ravi", 50], [2, "Meera", 61], [3, "Om", 72]]
+            capture(write_records, "_t1.dat", recs)
+            got = _readall("_t1.dat")
+            if got == recs:
+                return
+            if got == []:
+                return "nothing was stored: write each record with pickle.dump(rec, f) (pickle.dumps() only returns the bytes)"
+            if isinstance(got, list) and got[:1] == [[99, "OLD", 1]]:
+                return "the old record is still in the file: \"ab\" appends; use \"wb\" so the file is created afresh"
+            return "the file should hold the 3 records in order, but it holds %r" % (got,)
+
+        def t2():
+            _mk("_t2.dat", A)
+            a, _ = capture(search, "_t2.dat", 15)
+            if a != "Zoya":
+                if a == "Asha":
+                    return "for roll 15 it returned 'Asha': return rec[1] only when rec[0] == roll"
+                return "roll 15 is the third record, so it should return 'Zoya', but it returned %r" % (a,)
+            b, _ = capture(search, "_t2.dat", 7)
+            if b is not None:
+                return "roll 7 is not in the file, so it should return None, but it returned %r" % (b,)
+
+        def t3():
+            _mk("_t3.dat", A)
+            size0 = os.path.getsize("_t3.dat")
+            ok, _ = capture(update_marks, "_t3.dat", 9, 99)
+            got = _readall("_t3.dat")
+            exp = [[4, "Asha", 70], [9, "Kabir", 99], [15, "Zoya", 88]]
+            if got != exp:
+                if got == []:
+                    return "the file became empty: opening it with \"wb\" erases it, keep \"rb+\""
+                if isinstance(got, list) and len(got) == 3 and got[1] == A[1] and got[2][0] == 9:
+                    return "the new record was written over the NEXT record: after load() the pointer is at the end of the record, so go back with f.seek(pos) first"
+                if got == A:
+                    return "the file did not change: the record must be dumped back into the file after rec[2] = new_marks"
+                return "after update_marks(…, 9, 99) the file should hold %r, but it holds %r" % (exp, got)
+            if os.path.getsize("_t3.dat") != size0:
+                return "the file size changed: the record must overwrite itself, not be added at the end"
+            if ok is not True:
+                return "the marks were changed, so it should return True, but it returned %r" % (ok,)
+            _mk("_t3.dat", A)
+            ok2, _ = capture(update_marks, "_t3.dat", 50, 60)
+            if ok2 is not False:
+                return "roll 50 is not in the file, so it should return False, but it returned %r" % (ok2,)
+            if _readall("_t3.dat") != A:
+                return "the file changed although roll 50 is not in it"
+
+        T("write_records() stores every record with pickle", t1)
+        T("search() returns the name, or None if not found", t2)
+        T("update_marks() changes one record in place", t3)
+        return json.dumps({"load": None, "res": res, "out": out.getvalue()})
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+        for n in ("_t1.dat", "_t2.dat", "_t3.dat"):
+            try:
+                os.remove(n)
+            except OSError:
+                pass
+</script>
+<script>
+(function(){
+'use strict';
+/* ───────── setup ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';   // pinned Python 3.12 runtime
+var KEY='cbse-lab-cs53';
+var NR=6;
+var STARTER=[
+'# Binary file of student records: [roll, name, marks]',
+'import pickle',
+'',
+'def write_records(fname, recs):',
+'    # store the records one after another in a binary file',
+'    with open(fname, "___") as f:       # (1) write, binary mode',
+'        for rec in recs:',
+'            pickle.___(rec, f)          # (2) object -> bytes in the file',
+'',
+'def search(fname, roll):',
+'    # return the name for this roll number, or None if not found',
+'    with open(fname, "___") as f:       # (3) read, binary mode',
+'        try:',
+'            while True:',
+'                rec = pickle.___(f)     # (4) bytes -> one record',
+'                if rec[0] == roll:',
+'                    return rec[1]',
+'        except ___:                     # (5) raised at the end of the file',
+'            return None',
+'',
+'def update_marks(fname, roll, new_marks):',
+'    # change the marks of one record inside the file',
+'    found = False',
+'    with open(fname, "rb+") as f:       # read + write, nothing erased',
+'        try:',
+'            while True:',
+'                pos = f.___()           # (6) byte where this record starts',
+'                rec = pickle.load(f)',
+'                if rec[0] == roll:',
+'                    rec[2] = new_marks',
+'                    f.___(pos)          # (7) jump back to that byte',
+'                    pickle.dump(rec, f)',
+'                    found = True',
+'                    break',
+'        except EOFError:',
+'            pass',
+'    return found'].join('\n');
+var HINTS=[
+ 'Blank (1): the mode that creates a file for writing bytes. Text writing is "w"; add the letter for binary.',
+ 'Blank (2): which pickle function writes an object into an open file? (Not dumps — that only returns bytes.)',
+ 'Blank (3): the mode that opens a file for reading bytes.',
+ 'Blank (4): which pickle function reads one object back from an open file?',
+ 'Blank (5): which exception does pickle.load() raise when there are no more bytes to read?',
+ 'Blank (6): which file method tells you the current position of the file pointer in bytes?',
+ 'Blank (7): which file method moves the file pointer to a given byte position?'];
+var NAMES=['Om','Jai','Dev','Ali','Asha','Ravi','Riya','Zoya','Neha','Amit','Kabir','Meera','Tanvi','Arjun','Divya','Sneha','Ayaan','Ishaan','Pranav','Aditya','Fatima','Vikram','Ananya','Joseph','Raghav','Lakshmi','Nandini','Anirudh','Krishna','Gurpreet','Harshita','Mohammed','Siddharth','Chaitanya'];
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var S={code:STARTER,card:null,rows:[],sx:{name:'',before:''},testsOk:false,testsHash:null,exp:null,revealed:false,hint:0,checked:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.card&&sv.card.recs&&sv.card.recs.length===NR){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+if(!S.card)S.card=makeCard();
+if(!S.rows||S.rows.length!==NR)S.rows=blankRows();
+if(!S.sx)S.sx={name:'',before:''};
+function blankRows(){var a=[];for(var i=0;i<NR;i++)a.push({s:'',e:'',r:'',n:'',m:''});return a}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* hidden unknown: a fresh file card (6 records, a roll to search and update, a missing roll) per session */
+function makeCard(){
+ for(var t=0;t<300;t++){
+  var names=shuffle(NAMES.slice()).slice(0,NR),lens=names.map(function(n){return n.length});
+  var distinct=lens.filter(function(v,i){return lens.indexOf(v)===i}).length;
+  if(distinct<4||Math.max.apply(null,lens)-Math.min.apply(null,lens)<4)continue;
+  var rolls=shuffle(Array.apply(null,{length:45}).map(function(_,i){return i+1})).slice(0,NR+1),miss=rolls.pop();
+  var recs=names.map(function(n,i){return [rolls[i],n,ri(35,98)]});
+  var ti=ri(1,NR-2),old=recs[ti][2],nw;do{nw=ri(40,99)}while(Math.abs(nw-old)<5);
+  return {id:'B-'+ri(101,999),recs:recs,target:recs[ti][0],newm:nw,miss:miss}}
+ return {id:'B-100',recs:[[12,'Asha',78],[5,'Kabir',64],[31,'Siddharth',55],[8,'Om',90],[22,'Lakshmi',47],[17,'Ravi',69]],target:31,newm:81,miss:40};
+}
+function recLit(r){return '['+r[0]+', "'+r[1]+'", '+r[2]+']'}
+function driver(c){var R=c.recs;return [
+ ['# ── File card '+c.id+' (locked: it calls your functions) ──',-1],
+ ['import pickle',-1],
+ ['fname = "student.dat"',-1],
+ ['records = ['+recLit(R[0])+', '+recLit(R[1])+',',-1],
+ ['           '+recLit(R[2])+', '+recLit(R[3])+',',-1],
+ ['           '+recLit(R[4])+', '+recLit(R[5])+']',-1],
+ ['write_records(fname, records)',0],
+ ['name = search(fname, '+c.target+')',1],
+ ['print("Roll '+c.target+':", name if name else "not found")',1],
+ ['name = search(fname, '+c.miss+')',2],
+ ['print("Roll '+c.miss+':", name if name else "not found")',2],
+ ['done = update_marks(fname, '+c.target+', '+c.newm+')',3],
+ ['print("Marks of roll '+c.target+' updated:", done)',3],
+ ['with open(fname, "rb") as f:',4],
+ ['    try:',4],
+ ['        while True:',4],
+ ['            print(pickle.load(f))',4],
+ ['    except EOFError:',4],
+ ['        print("End of student.dat reached")',4]]}
+function chips(c){return ['write_records(fname, records)','search(fname, '+c.target+')','search(fname, '+c.miss+')','update_marks(fname, '+c.target+', '+c.newm+')','read every record back']}
+function fullSource(){
+ var mine=S.code.replace(/\s+$/,'').split('\n'),drv=driver(S.card),lines=mine.concat(['']).concat(drv.map(function(d){return d[0]}));
+ return {text:lines.join('\n')+'\n',lines:lines,drvStart:mine.length+2,dmap:drv.map(function(d){return d[1]})}}
+function beforeMarks(){var c=S.card;for(var i=0;i<c.recs.length;i++)if(c.recs[i][0]===c.target)return c.recs[i][2];return null}
+function targetName(){var c=S.card;for(var i=0;i<c.recs.length;i++)if(c.recs[i][0]===c.target)return c.recs[i][1];return null}
+
+/* ───────── Python (Pyodide, really runs) ───────── */
+var py=null,pyP=null;
+function setPy(c,t){$('py').className='py '+c;$('pyTxt').textContent=t}
+function loadPy(){
+ if(pyP)return pyP;
+ setPy('load','Loading Python 3.12 (a few MB, first time only)…');
+ pyP=new Promise(function(res,rej){if(window.loadPyodide)return res();var s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=function(){res()};s.onerror=function(){rej(new Error('download'))};document.head.appendChild(s)})
+  .then(function(){return window.loadPyodide({indexURL:PYO})})
+  .then(function(p){py=p;p.runPython($('pyh').textContent);setPy('ok','Python 3.12 ready (runs in your browser)');return p})
+  .catch(function(e){pyP=null;setPy('bad','Python could not load. Check your internet connection and press Run again.');throw e});
+ return pyP}
+function callPy(fn,arg){var f=py.globals.get(fn);try{var r=arg===undefined?f():f(arg);return typeof r==='string'&&/^[\[{]/.test(r)?JSON.parse(r):r}finally{if(f&&f.destroy)f.destroy()}}
+
+/* ───────── editor ───────── */
+var ta=$('code'),gut=$('gut'),errLine=null;
+function gutter(){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gut.innerHTML=h;gut.scrollTop=ta.scrollTop}
+ta.value=S.code;
+ta.addEventListener('input',function(){S.code=ta.value;errLine=null;gutter();save()});
+ta.addEventListener('scroll',function(){gut.scrollTop=ta.scrollTop});
+ta.addEventListener('focus',function(){loadPy().catch(function(){})});
+ta.addEventListener('keydown',function(e){
+ var st=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+ if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',st,en,'end');ta.dispatchEvent(new Event('input'))}
+ else if(e.key==='Enter'){var ls=v.lastIndexOf('\n',st-1)+1,line=v.slice(ls,st),ind=(line.match(/^ */)||[''])[0];if(/:\s*(#.*)?$/.test(line))ind+='    ';
+  if(ind){e.preventDefault();ta.setRangeText('\n'+ind,st,en,'end');ta.dispatchEvent(new Event('input'))}}});
+function lockInfo(){var d=driver(S.card);$('lockBox').innerHTML='<b>File card '+esc(S.card.id)+' — added below your code when you trace (locked)</b>'+esc(d.slice(1).map(function(x){return x[0]}).join('\n'))}
+$('resetCode').onclick=function(){if(S.code!==STARTER&&!sure(this,'↺ Reset code'))return;S.code=STARTER;ta.value=STARTER;S.testsOk=false;errLine=null;gutter();save();$('tests').innerHTML='';$('testTag').textContent='not run';say1('The starter code is back.','ok')};
+$('hintBtn').onclick=function(){S.hint=Math.min(HINTS.length,S.hint+1);showHints();save()};
+function showHints(){var h=$('hints');if(!S.hint){h.hidden=true;return}h.hidden=false;h.innerHTML='<ul>'+HINTS.slice(0,S.hint).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function sure(btn,label){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to confirm';setTimeout(function(){delete btn.dataset.sure;btn.textContent=label},3500);return false}
+function say1(t,c){$('msg1').textContent=t;$('msg1').className='msg '+(c||'')}
+function say2(t,c){$('msg2').textContent=t;$('msg2').className='msg '+(c||'')}
+
+$('runTests').onclick=function(){
+ var btn=this;btn.disabled=true;say1('Running your code in Python…');
+ loadPy().then(function(){
+  var r=callPy('lab_test',S.code),ul=$('tests');btn.disabled=false;$('tout').textContent=r.out||'(nothing printed)';
+  if(r.load){errLine=r.load.line;gutter();ul.innerHTML='<li class="no">Your program did not run<small>'+esc(r.load.msg)+'</small></li>';$('testTag').textContent='error';S.testsOk=false;save();
+   say1('Python stopped with an error'+(r.load.line?' on line '+r.load.line:'')+'. Read the message, fix that line and run again.','bad');return}
+  var pass=r.res.filter(function(x){return x[1]}).length;
+  var m=null;r.res.forEach(function(x){var mm=/line (\d+)\)/.exec(x[2]);if(!x[1]&&mm&&!m)m=+mm[1]});errLine=m;gutter();
+  ul.innerHTML=r.res.map(function(x){return '<li class="'+(x[1]?'ok':'no')+'">'+esc(x[0])+(x[1]?'':'<small>'+esc(x[2])+'</small>')+'</li>'}).join('');
+  $('testTag').textContent=pass+' / '+r.res.length+' passed';
+  S.testsOk=pass===r.res.length;S.testsHash=hash(S.code);save();
+  if(S.testsOk)say1('All '+r.res.length+' tests pass — your functions work. Go to Step 2 and trace student.dat.','ok');
+  else say1('Fix the failing test'+(r.res.length-pass>1?'s':'')+' and run again.','bad');
+ }).catch(function(){btn.disabled=false;say1('Python is not available right now, so nothing was run. Check your connection and try again.','bad')})};
+
+/* ───────── byte view of student.dat ───────── */
+function hexBytes(h){var a=[];for(var i=0;i<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return a}
+function bpr(){var w=$('hxwrap').clientWidth||0;return w>=560?16:8}
+function bandOf(i,recs){for(var j=0;j<recs.length;j++)if(i>=recs[j].s&&i<recs[j].e)return j;return -1}
+function hexView(bytes,o){
+ o=o||{};var n=bpr(),recs=o.recs||[],h='',ptr=o.ptr,mv=o.mv,cls=o.wr?'wr':'mv';
+ if(!bytes){$('hx').innerHTML='<div class="note" style="color:#93a6bf;padding:10px;font-family:Inter,sans-serif">'+(o.msg||'student.dat does not exist yet.')+'</div>';return}
+ h+='<div class="hr hd"><span class="off"></span>';for(var c=0;c<n;c++)h+='<span class="b">'+c+'</span>';h+='<span class="asc">text</span></div>';
+ var total=bytes.length,rows=Math.max(1,Math.ceil((total+(ptr===total?1:0))/n));
+ for(var r=0;r<rows;r++){
+  var b='',a='';
+  for(c=0;c<n;c++){var i=r*n+c,cl=[];
+   if(i<total){var v=bytes[i],bd=recs.length?bandOf(i,recs):-1;if(bd>=0)cl.push('r'+(bd%2));
+    if(mv&&i>=mv[0]&&i<mv[1])cl.push(cls);if(v===0)cl.push('z');if(i===ptr)cl.push('ptr');
+    b+='<span class="b '+cl.join(' ')+'">'+(v<16?'0':'')+v.toString(16)+'</span>';
+    var ch=v>=32&&v<127?String.fromCharCode(v):'·',ac=cl.filter(function(x){return /^(r0|r1|mv|wr)$/.test(x)});if(!(v>=32&&v<127))ac.push('np');
+    a+='<span class="'+ac.join(' ')+'">'+esc(ch)+'</span>'}
+   else if(i===total&&ptr===total)b+='<span class="b eof ptr">EOF</span>';
+   else b+='<span class="b"></span>'}
+  h+='<div class="hr"><span class="off">'+(r*n)+'</span>'+b+'<span class="asc">'+a+'</span></div>'}
+ $('hx').innerHTML=h;
+ var p=$('hx').querySelector('.b.ptr');if(p){var w=$('hxwrap'),top=p.offsetTop;if(top<w.scrollTop+10||top>w.scrollTop+w.clientHeight-30)w.scrollTop=top-w.clientHeight/2}}
+
+/* ───────── trace ───────── */
+var T=null,cur=0,playT=null;
+$('runTrace').onclick=function(){
+ var btn=this;
+ if(!(S.testsOk&&S.testsHash===hash(S.code))){say2('First make all the tests pass in Step 1 (your current code has not passed them).','bad');return}
+ btn.disabled=true;say2('Running the file card in Python…');
+ loadPy().then(function(){
+  callPy('lab_setup');
+  var src=fullSource(),r=callPy('lab_trace',src.text);btn.disabled=false;
+  T={ev:r.ev,fv:r.fv.map(hexBytes),out:r.out,ok:r.ok,err:r.err,src:src,jumps:[],stmt:[]};
+  var prev=null;
+  r.ev.forEach(function(e,i){
+   if(e.k==='line'&&e.c.length===1&&e.l>=src.drvStart){if(!prev||prev.c.length!==1||prev.l!==e.l)T.stmt.push(i)}
+   var h=hOf(e),ph=prev?hOf(prev):null;
+   if(h&&h[4]!=null&&ph&&ph[0]===h[0]&&ph[1]===h[1]&&ph[4]!=null&&ph[4]!==h[4]&&sameFn(prev,e))T.jumps.push(i);
+   prev=e});
+  T.jumps=T.jumps.concat(T.stmt).sort(function(a,b){return a-b}).filter(function(v,i,a){return !i||a[i-1]!==v});
+  buildCode();
+  if(!r.ok){say2('Python stopped: '+r.err.msg+'. Fix your code in Step 1.','bad');show(r.ev.length-1);return}
+  var truth=callPy('lab_truth');
+  if(!truth.ok||truth.recs.length!==NR){say2('The program ran, but student.dat does not hold '+NR+' readable records'+(truth.msg?' ('+truth.msg+')':'')+'. Check your functions in Step 1.','bad');show(0);return}
+  S.exp={id:S.card.id,hash:hash(S.code),truth:truth,out:r.out};save();
+  say2('Trace recorded: '+(r.ev.length-1)+' steps. Press ptr ⏭ to jump to each move of the file pointer.','ok');
+  show(0);
+ }).catch(function(e){btn.disabled=false;say2('Python is not available right now, so nothing was run. Check your connection and try again.','bad')})};
+function hOf(e){var f=e.f||[];for(var i=f.length-1;i>=0;i--)if(f[i][1]==='student.dat')return f[i];return null}
+function sameFn(a,b){return a.c.length===b.c.length&&a.c[a.c.length-1]===b.c[b.c.length-1]}
+function buildCode(){
+ var src=T?T.src:fullSource(),ol=$('cvl');
+ ol.innerHTML=src.lines.map(function(l,i){return '<li'+(i+1>=src.drvStart?' class="drv"':'')+'>'+(esc(l)||' ')+'</li>'}).join('');
+ if(T&&T.err&&T.err.line){var li=ol.children[T.err.line-1];if(li)li.classList.add('err')}}
+function stmtOf(e){if(e.ml==null)return -1;var d=e.ml-T.src.drvStart;return d>=0&&d<T.src.dmap.length?T.src.dmap[d]:-1}
+function show(k){
+ if(!T||!T.ev.length)return;
+ k=Math.max(0,Math.min(T.ev.length-1,k));cur=k;var e=T.ev[k],src=T.src,helper=$('helper').checked,CH=chips(S.card);
+ $('scrub').max=T.ev.length-1;$('scrub').value=k;$('stepNow').textContent='step '+k+' / '+(T.ev.length-1);
+ var ol=$('cvl'),old=ol.querySelector('.cur');if(old)old.classList.remove('cur');
+ if(e.l){var li=ol.children[e.l-1];if(li){li.classList.add('cur');var cv=$('cv'),top=li.offsetTop;if(top<cv.scrollTop+20||top>cv.scrollTop+cv.clientHeight-40)cv.scrollTop=top-cv.clientHeight/2}}
+ $('nowLine').textContent=e.k==='end'?(T.ok?'(program finished)':'(stopped by an error)'):(e.k==='return'?'return from '+e.c[e.c.length-1]+'()  →  '+(e.r||''):src.lines[e.l-1].trim());
+ var si=e.k==='end'?-2:stmtOf(e);
+ $('opNow').textContent=si===-2?'Program finished: compare the console with your table':si<0?'Defining the functions (before the file card starts)':'Statement '+(si+1)+' of '+CH.length+': '+CH[si];
+ [].forEach.call($('cardOps').children,function(ch,i){ch.classList.toggle('cur',i===si)});
+ // byte view
+ var bytes=e.fv>=0?T.fv[e.fv]:null,h=hOf(e),ptr=h&&!h[3]?h[4]:null,mv=null,wr=false;
+ if(h&&ptr!=null&&k>0){var p=T.ev[k-1],ph=hOf(p);
+  if(ph&&ph[0]===h[0]&&ph[1]===h[1]&&ph[4]!=null&&ph[4]<ptr&&sameFn(p,e)){mv=[ph[4],ptr];wr=p.l&&/dump\s*\(/.test(src.lines[p.l-1]||'')}}
+ var recs=helper&&S.exp&&expValid()?S.exp.truth.recs:[];
+ hexView(bytes,{ptr:ptr,mv:mv,wr:wr,recs:recs,msg:k===0||!bytes?'student.dat does not exist yet: write_records() creates it with "wb".':''});
+ $('flTag').textContent=bytes?(helper?bytes.length+' bytes':'file on disk'):'no file';
+ var rd='';
+ if(mv)rd=(wr?'pickle.dump() wrote ':'pickle.load() read ')+(helper?(mv[1]-mv[0])+' bytes (bytes '+mv[0]+' to '+(mv[1]-1)+')':'the highlighted bytes');
+ if(helper&&ptr!=null)rd+=(rd?' · ':'')+'f.tell() = '+ptr;
+ if(h&&h[3])rd='the file is closed: no pointer';
+ $('hxread').textContent=rd;
+ $('recs').innerHTML=recs.map(function(q,i){return '<span class="r'+(i%2)+'">R'+(i+1)+' · bytes '+q.s+'–'+(q.e-1)+' · '+(q.e-q.s)+' B</span>'}).join('');
+ $('handles').innerHTML=(e.f||[]).map(function(x){return '<span class="'+(x[3]?'cl':'')+'">'+esc(x[0])+' → '+esc(x[1])+' · \''+esc(x[2])+'\' · '+(x[3]?'closed':'open')+'</span>'}).join('');
+ $('frames').innerHTML=e.c.length?'call stack: '+e.c.map(function(n){return '<span>'+esc(n==='<module>'?'main':n+'()')+'</span>'}).join(' '):'';
+ var rows=e.v.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'});
+ if(e.k==='return')rows.push('<tr><td>return value</td><td>'+esc(e.r)+'</td></tr>');
+ $('locals').innerHTML=rows.join('');
+ var st=0;for(var j=0;j<T.stmt.length;j++)if(T.stmt[j]<=k)st=T.ev[T.stmt[j]].o;
+ var txt=T.out.slice(0,e.o),hh=esc(txt.slice(0,st))+'<span class="new">'+esc(txt.slice(st))+'</span>';
+ if(e.k==='end'){hh+=T.ok?'<span class="dim">\n>>> program finished</span>':'<span class="err">\nTraceback: '+esc(T.err.msg)+'</span>'}
+ $('con').innerHTML=txt||e.k==='end'?hh:'<span class="dim">(nothing printed yet)</span>';$('con').scrollTop=1e6;
+ $('conTag').textContent=txt.split('\n').filter(Boolean).length+' line(s)';
+}
+function opJump(dir){if(!T)return;var t=null,j;
+ if(dir>0){for(j=0;j<T.jumps.length;j++)if(T.jumps[j]>cur){t=T.jumps[j];break}if(t===null)t=T.ev.length-1}
+ else{for(j=T.jumps.length-1;j>=0;j--)if(T.jumps[j]<cur){t=T.jumps[j];break}if(t===null)t=0}
+ show(t)}
+function stopPlay(){if(playT){clearInterval(playT);playT=null}$('playBtn').textContent='▶ play'}
+document.querySelectorAll('#ctrl button').forEach(function(b){b.onclick=function(){
+ if(!T){say2('Press “Run & record trace” first.','bad');return}
+ var a=b.dataset.a;if(a!=='play')stopPlay();
+ if(a==='ln+')show(cur+1);else if(a==='ln-')show(cur-1);else if(a==='op+')opJump(1);else if(a==='op-')opJump(-1);
+ else if(playT)stopPlay();else{if(cur>=T.ev.length-1)show(0);b.textContent='⏸ pause';playT=setInterval(function(){if(cur>=T.ev.length-1){stopPlay();return}show(cur+1)},matchMedia('(prefers-reduced-motion:reduce)').matches?900:420)}}});
+$('scrub').oninput=function(){stopPlay();if(T)show(+this.value)};
+$('cv').addEventListener('keydown',function(e){if(!T)return;if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.shiftKey?opJump(1):show(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.shiftKey?opJump(-1):show(cur-1);e.preventDefault()}});
+$('helper').onchange=function(){if(T)show(cur);else clearView()};
+$('newTask').onclick=function(){if(S.rows.some(function(r){return r.s||r.e||r.r||r.n||r.m})&&!sure(this,'↺ New file card'))return;
+ stopPlay();S.card=makeCard();S.rows=blankRows();S.sx={name:'',before:''};S.exp=null;S.revealed=false;S.checked=false;T=null;save();
+ renderTask();buildCode();renderTable();showFb([]);clearView();say2('A new file card ('+S.card.id+') is ready. Run the trace again.','ok')};
+function clearView(){hexView(null,{msg:'Run the trace to watch student.dat being written byte by byte.'});$('handles').innerHTML='';$('hxread').textContent='';$('recs').innerHTML='';$('flTag').textContent='';
+ $('frames').innerHTML='';$('locals').innerHTML='';$('con').innerHTML='<span class="dim">(run the trace to see the output)</span>';$('opNow').textContent='Statement – of 5';$('stepNow').textContent='not run';$('nowLine').textContent='—';$('scrub').max=0}
+function renderTask(){var c=S.card;$('taskId').textContent=c.id;lockInfo();
+ $('cardRecs').innerHTML='<tr><th>Roll</th><th>Name</th><th>Marks</th></tr>'+c.recs.map(function(r){return '<tr'+(r[0]===c.target?' class="tg"':'')+'><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+r[2]+'</td></tr>'}).join('');
+ $('cardTag').textContent=NR+' records';
+ $('cardNote').textContent='The file card searches roll '+c.target+' (present) and roll '+c.miss+' (absent), then changes the marks of roll '+c.target+' to '+c.newm+'.';
+ $('cardOps').innerHTML=chips(c).map(function(o,i){return '<span class="op">'+(i+1)+'. '+esc(o)+'</span>'}).join('')}
+
+/* ───────── modes ───────── */
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){stopPlay();document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m);t.setAttribute('aria-selected',t.dataset.mode===m)});
+ $('codeMode').hidden=m!=='code';$('traceMode').hidden=m!=='trace';
+ $('task').innerHTML=m==='code'
+  ?'<b>Step 1.</b> The three functions have seven blanks <b>___</b>. Fill them with the right file mode, pickle function, exception or file method, then press <b>Run tests</b>. If Python shows an error, read the line number, fix it and run again.'
+  :'<b>Step 2.</b> Press <b>Run &amp; record trace</b>, then <b>ptr ⏭</b> through it. In the last loop, stop on <b>print(pickle.load(f))</b> and read where the red pointer ▼ stands (row + column) — that is the start byte; step once and read it again — that is the end byte. Copy each record from the console into the table.';
+ if(m==='trace'){if(!T){buildCode();clearView()}else show(cur);loadPy().catch(function(){})}}
+
+/* ───────── observation table ───────── */
+var tb=$('tb');
+function num(t){t=String(t==null?'':t).trim();return /^\d{1,4}$/.test(t)?+t:null}
+function nm(t){return String(t||'').trim()}
+function renderTable(){
+ tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td>'+
+   '<td><input data-k="s" inputmode="numeric" autocomplete="off" aria-label="start byte of record '+(i+1)+'"></td>'+
+   '<td><input data-k="e" inputmode="numeric" autocomplete="off" aria-label="end byte of record '+(i+1)+'"></td><td class="n"></td>'+
+   '<td><input data-k="r" inputmode="numeric" autocomplete="off" aria-label="roll number of record '+(i+1)+'"></td>'+
+   '<td><input data-k="n" class="wide" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="name in record '+(i+1)+'"></td><td class="n"></td>'+
+   '<td><input data-k="m" inputmode="numeric" autocomplete="off" aria-label="marks in record '+(i+1)+'"></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.value=r[inp.dataset.k]||'';inp.oninput=function(){r[inp.dataset.k]=inp.value;inp.classList.remove('bad','good');tr.classList.remove('flag');derive();save();drawGraphs();renderResult()}});
+  tb.appendChild(tr)});
+ var c=S.card;
+ $('sx').innerHTML='<label>Name printed for roll <b>'+c.target+'</b> <input id="sxN" class="wide" autocomplete="off" spellcheck="false" aria-label="name found for roll '+c.target+'"></label>'+
+  '<label>Marks of roll <b>'+c.target+'</b> before the update <input id="sxB" inputmode="numeric" autocomplete="off" aria-label="marks before update"></label>';
+ $('sxN').value=S.sx.name||'';$('sxB').value=S.sx.before||'';
+ $('sxN').oninput=function(){S.sx.name=this.value;this.classList.remove('bad','good');save();renderResult()};
+ $('sxB').oninput=function(){S.sx.before=this.value;this.classList.remove('bad','good');save()};
+ derive();drawGraphs();renderResult()}
+function rowCalc(r){var s=num(r.s),e=num(r.e),n=nm(r.n);return {s:s,e:e,size:s!==null&&e!==null&&e>s?e-s:null,len:n?n.length:null,r:num(r.r),n:n,m:num(r.m)}}
+function derive(){var filled=0,last=null,allE=true;
+ S.rows.forEach(function(r,i){var c=rowCalc(r),td=tb.children[i]&&tb.children[i].querySelectorAll('td.n');
+  if(td){td[0].textContent=c.size!==null?c.size:'–';td[1].textContent=c.len!==null?c.len:'–'}
+  if(c.s!==null&&c.e!==null&&c.r!==null&&c.n&&c.m!==null)filled++;
+  if(c.e===null)allE=false;else last=last===null?c.e:Math.max(last,c.e)});
+ var sum=0,okS=true;S.rows.forEach(function(r){var c=rowCalc(r);if(c.size===null)okS=false;else sum+=c.size});
+ $('tf').innerHTML='<tr><td>Total</td><td colspan="2">file size = last end byte = '+(allE?last:'–')+'</td><td>'+(okS?sum:'–')+'</td><td colspan="4" style="text-align:left">sum of sizes '+(okS&&allE?(sum===last?'= last end byte ✓':'≠ last end byte'):'')+'</td></tr>';
+ $('nObs').textContent=filled+' / '+NR;
+ return {size:allE?last:null,filled:filled}}
+function expValid(){return S.exp&&S.exp.id===S.card.id&&S.exp.hash===hash(S.code)&&S.exp.truth&&S.exp.truth.ok}
+function grade(i){
+ var r=S.rows[i],ex=S.exp.truth.recs[i],c=rowCalc(r),g={s:c.s===ex.s,e:c.e===ex.e,r:c.r===ex.r,n:c.n.toLowerCase()===String(ex.n).toLowerCase(),m:c.m===ex.m,why:[]};
+ if(c.s===null)g.why.push('write the start byte as a whole number');
+ else if(!g.s){
+  if(i===0)g.why.push('the first record starts at the very first byte of the file, which is byte 0 (the byte 80 that begins every pickle)');
+  else if(Math.abs(c.s-ex.s)===1)g.why.push('your start byte is off by one: positions start at 0, so add the row number and the column number exactly as printed');
+  else{var pe=num(S.rows[i-1].e);if(pe!==null&&c.s!==pe)g.why.push('records written by pickle.dump() lie back to back, so record '+(i+1)+' must start where record '+i+' ends — and recheck that end byte');
+   else g.why.push('stop on print(pickle.load(f)) for record '+(i+1)+' in the last loop and read where ▼ points before the step')}}
+ if(c.e===null)g.why.push('write the end byte as a whole number');
+ else if(!g.e){
+  if(c.e===ex.e-1)g.why.push('after load() the pointer stands one byte past the STOP byte 2e, on the first byte of the next record (or EOF) — the end byte is that position');
+  else if(c.e<=ex.s)g.why.push('the end byte must be larger than the start byte: step once past pickle.load() and read ▼ again');
+  else g.why.push('step once past print(pickle.load(f)) for record '+(i+1)+' and read where ▼ stands now');}
+ if(c.r===null)g.why.push('write the roll number');else if(!g.r)g.why.push('read the roll number (first value) of record '+(i+1)+' from the console');
+ if(!c.n)g.why.push('write the name');else if(!g.n)g.why.push('read the name in record '+(i+1)+' from the console — spelling matters, it decides the record size');
+ if(c.m===null)g.why.push('write the marks');
+ else if(!g.m){if(ex.r===S.card.target&&c.m===beforeMarks())g.why.push('this is the record update_marks() changed: write its marks as printed by the final loop, after the update');
+  else g.why.push('read the marks (last value) of record '+(i+1)+' from the console');}
+ return g}
+function rowOk(g){return g.s&&g.e&&g.r&&g.n&&g.m}
+function goodIdx(){if(!expValid())return [];var a=[];for(var i=0;i<NR;i++)if(rowOk(grade(i)))a.push(i);return a}
+$('check').onclick=function(){
+ var fb=[],trs=tb.querySelectorAll('tr');
+ if(!S.exp||S.exp.id!==S.card.id){showFb(['Run the trace in Step 2 first (press “Run & record trace”), so your readings can be compared with Python’s student.dat.']);return}
+ if(S.exp.hash!==hash(S.code)){showFb(['⚠ Your code was changed after the last trace. Run the trace again so the readings belong to the code you have now.']);return}
+ S.rows.forEach(function(r,i){var g=grade(i),tr=trs[i];
+  [['s',g.s],['e',g.e],['r',g.r],['n',g.n],['m',g.m]].forEach(function(p){var inp=tr.querySelector('input[data-k="'+p[0]+'"]');inp.classList.toggle('bad',!p[1]);inp.classList.toggle('good',p[1])});
+  tr.classList.toggle('flag',g.why.length>0);
+  if(g.why.length)fb.push('Record '+(i+1)+': '+g.why.join('; ')+'.')});
+ var sn=nm(S.sx.name),okN=sn.toLowerCase()===String(targetName()).toLowerCase(),okB=num(S.sx.before)===beforeMarks();
+ $('sxN').classList.toggle('bad',!okN);$('sxN').classList.toggle('good',okN);$('sxB').classList.toggle('bad',!okB);$('sxB').classList.toggle('good',okB);
+ if(!okN)fb.push(sn?'Search: read the line “Roll '+S.card.target+': …” in the console — that is what search() returned.':'Search: write the name printed for roll '+S.card.target+'.');
+ if(!okB)fb.push(num(S.sx.before)===S.card.newm?'Marks before the update: '+S.card.newm+' is the new value — the old marks are in the records list of the file card (or the bytes before update_marks() runs).':'Marks before the update: read the record of roll '+S.card.target+' in the records list of the file card, or in the bytes of student.dat before update_marks() runs.');
+ var good=goodIdx().length;S.checked=true;save();
+ if(!fb.length)fb.push('✓ All '+NR+' records, the search result and the old marks match Python’s student.dat. Well done — see your graphs and result below.');
+ else fb.push(good+' of '+NR+' records are fully correct. You need at least 5 to draw the size graph and unlock the actual file.');
+ showFb(fb);drawGraphs();renderResult()};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||600),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return {x:x,w:w,h:h}}
+function empty(g,t){var x=g.x;x.fillStyle=css('--muted')||'#777';x.font='14px Inter, sans-serif';x.textAlign='center';
+ var words=t.split(' '),line='',y=g.h/2-10,lines=[];words.forEach(function(wd){if(x.measureText(line+wd).width>g.w-40){lines.push(line);line=''}line+=wd+' '});lines.push(line);
+ lines.forEach(function(l,i){x.fillText(l.trim(),g.w/2,y+i*20)})}
+var FIT=null;
+function drawGraphs(){
+ var g1=canvas('g1'),g2=canvas('g2'),txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold='#c9a227',navy='#3b6fb8',red='#c0392b';
+ FIT=null;
+ // ── graph 1: size vs letters (correct rows only)
+ var gi=goodIdx(),pts=gi.map(function(i){var c=rowCalc(S.rows[i]);return [c.len,c.size]});
+ var dl=pts.map(function(p){return p[0]}).filter(function(v,i,a){return a.indexOf(v)===i}).length;
+ if(gi.length<5)empty(g1,'Needs 5 correct records after “Check my table” ('+gi.length+' so far)');
+ else if(dl<2)empty(g1,'All names have the same length: press “New file card” for a better spread');
+ else{
+  var n=pts.length,mx=0,my=0;pts.forEach(function(p){mx+=p[0];my+=p[1]});mx/=n;my/=n;var sxy=0,sxx=0;pts.forEach(function(p){sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)*(p[0]-mx)});
+  var b=sxy/sxx,a=my-b*mx,x=g1.x,L=50,R=14,T=16,B=44,W=g1.w-L-R,H=g1.h-T-B,xmax=Math.max(10,Math.max.apply(null,pts.map(function(p){return p[0]}))+1),ymax=Math.ceil((Math.max.apply(null,pts.map(function(p){return p[1]}))+4)/5)*5;
+  function P(u,v){return [L+u/xmax*W,T+H-v/ymax*H]}
+  x.font='12px Inter, sans-serif';x.lineWidth=1;
+  for(var u=0;u<=xmax;u++){var q=P(u,0);x.strokeStyle=bd;x.beginPath();x.moveTo(q[0],T);x.lineTo(q[0],T+H);x.stroke();if(u%(g1.w<420?2:1)===0){x.fillStyle=mut;x.textAlign='center';x.fillText(String(u),q[0],T+H+15)}}
+  for(var v=0;v<=ymax;v+=5){q=P(0,v);x.strokeStyle=bd;x.beginPath();x.moveTo(L,q[1]);x.lineTo(L+W,q[1]);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(v),L-6,q[1]+4)}
+  x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+  x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('letters in the name',L+W/2,g1.h-8);
+  x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText('record size (bytes)',0,0);x.restore();
+  x.strokeStyle=navy;x.lineWidth=2;x.beginPath();var p1=P(0,a),p2=P(xmax,a+b*xmax);x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.stroke();
+  x.fillStyle=red;x.beginPath();x.arc(p1[0],p1[1],5,0,7);x.fill();
+  x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('intercept = '+a.toFixed(1)+' bytes',p1[0]+8,p1[1]+16);
+  // slope triangle
+  var u0=Math.max(1,Math.floor(xmax*.45)),u1=u0+3,ta=P(u0,a+b*u0),tb2=P(u1,a+b*u0),tc=P(u1,a+b*u1);
+  x.strokeStyle=red;x.setLineDash([4,4]);x.lineWidth=1.3;x.beginPath();x.moveTo(ta[0],ta[1]);x.lineTo(tb2[0],tb2[1]);x.lineTo(tc[0],tc[1]);x.stroke();x.setLineDash([]);
+  var sl='slope = '+b.toFixed(2)+' byte/letter';x.fillStyle=red;if(tb2[0]+6+x.measureText(sl).width>g1.w-4){x.textAlign='center';x.fillText(sl,(ta[0]+tb2[0])/2,ta[1]+18)}else{x.textAlign='left';x.fillText(sl,tb2[0]+6,(tb2[1]+tc[1])/2+4)}
+  pts.forEach(function(p){var q=P(p[0],p[1]);x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],5,0,7);x.fill();x.stroke()});
+  FIT={a:a,b:b};
+ }
+ // ── graph 2: file map from the student's own start/end bytes
+ var segs=S.rows.map(function(r,i){var c=rowCalc(r);return c.s!==null&&c.e!==null&&c.e>c.s?{i:i,s:c.s,e:c.e,r:c.r}:null}).filter(Boolean);
+ if(!segs.length){empty(g2,'Type start and end bytes in the table to draw the file map');return}
+ var y=g2.x,end=Math.max.apply(null,segs.map(function(s){return s.e})),xm=Math.ceil(end/20)*20||20,L2=40,R2=14,T2=18,B2=44,W2=g2.w-L2-R2,H2=g2.h-T2-B2,rowH=H2/NR;
+ function X(b){return L2+b/xm*W2}
+ y.font='12px Inter, sans-serif';y.lineWidth=1;var stp=xm<=120?20:xm<=240?40:50;
+ for(var b2=0;b2<=xm;b2+=stp){y.strokeStyle=bd;y.beginPath();y.moveTo(X(b2),T2);y.lineTo(X(b2),T2+H2);y.stroke();y.fillStyle=mut;y.textAlign='center';y.fillText(String(b2),X(b2),T2+H2+15)}
+ y.strokeStyle=txt;y.lineWidth=1.5;y.beginPath();y.moveTo(L2,T2);y.lineTo(L2,T2+H2);y.lineTo(L2+W2,T2+H2);y.stroke();
+ y.fillStyle=txt;y.font='600 12px Inter, sans-serif';y.textAlign='center';y.fillText('byte position in student.dat',L2+W2/2,g2.h-8);
+ segs.sort(function(p,q){return p.i-q.i});
+ segs.forEach(function(sg,k){var yy=T2+sg.i*rowH+rowH*.2,hh=rowH*.6;
+  y.fillStyle=sg.i%2?navy:gold;y.fillRect(X(sg.s),yy,Math.max(2,X(sg.e)-X(sg.s)),hh);
+  y.fillStyle=mut;y.font='700 12px Inter, sans-serif';y.textAlign='right';y.fillText('R'+(sg.i+1),L2-6,yy+hh/2+4);
+  var lab=sg.s+'–'+sg.e;y.font='600 12px Inter, sans-serif';y.textAlign='left';var tw=y.measureText(lab).width;
+  if(X(sg.e)-X(sg.s)>tw+8){y.fillStyle='#fff';y.fillText(lab,X(sg.s)+4,yy+hh/2+4)}else if(X(sg.e)+4+tw<=g2.w-2){y.fillStyle=txt;y.fillText(lab,X(sg.e)+4,yy+hh/2+4)}else{y.fillStyle=txt;y.textAlign='right';y.fillText(lab,X(sg.s)-4,yy+hh/2+4)}
+  var nx=segs[k+1];if(nx&&nx.i===sg.i+1&&nx.s!==sg.e){var a1=Math.min(sg.e,nx.s),a2=Math.max(sg.e,nx.s);y.fillStyle='rgba(192,57,43,.35)';y.fillRect(X(a1),T2+sg.i*rowH,Math.max(3,X(a2)-X(a1)),rowH*2);
+   y.fillStyle=red;y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText(nx.s>sg.e?'gap':'overlap',X(a2)+4,T2+(sg.i+1)*rowH+4)}});
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();if(T)show(cur)},150)});
+
+/* ───────── result ───────── */
+function renderResult(){
+ var d=derive();
+ $('rT').textContent=d.size!==null?d.size+' bytes':'—';
+ $('rN').textContent=d.filled?String(d.filled):'—';
+ $('rS').textContent=S.card.target+' → '+(nm(S.sx.name)||'?');
+ $('rG1').textContent=FIT?FIT.a.toFixed(1)+' bytes':'—';
+ $('rG2').textContent=FIT?FIT.b.toFixed(2)+' byte/letter':'—';
+ var tbx=$('trueBox'),e=$('err');tbx.hidden=!(S.revealed&&expValid());e.textContent='';
+ if(S.revealed&&expValid()){var t=S.exp.truth,ov=t.recs.map(function(q){return q.e-q.s-q.n.length}),ovm=ov.reduce(function(s,v){return s+v},0)/ov.length;
+  $('rTrue').textContent='os.path.getsize("student.dat") = '+t.size+' bytes · '+t.recs.length+' records · pickle protocol '+t.proto+'\nEach record = '+ovm+' + letters bytes; sizes: '+t.recs.map(function(q){return q.e-q.s}).join(', ')+'\nYour program printed:\n'+S.exp.out.trim();
+  var msg=FIT?'Overhead from your graph '+FIT.a.toFixed(1)+' bytes vs actual '+ovm+' bytes: '+(Math.abs(FIT.a-ovm)/ovm*100).toFixed(1)+'% error.':'';
+  if(d.size!==null)msg+=' Your file size '+d.size+' bytes '+(d.size===t.size?'matches':'does not match')+' the real '+t.size+' bytes.';
+  e.textContent=msg}}
+$('reveal').onclick=function(){
+ if(!expValid()){$('err').textContent='Run the trace (Step 2) with your current code first.';return}
+ var g=goodIdx().length;if(g<5){$('err').textContent='Get at least 5 records fully correct first (press “Check my table”). Now: '+g+'.';return}
+ S.revealed=true;save();renderResult()};
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is the difference between a text file and a binary file?','A text file stores characters (letters, digits, \\n) that any editor can show, and Python converts them on reading and writing. A binary file stores raw bytes exactly as the program wrote them, with no line endings and no conversion, so it is read correctly only by a program that knows its format.'],
+ ['What is pickling and unpickling? Which module is used?','Pickling (serialisation) converts a Python object such as a list or dictionary into a stream of bytes so it can be stored in a file; unpickling converts those bytes back into the same object. Both are done with the pickle module: pickle.dump() and pickle.load().'],
+ ['Why must you catch EOFError while reading a binary file with pickle.load()?','Records are read one at a time in a loop. When the pointer reaches the end of the file there are no bytes left, so pickle.load() raises EOFError. Catching it with try … except EOFError is the normal way to stop the loop; otherwise the program crashes.'],
+ ['What is the difference between dump() and dumps(), and between load() and loads()?','dump(obj, f) writes the pickled bytes into an open file and dumps(obj) only returns them as a bytes object. load(f) reads an object from an open file and loads(b) builds the object from a bytes object.'],
+ ['What do tell() and seek() do? Give the meaning of f.seek(0) and f.seek(-27, 2).','tell() returns the current position of the file pointer in bytes from the beginning. seek(offset, whence) moves it: whence 0 = from the start (default), 1 = from the current position, 2 = from the end. f.seek(0) goes to the start; f.seek(-27, 2) goes 27 bytes before the end (in a binary file).'],
+ ['Why do we store pos = f.tell() before pickle.load() while updating a record?','After load() the pointer has moved to the end of the record. To overwrite the same record we must go back to where it began, so its starting position is saved first and then used in f.seek(pos) before pickle.dump().'],
+ ['Can every record be updated in place this way? What would happen if the marks became 300?','Only if the new record has exactly the same size. 300 does not fit in one byte, so pickle stores it with 3 bytes instead of 2; the record grows by one byte, dump() overwrites the first byte of the next record and the file becomes corrupt. In such cases read all records, change the list and rewrite the file (or copy to a temporary file).'],
+ ['What is the difference between the modes "wb", "ab" and "rb+"?','"wb" creates the file and erases anything already in it; "ab" adds new data at the end and keeps the old data; "rb+" opens an existing file for both reading and writing without erasing it, with the pointer at the start.'],
+ ['If student.dat is opened in Notepad, why does it look like junk, yet the names are visible?','Numbers and pickle opcodes are stored as raw byte values that are not printable characters, so they appear as strange symbols. Strings are stored as their ASCII/UTF-8 bytes, so English names still show up as readable text.'],
+ ['How will you delete a record from a binary file?','Read every record from the file, write all records except the one to be deleted into a temporary file, close both, then use os.remove() on the old file and os.rename() to give the temporary file the old name. (Or read all records into a list, remove one, and rewrite the file with "wb".)'],
+ ['What happens if you open a file that does not exist in "rb" mode? In "wb" mode?','In "rb" (and "rb+") Python raises FileNotFoundError. In "wb" (and "ab") the file is created.'],
+ ['Why is the first record at byte 0 and what are the bytes 80 04 at its start?','The file starts at position 0 and the first dump() writes there. Every pickle begins with the PROTO opcode 0x80 followed by the protocol number, here 4.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){
+ var src=fullSource(),d=derive(),rows=S.rows.map(function(r,i){var c=rowCalc(r);return '<tr><td>'+(i+1)+'</td><td>'+esc(r.s)+'</td><td>'+esc(r.e)+'</td><td>'+(c.size!==null?c.size:'')+'</td><td>'+esc(r.r)+'</td><td>'+esc(r.n)+'</td><td>'+(c.len!==null?c.len:'')+'</td><td>'+esc(r.m)+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var c=S.card;
+ $('record').innerHTML='<h1>Practical: Binary file of student records using pickle</h1><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll No.: ______ &nbsp; Date: ___________ &nbsp; File card: '+esc(c.id)+'</p>'+
+  '<h2>Aim</h2><p>To create a binary file student.dat of records [roll number, name, marks] using pickle, to search for a roll number and display the name (or a message if not found), and to update the marks of a given roll number.</p>'+
+  '<h2>Requirements</h2><p>Computer with Python 3 (Python 3.12 via Pyodide in a web browser) and the pickle module.</p>'+
+  '<h2>Theory</h2><p>pickle.dump(obj, f) writes an object as bytes into a binary file; pickle.load(f) reads one object back and raises EOFError at the end of the file. f.tell() gives the pointer position in bytes and f.seek(pos) moves it. A record is updated in place by saving pos = f.tell(), loading it, changing it, seeking back to pos and dumping it again. With protocol 4, a record [roll, name, marks] takes 23 + (letters in name) bytes.</p>'+
+  '<h2>Program</h2><pre>'+esc(src.text)+'</pre>'+
+  '<h2>Observations</h2><table><tr><th>Record</th><th>Start byte</th><th>End byte</th><th>Size (bytes)</th><th>Roll</th><th>Name</th><th>Letters</th><th>Marks (after update)</th></tr>'+rows+'</table>'+
+  '<p>Name printed for roll '+c.target+': '+esc(S.sx.name||'________')+' &nbsp; Marks of roll '+c.target+' before update: '+esc(S.sx.before||'____')+' &nbsp; after update: '+c.newm+'</p>'+
+  '<h2>Output</h2><pre>'+esc(S.exp&&expValid()?S.exp.out:'(run the trace to record the output)')+'</pre>'+
+  '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot record size against letters in the name, and draw the file map of the records.)</p>')+
+  '<h2>Result</h2><p>student.dat holds '+esc($('rN').textContent)+' records and its size is '+esc($('rT').textContent)+'. Search for roll '+esc($('rS').textContent)+'. From the graph, every record has an overhead of '+esc($('rG1').textContent)+' and uses '+esc($('rG2').textContent)+'. The marks of roll '+c.target+' were updated in place without changing the file size.</p>'+
+  '<h2>Precautions</h2><ol><li>Open pickle files only in binary modes.</li><li>Use "wb" only to create the file; it erases old data.</li><li>Catch EOFError when reading records in a loop.</li><li>Seek back to the start of a record before overwriting it.</li><li>Update in place only when the record size stays the same.</li><li>Close the file (or use with).</li></ol>'+
+  '<h2>Limitations</h2><ol><li>Sizes hold for protocol 4, numbers 0–255 and English names.</li><li>Unpickle only trusted files.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,get T(){return T},show:show,fullSource:fullSource,grade:grade,renderTable:renderTable,opJump:opJump,drawGraphs:drawGraphs};
+gutter();showHints();renderTask();renderTable();clearView();setMode('code');
+})();
+</script>
+<script>(function(){var s=document.createElement('script');s.src='/share-fab.js';s.defer=true;document.body.appendChild(s)})();</script>
+</body>
+</html>
