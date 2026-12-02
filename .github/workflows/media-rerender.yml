@@ -1,0 +1,41 @@
+name: Media — re-render lost originals (one-off)
+
+# Renders again, at full quality, the 8 reels whose original could not be recovered, and stores them in Drive.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: media-backup
+  cancel-in-progress: false
+jobs:
+  rerender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet numpy kokoro-onnx soundfile pillow matplotlib playwright
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: Re-render and store in Drive
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+        run: python3 tools/rerender_lost.py
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -- formula-posts mistake_reels campaign_reels 2>/dev/null || true   # keep the light copies
+          git add archive/ 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "media: lost originals re-rendered into Drive [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
