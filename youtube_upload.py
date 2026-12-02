@@ -212,7 +212,8 @@ def _yt(token, method, path, body=None, params=None, tries=5):
                                      headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+                raw = r.read()
+                return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as e:
             if e.code in (409, 500, 503) and i < tries - 1:
                 time.sleep(3 * (i + 1))
@@ -383,6 +384,30 @@ def status():
     print("next to upload:", f"{nxt['date']} {nxt['time']} {nxt['title']}" if nxt else "none")
 
 
+def replace():
+    """youtube/replace.json = [drive_path, …]: delete those Shorts on YouTube and forget them, so the next schedule run
+    uploads the (full-quality) file again in its slot. Used after the light-copy incident of Dec 2026."""
+    f = ROOT / "youtube" / "replace.json"
+    paths = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    if not paths:
+        print("[yt] nothing to replace"); return
+    token = access_token()
+    up = json.loads(DONE.read_text(encoding="utf-8"))
+    for d in paths:
+        v = up.get(d)
+        if not v:
+            continue
+        try:
+            _yt(token, "DELETE", "videos", params={"id": v["id"]})
+            print(f"[yt] deleted {v['url']} ({v['title'][:60]})")
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print(f"[yt] could not delete {v['url']}: {e.code}"); continue
+        up.pop(d)
+    DONE.write_text(json.dumps(up, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    f.write_text("[]\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     a = sys.argv[1:] or ["status"]
     if a[0] == "schedule":
@@ -394,5 +419,7 @@ if __name__ == "__main__":
         test()
     elif a[0] == "playlists":
         add_to_playlists(access_token())
+    elif a[0] == "replace":
+        replace()
     else:
         status()
