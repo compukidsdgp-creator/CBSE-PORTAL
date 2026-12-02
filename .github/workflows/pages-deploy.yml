@@ -1,0 +1,53 @@
+name: Website — publish to GitHub Pages (web files only)
+
+# Publishes the site WITHOUT files visitors never load (voice recordings, Python, source sheets, logs, manifests),
+# keeping the published site far under GitHub Pages' 1 GB limit. Active once Settings → Pages → Source is
+# "GitHub Actions"; while the source is still "Deploy from a branch" this workflow does nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pages source is GitHub Actions?
+        id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api repos/${{ github.repository }}/pages -q .build_type 2>/dev/null || echo unknown)
+          echo "Pages build type: $t"
+          [ "$t" = "workflow" ] && echo "go=1" >> $GITHUB_OUTPUT || echo "go=0" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        if: steps.src.outputs.go == '1'
+      - name: Build the web-only site
+        if: steps.src.outputs.go == '1'
+        run: |
+          mkdir -p _site
+          rsync -a ./ _site/ \
+            --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='node_modules/' --exclude='__pycache__/' \
+            --exclude='*.py' --exclude='*.pyc' --exclude='*.wav' --exclude='*.xlsx' --exclude='*.csv' \
+            --exclude='archive/' --exclude='tools/' --exclude='why_reels/' \
+            --exclude='formula-posts/why/voice_hi/' --exclude='mistake_reels/voice/' --exclude='campaign_reels/voice/' \
+            --exclude='formula-posts/hold/'
+          touch _site/.nojekyll
+          du -sh _site
+          test -f _site/index.html && test -f _site/CNAME
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.src.outputs.go == '1'
+        with:
+          path: _site
+      - id: deployment
+        if: steps.src.outputs.go == '1'
+        uses: actions/deploy-pages@v4
