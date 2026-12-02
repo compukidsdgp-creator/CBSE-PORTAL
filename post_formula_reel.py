@@ -82,11 +82,6 @@ def next_reel() -> Path:
             print("[SKIP] No reels in queue or posted. Add .mp4 files to formula-posts/videos/queue/")
             sys.exit(0)
         print(f"[INFO] Queue empty — full circle complete! Resetting {len(posted)} reels back to queue.")
-        try:   # posted reels are light copies in the repo; bring the full-quality originals back from Google Drive
-            import media_lite
-            media_lite.restore([str(f) for f in posted])
-        except BaseException as e:
-            print(f"[WARN] could not restore full-quality originals from Drive ({e}) — re-posting light copies")
         for f in posted:
             shutil.move(str(f), str(QUEUE_DIR / f.name))
         queued = sorted(f for f in QUEUE_DIR.iterdir() if f.suffix.lower() == ".mp4")
@@ -199,9 +194,24 @@ def _upload_reel_fb(video_path: Path, caption: str) -> str | None:
     return vid
 
 
+def _full_quality(video_path: Path) -> Path | None:
+    """The full-quality original to post. Repo videos may be light copies (originals live in Google Drive);
+    media_lite.original() downloads the original. If Drive can't supply it, return None — never post a light copy."""
+    try:
+        import media_lite
+        return Path(media_lite.original(video_path))
+    except Exception as e:
+        print(f"::error::Not posting {video_path.name}: {e}")
+        return None
+
+
 def _upload_video_fb(video_path: Path, caption: str, dry_run: bool) -> str | None:
     """Post a vertical video to the Facebook Page as a Reel; falls back to a normal video upload if the Reels flow fails
     or the video is longer than Facebook allows for Reels (90 s)."""
+    if not dry_run:
+        video_path = _full_quality(video_path)
+        if video_path is None:
+            return None
     if not dry_run and FB_TOKEN:
         secs = _video_seconds(video_path)
         if secs is None or 3 <= secs <= 90:
@@ -325,6 +335,9 @@ def _upload_reel_instagram(video_path: Path, caption: str, dry_run: bool) -> str
     if dry_run:
         print(f"  [DRY-RUN] Would upload {video_path.name} ({video_path.stat().st_size/1e6:.1f} MB)")
         return "dry-run-ig-reel"
+    video_path = _full_quality(video_path)
+    if video_path is None:
+        return None
 
     # Instagram Reels: use resumable upload (direct binary) so no public URL needed.
     file_size = video_path.stat().st_size

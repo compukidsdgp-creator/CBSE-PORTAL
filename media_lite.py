@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """
-media_lite.py — after a reel or image has been POSTED and its Google Drive backup is VERIFIED, replace the file in the
-repository with a light copy (480 px wide video, ~0.6 MB; JPEG ≤1080 px). Same path and name, so every page, player
-and workflow keeps working, and nothing is re-rendered. The full-quality original stays in Drive.
+media_lite.py — Google Drive holds every reel in full quality; the repository / website keeps a LIGHT copy.
+
+  · videos: every reel whose Drive backup is VERIFIED (queued or posted) → 720 px wide light copy (~1–1.5 MB)
+  · images: posted images → JPEG ≤ 1080 px
+Same path and name, so every page, player and workflow keeps working. Posting never uses a light copy:
+post_formula_reel's upload functions call original(), which downloads the full-quality file from Drive.
 
 Safety: a file is only replaced when archive/backup_manifest.csv has it with the SAME MD5 as the file in the repo
-(i.e. exactly this file was backed up and checked). Replaced files are listed in archive/lite.csv.
+(exactly this file was backed up and checked). archive/lite.csv records each light copy with its own MD5 (lite_md5),
+so a light copy is recognised wherever it moves (queue → posted) and media_backup never sends one to Drive.
 
-    python3 media_lite.py run [--dry-run]     replace every eligible posted file
-    python3 media_lite.py restore <path>...   bring full-quality originals back from Drive (needs RCLONE_DRIVE_TOKEN)
+    python3 media_lite.py run [--dry-run]     make light copies of everything eligible
+    python3 media_lite.py upgrade             re-make old 480 px light copies at 720 px from the Drive originals
+    python3 media_lite.py original <path>     download the full-quality original to a temp file, print its path
+    python3 media_lite.py restore <path>...   put full-quality originals back in the repo (rarely needed)
     python3 media_lite.py status
 """
 import csv
@@ -25,7 +31,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 IST = timezone(timedelta(hours=5, minutes=30))
 LITE = ROOT / "archive" / "lite.csv"
-FIELDS = ["repo_path", "drive_path", "original_md5", "original_bytes", "lite_bytes", "at"]
+FIELDS = ["repo_path", "drive_path", "original_md5", "original_bytes", "lite_bytes", "at", "lite_md5", "width"]
+WIDTH = 720
 
 
 def lite_rows():
@@ -42,6 +49,17 @@ def save(rows):
         w.writeheader()
         for k in sorted(rows):
             w.writerow(rows[k])
+
+
+def lite_md5s():
+    """MD5s of every light copy in the repository (so backups never upload one, wherever it has moved)."""
+    return {r["lite_md5"]: r for r in lite_rows().values() if r.get("lite_md5")}
+
+
+def video_files():
+    """Every reel video the backup manifest knows (queued or posted)."""
+    import media_backup as MB
+    return [rel for rel in MB.manifest() if rel.lower().endswith(".mp4") and (ROOT / rel).is_file()]
 
 
 def posted_files():
@@ -81,9 +99,9 @@ def posted_files():
 
 def make_lite(src, dst):
     if src.suffix.lower() == ".mp4":
-        cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", "scale='min(480,iw)':-2", "-c:v", "libx264",
-               "-preset", "veryfast", "-crf", "28", "-profile:v", "main", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(dst)]
+        cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", f"scale='min({WIDTH},iw)':-2", "-c:v", "libx264",
+               "-preset", "veryfast", "-crf", "27", "-profile:v", "main", "-pix_fmt", "yuv420p",
+               "-c:a", "aac", "-b:a", "80k", "-movflags", "+faststart", str(dst)]
     else:
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", "scale='min(1080,iw)':-2", "-q:v", "4", str(dst)]
     subprocess.run(cmd, check=True)
@@ -92,13 +110,20 @@ def make_lite(src, dst):
 def run(dry=False):
     import media_backup as MB
     man, done = MB.manifest(), lite_rows()
+    known = lite_md5s()
     rows, saved, skipped = dict(done), 0, []
-    for rel in posted_files():
+    images = [r for r in posted_files() if not r.lower().endswith(".mp4")]
+    for rel in dict.fromkeys(video_files() + images):
         if rel in done:
             continue
         p = ROOT / rel
+        h = MB.md5(p)
+        if h in known:                              # a light copy that moved (queue → posted): just re-key it
+            r = dict(known[h]); r["repo_path"] = rel
+            rows.pop(known[h]["repo_path"], None); rows[rel] = r
+            continue
         m = man.get(rel)
-        if not m or m["md5"] != MB.md5(p):
+        if not m or m["md5"] != h:
             skipped.append(rel); continue          # not (yet) backed up exactly as it is now
         tmp = Path(tempfile.mkdtemp()) / p.name
         try:
@@ -114,12 +139,95 @@ def run(dry=False):
         if not dry:
             shutil.move(str(tmp), str(p))
             rows[rel] = {"repo_path": rel, "drive_path": m["drive_path"], "original_md5": m["md5"],
-                         "original_bytes": before, "lite_bytes": after, "at": datetime.now(IST).isoformat(timespec="seconds")}
+                         "original_bytes": before, "lite_bytes": after, "at": datetime.now(IST).isoformat(timespec="seconds"),
+                         "lite_md5": MB.md5(p), "width": WIDTH if p.suffix.lower() == ".mp4" else 1080}
         saved += before - after
     if not dry:
         save(rows)
-    print(f"[lite] saved {saved / 1e6:.0f} MB · {len(skipped)} posted file(s) waiting for a verified backup")
+    print(f"[lite] saved {saved / 1e6:.0f} MB · {len(skipped)} file(s) waiting for a verified backup")
     return saved
+
+
+_ORIG = {}
+
+
+def _rclone():
+    import media_backup as MB
+    if not shutil.which("rclone"):
+        subprocess.run("curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null", shell=True, check=False)
+    return MB.rclone_conf()
+
+
+def original(path):
+    """Path of the full-quality version of a repo media file. The file itself if it is not a light copy; otherwise the
+    original downloaded from Drive into a temp folder (MD5-checked). Raises RuntimeError if Drive can't supply it —
+    callers must then NOT post (never post a light copy)."""
+    import media_backup as MB
+    p = Path(path).resolve()
+    h = MB.md5(p)
+    r = lite_md5s().get(h)
+    if not r:
+        try:
+            rel = str(p.relative_to(ROOT))
+        except ValueError:
+            return p
+        r = lite_rows().get(rel)
+        if not r or r.get("lite_md5") and r["lite_md5"] != h or r["lite_bytes"] == r["original_bytes"]:
+            return p                                # an original (or a file we never made light)
+    if h in _ORIG and _ORIG[h].exists():
+        return _ORIG[h]
+    if not os.environ.get("RCLONE_DRIVE_TOKEN"):
+        raise RuntimeError(f"{p.name} is a light copy and RCLONE_DRIVE_TOKEN is not set — cannot fetch the original")
+    conf = _rclone()
+    dst = Path(tempfile.mkdtemp(prefix="orig_")) / p.name
+    for attempt in range(3):
+        res = subprocess.run(["rclone", "--config", str(conf), "copyto", f"{MB.REMOTE}/{r['drive_path']}", str(dst)])
+        if res.returncode == 0 and dst.exists() and MB.md5(dst) == r["original_md5"]:
+            print(f"[lite] full-quality original from Drive: {r['drive_path']} ({dst.stat().st_size / 1e6:.1f} MB)")
+            _ORIG[h] = dst
+            return dst
+    raise RuntimeError(f"could not fetch the full-quality original of {p.name} from Drive ({r['drive_path']})")
+
+
+def upgrade():
+    """Re-make light copies narrower than WIDTH (the old 480 px ones) from their Drive originals."""
+    import media_backup as MB
+    rows = lite_rows()
+    conf = _rclone()
+    n = 0
+    for rel, r in sorted(rows.items()):
+        p = ROOT / rel
+        if not rel.lower().endswith(".mp4") or not p.exists() or r["lite_bytes"] == r["original_bytes"]:
+            continue
+        if int(r.get("width") or 480) >= WIDTH:
+            continue
+        tmp = Path(tempfile.mkdtemp())
+        src = tmp / ("orig_" + p.name)
+        res = subprocess.run(["rclone", "--config", str(conf), "copyto", f"{MB.REMOTE}/{r['drive_path']}", str(src)])
+        if res.returncode or MB.md5(src) != r["original_md5"]:
+            print(f"[lite] upgrade: Drive original missing/mismatch for {rel}"); continue
+        out = tmp / p.name
+        make_lite(src, out)
+        shutil.move(str(out), str(p))
+        r.update({"lite_bytes": p.stat().st_size, "lite_md5": MB.md5(p), "width": WIDTH,
+                  "at": datetime.now(IST).isoformat(timespec="seconds")})
+        shutil.rmtree(tmp, ignore_errors=True)
+        n += 1
+        print(f"[lite] {rel} → {WIDTH} px ({p.stat().st_size / 1e6:.2f} MB)")
+    save(rows)
+    print(f"[lite] upgraded {n} light copies to {WIDTH} px")
+
+
+def migrate():
+    """Fill lite_md5 / width for rows written before those columns existed."""
+    import media_backup as MB
+    rows = lite_rows()
+    for rel, r in rows.items():
+        if not r.get("lite_md5") and (ROOT / rel).exists() and r["lite_bytes"] != r["original_bytes"]:
+            if (ROOT / rel).stat().st_size == int(r["lite_bytes"]):
+                r["lite_md5"] = MB.md5(ROOT / rel)
+                r["width"] = r.get("width") or (480 if rel.lower().endswith(".mp4") else 1080)
+    save(rows)
 
 
 def restore(paths):
@@ -155,7 +263,15 @@ def status():
 if __name__ == "__main__":
     a = sys.argv[1:] or ["status"]
     if a[0] == "run":
+        migrate()
         run("--dry-run" in a)
+    elif a[0] == "upgrade":
+        migrate()
+        upgrade()
+    elif a[0] == "migrate":
+        migrate()
+    elif a[0] == "original":
+        print(original(a[1]))
     elif a[0] == "restore":
         restore(a[1:])
     else:
