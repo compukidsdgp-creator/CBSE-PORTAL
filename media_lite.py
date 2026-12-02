@@ -218,6 +218,24 @@ def upgrade():
     print(f"[lite] upgraded {n} light copies to {WIDTH} px")
 
 
+def verify(n=3):
+    """Fetch the originals of a few light-copy videos (newest first) back from Drive and check their MD5 —
+    proves posting can get full quality. Exit 1 if any fails."""
+    rows = [r for r in lite_rows().values() if r["repo_path"].endswith(".mp4") and r["lite_bytes"] != r["original_bytes"]
+            and (ROOT / r["repo_path"]).exists()]
+    rows.sort(key=lambda r: r.get("at", ""), reverse=True)
+    bad = 0
+    for r in rows[:n]:
+        try:
+            f = original(ROOT / r["repo_path"])
+            print(f"[verify] ✓ {r['repo_path']} → original {f.stat().st_size / 1e6:.1f} MB")
+        except Exception as e:
+            bad += 1
+            print(f"::error::[verify] ✗ {r['repo_path']}: {e}")
+    if bad:
+        sys.exit(1)
+
+
 def migrate():
     """Fill lite_md5 / width for rows written before those columns existed."""
     import media_backup as MB
@@ -270,6 +288,8 @@ if __name__ == "__main__":
         upgrade()
     elif a[0] == "migrate":
         migrate()
+    elif a[0] == "verify":
+        verify(int(a[1]) if len(a) > 1 else 3)
     elif a[0] == "original":
         print(original(a[1]))
     elif a[0] == "restore":
