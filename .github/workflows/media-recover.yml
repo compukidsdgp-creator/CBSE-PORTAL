@@ -1,0 +1,42 @@
+name: Media — recover Drive originals (one-off)
+
+# Puts the full-quality originals back in Google Drive where a light copy overwrote them (bug fixed 2 Dec 2026).
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = only report what can be recovered"
+        default: "false"
+permissions:
+  contents: write
+concurrency:
+  group: media-backup
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+      - name: Recover
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then python3 tools/recover_originals.py --dry-run; else python3 tools/recover_originals.py; fi
+      - name: Save
+        if: always() && github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add archive/ 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "media: full-quality originals restored in Drive [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done

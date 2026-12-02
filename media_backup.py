@@ -253,8 +253,35 @@ def save_manifest(rows):
             w.writerow(rows[k])
 
 
+def light_copies():
+    """(md5s of light copies, repo paths that are light copies) from archive/lite.csv — these must NEVER go to Drive:
+    Drive holds the full-quality original of each, and uploading the light copy would overwrite it."""
+    f = ROOT / "archive" / "lite.csv"
+    md5s, paths = set(), set()
+    if f.exists():
+        with open(f, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("lite_bytes") == r.get("original_bytes"):
+                    continue
+                paths.add(r["repo_path"])
+                if r.get("lite_md5"):
+                    md5s.add(r["lite_md5"])
+                elif (ROOT / r["repo_path"]).exists() and str((ROOT / r["repo_path"]).stat().st_size) == r["lite_bytes"]:
+                    md5s.add(md5(ROOT / r["repo_path"]))
+    return md5s, paths
+
+
 def upload(entries, conf, source):
     """entries: [(local_file, drive_path, caption|None, repo_key)]. Stage → rclone copy → verify by MD5."""
+    lite_md5, lite_paths = light_copies()
+    keep = []
+    for e in entries:
+        if e[3] in lite_paths or (Path(e[0]).suffix.lower() in MEDIA and md5(e[0]) in lite_md5):
+            continue                                # a light copy — Drive already has the original
+        keep.append(e)
+    if len(keep) != len(entries):
+        print(f"[backup] {len(entries) - len(keep)} light cop(ies) skipped — their full-quality originals stay in Drive")
+    entries = keep
     done = manifest()
     todo = [e for e in entries if not (e[3] in done and done[e[3]]["drive_path"] == e[1] and done[e[3]]["md5"] == md5(e[0]))]
     print(f"[backup] {len(entries)} file(s) · {len(todo)} new or changed")
