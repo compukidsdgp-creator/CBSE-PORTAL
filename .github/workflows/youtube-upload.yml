@@ -12,7 +12,7 @@ on:
         description: "schedule = normal run · test = one PRIVATE test upload · extend = only add new reels to the plan · playlists = sort uploaded Shorts into playlists"
         default: schedule
         type: choice
-        options: [schedule, test, extend, playlists, replace]
+        options: [schedule, test, extend, playlists, replace, embed-fix]
 permissions:
   contents: write
 concurrency:
@@ -58,6 +58,7 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'schedule' }}"
           if [ "$MODE" = "test" ]; then python3 youtube_upload.py test; exit 0; fi
           if [ "$MODE" = "playlists" ]; then python3 youtube_upload.py playlists; exit 0; fi
+          if [ "$MODE" = "embed-fix" ]; then python3 youtube_upload.py embed-fix; exit 0; fi
           if [ "$MODE" = "replace" ]; then python3 youtube_upload.py replace; python3 youtube_upload.py schedule; exit 0; fi
           python3 youtube_upload.py extend
           [ "$MODE" = "extend" ] || python3 youtube_upload.py schedule

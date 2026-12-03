@@ -99,7 +99,8 @@ def access_token():
 
 def upload(token, video, title, desc, publish_at=None):
     """Resumable upload. publish_at (UTC datetime) → private until then, then public. None → private test."""
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "embeddable": True}
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "embeddable": True,
+              "publicStatsViewable": True, "license": "youtube"}
     if publish_at:
         status["publishAt"] = publish_at.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     title, desc = yt_safe(title), yt_safe(desc)     # YouTube rejects "<" and ">" in titles and descriptions
@@ -384,6 +385,34 @@ def status():
     print("next to upload:", f"{nxt['date']} {nxt['time']} {nxt['title']}" if nxt else "none")
 
 
+def embed_fix():
+    """Check every uploaded Short on YouTube: embedding allowed? If not, switch it on (the website plays Shorts in an
+    embedded player). Prints why a video can't be embedded when YouTube says so."""
+    token = access_token()
+    up = json.loads(DONE.read_text(encoding="utf-8"))
+    ids = [v["id"] for v in up.values()]
+    fixed, bad = 0, []
+    for i in range(0, len(ids), 50):
+        res = _yt(token, "GET", "videos", params={"part": "status,contentDetails,snippet", "id": ",".join(ids[i:i + 50])})
+        for it in res.get("items", []):
+            st, cd = it["status"], it.get("contentDetails", {})
+            title = it["snippet"]["title"][:55]
+            if st.get("embeddable") is False:
+                body = {"id": it["id"], "status": {k: st[k] for k in ("privacyStatus", "license", "publicStatsViewable",
+                                                                      "selfDeclaredMadeForKids", "publishAt") if k in st}}
+                body["status"]["embeddable"] = True
+                try:
+                    _yt(token, "PUT", "videos", body, {"part": "status"})
+                    fixed += 1
+                    print(f"[yt] embedding switched ON: {it['id']} {title}")
+                except urllib.error.HTTPError as e:
+                    bad.append(it["id"]); print(f"[yt] could not switch on {it['id']}: {e.code}")
+            if cd.get("licensedContent") or cd.get("regionRestriction"):
+                print(f"[yt] note {it['id']} {title}: licensedContent={cd.get('licensedContent')} "
+                      f"regionRestriction={cd.get('regionRestriction')}")
+    print(f"[yt] {len(ids)} Shorts checked · embedding switched on for {fixed} · failed {len(bad)}")
+
+
 def replace():
     """youtube/replace.json = [drive_path, …]: delete those Shorts on YouTube and forget them, so the next schedule run
     uploads the (full-quality) file again in its slot. Used after the light-copy incident of Dec 2026."""
@@ -421,5 +450,7 @@ if __name__ == "__main__":
         add_to_playlists(access_token())
     elif a[0] == "replace":
         replace()
+    elif a[0] == "embed-fix":
+        embed_fix()
     else:
         status()
