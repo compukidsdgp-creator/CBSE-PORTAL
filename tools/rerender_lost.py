@@ -20,14 +20,8 @@ import media_lite as ML  # noqa: E402
 
 IST = timezone(timedelta(hours=5, minutes=30))
 JOBS = {  # repo path → command (the output path is appended after --out)
-    "campaign_reels/video/01-step-marking.mp4": ["generate_hack_reel.py", "1", "--lang", "en"],
-    "formula-posts/videos/posted/atoms_nuclei_part_1.mp4": ["generate_voice_reel.py", "--topic", "atoms_nuclei", "--part", "1"],
-    "formula-posts/videos/posted/atoms_nuclei_part_2.mp4": ["generate_voice_reel.py", "--topic", "atoms_nuclei", "--part", "2"],
-    "formula-posts/why/posted/01_why_circle_area_pi_r_squared.mp4": ["why_kit.py", "--reel", "circle_area"],
-    "formula-posts/why/posted/04_why_trig_identity.mp4": ["why_kit.py", "--reel", "trig_identity"],
-    "mistake_reels/video/001-class10-chemistry-subscripts-en.mp4": ["generate_mistake_reel.py", "1", "--lang", "en"],
-    "mistake_reels/video/001-class10-chemistry-subscripts-hi.mp4": ["generate_mistake_reel.py", "1", "--lang", "hi"],
-    "mistake_reels/video/002-class10-chemistry-ph-backwards-hi.mp4": ["generate_mistake_reel.py", "2", "--lang", "hi"],
+    "formula-posts/videos/posted/acids_bases_salts_part_1.mp4": ["generate_voice_reel.py", "--topic", "acids_bases_salts", "--part", "1"],
+    "formula-posts/videos/posted/acids_bases_salts_part_2.mp4": ["generate_voice_reel.py", "--topic", "acids_bases_salts", "--part", "2"],
 }
 
 
