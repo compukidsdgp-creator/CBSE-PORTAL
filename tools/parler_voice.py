@@ -22,7 +22,7 @@ for reel in G.load_specs():
             continue
         for key, text, _ in L["beats"]:
             out = G.VOICE_DIR / reel["id"] / lang / f"{key}.wav"
-            if not out.exists():
+            if not out.exists() and not out.with_suffix(".opus").exists():
                 todo.append((out, text, STYLE[L["voice"]]))
 # 60-day campaign reels: Hindi block REEL["hi"] → campaign_reels/voice/<id>/hi/b<i>.wav
 import generate_hack_reel as GH
@@ -33,7 +33,7 @@ for reel in GH.load_specs():
             continue
         for i, b in enumerate(L["beats"]):
             out = GH.VOICE / reel["id"] / lang / f"b{i}.wav"
-            if not out.exists():
+            if not out.exists() and not out.with_suffix(".opus").exists():
                 todo.append((out, b["say"], STYLE[L["voice"]]))
 # WHY? reels: Hindi block HINDI["beats"] → formula-posts/why/voice_hi/<module>/<beat>.wav
 import importlib, os as _os, re as _re
@@ -46,7 +46,7 @@ for f in (sorted((ROOT / "why_reels").glob("[a-z]*.py")) if _os.environ.get("WHY
         print(f"[skip] why_reels.{f.stem}: {e}"); continue
     for key, (say, _cap) in m.HINDI["beats"].items():
         out = ROOT / "formula-posts" / "why" / "voice_hi" / f.stem / f"{key}.wav"
-        if not out.exists():
+        if not out.exists() and not out.with_suffix(".opus").exists():
             todo.append((out, say, STYLE["rohit"]))
 print(f"{len(todo)} clip(s) to make")
 if todo:

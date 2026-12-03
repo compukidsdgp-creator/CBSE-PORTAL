@@ -20,6 +20,7 @@ so a light copy is recognised wherever it moves (queue → posted) and media_bac
 import csv
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 IST = timezone(timedelta(hours=5, minutes=30))
 LITE = ROOT / "archive" / "lite.csv"
-FIELDS = ["repo_path", "drive_path", "original_md5", "original_bytes", "lite_bytes", "at", "lite_md5", "width"]
+FIELDS = ["repo_path", "drive_path", "original_md5", "original_bytes", "lite_bytes", "at", "lite_md5", "width", "yt"]
 WIDTH = 720
 
 
@@ -221,6 +222,97 @@ def upgrade():
     print(f"[lite] upgraded {n} light copies to {WIDTH} px")
 
 
+MICRO = 240          # px — placeholder kept in the repo once a reel plays from YouTube on the site
+GALLERY_DIRS = ("why-reels", "formula-reels", "jee-neet-why", "jee-neet-why-hindi")
+
+
+def youtube_public(rel_or_drive):
+    """YouTube id if this reel's Short is public now (by repo path or Drive path), else None."""
+    import json as _json
+    import media_backup as MB
+    drive = rel_or_drive
+    man = MB.manifest()
+    if rel_or_drive in man:
+        drive = man[rel_or_drive]["drive_path"]
+    else:
+        r = lite_rows().get(rel_or_drive)
+        if r:
+            drive = r["drive_path"]
+    try:
+        up = _json.loads((ROOT / "youtube" / "uploaded.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    v = up.get(drive)
+    if not v:
+        return None
+    try:
+        low = set(_json.loads((ROOT / "youtube" / "low_quality.json").read_text(encoding="utf-8"))["ids"])
+    except Exception:
+        low = set()
+    if v["id"] in low:
+        return None                     # uploaded in low quality — the site keeps its own 720 px copy
+    try:
+        pub = datetime.fromisoformat(v.get("publish_at") or v.get("uploaded_at"))
+    except (TypeError, ValueError):
+        return None
+    return v["id"] if pub <= datetime.now(IST) else None
+
+
+def _embedded_elsewhere():
+    """File names of reels embedded by pages other than the reel galleries (Board Plan, Learn, …) — these keep
+    their 720 px light copy so those pages look exactly as before."""
+    names = set()
+    for f in ROOT.rglob("*.html"):
+        parts = f.relative_to(ROOT).parts
+        if parts[0] in GALLERY_DIRS or parts[0] in (".git", "node_modules", "_site"):
+            continue
+        try:
+            for m in re.finditer(r"([\w.\-]+\.mp4)", f.read_text(encoding="utf-8", errors="ignore")):
+                names.add(m.group(1))
+        except OSError:
+            pass
+    return names
+
+
+def micro():
+    """Reels that are public on YouTube play from YouTube in the galleries, so their repo copy becomes a tiny 240 px
+    placeholder (keeps every 'does this reel exist?' check working; the original stays in Drive)."""
+    import media_backup as MB
+    rows = lite_rows()
+    keep = _embedded_elsewhere()
+    n, saved = 0, 0
+    for rel, r in sorted(rows.items()):
+        p = ROOT / rel
+        if not rel.lower().endswith(".mp4") or not p.exists() or r["lite_bytes"] == r["original_bytes"]:
+            continue
+        if int(r.get("width") or 0) <= MICRO or p.name in keep:
+            continue
+        if MB.md5(p) != r.get("lite_md5"):
+            continue
+        yt = youtube_public(r["drive_path"])
+        if not yt:
+            continue
+        tmp = Path(tempfile.mkdtemp()) / p.name
+        res = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-vf", f"scale={MICRO}:-2", "-c:v", "libx264",
+                              "-preset", "veryfast", "-crf", "34", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "24k",
+                              "-movflags", "+faststart", str(tmp)], capture_output=True)
+        if res.returncode or not tmp.exists() or tmp.stat().st_size >= p.stat().st_size:
+            continue
+        before = p.stat().st_size
+        shutil.move(str(tmp), str(p))
+        r.update({"lite_bytes": p.stat().st_size, "lite_md5": MB.md5(p), "width": MICRO, "yt": yt,
+                  "at": datetime.now(IST).isoformat(timespec="seconds")})
+        n += 1
+        saved += before - p.stat().st_size
+    save(rows)
+    print(f"[lite] {n} reel(s) now play from YouTube on the site; placeholders saved {saved / 1e6:.0f} MB")
+
+
+def site_excludes():
+    """Repo paths the website does not need (240 px placeholders of reels that play from YouTube)."""
+    return [rel for rel, r in lite_rows().items() if int(r.get("width") or 0) == MICRO]
+
+
 def verify(n=3):
     """Fetch the originals of a few light-copy videos (newest first) back from Drive and check their MD5 —
     proves posting can get full quality. Exit 1 if any fails."""
@@ -291,6 +383,10 @@ if __name__ == "__main__":
         upgrade()
     elif a[0] == "migrate":
         migrate()
+    elif a[0] == "micro":
+        micro()
+    elif a[0] == "site-excludes":
+        print("\n".join(site_excludes()))
     elif a[0] == "verify":
         verify(int(a[1]) if len(a) > 1 else 3)
     elif a[0] == "original":

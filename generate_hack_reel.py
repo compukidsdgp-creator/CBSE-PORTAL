@@ -74,6 +74,8 @@ def thumb_path(r, lang="en"):
 def parler_clip(r, lang, i, speed, preview=False):
     """Hindi narration made on GitHub Actions by tools/parler_voice.py (campaign_reels/voice/<id>/<lang>/b<i>.wav)."""
     src = VOICE / r["id"] / lang / f"b{i}.wav"
+    if not src.exists() and src.with_suffix(".opus").exists():
+        src = src.with_suffix(".opus")          # compressed narration (tools/voice_compress.py)
     if not src.exists():
         if preview:   # local preview without the voice: silence of a plausible length
             return np.zeros(int(SR * max(1.2, 0.38 * len(r["beats"][i]["say"].split()))), dtype=np.float32)

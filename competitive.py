@@ -134,7 +134,7 @@ def render_hindi():
         f = ROOT / "why_reels" / f"{name}.py"
         if not re.search(r"^HINDI\s*=", f.read_text(encoding="utf-8"), re.M) or hindi_video(name):
             continue
-        if not (ROOT / "formula-posts" / "why" / "voice_hi" / name / "end.wav").exists():
+        if not any((ROOT / "formula-posts" / "why" / "voice_hi" / name / f"end{x}").exists() for x in (".wav", ".opus")):
             print(f"[comp-hi] {name}: Hindi voice missing — skipped"); continue
         en = video(name)
         if en:

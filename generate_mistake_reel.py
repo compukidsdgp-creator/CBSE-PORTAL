@@ -91,6 +91,8 @@ VOICE_DIR = ROOT / "mistake_reels" / "voice"
 def parler_clip(reel_id, lang, key, speed):
     """Pre-generated Indic Parler-TTS clip (made on GitHub Actions by tools/parler_voice.py), resampled to SR."""
     src = VOICE_DIR / reel_id / lang / f"{key}.wav"
+    if not src.exists() and src.with_suffix(".opus").exists():
+        src = src.with_suffix(".opus")          # compressed narration (tools/voice_compress.py)
     if not src.exists():
         raise SystemExit(f"missing {src} — run the 'Mistake Bank voice' workflow first")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-af", f"atempo={speed},silenceremove=start_periods=1:start_threshold=-45dB:"

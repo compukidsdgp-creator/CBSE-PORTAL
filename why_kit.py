@@ -218,6 +218,8 @@ def hindi_clip(reel, name, preview=False, say=""):
     """Hindi narration made on GitHub Actions by tools/parler_voice.py (Indic Parler-TTS, voice Rohit)."""
     import subprocess
     src = HI_VOICE / reel / f"{name}.wav"
+    if not src.exists() and src.with_suffix(".opus").exists():
+        src = src.with_suffix(".opus")          # compressed narration (tools/voice_compress.py)
     if not src.exists():
         if preview:
             return np.zeros(int(SR * max(1.5, 0.36 * len(say.split()))), dtype=np.float32)

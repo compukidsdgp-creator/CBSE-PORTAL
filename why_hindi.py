@@ -77,7 +77,7 @@ def render_missing():
     for name in order():
         if not has_hi(name) or video(name).exists() or posted(name):
             continue
-        if not (WHY / "voice_hi" / name / "end.wav").exists():
+        if not any((WHY / "voice_hi" / name / f"end{x}").exists() for x in (".wav", ".opus")):
             print(f"[hindi] {name}: voice missing — skipped"); continue
         print(f"[hindi] rendering {name} …", flush=True)
         r = subprocess.run([sys.executable, str(ROOT / "why_kit.py"), "--reel", name, "--lang", "hi"])

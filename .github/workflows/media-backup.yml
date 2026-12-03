@@ -55,12 +55,16 @@ jobs:
           python3 media_lite.py run
           python3 media_lite.py upgrade        # old 480 px light copies → 720 px (no-op once done)
           python3 media_lite.py verify 3       # posting can fetch full-quality originals from Drive
+          python3 media_lite.py micro          # reels public on YouTube → 240 px placeholder (galleries play YouTube)
+          python3 tools/voice_compress.py      # narration WAV → Opus (~25× smaller)
+          python3 reels_page.py >/dev/null 2>&1 || true
+          python3 comp_explainer.py >/dev/null 2>&1 || true
       - name: Save the manifest
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add archive/ formula-posts/ mistake_reels/video campaign_reels/video 2>/dev/null || exit 0
+          git add archive/ formula-posts/ mistake_reels/video mistake_reels/voice campaign_reels/video campaign_reels/voice why-reels formula-reels jee-neet-why jee-neet-why-hindi 2>/dev/null || exit 0
           git diff --cached --quiet && exit 0
           git commit -q -m "backup: Drive manifest + light copies [skip ci]"
           for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done

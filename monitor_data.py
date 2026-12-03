@@ -199,7 +199,7 @@ def repo():
         top = f.split("/")[0] if "/" in f else "(site root)"
         by_top[top] = by_top.get(top, 0) + s
         ext = p.suffix.lower() or "(none)"
-        grp = "videos" if ext in (".mp4", ".mov", ".webm") else "audio" if ext in (".wav", ".mp3", ".ogg") else \
+        grp = "videos" if ext in (".mp4", ".mov", ".webm") else "audio" if ext in (".wav", ".mp3", ".ogg", ".opus") else \
               "images" if ext in (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg") else \
               "pages & code" if ext in (".html", ".js", ".css", ".json", ".py", ".md", ".txt", ".xml", ".csv") else \
               "PDFs" if ext == ".pdf" else "other"

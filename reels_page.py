@@ -228,6 +228,13 @@ def build(slug, cfg):
     for it in items:
         th = out / "thumb" / f"{it['id']}.jpg"
         it["thumb"] = f"thumb/{it['id']}.jpg" if poster(ROOT / it["src"], th) else ""
+        try:                               # public on YouTube → the player shows the YouTube Short (same frame)
+            import media_lite as ML
+            yt = ML.youtube_public(it["src"])
+            if yt:
+                it["yt"] = yt
+        except Exception:
+            pass
         it["src"] = "../" + it["src"]
         keep.add(th.name)
     for f in (out / "thumb").glob("*.jpg") if (out / "thumb").is_dir() else []:
@@ -363,7 +370,8 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 34px}
 .lb{position:fixed;inset:0;z-index:100000;background:rgba(4,10,24,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:54px 12px 14px}
 .lb.on{display:flex}
 .lb .vw{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-.lb video{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:14px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb video,.lb iframe{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:14px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb iframe{height:100%;width:auto;border:0}
 .lb .x{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);font-size:24px;line-height:1;cursor:pointer}
 .lb .t{position:absolute;top:14px;left:16px;right:64px;font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding-top:12px}
@@ -505,14 +513,22 @@ __INDEX__
     });
   }
   var lb = $('lb'), vid = $('lbV'), big = -1, lastFocus = null;
+  var yf = null;
+  function ytOff() { if (yf) { yf.remove(); yf = null; } vid.style.display = ''; }
   function showV(i) { var n = list.length; big = ((i % n) + n) % n; var d = list[big];
-    vid.poster = d.thumb || ''; vid.src = d.src; $('lbT').textContent = d.title + ' · ' + sub(d);
+    $('lbT').textContent = d.title + ' · ' + sub(d);
+    if (d.yt) {                                     // public on YouTube: same frame, YouTube player
+      vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.display = 'none';
+      if (!yf) { yf = document.createElement('iframe'); yf.allow = 'autoplay; encrypted-media; picture-in-picture'; yf.allowFullscreen = true; vid.parentNode.appendChild(yf); }
+      yf.style.background = "#000 url('" + (d.thumb || '') + "') center/cover no-repeat";
+      yf.title = d.title; yf.src = 'https://www.youtube-nocookie.com/embed/' + d.yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+    } else { ytOff(); vid.poster = d.thumb || ''; vid.src = d.src; }
     $('lbL').innerHTML = (d.links || []).map(function (l) { return '<a class="' + l[2] + '" href="' + l[1] + '">' + esc(l[0]) + '</a>'; }).join('');
-    var p = vid.play(); if (p && p.catch) p.catch(function () {});
+    if (!d.yt) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
     try { history.replaceState(null, '', '#' + d.id); } catch (e) {}
     if (window.gtag) { try { gtag('event', 'reel_play', { page: SLUG, reel: d.id }); } catch (e) {} } }
   function openV(i) { if (!list.length) return; lastFocus = document.activeElement; lb.classList.add('on'); document.body.style.overflow = 'hidden'; showV(i); $('lbX').focus(); }
-  function closeV() { vid.pause(); vid.removeAttribute('src'); vid.load(); lb.classList.remove('on'); document.body.style.overflow = '';
+  function closeV() { ytOff(); vid.pause(); vid.removeAttribute('src'); vid.load(); lb.classList.remove('on'); document.body.style.overflow = '';
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (big >= 0 && big !== cur) { cur = big; layout(); } if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   vid.addEventListener('ended', function () { showV(big + 1); });

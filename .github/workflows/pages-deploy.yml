@@ -35,7 +35,9 @@ jobs:
         if: steps.src.outputs.go == '1'
         run: |
           mkdir -p _site
-          rsync -a ./ _site/ \
+          python3 -c "import media_lite as L; print('\n'.join(L.site_excludes()))" > /tmp/yt-hosted.txt 2>/dev/null || : > /tmp/yt-hosted.txt
+          echo "reels playing from YouTube (placeholders left out): $(wc -l < /tmp/yt-hosted.txt)"
+          rsync -a ./ _site/ --exclude-from=/tmp/yt-hosted.txt \
             --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='node_modules/' --exclude='__pycache__/' \
             --exclude='*.py' --exclude='*.pyc' --exclude='*.wav' --exclude='*.xlsx' --exclude='*.csv' \
             --exclude='archive/' --exclude='tools/' --exclude='why_reels/' \
