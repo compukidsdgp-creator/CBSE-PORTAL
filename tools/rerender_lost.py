@@ -20,8 +20,8 @@ import media_lite as ML  # noqa: E402
 
 IST = timezone(timedelta(hours=5, minutes=30))
 JOBS = {  # repo path → command (the output path is appended after --out)
-    "formula-posts/videos/posted/acids_bases_salts_part_1.mp4": ["generate_voice_reel.py", "--topic", "acids_bases_salts", "--part", "1"],
-    "formula-posts/videos/posted/acids_bases_salts_part_2.mp4": ["generate_voice_reel.py", "--topic", "acids_bases_salts", "--part", "2"],
+    "formula-posts/videos/posted/acids_bases_salts_part_1.mp4": ["generate_formula_reel_v3.py", "--topic", "acids_bases_cl10", "--part", "1", "OUTDIR"],
+    "formula-posts/videos/posted/acids_bases_salts_part_2.mp4": ["generate_formula_reel_v3.py", "--topic", "acids_bases_cl10", "--part", "2", "OUTDIR"],
 }
 
 
@@ -33,7 +33,14 @@ def main():
     for rel, cmd in JOBS.items():
         out = stage / Path(rel).name
         print(f"[rerender] {rel} …", flush=True)
-        r = subprocess.run([sys.executable, str(ROOT / cmd[0]), *cmd[1:], "--out", str(out)], cwd=ROOT)
+        if cmd[-1] == "OUTDIR":                    # older generators write <topic>_part_<n>.mp4 into a folder
+            od = stage / ("od_" + out.stem)
+            r = subprocess.run([sys.executable, str(ROOT / cmd[0]), *cmd[1:-1], "--out-dir", str(od)], cwd=ROOT)
+            got = sorted(od.glob("*.mp4")) if od.exists() else []
+            if got:
+                got[0].rename(out)
+        else:
+            r = subprocess.run([sys.executable, str(ROOT / cmd[0]), *cmd[1:], "--out", str(out)], cwd=ROOT)
         if r.returncode or not out.exists() or out.stat().st_size < 100_000:
             print(f"[rerender] ✗ render failed: {rel}"); continue
         drive = man[rel]["drive_path"]
