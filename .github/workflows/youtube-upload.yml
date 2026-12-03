@@ -1,0 +1,75 @@
+name: YouTube Shorts — upload and schedule
+
+# Every evening: add new reels to youtube/plan.json, then upload every Short planned for the next ~54 hours from the
+# full-quality original in Google Drive, each scheduled to go public at its slot (7:30 AM · 1:30 PM · 6:30 PM IST).
+# The owner gets a Telegram list with the links. Does nothing until the YT_* secrets exist.
+on:
+  schedule:
+    - cron: "35 12 * * *"      # ~18:05 IST (uploads 2 days ahead, so a late GitHub run is harmless)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "schedule = normal run · test = one PRIVATE test upload · extend = only add new reels to the plan · playlists = sort uploaded Shorts into playlists"
+        default: schedule
+        type: choice
+        options: [schedule, test, extend, playlists, replace, embed-fix]
+permissions:
+  contents: write
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ready?
+        id: ready
+        env:
+          A: ${{ secrets.YT_REFRESH_TOKEN }}
+          B: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          C: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$A" ] || [ -z "$B$C" ]; then echo "YouTube or Drive secrets not added yet — nothing to do"; echo "go=0" >> $GITHUB_OUTPUT; else echo "go=1" >> $GITHUB_OUTPUT; fi
+      - name: Install
+        if: steps.ready.outputs.go == '1'
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet matplotlib numpy pillow
+      - name: Upload
+        if: steps.ready.outputs.go == '1'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'schedule' }}"
+          if [ "$MODE" = "test" ]; then python3 youtube_upload.py test; exit 0; fi
+          if [ "$MODE" = "playlists" ]; then python3 youtube_upload.py playlists; exit 0; fi
+          if [ "$MODE" = "embed-fix" ]; then python3 youtube_upload.py embed-fix; exit 0; fi
+          if [ "$MODE" = "replace" ]; then python3 youtube_upload.py replace; python3 youtube_upload.py schedule; exit 0; fi
+          python3 youtube_upload.py extend
+          [ "$MODE" = "extend" ] || python3 youtube_upload.py schedule
+          [ "$MODE" = "extend" ] || python3 youtube_upload.py embed-fix || true     # every Short must play on the website
+      - name: Save
+        if: always() && steps.ready.outputs.go == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          python3 comp_explainer.py >/dev/null 2>&1 || true        # swap to the YouTube embed once a Short is public
+          git add youtube/ jee-neet-why competitive/library.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -q -m "youtube: plan + uploaded Shorts [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
