@@ -7,6 +7,29 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: rclone with the generated config
+        env:
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          rclone version | head -1
+          python3 - <<'PY'
+          import os, re, subprocess, tempfile
+          from pathlib import Path
+          import media_backup as MB
+          os.environ.pop("RCLONE_DRIVE_TOKEN", None)
+          conf = Path(tempfile.gettempdir()) / "rclone.conf"
+          import json
+          cid = os.environ["DRIVE_CLIENT_ID"].strip(); sec = os.environ["DRIVE_CLIENT_SECRET"].strip(); rt = os.environ["DRIVE_REFRESH_TOKEN"].strip()
+          tok = json.dumps({"access_token": "", "token_type": "Bearer", "refresh_token": rt, "expiry": "2000-01-01T00:00:00Z"})
+          conf.write_text(f"[gdrive]\ntype = drive\nscope = drive\nclient_id = {cid}\nclient_secret = {sec}\ntoken = {tok}\n")
+          print("config keys:", [l.split(" = ")[0] for l in conf.read_text().splitlines()])
+          r = subprocess.run(["rclone", "--config", str(conf), "-vv", "lsjson", "--max-depth", "1", "--dirs-only", "gdrive:CBSEMock Reels"], capture_output=True, text=True)
+          print("rc", r.returncode); print(re.sub(r"(ya29|1//)[\w\-\.]+", "<redacted>", r.stderr)[-2500:]); print(r.stdout[:300])
+          PY
       - name: Ask Google
         env:
           RT: ${{ secrets.DRIVE_REFRESH_TOKEN }}
