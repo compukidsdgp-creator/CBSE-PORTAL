@@ -243,15 +243,24 @@ def rclone_conf():
     cid = (os.environ.get("DRIVE_CLIENT_ID") or os.environ.get("YT_CLIENT_ID") or "").strip()
     sec = (os.environ.get("DRIVE_CLIENT_SECRET") or os.environ.get("YT_CLIENT_SECRET") or "").strip()
     if rt and cid and sec:
-        tok = json.dumps({"access_token": "", "token_type": "Bearer", "refresh_token": rt, "expiry": "2000-01-01T00:00:00Z"})
-        conf.write_text(f"[gdrive]\ntype = drive\nscope = drive\nclient_id = {cid}\nclient_secret = {sec}\ntoken = {tok}\n",
-                        encoding="utf-8")
-        probe = subprocess.run(["rclone", "--config", str(conf), "lsjson", "--max-depth", "1", "--dirs-only", REMOTE],
-                               capture_output=True, text=True) if shutil.which("rclone") else None
-        if probe is None or probe.returncode == 0:
+        # Get a fresh access token ourselves and give rclone a COMPLETE token (rclone drops a refresh-only token).
+        import urllib.error
+        import urllib.parse
+        import urllib.request
+        from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+        try:
+            data = urllib.parse.urlencode({"client_id": cid, "client_secret": sec, "refresh_token": rt,
+                                           "grant_type": "refresh_token"}).encode()
+            with urllib.request.urlopen("https://oauth2.googleapis.com/token", data, timeout=30) as r:
+                j = json.load(r)
+            exp = (_dt.now(_tz.utc) + _td(seconds=int(j.get("expires_in", 3599)) - 120)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            tok = json.dumps({"access_token": j["access_token"], "token_type": "Bearer", "refresh_token": rt, "expiry": exp})
+            conf.write_text(f"[gdrive]\ntype = drive\nscope = drive\nclient_id = {cid}\nclient_secret = {sec}\n"
+                            f"token = {tok}\n", encoding="utf-8")
             return conf
-        err = (probe.stderr or "").strip().splitlines()[-1:] or [""]
-        print(f"::warning::Own Drive login (DRIVE_REFRESH_TOKEN) failed — using the old rclone login. {err[0][-200:]}")
+        except Exception as e:
+            detail = e.read().decode()[:200] if isinstance(e, urllib.error.HTTPError) else str(e)[:200]
+            print(f"::warning::Own Drive login (DRIVE_REFRESH_TOKEN) failed — using the old rclone login. {detail}")
     tok = os.environ.get("RCLONE_DRIVE_TOKEN")
     if not tok:
         sys.exit("No Google Drive login: add DRIVE_REFRESH_TOKEN (preferred) or RCLONE_DRIVE_TOKEN")
