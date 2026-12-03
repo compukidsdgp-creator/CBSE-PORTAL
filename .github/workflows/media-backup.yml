@@ -1,0 +1,70 @@
+name: Media backup → Google Drive
+
+# Copies every reel, image and caption to the owner's Google Drive ("CBSEMock Reels") and verifies each file by MD5.
+# Nothing is deleted from the repository by this workflow. The verified list is archive/backup_manifest.csv.
+on:
+  schedule:
+    - cron: "5 22 * * *"       # ~03:35 IST nightly (GitHub may run it late — fine for a backup)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "current = media in the repo now · history = also recover deleted media from git history"
+        default: current
+        type: choice
+        options: [current, history]
+permissions:
+  contents: write
+concurrency:
+  group: media-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: ${{ github.event.inputs.mode == 'history' && '0' || '1' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install rclone + Python packages (for reading titles and captions)
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null && rclone version | head -1
+          pip install --quiet matplotlib numpy pillow
+      - name: Back up and verify
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          python3 media_backup.py plan
+          python3 media_backup.py ${{ github.event.inputs.mode || 'current' }}
+      - name: Light copies (only files verified in Drive; originals stay in Drive)
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          python3 media_lite.py run
+          python3 media_lite.py upgrade        # old 480 px light copies → 720 px (no-op once done)
+          python3 media_lite.py verify 3       # posting can fetch full-quality originals from Drive
+          python3 media_lite.py micro          # reels public on YouTube → 240 px placeholder (galleries play YouTube)
+          python3 tools/voice_compress.py      # narration WAV → Opus (~25× smaller)
+          python3 reels_page.py >/dev/null 2>&1 || true
+          python3 comp_explainer.py >/dev/null 2>&1 || true
+      - name: Save the manifest
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add archive/ formula-posts/ mistake_reels/video mistake_reels/voice campaign_reels/video campaign_reels/voice why-reels formula-reels jee-neet-why jee-neet-why-hindi 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -q -m "backup: Drive manifest + light copies [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
