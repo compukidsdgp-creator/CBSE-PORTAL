@@ -45,13 +45,22 @@ jobs:
           python3 generate_hack_reel.py --missing
           ls campaign_reels/video/*.mp4 2>/dev/null | sort > /tmp/after.txt || true
           comm -13 /tmp/before.txt /tmp/after.txt > /tmp/new.txt; cat /tmp/new.txt
+      - name: Originals to Google Drive, light copy in the repo
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+        run: |
+          [ -n "$RCLONE_DRIVE_TOKEN" ] || { echo "no Drive token — the nightly backup will do it"; exit 0; }
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true
+          python3 media_backup.py current && python3 media_lite.py run || echo "::warning::offload to Drive failed — the nightly backup will retry"
       - name: Save
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           python3 campaign_page.py || true
           python3 share_tags.py board-plan/index.html || true
-          git add campaign_reels/video campaign_reels/thumb campaign_reels/voice index.html board-plan
+          git add archive campaign_reels/video campaign_reels/thumb campaign_reels/voice index.html board-plan
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "campaign reels: rendered [skip ci]"
           for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done

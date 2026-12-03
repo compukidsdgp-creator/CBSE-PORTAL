@@ -106,10 +106,17 @@ jobs:
           pattern: voiced-*
           path: voiced
           merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Put the voiced reels in the queue
         env:
           MODE: ${{ github.event.inputs.mode }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
         run: |
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true
           git config user.name  "social-post-bot"
           git config user.email "bot@cbsemock.org.in"
           for attempt in 1 2 3 4 5; do
@@ -124,7 +131,10 @@ jobs:
               fi                                                   # already posted -> leave it alone
             done
             echo "voiced reels placed: $n"
-            git add -A formula-posts/videos/queue
+            if [ "$n" != 0 ] && [ -n "$RCLONE_DRIVE_TOKEN" ]; then   # originals to Drive, light copies in the repo
+              python3 media_backup.py current && python3 media_lite.py run || echo "::warning::offload failed — nightly backup will retry"
+            fi
+            git add -A formula-posts/videos/queue archive
             git diff --cached --quiet && exit 0
             git commit -q -m "Voiced Formula Flash reels ($n) [skip ci]"
             git push -q origin main && exit 0

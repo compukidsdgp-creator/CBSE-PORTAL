@@ -114,10 +114,13 @@ def run(dry=False):
     rows, saved, skipped = dict(done), 0, []
     images = [r for r in posted_files() if not r.lower().endswith(".mp4")]
     for rel in dict.fromkeys(video_files() + images):
-        if rel in done:
-            continue
         p = ROOT / rel
         h = MB.md5(p)
+        if rel in done:
+            r0 = done[rel]
+            if not r0.get("lite_md5") or r0["lite_md5"] == h or r0["lite_bytes"] == r0["original_bytes"]:
+                continue                            # still the same light copy (or a file we keep as is)
+            rows.pop(rel, None)                     # a NEW original replaced the light copy → treat it as new
         if h in known:                              # a light copy that moved (queue → posted): just re-key it
             r = dict(known[h]); r["repo_path"] = rel
             rows.pop(known[h]["repo_path"], None); rows[rel] = r

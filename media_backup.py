@@ -276,7 +276,7 @@ def upload(entries, conf, source):
     lite_md5, lite_paths = light_copies()
     keep = []
     for e in entries:
-        if e[3] in lite_paths or (Path(e[0]).suffix.lower() in MEDIA and md5(e[0]) in lite_md5):
+        if Path(e[0]).suffix.lower() in MEDIA and md5(e[0]) in lite_md5:
             continue                                # a light copy — Drive already has the original
         keep.append(e)
     if len(keep) != len(entries):

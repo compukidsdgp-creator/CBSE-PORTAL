@@ -64,6 +64,16 @@ jobs:
           python3 why_hindi.py render-missing | tee /tmp/render.log
           python3 competitive.py render-hindi | tee -a /tmp/render.log
           grep -E '^formula-posts/(why|competitive)/hindi/' /tmp/render.log > /tmp/new.txt || true
+      - name: Originals to Google Drive, light copy in the repo
+        if: steps.todo.outputs.missing != '0'
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+        run: |
+          [ -n "$RCLONE_DRIVE_TOKEN" ] || { echo "no Drive token — the nightly backup will do it"; exit 0; }
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true
+          python3 media_backup.py current && python3 media_lite.py run || echo "::warning::offload to Drive failed — the nightly backup will retry"
       - name: Save
         if: steps.todo.outputs.missing != '0'
         run: |
@@ -72,7 +82,7 @@ jobs:
           pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true
           python3 reels_page.py >/dev/null 2>&1 || echo "::warning::reel pages not refreshed"
           python3 comp_explainer.py >/dev/null 2>&1 || echo "::warning::explainer pages not refreshed"
-          git add jee-neet-why-hindi jee-neet-why competitive/library.json 2>/dev/null || true
+          git add archive jee-neet-why-hindi jee-neet-why competitive/library.json 2>/dev/null || true
           git add formula-posts/why/voice_hi formula-posts/why/hindi formula-posts/competitive/hindi campaign_reels/voice mistake_reels/voice 2>/dev/null || true
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "why: Hindi voice + videos [skip ci]"
