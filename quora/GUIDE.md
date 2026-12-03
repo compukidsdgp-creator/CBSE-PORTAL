@@ -10,7 +10,7 @@ The owner (a CBSE teacher with 20 years' experience, founder of CBSEMock) posts 
 
 ## The answer
 - 220–420 words. Opens with a one-line **bold** direct answer. Then the real explanation — the reader must get full value without clicking.
-- Written in the owner's voice: first person, a teacher who has seen thousands of students ("Every year I see…"). Warm, direct, Indian-English classroom tone. No hype, no "game-changer", no emojis beyond none.
+- Written in the owner's voice: first person, a teacher who has seen thousands of students ("Every year I see…"). Warm, direct, Indian-English classroom tone. No hype, no "game-changer", no emojis.
 - Markdown-lite only: paragraphs, `**bold**`, `*italic*`, `- ` bullets, `1. ` steps. No headings, no HTML, no tables.
 - Concrete: a worked example with numbers (computed in Python), a common mistake and how to avoid it, an exam tip. Accurate to NCERT and the CBSE 2026–27 / NTA 2026 syllabus; verify exam rules on official sources.
 - No marks guarantees, no invented statistics or percentages, no claims about other sites.
