@@ -17,6 +17,9 @@ jobs:
       - name: Bundle and upload
         env:
           RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
         run: |
@@ -24,7 +27,12 @@ jobs:
           name="CBSE-PORTAL-$(TZ=Asia/Kolkata date +%Y-%m-%d-%H%M).bundle"
           git -C repo.git bundle create "../$name" --all
           git -C repo.git bundle verify "../$name" >/dev/null && echo "bundle OK: $(du -h "$name" | cut -f1)"
-          printf '[gdrive]\ntype = drive\nscope = drive.file\ntoken = %s\n' "$RCLONE_DRIVE_TOKEN" > rclone.conf
+          if [ -n "$DRIVE_REFRESH_TOKEN" ] && [ -n "$DRIVE_CLIENT_ID" ]; then      # own OAuth client (preferred)
+            printf '[gdrive]\ntype = drive\nscope = drive\nclient_id = %s\nclient_secret = %s\ntoken = {"access_token":"","token_type":"Bearer","refresh_token":"%s","expiry":"2000-01-01T00:00:00Z"}\n' \
+              "$(echo $DRIVE_CLIENT_ID)" "$(echo $DRIVE_CLIENT_SECRET)" "$(echo $DRIVE_REFRESH_TOKEN)" > rclone.conf
+          else                                                                     # rclone's shared client (being retired)
+            printf '[gdrive]\ntype = drive\nscope = drive.file\ntoken = %s\n' "$RCLONE_DRIVE_TOKEN" > rclone.conf
+          fi
           rclone --config rclone.conf copy "$name" "gdrive:CBSEMock Reels/_Repository snapshots" --retries 5
           local=$(md5sum "$name" | cut -d' ' -f1)
           remote=$(rclone --config rclone.conf md5sum "gdrive:CBSEMock Reels/_Repository snapshots/$name" | cut -d' ' -f1)

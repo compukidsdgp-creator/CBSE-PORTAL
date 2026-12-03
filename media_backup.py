@@ -228,11 +228,28 @@ def md5(path):
     return h.hexdigest()
 
 
+def drive_login():
+    """True when a Google Drive login is configured (own OAuth client preferred, rclone's shared client as fallback)."""
+    return bool(os.environ.get("DRIVE_REFRESH_TOKEN") or os.environ.get("RCLONE_DRIVE_TOKEN"))
+
+
 def rclone_conf():
+    """rclone config for the owner's Google Drive.
+    Preferred: the owner's OWN OAuth client (DRIVE_CLIENT_ID / DRIVE_CLIENT_SECRET = the YouTube project's client)
+    with DRIVE_REFRESH_TOKEN (scope: drive). rclone's shared client_id is being retired during 2026.
+    Fallback: RCLONE_DRIVE_TOKEN (old login via rclone's shared client, scope drive.file)."""
+    conf = Path(tempfile.gettempdir()) / "rclone.conf"
+    rt = (os.environ.get("DRIVE_REFRESH_TOKEN") or "").strip()
+    cid = (os.environ.get("DRIVE_CLIENT_ID") or os.environ.get("YT_CLIENT_ID") or "").strip()
+    sec = (os.environ.get("DRIVE_CLIENT_SECRET") or os.environ.get("YT_CLIENT_SECRET") or "").strip()
+    if rt and cid and sec:
+        tok = json.dumps({"access_token": "", "token_type": "Bearer", "refresh_token": rt, "expiry": "2000-01-01T00:00:00Z"})
+        conf.write_text(f"[gdrive]\ntype = drive\nscope = drive\nclient_id = {cid}\nclient_secret = {sec}\ntoken = {tok}\n",
+                        encoding="utf-8")
+        return conf
     tok = os.environ.get("RCLONE_DRIVE_TOKEN")
     if not tok:
-        sys.exit("RCLONE_DRIVE_TOKEN secret is missing")
-    conf = Path(tempfile.gettempdir()) / "rclone.conf"
+        sys.exit("No Google Drive login: add DRIVE_REFRESH_TOKEN (preferred) or RCLONE_DRIVE_TOKEN")
     conf.write_text(f"[gdrive]\ntype = drive\nscope = drive.file\ntoken = {tok.strip()}\n", encoding="utf-8")
     return conf
 

@@ -40,8 +40,11 @@ jobs:
         if: steps.todo.outputs.missing != '0'
         env:
           RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
         run: |
-          [ -n "$RCLONE_DRIVE_TOKEN" ] || { echo "no Drive token — the nightly backup will do it"; exit 0; }
+          [ -n "$RCLONE_DRIVE_TOKEN$DRIVE_REFRESH_TOKEN" ] || { echo "no Drive token — the nightly backup will do it"; exit 0; }
           which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
           which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
           pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true

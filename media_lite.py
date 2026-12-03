@@ -179,8 +179,8 @@ def original(path):
             return p                                # an original (or a file we never made light)
     if h in _ORIG and _ORIG[h].exists():
         return _ORIG[h]
-    if not os.environ.get("RCLONE_DRIVE_TOKEN"):
-        raise RuntimeError(f"{p.name} is a light copy and RCLONE_DRIVE_TOKEN is not set — cannot fetch the original")
+    if not MB.drive_login():
+        raise RuntimeError(f"{p.name} is a light copy and no Google Drive login is set — cannot fetch the original")
     conf = _rclone()
     dst = Path(tempfile.mkdtemp(prefix="orig_")) / p.name
     for attempt in range(3):
