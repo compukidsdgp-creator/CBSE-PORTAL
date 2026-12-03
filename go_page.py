@@ -181,6 +181,7 @@ def build():
 <a href="../why-reels/">🎬 All reels</a>
 <a href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" rel="noopener">▶️ YouTube: all our Shorts</a>
 <a href="https://t.me/cbsemockportal" rel="noopener">✈️ Telegram channel</a>
+<a href="https://www.pinterest.com/cbsemock_official/" rel="noopener">📌 Pinterest: formula sheets &amp; concept pins</a>
 </nav>
 <h2>From our latest posts</h2>
 {''.join(rows) or '<p>New posts appear here as they go out.</p>'}

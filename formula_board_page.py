@@ -313,6 +313,7 @@ footer a{color:var(--gold)}
     <a href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" target="_blank" rel="noopener" style="background:#FF0000">YouTube</a>
     <a href="https://www.instagram.com/cbsemock/" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)">Instagram</a>
     <a href="https://www.facebook.com/profile.php?id=61596243964780" target="_blank" rel="noopener" style="background:#1877f2">Facebook</a>
+    <a href="https://www.pinterest.com/cbsemock_official/" target="_blank" rel="noopener" style="background:#E60023">Pinterest — save the formula cards</a>
   </div>
 </main>
 __INDEX__

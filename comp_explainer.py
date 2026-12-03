@@ -268,7 +268,7 @@ details ol{{margin-top:8px}}
 .links a:hover{{border-color:var(--acc)}}
 .cta{{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}}
 .cta a{{text-decoration:none;border-radius:12px;padding:10px 14px;font-weight:800;font-size:.88rem;min-height:44px;display:inline-flex;align-items:center}}
-.cta .y{{background:#ff0033;color:#fff}}.cta .t{{background:#229ed9;color:#fff}}
+.cta .y{{background:#ff0033;color:#fff}}.cta .t{{background:#229ed9;color:#fff}}.cta .p{{background:#E60023;color:#fff}}
 .more{{max-width:980px;margin:0 auto;padding:0 16px 46px}}
 .more h2{{font-family:'Crimson Pro',Georgia,serif;font-size:1.5rem;margin:0 0 12px}}
 .mrow{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}}
@@ -294,7 +294,7 @@ footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 4
 <div class="card"><h2>Step by step</h2><ol>{steps}</ol></div>
 {hi_block}
 <div class="card"><h2>In the exam</h2><p style="margin:0 0 10px">Chapter: <b>{chapter}</b> · Relevant for <b>{aud}</b> (Class 11–12 NCERT).</p><div class="links">{links}</div></div>
-<div class="card"><h2>Get one new WHY? every day</h2><div class="cta"><a class="y" href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" rel="noopener" target="_blank">▶ Subscribe on YouTube</a><a class="t" href="https://t.me/cbsemockportal" rel="noopener" target="_blank">✈ Join Telegram</a></div></div>
+<div class="card"><h2>Get one new WHY? every day</h2><div class="cta"><a class="y" href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" rel="noopener" target="_blank">▶ Subscribe on YouTube</a><a class="t" href="https://t.me/cbsemockportal" rel="noopener" target="_blank">✈ Join Telegram</a><a class="p" href="https://www.pinterest.com/cbsemock_official/" rel="noopener" target="_blank">📌 Follow on Pinterest</a></div></div>
 </div>
 </div>
 </div></section>

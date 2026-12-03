@@ -179,7 +179,7 @@ footer{{text-align:center;font-size:.8rem;color:var(--muted);padding:18px 16px 2
   </section>
 
   <p class="note">These are practice papers prepared by CBSEMock.org.in on the CBSE pattern. They are not official CBSE question papers.<br>
-    <a class="tg" href="https://t.me/cbsemockportal" target="_blank" rel="noopener">Get each new paper on Telegram</a><a class="ig" href="https://www.instagram.com/cbsemock/" target="_blank" rel="noopener">Follow on Instagram</a><a class="yt" href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></p>
+    <a class="tg" href="https://t.me/cbsemockportal" target="_blank" rel="noopener">Get each new paper on Telegram</a><a class="ig" href="https://www.instagram.com/cbsemock/" target="_blank" rel="noopener">Follow on Instagram</a><a class="yt" href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a><a class="pin" href="https://www.pinterest.com/cbsemock_official/" target="_blank" rel="noopener" style="background:#E60023;color:#fff">Follow on Pinterest</a></p>
 </main>
 <footer>&copy; CBSEMock.org.in &middot; <a href="../index.html">Home</a> &middot; <a href="../mock-zone/classes-9-10.html">Class IX-X Mock Zone</a> &middot; <a href="../mock-zone/classes-11-12.html">Class XI-XII Mock Zone</a></footer>
 <script>
