@@ -292,7 +292,9 @@ def schedule(hours=54, dry=False):
                     res = upload(token, v, e["title"], description(e["drive_path"]), None)
                     # make a missed one public straight away
                     upd = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status", method="PUT",
-                                                 data=json.dumps({"id": res["id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).encode(),
+                                                 data=json.dumps({"id": res["id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
+                                                                                "embeddable": True, "publicStatsViewable": True,
+                                                                                "license": "youtube"}}).encode(),
                                                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
                     urllib.request.urlopen(upd, timeout=30)
                 else:
