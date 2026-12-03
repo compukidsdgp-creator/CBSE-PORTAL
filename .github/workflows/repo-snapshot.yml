@@ -29,6 +29,7 @@ jobs:
           git -C repo.git bundle create "../$name" --all
           git -C repo.git bundle verify "../$name" >/dev/null && echo "bundle OK: $(du -h "$name" | cut -f1)"
           cp "$(python3 -c 'import media_backup as M; print(M.rclone_conf())')" rclone.conf   # own client if set, else the old login
+          unset RCLONE_DRIVE_TOKEN    # rclone would read it as a --drive-token override
           rclone --config rclone.conf copy "$name" "gdrive:CBSEMock Reels/_Repository snapshots" --retries 5
           local=$(md5sum "$name" | cut -d' ' -f1)
           remote=$(rclone --config rclone.conf md5sum "gdrive:CBSEMock Reels/_Repository snapshots/$name" | cut -d' ' -f1)

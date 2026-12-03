@@ -228,9 +228,14 @@ def md5(path):
     return h.hexdigest()
 
 
+# rclone reads any RCLONE_DRIVE_* environment variable as a setting override (RCLONE_DRIVE_TOKEN = --drive-token),
+# which silently replaced the token in our config. Take the old login out of the environment and keep it here.
+_OLD_RCLONE_TOKEN = os.environ.pop("RCLONE_DRIVE_TOKEN", None)
+
+
 def drive_login():
     """True when a Google Drive login is configured (own OAuth client preferred, rclone's shared client as fallback)."""
-    return bool(os.environ.get("DRIVE_REFRESH_TOKEN") or os.environ.get("RCLONE_DRIVE_TOKEN"))
+    return bool(os.environ.get("DRIVE_REFRESH_TOKEN") or _OLD_RCLONE_TOKEN)
 
 
 def rclone_conf():
@@ -261,7 +266,7 @@ def rclone_conf():
         except Exception as e:
             detail = e.read().decode()[:200] if isinstance(e, urllib.error.HTTPError) else str(e)[:200]
             print(f"::warning::Own Drive login (DRIVE_REFRESH_TOKEN) failed — using the old rclone login. {detail}")
-    tok = os.environ.get("RCLONE_DRIVE_TOKEN")
+    tok = _OLD_RCLONE_TOKEN
     if not tok:
         sys.exit("No Google Drive login: add DRIVE_REFRESH_TOKEN (preferred) or RCLONE_DRIVE_TOKEN")
     conf.write_text(f"[gdrive]\ntype = drive\nscope = drive.file\ntoken = {tok.strip()}\n", encoding="utf-8")
