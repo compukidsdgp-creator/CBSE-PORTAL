@@ -128,6 +128,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .kp .opt span{flex:1;background:var(--panel2);border-radius:8px;padding:7px 10px}.kp .opt.ok span{outline:2px solid var(--green)}
 .kp img{max-width:220px;width:100%;border-radius:10px;display:block;margin-bottom:8px}
 @media(max-width:640px){.kp{grid-template-columns:1fr}}
+.qa{border-top:1px solid var(--line);padding:16px 0}.qa:first-child{border-top:0}
+.qa .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.qa .sub{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.qa h3{margin:4px 0 2px;font-size:15px}.qa .alt{font-size:12.5px;color:var(--muted);margin:0}
+.qa .acts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.qa .acts a{text-decoration:none}
+.qa .ans{background:var(--panel2);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.6;max-height:260px;overflow:auto}
+.qa .ans.open{max-height:none}.qa .ans p{margin:0 0 9px}.qa .ans ul,.qa .ans ol{margin:0 0 9px;padding-left:20px}
+.qa .img{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)}.qa .img img{width:64px;border-radius:6px}
+.qa.done{opacity:.55}.qa .pst{font-size:12px;color:var(--green);font-weight:700}
+.qtips{font-size:13px;color:var(--muted);margin:0 0 12px;padding-left:18px}.qtips li{margin:2px 0}
 /* monitor */
 .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;vertical-align:1px}
 .lv{display:inline-block;width:10px;height:10px;border-radius:50%}
@@ -167,6 +177,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <button class="tab" data-tab="tracker">Content tracker</button>
       <button class="tab" data-tab="youtube">YouTube Shorts</button>
       <button class="tab" data-tab="ytposts">YouTube Posts</button>
+      <button class="tab" data-tab="quora">Quora</button>
       <button class="tab" data-tab="monitor">Monitor <span id="mon-dot" class="mdot"></span></button>
       <button class="tab" data-tab="ads">Ad blocks</button>
     </nav>
@@ -235,6 +246,20 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         <p class="note" style="margin:0 0 10px">YouTube Studio on a computer → <b>Create → Create post</b> → choose Image / Poll / Quiz → paste with the buttons below → <b>▾ next to Post → Schedule post</b> → the date shown, 4:30 PM IST. A new kit arrives every Sunday (also on Telegram).</p>
         <div class="yt-filters"><label>Week <select id="kp-week"></select></label><button class="btn ghost sm" id="kp-reload" type="button">↻ Reload</button></div>
         <div id="kp-list"></div>
+      </div>
+    </section>
+
+    <!-- QUORA -->
+    <section id="tab-quora" class="hidden">
+      <div class="card">
+        <h2>Quora answers <small>4 new answers every week · post them yourself</small></h2>
+        <ul class="qtips">
+          <li>Tap <b>Find on Quora</b>, open the question with the most followers, then <b>Copy answer</b> and paste it in Quora's answer box (bold and lists paste as they are).</li>
+          <li>If a card image is shown, save it and add it in the middle of the answer — pictures get more upvotes.</li>
+          <li>Post 3–4 a week, one per question. Never paste the same answer under several questions. Then tick <b>Posted</b>.</li>
+        </ul>
+        <div class="yt-filters"><label>Week <select id="qa-week"></select></label><button class="btn ghost sm" id="qa-reload" type="button">↻ Reload</button></div>
+        <div id="qa-list"></div>
       </div>
     </section>
 
@@ -365,10 +390,11 @@ $('#logoutBtn').onclick = () => { try { sessionStorage.removeItem('cbse_admin_pw
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  ['dash', 'tracker', 'youtube', 'ytposts', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
+  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
   if (t.dataset.tab === 'monitor') renderMonitor();
   if (t.dataset.tab === 'youtube') loadYouTube();
   if (t.dataset.tab === 'ytposts') loadKits();
+  if (t.dataset.tab === 'quora') loadQuora();
   if (t.dataset.tab === 'ads' && !ADS) loadAds();
   if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
 });
@@ -589,6 +615,89 @@ async function renderKit() {
 }
 $('#kp-week').addEventListener('change', () => KITS && renderKit());
 $('#kp-reload').addEventListener('click', () => loadKits(true));
+
+// ── Quora answers ────────────────────────────────────────────────────────────
+let QA = null;
+function mdLite(md) {
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<i>$2</i>');
+  const out = []; let list = null, para = false;
+  const close = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.t}>`); list = null; } };
+  md.split(/\n/).forEach(line => {
+    let m;
+    if ((m = line.match(/^\s*[-•]\s+(.*)/))) { para = false; if (!list || list.t !== 'ul') { close(); list = {t: 'ul', items: []}; } list.items.push(inl(m[1])); }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { para = false; if (!list || list.t !== 'ol') { close(); list = {t: 'ol', items: []}; } list.items.push(inl(m[1])); }
+    else if (!line.trim()) { close(); para = false; }
+    else { close();
+      if (para) out[out.length - 1] = out[out.length - 1].replace(/<\/p>$/, '<br>' + inl(line) + '</p>');
+      else out.push('<p>' + inl(line) + '</p>');
+      para = true; }
+  });
+  close();
+  return out.join('').replace(/<\/p><p>/g, '</p>\n<p>');
+}
+async function loadQuora(force) {
+  const box = $('#qa-list');
+  if (QA && !force) return renderQuora();
+  box.innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    const list = await gh('/contents/quora/answers?ref=main&t=' + Date.now());
+    const files = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
+    let posted = {}, sha = null;
+    try { const r = await gh('/contents/quora/posted.json?ref=main&t=' + Date.now()); posted = JSON.parse(fromB64(r.content)); sha = r.sha; } catch (e) {}
+    QA = {files, cache: {}, posted, sha};
+    const sel = $('#qa-week'); sel.innerHTML = '';
+    files.forEach(f => sel.add(new Option('Week of ' + dfmt(f.replace('.json', '')), f)));
+    const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+    const cur = files.find(f => f.replace('.json', '') <= today); if (cur) sel.value = cur;
+    renderQuora();
+  } catch (e) { box.innerHTML = '<p class="empty">No answers yet — the first set is written on Sunday.</p>'; }
+}
+async function renderQuora() {
+  const f = $('#qa-week').value, box = $('#qa-list');
+  if (!f) { box.innerHTML = '<p class="empty">No answers yet.</p>'; return; }
+  if (!QA.cache[f]) { const r = await gh('/contents/quora/answers/' + f + '?ref=main'); QA.cache[f] = JSON.parse(fromB64(r.content)); }
+  const kit = QA.cache[f];
+  box.innerHTML = kit.answers.map((a, i) => {
+    const key = kit.week + '/' + a.id, done = QA.posted[key];
+    const img = a.image ? `<div class="img"><img src="/${esc(a.image)}" alt="" loading="lazy"><span>Add this card mid-answer · <a href="/${esc(a.image)}" download target="_blank" rel="noopener">save image</a></span></div>` : '';
+    return `<div class="qa${done ? ' done' : ''}">
+      <div class="hd"><div><div class="sub">${esc(a.subject)}</div><h3>${esc(a.questions[0])}</h3>${a.questions.slice(1).map(q => `<p class="alt">or: ${esc(q)}</p>`).join('')}</div>
+        ${done ? `<span class="pst">✓ Posted ${esc(dfmt(done))}</span>` : ''}</div>
+      <div class="acts">
+        <a class="btn ghost sm" href="https://www.quora.com/search?q=${encodeURIComponent(a.search)}&type=question" target="_blank" rel="noopener">🔍 Find on Quora</a>
+        <button class="btn sm qa-copy" data-i="${i}" type="button">Copy answer</button>
+        <button class="btn ghost sm qa-more" data-i="${i}" type="button">Show all</button>
+        <button class="btn ghost sm qa-done" data-k="${esc(key)}" type="button">${done ? 'Undo posted' : '✓ Posted'}</button>
+      </div>
+      <div class="ans" id="qa-ans-${i}">${mdLite(a.answer)}</div>${img}</div>`;
+  }).join('');
+  box.querySelectorAll('.qa-copy').forEach(b => b.onclick = async () => {
+    const a = kit.answers[+b.dataset.i], html = mdLite(a.answer);
+    const plain = a.answer.replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1$2');
+    try {
+      if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([plain], {type: 'text/plain'})})]);
+      else await navigator.clipboard.writeText(plain);
+      b.textContent = 'Copied ✓';
+    } catch (e) {
+      const el = $('#qa-ans-' + b.dataset.i), rg = document.createRange(); rg.selectNodeContents(el);
+      const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); try { document.execCommand('copy'); b.textContent = 'Copied ✓'; } catch (_) { b.textContent = 'Selected — press Ctrl+C'; }
+    }
+    setTimeout(() => b.textContent = 'Copy answer', 1800);
+  });
+  box.querySelectorAll('.qa-more').forEach(b => b.onclick = () => { const el = $('#qa-ans-' + b.dataset.i); el.classList.toggle('open'); b.textContent = el.classList.contains('open') ? 'Show less' : 'Show all'; });
+  box.querySelectorAll('.qa-done').forEach(b => b.onclick = async () => {
+    b.disabled = true; const k = b.dataset.k;
+    try {
+      const cur = await gh('/contents/quora/posted.json?ref=main&t=' + Date.now()).catch(() => null);
+      const P = cur ? JSON.parse(fromB64(cur.content)) : {};
+      if (P[k]) delete P[k]; else P[k] = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+      await gh('/contents/quora/posted.json', {method: 'PUT', body: JSON.stringify({message: 'admin: quora posted ' + k + ' [skip ci]', content: toB64(JSON.stringify(P, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+      QA.posted = P; renderQuora();
+    } catch (e) { b.disabled = false; b.textContent = 'Could not save'; }
+  });
+}
+$('#qa-week').addEventListener('change', () => QA && renderQuora());
+$('#qa-reload').addEventListener('click', () => loadQuora(true));
 
 // ── Monitor ──────────────────────────────────────────────────────────────────
 const LV_RANK = {green: 0, grey: 0, amber: 1, red: 2};
