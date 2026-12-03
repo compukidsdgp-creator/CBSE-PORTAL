@@ -1,0 +1,44 @@
+name: Pinterest — refresh RSS feeds (auto-published as Pins)
+
+# Pinterest reads https://cbsemock.org.in/pinterest/<feed>.xml daily and turns new items into Pins (no API keys).
+on:
+  schedule:
+    - cron: "40 1 * * *"      # ~07:10 IST daily
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pinterest-feeds
+  cancel-in-progress: false
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet pillow matplotlib numpy
+      - name: Build feeds and pin images
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: python3 pinterest_feeds.py
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add pinterest/
+          git diff --cached --quiet && exit 0
+          git commit -q -m "pinterest: feeds refreshed"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
