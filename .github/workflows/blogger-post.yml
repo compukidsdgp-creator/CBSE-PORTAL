@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "47 4 * * 2,5"    # ~10:17 IST Tue & Fri
   workflow_dispatch:
+    inputs:
+      update:
+        description: "Re-send an already posted article (queue file name) after adding pictures/videos"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -25,7 +30,8 @@ jobs:
           BLOGGER_BLOG_URL: ${{ secrets.BLOGGER_BLOG_URL }}
           DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
           DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
-        run: python3 promote_kit.py blogger-post
+        run: |
+          if [ -n "${{ inputs.update }}" ]; then python3 promote_kit.py blogger-update "${{ inputs.update }}"; else python3 promote_kit.py blogger-post; fi
       - name: Save
         run: |
           git config user.name "github-actions[bot]"

@@ -13,11 +13,19 @@ Shapes
                   contact_name (optional, only if public on their site), why, subject, body, link}
   linkedin item: {id, day: "Tue", text, image (optional, repo path), link}
   whatsapp item: {id, audience: teachers|parents|students, text, image (optional), link}
-  blogger file : {date, title, labels: [...], html}
+  blogger file : {date, title, labels: [...], html,
+                  images: [{src, alt, caption, link?}],   # 1-4; src = repo path of a PUBLIC image (blog-img/, formula-board/img/,
+                                                          #   */thumb/, pinterest/img/); placed where the html has <!--img:N-->
+                  videos: [{yt, caption}]}               # 0-2 YouTube Shorts from youtube/uploaded.json, public by the post
+                                                          #   date; placed where the html has <!--video:N-->
+  Custom diagrams: draw with matplotlib (house style in tools/blog_fig_style.py), save as blog-img/<slug>-<n>.png
+  (≤ 1400 px wide, ≤ 250 KB). The first image becomes the post's thumbnail on Blogger and in shares.
 
   python3 promote_kit.py next             # what is missing this/next week + everything already used
   python3 promote_kit.py check <file>     # validate a kit or blogger file
+  python3 promote_kit.py media <words>    # find formula cards, reel thumbnails and YouTube Shorts for an article
   python3 promote_kit.py blogger-post     # post today's due article (needs BLOGGER_* secrets) — used by the workflow
+  python3 promote_kit.py blogger-update <queue file>   # re-send an already posted article (after adding media)
 """
 import json
 import os
@@ -140,14 +148,105 @@ def check_kit(p, d, kind):
     return errs
 
 
-def check_blogger(p, d):
+IMG_DIRS = ("blog-img/", "formula-board/img/", "jee-neet-why/thumb/", "jee-neet-why-hindi/thumb/", "why-reels/thumb/",
+            "formula-reels/thumb/", "pinterest/img/")
+
+
+def yt_uploads():
+    try:
+        return {v["id"]: v for v in json.loads((ROOT / "youtube" / "uploaded.json").read_text()).values()}
+    except Exception:
+        return {}
+
+
+def render(d):
+    """Article html with <!--img:N--> / <!--video:N--> markers expanded."""
+    h = d["html"]
+    for i, im in enumerate(d.get("images", [])):
+        src = SITE + im["src"]
+        tag = (f'<img src="{src}" alt="{_attr(im["alt"])}" style="max-width:100%;height:auto;border-radius:10px" loading="lazy">')
+        if im.get("link"):
+            tag = f'<a href="{im["link"]}">{tag}</a>'
+        cap = f'<figcaption style="font-size:0.9em;color:#666;margin-top:6px">{im["caption"]}</figcaption>' if im.get("caption") else ""
+        h = h.replace(f"<!--img:{i}-->", f'<figure style="margin:1.4em auto;text-align:center">{tag}{cap}</figure>')
+    for i, v in enumerate(d.get("videos", [])):
+        vid = v["yt"]
+        cap = v.get("caption", "Watch the 1-minute explainer")
+        h = h.replace(f"<!--video:{i}-->", (
+            f'<div style="max-width:300px;margin:1.4em auto;text-align:center"><div style="position:relative;width:100%;padding-top:177.78%">'
+            f'<iframe src="https://www.youtube.com/embed/{vid}" title="{_attr(cap)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:12px" '
+            f'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'
+            f'<p style="font-size:0.9em;margin:6px 0 0">▶ {cap} · <a href="https://youtube.com/shorts/{vid}">watch on YouTube</a></p></div>'))
+    return h
+
+
+def _attr(t):
+    return str(t).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def check_media(d):
     errs = []
+    h = d.get("html", "")
+    ims, vids = d.get("images", []), d.get("videos", [])
+    if not 1 <= len(ims) <= 4:
+        errs.append("1-4 images (the first is the post thumbnail)")
+    if len(vids) > 2:
+        errs.append("at most 2 videos")
+    for i, im in enumerate(ims):
+        src = im.get("src", "")
+        if not src.startswith(IMG_DIRS) or not (ROOT / src).exists():
+            errs.append(f"image {i}: not a public image in the repo: {src}")
+        elif src.startswith("blog-img/") and (ROOT / src).stat().st_size > 250_000:
+            errs.append(f"image {i}: over 250 KB")
+        if not im.get("alt"):
+            errs.append(f"image {i}: alt text missing")
+        if h.count(f"<!--img:{i}-->") != 1:
+            errs.append(f"image {i}: put <!--img:{i}--> exactly once in the html")
+        if im.get("link") and "cbsemock.org.in" in im["link"] and not live(im["link"]):
+            errs.append(f"image {i}: link not live")
+    up = yt_uploads()
+    for i, v in enumerate(vids):
+        u = up.get(v.get("yt"))
+        if not u:
+            errs.append(f"video {i}: {v.get('yt')} is not one of our uploaded Shorts (youtube/uploaded.json)")
+        elif (u.get("publish_at") or "")[:10] > d.get("date", ""):
+            errs.append(f"video {i}: Short goes public {u['publish_at'][:10]}, after the post date")
+        if h.count(f"<!--video:{i}-->") != 1:
+            errs.append(f"video {i}: put <!--video:{i}--> exactly once in the html")
+    if re.search(r"<!--(img|video):(\d+)-->", re.sub(r"<!--(img:\d+|video:\d+)-->", lambda m: "" if _known(m.group(1), d) else m.group(0), h)):
+        errs.append("a media marker points to an image/video that is not listed")
+    if "<img" in h:
+        errs.append("no raw <img> in html — list images in 'images' and use markers")
+    return errs
+
+
+def _known(tok, d):
+    k, n = tok.split(":")
+    return int(n) < len(d.get("images" if k == "img" else "videos", []))
+
+
+def media(words):
+    w = [x.lower() for x in words]
+    hit = lambda t: all(x in t.lower() for x in w)
+    print("## Formula cards / thumbnails / pins (images.src)")
+    for d in IMG_DIRS[1:]:
+        for f in sorted((ROOT / d).glob("*")):
+            if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and hit(f.stem.replace("_", " ").replace("-", " ")):
+                print("  " + f.relative_to(ROOT).as_posix())
+    print("## YouTube Shorts (videos.yt) — public date first")
+    for v in sorted(yt_uploads().values(), key=lambda v: v.get("publish_at", "")):
+        if hit(v["title"]):
+            print(f"  {v['id']}  {v.get('publish_at','')[:10]}  {v['title']}")
+
+
+def check_blogger(p, d):
+    errs = check_media(d)
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.json", p.name) or p.name[:10] != d.get("date"):
         errs.append("file name must be <date>-<slug>.json and match 'date'")
     for k in ("title", "labels", "html"):
         if not d.get(k):
             errs.append(f"missing {k}")
-    h = d.get("html", "")
+    h = render(d)
     n = words(h)
     if not 450 <= n <= 1000:
         errs.append(f"{n} words (keep 450-1000)")
@@ -159,9 +258,9 @@ def check_blogger(p, d):
         if not live(u):
             errs.append(f"not a live portal page: {u}")
     for u in links:
-        if not re.match(r"https?://(?:www\.)?(?:%s)" % OFFICIAL, u):
+        if not re.match(r"https?://(?:www\.)?(?:%s|youtube\.com)" % OFFICIAL, u):
             errs.append(f"outside link not allowed: {u}")
-    if re.search(r"<(script|iframe|style|form)", h, re.I):
+    if re.search(r"<(script|iframe|style|form)", d.get("html", ""), re.I):
         errs.append("no script/iframe/style/form")
     if re.search(r"<h1", h, re.I):
         errs.append("no <h1> (Blogger shows the title) — use <h2>/<h3>")
@@ -196,14 +295,46 @@ def _post(url, data=None, token=None, form=False):
         return json.loads(r.read())
 
 
-def blogger_post():
+FOOTER = ('<p><i>Written by Biswarup Mukherjee, a CBSE teacher with 20 years\' experience. More free formula cards, '
+          'mock papers and 1-minute concept videos at <a href="https://cbsemock.org.in/">CBSEMock</a>.</i></p>')
+
+
+def _blog_auth():
     rt = os.environ.get("BLOGGER_REFRESH_TOKEN", "").strip()
     cid = os.environ.get("DRIVE_CLIENT_ID", "").strip()
     sec = os.environ.get("DRIVE_CLIENT_SECRET", "").strip()
     blog = os.environ.get("BLOGGER_BLOG_URL", "").strip()
     if not (rt and cid and sec and blog):
-        print("::notice::Blogger not set up yet (BLOGGER_REFRESH_TOKEN / BLOGGER_BLOG_URL secrets) — nothing posted")
-        return
+        return None, None
+    tok = _post("https://oauth2.googleapis.com/token", {"client_id": cid, "client_secret": sec, "refresh_token": rt,
+                                                        "grant_type": "refresh_token"}, form=True)["access_token"]
+    b = _post("https://www.googleapis.com/blogger/v3/blogs/byurl?url=" + urllib.parse.quote(blog, safe=""), token=tok)
+    return tok, b["id"]
+
+
+def blogger_update(name):
+    f = P / "blogger" / "queue" / Path(name).name
+    ledger = json.loads((P / "blogger" / "posted.json").read_text())
+    if f.name not in ledger:
+        print("not posted yet — it will go out with the new content on its date"); return
+    d = json.loads(f.read_text())
+    errs = check_blogger(f, d)
+    if errs:
+        print("fix first: " + "; ".join(errs)); sys.exit(1)
+    tok, bid = _blog_auth()
+    if not tok:
+        print("::error::Blogger secrets missing"); sys.exit(1)
+    path = urllib.parse.urlparse(ledger[f.name]["url"]).path
+    post = _post(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/bypath?path=" + urllib.parse.quote(path), token=tok)
+    req = urllib.request.Request(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{post['id']}",
+                                 data=json.dumps({"title": d["title"], "content": render(d) + FOOTER, "labels": d["labels"]}).encode(),
+                                 method="PATCH")
+    req.add_header("Content-Type", "application/json"); req.add_header("Authorization", "Bearer " + tok)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        print("updated:", json.loads(r.read()).get("url"))
+
+
+def blogger_post():
     ledger_f = P / "blogger" / "posted.json"
     ledger = json.loads(ledger_f.read_text()) if ledger_f.exists() else {}
     due = [f for f in sorted((P / "blogger" / "queue").glob("*.json"))
@@ -215,17 +346,14 @@ def blogger_post():
     errs = check_blogger(f, d)
     if errs:
         print("::warning::skipping " + f.name + ": " + "; ".join(errs)); return
-    tok = _post("https://oauth2.googleapis.com/token", {"client_id": cid, "client_secret": sec, "refresh_token": rt,
-                                                        "grant_type": "refresh_token"}, form=True)["access_token"]
-    b = _post("https://www.googleapis.com/blogger/v3/blogs/byurl?url=" + urllib.parse.quote(blog, safe=""), token=tok)
-    footer = ('<p><i>Written by Biswarup Mukherjee, a CBSE teacher with 20 years\' experience. More free formula cards, '
-              'mock papers and 1-minute concept videos at <a href="https://cbsemock.org.in/">CBSEMock</a>.</i></p>')
-    r = _post(f"https://www.googleapis.com/blogger/v3/blogs/{b['id']}/posts",
-              {"title": d["title"], "content": d["html"] + footer, "labels": d["labels"]}, token=tok)
+    tok, bid = _blog_auth()
+    if not tok:
+        print("::notice::Blogger not set up yet (BLOGGER_REFRESH_TOKEN / BLOGGER_BLOG_URL secrets) — nothing posted"); return
+    r = _post(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts",
+              {"title": d["title"], "content": render(d) + FOOTER, "labels": d["labels"]}, token=tok)
     ledger[f.name] = {"url": r.get("url"), "date": today().isoformat()}
     ledger_f.write_text(json.dumps(ledger, indent=1) + "\n")
     print("posted:", r.get("url"))
-
 
 if __name__ == "__main__":
     a = sys.argv[1:]
@@ -235,5 +363,9 @@ if __name__ == "__main__":
         sys.exit(0 if check(a[1]) else 1)
     elif a[:1] == ["blogger-post"]:
         blogger_post()
+    elif a[:1] == ["blogger-update"] and len(a) == 2:
+        blogger_update(a[1])
+    elif a[:1] == ["media"] and len(a) >= 2:
+        media(a[1:])
     else:
         print(__doc__)

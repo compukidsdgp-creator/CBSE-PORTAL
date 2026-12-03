@@ -15,6 +15,10 @@ The owner, Biswarup Mukherjee (CBSE teacher, 20 years' experience, founder of CB
 ## Blogger — 2 articles a week (promote/blogger/queue/<date>-<slug>.json)
 - Dates: the next Tuesday and Friday not already queued.
 - 550–900 words of ORIGINAL HTML (never copied from site pages or earlier articles): <p>, <h2>, <h3>, <ul>/<ol>, <b>, <i>, <a>. A real teaching article on one board/JEE/NEET topic: why students get it wrong, the idea explained, a worked example (every number computed in Python), common mistakes, a closing section linking 2–4 relevant live portal pages with descriptive anchor text. Accurate to NCERT and the CBSE 2026–27 syllabus. No <h1>, no outside links except official CBSE/NCERT/NTA.
+- **Pictures and videos (required):** every article has 1–4 `images` and, when one fits, 1–2 `videos`, placed with `<!--img:N-->` / `<!--video:N-->` markers (see `promote_kit.py`). Find them with `python3 promote_kit.py media <words>`.
+  - The FIRST image becomes the post thumbnail: make it a custom diagram that explains the article's worked example (matplotlib, house style in `tools/blog_fig_style.py`, saved as `blog-img/<slug>-1.png`). Compute every number on it in Python and LOOK at the PNG: nothing overlapping, nothing cut off, labels readable on a phone.
+  - Add the matching formula card (linked to its formula-board/#id) and/or a WHY? reel thumbnail (linked to its gallery or explainer page).
+  - Videos: only our own Shorts from `youtube/uploaded.json` that are public by the post date. Before describing a reel, open its module in `why_reels/` (or the spec it came from) and describe what it actually shows.
 - Labels: class, subject, chapter, "Board Exam Tips" (or "JEE"/"NEET").
 
 Every file must pass `python3 promote_kit.py check <file>`.
