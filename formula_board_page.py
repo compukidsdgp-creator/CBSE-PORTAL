@@ -279,6 +279,20 @@ footer a{color:var(--gold)}
 .lb .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding-top:12px}
 .lb .acts a,.lb .acts button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);border-radius:22px;padding:8px 16px;font-size:.84rem;font-weight:600;cursor:pointer;text-decoration:none}
 .lb .acts .go{background:var(--gold);border-color:var(--gold);color:var(--ink2)}
+.emb{display:none;width:100%;max-width:560px;margin-top:10px;background:#0d1a33;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px}
+.emb.on{display:block}
+.emb p{margin:0 0 8px;font-size:.8rem;color:var(--muted)}
+.emb .sz{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.emb .sz button{border:1px solid rgba(255,255,255,.25);background:transparent;border-radius:16px;padding:4px 12px;font-size:.78rem;cursor:pointer}
+.emb .sz button.on{background:var(--gold);color:var(--ink2);border-color:var(--gold)}
+.emb textarea{width:100%;height:84px;resize:none;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#06101f;color:#cfe0ff;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px}
+.emb .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.emb .row button{background:var(--gold);color:var(--ink2);border:0;border-radius:18px;padding:8px 18px;font-weight:700;cursor:pointer}
+.emb .row small{font-size:.74rem;color:var(--muted)}
+.teach{margin-top:22px;border:1px dashed rgba(240,192,64,.5);border-radius:16px;padding:16px 18px;background:rgba(240,192,64,.06)}
+.teach h3{margin:0 0 6px;font-size:1rem;color:var(--gold)}
+.teach p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.55}
+@media(max-width:600px){.emb textarea{height:96px}.lb{padding-bottom:10px}}
 @media(max-width:600px){.stage{--dx:20px;--dy:30px;--dz:110px}.nav{width:40px;height:40px;font-size:19px;top:auto;bottom:6px;transform:none}.nav.p{left:22%}.nav.n{right:22%}
   .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.cap{margin-top:8px}.cap.none{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){.fc,.deck,.tile,.lb img{transition:none;animation:none}.tile{opacity:1;transform:none}}
@@ -315,6 +329,10 @@ footer a{color:var(--gold)}
     <a href="https://www.facebook.com/profile.php?id=61596243964780" target="_blank" rel="noopener" style="background:#1877f2">Facebook</a>
     <a href="https://www.pinterest.com/cbsemock_official/" target="_blank" rel="noopener" style="background:#E60023">Pinterest — save the formula cards</a>
   </div>
+  <div class="teach">
+    <h3>Teachers &amp; bloggers: use these cards on your site</h3>
+    <p>Every card is free to share with your students. Open any card and tap <b>&lt;/&gt; Embed</b> to get a copy-paste code for your school website, blog or Google Site. It shows the card with a small credit to CBSEMock.</p>
+  </div>
 </main>
 __INDEX__
 <footer>© CBSEMock · <a href="../index.html">cbsemock.org.in</a> · <a href="../about.html">About</a> · <a href="../free-mock-papers/">Free mock papers</a></footer>
@@ -327,7 +345,14 @@ __INDEX__
     <button type="button" id="lbP">‹ Prev</button>
     <a class="go" id="lbD" download>Save card</a>
     <button type="button" id="lbS">Share</button>
+    <button type="button" id="lbE" aria-expanded="false" aria-controls="emb">&lt;/&gt; Embed</button>
     <button type="button" id="lbN">Next ›</button>
+  </div>
+  <div class="emb" id="emb">
+    <p>Put this card on your school website, blog or class page. Copy the code and paste it into your page's HTML.</p>
+    <div class="sz" role="group" aria-label="Embed size"><button type="button" data-w="400">Small</button><button type="button" data-w="600" class="on">Medium</button><button type="button" data-w="900">Large</button></div>
+    <textarea id="embC" readonly aria-label="Embed code"></textarea>
+    <div class="row"><small>Free to use with the credit line.</small><button type="button" id="embB">Copy code</button></div>
   </div>
 </div>
 
@@ -481,14 +506,41 @@ __INDEX__
     $('lbT').textContent = d.topic + ' · ' + sub(d);
     var a = $('lbD'); a.href = 'img/' + d.id + '.jpg'; a.setAttribute('download', 'cbsemock-' + d.id + '.jpg');
     try { history.replaceState(null, '', '#' + d.id); } catch (e) {}
+    embCode();
   }
+  var embW = 600;
+  function attr(t) { return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function embCode() {
+    if (big < 0) return; var d = list[big], t = attr(d.topic + ' — ' + sub(d) + ' formula card');
+    var page = 'https://cbsemock.org.in/formula-board/#' + d.id;
+    $('embC').value = '<figure style="margin:0 auto;max-width:' + embW + 'px;text-align:center">' +
+      '<a href="' + page + '" target="_blank" title="' + t + '"><img src="https://cbsemock.org.in/formula-board/img/' + d.id + '.jpg" alt="' + t + '" width="' + embW + '" style="max-width:100%;height:auto;border-radius:8px" loading="lazy"></a>' +
+      '<figcaption style="font:13px/1.4 sans-serif;margin-top:6px">' + attr(d.topic) + ' formula card by <a href="https://cbsemock.org.in/" target="_blank">CBSEMock</a>: free CBSE Class 10 &amp; 12 board exam prep</figcaption></figure>';
+  }
+  $('lbE').addEventListener('click', function () {
+    var on = $('emb').classList.toggle('on'); this.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { embCode(); if (window.gtag) { try { gtag('event', 'formula_embed_open', { card: list[big].id }); } catch (e) {} } }
+  });
+  [].forEach.call(document.querySelectorAll('.emb .sz button'), function (b) {
+    b.addEventListener('click', function () {
+      [].forEach.call(document.querySelectorAll('.emb .sz button'), function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); embW = +b.getAttribute('data-w'); embCode();
+    });
+  });
+  $('embC').addEventListener('focus', function () { this.select(); });
+  $('embB').addEventListener('click', function () {
+    var ta = $('embC'), btn = this, done = function () { btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = 'Copy code'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
+    else { ta.select(); document.execCommand('copy'); done(); }
+    if (window.gtag) { try { gtag('event', 'formula_embed_copy', { card: list[big].id }); } catch (e) {} }
+  });
   function openBig(i) {
     if (!list.length) return;
     lastFocus = document.activeElement; showBig(i); lb.classList.add('on'); document.body.style.overflow = 'hidden'; $('lbX').focus();
     if (window.gtag) { try { gtag('event', 'formula_card_open', { card: list[big].id }); } catch (e) {} }
   }
   function closeBig() {
-    lb.classList.remove('on'); document.body.style.overflow = '';
+    lb.classList.remove('on'); document.body.style.overflow = ''; $('emb').classList.remove('on'); $('lbE').setAttribute('aria-expanded', 'false');
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (big >= 0 && big !== cur) { cur = big; layout(); }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
