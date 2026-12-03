@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'What to post: morning, lab_slot, afternoon, evening, festival, quest, news, notes, practice_10, practice_12, lab, weekly_focus, all, formula_flash, formula_reel | Promo: promo_quest, promo_mock, promo_lab, promo_notes | PYQ: pyq_science10, pyq_maths10, pyq_physics12, pyq_maths12, pyq_chemistry12, pyq_biology12'
+        description: 'What to post: morning, lab_slot, afternoon, evening, festival, quest, news, notes, practice_10, practice_12, lab, weekly_focus, all, formula_flash, formula_reel | Promo: promo_quest, promo_mock, promo_lab, promo_notes | Mock papers: pyq_today (Mon/Wed/Fri, Class 10 + Class 12) | old: pyq_science10, pyq_maths10, pyq_physics12, pyq_maths12, pyq_chemistry12, pyq_biology12'
         required: false
         default: 'morning'
       platform:
@@ -22,8 +22,13 @@ on:
 jobs:
   post:
     runs-on: ubuntu-latest
+    # Mock-paper runs wait for each other, so two triggers can never post the same paper twice
+    concurrency:
+      group: ${{ startsWith(github.event.inputs.mode, 'pyq_') && 'mock-papers' || github.run_id }}
+      cancel-in-progress: false
     permissions:
       contents: write   # allow git push back to repo (queue→posted moves, tracker CSVs)
+      actions: write    # start the trig-series comment digest
 
     steps:
       - name: Checkout repository
@@ -43,7 +48,7 @@ jobs:
       - name: Determine post mode from schedule
         id: mode
         run: |
-          VALID_MODES="morning lab_slot afternoon evening festival quest news notes practice_10 practice_12 lab weekly_focus all formula_flash formula_flash_evening formula_reel promo_quest promo_mock promo_lab promo_notes pyq_science10 pyq_maths10 pyq_physics12 pyq_maths12 pyq_chemistry12 pyq_biology12"
+          VALID_MODES="morning lab_slot afternoon evening festival quest news notes practice_10 practice_12 lab weekly_focus all formula_flash formula_flash_evening formula_reel promo_quest promo_mock promo_lab promo_notes pyq_today pyq_science10 pyq_maths10 pyq_physics12 pyq_maths12 pyq_chemistry12 pyq_biology12"
           INPUT_MODE="${{ github.event.inputs.mode }}"
 
           # Scheduling is done via cronjobs.org → workflow_dispatch API.
@@ -71,6 +76,10 @@ jobs:
         env:
           FB_PAGE_ID:           ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
         run: |
           DRY="${{ github.event.inputs.dry_run }}"
           MODE="${{ steps.mode.outputs.mode }}"
@@ -120,6 +129,10 @@ jobs:
         env:
           FB_PAGE_ID:            ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN:  ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
           INSTAGRAM_ACCOUNT_ID:  ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           GITHUB_REPOSITORY:     ${{ github.repository }}
@@ -141,10 +154,17 @@ jobs:
         env:
           FB_PAGE_ID:            ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN:  ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
           INSTAGRAM_ACCOUNT_ID:  ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           GITHUB_REPOSITORY:     ${{ github.repository }}
           GITHUB_REF_NAME:       ${{ github.ref_name }}
+          TELEGRAM_BOT_TOKEN:    ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID:    ${{ secrets.SEO_REPORT_CHAT_ID }}
+          GH_TOKEN:              ${{ secrets.GITHUB_TOKEN }}
         run: |
           DRY="${{ github.event.inputs.dry_run }}"
           # Formula Flash Image (evening slot)
@@ -153,8 +173,25 @@ jobs:
           else
             python3 post_formula_image.py --slot evening
           fi
-          # Formula Reel (FB + Instagram Reels)
-          if [ "$DRY" = "true" ]; then
+          # Formula Reel (FB + Instagram Reels) — unless a WHY? trig-series part takes this slot today
+          if python3 trig_series.py due formula; then
+            echo "[SERIES] a trig-series part replaces tonight's formula reel"
+            if [ "$DRY" = "true" ]; then
+              python3 trig_series.py post formula --dry-run
+            else
+              python3 trig_series.py post formula && \
+                gh api -X POST repos/${{ github.repository }}/actions/workflows/trig-series.yml/dispatches \
+                  -f ref=main -f 'inputs[action]=digest' -f "inputs[part]=$(python3 -c 'import trig_series as T,json;s=T.state();print(max(int(k) for k in s if k.isdigit()))')" || true
+            fi
+          elif python3 why_hindi.py due; then
+            # Sun/Wed/Fri: the Hindi WHY? reel takes this slot (only after the owner approved the pilot → ENABLED file)
+            echo "[HINDI] a Hindi WHY? reel replaces tonight's formula reel"
+            if [ "$DRY" = "true" ]; then
+              python3 why_hindi.py post --dry-run
+            else
+              python3 why_hindi.py post || python3 post_formula_reel.py
+            fi
+          elif [ "$DRY" = "true" ]; then
             python3 post_formula_reel.py --dry-run
           else
             python3 post_formula_reel.py
@@ -170,6 +207,10 @@ jobs:
         env:
           FB_PAGE_ID:            ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN:  ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
           INSTAGRAM_ACCOUNT_ID:  ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           GITHUB_REPOSITORY:     ${{ github.repository }}
@@ -189,6 +230,10 @@ jobs:
           TELEGRAM_CHAT_ID:       ${{ secrets.TELEGRAM_CHAT_ID }}
           FB_PAGE_ID:             ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN:   ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
           INSTAGRAM_ACCOUNT_ID:   ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           GITHUB_REPOSITORY:      ${{ github.repository }}
@@ -203,26 +248,42 @@ jobs:
           git config user.name  "social-post-bot"
           git config user.email "bot@cbsemock.org.in"
           git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git
+          # Every pyq_* mode now posts today's planned papers (Class 10 + Class 12)
+          # from the no-repeat pool. Use mode=pyq_today; the old per-subject modes
+          # are kept only so existing schedules do not break.
+          echo "Requested: $SUBJECT → posting today's planned papers"
           if [ "$DRY" = "true" ]; then
-            python3 post_pyq.py --subject "$SUBJECT" --dry-run
+            python3 post_pyq.py --today --dry-run
           else
-            python3 post_pyq.py --subject "$SUBJECT"
+            python3 post_pyq.py --today
           fi
 
-      - name: Commit tracker CSV updates
+      - name: Save posting progress (after Facebook / Instagram / papers)
+        if: always()
         run: |
           git config user.name  "social-post-bot"
           git config user.email "bot@cbsemock.org.in"
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          git add social-posting-tracker.csv \
-                  formula-posts/post_log.csv \
-                  formula-posts/reel_log.csv \
-                  formula-posts/queue/ \
-                  formula-posts/posted/ \
-                  formula-posts/videos/queue/ \
-                  formula-posts/videos/posted/ 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "chore: update formula flash queue and tracker [skip ci]"
-          git push || true
+          # Refresh the Formula Board page so newly uploaded formula images appear on it.
+          python3 formula_board_page.py || echo "::warning::Formula Board was not refreshed"
+          python3 reels_page.py || echo "::warning::Reel pages were not refreshed"
+          python3 go_page.py || echo "::warning::Link-in-bio page was not refreshed"
+          # Add each path on its own: one missing folder must not stop the others
+          # from being saved (that is what made the same lab / notes post repeat).
+          for p in social-posting-tracker.csv afternoon-tracker.json \
+                   formula-posts/post_log.csv formula-posts/reel_log.csv \
+                   formula-posts/queue formula-posts/posted formula-board formula-reels why-reels go \
+                   formula-posts/why formula-posts/hold \
+                   formula-posts/videos/queue formula-posts/videos/posted; do
+            [ -e "$p" ] && git add -A -- "$p" || true
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "chore: save posting progress [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME:-main}" || echo "::warning::Could not save posting progress — the same item may be posted again."
+          fi
 
       - name: Festival Greeting (Telegram)
         if: >
@@ -288,11 +349,25 @@ jobs:
             python3 post_afternoon.py
           fi
 
-      - name: Commit afternoon tracker updates
-        if: steps.mode.outputs.mode == 'afternoon'
+      - name: Save posting progress (after Telegram)
+        if: always()
         run: |
           git config user.name  "social-post-bot"
           git config user.email "bot@cbsemock.org.in"
-          git add afternoon-tracker.json 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "chore: update afternoon tracker [skip ci]"
-          git push || true
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          # Add each path on its own: one missing folder must not stop the others
+          # from being saved (that is what made the same lab / notes post repeat).
+          for p in social-posting-tracker.csv afternoon-tracker.json \
+                   formula-posts/post_log.csv formula-posts/reel_log.csv \
+                   formula-posts/queue formula-posts/posted formula-board formula-reels why-reels go \
+                   formula-posts/why formula-posts/hold \
+                   formula-posts/videos/queue formula-posts/videos/posted; do
+            [ -e "$p" ] && git add -A -- "$p" || true
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "chore: save posting progress [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME:-main}" || echo "::warning::Could not save posting progress — the same item may be posted again."
+          fi
