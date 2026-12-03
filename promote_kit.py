@@ -1,0 +1,239 @@
+"""Promote kits: weekly drafts the owner sends/posts by hand from the admin panel's Promote tab,
+plus the Blogger blog that posts by itself.
+
+  promote/outreach/<monday>.json   5 emails a week to schools / teacher blogs that keep a student-resources page
+  promote/linkedin/<monday>.json   2 LinkedIn posts a week (owner's personal profile)
+  promote/whatsapp/<monday>.json   2 share messages a week for teacher / parent / student groups
+  promote/blogger/queue/<date>-<slug>.json   articles posted automatically on their date (blogger-post.yml)
+  promote/blogger/posted.json      ledger {file: {"url":…, "date":…}}
+  promote/status.json              ticks from admin {"<kind>/<week>/<id>": {"s": state, "d": date}}
+
+Shapes
+  outreach item: {id, org, type: school|coaching|teacher-blog|library, city, their_page, contact (email or contact-page URL),
+                  contact_name (optional, only if public on their site), why, subject, body, link}
+  linkedin item: {id, day: "Tue", text, image (optional, repo path), link}
+  whatsapp item: {id, audience: teachers|parents|students, text, image (optional), link}
+  blogger file : {date, title, labels: [...], html}
+
+  python3 promote_kit.py next             # what is missing this/next week + everything already used
+  python3 promote_kit.py check <file>     # validate a kit or blogger file
+  python3 promote_kit.py blogger-post     # post today's due article (needs BLOGGER_* secrets) — used by the workflow
+"""
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+P = ROOT / "promote"
+IST = timezone(timedelta(hours=5, minutes=30))
+SITE = "https://cbsemock.org.in/"
+KINDS = {"outreach": (4, 6), "linkedin": (2, 3), "whatsapp": (2, 3)}
+OFFICIAL = r"cbsemock\.org\.in|cbseacademic\.nic\.in|ncert\.nic\.in|cbse\.gov\.in|nta\.ac\.in"
+
+
+def today():
+    return datetime.now(IST).date()
+
+
+def monday(d):
+    return d - timedelta(days=d.weekday())
+
+
+def local_path(url):
+    url = url if url.startswith("http") else "https://" + url
+    if not url.startswith(SITE):
+        return None
+    p = url[len(SITE):].split("#")[0].split("?")[0]
+    if p == "" or p.endswith("/"):
+        p += "index.html"
+    return ROOT / p
+
+
+def live(url):
+    lp = local_path(url)
+    return bool(lp and lp.exists())
+
+
+def words(t):
+    return len(re.findall(r"[A-Za-z0-9ऀ-ॿ]+", re.sub(r"<[^>]+>", " ", t)))
+
+
+def kit_files(kind):
+    return sorted((P / kind).glob("*.json"))
+
+
+def next_cmd():
+    t = today()
+    for kind in KINDS:
+        have = {f.stem for f in kit_files(kind)}
+        want = [w.isoformat() for w in (monday(t), monday(t) + timedelta(days=7)) if w.isoformat() not in have]
+        print(f"{kind}: " + (f"write promote/{kind}/{want[-1]}.json" if want else "nothing missing"))
+    q = sorted((P / "blogger" / "queue").glob("*.json"))
+    upcoming = [f.name for f in q if f.name[:10] >= t.isoformat()]
+    print(f"blogger: {len(upcoming)} article(s) queued from today ({', '.join(upcoming) or 'none'}) — keep the next two Tue/Fri dates covered")
+    print("\n## Organisations already contacted (never contact again):")
+    for f in kit_files("outreach"):
+        for a in json.loads(f.read_text())["items"]:
+            print(f"- [{f.stem}] {a['org']} — {a['their_page']}")
+    print("\n## LinkedIn / WhatsApp / Blogger topics already used:")
+    for kind in ("linkedin", "whatsapp"):
+        for f in kit_files(kind):
+            for a in json.loads(f.read_text())["items"]:
+                print(f"- {kind} [{f.stem}] {a['text'].splitlines()[0][:90]}")
+    for f in q:
+        print(f"- blogger [{f.name[:10]}] {json.loads(f.read_text())['title']}")
+    print("\n(Portal pages to link: run `python3 quora_kit.py next` for the full list.)")
+
+
+def check_kit(p, d, kind):
+    errs = []
+    lo, hi = KINDS[kind]
+    if p.stem != d.get("week") or date.fromisoformat(d["week"]).weekday() != 0:
+        errs.append("week must be a Monday and match the file name")
+    items = d.get("items", [])
+    if not lo <= len(items) <= hi:
+        errs.append(f"{lo}-{hi} items")
+    ids = set()
+    for a in items:
+        tag = a.get("id", "?")
+        if tag in ids:
+            errs.append(f"{tag}: duplicate id")
+        ids.add(tag)
+        if not live(a.get("link", "")):
+            errs.append(f"{tag}: link is not a live portal page: {a.get('link')}")
+        if a.get("image") and not (ROOT / a["image"]).exists():
+            errs.append(f"{tag}: image not found")
+        if kind == "outreach":
+            for k in ("org", "type", "city", "their_page", "contact", "why", "subject", "body"):
+                if not a.get(k):
+                    errs.append(f"{tag}: missing {k}")
+            done = {x["org"].lower() for f in kit_files("outreach") if f.resolve() != p.resolve()
+                    for x in json.loads(f.read_text())["items"]}
+            if a.get("org", "").lower() in done:
+                errs.append(f"{tag}: {a['org']} was already contacted in an earlier week")
+            n = words(a.get("body", ""))
+            if not 90 <= n <= 220:
+                errs.append(f"{tag}: email body {n} words (keep 90-220)")
+            if a.get("link", "").replace("https://", "") not in a.get("body", ""):
+                errs.append(f"{tag}: the body must contain the link")
+            if "Biswarup" not in a.get("body", ""):
+                errs.append(f"{tag}: sign the email as Biswarup Mukherjee")
+        else:
+            n = words(a.get("text", ""))
+            rng = (60, 230) if kind == "linkedin" else (25, 90)
+            if not rng[0] <= n <= rng[1]:
+                errs.append(f"{tag}: {n} words (keep {rng[0]}-{rng[1]})")
+            if len(re.findall(r"cbsemock\.org\.in", a.get("text", ""))) != 1:
+                errs.append(f"{tag}: exactly one cbsemock.org.in link in the text")
+            if kind == "whatsapp" and a.get("audience") not in ("teachers", "parents", "students"):
+                errs.append(f"{tag}: audience teachers|parents|students")
+            if kind == "linkedin" and a.get("day") not in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"):
+                errs.append(f"{tag}: day Mon..Sun")
+        txt = a.get("body", "") + a.get("text", "")
+        if re.search(r"https?://(?!(?:www\.)?(?:%s))" % OFFICIAL, txt):
+            errs.append(f"{tag}: outside links not allowed")
+    return errs
+
+
+def check_blogger(p, d):
+    errs = []
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.json", p.name) or p.name[:10] != d.get("date"):
+        errs.append("file name must be <date>-<slug>.json and match 'date'")
+    for k in ("title", "labels", "html"):
+        if not d.get(k):
+            errs.append(f"missing {k}")
+    h = d.get("html", "")
+    n = words(h)
+    if not 450 <= n <= 1000:
+        errs.append(f"{n} words (keep 450-1000)")
+    links = re.findall(r'href="([^"]+)"', h)
+    ours = [u for u in links if "cbsemock.org.in" in u]
+    if not 2 <= len(ours) <= 4:
+        errs.append(f"2-4 links to cbsemock.org.in (found {len(ours)})")
+    for u in ours:
+        if not live(u):
+            errs.append(f"not a live portal page: {u}")
+    for u in links:
+        if not re.match(r"https?://(?:www\.)?(?:%s)" % OFFICIAL, u):
+            errs.append(f"outside link not allowed: {u}")
+    if re.search(r"<(script|iframe|style|form)", h, re.I):
+        errs.append("no script/iframe/style/form")
+    if re.search(r"<h1", h, re.I):
+        errs.append("no <h1> (Blogger shows the title) — use <h2>/<h3>")
+    titles = {json.loads(f.read_text())["title"].lower() for f in (P / "blogger" / "queue").glob("*.json") if f.resolve() != p.resolve()}
+    if d.get("title", "").lower() in titles:
+        errs.append("title already used")
+    return errs
+
+
+def check(path):
+    p = Path(path).resolve()
+    d = json.loads(p.read_text())
+    if "blogger" in p.parts:
+        errs = check_blogger(p, d)
+    else:
+        kind = p.parent.name
+        if kind not in KINDS:
+            print("unknown kit folder"); return False
+        errs = check_kit(p, d, kind)
+    print("\n".join(errs) if errs else "OK")
+    return not errs
+
+
+# ── Blogger (automatic) ─────────────────────────────────────────────────────────────────────────────
+def _post(url, data=None, token=None, form=False):
+    body = urllib.parse.urlencode(data).encode() if form else (json.dumps(data).encode() if data is not None else None)
+    req = urllib.request.Request(url, data=body, method="POST" if body is not None else "GET")
+    req.add_header("Content-Type", "application/x-www-form-urlencoded" if form else "application/json")
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def blogger_post():
+    rt = os.environ.get("BLOGGER_REFRESH_TOKEN", "").strip()
+    cid = os.environ.get("DRIVE_CLIENT_ID", "").strip()
+    sec = os.environ.get("DRIVE_CLIENT_SECRET", "").strip()
+    blog = os.environ.get("BLOGGER_BLOG_URL", "").strip()
+    if not (rt and cid and sec and blog):
+        print("::notice::Blogger not set up yet (BLOGGER_REFRESH_TOKEN / BLOGGER_BLOG_URL secrets) — nothing posted")
+        return
+    ledger_f = P / "blogger" / "posted.json"
+    ledger = json.loads(ledger_f.read_text()) if ledger_f.exists() else {}
+    due = [f for f in sorted((P / "blogger" / "queue").glob("*.json"))
+           if f.name[:10] <= today().isoformat() and f.name not in ledger]
+    if not due:
+        print("nothing due"); return
+    f = due[0]
+    d = json.loads(f.read_text())
+    errs = check_blogger(f, d)
+    if errs:
+        print("::warning::skipping " + f.name + ": " + "; ".join(errs)); return
+    tok = _post("https://oauth2.googleapis.com/token", {"client_id": cid, "client_secret": sec, "refresh_token": rt,
+                                                        "grant_type": "refresh_token"}, form=True)["access_token"]
+    b = _post("https://www.googleapis.com/blogger/v3/blogs/byurl?url=" + urllib.parse.quote(blog, safe=""), token=tok)
+    footer = ('<p><i>Written by Biswarup Mukherjee, a CBSE teacher with 20 years\' experience. More free formula cards, '
+              'mock papers and 1-minute concept videos at <a href="https://cbsemock.org.in/">CBSEMock</a>.</i></p>')
+    r = _post(f"https://www.googleapis.com/blogger/v3/blogs/{b['id']}/posts",
+              {"title": d["title"], "content": d["html"] + footer, "labels": d["labels"]}, token=tok)
+    ledger[f.name] = {"url": r.get("url"), "date": today().isoformat()}
+    ledger_f.write_text(json.dumps(ledger, indent=1) + "\n")
+    print("posted:", r.get("url"))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["next"]:
+        next_cmd()
+    elif a[:1] == ["check"] and len(a) == 2:
+        sys.exit(0 if check(a[1]) else 1)
+    elif a[:1] == ["blogger-post"]:
+        blogger_post()
+    else:
+        print(__doc__)

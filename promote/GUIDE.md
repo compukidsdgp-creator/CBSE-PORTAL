@@ -1,0 +1,20 @@
+# Promote kits — writing guide
+
+The owner, Biswarup Mukherjee (CBSE teacher, 20 years' experience, founder of CBSEMock), sends/posts the outreach emails, LinkedIn posts and WhatsApp messages himself from the admin panel's **Promote** tab. Blogger articles post automatically. Shapes and checks: `promote_kit.py`. The first week (2026-11-30) is the approved reference for tone and shape.
+
+## Every week (file per kind: promote/<kind>/<monday>.json)
+### School outreach — 5 emails (min 4)
+- Targets: CBSE schools, school libraries/e-libraries, coaching institutes and teacher blogs in India that ALREADY have a public page listing useful links / online resources for students. Find them with web search and OPEN the page to confirm it exists and lists external resources. Record that page in `their_page`.
+- `contact`: the institution's published general email (or the contact-page URL if no email). Only use a person's name (`contact_name`) if it is published on that same site in a professional role (e.g. librarian). Never personal emails/phones, never guess addresses.
+- Never contact an organisation already listed by `promote_kit.py next`. Mix cities and types; skip IB/Cambridge-only schools.
+- Email: 110–200 words, personal first line naming their page, who Biswarup is, 2–3 concrete free things, ONE link (the best fit: free-mock-papers, formula-board, a subject Mock Zone page or chapter notes), a polite ask to consider adding it, signed "Biswarup Mukherjee / Founder, CBSEMock · cbsemock.org.in". No flattery overload, no pressure, no promises of anything in return, no "SEO"/"backlink" words.
+### LinkedIn — 2 posts (owner's personal profile)
+- 120–220 words, first line is a hook from classroom experience; short lines; a practical insight for teachers/parents/students; one cbsemock.org.in link; 4–5 hashtags at the end. Days: Tue and Fri. Add `image` (a formula-board card) when it fits.
+### WhatsApp — 2 messages
+- 30–80 words, one for parents or students, one for teachers; WhatsApp *bold* allowed; 1–2 emoji; one cbsemock.org.in link (no https:// needed).
+## Blogger — 2 articles a week (promote/blogger/queue/<date>-<slug>.json)
+- Dates: the next Tuesday and Friday not already queued.
+- 550–900 words of ORIGINAL HTML (never copied from site pages or earlier articles): <p>, <h2>, <h3>, <ul>/<ol>, <b>, <i>, <a>. A real teaching article on one board/JEE/NEET topic: why students get it wrong, the idea explained, a worked example (every number computed in Python), common mistakes, a closing section linking 2–4 relevant live portal pages with descriptive anchor text. Accurate to NCERT and the CBSE 2026–27 syllabus. No <h1>, no outside links except official CBSE/NCERT/NTA.
+- Labels: class, subject, chapter, "Board Exam Tips" (or "JEE"/"NEET").
+
+Every file must pass `python3 promote_kit.py check <file>`.

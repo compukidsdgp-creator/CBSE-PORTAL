@@ -137,6 +137,17 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .qa .ans.open{max-height:none}.qa .ans p{margin:0 0 9px}.qa .ans ul,.qa .ans ol{margin:0 0 9px;padding-left:20px}
 .qa .img{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)}.qa .img img{width:64px;border-radius:6px}
 .qa.done{opacity:.55}.qa .pst{font-size:12px;color:var(--green);font-weight:700}
+.pk-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pk-chips button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.pk-chips button.on{background:var(--accent,#2ad4ff);color:#04121f;border-color:transparent}
+.pk-chips .n{font-size:11px;opacity:.75;margin-left:4px}
+.pk .meta{font-size:12.5px;color:var(--muted);margin:2px 0 0}.pk .meta a{color:inherit}
+.pk .why{font-size:13px;margin:8px 0;padding:8px 10px;border-left:3px solid var(--line);color:var(--muted)}
+.pk pre{white-space:pre-wrap;word-break:break-word;background:var(--panel2);border-radius:10px;padding:12px 14px;margin:8px 0;font:13.5px/1.55 Inter,system-ui,sans-serif;max-height:300px;overflow:auto}
+.pk .lbl{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+.pk select.st{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.pk .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted)}
+.pk .badge.ok{background:#143b2a;color:#7be0a8}.pk .badge.warn{background:#3d2a12;color:#ffc27a}
 .qtips{font-size:13px;color:var(--muted);margin:0 0 12px;padding-left:18px}.qtips li{margin:2px 0}
 /* monitor */
 .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;vertical-align:1px}
@@ -178,6 +189,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <button class="tab" data-tab="youtube">YouTube Shorts</button>
       <button class="tab" data-tab="ytposts">YouTube Posts</button>
       <button class="tab" data-tab="quora">Quora</button>
+      <button class="tab" data-tab="promote">Promote</button>
       <button class="tab" data-tab="monitor">Monitor <span id="mon-dot" class="mdot"></span></button>
       <button class="tab" data-tab="ads">Ad blocks</button>
     </nav>
@@ -260,6 +272,22 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         </ul>
         <div class="yt-filters"><label>Week <select id="qa-week"></select></label><button class="btn ghost sm" id="qa-reload" type="button">↻ Reload</button></div>
         <div id="qa-list"></div>
+      </div>
+    </section>
+
+    <!-- PROMOTE -->
+    <section id="tab-promote" class="hidden">
+      <div class="card">
+        <h2>Promote <small>weekly kits · outreach emails, LinkedIn, WhatsApp · Blogger posts by itself</small></h2>
+        <div class="pk-chips" id="pk-chips">
+          <button type="button" data-k="outreach" class="on">✉️ School outreach</button>
+          <button type="button" data-k="linkedin">💼 LinkedIn</button>
+          <button type="button" data-k="whatsapp">💬 WhatsApp</button>
+          <button type="button" data-k="blogger">📝 Blogger</button>
+        </div>
+        <ul class="qtips" id="pk-tips"></ul>
+        <div class="yt-filters" id="pk-weekbar"><label>Week <select id="pk-week"></select></label><button class="btn ghost sm" id="pk-reload" type="button">↻ Reload</button></div>
+        <div id="pk-list"></div>
       </div>
     </section>
 
@@ -390,11 +418,12 @@ $('#logoutBtn').onclick = () => { try { sessionStorage.removeItem('cbse_admin_pw
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
+  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'promote', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
   if (t.dataset.tab === 'monitor') renderMonitor();
   if (t.dataset.tab === 'youtube') loadYouTube();
   if (t.dataset.tab === 'ytposts') loadKits();
   if (t.dataset.tab === 'quora') loadQuora();
+  if (t.dataset.tab === 'promote') loadPromote();
   if (t.dataset.tab === 'ads' && !ADS) loadAds();
   if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
 });
@@ -698,6 +727,119 @@ async function renderQuora() {
 }
 $('#qa-week').addEventListener('change', () => QA && renderQuora());
 $('#qa-reload').addEventListener('click', () => loadQuora(true));
+
+// ── Promote kits ─────────────────────────────────────────────────────────────
+const PK = {kind: 'outreach', files: {}, cache: {}, status: null, blog: null};
+const PK_TIPS = {
+  outreach: ['Send from your own Gmail: tap <b>Open in Gmail</b> (subject and email filled in), read it once, then Send.',
+             'If the contact is a web page (not an email), open it and paste the email into their contact form or a comment.',
+             'Update the status as replies come in. <b>Linked ✓</b> = they added CBSEMock to their page: that is a real backlink.',
+             'Send 1 a day rather than all at once. If there is no reply in 10 days, one short polite follow-up is fine.'],
+  linkedin: ['Post from your personal LinkedIn profile on the suggested day (morning works best).',
+             'Copy the text, add the card image if one is shown, then Post. Reply to every comment in the first hour.'],
+  whatsapp: ['Tap <b>Open WhatsApp</b> to forward it to a teacher, parent or student group, or copy it.',
+             'Add the card image when one is shown — image + text gets forwarded far more.'],
+  blogger: ['Articles post automatically on Tuesdays and Fridays (~10:15 AM IST) once the blog is connected.',
+            'Each article is original (not copied from the site) and links 2–4 CBSEMock pages: real backlinks from Google\'s own blog platform.']};
+const PK_STATES = {outreach: [['', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['linked', 'Linked ✓'], ['no', 'No / no reply']],
+                   linkedin: [['', 'To post'], ['done', 'Posted ✓']], whatsapp: [['', 'To share'], ['done', 'Shared ✓']]};
+async function pkStatus(force) {
+  if (PK.status && !force) return PK.status;
+  try { const r = await gh('/contents/promote/status.json?ref=main&t=' + Date.now()); PK.status = JSON.parse(fromB64(r.content)); }
+  catch (e) { PK.status = {}; }
+  return PK.status;
+}
+async function loadPromote(force) {
+  const k = PK.kind, box = $('#pk-list');
+  $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
+  $('#pk-weekbar').style.display = k === 'blogger' ? 'none' : '';
+  if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
+  box.innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    await pkStatus();
+    if (k === 'blogger') return renderBlogger();
+    if (!PK.files[k]) {
+      const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
+      PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
+    }
+    const sel = $('#pk-week'); sel.innerHTML = '';
+    PK.files[k].forEach(f => sel.add(new Option('Week of ' + dfmt(f.replace('.json', '')), f)));
+    const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+    const cur = PK.files[k].find(f => f.replace('.json', '') <= today); if (cur) sel.value = cur;
+    renderPromote();
+  } catch (e) { box.innerHTML = '<p class="empty">Nothing here yet — the first kit is written on Sunday.</p>'; }
+}
+function pkCopyBtn(C, txt, label = 'Copy') { C.push(txt); return `<button class="btn ghost sm pk-copy" data-i="${C.length - 1}" type="button">${label}</button>`; }
+async function renderPromote() {
+  const k = PK.kind, f = $('#pk-week').value, box = $('#pk-list');
+  if (!f) { box.innerHTML = '<p class="empty">Nothing yet.</p>'; return; }
+  const key = k + '/' + f;
+  if (!PK.cache[key]) { const r = await gh('/contents/promote/' + k + '/' + f + '?ref=main'); PK.cache[key] = JSON.parse(fromB64(r.content)); }
+  const kit = PK.cache[key], C = [], S = PK.status;
+  const stSel = id => { const sk = k + '/' + kit.week + '/' + id, cur = (S[sk] || {}).s || '';
+    return `<select class="st pk-st" data-k="${esc(sk)}">${PK_STATES[k].map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${S[sk] ? ` <small class="note">${esc(dfmt(S[sk].d))}</small>` : ''}`; };
+  const img = a => a.image ? `<div class="img"><img src="/${esc(a.image)}" alt="" loading="lazy"><span>Add this image · <a href="/${esc(a.image)}" download target="_blank" rel="noopener">save image</a></span></div>` : '';
+  box.innerHTML = kit.items.map(a => {
+    const sk = k + '/' + kit.week + '/' + a.id, st = (S[sk] || {}).s || '';
+    let h = '';
+    if (k === 'outreach') {
+      const isMail = /^[^\s@]+@[^\s@]+$/.test(a.contact);
+      const gm = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(isMail ? a.contact : '') + '&su=' + encodeURIComponent(a.subject) + '&body=' + encodeURIComponent(a.body);
+      h = `<div class="hd"><div><div class="sub">${esc(a.type)} · ${esc(a.city)}</div><h3>${esc(a.org)}</h3>
+          <p class="meta">Their page: <a href="${esc(a.their_page)}" target="_blank" rel="noopener">${esc(a.their_page.replace(/^https?:\/\//, '').slice(0, 70))}</a></p>
+          <p class="meta">Contact: <b>${esc(a.contact_name ? a.contact_name + ' · ' : '')}${esc(a.contact)}</b></p></div>${stSel(a.id)}</div>
+        <div class="why">${esc(a.why)}</div>
+        <div class="acts">${isMail ? `<a class="btn sm" href="${gm}" target="_blank" rel="noopener">✉️ Open in Gmail</a>` : `<a class="btn sm" href="${esc(a.contact.split(' ')[0])}" target="_blank" rel="noopener">Open contact page</a>`}
+          ${pkCopyBtn(C, a.contact.split(' ')[0], 'Copy address')} ${pkCopyBtn(C, a.subject, 'Copy subject')} ${pkCopyBtn(C, a.body, 'Copy email')}</div>
+        <div class="lbl">Subject</div><pre>${esc(a.subject)}</pre><div class="lbl">Email</div><pre>${esc(a.body)}</pre>`;
+    } else if (k === 'linkedin') {
+      h = `<div class="hd"><div><div class="sub">Suggested day: ${esc(a.day)}</div><h3>${esc(a.text.split('\n')[0])}</h3></div>${stSel(a.id)}</div>
+        <div class="acts">${pkCopyBtn(C, a.text, 'Copy post')} <a class="btn ghost sm" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener">Open LinkedIn</a></div>
+        <pre>${esc(a.text)}</pre>${img(a)}`;
+    } else {
+      h = `<div class="hd"><div><div class="sub">For ${esc(a.audience)}</div><h3>${esc(a.text.split('\n')[0].replace(/[*_]/g, ''))}</h3></div>${stSel(a.id)}</div>
+        <div class="acts"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(a.text)}" target="_blank" rel="noopener">💬 Open WhatsApp</a> ${pkCopyBtn(C, a.text, 'Copy message')}</div>
+        <pre>${esc(a.text)}</pre>${img(a)}`;
+    }
+    return `<div class="qa pk${st === 'linked' || st === 'done' ? ' done' : ''}">${h}</div>`;
+  }).join('');
+  pkWire(box, C);
+}
+function pkWire(box, C) {
+  box.querySelectorAll('.pk-copy').forEach(b => b.onclick = async () => {
+    const old = b.textContent;
+    try { await navigator.clipboard.writeText(C[+b.dataset.i]); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => b.textContent = old, 1500);
+  });
+  box.querySelectorAll('.pk-st').forEach(sel => sel.onchange = async () => {
+    sel.disabled = true;
+    try {
+      const cur = await gh('/contents/promote/status.json?ref=main&t=' + Date.now()).catch(() => null);
+      const P = cur ? JSON.parse(fromB64(cur.content)) : {};
+      if (sel.value) P[sel.dataset.k] = {s: sel.value, d: new Date(Date.now() + 19800000).toISOString().slice(0, 10)}; else delete P[sel.dataset.k];
+      await gh('/contents/promote/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: promote ' + sel.dataset.k + ' ' + (sel.value || 'reset') + ' [skip ci]', content: toB64(JSON.stringify(P, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+      PK.status = P; renderPromote();
+    } catch (e) { sel.disabled = false; alert('Could not save: ' + e.message); }
+  });
+}
+async function renderBlogger() {
+  const box = $('#pk-list');
+  let queue = [], posted = {};
+  try { queue = (await gh('/contents/promote/blogger/queue?ref=main&t=' + Date.now())).filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse(); } catch (e) {}
+  try { posted = JSON.parse(fromB64((await gh('/contents/promote/blogger/posted.json?ref=main&t=' + Date.now())).content)); } catch (e) {}
+  const nPosted = Object.keys(posted).length;
+  const head = nPosted ? `<p class="note">${nPosted} article${nPosted > 1 ? 's' : ''} posted so far.</p>`
+    : `<div class="warn" style="margin-bottom:10px">Nothing posted yet. If the Blogger blog is not connected yet, articles wait here and post (one per Tuesday/Friday) once it is.</div>`;
+  box.innerHTML = head + (queue.length ? queue.map(f => {
+    const p = posted[f], d = f.slice(0, 10), title = f.slice(11).replace(/\.json$/, '').replace(/-/g, ' ');
+    return `<div class="qa pk${p ? ' done' : ''}"><div class="hd"><div><div class="sub">${esc(dfmt(d))}</div><h3 style="text-transform:capitalize">${esc(title)}</h3></div>
+      ${p ? `<span class="badge ok">Posted · <a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">open</a></span>` : `<span class="badge${d < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? ' warn' : ''}">${d < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? 'Waiting for blog connection' : 'Scheduled'}</span>`}</div></div>`;
+  }).join('') : '<p class="empty">No articles queued yet.</p>');
+}
+$('#pk-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  $('#pk-chips').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); PK.kind = b.dataset.k; loadPromote(); });
+$('#pk-week').addEventListener('change', () => renderPromote());
+$('#pk-reload').addEventListener('click', () => loadPromote(true));
 
 // ── Monitor ──────────────────────────────────────────────────────────────────
 const LV_RANK = {green: 0, grey: 0, amber: 1, red: 2};
