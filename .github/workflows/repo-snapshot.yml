@@ -30,7 +30,10 @@ jobs:
           if [ -n "$DRIVE_REFRESH_TOKEN" ] && [ -n "$DRIVE_CLIENT_ID" ]; then      # own OAuth client (preferred)
             printf '[gdrive]\ntype = drive\nscope = drive\nclient_id = %s\nclient_secret = %s\ntoken = {"access_token":"","token_type":"Bearer","refresh_token":"%s","expiry":"2000-01-01T00:00:00Z"}\n' \
               "$(echo $DRIVE_CLIENT_ID)" "$(echo $DRIVE_CLIENT_SECRET)" "$(echo $DRIVE_REFRESH_TOKEN)" > rclone.conf
-          else                                                                     # rclone's shared client (being retired)
+            rclone --config rclone.conf lsjson --max-depth 1 --dirs-only "gdrive:CBSEMock Reels" >/dev/null 2>&1 || {
+              echo "::warning::own Drive login failed — using the old rclone login"; rm rclone.conf; }
+          fi
+          if [ ! -f rclone.conf ]; then                                            # rclone's shared client (being retired)
             printf '[gdrive]\ntype = drive\nscope = drive.file\ntoken = %s\n' "$RCLONE_DRIVE_TOKEN" > rclone.conf
           fi
           rclone --config rclone.conf copy "$name" "gdrive:CBSEMock Reels/_Repository snapshots" --retries 5

@@ -246,7 +246,12 @@ def rclone_conf():
         tok = json.dumps({"access_token": "", "token_type": "Bearer", "refresh_token": rt, "expiry": "2000-01-01T00:00:00Z"})
         conf.write_text(f"[gdrive]\ntype = drive\nscope = drive\nclient_id = {cid}\nclient_secret = {sec}\ntoken = {tok}\n",
                         encoding="utf-8")
-        return conf
+        probe = subprocess.run(["rclone", "--config", str(conf), "lsjson", "--max-depth", "1", "--dirs-only", REMOTE],
+                               capture_output=True, text=True) if shutil.which("rclone") else None
+        if probe is None or probe.returncode == 0:
+            return conf
+        err = (probe.stderr or "").strip().splitlines()[-1:] or [""]
+        print(f"::warning::Own Drive login (DRIVE_REFRESH_TOKEN) failed — using the old rclone login. {err[0][-200:]}")
     tok = os.environ.get("RCLONE_DRIVE_TOKEN")
     if not tok:
         sys.exit("No Google Drive login: add DRIVE_REFRESH_TOKEN (preferred) or RCLONE_DRIVE_TOKEN")
