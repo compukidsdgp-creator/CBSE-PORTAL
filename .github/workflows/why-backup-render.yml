@@ -1,0 +1,74 @@
+name: WHY? backup — render (originals to Drive)
+
+# The daily writer pushes a why_reels module with PLAN_RANK; this renders it (Kokoro voice), sends the full-quality
+# original to Google Drive, commits only the light copy, and sends the owner a private Telegram preview.
+on:
+  push:
+    branches: [main]
+    paths: ["why_reels/*.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: why-backup-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Anything to do?
+        id: todo
+        run: |
+          pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true
+          n=$(python3 -c "import why_backup as B; print(sum(1 for r, n in B.modules().items() if not B.has_video(n)))")
+          echo "missing=$n" >> $GITHUB_OUTPUT; echo "$n WHY? backup video(s) missing"
+      - name: Install
+        if: steps.todo.outputs.missing != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet numpy kokoro-onnx soundfile pillow matplotlib
+      - name: Render
+        if: steps.todo.outputs.missing != '0'
+        run: python3 why_backup.py render-missing | tee /tmp/render.log; grep '^formula-posts/why/backup/' /tmp/render.log > /tmp/new.txt || true
+      - name: Private preview to the owner (full quality, before the light copy)
+        if: steps.todo.outputs.missing != '0'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          [ -s /tmp/new.txt ] || exit 0
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from tg_photo import send_video
+          q = len(list(Path("formula-posts/why/queue").glob("*.mp4"))); b = len(list(Path("formula-posts/why/backup").glob("*.mp4")))
+          for f in Path("/tmp/new.txt").read_text().split():
+              cap = Path(f).with_suffix(".txt")
+              first = cap.read_text(encoding="utf-8").splitlines()[0] if cap.exists() else Path(f).stem
+              send_video(Path(f), f"🎬 New WHY? reel in the backup queue\n{first}\n\nQueue: {q} · Backup: {b}. It posts automatically after the main queue. Want a change? Tell Claude.",
+                         chat=os.environ.get("SEO_REPORT_CHAT_ID"))
+          PY
+      - name: Originals to Google Drive, light copy in the repo
+        if: steps.todo.outputs.missing != '0'
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+        run: |
+          [ -n "$RCLONE_DRIVE_TOKEN" ] || { echo "no Drive token — the nightly backup will do it"; exit 0; }
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          python3 media_backup.py current && python3 media_lite.py run || echo "::warning::offload to Drive failed — the nightly backup will retry"
+      - name: Save
+        if: steps.todo.outputs.missing != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add archive formula-posts/why/backup 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "why: backup reel rendered (original in Drive) [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
