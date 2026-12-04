@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Area Under a Curve: Counting Squares and Integration — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Graph-paper lab: plot a parabola, circle or ellipse, count squares, read ordinates with a set square and verify the area under the curve by integration.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/mathematics/20-integration-area-under-curve-lab.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Area under a curve by counting squares and by integration — virtual lab","url":"https://cbsemock.org.in/virtual-labs/mathematics/20-integration-area-under-curve-lab.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Application of integrals","Area under a curve","Area of a quadrant of a circle and an ellipse","Area under a parabola","Approximating area by counting squares"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.75rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:820px){.tabs{grid-template-columns:1fr 1fr}}
+.tab{text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 12px;font:inherit;transition:all .15s;min-height:56px}
+.tab b{display:block;color:#fff;font-size:.92rem}.tab small{font-size:.76rem;color:#93a6bf;display:block;line-height:1.35}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab.done b::after{content:' ✓';color:#7fe0b8}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.env{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:12px;align-items:start}
+@media(max-width:820px){.env{grid-template-columns:1fr}}
+.paperbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#3b2a1a}
+.paperscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#paper{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#paper .cell{cursor:pointer}#paper .cell:focus{outline:none;stroke:#e8cc6a;stroke-width:3}
+#paper.nocells #cells{pointer-events:none}
+#paper.paint #cells{touch-action:none}
+#setsq{cursor:grab;touch-action:none}#setsq:focus{outline:none}#setsq:focus .edge{stroke-width:3}
+@media(max-width:700px){#paper{min-width:540px}.paperbox::after{content:'⟷ swipe the graph paper';position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 9px;border-radius:99px;pointer-events:none}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:42px;min-width:42px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#c9d6e6;cursor:pointer;padding:8px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.eqline{font-family:'JetBrains Mono',monospace;font-size:.95rem;color:#ffe4a0;background:#0b1320;border:1px solid #2b4163;border-radius:10px;padding:8px 12px;margin-bottom:8px;overflow-x:auto}
+table.tv{border-collapse:collapse;width:100%;font-size:.9rem}
+.tv th,.tv td{padding:6px 6px;border-bottom:1px solid #23344d;text-align:center}
+.tv th{font-size:.78rem;color:#93a6bf;font-weight:700}
+.tv td.x{font-family:'JetBrains Mono',monospace;color:#fff}
+.lab input.num,.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:16px;width:96px;min-height:42px;padding:7px 8px;border-radius:8px;border:1.5px solid #3a5276;background:#0b1320;color:#fff}
+.lab input.num.bad,.obs input.bad{border-color:#ff8a80;background:rgba(179,38,30,.15)}
+.lab input.num.good,.obs input.good{border-color:#4cc2a4}
+.hlp{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#e8cc6a}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.85rem;color:#c9d6e6;margin-bottom:8px}
+.legend i{display:inline-block;width:20px;height:20px;border-radius:4px;vertical-align:-5px;margin-right:6px;border:1px solid #7d8da3}
+.tally{font-family:'JetBrains Mono',monospace;font-size:1rem;color:#fff;background:#0b1320;border-radius:10px;padding:8px 12px;margin:8px 0}
+#mag{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #2b4163}
+.ordrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:.92rem}
+.ordrow label{font-weight:700;color:#fff}
+.small{font-size:.8rem;color:#93a6bf}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);margin-bottom:6px}
+table.obs{border-collapse:collapse;width:100%;font-size:.88rem}
+table.obs.wide{min-width:560px}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{background:var(--card);color:var(--text);border-color:var(--border);width:92px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.1)}
+.obs tfoot td{font-weight:700;background:var(--soft)}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.working{font-family:'JetBrains Mono',monospace;font-size:.88rem;background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:12px;overflow-x:auto;white-space:pre-wrap}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.7);font:700 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .tP{fill:#2d3f55;font:600 12px 'JetBrains Mono',monospace;text-anchor:middle}
+.sceneB .stB{fill:#e8a93a;stroke:#9a6a12;stroke-width:1;opacity:0;animation:stripIn 6s ease-in-out infinite}
+@keyframes stripIn{0%{opacity:.12}10%{opacity:.62}72%{opacity:.62}86%,100%{opacity:.12}}
+.sceneB .pencilB{animation:sketch 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes sketch{to{transform:translate(-14px,10px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.sceneB .stB,.sceneB .pencilB{animation:none}.sceneB .stB{opacity:.45}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4pt 0}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb;vertical-align:top}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.rbox small{font-size:12px}.card{padding:16px 14px}.lab{padding:10px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../index.html">Virtual Labs</a> › <a href="../index.html">Mathematics</a> › Area under a curve</nav>
+   <div class="eyebrow">Experiment · Graph paper &amp; set square</div>
+   <h1><span class="g1">Area Under a Curve</span><span class="g2">by Counting Squares &amp; Integration</span></h1>
+   <p>Plot a parabola, circle or ellipse on real graph paper, count the squares under it and read its ordinates with a set square. Then integrate and see how close your measurements came.</p>
+   <div class="chips"><span>Class 12 · Application of Integrals</span><span>Maths lab activity</span><span>⏱ about 25 min</span></div>
+   <a class="go" href="#lab">Start plotting ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <pattern id="b-mm" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0V6M0 6H6" stroke="#8fcfb4" stroke-width=".5" fill="none"/></pattern>
+ <pattern id="b-cm" width="30" height="30" patternUnits="userSpaceOnUse" x="0" y="0"><rect width="30" height="30" fill="url(#b-mm)"/><path d="M30 0V30M0 30H30" stroke="#4fae8a" stroke-width="1.1" fill="none"/></pattern>
+ <linearGradient id="b-sq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#6fb1e0" stop-opacity=".35"/></linearGradient>
+ <linearGradient id="b-pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#d79a12"/></linearGradient>
+ <filter id="b-sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".45"/></filter>
+</defs>
+<rect x="0" y="250" width="760" height="110" fill="url(#b-wood)"/>
+<g transform="rotate(-2 360 190)" filter="url(#b-sh)">
+ <rect x="110" y="30" width="480" height="300" fill="#fbfaf2"/>
+ <rect x="120" y="40" width="450" height="270" fill="url(#b-cm)"/>
+ <path d="M150 50V300H560" stroke="#1f2a36" stroke-width="2" fill="none"/>
+ <path d="M146 58l4-10 4 10M552 296l10 4-10 4" stroke="#1f2a36" stroke-width="2" fill="none"/>
+ <polygon class="stB" style="animation-delay:0.00s" points="230,300 230,290.3 260,281.7 260,300"/>
+ <polygon class="stB" style="animation-delay:0.35s" points="260,300 260,281.7 290,270.4 290,300"/>
+ <polygon class="stB" style="animation-delay:0.70s" points="290,300 290,270.4 320,256.3 320,300"/>
+ <polygon class="stB" style="animation-delay:1.05s" points="320,300 320,256.3 350,239.5 350,300"/>
+ <polygon class="stB" style="animation-delay:1.40s" points="350,300 350,239.5 380,220.0 380,300"/>
+ <polygon class="stB" style="animation-delay:1.75s" points="380,300 380,220.0 410,197.8 410,300"/>
+ <polygon class="stB" style="animation-delay:2.10s" points="410,300 410,197.8 440,172.8 440,300"/>
+ <polygon class="stB" style="animation-delay:2.45s" points="440,300 440,172.8 470,145.2 470,300"/>
+ <polygon class="stB" style="animation-delay:2.80s" points="470,300 470,145.2 500,114.8 500,300"/>
+ <path d="M230 300V290M500 300V114" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 4"/>
+ <polyline class="curveB" points="150,300.0 160,299.8 170,299.4 180,298.6 190,297.6 200,296.2 210,294.6 220,292.6 230,290.3 240,287.8 250,284.9 260,281.7 270,278.2 280,274.4 290,270.4 300,266.0 310,261.3 320,256.3 330,251.0 340,245.4 350,239.5 360,233.3 370,226.8 380,220.0 390,212.9 400,205.5 410,197.8 420,189.8 430,181.4 440,172.8 450,163.9 460,154.7 470,145.2 480,135.3 490,125.2 500,114.8 510,104.0 520,93.0 530,81.6 540,70.0 550,58.1" fill="none" stroke="#25303c" stroke-width="2.4" stroke-linecap="round"/>
+ <text x="230" y="318" class="tP">x = a</text><text x="500" y="318" class="tP">x = b</text><text x="470" y="80" class="tP">y = f(x)</text>
+ <circle cx="230" cy="290.3" r="3.5" fill="#25303c"/><circle cx="320" cy="256.3" r="3.5" fill="#25303c"/><circle cx="410" cy="197.8" r="3.5" fill="#25303c"/><circle cx="500" cy="114.8" r="3.5" fill="#25303c"/>
+</g>
+<!-- set square standing on the x-axis with its edge along an ordinate -->
+<g transform="rotate(-2 360 190)">
+ <path d="M500 300 L500 120 L640 300 Z" fill="url(#b-sq)" stroke="#9fd0f5" stroke-width="1.5"/>
+ <path d="M512 282 L512 172 L598 282 Z" fill="none" stroke="#9fd0f5" stroke-width="1.2" opacity=".8"/>
+ <path d="M502 300V120" stroke="#e23b3b" stroke-width="1.5" opacity=".8"/>
+</g>
+<!-- pencil -->
+<g class="pencilB"><g transform="translate(560 150) rotate(-38)">
+ <rect x="0" y="-7" width="170" height="14" rx="2" fill="url(#b-pen)"/><rect x="150" y="-7" width="22" height="14" fill="#c7c7c7"/><rect x="170" y="-7" width="14" height="14" rx="3" fill="#e88c9a"/>
+ <path d="M0 -7 L-26 0 L0 7 Z" fill="#f1d3a3"/><path d="M-26 0 L-17 -2.4 L-17 2.4 Z" fill="#2a2a2a"/>
+</g></g>
+<text x="350" y="22" class="tB">GRAPH PAPER</text><text x="660" y="250" class="tB">SET SQUARE</text><text x="722" y="112" class="tB">PENCIL</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Plot the curve</li><li><b>2</b>Count squares</li><li><b>3</b>Read ordinates</li><li><b>4</b>Integrate &amp; compare</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Graph paper workspace">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-step="plot" role="tab" type="button"><b>Step 1 · Plot</b><small>Table of values, then a smooth curve</small></button>
+   <button class="tab" data-step="count" role="tab" type="button"><b>Step 2 · Count</b><small>Full and more-than-half squares</small></button>
+   <button class="tab" data-step="ord" role="tab" type="button"><b>Step 3 · Ordinates</b><small>Set square at every 1 cm</small></button>
+   <button class="tab" data-step="int" role="tab" type="button"><b>Step 4 · Integrate</b><small>Exact area, then compare</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="env">
+   <div class="paperbox"><div class="paperscroll" id="paperScroll"><svg id="paper" viewBox="0 0 556 500" role="img" aria-label="Graph paper with the curve and the region under it"></svg></div></div>
+   <div class="panel">
+    <h4><span id="pTitle">Table of values</span><span id="curveTag" class="mono">Curve C-?</span></h4>
+    <div class="eqline" id="eqline"></div>
+    <!-- Step 1 -->
+    <div id="sPlot">
+     <table class="tv"><thead><tr><th>x</th><th>y (to 2 decimals)</th><th></th></tr></thead><tbody id="tvb"></tbody></table>
+     <div class="tools"><button class="btn gold" id="plotBtn" type="button">Plot these points</button><button class="btn navy" id="drawBtn" type="button" disabled>✎ Join with a smooth curve</button></div>
+    </div>
+    <!-- Step 2 -->
+    <div id="sCount" hidden>
+     <div class="legend"><span><i style="background:rgba(35,125,105,.55)"></i>Full square ✓</span><span><i style="background:rgba(232,169,58,.6)"></i>More than half ½</span><span><i style="background:#fbfaf2"></i>Less than half: leave</span></div>
+     <p class="small">Tap a square once for <b>full</b>, twice for <b>more than half</b>, a third time to clear. Work column by column.</p>
+     <div class="tally" id="tally">✓ 0 · ½ 0</div>
+     <label class="sw"><input type="checkbox" id="paint"> Drag to paint (stops the paper scrolling)</label>
+     <div class="tools"><button class="btn ghost" id="clearMarks" type="button">Clear my marks</button></div>
+    </div>
+    <!-- Step 3 -->
+    <div id="sOrd" hidden>
+     <svg id="mag" viewBox="0 0 640 300" aria-label="Magnified view where the set-square edge meets the curve"></svg>
+     <div class="nudge"><button type="button" data-d="-0.5">−1 cm</button><button type="button" data-d="-0.05">−1 mm</button><button type="button" data-d="0.05">+1 mm</button><button type="button" data-d="0.5">+1 cm</button></div>
+     <div class="ordrow"><label for="ordIn" id="ordLbl">y₀ at x = 0.00</label><input class="num" id="ordIn" inputmode="decimal" placeholder="y"><button class="btn gold" id="ordSave" type="button">Save &amp; next ▶</button><button class="chip" id="ordPrev" type="button" aria-label="Previous ordinate">◀</button></div>
+     <p class="small" id="ordInfo"></p>
+    </div>
+    <!-- Step 4 -->
+    <div id="sInt" hidden>
+     <p class="small" style="margin-bottom:6px">Write the area as a definite integral, find an antiderivative and put in the limits. Type the exact area to at least 2 decimal places.</p>
+     <div class="eqline" id="intSetup"></div>
+     <div class="ordrow"><label for="exIn">Area by integration =</label><input class="num" id="exIn" inputmode="decimal" placeholder="sq units"><button class="btn gold" id="exCheck" type="button">Check my integral</button></div>
+     <p class="small" id="exHint"></p>
+    </div>
+    <div class="tools">
+     <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+     <span style="flex:1"></span>
+     <button class="btn ghost" id="newCurve" type="button">↺ New curve</button>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 2 tables</span></h2>
+  <p class="lead">Region: <b id="regionTxt">—</b>. Scale: <b>2 cm = 1 unit</b> on both axes, so one 1 cm square stands for 0.5 × 0.5 = <b>0.25 square unit</b>.</p>
+  <h3>Table A · Counting squares</h3>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Number of complete squares n₁</th><th>Number of squares more than half n₂</th><th>Area of one square (sq unit)</th><th>Approx. area = (n₁ + n₂) × 0.25</th></tr></thead>
+   <tbody><tr><td><input id="n1" inputmode="numeric" aria-label="complete squares"></td><td><input id="n2" inputmode="numeric" aria-label="squares more than half"></td><td class="n">0.25</td><td class="n" id="aSq">–</td></tr></tbody>
+  </table></div>
+  <h3>Table B · Ordinates read with the set square (h = 0.5 unit)</h3>
+  <div class="tbl"><table class="obs wide">
+   <thead><tr><th>S. No.</th><th>x</th><th>Ordinate y (read)</th><th>Multiplier</th><th>Multiplier × y</th></tr></thead>
+   <tbody id="ob"></tbody>
+   <tfoot><tr><td colspan="4">Sum S = y₀ + 2(y₁ + … ) + yₙ</td><td class="n" id="sumS">–</td></tr><tr><td colspan="4">Area ≈ (h/2) × S</td><td class="n" id="aTr">–</td></tr></tfoot>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">They appear when all your ordinates are correct. The trapezium estimates use only your own readings.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>Your strips.</b> The curve and the trapeziums formed by your ordinates. The gaps between chord and curve are the error of the strip method.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Estimate vs number of strips.</b> Using every ordinate, every 2nd, and so on. The estimates close in on the exact area (green line).</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>By counting squares</small><b id="rS">—</b></div>
+   <div class="rbox"><small>By trapezium strips</small><b id="rT">—</b></div>
+   <div class="rbox"><small>By integration (your answer)</small><b id="rI">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Exact area of this region</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the exact area</button><span class="note" id="err"></span></div>
+  <div class="working" id="working" hidden></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To find the area of the region bounded by a curve, the x-axis and two ordinates by counting squares on graph paper and by the strip (trapezium) method, and to verify it by definite integration.</p>
+    <h3>Materials</h3>
+    <p>Graph paper (1 cm squares divided into mm), geometry box (30 cm scale and set square), a sharp pencil, an eraser, coloured pencils and a calculator for checking.</p>
+    <h3>Theory</h3>
+    <p>If f(x) ≥ 0 on [a, b], the area bounded by y = f(x), the x-axis and the ordinates x = a and x = b is</p>
+    <p class="eq">A = ∫ₐᵇ y dx = ∫ₐᵇ f(x) dx = F(b) − F(a), where F′(x) = f(x)</p>
+    <p><b>Counting squares.</b> Count the complete squares (n₁) and the squares that are more than half inside the region (n₂); leave out the ones less than half inside. The pieces left out roughly balance the extra parts counted. With 2 cm = 1 unit, one 1 cm square = 0.25 sq unit, so</p>
+    <p class="eq">A ≈ (n₁ + n₂) × 0.25 sq units</p>
+    <p><b>Strips.</b> Divide [a, b] into n strips of width h. Each strip is nearly a trapezium, so</p>
+    <p class="eq">A ≈ (h/2) [y₀ + 2(y₁ + y₂ + … + yₙ₋₁) + yₙ]</p>
+    <p>Integrals used: ∫xⁿ dx = xⁿ⁺¹/(n + 1) + C, and ∫√(a² − x²) dx = (x/2)√(a² − x²) + (a²/2) sin⁻¹(x/a) + C. This gives the quadrant of the circle x² + y² = a² as πa²/4 and the quadrant of the ellipse x²/a² + y²/b² = 1 as πab/4.</p>
+    <p class="note">Finding a definite integral as the limit of a sum is not asked in the current board exam. Here strips are only a practical way to measure the area.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Choose the scale 2 cm = 1 unit on both axes and draw the axes on the graph paper.</li>
+     <li>Make a table of values of y = f(x) and plot the points.</li>
+     <li>Join the points with a smooth free-hand curve (not straight segments).</li>
+     <li>Draw the ordinates x = a and x = b and shade the region under the curve.</li>
+     <li>Count the complete 1 cm squares (n₁) and the squares more than half inside (n₂), column by column. Find (n₁ + n₂) × 0.25.</li>
+     <li>Place the set square on the x-axis with its edge along the ordinate at every 1 cm (h = 0.5 unit). Read the height y where the edge meets the curve, to the nearest mm (0.05 unit).</li>
+     <li>Use the trapezium formula with your ordinates.</li>
+     <li>Find the exact area by integration and compare the three values. Work out the percentage error of each estimate.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Use a sharp pencil so the curve is thin; a thick line hides which side of a square it passes.</li>
+     <li>Plot every point carefully and draw a smooth curve through all of them.</li>
+     <li>Count column by column and tick each square as you count it, so none is counted twice.</li>
+     <li>Keep the set square’s base exactly on the x-axis so its edge is truly vertical.</li>
+     <li>Read the ordinate with your eye directly above the point to avoid parallax.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>Deciding whether a cut square is more or less than half inside is a judgement, so the count is approximate.</li>
+     <li>A free-hand curve is never exactly the true curve, and the pencil line has thickness.</li>
+     <li>Ordinates can be read only to the nearest mm (0.05 unit).</li>
+     <li>The trapezium rule overestimates under a curve that bends upward (y = x²/k) and underestimates under one that bends downward (circle, ellipse, y² = 4ax). Errors are largest where the curve is steep, such as near x = a for a circle.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask on this activity. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../resources/maths-xii.html">📘 Class 12 Maths resources</a></li>
+   <li><a href="../../../cbse-class-12-maths-mock-papers.html">📄 Class 12 Maths mock papers</a></li>
+   <li><a href="../19-differentiation-tangent-gradient-lab.html">📈 Differentiation: tangent &amp; gradient lab</a></li>
+   <li><a href="../../../formula-board/">📐 Formula board</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+/* ───────── geometry of the graph paper ───────── */
+var NS='http://www.w3.org/2000/svg';
+var CELL=48,UNIT=96,OX=56,NX=10,NY=9,TOP=22,OY=TOP+NY*CELL,PW=556,PH=500; // 2 cm = 1 unit; 1 cm cell = 0.5 unit
+var H=0.5,READ_TOL=0.05,MM=0.05;
+function PX(x){return OX+x*UNIT}function PY(y){return OY-y*UNIT}
+function r2(x){return Math.round(x*100)/100}
+function fx(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d)}
+function trim(x){return String(Math.round(x*1000)/1000)}
+
+/* ───────── the hidden curve for this session ───────── */
+var SPECS=[
+ {t:'p1',k:4,a:0,b:4},{t:'p1',k:4,a:1,b:4},{t:'p1',k:5,a:1,b:4.5},{t:'p1',k:5,a:2,b:4.5},{t:'p1',k:3,a:0,b:3.5},{t:'p1',k:3,a:1,b:3.5},
+ {t:'p2',m:4,a:0,b:4},{t:'p2',m:4,a:1,b:4},{t:'p2',m:2,a:0,b:5},{t:'p2',m:3,a:0,b:5},{t:'p2',m:3,a:1,b:5},
+ {t:'c',r:3},{t:'c',r:3.5},{t:'c',r:4},
+ {t:'e',A:5,B:3},{t:'e',A:4,B:3},{t:'e',A:5,B:2.5},{t:'e',A:4.5,B:3}];
+function mk(sp){var c={sp:sp};
+ if(sp.t==='p1'){c.a=sp.a;c.b=sp.b;c.f=function(x){return x*x/sp.k};
+  c.eq='x² = '+sp.k+'y   (y = x²/'+sp.k+')';c.name='the parabola x² = '+sp.k+'y';
+  c.exact=(Math.pow(sp.b,3)-Math.pow(sp.a,3))/(3*sp.k);
+  c.setup='A = ∫ from '+sp.a+' to '+sp.b+' of (x²/'+sp.k+') dx';
+  c.hint='Hint: ∫x² dx = x³/3, so an antiderivative is x³/'+(3*sp.k)+'.';
+  c.work='A = ∫ from '+sp.a+' to '+sp.b+' of x²/'+sp.k+' dx\n  = [ x³/'+(3*sp.k)+' ] from '+sp.a+' to '+sp.b+'\n  = ('+trim(Math.pow(sp.b,3))+' − '+trim(Math.pow(sp.a,3))+') / '+(3*sp.k)+'\n  = '+fx(c.exact,3)+' sq units';
+  c.shape='bends upward, so each chord lies above the curve and the trapezium rule gives a little too much'}
+ else if(sp.t==='p2'){c.a=sp.a;c.b=sp.b;c.f=function(x){return Math.sqrt(sp.m*Math.max(0,x))};
+  c.eq='y² = '+sp.m+'x   (y = √('+sp.m+'x), upper half)';c.name='the parabola y² = '+sp.m+'x';
+  var K=2*Math.sqrt(sp.m)/3;c.exact=K*(Math.pow(sp.b,1.5)-Math.pow(sp.a,1.5));
+  c.setup='A = ∫ from '+sp.a+' to '+sp.b+' of √('+sp.m+'x) dx';
+  c.hint='Hint: √('+sp.m+'x) = √'+sp.m+' · x^(1/2), and ∫x^(1/2) dx = (2/3)x^(3/2).';
+  c.work='A = ∫ from '+sp.a+' to '+sp.b+' of √'+sp.m+' · x^(1/2) dx\n  = (2√'+sp.m+'/3) [ x^(3/2) ] from '+sp.a+' to '+sp.b+'\n  = '+fx(K,4)+' × ('+fx(Math.pow(sp.b,1.5),4)+' − '+fx(Math.pow(sp.a,1.5),4)+')\n  = '+fx(c.exact,3)+' sq units';
+  c.shape='bends downward, so each chord lies below the curve and the trapezium rule gives a little too little'}
+ else if(sp.t==='c'){var r=sp.r;c.a=0;c.b=r;c.f=function(x){return x>=r?0:Math.sqrt(r*r-x*x)};
+  c.eq='x² + y² = '+trim(r*r)+'   (first quadrant)';c.name='the circle x² + y² = '+trim(r*r)+' in the first quadrant';
+  c.exact=Math.PI*r*r/4;c.setup='A = ∫ from 0 to '+r+' of √('+trim(r*r)+' − x²) dx';
+  c.hint='Hint: ∫√(a² − x²) dx = (x/2)√(a² − x²) + (a²/2) sin⁻¹(x/a), with a = '+r+'.';
+  c.work='A = ∫ from 0 to '+r+' of √('+trim(r*r)+' − x²) dx\n  = [ (x/2)√('+trim(r*r)+' − x²) + ('+trim(r*r)+'/2) sin⁻¹(x/'+r+') ] from 0 to '+r+'\n  = (0 + '+trim(r*r/2)+' × π/2) − 0\n  = π × '+trim(r*r)+' / 4 = '+fx(c.exact,3)+' sq units';
+  c.shape='bends downward and becomes vertical at x = '+r+', so the trapezium rule gives too little, mostly in the last strip'}
+ else{var A=sp.A,B=sp.B;c.a=0;c.b=A;c.f=function(x){return x>=A?0:B/A*Math.sqrt(A*A-x*x)};
+  c.eq='x²/'+trim(A*A)+' + y²/'+trim(B*B)+' = 1   (first quadrant)';c.name='the ellipse x²/'+trim(A*A)+' + y²/'+trim(B*B)+' = 1 in the first quadrant';
+  c.exact=Math.PI*A*B/4;c.setup='A = ∫ from 0 to '+A+' of ('+B+'/'+A+')√('+trim(A*A)+' − x²) dx';
+  c.hint='Hint: take ('+B+'/'+A+') outside, then use ∫√(a² − x²) dx = (x/2)√(a² − x²) + (a²/2) sin⁻¹(x/a), with a = '+A+'.';
+  c.work='A = ('+B+'/'+A+') ∫ from 0 to '+A+' of √('+trim(A*A)+' − x²) dx\n  = ('+B+'/'+A+') [ (x/2)√('+trim(A*A)+' − x²) + ('+trim(A*A)+'/2) sin⁻¹(x/'+A+') ] from 0 to '+A+'\n  = ('+B+'/'+A+') × '+trim(A*A/2)+' × π/2\n  = π × '+A+' × '+B+' / 4 = '+fx(c.exact,3)+' sq units';
+  c.shape='bends downward and becomes vertical at x = '+A+', so the trapezium rule gives too little, mostly in the last strip'}
+ c.n=Math.round((c.b-c.a)/H);
+ c.xs=[];for(var x=c.a;x<c.b-1e-9;x+=1)c.xs.push(x);c.xs.push(c.b);
+ return c}
+
+var KEY='cbse-lab-area-v1';
+var S={spec:null,seed:1,no:0,step:'plot',tv:{},pts:{},drawn:false,marks:{},paint:false,helper:false,n1:'',n2:'',ords:{},cur:0,rx:0,exact:'',exactOk:false,tries:0,revealed:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.spec){for(var k in sv)if(k in S)S[k]=sv[k]}}catch(e){}
+S.paint=false;S.helper=false;
+var C=null,FR=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function newCurve(){var old=S.spec?JSON.stringify(S.spec):'',sp;
+ do{sp=SPECS[Math.floor(Math.random()*SPECS.length)]}while(JSON.stringify(sp)===old);
+ S.spec=sp;S.seed=Math.floor(Math.random()*9000)+1000;S.no=Math.floor(100+Math.random()*900);
+ S.tv={};S.pts={};S.drawn=false;S.marks={};S.n1='';S.n2='';S.ords={};S.cur=0;S.exact='';S.exactOk=false;S.tries=0;S.revealed=false;
+ setup();save()}
+/* the curve as actually drawn: a free-hand pencil line that passes through the plotted points but wanders up to ±0.4 mm between them */
+function seeded(i){var x=Math.sin((S.seed+i*7.13)*12.9898)*43758.5453;return x-Math.floor(x)}
+function yd(x){var y=C.f(x);if(x<=C.a||x>=C.b)return Math.max(0,y);var t=x-C.a,seg=Math.floor(t),s=seeded(seg)<.5?-1:1,env=Math.min(1,(C.b-x)/0.5);
+ var w=0.021*s*Math.pow(Math.sin(Math.PI*t),2)*env;return Math.max(0,y+w)}
+/* fraction of each 1 cm square that lies inside the region */
+function fractions(){FR={};for(var i=0;i<NX;i++){var x0=i*H,x1=x0+H,lo=Math.max(x0,C.a),hi=Math.min(x1,C.b);
+  for(var j=0;j<NY;j++){var y0=j*H,fr=0;if(hi>lo){var N=120,dx=(hi-lo)/N;for(var q=0;q<N;q++){var y=yd(lo+(q+.5)*dx)-y0;fr+=Math.min(H,Math.max(0,y))*dx}fr/=H*H}FR[i+','+j]=fr}}}
+function truthCount(){var n1=0,n2=0;for(var k in FR){if(FR[k]>=0.97)n1++;else if(FR[k]>0.5)n2++}return {n1:n1,n2:n2}}
+
+/* ───────── svg helpers ───────── */
+var paper=document.getElementById('paper');
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,t,attrs){var e=el('text',Object.assign({x:x,y:y},attrs||{}),parent);e.textContent=t;return e}
+
+/* static paper: mm, 5 mm and cm rulings, axes, scale */
+(function drawPaper(){
+ el('rect',{x:0,y:0,width:PW,height:PH,fill:'#fbfaf2'},paper);
+ var x0=OX,x1=OX+NX*CELL,y0=TOP,y1=OY,p1='',p5='',p10='';
+ for(var k=0;k<=NX*10;k++){var x=(x0+k*CELL/10).toFixed(2);if(k%10===0)p10+='M'+x+' '+y0+'V'+y1;else if(k%5===0)p5+='M'+x+' '+y0+'V'+y1;else p1+='M'+x+' '+y0+'V'+y1}
+ for(k=0;k<=NY*10;k++){var y=(y1-k*CELL/10).toFixed(2);if(k%10===0)p10+='M'+x0+' '+y+'H'+x1;else if(k%5===0)p5+='M'+x0+' '+y+'H'+x1;else p1+='M'+x0+' '+y+'H'+x1}
+ el('path',{d:p1,stroke:'#a9dcc4','stroke-width':.35,fill:'none'},paper);
+ el('path',{d:p5,stroke:'#7cc4a3','stroke-width':.6,fill:'none'},paper);
+ el('path',{d:p10,stroke:'#3f9f7c','stroke-width':1.05,fill:'none'},paper);
+ var lab=el('g',{'font-family':'Inter,sans-serif','font-size':13,fill:'#22303d','font-weight':600},paper);
+ for(k=1;k<=NX;k++){txt(lab,PX(k*H),OY+18,trim(k*H),{'text-anchor':'middle'})}
+ for(k=1;k<=NY;k++){txt(lab,OX-7,PY(k*H)+4,trim(k*H),{'text-anchor':'end'})}
+ txt(lab,OX-7,OY+18,'O',{'text-anchor':'end'});
+ txt(lab,OX+NX*CELL-2,OY+36,'x →',{'text-anchor':'end','font-weight':700});
+ txt(lab,OX+6,TOP+14,'y ↑',{'font-weight':700});
+ txt(lab,OX+NX*CELL-6,TOP+16,'Scale: 2 cm = 1 unit',{'text-anchor':'end','font-size':12,fill:'#3f6b5a'});
+ el('path',{d:'M'+OX+' '+(TOP-4)+'V'+OY+'H'+(OX+NX*CELL+12),stroke:'#1b2733','stroke-width':1.8,fill:'none'},paper);
+})();
+var defs=el('defs',{},paper);
+defs.innerHTML='<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#6b6b6b" stroke-width="1.1" opacity=".55"/></pattern><clipPath id="regClip"><path id="regPath" d=""/></clipPath>';
+var gHatch=el('rect',{x:0,y:0,width:PW,height:PH,fill:'url(#hatch)','clip-path':'url(#regClip)',opacity:0},paper);
+var gMarks=el('g',{},paper),gTruth=el('g',{},paper),gOrd=el('g',{},paper);
+var curvePath=el('path',{d:'',fill:'none',stroke:'#2a2f36','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.92},paper);
+var gPts=el('g',{},paper);
+var gCells=el('g',{id:'cells'},paper);
+var gSq=el('g',{id:'setsq',tabindex:0,role:'slider','aria-label':'Set square — use the arrow keys to move it'},paper);
+gSq.innerHTML='<polygon points="0,'+OY+' 0,'+(OY-330)+' -190,'+OY+'" fill="#8cc4ec" fill-opacity=".28" stroke="#5a92bd" stroke-width="1.4"/>'+
+ '<polygon points="-16,'+(OY-22)+' -16,'+(OY-250)+' -160,'+(OY-22)+'" fill="#fbfaf2" fill-opacity=".25" stroke="#5a92bd" stroke-width="1" opacity=".8"/>'+
+ '<line class="edge" x1="0" y1="'+OY+'" x2="0" y2="'+(OY-330)+'" stroke="#d22" stroke-width="1.6"/>'+
+ '<rect x="-26" y="'+(OY-330)+'" width="52" height="330" fill="transparent"/>'+
+ '<text x="-70" y="'+(OY-30)+'" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#2f5f86" text-anchor="middle">SET SQUARE</text>';
+var cellEls={};
+(function buildCells(){for(var i=0;i<NX;i++)for(var j=0;j<NY;j++){var r=el('rect',{class:'cell',x:OX+i*CELL,y:OY-(j+1)*CELL,width:CELL,height:CELL,fill:'transparent','data-k':i+','+j,role:'button','aria-label':'Square column '+(i+1)+', row '+(j+1)},gCells);cellEls[i+','+j]=r}})();
+
+/* ───────── per-curve setup ───────── */
+function setup(){C=mk(S.spec);fractions();
+ var d='M'+PX(C.a)+' '+PY(0);for(var q=0;q<=240;q++){var x=C.a+(C.b-C.a)*q/240;d+=' L'+PX(x).toFixed(2)+' '+PY(yd(x)).toFixed(2)}
+ d+=' L'+PX(C.b)+' '+PY(0)+'Z';document.getElementById('regPath').setAttribute('d',d);
+ var cd='';var x0=C.sp.t==='p1'||C.sp.t==='p2'?Math.max(0,C.a-0.5):0,x1=Math.min(NX*H,C.b+(C.sp.t==='p1'||C.sp.t==='p2'?0.25:0));
+ for(q=0;q<=260;q++){var xx=x0+(x1-x0)*q/260,yy=(xx>=C.a&&xx<=C.b)?yd(xx):C.f(xx);if(yy>NY*H+.1)break;cd+=(q?' L':'M')+PX(xx).toFixed(2)+' '+PY(yy).toFixed(2)}
+ curvePath.setAttribute('d',cd);curvePath.removeAttribute('stroke-dasharray');curvePath.removeAttribute('stroke-dashoffset');curvePath.style.transition='none';
+ var maxJ=Math.ceil(Math.max.apply(null,C.xs.map(yd))/H)+1;
+ for(var k in cellEls){var ij=k.split(','),ii=+ij[0],jj=+ij[1];var act=ii*H>=C.a-1e-9&&(ii+1)*H<=C.b+1e-9&&jj<=maxJ;if(act)cellEls[k].setAttribute('tabindex',0);else cellEls[k].removeAttribute('tabindex')}
+ document.getElementById('curveTag').textContent='Curve C-'+S.no;
+ document.getElementById('eqline').textContent=C.eq;
+ document.getElementById('regionTxt').textContent='under '+C.name+', above the x-axis, between x = '+C.a+' and x = '+C.b;
+ document.getElementById('intSetup').textContent=C.setup;
+ if(S.rx<C.a||S.rx>C.b)S.rx=C.a;
+ buildTV();buildOrdTable();renderAll()}
+
+/* ───────── step 1: table of values ───────── */
+var tvb=document.getElementById('tvb');
+function buildTV(){tvb.innerHTML='';C.xs.forEach(function(x,i){var tr=document.createElement('tr');
+ tr.innerHTML='<td class="x">'+trim(x)+'</td><td><input class="num" data-i="'+i+'" inputmode="decimal" aria-label="y at x = '+trim(x)+'" value="'+(S.tv[i]||'')+'"></td><td class="hlp" data-h="'+i+'"></td>';
+ tvb.appendChild(tr)});
+ tvb.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){S.tv[inp.dataset.i]=inp.value.trim();inp.classList.remove('bad','good');save()}})}
+document.getElementById('plotBtn').onclick=function(){if(S.drawn){say('The curve is already drawn. Go on to Step 2.','ok');return}
+ var bad=[],n=0;C.xs.forEach(function(x,i){var inp=tvb.querySelector('input[data-i="'+i+'"]'),v=parseFloat(S.tv[i]);
+  var ok=!isNaN(v)&&Math.abs(v-C.f(x))<=0.006; // a value rounded to 2 decimals is within 0.005
+  inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);
+  if(ok){S.pts[i]=v;n++}else{delete S.pts[i];bad.push(isNaN(v)?'x = '+trim(x)+' (empty)':'x = '+trim(x))}});
+ save();renderPts();
+ if(bad.length)say('Plotted '+n+' of '+C.xs.length+' points. Recalculate y for '+bad.join(', ')+' — round to 2 decimal places. Use the equation in the box above.','bad');
+ else say('All '+n+' points are plotted. Now join them with a smooth free-hand curve.','ok');
+ document.getElementById('drawBtn').disabled=bad.length>0};
+document.getElementById('drawBtn').onclick=function(){if(Object.keys(S.pts).length<C.xs.length)return;S.drawn=true;save();
+ var L=curvePath.getTotalLength?curvePath.getTotalLength():800;curvePath.style.transition='none';curvePath.setAttribute('stroke-dasharray',L);curvePath.setAttribute('stroke-dashoffset',L);
+ curvePath.getBoundingClientRect();curvePath.style.transition='stroke-dashoffset 1.6s ease-in-out';curvePath.setAttribute('stroke-dashoffset',0);
+ setTimeout(function(){curvePath.removeAttribute('stroke-dasharray');curvePath.removeAttribute('stroke-dashoffset');renderAll()},1700);
+ renderAll();say('Curve drawn and the region shaded. Go to Step 2 and count the squares.','ok')};
+function renderPts(){gPts.innerHTML='';C.xs.forEach(function(x,i){if(!(i in S.pts))return;var cx=PX(x),cy=PY(S.pts[i]);
+ el('path',{d:'M'+(cx-5)+' '+(cy-5)+'L'+(cx+5)+' '+(cy+5)+'M'+(cx+5)+' '+(cy-5)+'L'+(cx-5)+' '+(cy+5),stroke:'#1d4f9a','stroke-width':1.8},gPts);
+ el('circle',{cx:cx,cy:cy,r:6.5,fill:'none',stroke:'#1d4f9a','stroke-width':1},gPts)})}
+
+/* ───────── step 2: counting squares ───────── */
+var painting=null;
+function cycle(k){var v=((S.marks[k]||0)+1)%3;setMark(k,v)}
+function setMark(k,v){if(v)S.marks[k]=v;else delete S.marks[k];save();renderMarks()}
+gCells.addEventListener('click',function(e){if(S.paint||S.step!=='count')return;var k=e.target.getAttribute('data-k');if(k)cycle(k)});
+gCells.addEventListener('keydown',function(e){var k=e.target.getAttribute('data-k');if(k&&(e.key==='Enter'||e.key===' ')){cycle(k);e.preventDefault()}});
+gCells.addEventListener('pointerdown',function(e){if(!S.paint||S.step!=='count')return;var k=e.target.getAttribute('data-k');if(!k)return;painting=((S.marks[k]||0)+1)%3;setMark(k,painting);gCells.setPointerCapture(e.pointerId);e.preventDefault()});
+gCells.addEventListener('pointermove',function(e){if(painting===null)return;var t=document.elementFromPoint(e.clientX,e.clientY),k=t&&t.getAttribute&&t.getAttribute('data-k');if(k&&(S.marks[k]||0)!==painting)setMark(k,painting)});
+function endPaint(){painting=null}
+gCells.addEventListener('pointerup',endPaint);gCells.addEventListener('pointercancel',endPaint);
+document.getElementById('paint').onchange=function(){S.paint=this.checked;paper.classList.toggle('paint',S.paint)};
+document.getElementById('clearMarks').onclick=function(){if(Object.keys(S.marks).length&&!confirmInline(this,'Clear my marks'))return;S.marks={};save();renderMarks();say('Marks cleared.','')};
+function markCounts(){var a=0,b=0;for(var k in S.marks){if(S.marks[k]===1)a++;else if(S.marks[k]===2)b++}return {n1:a,n2:b}}
+function renderMarks(){gMarks.innerHTML='';for(var k in S.marks){var ij=k.split(','),x=OX+ij[0]*CELL,y=OY-(+ij[1]+1)*CELL,v=S.marks[k];
+  el('rect',{x:x+1.5,y:y+1.5,width:CELL-3,height:CELL-3,rx:3,fill:v===1?'#237d69':'#e8a93a','fill-opacity':v===1?.42:.5},gMarks);
+  txt(gMarks,x+CELL/2,y+CELL/2+7,v===1?'✓':'½',{'text-anchor':'middle','font-family':'Inter,sans-serif','font-size':20,'font-weight':800,fill:v===1?'#0e4a3c':'#6b4300'})}
+ var c=markCounts();document.getElementById('tally').textContent='Your marks:  ✓ full '+c.n1+'  ·  ½ more than half '+c.n2;
+ renderTruth()}
+function renderTruth(){gTruth.innerHTML='';if(!(S.helper&&S.step==='count'&&S.drawn))return;
+ for(var k in FR){var f=FR[k];if(f<=0.5)continue;var ij=k.split(','),x=OX+ij[0]*CELL,y=OY-(+ij[1]+1)*CELL;
+  el('rect',{x:x+4,y:y+4,width:CELL-8,height:CELL-8,rx:2,fill:'none',stroke:f>=0.97?'#0b7a5c':'#c27c00','stroke-width':2.4,'stroke-dasharray':'5 3'},gTruth)}}
+function checkMarks(){var wrong=[];
+ for(var k in FR){var f=FR[k],m=S.marks[k]||0,ij=k.split(','),i=+ij[0],j=+ij[1],why=null;
+  var where='column '+(i+1)+', row '+(j+1)+' (x '+trim(i*H)+'–'+trim((i+1)*H)+', y '+trim(j*H)+'–'+trim((j+1)*H)+')';
+  if(m===0&&f>0.6)why=f>=0.97?'is completely inside the region — count it as a full square':'is more than half inside — mark it ½';
+  else if(m===1&&f<0.9)why=f>0.5?'is cut by the curve, so it is not full — mark it ½':f>0?'is less than half inside — leave it out':'is outside the region — leave it out';
+  else if(m===2&&f<0.4)why=f>0?'is less than half inside — leave it out':'is outside the region — leave it out';
+  else if(m===2&&f>=0.995)why='is completely inside — mark it as a full square';
+  if(why)wrong.push('The square in '+where+' '+why+'.')}
+ return wrong}
+
+/* ───────── step 3: ordinates with the set square ───────── */
+var mag=document.getElementById('mag');
+function ordX(i){return C.a+i*H}
+function moveSq(x){S.rx=Math.min(C.b,Math.max(C.a,Math.round(x/MM)*MM));S.rx=Math.round(S.rx*100)/100;renderSq();drawMag()}
+document.querySelectorAll('#sOrd .nudge button').forEach(function(b){b.onclick=function(){moveSq(S.rx+parseFloat(b.dataset.d))}});
+var sqDrag=null;
+function svgX(evt){var pt=paper.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;return pt.matrixTransform(paper.getScreenCTM().inverse()).x}
+gSq.addEventListener('pointerdown',function(e){if(S.step!=='ord')return;sqDrag={dx:svgX(e)-PX(S.rx)};gSq.setPointerCapture(e.pointerId);e.preventDefault()});
+gSq.addEventListener('pointermove',function(e){if(!sqDrag)return;moveSq((svgX(e)-sqDrag.dx-OX)/UNIT)});
+gSq.addEventListener('pointerup',function(){sqDrag=null;save()});gSq.addEventListener('pointercancel',function(){sqDrag=null});
+gSq.addEventListener('keydown',function(e){var d=e.shiftKey?H:MM;if(e.key==='ArrowLeft'){moveSq(S.rx-d);e.preventDefault()}if(e.key==='ArrowRight'){moveSq(S.rx+d);e.preventDefault()}});
+function renderSq(){gSq.setAttribute('transform','translate('+PX(S.rx).toFixed(2)+',0)');gSq.style.display=S.step==='ord'&&S.drawn?'':'none';
+ var ps=document.getElementById('paperScroll');if(S.step==='ord'&&ps.scrollWidth>ps.clientWidth+4&&!sqDrag){var px=PX(S.rx)/PW*ps.scrollWidth;if(px<ps.scrollLeft+60||px>ps.scrollLeft+ps.clientWidth-60)ps.scrollLeft=px-ps.clientWidth/2}}
+function sub(i){return String(i).split('').map(function(d){return '₀₁₂₃₄₅₆₇₈₉'[+d]}).join('')}
+function renderOrdUI(){var i=S.cur,x=ordX(i);document.getElementById('ordLbl').textContent='y'+sub(i)+' at x = '+fx(x,2);
+ var inp=document.getElementById('ordIn');if(document.activeElement!==inp)inp.value=S.ords[i]||'';
+ var done=0;for(var q=0;q<=C.n;q++)if(S.ords[q]!==undefined&&S.ords[q]!=='')done++;
+ document.getElementById('ordInfo').textContent='Ordinate '+(i+1)+' of '+(C.n+1)+' · '+done+' saved. Set-square edge is at x = '+fx(S.rx,2)+(Math.abs(S.rx-x)>1e-6?' — move it to x = '+fx(x,2)+'.':' ✓')}
+function goOrd(i){S.cur=Math.max(0,Math.min(C.n,i));moveSq(ordX(S.cur));renderOrdUI();save()}
+document.getElementById('ordPrev').onclick=function(){goOrd(S.cur-1)};
+document.getElementById('ordSave').onclick=saveOrd;
+document.getElementById('ordIn').addEventListener('keydown',function(e){if(e.key==='Enter'){saveOrd();e.preventDefault()}});
+function saveOrd(){var inp=document.getElementById('ordIn'),v=inp.value.trim(),x=ordX(S.cur);
+ if(v===''||isNaN(parseFloat(v))){say('Type the height where the curve crosses the set-square edge (in units, to 2 decimals).','bad');return}
+ if(Math.abs(S.rx-x)>1e-6){say('The set-square edge is at x = '+fx(S.rx,2)+', not at x = '+fx(x,2)+'. Move it to the ordinate first, then read.','bad');return}
+ S.ords[S.cur]=v;save();renderOrdTable();
+ var next=-1;for(var q=1;q<=C.n+1;q++){var t=(S.cur+q)%(C.n+1);if(S.ords[t]===undefined||S.ords[t]===''){next=t;break}}
+ if(next<0){say('All '+(C.n+1)+' ordinates saved. Press “Check my table” below, then go to Step 4.','ok');renderOrdUI()}
+ else{say('Saved y'+sub(S.cur)+' = '+v+'. Next: x = '+fx(ordX(next),2)+'.','ok');inp.value='';goOrd(next)}
+ drawGraphs();renderResult()}
+function drawMag(){mag.innerHTML='';if(!C)return;var W=640,Hh=300,Z=440,cx=S.rx,cy=yd(S.rx);
+ // keep the view on paper when the curve is near the x-axis
+ cy=Math.max(cy,(Hh/2-26)/Z);
+ function mx(x){return W/2+(x-cx)*Z}function my(y){return Hh/2-(y-cy)*Z}
+ el('rect',{x:0,y:0,width:W,height:Hh,fill:'#fbfaf2'},mag);
+ var xa=cx-W/2/Z,xb=cx+W/2/Z,ya=cy-Hh/2/Z,yb=cy+Hh/2/Z,p1='',p5='',p10='';
+ for(var k=Math.ceil(xa/0.05-1e-6);k<=xb/0.05;k++){var X=mx(k*0.05).toFixed(1),d='M'+X+' 0V'+Hh;if(k%10===0)p10+=d;else if(k%5===0)p5+=d;else p1+=d}
+ for(k=Math.max(0,Math.ceil(ya/0.05-1e-6));k<=yb/0.05;k++){var Y=my(k*0.05).toFixed(1),d2='M0 '+Y+'H'+W;if(k%10===0)p10+=d2;else if(k%5===0)p5+=d2;else p1+=d2}
+ el('path',{d:p1,stroke:'#a9dcc4','stroke-width':1.4,fill:'none'},mag);el('path',{d:p5,stroke:'#7cc4a3','stroke-width':2.4,fill:'none'},mag);el('path',{d:p10,stroke:'#3f9f7c','stroke-width':3.6,fill:'none'},mag);
+ if(ya<0){el('rect',{x:0,y:my(0),width:W,height:Hh-my(0),fill:'#e8e4d6'},mag);el('line',{x1:0,x2:W,y1:my(0),y2:my(0),stroke:'#1b2733','stroke-width':5},mag)}
+ // curve as a pencil line (≈ 0.3 mm thick)
+ var d3='';for(var q=0;q<=160;q++){var x=xa+(xb-xa)*q/160;if(x<C.a-0.6||x>C.b+0.01)continue;var y=(x>=C.a&&x<=C.b)?yd(x):C.f(x);d3+=(d3?' L':'M')+mx(x).toFixed(1)+' '+my(y).toFixed(1)}
+ el('path',{d:d3,stroke:'#2a2f36','stroke-width':6,fill:'none','stroke-linecap':'round',opacity:.85},mag);
+ // set square body to the left of its edge, with the red index line on the edge
+ el('rect',{x:0,y:0,width:W/2,height:Hh,fill:'#8cc4ec','fill-opacity':.22},mag);
+ el('line',{x1:W/2,x2:W/2,y1:0,y2:Hh,stroke:'#d22','stroke-width':2.4},mag);
+ // labels for the cm lines (y values) at the left, x value at the top
+ var lg=el('g',{'font-family':'Inter,sans-serif','font-weight':800,'font-size':30},mag);
+ for(k=Math.max(0,Math.ceil(ya/0.5-1e-6));k<=yb/0.5;k++){var yy=my(k*0.5);var t=txt(lg,10,yy-8,'y = '+fx(k*0.5,1),{fill:'#1f5a45'});}
+ el('rect',{x:W/2+8,y:6,width:300,height:46,rx:10,fill:'#0f2347',opacity:.88},lg);txt(lg,W/2+158,39,'edge at x = '+fx(S.rx,2),{fill:'#e8cc6a','text-anchor':'middle','font-size':28});
+ txt(lg,W-10,80,'1 small square = 1 mm = 0.05',{'text-anchor':'end','font-size':24,'font-weight':600,fill:'#3f6b5a'});
+ if(S.helper){var hy=my(yd(S.rx));el('line',{x1:W/2-40,x2:W/2+40,y1:hy,y2:hy,stroke:'#c27c00','stroke-width':2,'stroke-dasharray':'6 4'},mag);txt(lg,W/2+46,hy+10,'y ≈ '+fx(yd(S.rx),2),{fill:'#c27c00','font-size':28})}
+}
+
+/* ───────── tables (observation card) ───────── */
+var n1In=document.getElementById('n1'),n2In=document.getElementById('n2');
+n1In.oninput=function(){S.n1=n1In.value.trim();n1In.classList.remove('bad','good');save();renderCountTable();renderResult()};
+n2In.oninput=function(){S.n2=n2In.value.trim();n2In.classList.remove('bad','good');save();renderCountTable();renderResult()};
+function sqArea(){var a=parseInt(S.n1,10),b=parseInt(S.n2,10);if(isNaN(a)||isNaN(b))return null;return (a+b)*0.25}
+function renderCountTable(){n1In.value=S.n1;n2In.value=S.n2;var A=sqArea();document.getElementById('aSq').textContent=A===null?'–':A.toFixed(2)+' sq units'}
+var ob=document.getElementById('ob');
+function mult(i){return (i===0||i===C.n)?1:2}
+function buildOrdTable(){ob.innerHTML='';for(var i=0;i<=C.n;i++){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="n">'+fx(ordX(i),2)+'</td><td><input data-i="'+i+'" inputmode="decimal" aria-label="ordinate at x = '+fx(ordX(i),2)+'"></td><td class="n">'+mult(i)+'</td><td class="n"></td>';
+  ob.appendChild(tr)}
+ ob.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){S.ords[inp.dataset.i]=inp.value.trim();inp.classList.remove('bad','good');save();renderOrdTable(true);renderOrdUI();drawGraphs();renderResult()};
+  inp.onfocus=function(){if(S.step==='ord'){S.cur=+inp.dataset.i;moveSq(ordX(S.cur));renderOrdUI()}}});
+ renderOrdTable()}
+function ordVals(){var a=[];for(var i=0;i<=C.n;i++){var v=parseFloat(S.ords[i]);if(isNaN(v))return null;a.push(v)}return a}
+function trap(ys,step){var n=ys.length-1,s=0;for(var i=0;i<=n;i+=step)s+=(i===0||i===n?1:2)*ys[i];return {S:s,A:H*step/2*s}}
+function renderOrdTable(keepInputs){ob.querySelectorAll('tr').forEach(function(tr,i){var inp=tr.querySelector('input');if(!keepInputs||document.activeElement!==inp)inp.value=S.ords[i]||'';
+  var v=parseFloat(S.ords[i]);tr.lastChild.textContent=isNaN(v)?'–':fx(mult(i)*v,2)});
+ var ys=ordVals();document.getElementById('sumS').textContent=ys?fx(trap(ys,1).S,2):'–';document.getElementById('aTr').textContent=ys?fx(trap(ys,1).A,3)+' sq units':'–';
+ var n=0;if(S.n1!==''&&S.n2!=='')n++;if(ys)n++;document.getElementById('nObs').textContent=n+' / 2 tables'}
+function ordOk(i){var v=parseFloat(S.ords[i]);if(isNaN(v))return false;var x=ordX(i);return Math.abs(v-yd(x))<=READ_TOL+1e-9||Math.abs(v-C.f(x))<=READ_TOL+1e-9}
+function ordsGood(){for(var i=0;i<=C.n;i++)if(!ordOk(i))return false;return true}
+function countGood(){var c=markCounts();return S.drawn&&checkMarks().length===0&&parseInt(S.n1,10)===c.n1&&parseInt(S.n2,10)===c.n2&&String(S.n1).trim()!==''}
+
+document.getElementById('check').onclick=function(){var fb=[];
+ if(!S.drawn){showFb(['Draw the curve first (Step 1).']);return}
+ // counting
+ var wrong=checkMarks(),c=markCounts();
+ if(!Object.keys(S.marks).length)fb.push('Counting: you have not marked any squares yet (Step 2).');
+ else if(wrong.length){fb.push('Counting: '+wrong.length+' square'+(wrong.length>1?'s are':' is')+' marked wrongly.');wrong.slice(0,6).forEach(function(w){fb.push('— '+w)});if(wrong.length>6)fb.push('— … and '+(wrong.length-6)+' more. Switch on the helper to see the outlines.')}
+ var a=parseInt(S.n1,10),b=parseInt(S.n2,10);
+ n1In.classList.toggle('bad',isNaN(a)||a!==c.n1);n1In.classList.toggle('good',!isNaN(a)&&a===c.n1);
+ n2In.classList.toggle('bad',isNaN(b)||b!==c.n2);n2In.classList.toggle('good',!isNaN(b)&&b===c.n2);
+ if(isNaN(a)||isNaN(b))fb.push('Table A: type n₁ and n₂ from your marked squares.');
+ else{if(a!==c.n1)fb.push('Table A: n₁ = '+a+' but you have marked '+c.n1+' full squares on the paper. Count your ✓ marks again.');
+  if(b!==c.n2)fb.push('Table A: n₂ = '+b+' but you have marked '+c.n2+' more-than-half squares. Count your ½ marks again.')}
+ // ordinates
+ var rows=ob.querySelectorAll('tr'),bad=[];
+ for(var i=0;i<=C.n;i++){var inp=rows[i].querySelector('input'),v=parseFloat(S.ords[i]),ok=ordOk(i);inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);rows[i].classList.toggle('flag',!ok);
+  if(isNaN(v))bad.push('y'+sub(i)+' (x = '+fx(ordX(i),2)+') is missing');
+  else if(!ok){var t=yd(ordX(i)),dif=v-t;bad.push('y'+sub(i)+' at x = '+fx(ordX(i),2)+' is '+(dif>0?'too high':'too low')+' by about '+Math.round(Math.abs(dif)/MM)+' mm — read where the middle of the pencil line crosses the edge')}}
+ if(bad.length){fb.push('Table B: '+bad.length+' ordinate'+(bad.length>1?'s need':' needs')+' attention.');bad.slice(0,6).forEach(function(w){fb.push('— '+w+'.')})}
+ if(!fb.length)fb.push('✓ Every square is judged correctly and every ordinate is read to within 1 mm. Well done — see your graphs and result below.');
+ showFb(fb);drawGraphs();renderResult();renderTabs()};
+function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+
+/* ───────── step 4: integration ───────── */
+var exIn=document.getElementById('exIn');
+exIn.oninput=function(){S.exact=exIn.value.trim();exIn.classList.remove('bad','good');save()};
+document.getElementById('exCheck').onclick=checkExact;
+exIn.addEventListener('keydown',function(e){if(e.key==='Enter'){checkExact();e.preventDefault()}});
+function exactMatches(v){return Math.abs(v-C.exact)<=0.006+0.0015*C.exact}
+function checkExact(){var v=parseFloat(S.exact);
+ if(isNaN(v)){say('Type the area you get by integration.','bad');return}
+ if(exactMatches(v)){S.exactOk=true;exIn.classList.add('good');exIn.classList.remove('bad');say('Correct: the exact area is '+fx(C.exact,3)+' sq units. Compare it with your estimates in the Result card.','ok')}
+ else{S.exactOk=false;S.tries++;exIn.classList.add('bad');exIn.classList.remove('good');
+  var A=sqArea(),near=A!==null&&Math.abs(v-A)<0.02;
+  say(near?'That is your counting estimate, not the integral. Integrate f(x) between the limits.':'Not quite. Check the antiderivative, then put in the upper limit minus the lower limit.'+(S.tries>=2?' A hint is shown below.':''),'bad')}
+ document.getElementById('exHint').textContent=S.tries>=2&&!S.exactOk?C.hint:'';
+ save();renderResult();drawGraphs();renderTabs()}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function frame(g,x0,x1,y0,y1,xl,yl,xs,ys,fmtx,fmty){var x=g.x,L=58,B=44,R=16,T=18,W=g.w-L-R,Hh=g.h-T-B,txt_=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
+ function P(a,b){return [L+(a-x0)/(x1-x0)*W,T+Hh-(b-y0)/(y1-y0)*Hh]}
+ xs.forEach(function(v){var p=P(v,y0);x.strokeStyle=bd;x.beginPath();x.moveTo(p[0],T);x.lineTo(p[0],T+Hh);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(fmtx(v),p[0],T+Hh+16)});
+ ys.forEach(function(v){var p=P(x0,v);x.strokeStyle=bd;x.beginPath();x.moveTo(L,p[1]);x.lineTo(L+W,p[1]);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(fmty(v),L-6,p[1]+4)});
+ x.strokeStyle=txt_;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+Hh);x.lineTo(L+W,T+Hh);x.stroke();
+ x.fillStyle=txt_;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText(xl,L+W/2,g.h-8);
+ x.save();x.translate(14,T+Hh/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();return P}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
+function range(a,b,s){var r=[];for(var v=a;v<=b+1e-9;v+=s)r.push(Math.round(v*1000)/1000);return r}
+function niceStep(span){var e=Math.pow(10,Math.floor(Math.log10(span/5))),m=span/5/e;return (m<1.5?1:m<3?2:m<7?5:10)*e}
+var GRAPHS_OK=false;
+function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');GRAPHS_OK=false;
+ if(!C||!S.drawn){empty(g1,'Draw the curve first');empty(g2,'Draw the curve first');return}
+ if(!ordsGood()){var n=0;for(var i=0;i<=C.n;i++)if(ordOk(i))n++;var t='Needs all '+(C.n+1)+' ordinates correct ('+n+' so far)';empty(g1,t);empty(g2,t);return}
+ GRAPHS_OK=true;var ys=ordVals(),gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b',green=css('--green')||'#237d69',txt_=css('--text')||'#222';
+ // graph 1: curve + trapeziums
+ var xmax=Math.ceil((C.b+0.25)*2)/2,ymax=Math.ceil((Math.max.apply(null,ys.concat([C.f(C.b),C.f(C.a)]))+0.3)*2)/2;
+ var P=frame(g1,0,xmax,0,ymax,'x','y',range(0,xmax,0.5),range(0,ymax,0.5),function(v){return v%1===0?String(v):''},function(v){return v%1===0?String(v):''}),x=g1.x;
+ for(i=0;i<C.n;i++){var a=P(ordX(i),0),b=P(ordX(i),ys[i]),c=P(ordX(i+1),ys[i+1]),d=P(ordX(i+1),0);x.fillStyle='rgba(232,169,58,.35)';x.strokeStyle='#9a6a12';x.lineWidth=1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.closePath();x.fill();x.stroke()}
+ x.strokeStyle=navy;x.lineWidth=2.2;x.beginPath();for(var q=0;q<=200;q++){var xx=C.a+(C.b-C.a)*q/200,p=P(xx,C.f(xx));if(q)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1])}x.stroke();
+ ys.forEach(function(v,i){var p=P(ordX(i),v);x.fillStyle=gold;x.strokeStyle='#5c4600';x.beginPath();x.arc(p[0],p[1],4,0,7);x.fill();x.stroke()});
+ x.fillStyle=txt_;x.font='700 12px Inter, sans-serif';x.textAlign='right';var tp=P(xmax,ymax);x.fillText(C.n+' strips, h = 0.5  →  A ≈ '+fx(trap(ys,1).A,3),tp[0]-4,tp[1]+14);
+ // graph 2: convergence
+ var divs=[];for(var dd=1;dd<=C.n;dd++)if(C.n%dd===0)divs.push(dd);
+ var pts=divs.map(function(dd){return {n:dd,A:trap(ys,C.n/dd).A}});
+ var sq=countGood()?sqArea():null,ex=(S.exactOk||S.revealed)?C.exact:null;
+ var vals=pts.map(function(p){return p.A}).concat(sq!==null?[sq]:[]).concat(ex!==null?[ex]:[]);
+ var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),span=Math.max(hi-lo,0.4),st=niceStep(span*1.3);lo=Math.floor((lo-span*.15)/st)*st;hi=Math.ceil((hi+span*.15)/st)*st;
+ var Q=frame(g2,0,divs.length+0.6,lo,hi,'number of strips n','area (sq units)',[],range(lo,hi,st),String,function(v){return v.toFixed(st<0.1?2:1)}),y=g2.x;
+ y.fillStyle=css('--muted')||'#666';y.font='12px Inter, sans-serif';y.textAlign='center';pts.forEach(function(p,i){var q=Q(i+1,lo);y.fillText('n = '+p.n,q[0],q[1]+16)});
+ if(ex!==null){var e1=Q(0,ex),e2=Q(divs.length+0.6,ex);y.strokeStyle=green;y.lineWidth=2;y.beginPath();y.moveTo(e1[0],e1[1]);y.lineTo(e2[0],e2[1]);y.stroke();y.fillStyle=green;y.textAlign='left';y.font='700 12px Inter, sans-serif';y.fillText('exact '+fx(ex,3),e1[0]+6,e1[1]-6)}
+ if(sq!==null){var s1=Q(0,sq),s2=Q(divs.length+0.6,sq);y.strokeStyle=gold;y.setLineDash([6,5]);y.lineWidth=1.6;y.beginPath();y.moveTo(s1[0],s1[1]);y.lineTo(s2[0],s2[1]);y.stroke();y.setLineDash([]);y.fillStyle='#8a6d0b';y.textAlign='right';y.font='700 12px Inter, sans-serif';y.fillText('squares '+fx(sq,2),s2[0]-4,s2[1]+(sq>=(ex||sq)?-6:14))}
+ y.strokeStyle=navy;y.lineWidth=2;y.beginPath();pts.forEach(function(p,i){var q=Q(i+1,p.A);if(i)y.lineTo(q[0],q[1]);else y.moveTo(q[0],q[1])});y.stroke();
+ pts.forEach(function(p,i){var q=Q(i+1,p.A);y.fillStyle=red;y.beginPath();y.arc(q[0],q[1],4.5,0,7);y.fill();y.fillStyle=txt_;y.textAlign='center';y.font='600 12px Inter, sans-serif';y.fillText(fx(p.A,3),q[0],q[1]+(i%2?18:-9))});
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── result ───────── */
+function renderResult(){if(!C)return;var A=sqArea(),ys=ordVals();
+ document.getElementById('rS').textContent=A===null?'—':A.toFixed(2)+' sq u';
+ document.getElementById('rT').textContent=ys?fx(trap(ys,1).A,3)+' sq u':'—';
+ document.getElementById('rI').textContent=S.exactOk?fx(parseFloat(S.exact),3)+' sq u':'—';
+ document.getElementById('trueBox').hidden=!S.revealed;document.getElementById('rTrue').textContent=fx(C.exact,3)+' sq u';
+ var w=document.getElementById('working');w.hidden=!S.revealed;w.textContent=S.revealed?C.work+'\n\nThis curve '+C.shape+'.':'';
+ var e=document.getElementById('err');e.textContent='';
+ if(S.revealed){var parts=[];if(A!==null)parts.push('counting squares: '+(Math.abs(A-C.exact)/C.exact*100).toFixed(1)+'% error');if(ys)parts.push('trapezium ('+C.n+' strips): '+(Math.abs(trap(ys,1).A-C.exact)/C.exact*100).toFixed(2)+'% error');e.textContent=parts.length?'Your '+parts.join(' · ')+'.':''}}
+document.getElementById('reveal').onclick=function(){
+ if(!countGood()||!ordsGood()){document.getElementById('err').textContent='First get both tables right: every square judged correctly and all ordinates within 1 mm (press “Check my table”).';return}
+ S.revealed=true;save();renderResult();drawGraphs()};
+
+/* ───────── steps, helper, new curve ───────── */
+var TASK={
+ plot:function(){return '<b>Step 1.</b> Work out y for each x in the table using <b>'+C.eq.split('   ')[0]+'</b> (2 decimal places) and plot the points. Then join them with a smooth curve. The region lies between x = '+C.a+' and x = '+C.b+'.'},
+ count:function(){return '<b>Step 2.</b> Each 1 cm square is 0.25 sq unit. Mark every <b>complete</b> square ✓ and every square <b>more than half</b> inside the shaded region ½. Leave the rest. Then type n₁ and n₂ in Table A.'},
+ ord:function(){return '<b>Step 3.</b> Stand the set square on the x-axis with its edge on each 1 cm line from x = '+C.a+' to x = '+C.b+' ('+(C.n+1)+' ordinates). Read where the curve meets the edge in the zoomed view, to the nearest mm (0.05 unit).'},
+ int:function(){return '<b>Step 4.</b> Find the exact area by integration and type it. Then compare it with your two estimates in the Result card and work out the percentage errors.'}};
+var TITLES={plot:'Table of values',count:'Counting squares',ord:'Set square · zoomed view',int:'Integration'};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(t.dataset.step)}});
+function setStep(s){if(s!=='plot'&&!S.drawn){say('Plot all the points and draw the curve first.','bad');s='plot'}
+ S.step=s;save();
+ document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.step===s);t.setAttribute('aria-selected',t.dataset.step===s)});
+ ['plot','count','ord','int'].forEach(function(k){document.getElementById({plot:'sPlot',count:'sCount',ord:'sOrd',int:'sInt'}[k]).hidden=k!==s});
+ document.getElementById('pTitle').textContent=TITLES[s];document.getElementById('task').innerHTML=TASK[s]();
+ paper.classList.toggle('nocells',s!=='count');
+ if(s==='ord')goOrd(S.cur);
+ if(s!=='plot')say('');
+ renderAll()}
+function renderTabs(){var done={plot:S.drawn,count:countGood(),ord:ordsGood(),int:S.exactOk};document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('done',!!done[t.dataset.step])})}
+function renderHelper(){document.querySelectorAll('#tvb .hlp').forEach(function(h){var i=+h.dataset.h;h.textContent=S.helper?'≈ '+fx(C.f(C.xs[i]),2):''})}
+function renderAll(){gHatch.setAttribute('opacity',S.drawn?1:0);curvePath.style.display=S.drawn?'':'none';
+ gOrd.innerHTML='';if(S.drawn){[C.a,C.b].forEach(function(x){if(x<=0)return;el('line',{x1:PX(x),x2:PX(x),y1:OY,y2:PY(Math.max(yd(x),0))-14,stroke:'#b3261e','stroke-width':1.5,'stroke-dasharray':'6 4'},gOrd);txt(gOrd,PX(x),PY(Math.max(yd(x),0))-18,'x = '+trim(x),{'text-anchor':'middle','font-family':'Inter,sans-serif','font-size':13,'font-weight':700,fill:'#b3261e'})})}
+ renderPts();renderMarks();renderSq();drawMag();renderHelper();renderCountTable();renderOrdTable();renderOrdUI();
+ document.getElementById('drawBtn').disabled=S.drawn||Object.keys(S.pts).length<C.xs.length;
+ exIn.value=S.exact;exIn.classList.toggle('good',S.exactOk);document.getElementById('exHint').textContent=S.tries>=2&&!S.exactOk?C.hint:'';
+ renderTabs();drawGraphs();renderResult()}
+document.getElementById('helper').onchange=function(){S.helper=this.checked;renderMarks();drawMag();renderHelper()};
+document.getElementById('newCurve').onclick=function(){if((S.drawn||Object.keys(S.tv).length)&&!confirmInline(this,'↺ New curve'))return;newCurve();showFb([]);setStep('plot');say('A new curve is on the paper. Start again from Step 1.','ok')};
+function confirmInline(btn,label){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to confirm';setTimeout(function(){delete btn.dataset.sure;btn.textContent=label},3500);return false}
+var msgEl=document.getElementById('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What does the definite integral of f(x) from a to b represent when f(x) is positive on [a, b]?','The area of the region bounded by the curve y = f(x), the x-axis and the ordinates x = a and x = b.'],
+ ['Why do we count squares that are more than half inside as full squares and leave out those less than half inside?','The parts we add for the more-than-half squares and the parts we leave out of the less-than-half squares roughly cancel, so the total is a fair estimate.'],
+ ['With a scale of 2 cm = 1 unit on both axes, what area does one 1 cm square represent?','Each side is 0.5 unit, so the area is 0.5 × 0.5 = 0.25 square unit.'],
+ ['How could you make the counting method more accurate?','Use a larger scale or count the smaller (mm) squares. The error comes only from the cut squares along the curve, so smaller squares reduce it.'],
+ ['What is the area of the region in the first quadrant enclosed by the circle x² + y² = a²?','πa²/4 square units, found from the integral of √(a² − x²) from 0 to a.'],
+ ['What is the area enclosed by the ellipse x²/a² + y²/b² = 1?','πab square units. The area in one quadrant is πab/4.'],
+ ['Why does the trapezium rule give a slightly larger value than the exact area under y = x²/4?','The curve bends upward (it is convex), so the straight chord of each strip lies above the curve and each trapezium includes a little extra area.'],
+ ['Find the area bounded by the parabola y² = 4ax and its latus rectum.','The latus rectum is x = a. Area = 2 × ∫ from 0 to a of 2√(ax) dx = 8a²/3 square units.'],
+ ['If f(x) is negative on [a, b], how do you find the area between the curve and the x-axis?','The integral comes out negative, so the area is its absolute value: |∫ from a to b of f(x) dx|.'],
+ ['When do we use ∫ x dy instead of ∫ y dx for an area?','When the region is bounded by the curve, the y-axis and the lines y = c and y = d. Then we take horizontal strips and integrate x with respect to y.'],
+ ['Which result lets us find the area by evaluating F(b) − F(a)?','The second fundamental theorem of integral calculus: if F is an antiderivative of a continuous f on [a, b], then the integral of f from a to b equals F(b) − F(a).']];
+document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function buildRecord(){var ys=ordVals(),A=sqArea();
+ var tv=C.xs.map(function(x,i){return '<td>'+trim(x)+'</td>'}).join(''),tvy=C.xs.map(function(x,i){return '<td>'+esc(S.tv[i])+'</td>'}).join('');
+ var ordRows='';for(var i=0;i<=C.n;i++){var v=parseFloat(S.ords[i]);ordRows+='<tr><td>'+(i+1)+'</td><td>'+fx(ordX(i),2)+'</td><td>'+esc(S.ords[i])+'</td><td>'+mult(i)+'</td><td>'+(isNaN(v)?'':fx(mult(i)*v,2))+'</td></tr>'}
+ var img='';try{var s=new XMLSerializer().serializeToString(paper);img='<img alt="graph paper" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'">';if(GRAPHS_OK)img+='<img alt="strips" src="'+document.getElementById('g1').toDataURL()+'"><img alt="convergence" src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}
+ document.getElementById('record').innerHTML='<h1>Activity: Area under a curve by counting squares and by integration</h1><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Curve: C-'+S.no+'</p>'+
+  '<h2>Aim</h2><p>To find the area bounded by '+esc(C.name)+', the x-axis and the ordinates x = '+C.a+' and x = '+C.b+' by counting squares and by the strip method, and to verify it by integration.</p>'+
+  '<h2>Materials</h2><p>Graph paper, geometry box (scale, set square), sharp pencil, eraser, coloured pencils, calculator.</p>'+
+  '<h2>Theory</h2><p>A = ∫ₐᵇ f(x) dx = F(b) − F(a). Counting: A ≈ (n₁ + n₂) × area of one square. Strips: A ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ]. Scale 2 cm = 1 unit, so one 1 cm square = 0.25 sq unit.</p>'+
+  '<h2>Observations</h2><p>Equation: '+esc(C.eq)+'</p><table><tr><th>x</th>'+tv+'</tr><tr><th>y</th>'+tvy+'</tr></table>'+
+  '<p>Table A: n₁ = '+esc(S.n1||'____')+', n₂ = '+esc(S.n2||'____')+', area ≈ ('+esc(S.n1||'__')+' + '+esc(S.n2||'__')+') × 0.25 = '+(A===null?'____':A.toFixed(2))+' sq units</p>'+
+  '<table><tr><th>S. No.</th><th>x</th><th>Ordinate y</th><th>Multiplier</th><th>Multiplier × y</th></tr>'+ordRows+'<tr><td colspan="4">Area ≈ (h/2) × S, h = 0.5</td><td>'+(ys?fx(trap(ys,1).A,3):'')+'</td></tr></table>'+
+  '<h2>Graphs</h2>'+img+
+  '<h2>Calculation by integration</h2><p>'+esc(C.setup)+' = '+(S.exactOk?fx(parseFloat(S.exact),3):'________')+' sq units</p>'+
+  '<h2>Result</h2><p>Area by counting squares = '+document.getElementById('rS').textContent+'; by trapezium strips = '+document.getElementById('rT').textContent+'; by integration = '+document.getElementById('rI').textContent+'. '+esc(document.getElementById('err').textContent)+'</p>'+
+  '<h2>Precautions</h2><ol><li>Use a sharp pencil and draw a smooth curve through all the points.</li><li>Count column by column so that no square is counted twice.</li><li>Keep the set square’s base on the x-axis.</li><li>Read the ordinates without parallax.</li></ol>'+
+  '<h2>Limitations</h2><ol><li>Judging “more than half” is approximate.</li><li>The free-hand curve and the pencil thickness differ from the true curve.</li><li>Ordinates are read only to the nearest mm (0.05 unit).</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+document.getElementById('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(!S.spec)newCurve();else setup();
+if(/[?&]debug/.test(location.search))window.__lab={S:S,C:function(){return C},FR:function(){return FR},yd:function(x){return yd(x)},setStep:setStep,truth:truthCount};
+setStep(S.drawn?S.step:'plot');
+})();
+</script>
+</body>
+</html>
