@@ -58,6 +58,23 @@ jobs:
             --exclude='archive/' --exclude='tools/' --exclude='why_reels/' \
             --exclude='formula-posts/why/voice_hi/' --exclude='mistake_reels/voice/' --exclude='campaign_reels/voice/' \
             --exclude='formula-posts/hold/' --exclude='quora/' --exclude='promote/'
+          # Old Telegram "Preview: …/_drafts/<lab>.html" links keep working after approval: forward them to the live lab
+          python3 - <<'PY'
+          from pathlib import Path
+          n = 0
+          for live in Path("virtual-labs").glob("*/*.html"):
+              if live.name == "index.html" or (live.parent / "_drafts" / live.name).exists():
+                  continue
+              out = Path("_site") / live.parent / "_drafts" / live.name
+              out.parent.mkdir(parents=True, exist_ok=True)
+              url = f"https://cbsemock.org.in/{live.as_posix()}"
+              out.write_text(f'<!doctype html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex">'
+                             f'<link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0; url=/{live.as_posix()}">'
+                             f'<script>location.replace("/{live.as_posix()}"+location.hash)</script>'
+                             f'<p>This lab is now live: <a href="/{live.as_posix()}">open it</a>.</p>')
+              n += 1
+          print("draft links forwarded to live labs:", n)
+          PY
           touch _site/.nojekyll
           du -sh _site
           test -f _site/index.html && test -f _site/CNAME
