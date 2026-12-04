@@ -3,11 +3,17 @@ name: Website — publish to GitHub Pages (web files only)
 # Publishes the site WITHOUT files visitors never load (voice recordings, Python, source sheets, logs, manifests),
 # keeping the published site far under GitHub Pages' 1 GB limit. Active once Settings → Pages → Source is
 # "GitHub Actions"; while the source is still "Deploy from a branch" this workflow does nothing.
+# Robot commits (GITHUB_TOKEN pushes, [skip ci]) never trigger a push run, so a catch-up run every 30 min
+# publishes whatever the robots committed (published labs, admin data, sitemap, covers…) — skipped when the
+# live site already has the latest commit.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -28,9 +34,18 @@ jobs:
         run: |
           t=$(gh api repos/${{ github.repository }}/pages -q .build_type 2>/dev/null || echo unknown)
           echo "Pages build type: $t"
-          [ "$t" = "workflow" ] && echo "go=1" >> $GITHUB_OUTPUT || echo "go=0" >> $GITHUB_OUTPUT
+          go=0; [ "$t" = "workflow" ] && go=1
+          if [ "$go" = 1 ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            head=$(gh api repos/${{ github.repository }}/commits/main -q .sha)
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/pages-deploy.yml/runs?status=success&per_page=1" -q '.workflow_runs[0].head_sha' 2>/dev/null || echo none)
+            echo "main: $head · last published: $last"
+            [ "$head" = "$last" ] && { echo "live site is up to date"; go=0; }
+          fi
+          echo "go=$go" >> $GITHUB_OUTPUT
       - uses: actions/checkout@v4
         if: steps.src.outputs.go == '1'
+        with:
+          ref: main
       - name: Build the web-only site
         if: steps.src.outputs.go == '1'
         run: |

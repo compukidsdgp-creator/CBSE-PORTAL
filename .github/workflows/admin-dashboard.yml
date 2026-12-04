@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +37,8 @@ jobs:
           MONITOR_ALERT:            "1"
         run: python3 build_admin_data.py
       - name: Save
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name  "cbse-bot"
           git config user.email "bot@cbsemock.org.in"
@@ -45,7 +47,7 @@ jobs:
           git commit -q -m "chore: admin dashboard data"
           for i in 1 2 3 4; do
             # our freshly built vault always wins over an older one pushed meanwhile
-            git pull --rebase -X theirs --autostash -q origin main && git push -q origin main && exit 0
+            git pull --rebase -X theirs --autostash -q origin main && git push -q origin main && { gh workflow run pages-deploy.yml || true; exit 0; }
             git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
