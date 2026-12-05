@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Linear Regression: Predict a Cab Fare — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Clean a cab-fare dataset, fit a line by eye on graph paper, then train linear regression by gradient descent in your browser and test it with MSE, RMSE and R².">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ml-linear-regression.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Linear regression: predict a cab fare — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ml-linear-regression.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11","Class 12","Class 10"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Simple linear regression","Data cleaning","Correlation coefficient","Least-squares line","Gradient descent and learning rate","Train–test split","MSE, RMSE and R²"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:16px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.75rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:820px){.tabs{grid-template-columns:1fr}}
+.tab{text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 12px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.92rem}.tab small{font-size:.76rem;color:#93a6bf;display:block;line-height:1.35}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab.done b::after{content:' ✓';color:#7fe0b8}
+.tab.lock{opacity:.6}.tab.lock b::after{content:' 🔒'}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.row2{display:grid;grid-template-columns:330px 1fr;gap:12px;margin-top:12px}
+.row2.flip{grid-template-columns:1fr 330px}
+@media(max-width:820px){.row2,.row2.flip{grid-template-columns:1fr}}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sub{font-size:.8rem;color:#93a6bf;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:8px 0 2px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:40px;min-width:40px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#c9d6e6;cursor:pointer;padding:8px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.lab .fb{color:#d8e2ef}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.fb li.ok{color:var(--green)}
+.note{font-size:.82rem;color:var(--muted)}
+.lab .note{color:#93a6bf}
+.mcard{background:#0b1320;border:1px solid #23344d;border-radius:10px;padding:8px 10px;font-size:.9rem;color:#d8e2ef}
+.mcard b{color:var(--gold2)}
+.mcard .k{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.mcard .k span:nth-child(even){font-family:'JetBrains Mono',monospace;color:#fff;text-align:right}
+.st{margin-top:6px;font-weight:700}.st.ok{color:#7fe0b8}.st.bad{color:#ffab9e}.st.mid{color:#f2c14e}
+/* data sheet */
+.dbox{position:relative;border-radius:14px;border:1px solid #1f2d42;background:#f8f6ef;overflow:hidden;margin-top:12px}
+.dwrap{overflow-x:auto;overflow-y:auto;max-height:420px;-webkit-overflow-scrolling:touch}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;min-width:680px;font:500 14px 'JetBrains Mono',ui-monospace,monospace;color:#1d232c}
+.dt th{position:sticky;top:0;background:#1a3a6b;color:#fff;z-index:2;padding:8px;font:700 12.5px Inter,sans-serif;line-height:1.25;border-right:1px solid #2c4d80}
+.dt th small{display:block;font-weight:500;color:#c7d6ee;font-size:12px}
+.dt td{padding:2px 8px;height:44px;text-align:center;border-bottom:1px solid #e3ded0;border-right:1px solid #ece7da;white-space:nowrap}
+.dt td.tod,.dt td.set{font:600 12.5px Inter,sans-serif;color:#6b6659}
+.dt tbody tr:nth-child(even) td{background:#f1eee5}
+.dt tr.drop td{background:#f6dcd6!important;color:#8a2c22;text-decoration:line-through}
+.dt tr.drop td.act{text-decoration:none}
+.dt tr.te td.set{color:#1f5bb5;font-weight:800}
+.dt td.blank{color:#b3261e;font-style:italic}
+.dt select{font:600 13px Inter,sans-serif;min-height:40px;padding:6px 6px;border-radius:8px;border:1.5px solid #c9c2ae;background:#fff;color:#1d232c;max-width:190px}
+.dt select.bad{border-color:#b3261e;background:#fbe9e6}.dt select.good{border-color:#237d69}
+.pc{display:block;width:100%;max-width:640px;margin:0 auto;aspect-ratio:4/3;border-radius:10px;background:#fbfaf5}
+.rbig{font:700 1.05rem 'JetBrains Mono',monospace;color:#fff}
+/* graph paper (step 2) */
+.paperbox{position:relative;border-radius:12px;background:#fbfaf5;overflow:hidden}
+.paperscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#paper{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
+#paper .pin{cursor:grab;touch-action:none;outline:none}#paper .pin.drag{cursor:grabbing}
+#paper .pin:focus-visible .ring{stroke:#1a3a6b;stroke-width:3}
+#mag{display:block;width:100%;max-width:300px;margin:0 auto;height:auto;border-radius:10px}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:42px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.meter{margin-top:10px;background:#0b1320;border:1px solid #23344d;border-radius:10px;padding:8px 10px;font-size:.88rem}
+.meter .bar{height:10px;border-radius:99px;background:#1b2a42;overflow:hidden;margin-top:6px}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4cc2a4,#e8cc6a,#ff8a80);transition:width .2s}
+/* tables in cards */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table.obs{border-collapse:collapse;width:100%;min-width:700px;font-size:.88rem}
+table.obs.narrow{min-width:520px}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.l{text-align:left;font-weight:600}
+.obs input,.obs select{font:inherit;font-family:'JetBrains Mono',monospace;font-size:.9rem;width:88px;padding:7px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:40px}
+.obs select{width:auto;font-family:Inter,sans-serif}
+.obs input.bad,.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good,.obs select.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs tfoot td{font-weight:700;background:var(--soft)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:40px;min-height:40px;border-radius:8px}
+.obs .del:hover{background:var(--soft)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.sum div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:.82rem;color:var(--muted)}
+.sum b{display:block;font:700 1.05rem 'JetBrains Mono',monospace;color:var(--text)}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs figure.wide{grid-column:1/-1}
+.graphs figure.wide canvas{max-width:760px;margin:0 auto}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.15rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+pre.code{font:500 13.5px/1.55 'JetBrains Mono',monospace;background:#0b1320;color:#dfe8f5;border-radius:12px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+pre.code .c{color:#8fa3bd}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}.links li:nth-child(5) a{background:linear-gradient(135deg,#b8813b,#4a2f0f)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+/* B — lab scene */
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.66);font:600 14px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .fitB{transform-box:fill-box;transform-origin:50% 50%;animation:fit 5s ease-in-out infinite}
+@keyframes fit{0%{transform:rotate(-13deg) translateY(14px)}22%{transform:rotate(7deg) translateY(-6px)}40%{transform:rotate(-3deg)}55%,92%{transform:rotate(0)}100%{transform:rotate(-13deg) translateY(14px)}}
+.sceneB .resB{animation:res 5s ease-in-out infinite}
+@keyframes res{0%,50%{opacity:0}60%,90%{opacity:1}100%{opacity:0}}
+.sceneB .eqB{animation:res 5s ease-in-out infinite}
+.sceneB .ledB{animation:blink 1.1s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.25}}
+.sceneB .dropB{animation:drop 5s ease-out infinite}
+@keyframes drop{0%{transform:translateY(-16px);opacity:0}10%,100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sceneB .fitB,.sceneB .resB,.sceneB .eqB,.sceneB .ledB,.sceneB .dropB{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4pt 0}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){
+ .dbox::after{content:'⟷ swipe the sheet';position:absolute;right:8px;bottom:6px;font:600 12px Inter,sans-serif;color:#e8cc6a;background:rgba(5,8,14,.78);padding:3px 9px;border-radius:99px;pointer-events:none;z-index:3}
+ #paper{min-width:600px}
+ .paperbox::after{content:'⟷ swipe the graph · drag a pin up or down';position:absolute;right:8px;top:6px;font:600 12px Inter,sans-serif;color:#e8cc6a;background:rgba(5,8,14,.78);padding:3px 9px;border-radius:99px;pointer-events:none}
+ .hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small{font-size:12px}
+ .obs input,.obs select,.dt select{font-size:16px}
+ .card{padding:16px 14px}
+ .lab{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/ai-ml/index.html">AI / ML</a> › Linear regression</nav>
+   <div class="eyebrow">Experiment · Ride log, graph paper &amp; gradient descent</div>
+   <h1><span class="g1">Linear Regression</span><span class="g2">Predict a cab fare from the distance</span></h1>
+   <p>A city’s cab company has kept a messy log of 45 rides. Clean it, fit a straight line by eye on graph paper, then train a real regression model in your browser and find out how far its predictions are off, in rupees.</p>
+   <div class="chips"><span>Class 11–12 AI (843) · regression</span><span>Class 10 AI · modelling &amp; evaluation</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Open the ride log ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eaef"/><stop offset=".5" stop-color="#a3abb6"/><stop offset="1" stop-color="#59626e"/></linearGradient>
+ <linearGradient id="b-bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a313c"/><stop offset="1" stop-color="#141920"/></linearGradient>
+ <radialGradient id="b-scr" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe7da"/></radialGradient>
+ <radialGradient id="b-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bfe0ff" stop-opacity=".3"/><stop offset="1" stop-color="#bfe0ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="b-meter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#15181d"/></linearGradient>
+ <linearGradient id="b-lcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0705"/><stop offset="1" stop-color="#2b0b07"/></linearGradient>
+ <linearGradient id="b-paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#e9e3cf"/></linearGradient>
+ <pattern id="b-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#cfe0ee" stroke-width=".8"/></pattern>
+ <clipPath id="b-clip"><rect x="342" y="52" width="346" height="196"/></clipPath>
+ <filter id="b-red" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<ellipse cx="515" cy="150" rx="250" ry="150" fill="url(#b-glow)"/>
+<!-- laptop with the fare–distance scatter and the regression line settling into place -->
+<rect x="330" y="40" width="370" height="220" rx="11" fill="url(#b-bez)" stroke="#59626e"/>
+<rect x="342" y="52" width="346" height="196" fill="url(#b-scr)"/>
+<g clip-path="url(#b-clip)">
+ <rect x="342" y="52" width="346" height="196" fill="url(#b-grid)"/>
+ <path d="M366 232H678M366 232V62" stroke="#5d6b7c" stroke-width="1.4"/>
+ <g class="resB" stroke="#c0392b" stroke-width="1.6"><path d="M392 203V196"/><path d="M420 176V188"/><path d="M446 184V171"/><path d="M474 152V163"/><path d="M500 162V151"/><path d="M528 130V140"/><path d="M556 138V127"/><path d="M584 106V115"/><path d="M610 112V103"/><path d="M638 82V90"/></g>
+ <path class="fitB" d="M370 213L670 78" stroke="#1a3a6b" stroke-width="3" stroke-linecap="round"/>
+ <g class="dropB" fill="#c98a00" stroke="#6b4a00" stroke-width="1"><circle cx="392" cy="203" r="5"/><circle cx="420" cy="176" r="5"/><circle cx="446" cy="184" r="5"/><circle cx="474" cy="152" r="5"/><circle cx="500" cy="162" r="5"/><circle cx="528" cy="130" r="5"/><circle cx="556" cy="138" r="5"/><circle cx="584" cy="106" r="5"/><circle cx="610" cy="112" r="5"/><circle cx="638" cy="82" r="5"/></g>
+ <text class="eqB" x="382" y="84" font-family="JetBrains Mono,monospace" font-weight="700" font-size="15" fill="#1a3a6b">ŷ = m·x + c</text>
+ <g font-family="Inter,sans-serif" font-size="12" fill="#5d6b7c"><text x="672" y="226" text-anchor="end">distance (km)</text><text x="372" y="70">fare ₹</text></g>
+</g>
+<polygon points="310,262 720,262 748,286 282,286" fill="url(#b-steel)"/><rect x="470" y="266" width="90" height="6" rx="3" fill="#59626e"/>
+<!-- taxi fare meter -->
+<rect x="70" y="96" width="190" height="104" rx="12" fill="url(#b-meter)" stroke="#59626e"/>
+<rect x="84" y="110" width="162" height="46" rx="5" fill="url(#b-lcd)" stroke="#000"/>
+<text x="238" y="146" text-anchor="end" font-family="JetBrains Mono,monospace" font-weight="700" font-size="30" fill="#ff5a3c" filter="url(#b-red)">₹ 214</text>
+<text x="92" y="124" font-family="Inter,sans-serif" font-weight="700" font-size="9" fill="#ff8f6e">FARE</text>
+<rect x="84" y="164" width="76" height="24" rx="4" fill="#0e1013" stroke="#000"/><text x="154" y="181" text-anchor="end" font-family="JetBrains Mono,monospace" font-weight="700" font-size="14" fill="#7fe0b8">11.4 km</text>
+<circle class="ledB" cx="232" cy="176" r="7" fill="#4cc2a4"/><text x="206" y="181" text-anchor="end" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#cfd6df">HIRED</text>
+<rect x="150" y="200" width="30" height="46" fill="#2b3038"/><rect x="118" y="244" width="94" height="10" rx="3" fill="#3a414b"/>
+<!-- ride log on a clipboard -->
+<g transform="translate(40 252) rotate(-4)">
+ <rect x="0" y="0" width="230" height="60" rx="5" fill="#5b3b20"/>
+ <rect x="10" y="8" width="210" height="52" fill="url(#b-paper)"/>
+ <rect x="92" y="-6" width="46" height="14" rx="3" fill="url(#b-steel)"/>
+ <g font-family="JetBrains Mono,monospace" font-size="10" fill="#3a3326"><text x="18" y="24">R2101  7.2  148</text><text x="18" y="37">R2102 13.5  243</text><text x="18" y="50" fill="#b3261e">R2103  ———  198</text></g>
+ <path d="M150 20h60M150 33h60M150 46h60" stroke="#c9c1aa" stroke-width="1"/>
+</g>
+<text x="165" y="84" class="tB">FARE METER</text><text x="515" y="28" class="tB">LEAST-SQUARES LINE</text><text x="210" y="346" class="tB">RIDE LOG · rides.csv</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Clean the ride log</li><li><b>2</b>Fit a line by eye</li><li><b>3</b>Train &amp; test the model</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Linear regression workspace">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-step="0" role="tab" type="button"><b>Step 1 · Clean &amp; explore</b><small>45 rides: find the bad rows, pick the feature</small></button>
+   <button class="tab" data-step="1" role="tab" type="button"><b>Step 2 · Line by eye</b><small>Graph paper, two pins, read the slope</small></button>
+   <button class="tab" data-step="2" role="tab" type="button"><b>Step 3 · Train &amp; test</b><small>Gradient descent, learning rate, epochs</small></button>
+  </div>
+  <div class="task" id="task"></div>
+
+  <!-- step 1 -->
+  <div id="p0">
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Scatter plot of the rides you keep</span><span class="mono" id="cityTag"></span></h4>
+     <p class="sub">Feature on the x-axis</p><div class="sel" id="selF"></div>
+     <div class="mcard" id="rCard"></div>
+     <p class="note" style="margin-top:10px">Gold dots are rides you are keeping. <span style="color:#ff9a8a">Red</span> marks a ride with a problem you have not dealt with. Values off the edge of the graph are drawn as red arrows.</p>
+     <div class="tools"><button class="btn navy" id="checkClean" type="button">✓ Check my cleaning</button><button class="btn ghost" id="newData" type="button">↺ New ride log</button></div>
+     <div class="msg" id="msg0" aria-live="polite"></div>
+    </div>
+    <div class="panel"><h4><span id="scTitle">Fare against distance</span><span id="scN"></span></h4><canvas id="sc" class="pc" width="640" height="480" aria-label="Scatter plot of fare against the chosen feature"></canvas></div>
+   </div>
+   <div class="dbox"><div class="dwrap"><table class="dt" aria-label="Dataset: rides.csv"><thead><tr><th>Ride ID</th><th>Distance<small>km</small></th><th>Duration<small>min</small></th><th>Time of day</th><th>Fare<small>₹</small></th><th>Keep or drop?<small>your decision</small></th><th>Set<small>after split</small></th></tr></thead><tbody id="dtb"></tbody></table></div></div>
+  </div>
+
+  <!-- step 2 -->
+  <div id="p1" hidden>
+   <div class="row2 flip">
+    <div class="panel">
+     <h4><span>Graph paper · 32 training rides</span><span class="mono" id="paperTag"></span></h4>
+     <div class="paperbox"><div class="paperscroll" id="paperScroll"><svg id="paper" viewBox="0 0 640 500" role="img" aria-label="Graph paper with the training rides and a straight line through two movable pins"></svg></div></div>
+     <p class="note" style="margin-top:6px">Small squares are 1 km wide and ₹10 high. The line passes through pin A (at 2 km) and pin B (at 22 km). Move the pins until the line runs through the middle of the cloud of points.</p>
+    </div>
+    <div class="panel">
+     <h4><span>Zoomed fare scale at the pin</span><span id="pinRead" class="mono"></span></h4>
+     <div class="sel" id="selPin"></div>
+     <svg id="mag" viewBox="0 0 300 220" aria-label="Zoomed fare scale beside the selected pin"></svg>
+     <div class="nudge"><button type="button" data-d="-10">−₹10</button><button type="button" data-d="-1">−₹1</button><button type="button" data-d="1">+₹1</button><button type="button" data-d="10">+₹10</button></div>
+     <div class="meter"><div>Mean squared error of your line: <b class="mono" id="eyeMse">—</b></div><div class="bar"><i id="eyeBar"></i></div><div class="note" id="eyeHint" style="margin-top:4px"></div></div>
+     <div class="tools"><label class="sw"><input type="checkbox" id="resid" checked> Show residuals</label><label class="sw"><input type="checkbox" class="helper"> Show readings (helper)</label></div>
+     <div class="tools"><a class="btn ghost" href="#t2">Table 2 ↓</a></div>
+     <div class="msg" id="msg1" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- step 3 -->
+  <div id="p2" hidden>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Gradient descent</span><span class="mono" id="modTag" style="text-transform:none">start: m = 0, c = 0</span></h4>
+     <p class="sub">Learning rate <span style="text-transform:none">α</span></p><div class="sel" id="selLr"></div>
+     <p class="sub">Epochs (passes over the 32 training rides)</p><div class="sel" id="selEp"></div>
+     <div class="tools" style="margin-top:2px"><button class="btn gold" id="trainBtn" type="button">▶ Train</button><button class="btn navy" id="recRun" type="button" disabled>＋ Record in Table 3</button></div>
+     <div class="mcard" id="modCard" style="margin-top:10px"></div>
+     <p class="sub">Training loss (MSE) · log scale</p>
+     <canvas id="lossC" class="pc" width="640" height="360" style="aspect-ratio:16/9" aria-label="Training loss against epoch"></canvas>
+     <div class="msg" id="msg2" aria-live="polite"></div>
+    </div>
+    <div class="panel"><h4><span>Model line on the data</span><span style="text-transform:none">● train · ◯ test</span></h4><canvas id="fitC" class="pc" width="640" height="480" aria-label="Training and test rides with the current model line"></canvas></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation tables</h2>
+  <h3>Table 1 · Dataset card</h3>
+  <div class="tbl"><table class="obs narrow"><thead><tr><th>Question</th><th>Your answer</th></tr></thead><tbody>
+   <tr><td class="l">Number of records (rows) in the raw file</td><td><input id="dsN" inputmode="numeric" aria-label="records in raw file"></td></tr>
+   <tr><td class="l">Number of rows you dropped while cleaning</td><td><input id="dsD" inputmode="numeric" aria-label="rows dropped"></td></tr>
+   <tr><td class="l">Number of clean records left</td><td><input id="dsC" inputmode="numeric" aria-label="clean records"></td></tr>
+   <tr><td class="l">Target (the column the model predicts)</td><td><select id="dsT" aria-label="target column"><option value="">choose…</option><option value="id">Ride ID</option><option value="d">Distance</option><option value="dur">Duration</option><option value="tod">Time of day</option><option value="fare">Fare</option></select></td></tr>
+   <tr><td class="l">Feature with the stronger straight-line link to the fare</td><td><select id="dsF" aria-label="best feature"><option value="">choose…</option><option value="d">Distance</option><option value="dur">Duration</option></select></td></tr>
+   <tr><td class="l">Correlation coefficient r for that feature (2 d.p., after cleaning)</td><td><input id="dsR" inputmode="decimal" aria-label="correlation coefficient"></td></tr>
+  </tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="checkDs" type="button">✓ Check my dataset card</button></div>
+  <ul class="fb" id="fbDs"></ul>
+
+  <h3 id="t2">Table 2 · Line of best fit drawn by eye</h3>
+  <p class="lead">Read each pin on the zoomed scale to the nearest rupee. The slope and intercept are worked out from your readings.</p>
+  <p class="eq">m = (y<sub>B</sub> − y<sub>A</sub>) ÷ (x<sub>B</sub> − x<sub>A</sub>) &nbsp;·&nbsp; c = y<sub>A</sub> − m·x<sub>A</sub></p>
+  <div class="tbl"><table class="obs"><thead><tr><th>x<sub>A</sub> (km)</th><th>y<sub>A</sub> (₹)</th><th>x<sub>B</sub> (km)</th><th>y<sub>B</sub> (₹)</th><th>Slope m (₹ per km)</th><th>Intercept c (₹)</th><th>Equation of your line</th></tr></thead><tbody>
+   <tr><td class="n">2</td><td><input id="yA" inputmode="decimal" aria-label="pin A fare"></td><td class="n">22</td><td><input id="yB" inputmode="decimal" aria-label="pin B fare"></td><td class="n" id="t2m">–</td><td class="n" id="t2c">–</td><td class="n" id="t2eq">–</td></tr>
+  </tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="checkEye" type="button">✓ Check my line</button></div>
+  <ul class="fb" id="fbEye"></ul>
+
+  <h3>Table 3 · Training runs <span class="pill" id="nRun">0 / 4</span></h3>
+  <p class="lead">For each run, copy the slope, intercept and test SSE from the model card. The test MSE and RMSE are calculated from your SSE. Try at least two learning rates, and get at least one run that has <b>converged</b>.</p>
+  <div class="tbl"><table class="obs"><thead><tr><th>S. No.</th><th>Learning rate α</th><th>Epochs</th><th>Slope m (₹/km)</th><th>Intercept c (₹)</th><th>Test SSE (₹²)</th><th>Test MSE = SSE ÷ 8 (₹²)</th><th>Test RMSE (₹)</th><th></th></tr></thead><tbody id="runTb"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="checkRuns" type="button">✓ Check my table</button></div>
+  <ul class="fb" id="fbRuns"></ul>
+
+  <h3>Table 4 · Testing the model on unseen rides <span class="pill" id="nTest">0 / 8</span></h3>
+  <p class="lead" id="t4lead">Record a converged run in Table 3 first. Its slope and intercept become your final model.</p>
+  <div class="tbl"><table class="obs"><thead><tr><th>S. No.</th><th>Ride ID</th><th>Distance x (km)</th><th>Actual fare y (₹)</th><th>Predicted ŷ = m·x + c (₹)</th><th>Error e = y − ŷ (₹)</th><th>e² (₹²)</th></tr></thead><tbody id="testTb"></tbody></table></div>
+  <div class="sum" id="testSum"></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="checkTest" type="button">✓ Check my predictions</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
+  <ul class="fb" id="fbTest"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">The fit graph appears when Table 3 has a correct, converged run; the loss graph after two recorded runs; the residual plot when all of Table 4 is correct.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>Fare against distance.</b> Navy = your trained model, dashed grey = your line by eye. The intercept c and a slope triangle (Δy ÷ Δx = m) are marked.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Training loss against epoch</b> (both axes logarithmic) for each run in Table 3. A flat tail means the run has converged.</figcaption></figure>
+   <figure class="wide"><canvas id="g3" width="760" height="380" style="aspect-ratio:2/1"></canvas><figcaption><b>Residual plot of the test rides.</b> If the model suits the data, the errors scatter on both sides of zero with no pattern.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Slope by eye (Table 2)</small><b id="rE">—</b></div>
+   <div class="rbox"><small>Slope m of trained model</small><b id="rM">—</b></div>
+   <div class="rbox"><small>Intercept c of trained model</small><b id="rC">—</b></div>
+   <div class="rbox"><small>Test RMSE (Table 4)</small><b id="rR">—</b></div>
+   <div class="rbox"><small>R² on the test rides</small><b id="rR2">—</b></div>
+   <div class="rbox"><small>Predicted fare for a 12 km ride</small><b id="rP">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual fare rule of this city</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual fare rule</button><span class="note" id="err"></span></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To clean a dataset of cab rides, fit a straight line to fare against distance first by eye and then by training a linear regression model with gradient descent, and to evaluate the model on unseen test rides using MSE, RMSE and R².</p>
+    <h3>Apparatus / requirements</h3>
+    <p>A computer or phone with a browser; the ride log <span class="mono">rides.csv</span> (45 rides: ride ID, distance in km, duration in min, time of day and fare in ₹); graph paper, a scale and a calculator; the practical file. To repeat it in Python: Python 3 with <span class="mono">pandas</span> and <span class="mono">scikit-learn</span>.</p>
+    <h3>Theory</h3>
+    <p><b>Regression</b> is supervised learning in which the target is a <i>number</i> (a fare, a price, a temperature). Classification, in contrast, predicts a <i>category</i>. In <b>simple linear regression</b> one feature x is used to predict the target y with a straight line:</p>
+    <p class="eq">ŷ = m·x + c</p>
+    <p>Here m is the <b>slope</b> (how much the fare rises for each extra km, in ₹/km) and c is the <b>intercept</b> (the predicted fare at x = 0, which acts like a base fare). The difference between the actual and the predicted value is the <b>residual</b> or error, e = y − ŷ.</p>
+    <p><b>Least squares.</b> The best line is the one that makes the sum of squared errors (SSE) as small as possible. Squaring stops positive and negative errors cancelling and punishes big errors more. Solving this exactly gives:</p>
+    <p class="eq">m = Σ(x − x̄)(y − ȳ) ÷ Σ(x − x̄)² &nbsp;·&nbsp; c = ȳ − m·x̄</p>
+    <p>So the best line always passes through the mean point (x̄, ȳ).</p>
+    <p><b>Gradient descent</b> reaches the same line step by step. It starts from m = 0, c = 0 and, in every <b>epoch</b> (one pass over the training data), moves m and c a little way downhill on the loss MSE = (1/n)Σ(ŷ − y)²:</p>
+    <p class="eq">m ← m − α·(2/n)·Σ(ŷ − y)·x &nbsp;·&nbsp; c ← c − α·(2/n)·Σ(ŷ − y)</p>
+    <p>α is the <b>learning rate</b>. Too small and training is very slow; too large and each step overshoots, so the loss grows without limit (the model <i>diverges</i>). A run has <b>converged</b> when the loss stops falling.</p>
+    <p><b>Correlation coefficient</b> r = Σ(x − x̄)(y − ȳ) ÷ √[Σ(x − x̄)²·Σ(y − ȳ)²] lies between −1 and +1 and shows how close the points are to a straight line. A value near +1 means a strong rising straight-line link.</p>
+    <p><b>Evaluation</b> is done on test rides the model has never seen:</p>
+    <p class="eq">MSE = SSE ÷ n &nbsp;·&nbsp; RMSE = √MSE &nbsp;·&nbsp; R² = 1 − SSE ÷ Σ(y − ȳ)²</p>
+    <p>RMSE is in the same unit as the target (₹), so it says roughly how far off a typical prediction is. R² is the fraction of the variation in fares that the model explains (1 = perfect, 0 = no better than always predicting the mean).</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Open the ride log. Note the number of records, the features and the target.</li>
+     <li>Clean the data: drop rows with a missing value, a value in the wrong unit, an exact duplicate or an impossible value (outlier caused by a typing error). Write the reason for each.</li>
+     <li>Plot the fare against each numeric feature, compare the correlation coefficients and choose the feature with the stronger straight-line relationship.</li>
+     <li>Split the clean records at random into a training set (80%, 32 rides) and a test set (20%, 8 rides).</li>
+     <li>On graph paper, draw the line that best fits the training points by eye. Read two points on it and work out its slope and intercept.</li>
+     <li>Train the model with gradient descent. Try different learning rates and numbers of epochs; record the slope, intercept and test SSE for each run. Note which runs converge and which diverge.</li>
+     <li>Using the converged model, predict the fare for each test ride, find each error and its square, and calculate MSE, RMSE and R².</li>
+     <li>Plot the fit, the loss curves and the residuals. Write the result and the limitations.</li>
+    </ol>
+    <h3>The same experiment in Python</h3>
+    <p class="note">Code for your practical file. It is not run on this page; run it in your own Python with your copy of the ride log. scikit-learn’s <span class="mono">LinearRegression</span> uses the exact least-squares formula instead of gradient descent, so it matches your converged run.</p>
+<pre class="code">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+df = pd.read_csv("rides.csv")
+df = df.dropna()                       <span class="c"># missing values</span>
+df = df.drop_duplicates()              <span class="c"># repeated rows</span>
+df = df[(df.distance_km &lt; 100) &amp; (df.fare &lt; 1500)]   <span class="c"># unit / typing errors</span>
+print(df[["distance_km", "duration_min", "fare"]].corr())
+
+X = df[["distance_km"]]; y = df["fare"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=1)
+model = LinearRegression().fit(X_tr, y_tr)
+print(model.coef_[0], model.intercept_)  <span class="c"># m and c</span>
+y_pred = model.predict(X_te)
+mse = mean_squared_error(y_te, y_pred)
+print(mse, mse ** 0.5, r2_score(y_te, y_pred))
+print(model.predict(pd.DataFrame({"distance_km": [12]})))</pre>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Clean the data before plotting or training, and write down why each row was dropped. Never drop a row only because it does not suit the line you expect.</li>
+     <li>Keep the test rides aside: never use them for drawing the line or training the model.</li>
+     <li>When fitting by eye, keep roughly as many points above the line as below it, along its whole length.</li>
+     <li>Read the pins on the zoomed scale, not from the small graph, to avoid reading errors.</li>
+     <li>Train with a learning rate small enough that the loss falls every epoch, and enough epochs for the loss curve to flatten.</li>
+     <li>Keep units with every value: m in ₹/km, c in ₹, MSE in ₹², RMSE in ₹.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations (sources of error)</h3>
+    <ul>
+     <li>Real fares also depend on waiting time, tolls, traffic and the route taken, so the points scatter around the line and no straight line passes through all of them.</li>
+     <li>Only 32 rides are used for training, so m and c are estimates. The intercept is less certain than the slope because no ride is close to 0 km.</li>
+     <li>The test set has only 8 rides, so RMSE and R² change noticeably with a different random split.</li>
+     <li>The model should not be used far outside the range of the data (for example a 60 km outstation trip): that is extrapolation.</li>
+     <li>A line by eye depends on the person drawing it; least squares gives the same answer every time.</li>
+     <li>The ride log is simulated: each session the page makes 45 rides from a hidden fare rule of a real-looking kind (base fare + rate per km) plus realistic random variation, and hides five faulty rows. The regression and gradient descent really run on this page.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask in the AI practical. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../resources/ai-x.html">📘 Class 10 AI study notes</a></li>
+   <li><a href="../../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ml-knn.html">🌸 Lab: k-nearest neighbours</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ml-overfitting.html">📈 Lab: overfitting &amp; underfitting</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/index.html">🤖 All AI / ML labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+function $(id){return document.getElementById(id)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function num(s){if(s===undefined||s===null)return NaN;s=String(s).trim().replace(/[₹,\s]/g,'');if(s==='')return NaN;return Number(s)}
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+var XA=2,XB=22,XMAX=24,NTEST=8;
+var CITIES=['Pune','Jaipur','Kochi','Lucknow','Bhopal','Indore','Nagpur','Coimbatore','Bhubaneswar','Vadodara','Mysuru','Chandigarh'];
+var LRS=[0.0005,0.001,0.004,0.012],EPS=[200,1000,5000,20000];
+var REASONS=[['keep','Keep'],['missing','Drop · missing value'],['unit','Drop · wrong unit'],['dup','Drop · duplicate'],['outlier','Drop · typing error / outlier']];
+var NEED={missF:'missing',missD:'missing',unit:'unit',dup:'dup',out:'outlier'};
+
+/* ───────── data: a hidden fare rule + realistic variation + 5 faulty rows ───────── */
+function gen(seed){
+ var R=mulberry(seed);function u(a,b){return a+R()*(b-a)}
+ function gauss(){var s=0;for(var i=0;i<6;i++)s+=R();return (s-3)/Math.sqrt(.5)}
+ var city=CITIES[Math.floor(R()*CITIES.length)];
+ var m=11+0.5*Math.floor(R()*15),c=35+Math.floor(R()*36);
+ var TOD=['Morning','Afternoon','Evening','Night'];
+ function ride(){var d=Math.round(u(1.5,22)*10)/10,exp=c+m*d,sig=6+0.03*exp,n=Math.max(-2.5,Math.min(2.5,gauss()));
+  return {d:d,dur:Math.round(d*u(2,4)+u(2,8)),tod:TOD[Math.floor(R()*4)],fare:Math.round(exp+n*sig),k:'ok'}}
+ var rows=[];for(var i=0;i<40;i++)rows.push(ride());
+ var a=ride();a.fare='';a.k='missF';
+ var b=ride();b.d='';b.k='missD';
+ var cU=ride();cU.d=Math.round(cU.d*1000);cU.k='unit';
+ var e=ride();e.d=Math.max(e.d,6);e.fare=Math.round(c+m*e.d)*10;e.k='out';
+ [a,b,cU,e].forEach(function(r){rows.splice(Math.floor(R()*(rows.length+1)),0,r)});
+ var oi=3+Math.floor(R()*30);while(rows[oi].k!=='ok')oi++;
+ var orig=rows[oi],dup={d:orig.d,dur:orig.dur,tod:orig.tod,fare:orig.fare,k:'dup',orig:oi};
+ rows.splice(Math.min(rows.length,oi+1+Math.floor(R()*4)),0,dup);
+ var id=2101;rows.forEach(function(r){if(r.k==='dup')return;r.id='R'+(id++)});
+ rows.forEach(function(r){if(r.k==='dup')r.id=orig.id});
+ rows.forEach(function(r,i){if(r.k==='dup')r.orig=rows.indexOf(orig)});
+ var clean=[];rows.forEach(function(r,i){if(r.k==='ok')clean.push(i)});
+ var sh=clean.slice();for(i=sh.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=sh[i];sh[i]=sh[j];sh[j]=t}
+ var test=sh.slice(0,NTEST).sort(function(p,q){return p-q}),train=sh.slice(NTEST).sort(function(p,q){return p-q});
+ var mx=0;clean.forEach(function(i){mx=Math.max(mx,rows[i].fare)});
+ var Y=Math.ceil((Math.max(mx,c+m*XMAX)+20)/50)*50;
+ return {city:city,m:m,c:c,rows:rows,clean:clean,test:test,train:train,Y:Y};
+}
+function stats(xs,ys){var n=xs.length,mx=0,my=0,i;for(i=0;i<n;i++){mx+=xs[i];my+=ys[i]}mx/=n;my/=n;var sxy=0,sxx=0,syy=0;
+ for(i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);syy+=(ys[i]-my)*(ys[i]-my)}
+ var m=sxy/sxx;return {n:n,mx:mx,my:my,m:m,c:my-m*mx,r:sxy/Math.sqrt(sxx*syy),syy:syy}}
+function sse(m,c,xs,ys){var s=0;for(var i=0;i<xs.length;i++){var e=ys[i]-(m*xs[i]+c);s+=e*e}return s}
+
+/* ───────── state ───────── */
+var KEY='cbse-lab-linreg';
+var S={v:1,seed:0,step:0,feat:'d',keep:{},cleanOK:false,ds:{n:'',d:'',c:'',t:'',f:'',r:''},pins:{a:0,b:0},sel:'a',eye:{a:'',b:''},lr:0.004,ep:1000,runs:[],t4:{},revealed:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.v===1&&sv.seed){for(var key in S){if(sv[key]!==undefined)S[key]=sv[key]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var D,TR,TE,LS,HELP=false,LAST=null;
+function setup(){D=gen(S.seed);
+ TR={x:D.train.map(function(i){return D.rows[i].d}),y:D.train.map(function(i){return D.rows[i].fare})};
+ TE={x:D.test.map(function(i){return D.rows[i].d}),y:D.test.map(function(i){return D.rows[i].fare}),id:D.test.map(function(i){return D.rows[i].id})};
+ LS=stats(TR.x,TR.y);LS.mse=sse(LS.m,LS.c,TR.x,TR.y)/TR.x.length}
+function fresh(){S.seed=1+Math.floor(Math.random()*2e9);S.step=0;S.feat='d';S.keep={};S.cleanOK=false;S.ds={n:'',d:'',c:'',t:'',f:'',r:''};S.eye={a:'',b:''};S.runs=[];S.t4={};S.revealed=false;S.sel='a';
+ setup();S.pins={a:Math.round(D.Y*0.32),b:Math.round(D.Y*0.58)};LAST=null;save()}
+if(!S.seed)fresh();else setup();
+
+/* ───────── helpers ───────── */
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function say(id,t,c){var m=$(id);m.textContent=t;m.className='msg '+(c||'')}
+function showFb(id,a){$(id).innerHTML=a.map(function(x){var ok=x.charAt(0)==='✓';return '<li'+(ok?' class="ok"':'')+'>'+x+'</li>'}).join('')}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function cv(id,ratio){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width;if(!w||w<60)w=560;var h=w*(ratio||.75);
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function nice(span,target){var raw=span/(target||6),e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+// linear axes; paper = light graph-paper colours (inside the dark lab)
+function axes(g,o){var x=g.x,L=o.L||58,B=44,R=14,T=14,W=g.w-L-R,H=g.h-T-B;
+ var ink=o.paper?'#2b2b2b':(css('--text')||'#222'),mut=o.paper?'#555':(css('--muted')||'#666'),bd=o.paper?'#d6e2ec':(css('--border')||'#ddd');
+ x.clearRect(0,0,g.w,g.h);if(o.paper){x.fillStyle='#fbfaf5';x.fillRect(0,0,g.w,g.h)}
+ x.font='12px Inter, sans-serif';x.lineWidth=1;
+ function PX(a){return L+(a-o.x0)/(o.x1-o.x0)*W}function PY(b){return T+H-(b-o.y0)/(o.y1-o.y0)*H}
+ for(var v=o.x0;v<=o.x1+1e-9;v+=o.xs){var px=PX(v);x.strokeStyle=bd;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(o.fx?o.fx(v):String(Math.round(v*100)/100),px,T+H+16)}
+ for(v=o.y0;v<=o.y1+1e-9;v+=o.ys){var py=PY(v);x.strokeStyle=bd;x.beginPath();x.moveTo(L,py);x.lineTo(L+W,py);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(o.fy?o.fy(v):String(Math.round(v*100)/100),L-6,py+4)}
+ x.strokeStyle=ink;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=ink;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText(o.xl,L+W/2,g.h-8);
+ x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText(o.yl,0,0);x.restore();
+ return {P:function(a,b){return [PX(a),PY(b)]},L:L,T:T,W:W,H:H}}
+function empty(g,t,paper){g.x.clearRect(0,0,g.w,g.h);if(paper){g.x.fillStyle='#fbfaf5';g.x.fillRect(0,0,g.w,g.h)}g.x.fillStyle=paper?'#666':(css('--muted')||'#777');g.x.font='14px Inter, sans-serif';g.x.textAlign='center';
+ var words=t.split(' '),line='',y=g.h/2-8,lines=[];words.forEach(function(w){if(g.x.measureText(line+w).width>g.w-40){lines.push(line);line=''}line+=w+' '});lines.push(line);
+ lines.forEach(function(l,i){g.x.fillText(l.trim(),g.w/2,y+i*20)})}
+function dot(x,p,r,fill,stroke){x.beginPath();x.arc(p[0],p[1],r,0,7);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=1.4;x.stroke()}}
+function lineAcross(x,A,m,c,x0,x1,y0,y1){var pts=[],xa=x0,xb=x1;// clip to the plot box
+ var ya=m*xa+c,yb=m*xb+c;if(m!==0){if(ya<y0){xa=(y0-c)/m}if(ya>y1){xa=(y1-c)/m}if(yb>y1){xb=(y1-c)/m}if(yb<y0){xb=(y0-c)/m}}
+ var p=A.P(xa,m*xa+c),q=A.P(xb,m*xb+c);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}
+
+/* ───────── step 1: data sheet, cleaning, scatter ───────── */
+var dtb=$('dtb');
+function cellD(r){if(r.d==='')return '<td class="blank">blank</td>';return '<td>'+(typeof r.d==='number'&&r.d<1000?r.d.toFixed(1):r.d)+'</td>'}
+function buildSheet(){var h='';D.rows.forEach(function(r,i){var ch=S.keep[i]||'keep',set='';
+  if(S.cleanOK){set=D.test.indexOf(i)>=0?'Test':D.train.indexOf(i)>=0?'Train':'—'}
+  h+='<tr data-i="'+i+'" class="'+(ch!=='keep'?'drop':'')+(set==='Test'?' te':'')+'"><td>'+r.id+'</td>'+cellD(r)+'<td>'+r.dur+'</td><td class="tod">'+r.tod+'</td>'+
+   (r.fare===''?'<td class="blank">blank</td>':'<td>'+r.fare+'</td>')+
+   '<td class="act"><select aria-label="keep or drop ride '+r.id+'">'+REASONS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===ch?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td><td class="set">'+set+'</td></tr>'});
+ dtb.innerHTML=h;
+ dtb.querySelectorAll('select').forEach(function(s){s.onchange=function(){var tr=s.closest('tr'),i=+tr.dataset.i;
+  if(s.value==='keep')delete S.keep[i];else S.keep[i]=s.value;
+  tr.classList.toggle('drop',s.value!=='keep');s.classList.remove('bad','good');
+  if(S.cleanOK){S.cleanOK=false;buildSheet();renderTabs();say('msg0','You changed the cleaning, so the split is undone. Check your cleaning again.','bad')}
+  save();drawScatter()}})}
+function keptPoints(feat){var pts=[];D.rows.forEach(function(r,i){if(S.keep[i])return;var x=feat==='d'?r.d:r.dur,y=r.fare;if(x===''||y==='')return;pts.push({x:+x,y:+y,bad:r.k!=='ok'&&r.k!=='dup',i:i})});return pts}
+function canonR(feat){var xs=[],ys=[];D.clean.forEach(function(i){var r=D.rows[i];xs.push(feat==='d'?r.d:r.dur);ys.push(r.fare)});return stats(xs,ys).r}
+var selF=$('selF');
+function buildSelF(){selF.innerHTML='';[['d','Distance (km)'],['dur','Duration (min)']].forEach(function(o){var b=document.createElement('button');b.type='button';b.className='chip'+(S.feat===o[0]?' on':'');b.textContent=o[1];
+ b.onclick=function(){S.feat=o[0];save();buildSelF();drawScatter()};selF.appendChild(b)})}
+function drawScatter(){var g=cv('sc'),pts=keptPoints(S.feat),f=S.feat;
+ var xmax=f==='d'?XMAX:Math.ceil((Math.max.apply(null,D.clean.map(function(i){return D.rows[i].dur}))+5)/10)*10;
+ var A=axes(g,{paper:true,x0:0,x1:xmax,y0:0,y1:D.Y,xs:f==='d'?4:10,ys:nice(D.Y,6),xl:f==='d'?'Distance (km)':'Duration (min)',yl:'Fare (₹)'}),x=g.x;
+ var nOff=0;pts.forEach(function(p){var off=p.x>xmax||p.y>D.Y;
+  if(off){nOff++;var q=A.P(Math.min(p.x,xmax),Math.min(p.y,D.Y));x.fillStyle='#c0392b';x.beginPath();
+   if(p.x>xmax){x.moveTo(q[0]+2,q[1]);x.lineTo(q[0]-10,q[1]-7);x.lineTo(q[0]-10,q[1]+7)}else{x.moveTo(q[0],q[1]-2);x.lineTo(q[0]-7,q[1]+10);x.lineTo(q[0]+7,q[1]+10)}x.fill();
+   x.font='700 12px Inter, sans-serif';x.textAlign=p.x>xmax?'right':'left';x.fillText(p.x>xmax?(p.x+' km →'):('₹'+p.y+' ↑'),p.x>xmax?q[0]-12:q[0]+10,p.x>xmax?q[1]-10:q[1]+14);return}
+  var q2=A.P(p.x,p.y);if(p.bad)dot(x,q2,5.5,'#e05a4a','#7a1c12');else dot(x,q2,4.5,'#c98a00','#5c4600')});
+ var st=pts.length>2?stats(pts.map(function(p){return p.x}),pts.map(function(p){return p.y})):null;
+ $('scTitle').textContent='Fare against '+(f==='d'?'distance':'duration');
+ $('scN').textContent=pts.length+' rides plotted';
+ $('rCard').innerHTML='<div class="k"><span>Rides plotted</span><span>'+pts.length+' of '+D.rows.length+'</span><span>Correlation r (fare vs '+(f==='d'?'distance':'duration')+')</span><span class="rbig">'+(st?st.r.toFixed(2):'—')+'</span><span>Rides marked to drop</span><span>'+Object.keys(S.keep).length+'</span></div>'+(nOff?'<div class="st bad">'+nOff+' point'+(nOff>1?'s are':' is')+' off the graph: '+(nOff>1?'they drag':'it drags')+' r away from the true pattern.</div>':'');
+ $('cityTag').textContent=D.city}
+$('checkClean').onclick=function(){var fb=[],nBad=0;
+ D.rows.forEach(function(r,i){var ch=S.keep[i]||'keep',ok=true,why='';
+  var s=dtb.querySelector('tr[data-i="'+i+'"] select');
+  if(r.k==='ok'){if(ch==='dup'&&D.rows.some(function(q,j){return q.k==='dup'&&q.orig===i&&!S.keep[j]}))ok=true;
+   else if(ch!=='keep'){ok=false;why=r.id+' looks like a normal ride (distance, duration and fare all fit together). Keep it — dropping good data only because it is far from the others is not allowed.'}}
+  else if(r.k==='dup'){var origDropped=S.keep[r.orig]==='dup';ok=(ch==='dup'&&!origDropped)||(ch==='keep'&&origDropped);
+   if(!ok)why=ch==='keep'?r.id+' appears twice with exactly the same values. Drop one copy as a duplicate, otherwise this ride counts twice.':ch==='dup'&&origDropped?'You dropped both copies of '+r.id+'. Keep one of them.':r.id+' should be dropped, but the reason is not right: compare it with the row just above it.'}
+  else{var need=NEED[r.k];if(ch===need)ok=true;else if(ch==='keep'){ok=false;why={missF:r.id+' has no fare. A row without the target value cannot be used to train or test a regression model.',missD:r.id+' has no distance, so it cannot be placed on the graph or used for a prediction.',unit:r.id+' says '+r.d+' km for a ride of '+r.dur+' min. That is impossible in a city: it was almost certainly typed in metres.',out:r.id+' has a fare of ₹'+r.fare+' for '+r.d.toFixed(1)+' km, about ten times what similar rides cost. It looks like a typing error (an extra zero).'}[r.k]}
+   else{ok=false;why=r.id+' should be dropped, but not as “'+REASONS.filter(function(o){return o[0]===ch})[0][1].replace('Drop · ','')+'”. Look again at what is wrong with it.'}}
+  s.classList.toggle('bad',!ok);s.classList.toggle('good',ok&&ch!=='keep');if(!ok){nBad++;fb.push(why)}});
+ if(!nBad){S.cleanOK=true;save();buildSheet();renderTabs();
+  showFb('fbDs',[]);say('msg0','✓ Clean! 5 faulty rows dropped, 40 good rides left. They have been split at random: 32 for training, 8 for testing (see the “Set” column). Fill in Table 1, then go to Step 2.','ok');setTask()}
+ else say('msg0',nBad+' row'+(nBad>1?'s need':' needs')+' another look: '+fb.slice(0,3).join(' ')+(fb.length>3?' …and '+(fb.length-3)+' more.':''),'bad');
+ drawScatter()};
+var nd=$('newData');nd.onclick=function(){if(Object.keys(S.keep).length&&!nd.dataset.sure){nd.dataset.sure=1;nd.textContent='Tap again to start over';setTimeout(function(){delete nd.dataset.sure;nd.textContent='↺ New ride log'},3500);return}
+ delete nd.dataset.sure;nd.textContent='↺ New ride log';fresh();renderAll();say('msg0','A new ride log from another city is loaded. Its fare rule is unknown — start cleaning.','ok')};
+
+/* Table 1 */
+['dsN','dsD','dsC','dsT','dsF','dsR'].forEach(function(id){var k=id.slice(2).toLowerCase(),e=$(id);e.value=S.ds[k]||'';e.oninput=e.onchange=function(){S.ds[k]=e.value;e.classList.remove('bad','good');save()}});
+$('checkDs').onclick=function(){var fb=[],best=Math.abs(canonR('d'))>=Math.abs(canonR('dur'))?'d':'dur',rb=canonR(best);
+ function mark(id,ok,msg){$(id).classList.toggle('bad',!ok);$(id).classList.toggle('good',ok);if(!ok)fb.push(msg)}
+ mark('dsN',num(S.ds.n)===D.rows.length,'Count every data row in the raw file, including the faulty ones (not the header).');
+ mark('dsD',num(S.ds.d)===5,S.cleanOK?'Count the rows you marked to drop.':'Finish cleaning (Step 1) first, then count the rows you dropped.');
+ mark('dsC',num(S.ds.c)===40,'Clean records = raw records − dropped rows.');
+ mark('dsT',S.ds.t==='fare','The target is what we want to predict from the other columns: the amount the rider pays.');
+ mark('dsF',S.ds.f===best,'Compare r for distance and for duration on the scatter plot. Pick the one closer to +1.');
+ var r=num(S.ds.r);mark('dsR',!isNaN(r)&&Math.abs(r-rb)<=0.011,isNaN(r)?'Type r to 2 decimal places.':(S.cleanOK?'Re-read r from the card under the feature chips, with the '+(best==='d'?'distance':'duration')+' chip selected.':'Read r after cleaning: the faulty rows change its value.'));
+ if(!fb.length)fb.push('✓ Dataset card complete. Distance explains the fare much better than duration, because traffic makes the time for the same distance vary a lot.');
+ showFb('fbDs',fb)};
+
+/* ───────── step 2: graph paper with two pins ───────── */
+var paper=$('paper'),PL=64,PR=624,PT=18,PB=452;
+function px(x){return PL+x/XMAX*(PR-PL)}function py(y){return PB-y/D.Y*(PB-PT)}
+var gStatic,gLine,gPins,PIN={};
+function buildPaper(){paper.innerHTML='';el('rect',{x:0,y:0,width:640,height:500,fill:'#fbfaf5'},paper);
+ gStatic=el('g',{},paper);var p='',q='',yt=10;
+ for(var k=0;k<=XMAX;k++){var X=px(k).toFixed(1);(k%5===0?q+='M'+X+' '+PT+'V'+PB:p+='M'+X+' '+PT+'V'+PB)}
+ for(var v=0;v<=D.Y;v+=yt){var Yv=py(v).toFixed(1);(v%50===0?q+='M'+PL+' '+Yv+'H'+PR:p+='M'+PL+' '+Yv+'H'+PR)}
+ el('path',{d:p,stroke:'#d3e3ef','stroke-width':.8},gStatic);el('path',{d:q,stroke:'#9fbfd8','stroke-width':1.2},gStatic);
+ el('path',{d:'M'+PL+' '+PT+'V'+PB+'H'+PR,stroke:'#2b2b2b','stroke-width':1.6,fill:'none'},gStatic);
+ var lab=el('g',{'font-family':'Inter,sans-serif','font-size':13,fill:'#333'},gStatic);
+ for(k=0;k<=XMAX;k+=5){var t=el('text',{x:px(k),y:PB+18,'text-anchor':'middle'},lab);t.textContent=k}
+ for(v=0;v<=D.Y;v+=50){t=el('text',{x:PL-6,y:py(v)+4,'text-anchor':'end'},lab);t.textContent=v}
+ t=el('text',{x:(PL+PR)/2,y:494,'text-anchor':'middle','font-weight':700},lab);t.textContent='Distance x (km)';
+ t=el('text',{x:16,y:(PT+PB)/2,'text-anchor':'middle','font-weight':700,transform:'rotate(-90 16 '+(PT+PB)/2+')'},lab);t.textContent='Fare y (₹)';
+ [XA,XB].forEach(function(xx){el('line',{x1:px(xx),x2:px(xx),y1:PT,y2:PB,stroke:'#c9a227','stroke-width':1.2,'stroke-dasharray':'5 5'},gStatic)});
+ var dfs=el('defs',{},paper);var cp=el('clipPath',{id:'pclip'},dfs);el('rect',{x:PL,y:PT,width:PR-PL,height:PB-PT},cp);
+ gLine=el('g',{'clip-path':'url(#pclip)'},paper);
+ var gp=el('g',{},paper);
+ TR.x.forEach(function(x,i){el('circle',{cx:px(x).toFixed(1),cy:py(TR.y[i]).toFixed(1),r:4.6,fill:'#c98a00',stroke:'#5c4600','stroke-width':1},gp)});
+ TE.x.forEach(function(x,i){el('circle',{cx:px(x).toFixed(1),cy:py(TE.y[i]).toFixed(1),r:4,fill:'none',stroke:'#9aa7b6','stroke-width':1.2,'stroke-dasharray':'2 2'},gp)});
+ gPins=el('g',{},paper);
+ ['a','b'].forEach(function(k){var g=el('g',{class:'pin',tabindex:0,role:'slider','aria-label':'Pin '+k.toUpperCase()+' at '+(k==='a'?XA:XB)+' km; up and down arrows move it'},gPins);
+  el('rect',{x:-30,y:-30,width:60,height:60,fill:'transparent'},g);
+  var ring=el('circle',{r:16,fill:'none',stroke:'#1a3a6b','stroke-width':1.5,'stroke-dasharray':'4 3',class:'ring',opacity:0},g);
+  el('circle',{r:8,fill:'#e8cc6a',stroke:'#1a3a6b','stroke-width':2},g);
+  el('path',{d:'M-12 0H-4M4 0H12M0 -12V-4M0 4V12',stroke:'#1a3a6b','stroke-width':1.6},g);
+  var nm=el('text',{x:k==='a'?14:-14,y:-12,'text-anchor':k==='a'?'start':'end','font-family':'Inter,sans-serif','font-weight':800,'font-size':14,fill:'#1a3a6b'},g);nm.textContent=k.toUpperCase();
+  var val=el('text',{x:k==='a'?14:-14,y:24,'text-anchor':k==='a'?'start':'end','font-family':'JetBrains Mono,monospace','font-weight':700,'font-size':13,fill:'#b3261e'},g);
+  PIN[k]={g:g,ring:ring,val:val};
+  g.addEventListener('pointerdown',function(e){S.sel=k;drag={k:k};g.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(er){}buildSelPin();renderPaper();e.preventDefault()});
+  g.addEventListener('pointermove',function(e){if(!drag||drag.k!==k)return;var pt=paper.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var sp=pt.matrixTransform(paper.getScreenCTM().inverse());setPin(k,(PB-sp.y)/(PB-PT)*D.Y)});
+  g.addEventListener('pointerup',function(){drag=null;g.classList.remove('drag');save()});
+  g.addEventListener('pointercancel',function(){drag=null;g.classList.remove('drag')});
+  g.addEventListener('keydown',function(e){var d=e.shiftKey?10:1;if(e.key==='ArrowUp'){setPin(k,S.pins[k]+d);e.preventDefault()}if(e.key==='ArrowDown'){setPin(k,S.pins[k]-d);e.preventDefault()}});
+  g.addEventListener('focus',function(){if(S.sel!==k){S.sel=k;buildSelPin();renderPaper()}});
+ })}
+var drag=null;
+function setPin(k,v){S.pins[k]=Math.max(0,Math.min(D.Y,Math.round(v)));renderPaper();clearTimeout(setPin.t);setPin.t=setTimeout(save,300)}
+function eyeLine(){var m=(S.pins.b-S.pins.a)/(XB-XA);return {m:m,c:S.pins.a-m*XA}}
+function renderPaper(){if(!gLine)return;var L=eyeLine();gLine.innerHTML='';
+ if($('resid').checked){TR.x.forEach(function(x,i){var yh=L.m*x+L.c;el('line',{x1:px(x),x2:px(x),y1:py(TR.y[i]),y2:py(Math.max(0,Math.min(D.Y,yh))),stroke:TR.y[i]>yh?'#2b7bd6':'#c0392b','stroke-width':1.6,opacity:.75},gLine)})}
+ var x0=0,x1=XMAX,y0=L.m*x0+L.c,y1=L.m*x1+L.c;
+ el('line',{x1:px(x0),y1:py(y0),x2:px(x1),y2:py(y1),stroke:'#1a3a6b','stroke-width':2.6,'stroke-linecap':'round'},gLine);
+ ['a','b'].forEach(function(k){var P=PIN[k];P.g.setAttribute('transform','translate('+px(k==='a'?XA:XB).toFixed(1)+','+py(S.pins[k]).toFixed(1)+')');
+  P.ring.setAttribute('opacity',S.sel===k?1:0);P.val.textContent=HELP?'₹'+S.pins[k]:'';P.g.setAttribute('aria-valuenow',S.pins[k])});
+ var mse=sse(L.m,L.c,TR.x,TR.y)/TR.x.length;$('eyeMse').textContent=Math.round(mse)+' ₹²';
+ var ratio=mse/LS.mse;$('eyeBar').style.width=Math.min(100,Math.max(4,(ratio-1)*40+6))+'%';
+ var above=0;TR.x.forEach(function(x,i){if(TR.y[i]>L.m*x+L.c)above++});
+ $('eyeHint').textContent=above+' points above the line, '+(TR.x.length-above)+' below. Blue sticks: point above the line; red: below. A smaller error means a better fit.';
+ $('pinRead').textContent='Pin '+S.sel.toUpperCase()+(HELP?' · ₹'+S.pins[S.sel]:'');
+ $('paperTag').textContent=HELP?'ŷ = '+f2(L.m)+'x + '+f2(L.c):'';
+ drawMag();
+ var ps=$('paperScroll');if(ps.scrollWidth>ps.clientWidth+4&&!drag){var target=(S.sel==='a'?px(XA):px(XB))/640*ps.scrollWidth;if(target<ps.scrollLeft+40||target>ps.scrollLeft+ps.clientWidth-40)ps.scrollLeft=target-ps.clientWidth/2}}
+var mag=$('mag');
+function drawMag(){var v=S.pins[S.sel],mid=110,PXM=8,X0=110;mag.innerHTML='';
+ el('rect',{x:0,y:0,width:300,height:220,fill:'#20262f'},mag);
+ el('rect',{x:X0,y:0,width:110,height:220,fill:'#fbfaf5'},mag);
+ var p='';for(var r=Math.floor(v-15);r<=Math.ceil(v+15);r++){if(r<0||r>D.Y)continue;var y=mid-(r-v)*PXM,len=r%10===0?44:r%5===0?30:16;p+='M'+X0+' '+y.toFixed(2)+'h'+len;
+  if(r%10===0||r%5===0){var t=el('text',{x:X0+len+6,y:y+6,'font-family':'Inter','font-weight':r%10===0?800:600,'font-size':r%10===0?18:14,fill:'#1d1d1d'},mag);t.textContent=r}}
+ el('path',{d:p,stroke:'#1d1d1d','stroke-width':1.3},mag);
+ // the pin's crosshair arm reaching the scale, with a red index line
+ el('rect',{x:0,y:mid-15,width:X0,height:30,fill:'#2b3a52'},mag);
+ el('circle',{cx:44,cy:mid,r:11,fill:'#e8cc6a',stroke:'#1a3a6b','stroke-width':2.5},mag);
+ el('line',{x1:55,y1:mid,x2:X0+60,y2:mid,stroke:'#d22','stroke-width':1.6},mag);
+ el('path',{d:'M'+(X0-14)+' '+(mid-8)+' L'+X0+' '+mid+' L'+(X0-14)+' '+(mid+8)+'Z',fill:'#d22'},mag);
+ var nm=el('text',{x:10,y:24,'font-family':'Inter','font-weight':800,'font-size':14,fill:'#e8cc6a'},mag);nm.textContent='PIN '+S.sel.toUpperCase();
+ var nm2=el('text',{x:10,y:42,'font-family':'Inter','font-size':13,fill:'#c9d6e6'},mag);nm2.textContent='x = '+(S.sel==='a'?XA:XB)+' km';
+ var nm3=el('text',{x:10,y:208,'font-family':'Inter','font-size':12,fill:'#93a6bf'},mag);nm3.textContent='scale in ₹';
+ if(HELP){var h=el('text',{x:10,y:mid+40,'font-family':'JetBrains Mono','font-weight':700,'font-size':16,fill:'#ff9a8a'},mag);h.textContent='₹'+v}}
+var selPin=$('selPin');
+function buildSelPin(){selPin.innerHTML='';['a','b'].forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip'+(S.sel===k?' on':'');b.textContent='Pin '+k.toUpperCase()+' · '+(k==='a'?XA:XB)+' km';
+ b.onclick=function(){S.sel=k;buildSelPin();renderPaper()};selPin.appendChild(b)})}
+document.querySelectorAll('.nudge button').forEach(function(b){b.onclick=function(){setPin(S.sel,S.pins[S.sel]+parseFloat(b.dataset.d))}});
+$('resid').onchange=renderPaper;
+/* Table 2 */
+function eyeTyped(){var a=num(S.eye.a),b=num(S.eye.b);if(isNaN(a)||isNaN(b))return null;var m=(b-a)/(XB-XA);return {a:a,b:b,m:m,c:a-m*XA}}
+function renderT2(){var e=eyeTyped();$('t2m').textContent=e?f2(e.m):'–';$('t2c').textContent=e?f2(e.c):'–';$('t2eq').textContent=e?'ŷ = '+f2(e.m)+'x '+(e.c<0?'− ':'+ ')+f2(Math.abs(e.c)):'–';renderResult()}
+['yA','yB'].forEach(function(id){var k=id==='yA'?'a':'b',e=$(id);e.value=S.eye[k]||'';e.oninput=function(){S.eye[k]=e.value;e.classList.remove('bad','good');save();renderT2()}});
+$('checkEye').onclick=function(){var fb=[];if(!S.cleanOK){showFb('fbEye',['Clean the data in Step 1 first.']);return}
+ var e=eyeTyped(),okA=!isNaN(num(S.eye.a))&&Math.abs(num(S.eye.a)-S.pins.a)<=1,okB=!isNaN(num(S.eye.b))&&Math.abs(num(S.eye.b)-S.pins.b)<=1;
+ $('yA').classList.toggle('bad',!okA);$('yA').classList.toggle('good',okA);$('yB').classList.toggle('bad',!okB);$('yB').classList.toggle('good',okB);
+ if(!okA)fb.push('Re-read pin A on the zoomed scale: the red index line points at its value (each small tick is ₹1).');
+ if(!okB)fb.push('Re-read pin B on the zoomed scale: the red index line points at its value (each small tick is ₹1).');
+ if(okA&&okB){var L=eyeLine(),ratio=(sse(L.m,L.c,TR.x,TR.y)/TR.x.length)/LS.mse,above=0;TR.x.forEach(function(x,i){if(TR.y[i]>L.m*x+L.c)above++});
+  if(ratio<=1.25)fb.push('✓ Readings correct, and your line fits well: its error is within 25% of the best possible straight line. Slope by eye = '+f2(e.m)+' ₹/km.');
+  else{var tips=[];if(L.m>LS.m*1.07)tips.push('the line is too steep (on the right it runs above the points, on the left below)');else if(L.m<LS.m*0.93)tips.push('the line is not steep enough');
+   if(above>TR.x.length*0.65)tips.push('most points are above the line: raise it');else if(above<TR.x.length*0.35)tips.push('most points are below the line: lower it');
+   fb.push('Readings correct, but the line can fit better'+(tips.length?': '+tips.join('; '):': move the pins so the residual sticks are short and balanced')+'. Then read the pins again.')}}
+ showFb('fbEye',fb)};
+
+/* ───────── step 3: gradient descent ───────── */
+function logMarks(ep){var out=[],seen={};for(var i=0;i<=90;i++){var e=Math.max(1,Math.round(Math.pow(ep,i/90)));if(!seen[e]){seen[e]=1;out.push(e)}}if(!seen[ep])out.push(ep);return out}
+function trainGD(lr,ep){var m=0,c=0,n=TR.x.length,X=TR.x,Y=TR.y,marks=logMarks(ep),k=0,loss=[],snaps=[],div=false;
+ for(var e=1;e<=ep;e++){var gm=0,gc=0;for(var i=0;i<n;i++){var r=m*X[i]+c-Y[i];gm+=r*X[i];gc+=r}
+  m-=lr*2*gm/n;c-=lr*2*gc/n;
+  if(!isFinite(m)||!isFinite(c)||Math.abs(m)>1e7){div=true;loss.push([e,Infinity]);snaps.push([m,c,e]);break}
+  if(e===marks[k]){loss.push([e,sse(m,c,X,Y)/n]);snaps.push([m,c,e]);k++}}
+ var mse=div?Infinity:sse(m,c,X,Y)/n,conv=!div&&Math.abs(m-LS.m)<=0.05&&Math.abs(c-LS.c)<=1;
+ return {lr:lr,ep:ep,m:m,c:c,mse:mse,sse:div?Infinity:sse(m,c,TE.x,TE.y),div:div,conv:conv,loss:loss,snaps:snaps}}
+var selLr=$('selLr'),selEp=$('selEp');
+function buildSel3(){selLr.innerHTML='';LRS.forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip'+(S.lr===v?' on':'');b.textContent=String(v);b.onclick=function(){S.lr=v;save();buildSel3()};selLr.appendChild(b)});
+ selEp.innerHTML='';EPS.forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip'+(S.ep===v?' on':'');b.textContent=v.toLocaleString('en-IN');b.onclick=function(){S.ep=v;save();buildSel3()};selEp.appendChild(b)})}
+var anim=null;
+$('trainBtn').onclick=function(){if(!S.cleanOK)return;var run=trainGD(S.lr,S.ep);LAST=null;$('recRun').disabled=true;say('msg2','');
+ var frames=run.snaps.length,t0=null,dur=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?0:1500;cancelAnimationFrame(anim);
+ $('trainBtn').disabled=true;
+ function step(ts){if(t0===null)t0=ts;var f=dur?Math.min(frames,Math.ceil((ts-t0)/dur*frames)):frames;f=Math.max(1,f);
+  var s=run.snaps[f-1];drawFit(s[0],s[1]);drawLoss(run.loss.slice(0,f),run);modelCard(run,s[2],s[0],s[1],f>=frames);
+  if(f<frames)anim=requestAnimationFrame(step);else finish()}
+ function finish(){$('trainBtn').disabled=false;LAST=run;
+  if(run.div){say('msg2','The loss blew up: α = '+run.lr+' is too large, so every step overshoots the minimum and m and c swing further each epoch. This run cannot be used — try a smaller learning rate.','bad');return}
+  $('recRun').disabled=false;
+  say('msg2',run.conv?'Converged: the loss has levelled off. Record this run in Table 3.':'Still learning: the loss was still falling when training stopped. Record it, then try more epochs or a larger α.',run.conv?'ok':'')}
+ anim=requestAnimationFrame(step)};
+$('recRun').onclick=function(){if(!LAST||LAST.div)return;if(S.runs.length>=8){say('msg2','Eight runs is plenty. Delete one in Table 3 to add another.','bad');return}
+ var lossS=LAST.loss.filter(function(p,i){return i%2===0||i===LAST.loss.length-1}).map(function(p){return [p[0],Math.round(p[1]*100)/100]});
+ S.runs.push({lr:LAST.lr,ep:LAST.ep,t:{m:LAST.m,c:LAST.c,sse:LAST.sse,conv:LAST.conv,loss:lossS},m:'',c:'',s:''});save();renderRuns();
+ $('recRun').disabled=true;say('msg2','Run '+S.runs.length+' added to Table 3. Copy m, c and the test SSE into it.','ok');
+ var ins=document.querySelectorAll('#runTb tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
+function modelCard(run,e,m,c,done){var trM=sse(m,c,TR.x,TR.y)/TR.x.length,teS=sse(m,c,TE.x,TE.y),bad=!isFinite(m)||!isFinite(c)||Math.abs(m)>1e6;
+ function fmt(v,d){return bad||!isFinite(v)?'∞':Math.abs(v)>1e6?v.toExponential(2):v.toFixed(d)}
+ $('modCard').innerHTML='<div class="k"><span>Epoch</span><span>'+e.toLocaleString('en-IN')+' / '+run.ep.toLocaleString('en-IN')+'</span><span>Slope m (₹/km)</span><span>'+fmt(m,2)+'</span><span>Intercept c (₹)</span><span>'+fmt(c,2)+'</span><span>Training MSE (₹²)</span><span>'+fmt(trM,1)+'</span><span>Test SSE, 8 rides (₹²)</span><span>'+(bad?'∞':Math.round(teS))+'</span></div>'+
+  (done?(run.div?'<div class="st bad">✕ Diverged — loss grew without limit</div>':run.conv?'<div class="st ok">✓ Converged — loss has levelled off</div>':'<div class="st mid">… Not converged — loss still falling</div>'):'<div class="st mid">Training…</div>');
+ $('modTag').textContent='α = '+run.lr+' · '+run.ep.toLocaleString('en-IN')+' epochs'}
+function drawFit(m,c){var g=cv('fitC'),A=axes(g,{paper:true,x0:0,x1:XMAX,y0:0,y1:D.Y,xs:4,ys:nice(D.Y,6),xl:'Distance x (km)',yl:'Fare y (₹)'}),x=g.x;
+ TR.x.forEach(function(v,i){dot(x,A.P(v,TR.y[i]),4.5,'#c98a00','#5c4600')});
+ TE.x.forEach(function(v,i){dot(x,A.P(v,TE.y[i]),5,null,'#1a3a6b')});
+ if(m!==undefined&&isFinite(m)&&isFinite(c)){x.save();x.beginPath();x.rect(A.L,A.T,A.W,A.H);x.clip();x.strokeStyle='#1a3a6b';x.lineWidth=2.6;lineAcross(x,A,m,c,0,XMAX,0,D.Y);x.restore();
+  x.fillStyle='#1a3a6b';x.font='700 13px JetBrains Mono, monospace';x.textAlign='left';x.fillText('ŷ = '+(Math.abs(m)>1e4?m.toExponential(1):m.toFixed(2))+'x + '+(Math.abs(c)>1e4?c.toExponential(1):c.toFixed(2)),A.L+10,A.T+18)}}
+function lossAxes(g,o){var x=g.x,L=74,B=44,R=14,T=14,W=g.w-L-R,H=g.h-T-B,ink=o.paper?'#2b2b2b':(css('--text')||'#222'),mut=o.paper?'#555':(css('--muted')||'#666'),bd=o.paper?'#d6e2ec':(css('--border')||'#ddd');
+ x.clearRect(0,0,g.w,g.h);if(o.paper){x.fillStyle='#fbfaf5';x.fillRect(0,0,g.w,g.h)}
+ var lx0=0,lx1=Math.log10(o.xmax),ly0=Math.floor(Math.log10(o.ymin)),ly1=Math.ceil(Math.log10(o.ymax));if(ly1-ly0<2)ly1=ly0+2;
+ function P(a,b){return [L+(Math.log10(Math.max(1,a))-lx0)/(lx1-lx0)*W,T+H-(Math.log10(b)-ly0)/(ly1-ly0)*H]}
+ x.font='12px Inter, sans-serif';x.lineWidth=1;
+ for(var d=0;d<=lx1+1e-9;d++){var p=L+d/(lx1)*W;x.strokeStyle=bd;x.beginPath();x.moveTo(p,T);x.lineTo(p,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(Math.pow(10,d).toLocaleString('en-IN'),p,T+H+16)}
+ for(d=ly0;d<=ly1;d++){var q=T+H-(d-ly0)/(ly1-ly0)*H;x.strokeStyle=bd;x.beginPath();x.moveTo(L,q);x.lineTo(L+W,q);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(d<=6?Math.pow(10,d).toLocaleString('en-IN'):'1e'+d,L-6,q+4)}
+ x.strokeStyle=ink;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=ink;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('Epoch (log scale)',L+W/2,g.h-8);
+ x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText('Training MSE (₹²)',0,0);x.restore();
+ return {P:P,L:L,T:T,W:W,H:H,ymaxv:Math.pow(10,ly1)}}
+function drawLoss(pts,run){var g=cv('lossC',.5625),fin=pts.filter(function(p){return isFinite(p[1])});
+ var y0=Math.max(1,LS.mse*0.6),y1=Math.max(LS.mse*10,sse(0,0,TR.x,TR.y)/TR.x.length*1.5);
+ var A=lossAxes(g,{paper:true,xmax:run.ep,ymin:y0,ymax:y1}),x=g.x;
+ x.strokeStyle='#4cc2a4';x.setLineDash([5,4]);x.lineWidth=1.2;var b=A.P(1,LS.mse);x.beginPath();x.moveTo(A.L,b[1]);x.lineTo(A.L+A.W,b[1]);x.stroke();x.setLineDash([]);
+ x.fillStyle='#237d69';x.font='600 12px Inter, sans-serif';x.textAlign='right';x.fillText('lowest possible MSE',A.L+A.W-4,b[1]-5);
+ x.save();x.beginPath();x.rect(A.L,A.T,A.W,A.H);x.clip();
+ x.strokeStyle=run.div?'#c0392b':'#1a3a6b';x.lineWidth=2.2;x.beginPath();fin.forEach(function(p,i){var q=A.P(p[0],Math.min(p[1],A.ymaxv*10));if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1])});x.stroke();x.restore();
+ if(run.div&&pts.length&&!isFinite(pts[pts.length-1][1])){x.fillStyle='#c0392b';x.font='700 13px Inter, sans-serif';x.textAlign='center';x.fillText('loss → ∞ (diverged)',A.L+A.W/2,A.T+18)}}
+
+/* Table 3 */
+var runTb=$('runTb');
+function runOk(r){return Math.abs(num(r.m)-r.t.m)<=0.011&&Math.abs(num(r.c)-r.t.c)<=0.011&&Math.abs(num(r.s)-r.t.sse)<=1}
+function renderRuns(){$('nRun').textContent=S.runs.length+' / 4';
+ if(!S.runs.length){runTb.innerHTML='<tr><td colspan="9" class="note" style="padding:16px">No runs yet. Train the model in Step 3 and press “Record in Table 3”.</td></tr>';afterRuns();return}
+ runTb.innerHTML='';S.runs.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="n">'+r.lr+'</td><td class="n">'+r.ep.toLocaleString('en-IN')+'</td><td><input data-k="m" value="'+r.m+'" inputmode="decimal" aria-label="slope"></td><td><input data-k="c" value="'+r.c+'" inputmode="decimal" aria-label="intercept"></td><td><input data-k="s" value="'+r.s+'" inputmode="decimal" aria-label="test SSE"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" title="Delete" aria-label="delete run">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fillRun(tr,r);save();afterRuns()}});
+  tr.querySelector('.del').onclick=function(){S.runs.splice(i,1);save();renderRuns()};
+  fillRun(tr,r);runTb.appendChild(tr)});
+ afterRuns()}
+function fillRun(tr,r){var td=tr.querySelectorAll('td.n'),s=num(r.s);td[2].textContent=isNaN(s)?'–':(s/NTEST).toFixed(1);td[3].textContent=isNaN(s)?'–':Math.sqrt(s/NTEST).toFixed(2)}
+$('checkRuns').onclick=function(){var fb=[],notes=[],rows=runTb.querySelectorAll('tr');if(!S.runs.length){showFb('fbRuns',['Train the model and record some runs first.']);return}
+ S.runs.forEach(function(r,i){var tr=rows[i],msgs=[];
+  [['m',0.011,r.t.m,'slope'],['c',0.011,r.t.c,'intercept'],['s',1,r.t.sse,'test SSE']].forEach(function(a){var inp=tr.querySelector('input[data-k="'+a[0]+'"]'),v=num(r[a[0]]),ok=!isNaN(v)&&Math.abs(v-a[2])<=a[1];inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);if(!ok)msgs.push(a[3])});
+  var t=[];if(msgs.length)t.push('re-read the '+msgs.join(', ')+' from the model card'+(msgs.indexOf('test SSE')>=0?' (SSE is the last line, a whole number)':''));
+  if(!r.t.conv)t.push('this run had not converged (loss still falling) — fine to record, but it cannot be your final model');
+  tr.classList.toggle('flag',msgs.length>0);if(t.length)(msgs.length?fb:notes).push('Run '+(i+1)+': '+t.join('; ')+'.')});
+ var good=S.runs.filter(runOk),lrs={};good.forEach(function(r){lrs[r.lr]=1});
+ if(good.length<4)fb.push('Record at least 4 runs with correct values (now '+good.length+').');
+ if(Object.keys(lrs).length<2)fb.push('Use at least two different learning rates, so you can compare how fast they learn.');
+ if(!good.some(function(r){return r.t.conv}))fb.push('None of your correct runs has converged yet. Try α = 0.004 with 5,000 or more epochs.');
+ if(!fb.length)fb.push('✓ Table 3 is correct. With the larger stable learning rate the loss levels off in far fewer epochs; α = 0.012 overshoots and diverges. Your final model is the converged run.');
+ showFb('fbRuns',fb.concat(notes))};
+function finalModel(){var r=S.runs.filter(function(r){return r.t.conv&&runOk(r)})[0];return r?{m:num(r.m),c:num(r.c),run:r}:null}
+
+/* Table 4 */
+var testTb=$('testTb');
+function buildTest(){var h='';TE.x.forEach(function(x,i){h+='<tr data-i="'+i+'"><td>'+(i+1)+'</td><td class="n">'+TE.id[i]+'</td><td class="n">'+x.toFixed(1)+'</td><td class="n">'+TE.y[i]+'</td><td><input data-i="'+i+'" value="'+(S.t4[i]||'')+'" inputmode="decimal" aria-label="predicted fare ride '+TE.id[i]+'"></td><td class="n"></td><td class="n"></td></tr>'});
+ testTb.innerHTML=h;testTb.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){var i=+inp.dataset.i;S.t4[i]=inp.value.trim();inp.classList.remove('bad','good');save();fillTest()}});fillTest()}
+function testRows(){return TE.x.map(function(x,i){var p=num(S.t4[i]);return isNaN(p)?null:{x:x,y:TE.y[i],p:p,e:TE.y[i]-p}})}
+function fillTest(){var F=finalModel();$('t4lead').innerHTML=F?'Final model (your converged run): <b class="mono">ŷ = '+f2(F.m)+'x + '+f2(F.c)+'</b>. Predict each fare to 1 decimal place.':'Record a converged run in Table 3 (with correct values) first. Its slope and intercept become your final model.';
+ var rs=testRows(),n=0,s=0;testTb.querySelectorAll('tr').forEach(function(tr,i){var td=tr.querySelectorAll('td.n'),r=rs[i];td[3].textContent=r?r.e.toFixed(1):'–';td[4].textContent=r?(r.e*r.e).toFixed(1):'–';if(r){n++;s+=r.e*r.e}});
+ $('nTest').textContent=n+' / 8';
+ var st=stats(TE.x,TE.y);
+ $('testSum').innerHTML=n===NTEST?'<div>Σe² (SSE)<b>'+s.toFixed(1)+' ₹²</b></div><div>MSE = SSE ÷ 8<b>'+(s/NTEST).toFixed(1)+' ₹²</b></div><div>RMSE = √MSE<b>₹'+Math.sqrt(s/NTEST).toFixed(2)+'</b></div><div>R² = 1 − SSE ÷ Σ(y − ȳ)²<b>'+(1-s/st.syy).toFixed(3)+'</b></div>':'<div>Fill all 8 predictions to see SSE, MSE, RMSE and R².<b>—</b></div>';
+ renderResult();drawGraphs()}
+function testGood(){var F=finalModel();if(!F)return 0;var k=0;TE.x.forEach(function(x,i){var p=num(S.t4[i]);if(!isNaN(p)&&Math.abs(p-(F.m*x+F.c))<=0.6)k++});return k}
+$('checkTest').onclick=function(){var F=finalModel(),fb=[];if(!F){showFb('fbTest',['You need a correct, converged run in Table 3 first: it gives the m and c to use here.']);return}
+ testTb.querySelectorAll('input').forEach(function(inp,i){var p=num(S.t4[i]),want=F.m*TE.x[i]+F.c,ok=!isNaN(p)&&Math.abs(p-want)<=0.6;inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);
+  if(!ok)fb.push('Ride '+TE.id[i]+': '+(isNaN(p)?'type the predicted fare.':'ŷ = '+f2(F.m)+' × '+TE.x[i].toFixed(1)+' + '+f2(F.c)+' — multiply first, then add the intercept.'))});
+ if(!fb.length){var rs=testRows(),s=rs.reduce(function(a,r){return a+r.e*r.e},0),pos=rs.filter(function(r){return r.e>0}).length;
+  fb.push('✓ All 8 predictions are correct. Test RMSE = ₹'+Math.sqrt(s/NTEST).toFixed(2)+': a typical prediction is off by about that much. '+pos+' of the 8 errors are positive and '+(NTEST-pos)+' negative. Compare your SSE ('+s.toFixed(0)+') with the test SSE in Table 3 ('+Math.round(F.run.t.sse)+'): they differ only by rounding.')}
+ showFb('fbTest',fb);drawGraphs();renderResult()};
+
+/* ───────── graphs in the card ───────── */
+function afterRuns(){fillTest();drawGraphs();renderResult();renderTabs()}
+var COLS=['#1a3a6b','#c98a00','#237d69','#8b4fc2','#c0392b','#3b8fd6','#7a5a1e','#d6559a'];
+function drawGraphs(){var F=finalModel(),ink=css('--text')||'#222',gold=css('--gold')||'#c9a227',navy=matchMedia('(prefers-color-scheme: dark)').matches?'#7fb0ff':'#1a3a6b';
+ var g1=cv('g1');
+ if(!F)empty(g1,'Needs a correct, converged run in Table 3');
+ else{var A=axes(g1,{x0:0,x1:XMAX,y0:0,y1:D.Y,xs:4,ys:nice(D.Y,6),xl:'Distance x (km)',yl:'Fare y (₹)'}),x=g1.x;
+  TR.x.forEach(function(v,i){dot(x,A.P(v,TR.y[i]),4.2,gold,'#5c4600')});TE.x.forEach(function(v,i){dot(x,A.P(v,TE.y[i]),5,null,navy)});
+  x.save();x.beginPath();x.rect(A.L,A.T,A.W,A.H);x.clip();
+  var E=eyeTyped();if(E){x.strokeStyle='#8a8f98';x.setLineDash([7,5]);x.lineWidth=1.8;lineAcross(x,A,E.m,E.c,0,XMAX,0,D.Y);x.setLineDash([])}
+  x.strokeStyle=navy;x.lineWidth=2.6;lineAcross(x,A,F.m,F.c,0,XMAX,0,D.Y);
+  // slope triangle from 6 km to 16 km
+  var p1=A.P(6,F.m*6+F.c),p2=A.P(16,F.m*6+F.c),p3=A.P(16,F.m*16+F.c);x.strokeStyle='#c0392b';x.lineWidth=1.6;x.beginPath();x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.lineTo(p3[0],p3[1]);x.stroke();
+  x.restore();x.fillStyle='#c0392b';x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText('Δx = 10 km',(p1[0]+p2[0])/2,p1[1]+16);x.textAlign='left';x.fillText('Δy = ₹'+(F.m*10).toFixed(1),p2[0]+6,(p2[1]+p3[1])/2);
+  var pc=A.P(0,F.c);dot(x,pc,5,'#c0392b');x.textAlign='left';x.fillText('c = ₹'+F.c.toFixed(2),pc[0]+10,pc[1]+18);
+  x.fillStyle=navy;x.font='700 13px JetBrains Mono, monospace';x.fillText('ŷ = '+f2(F.m)+'x + '+f2(F.c),A.L+10,A.T+18);
+  x.fillStyle=css('--muted')||'#666';x.font='600 12px Inter, sans-serif';x.fillText('m = Δy ÷ Δx = '+f2(F.m)+' ₹/km',A.L+10,A.T+36)}
+ var g2=cv('g2'),runs=S.runs;
+ if(runs.length<2)empty(g2,'Needs 2 recorded runs in Table 3 ('+runs.length+' so far)');
+ else{var xm=Math.max.apply(null,runs.map(function(r){return r.ep})),y1=Math.max(LS.mse*10,sse(0,0,TR.x,TR.y)/TR.x.length*1.5);
+  var B=lossAxes(g2,{xmax:xm,ymin:Math.max(1,LS.mse*0.6),ymax:y1}),y=g2.x;y.save();y.beginPath();y.rect(B.L,B.T,B.W,B.H);y.clip();
+  runs.forEach(function(r,i){y.strokeStyle=COLS[i%8];y.lineWidth=2;y.beginPath();r.t.loss.forEach(function(p,j){var q=B.P(p[0],p[1]);if(j)y.lineTo(q[0],q[1]);else y.moveTo(q[0],q[1])});y.stroke()});
+  y.restore();y.font='600 12px Inter, sans-serif';y.textAlign='right';
+  runs.forEach(function(r,i){y.fillStyle=COLS[i%8];y.fillText('Run '+(i+1)+': α '+r.lr+', '+r.ep.toLocaleString('en-IN')+' ep',B.L+B.W-6,B.T+16+i*16)})}
+ var g3=cv('g3',.5);
+ if(testGood()<NTEST)empty(g3,'Needs all 8 correct predictions in Table 4 ('+testGood()+' so far)');
+ else{var rs=testRows(),em=Math.max.apply(null,rs.map(function(r){return Math.abs(r.e)})),ys=nice(em*2.4,6),ym=Math.ceil(em*1.25/ys)*ys||ys;
+  var C=axes(g3,{x0:0,x1:XMAX,y0:-ym,y1:ym,xs:2,ys:ys,xl:'Distance x (km)',yl:'Error e = y − ŷ (₹)'}),z=g3.x,z0=C.P(0,0);
+  z.strokeStyle=ink;z.lineWidth=1.5;z.beginPath();z.moveTo(C.L,z0[1]);z.lineTo(C.L+C.W,z0[1]);z.stroke();
+  rs.forEach(function(r){var q=C.P(r.x,r.e);z.strokeStyle=r.e>0?'#2b7bd6':'#c0392b';z.lineWidth=2;z.beginPath();z.moveTo(q[0],z0[1]);z.lineTo(q[0],q[1]);z.stroke();dot(z,q,5,gold,'#5c4600')})}}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();if(S.step===0)drawScatter();if(S.step===2){drawFit(LAST?LAST.m:undefined,LAST?LAST.c:undefined)}},150)});
+
+/* ───────── result ───────── */
+function renderResult(){var F=finalModel(),E=eyeTyped(),ok=F&&testGood()===NTEST,rs=testRows(),st=stats(TE.x,TE.y);
+ $('rE').textContent=E?f2(E.m)+' ₹/km':'—';
+ $('rM').textContent=F?f2(F.m)+' ₹/km':'—';$('rC').textContent=F?'₹'+f2(F.c):'—';
+ var s=ok?rs.reduce(function(a,r){return a+r.e*r.e},0):null;
+ $('rR').textContent=ok?'₹'+Math.sqrt(s/NTEST).toFixed(2):'—';$('rR2').textContent=ok?(1-s/st.syy).toFixed(3):'—';
+ $('rP').textContent=F?'₹'+(F.m*12+F.c).toFixed(0):'—';
+ $('trueBox').hidden=!S.revealed;$('rTrue').textContent='₹'+D.c+' + ₹'+D.m.toFixed(1)+' per km';
+ var e=$('err');e.textContent='';
+ if(S.revealed&&F){e.textContent='Model slope differs from the actual rate by '+(Math.abs(F.m-D.m)/D.m*100).toFixed(1)+'%, and the intercept from the actual base fare by '+(Math.abs(F.c-D.c)/D.c*100).toFixed(1)+'%.'+(E?' Your slope by eye differs by '+(Math.abs(E.m-D.m)/D.m*100).toFixed(1)+'%.':'')}}
+$('reveal').onclick=function(){if(!finalModel()||testGood()<NTEST){$('err').textContent='First finish Table 3 (a correct converged run) and all 8 correct predictions in Table 4.';return}S.revealed=true;save();renderResult()};
+
+/* ───────── tabs, helper, task line ───────── */
+function setTask(){var t=$('task');
+ if(S.step===0)t.innerHTML=S.cleanOK?'<b>Step 1 done.</b> The 40 clean rides are split into 32 training and 8 test rides. Fill in <b>Table 1</b> (read r with each feature chip), then open Step 2.':'<b>Step 1.</b> Scroll through the ride log. Five rows are faulty. For each, choose <b>why</b> it must be dropped; keep every normal ride. Watch the scatter plot and r change, then press <b>Check my cleaning</b>.';
+ else if(S.step===1)t.innerHTML='<b>Step 2.</b> Drag pin A and pin B up or down (or use the ₹ buttons) until the line runs through the middle of the gold training points. Then read both pins on the zoomed scale and type them into <b>Table 2</b>.';
+ else t.innerHTML='<b>Step 3.</b> Choose a learning rate and a number of epochs, press <b>Train</b> and watch the line and the loss. Record at least 4 runs in <b>Table 3</b> (two or more learning rates, one converged). Then predict the 8 test fares in <b>Table 4</b>.'}
+function renderTabs(){document.querySelectorAll('.tab').forEach(function(t){var s=+t.dataset.step;t.classList.toggle('on',s===S.step);t.setAttribute('aria-selected',s===S.step);t.classList.toggle('lock',s>0&&!S.cleanOK);
+ t.classList.toggle('done',(s===0&&S.cleanOK)||(s===2&&!!finalModel()))})}
+function setStep(s){if(s>0&&!S.cleanOK){say('msg0','Clean the ride log and press “Check my cleaning” first — Steps 2 and 3 use only the clean rides.','bad');s=0}
+ S.step=s;save();['p0','p1','p2'].forEach(function(id,i){$(id).hidden=i!==s});renderTabs();setTask();
+ if(s===0)drawScatter();if(s===1){buildSelPin();renderPaper()}if(s===2){buildSel3();if(LAST&&!LAST.div){drawFit(LAST.m,LAST.c);drawLoss(LAST.loss,LAST);modelCard(LAST,LAST.ep,LAST.m,LAST.c,true)}else{drawFit();var g=cv('lossC',.5625);empty(g,'Press Train to start gradient descent from m = 0, c = 0',true);$('modCard').innerHTML='<div class="k"><span>Slope m</span><span>0.00</span><span>Intercept c</span><span>0.00</span></div><div class="st mid">Not trained yet</div>'}}}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(+t.dataset.step)}});
+document.querySelectorAll('.helper').forEach(function(h){h.checked=false;h.onchange=function(){HELP=h.checked;document.querySelectorAll('.helper').forEach(function(o){o.checked=HELP});renderPaper()}});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is regression? How is it different from classification?','Regression is supervised learning that predicts a continuous number, such as a fare in rupees. Classification predicts a category or label, such as spam / not spam.'],
+ ['In ŷ = m·x + c, what do m and c mean in this experiment?','m is the slope: the extra fare for each extra kilometre (₹ per km). c is the intercept: the predicted fare at 0 km, which works like a base fare.'],
+ ['What is a residual?','The difference between the actual value and the predicted value, e = y − ŷ. On the graph it is the vertical distance from a point to the line.'],
+ ['Why do we square the errors instead of simply adding them?','Positive and negative errors would cancel out, so a bad line could show a total error near zero. Squaring makes every error positive and punishes large errors more.'],
+ ['What is the least-squares method?','It chooses the m and c that make the sum of squared errors as small as possible: m = Σ(x − x̄)(y − ȳ) ÷ Σ(x − x̄)² and c = ȳ − m·x̄. The line passes through the mean point (x̄, ȳ).'],
+ ['What does the learning rate do in gradient descent? What happens if it is too large or too small?','It sets the size of each step taken downhill on the loss. Too small: the model learns very slowly and needs many epochs. Too large: each step overshoots the minimum, the loss grows and the model diverges.'],
+ ['What is an epoch?','One complete pass of the training algorithm over all the training records. Here, one epoch updates m and c once using all 32 training rides.'],
+ ['Why do we keep a test set aside?','To check how the model performs on data it has never seen. Judging a model on its own training data gives an over-optimistic picture.'],
+ ['What is RMSE and why is it easier to explain than MSE?','RMSE is the square root of the mean squared error. It is in the same unit as the target (₹ here), so it tells us roughly how far off a typical prediction is. MSE is in ₹², which is hard to picture.'],
+ ['What does R² tell you about a model?','The fraction of the variation in the target that the model explains. R² = 1 means perfect predictions; R² = 0 means the model is no better than always predicting the mean fare.'],
+ ['Why did you drop the ride whose distance was 7000-odd km, and the one with a ten-times fare?','They are data errors (a value in metres and a typing error). Least squares is very sensitive to such extreme points: one of them can pull the whole line towards itself and spoil every prediction.'],
+ ['Can your model predict the fare for a 60 km outstation trip?','Not reliably. That is extrapolation, far outside the 1.5–22 km range of the data, and real outstation trips follow a different tariff.'],
+ ['What does a correlation coefficient of 0.98 mean? Does it prove that distance causes the fare?','It means a very strong, rising straight-line relationship. Correlation alone does not prove cause and effect, although here we know the fare rule does depend on distance.']];
+document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var E=eyeTyped(),F=finalModel(),rs=testRows(),st=stats(TE.x,TE.y);
+ var dropped=Object.keys(S.keep).map(function(i){var r=D.rows[i];return '<tr><td>'+r.id+'</td><td>'+(r.d===''?'blank':r.d)+'</td><td>'+r.dur+'</td><td>'+(r.fare===''?'blank':r.fare)+'</td><td>'+REASONS.filter(function(o){return o[0]===S.keep[i]})[0][1].replace('Drop · ','')+'</td></tr>'}).join('');
+ var runs=S.runs.map(function(r,i){var s=num(r.s);return '<tr><td>'+(i+1)+'</td><td>'+r.lr+'</td><td>'+r.ep+'</td><td>'+(r.m||'')+'</td><td>'+(r.c||'')+'</td><td>'+(r.s||'')+'</td><td>'+(isNaN(s)?'':(s/NTEST).toFixed(1))+'</td><td>'+(isNaN(s)?'':Math.sqrt(s/NTEST).toFixed(2))+'</td><td>'+(r.t.conv?'yes':'no')+'</td></tr>'}).join('');
+ var tests=TE.x.map(function(x,i){var r=rs[i];return '<tr><td>'+(i+1)+'</td><td>'+TE.id[i]+'</td><td>'+x.toFixed(1)+'</td><td>'+TE.y[i]+'</td><td>'+(r?r.p:'')+'</td><td>'+(r?r.e.toFixed(1):'')+'</td><td>'+(r?(r.e*r.e).toFixed(1):'')+'</td></tr>'}).join('');
+ var s=rs.every(Boolean)?rs.reduce(function(a,r){return a+r.e*r.e},0):null;
+ var img='';try{if(F)img+='<img src="'+$('g1').toDataURL()+'">';if(S.runs.length>=2)img+='<img src="'+$('g2').toDataURL()+'">';if(testGood()===NTEST)img+='<img src="'+$('g3').toDataURL()+'">'}catch(e){}
+ $('record').innerHTML='<h1>Experiment: Linear regression — predicting a cab fare from distance</h1><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll no.: ______ &nbsp; Date: ___________ &nbsp; Dataset: rides.csv ('+D.city+')</p>'+
+  '<h2>Aim</h2><p>To clean a dataset of cab rides, fit a straight line to fare against distance by eye and by training a linear regression model with gradient descent, and to evaluate the model on unseen test rides using MSE, RMSE and R².</p>'+
+  '<h2>Apparatus / requirements</h2><p>Computer with a browser, ride log rides.csv (45 rides), graph paper, scale, calculator, practical file. (Python 3 with pandas and scikit-learn to repeat it in code.)</p>'+
+  '<h2>Theory</h2><p>Simple linear regression: ŷ = m·x + c. Residual e = y − ŷ. Least squares: m = Σ(x − x̄)(y − ȳ) ÷ Σ(x − x̄)², c = ȳ − m·x̄. Gradient descent: m ← m − α(2/n)Σ(ŷ − y)x, c ← c − α(2/n)Σ(ŷ − y). MSE = SSE ÷ n, RMSE = √MSE, R² = 1 − SSE ÷ Σ(y − ȳ)².</p>'+
+  '<h2>Observations</h2><p><b>Table 1 · Dataset card:</b> records in raw file = '+(S.ds.n||'____')+'; rows dropped = '+(S.ds.d||'____')+'; clean records = '+(S.ds.c||'____')+'; target = '+(S.ds.t==='fare'?'Fare':S.ds.t||'____')+'; chosen feature = '+(S.ds.f==='d'?'Distance':S.ds.f==='dur'?'Duration':'____')+'; r = '+(S.ds.r||'____')+'.</p>'+
+  (dropped?'<table><tr><th>Dropped ride</th><th>Distance</th><th>Duration</th><th>Fare</th><th>Reason</th></tr>'+dropped+'</table>':'')+
+  '<p><b>Table 2 · Line by eye:</b> A (2 km, ₹'+(S.eye.a||'___')+'), B (22 km, ₹'+(S.eye.b||'___')+'); slope m = '+(E?f2(E.m):'____')+' ₹/km; intercept c = ₹'+(E?f2(E.c):'____')+'.</p>'+
+  '<p><b>Table 3 · Training runs</b></p><table><tr><th>No.</th><th>α</th><th>Epochs</th><th>m (₹/km)</th><th>c (₹)</th><th>Test SSE</th><th>Test MSE</th><th>Test RMSE</th><th>Converged</th></tr>'+runs+'</table>'+
+  '<p><b>Table 4 · Testing</b> (model ŷ = '+(F?f2(F.m)+'x + '+f2(F.c):'________')+')</p><table><tr><th>No.</th><th>Ride</th><th>x (km)</th><th>y (₹)</th><th>ŷ (₹)</th><th>e (₹)</th><th>e²</th></tr>'+tests+'</table>'+
+  (s!==null?'<p>SSE = '+s.toFixed(1)+' ₹²; MSE = '+(s/NTEST).toFixed(1)+' ₹²; RMSE = ₹'+Math.sqrt(s/NTEST).toFixed(2)+'; R² = '+(1-s/st.syy).toFixed(3)+'.</p>':'')+
+  '<h2>Graphs</h2>'+(img||'<p>(Plot fare against distance with your line, the loss curves and the residual plot on graph paper.)</p>')+
+  '<h2>Result</h2><p>Slope by eye = '+$('rE').textContent+'. Trained model: ŷ = '+(F?f2(F.m)+'x + '+f2(F.c):'____')+' (m = '+$('rM').textContent+', c = '+$('rC').textContent+'). Test RMSE = '+$('rR').textContent+', R² = '+$('rR2').textContent+'. Predicted fare for a 12 km ride = '+$('rP').textContent+'.</p>'+
+  '<h2>Precautions</h2><ol><li>Data was cleaned before training and the reason for each dropped row was recorded.</li><li>Test rides were never used for fitting or training.</li><li>The line by eye was balanced, with points on both sides along its length.</li><li>The learning rate was small enough for the loss to fall, and training ran until the loss levelled off.</li><li>Units were written with every value.</li></ol>'+
+  '<h2>Limitations</h2><ol><li>Fares also depend on waiting time, traffic, tolls and route, so points scatter about the line.</li><li>Only 32 training and 8 test rides: estimates and RMSE change with the split.</li><li>The model is not valid far outside 1.5–22 km (extrapolation).</li><li>The dataset is simulated from a hidden fare rule with random variation.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function renderAll(){buildSheet();buildSelF();buildPaper();renderT2();renderRuns();buildTest();
+ ['dsN','dsD','dsC','dsT','dsF','dsR'].forEach(function(id){var k=id.slice(2).toLowerCase();$(id).value=S.ds[k]||'';$(id).classList.remove('bad','good')});
+ ['yA','yB'].forEach(function(id){$(id).value=S.eye[id==='yA'?'a':'b']||'';$(id).classList.remove('bad','good')});
+ ['fbDs','fbEye','fbRuns','fbTest'].forEach(function(id){$(id).innerHTML=''});
+ setStep(S.cleanOK?S.step:0)}
+if(/[?&]debug/.test(location.search))window.__lab={S:S,get D(){return D},get LS(){return LS},TR:function(){return TR},TE:function(){return TE},trainGD:trainGD,finalModel:finalModel,setStep:setStep};
+renderAll();
+})();
+</script>
+</body>
+</html>
