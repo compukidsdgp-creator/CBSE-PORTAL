@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>CSV Row and Column Explorer — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Real Python CSV lab: write students.csv with csv.writer, read it row by row with csv.reader, search a roll, total a column and measure each line byte by byte.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-54.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSV row and column explorer in Python — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-54.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["CSV files in Python","csv.writer(), writerow() and writerows()","csv.reader() and reading rows","Skipping the header row with next()","Searching a record in a CSV file","Totalling a column of a CSV file","Why open() needs newline=\"\" for CSV files","Quoting of fields that contain a comma"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab code{background:#1d2c45;color:#ffe9a8}
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:#93a6bf}
+.py{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#c9d6e6;background:#101a2b;border:1px solid #23344d;border-radius:99px;padding:5px 12px}
+.py i{width:9px;height:9px;border-radius:50%;background:#6b7a90;display:inline-block}
+.py.load i{background:#e8cc6a;animation:blink 1s infinite}.py.ok i{background:#4cc2a4}.py.bad i{background:#ff8a80}
+@keyframes blink{50%{opacity:.25}}
+.row2{display:grid;grid-template-columns:1fr 360px;gap:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* editor */
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+#code{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;min-height:640px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+.ed:focus-within{border-color:var(--gold)}
+.lock{margin-top:8px;border:1px dashed #3a5276;border-radius:12px;padding:8px 12px;font:13px/1.55 'JetBrains Mono',monospace;color:#9fb3cc;background:#0d1524;overflow-x:auto;white-space:pre}
+.lock b{font-family:Inter,sans-serif;color:#e8cc6a;font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px;white-space:normal}
+.cardops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.op{font:700 13px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:8px;background:#182a45;border:1px solid #33496a;color:#dfe8f3}
+.op.cur{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+.hintbox li{margin-left:18px}
+.rcw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rc{width:100%;border-collapse:collapse;font:13px/1.5 'JetBrains Mono',monospace;margin-top:4px}
+.rc th{font:700 12px Inter,sans-serif;color:#93a6bf;text-align:left;padding:4px 6px;border-bottom:1px solid #23344d}
+.rc td{padding:5px 6px;border-top:1px solid #1e2d44;color:#dfe8f3;white-space:nowrap}
+.rc tr.tg td{color:#ffe9a8}
+/* trace */
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button:hover{background:#21385c}.ctrl button:active{transform:translateY(1px)}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.now{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.84rem;margin-top:4px;color:#c9d6e6}
+.now .mono{background:#0a101b;border:1px solid #2b3e5a;border-radius:8px;padding:4px 10px;color:#ffe9a8;overflow-x:auto;max-width:100%;white-space:pre}
+.tgrid{display:grid;grid-template-columns:1fr 470px;gap:12px;margin-top:12px}
+@media(max-width:1060px){.tgrid{grid-template-columns:1fr 400px}}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}.tgrid .memp{order:-1}}
+.cv{overflow-x:auto;max-height:430px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch;position:relative}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.drv{background:rgba(232,204,106,.05);color:#b9c7d8}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.cv li.cur::before{color:var(--gold2);font-weight:700}
+.cv li.err{background:rgba(255,100,80,.18);box-shadow:inset 4px 0 0 #ff6b57}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:4px 2px 0}
+.card .swipe{color:var(--muted)}
+@media(max-width:700px){.swipe{display:block}}
+#con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:110px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#con .new{color:#ffe9a8;background:rgba(232,204,106,.12)}
+#con .err{color:#ffab9e}
+#con .dim{color:#5f7390}
+/* students.csv: the bytes of the text file */
+.hxwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#05080e;border:1px solid #1f2d42;padding:8px 6px 10px;max-height:420px;overflow-y:auto}
+.hx{font:14px/1 'JetBrains Mono',monospace;min-width:max-content}
+.hr{display:flex;align-items:stretch;white-space:nowrap}
+.hr.hd{color:#56688a;font-size:12px;border-bottom:1px solid #1f2d42;margin-bottom:4px}
+.hr .off{flex:0 0 40px;text-align:right;padding:7px 8px 7px 0;color:#7f93b0;font-size:12px}
+.hr .b{flex:0 0 26px;text-align:center;padding:7px 0;color:#e6efff;position:relative;border-radius:3px}
+.hr.hd .b{color:#56688a;padding-top:2px;padding-bottom:6px;font-size:12px}
+.b.cm{color:#ffd35c;font-weight:700}.b.qt{color:#ff9d7a;font-weight:700}.b.nl{color:#7fb4ff;font-size:12px}.b.sp{color:#56688a}
+.b.r0{background:rgba(232,204,106,.14)}.b.r1{background:rgba(95,168,255,.16)}
+.b.mv{background:rgba(232,204,106,.5)!important;color:#fff}
+.b.wr{background:rgba(76,194,164,.5)!important;color:#fff}
+.b.eof{color:#ff8a80;font-size:12px;box-shadow:inset 3px 0 0 #ff4d4d}
+.hxleg{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:#93a6bf;margin-top:8px}
+.hxleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.hxleg b{font-family:'JetBrains Mono',monospace}
+.hxread{font:13px/1.5 'JetBrains Mono',monospace;color:#ffe9a8;margin-top:6px;min-height:1.5em}
+.recs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.recs span{font:700 12px 'JetBrains Mono',monospace;border-radius:6px;padding:4px 8px;border:1px solid #33496a;color:#dfe8f3}
+.recs span.r0{background:rgba(232,204,106,.16)}.recs span.r1{background:rgba(95,168,255,.17)}
+/* rows × columns (what csv.reader sees) */
+.shwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #1f2d42;background:#0a101b;margin-top:6px}
+table.sh{border-collapse:collapse;font:13px/1.4 'JetBrains Mono',monospace;min-width:100%}
+.sh th{font:700 12px 'JetBrains Mono',monospace;color:#7f93b0;background:#0d1524;padding:6px 8px;border:1px solid #1f2d42;white-space:nowrap}
+.sh td{padding:6px 8px;border:1px solid #1f2d42;color:#dfe8f3;white-space:nowrap}
+.sh tr.hit td,.sh tr.hit th{background:rgba(232,204,106,.18);color:#fff}
+.sh td.ch,.sh th.ch{background:rgba(95,168,255,.18)}
+.sh td.x{background:rgba(232,204,106,.55)!important;color:#0b1320;font-weight:700}
+.sh tr.hd td{color:#9fb3cc;font-style:italic}
+.fh{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.fh span{font:700 12px 'JetBrains Mono',monospace;background:#182a45;border:1px solid #33496a;border-radius:6px;padding:4px 8px;color:#dfe8f3}
+.fh span.cl{opacity:.6;text-decoration:line-through}
+.locals{width:100%;border-collapse:collapse;font:13px/1.5 'JetBrains Mono',monospace;margin-top:8px}
+.locals td{border-top:1px solid #1e2d44;padding:5px 6px;color:#dfe8f3;word-break:break-all}
+.locals td:first-child{color:#8fc1ff;width:30%;word-break:normal}
+.frames{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:#93a6bf;margin-top:6px}
+.frames span{font:700 12px 'JetBrains Mono',monospace;background:#182a45;border:1px solid #33496a;border-radius:6px;padding:3px 8px;color:#dfe8f3}
+.frames span:last-child{border-color:var(--gold);color:#ffe9a8}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:960px;font-size:.88rem}
+.obs th,.obs td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs tfoot td{font-weight:800;background:var(--soft);font-family:'JetBrains Mono',monospace}
+.obs input,.sx input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:.95rem;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:40px;width:70px;text-align:center}
+.obs input.wide,.sx input.wide{width:120px}
+.obs input.xw{width:190px}
+.obs input.bad,.sx input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good,.sx input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.sx{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;font-size:.9rem;align-items:center}
+.sx label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green);grid-column:1/-1}
+.rbox.true b{font-size:.95rem;white-space:pre-wrap;display:block;margin-top:4px}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.95rem;overflow-x:auto}
+pre.py3{font:13.5px/1.55 'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.mt{overflow-x:auto}
+table.modes{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
+.modes th,.modes td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.modes th{background:var(--soft);font-size:.8rem}
+.modes td:first-child{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two>div{min-width:0}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .rowB{animation:rowscan 6s steps(1) infinite}
+@keyframes rowscan{0%{transform:translate(0,0)}25%{transform:translate(0,22px)}50%{transform:translate(0,44px)}75%{transform:translate(0,66px)}100%{transform:translate(0,0)}}
+.sceneB .lineB{animation:linescan 6s steps(1) infinite}
+@keyframes linescan{0%{transform:translate(0,0)}25%{transform:translate(0,21px)}50%{transform:translate(0,42px)}75%{transform:translate(0,63px)}100%{transform:translate(0,0)}}
+.sceneB .flowB{stroke-dasharray:6 7;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.sceneB .cardB{animation:lift 3.2s ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(-5px)}}
+.sceneB .litB{animation:lit 1.6s ease-in-out infinite alternate}
+@keyframes lit{from{opacity:.25}to{opacity:.85}}
+.sceneB .cur{animation:blink 1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.sceneB .rowB,.sceneB .lineB,.sceneB .flowB,.sceneB .cardB,.sceneB .litB,.sceneB .cur,.py.load i{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.labbar,.op,.frames span,.note,.tab small,.hv .chips span,.crumb,.fh span,.swipe,.hxleg,.recs span,.rc th,.hr .off,.hr.hd,.hr.hd .b,.b.nl,.b.eof,.sh th{font-size:12px}
+ #code,.obs input,.sx input{font-size:16px}.gut{font-size:16px}
+ #code{min-height:600px}.lock{font-size:13px}.ctrl button{font-size:.8rem}
+ .lab{padding:10px}.panel{padding:10px}.hr .b{flex-basis:25px}.hr .off{flex-basis:34px;padding-right:6px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › CSV rows &amp; columns</nav>
+   <div class="eyebrow">Experiment · Python editor + students.csv</div>
+   <h1><span class="g1">CSV Files</span><span class="g2">rows and columns with Python's csv module</span></h1>
+   <p>Complete three CSV functions, run them in real Python inside your browser and watch students.csv being written line by line, then read back as rows and columns. Measure every line, search a roll number and total a column like a practical file.</p>
+   <div class="chips"><span>Class 12 · CS 083 · File handling</span><span>Practical file: CSV write, search &amp; column total</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Open the editor ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a414b"/><stop offset="1" stop-color="#1b1f26"/></linearGradient>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a525d"/><stop offset=".5" stop-color="#b9c1cc"/><stop offset="1" stop-color="#4a525d"/></linearGradient>
+ <linearGradient id="b-paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf7ea"/><stop offset="1" stop-color="#e3dbc3"/></linearGradient>
+ <linearGradient id="b-disk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a40"/><stop offset="1" stop-color="#0b121e"/></linearGradient>
+ <radialGradient id="b-scr" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#13213a"/><stop offset="1" stop-color="#070c15"/></radialGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".33"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="b-lamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<ellipse cx="210" cy="160" rx="240" ry="150" fill="url(#b-glow)"/>
+<ellipse cx="590" cy="150" rx="190" ry="140" fill="url(#b-lamp)"/>
+<!-- monitor with the Python editor -->
+<path d="M180 270 h60 l14 30 h-88z" fill="url(#b-steel)"/>
+<rect x="20" y="38" width="380" height="234" rx="12" fill="url(#b-bez)" stroke="#59626e"/>
+<rect x="32" y="50" width="356" height="206" rx="4" fill="url(#b-scr)"/>
+<rect x="32" y="50" width="356" height="18" fill="#1b2638"/><circle cx="44" cy="59" r="3.5" fill="#ff6b57"/><circle cx="56" cy="59" r="3.5" fill="#e8cc6a"/><circle cx="68" cy="59" r="3.5" fill="#4cc2a4"/>
+<text x="210" y="63" fill="#8ea2bd" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">csv_lab.py — Python 3.12</text>
+<g font-family="JetBrains Mono,monospace" font-size="12.5">
+ <text x="44" y="90"><tspan fill="#ff9d7a">import</tspan><tspan fill="#d7e1ee"> csv</tspan></text>
+ <text x="44" y="114"><tspan fill="#ff9d7a">with</tspan><tspan fill="#d7e1ee"> open(fname, </tspan><tspan fill="#9ff0d0">"w"</tspan><tspan fill="#d7e1ee">, newline=</tspan><tspan fill="#9ff0d0">""</tspan><tspan fill="#d7e1ee">) </tspan><tspan fill="#ff9d7a">as</tspan><tspan fill="#d7e1ee"> f:</tspan></text>
+ <text x="70" y="136" fill="#d7e1ee">w = csv.<tspan fill="#8fc1ff">writer</tspan>(f)</text>
+ <text x="70" y="158" fill="#d7e1ee">w.<tspan fill="#8fc1ff">writerows</tspan>(rows)</text>
+ <rect class="litB" x="62" y="145" width="190" height="19" rx="3" fill="#e8cc6a" opacity=".2"/>
+ <text x="44" y="190" fill="#5f7390">&gt;&gt;&gt; row[1]</text>
+ <text x="44" y="214" fill="#7fe0b8">'Asha'</text><rect class="cur" x="96" y="203" width="7" height="14" fill="#e8cc6a" opacity=".8"/>
+ <text x="44" y="240" fill="#5f7390"># every field comes back as a string</text>
+</g>
+<rect x="90" y="306" width="240" height="16" rx="4" fill="#2d333c" stroke="#59626e"/>
+<path d="M100 314h220" stroke="#59626e" stroke-dasharray="10 4" stroke-width="5"/>
+<!-- spreadsheet card: rows × columns, with a row being read and column [3] chosen -->
+<g class="cardB">
+ <rect x="440" y="28" width="300" height="112" rx="6" fill="#000" opacity=".25" transform="translate(5 5)"/>
+ <rect x="440" y="28" width="300" height="112" rx="6" fill="url(#b-paper)"/>
+ <rect x="440" y="28" width="300" height="22" rx="6" fill="#e7dfc7"/>
+ <rect x="668" y="28" width="72" height="112" fill="#5fa8ff" opacity=".2"/>
+ <rect class="rowB" x="440" y="50" width="300" height="22" fill="#e8cc6a" opacity=".45"/>
+ <path d="M440 50h300M440 72h300M440 94h300M440 116h300M494 28v112M560 28v112M668 28v112" stroke="#b9af93" stroke-width="1"/>
+ <g font-family="JetBrains Mono,monospace" font-size="12" fill="#2a2418">
+  <text x="452" y="44" font-weight="700" fill="#5a4d2e">Roll</text><text x="506" y="44" font-weight="700" fill="#5a4d2e">Name</text><text x="572" y="44" font-weight="700" fill="#5a4d2e">City</text><text x="680" y="44" font-weight="700" fill="#5a4d2e">Marks</text>
+  <text x="452" y="66">12</text><text x="506" y="66">Asha</text><text x="572" y="66">Pune</text><text x="680" y="66">78</text>
+  <text x="452" y="88">5</text><text x="506" y="88">Kabir</text><text x="572" y="88">Vashi, Navi…</text><text x="680" y="88">64</text>
+  <text x="452" y="110">31</text><text x="506" y="110">Riya</text><text x="572" y="110">Kochi</text><text x="680" y="110">55</text>
+  <text x="452" y="132">8</text><text x="506" y="132">Om</text><text x="572" y="132">Patna</text><text x="680" y="132">90</text>
+ </g>
+</g>
+<path class="flowB" d="M590 146 V176" stroke="#e8cc6a" stroke-width="2.5" fill="none"/>
+<path d="M582 172 l8 10 l8 -10z" fill="#e8cc6a"/>
+<text x="600" y="166" fill="#e8cc6a" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">csv.writer</text>
+<!-- students.csv: plain text, one line per row, commas and \r\n -->
+<rect x="420" y="188" width="330" height="104" rx="10" fill="url(#b-disk)" stroke="#33496a"/>
+<text x="432" y="205" fill="#93a6bf" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">students.csv · text · newline=""</text>
+<rect class="lineB" x="428" y="212" width="314" height="19" rx="3" fill="#e8cc6a" opacity=".16"/>
+<g font-family="JetBrains Mono,monospace" font-size="12" fill="#e6efff">
+ <text x="436" y="226">Roll<tspan fill="#ffd35c">,</tspan>Name<tspan fill="#ffd35c">,</tspan>City<tspan fill="#ffd35c">,</tspan>Marks<tspan fill="#7fb4ff">\r\n</tspan></text>
+ <text x="436" y="247">12<tspan fill="#ffd35c">,</tspan>Asha<tspan fill="#ffd35c">,</tspan>Pune<tspan fill="#ffd35c">,</tspan>78<tspan fill="#7fb4ff">\r\n</tspan></text>
+ <text x="436" y="268">5<tspan fill="#ffd35c">,</tspan>Kabir<tspan fill="#ffd35c">,</tspan><tspan fill="#ff9d7a">"</tspan>Vashi, Navi Mumbai<tspan fill="#ff9d7a">"</tspan><tspan fill="#ffd35c">,</tspan>64<tspan fill="#7fb4ff">\r\n</tspan></text>
+ <text x="436" y="289">31<tspan fill="#ffd35c">,</tspan>Riya<tspan fill="#ffd35c">,</tspan>Kochi<tspan fill="#ffd35c">,</tspan>55<tspan fill="#7fb4ff">\r\n</tspan></text>
+</g>
+<g class="lineB"><path d="M424 216 l0 10 l6 -5z" fill="#ff4d4d"/></g>
+<text x="210" y="28" class="tB">PYTHON EDITOR</text><text x="590" y="20" class="tB" style="font-size:11px">ROWS × COLUMNS</text><text x="585" y="312" class="tB" style="font-size:11px">STUDENTS.CSV · ONE LINE PER ROW</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Complete 7 blanks</li><li><b>2</b>Run &amp; trace students.csv</li><li><b>3</b>Measure lines &amp; graph</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Python editor, students.csv byte view and rows-and-columns view">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="code" role="tab" type="button"><b>Step 1 · Complete the code</b><small>Fill the 7 blanks, then run the tests</small></button>
+   <button class="tab" data-mode="trace" role="tab" type="button"><b>Step 2 · Run &amp; trace students.csv</b><small>Watch every line being written and read</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labbar"><span class="py" id="py"><i></i><span id="pyTxt">Python not loaded yet</span></span><span>File card <b class="mono" id="taskId" style="color:#e8cc6a">C-?</b> · your code really runs in Python (Pyodide)</span></div>
+
+  <div id="codeMode" class="row2">
+   <div class="panel">
+    <h4><span>csv_lab.py — your functions</span><span>edit freely</span></h4>
+    <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea></div>
+    <div class="lock" id="lockBox"></div>
+   </div>
+   <div class="panel">
+    <h4><span>Test bench</span><span id="testTag">not run</span></h4>
+    <div class="tools" style="margin-top:0">
+     <button class="btn gold" id="runTests" type="button">▶ Run tests</button>
+     <button class="btn ghost" id="hintBtn" type="button">💡 Hint</button>
+     <button class="btn ghost" id="resetCode" type="button">↺ Reset code</button>
+    </div>
+    <div class="hintbox" id="hints" hidden></div>
+    <ul class="tests" id="tests"></ul>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+    <h4 style="margin-top:12px"><span>Program output (tests)</span></h4>
+    <pre id="tout" style="font:13px/1.5 'JetBrains Mono',monospace;background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:8px 10px;min-height:48px;max-height:160px;overflow:auto;white-space:pre-wrap;color:#cfe3d5"></pre>
+    <h4 style="margin-top:12px"><span>Rows on this file card</span><span id="cardTag"></span></h4>
+    <div class="rcw"><table class="rc" id="cardRecs"></table></div>
+    <p class="note" style="color:#93a6bf;margin-top:6px" id="cardNote"></p>
+   </div>
+  </div>
+
+  <div id="traceMode" hidden>
+   <div class="panel">
+    <h4><span id="opNow">Statement – of –</span><span id="stepNow">step 0 / 0</span></h4>
+    <div class="cardops" id="cardOps"></div>
+    <div class="tools" style="margin:0 0 10px">
+     <button class="btn gold" id="runTrace" type="button">▶ Run &amp; record trace</button>
+     <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+     <span style="flex:1"></span>
+     <button class="btn ghost" id="newTask" type="button">↺ New file card</button>
+    </div>
+    <div class="msg" id="msg2" aria-live="polite" style="margin:0 0 8px"></div>
+    <div class="ctrl" id="ctrl">
+     <button type="button" data-a="op-" aria-label="Previous file event">⏮ row</button>
+     <button type="button" data-a="ln-" aria-label="Previous step">◀ step</button>
+     <button type="button" data-a="play" class="play" id="playBtn" aria-label="Play">▶ play</button>
+     <button type="button" data-a="ln+" aria-label="Next step">step ▶</button>
+     <button type="button" data-a="op+" aria-label="Next file event">row ⏭</button>
+    </div>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Trace step">
+    <div class="now"><span>Next line to run:</span><span class="mono" id="nowLine">—</span></div>
+   </div>
+   <div class="tgrid">
+    <div style="min-width:0">
+     <div class="panel">
+      <h4><span>Code (current line highlighted)</span><span>arrow keys step</span></h4>
+      <div class="cv" id="cv" tabindex="0" aria-label="Program trace"><ol id="cvl"></ol></div>
+      <div class="swipe">⟷ swipe the code sideways for long lines</div>
+     </div>
+     <div class="panel" style="margin-top:12px">
+      <h4><span>Console (output so far)</span><span id="conTag"></span></h4>
+      <pre id="con"></pre>
+     </div>
+    </div>
+    <div class="panel memp">
+     <h4><span>students.csv · bytes on the disk</span><span id="flTag"></span></h4>
+     <div class="hxwrap" id="hxwrap"><div class="hx" id="hx"></div></div>
+     <div class="swipe">⟷ swipe the bytes sideways if they are cut off</div>
+     <div class="hxleg"><span><b style="color:#ffd35c">,</b> delimiter</span><span><b style="color:#ff9d7a">"</b> quote</span><span><b style="color:#7fb4ff">\r\n</b> end of line (2 bytes)</span><span><b style="color:#56688a">·</b> space</span><span><i style="background:rgba(76,194,164,.6)"></i>just written</span><span><i style="background:rgba(232,204,106,.6)"></i>line just read</span></div>
+     <p class="note" style="color:#93a6bf;margin-top:6px">Byte position = row number (left) + column number (top). Positions start at 0. <b style="color:#ff8a80">EOF</b> marks the end of the file.</p>
+     <div class="hxread" id="hxread"></div>
+     <div class="recs" id="recs"></div>
+     <h4 style="margin-top:12px"><span>What csv.reader sees · rows × columns</span><span id="shTag"></span></h4>
+     <div class="shwrap"><table class="sh" id="sheet"></table></div>
+     <div class="swipe">⟷ swipe the rows sideways</div>
+     <div class="fh" id="handles"></div>
+     <div class="frames" id="frames"></div>
+     <table class="locals" id="locals"></table>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 6</span></h2>
+  <p class="lead">Fill one row for each <b>data</b> line of <span class="mono">students.csv</span> (line 2 onwards; line 1 is the header). <b>Start byte</b> is the position of the first character of the line and <b>end byte</b> is the position just after its <span class="mono">\r\n</span> (where the next line, or EOF, begins). Read both from the byte view (row + column). Copy the four fields from the rows printed by the last loop of the program.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Line<br>no.</th><th>Start<br>byte</th><th>End<br>byte</th><th>Line size (bytes)<br>= end − start</th><th>row[0]<br>Roll</th><th>row[1]<br>Name</th><th>row[2]<br>City</th><th>row[3]<br>Marks</th><th>Characters in<br>the 4 fields</th></tr></thead>
+   <tbody id="tb"></tbody>
+   <tfoot id="tf"></tfoot>
+  </table></div>
+  <div class="swipe">⟷ swipe the table sideways</div>
+  <div class="sx" id="sx"></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">The first graph appears after 5 correct rows; the column chart is drawn from the marks you have typed.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="600" height="450"></canvas><figcaption><b>Line size vs characters in the fields.</b> Lines without quotes lie on a straight line: its slope is bytes per character and its y-intercept is the fixed bytes every line adds (commas + \r\n). A line whose field was quoted sits above it — read how far.</figcaption></figure>
+   <figure><canvas id="g2" width="600" height="450"></canvas><figcaption><b>Column 3 (Marks) of students.csv.</b> One bar per data row from your table, with the mean marked. Its total is what <span class="mono">column_total(fname, 3)</span> should print.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Size of students.csv (table)</small><b id="rT">—</b></div>
+   <div class="rbox"><small>Data rows (header not counted)</small><b id="rN">—</b></div>
+   <div class="rbox"><small>Row found for roll</small><b id="rS">—</b></div>
+   <div class="rbox"><small>Total of column 3 (your table)</small><b id="rC">—</b></div>
+   <div class="rbox"><small>Fixed bytes per line (intercept)</small><b id="rG1">—</b></div>
+   <div class="rbox"><small>Bytes per character (slope)</small><b id="rG2">—</b></div>
+   <div class="rbox"><small>Extra bytes on the quoted line</small><b id="rG3">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Python's actual students.csv</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal Python's actual file</button><span class="note" id="err"></span></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To write a Python program that (a) creates a CSV file <code>students.csv</code> with a header row and student records [roll number, name, city, marks] using <code>csv.writer</code>, (b) searches the file for a given roll number and displays that row, or a suitable message if it is not found, and (c) finds the total of a given column (the marks) by reading the file with <code>csv.reader</code>.</p>
+    <h3>Requirements</h3>
+    <p>A computer or phone with a web browser; Python 3 (here Python 3.12 running in the browser through Pyodide) with its standard <code>csv</code> module; the records on this session's file card.</p>
+    <h3>Theory</h3>
+    <p>A <b>CSV</b> (comma-separated values) file is a <b>text file</b> that stores a table: each <b>line</b> is one <b>row</b> (record), and the <b>fields</b> (columns) in a line are separated by a <b>delimiter</b>, normally a comma. The first line usually holds the column names (the <b>header</b>). Because it is plain text, the same file opens in Notepad, in a spreadsheet such as Excel or LibreOffice Calc, and in Python.</p>
+    <ul>
+     <li><code>import csv</code>, then open the file in text mode with <code>newline=""</code>: <code>open("students.csv", "w", newline="")</code>.</li>
+     <li><code>w = csv.writer(f)</code> makes a writer object. <code>w.writerow(lst)</code> writes <b>one</b> row; <code>w.writerows(list_of_lists)</code> writes many rows at once. Numbers are written as their text, so 78 becomes the two characters <code>7</code> <code>8</code>.</li>
+     <li><code>r = csv.reader(f)</code> makes a reader object. Looping <code>for row in r:</code> gives each line as a <b>list of strings</b>, so <code>row[0]</code> is the first column and <code>row[3]</code> the fourth. <code>next(r)</code> reads one row and is used to skip the header. <code>r.line_num</code> counts the lines read so far.</li>
+     <li>Every field read back is a <b>string</b>: <code>row[0] == 15</code> is always <code>False</code>; compare with <code>str(15)</code> or convert with <code>int(row[0])</code> before doing arithmetic.</li>
+    </ul>
+    <div class="mt"><table class="modes">
+     <tr><th>Mode</th><th>Meaning for a CSV file</th><th>If the file is missing</th></tr>
+     <tr><td>"r"</td><td>read rows with csv.reader (default)</td><td>FileNotFoundError</td></tr>
+     <tr><td>"w"</td><td>write; old contents erased</td><td>creates it</td></tr>
+     <tr><td>"a"</td><td>add rows at the end, old rows kept</td><td>creates it</td></tr>
+     <tr><td>"r+"</td><td>read and write, nothing erased</td><td>FileNotFoundError</td></tr>
+    </table></div>
+    <p><b>Why <code>newline=""</code>?</b> <code>csv.writer</code> ends every row with the two characters <code>\r\n</code> itself. Without <code>newline=""</code>, Windows would turn that <code>\n</code> into <code>\r\n</code> again, the file would get <code>\r\r\n</code>, and a blank row appears between records when it is read. With <code>newline=""</code> the file gets exactly what the csv module writes, on every computer.</p>
+    <p><b>Quoting.</b> If a field itself contains the delimiter, such as the city <code>Vashi, Navi Mumbai</code>, the writer puts double quotes around it (<code>"Vashi, Navi Mumbai"</code>) so the comma inside is not taken as a separator. The reader removes the quotes again.</p>
+    <p><b>Size of one line.</b> All characters here are English letters, digits, commas and spaces, so each takes 1 byte. A data line with 4 fields has 3 commas and ends with \r\n (2 bytes), so</p>
+    <p class="eq">line size = (characters in the 4 fields) + 3 + 2 bytes &nbsp;·&nbsp; +2 more if a field is quoted</p>
+    <p class="eq">file size = sum of all line sizes (header line included)</p>
+    <p>A graph of line size against characters in the fields is therefore a straight line with slope 1 byte per character and intercept 5 bytes; a line with a quoted field lies 2 bytes above it. Rows of a CSV file have different lengths, so — unlike a binary file of fixed-size records — a row cannot be changed in place; the whole file is rewritten.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Read the starter program. The functions <code>write_csv()</code>, <code>search()</code> and <code>column_total()</code> have seven blanks <code>___</code>.</li>
+     <li>Fill each blank with the right file mode, csv function, writer method, comparison or conversion.</li>
+     <li>Press <b>Run tests</b>. Your code runs in real Python on small test files; read any error and its line number, correct the code and run again until every test passes.</li>
+     <li>Open Step 2 and press <b>Run &amp; record trace</b>. The locked file card writes this session's header and six rows to <code>students.csv</code>, searches two roll numbers, totals column 3 and then prints every row of the file.</li>
+     <li>Step through the trace. <b>row ⏭</b> jumps to the next time the file changes or the reader takes a line. Watch the bytes being written (green), the line just read (gold), and the rows × columns view.</li>
+     <li>For each data line, read its start byte and end byte from the byte view, and copy its four fields from the rows printed in the console.</li>
+     <li>Fill the search results and the column total, press <b>Check my table</b>, correct any flagged readings, then study the graphs and compare with Python's actual file.</li>
+    </ol>
+    <h3>Program (complete version)</h3>
+    <pre class="py3">import csv
+
+def write_csv(fname, header, rows):
+    with open(fname, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+def search(fname, roll):
+    with open(fname, "r", newline="") as f:
+        r = csv.reader(f)
+        next(r)
+        for row in r:
+            if row[0] == str(roll):
+                return row
+    return None
+
+def column_total(fname, col):
+    total = 0
+    with open(fname, "r", newline="") as f:
+        r = csv.reader(f)
+        next(r)
+        for row in r:
+            total = total + int(row[col])
+    return total</pre>
+    <p class="note">Shown for revision. Try the lab before you look.</p>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Always open a CSV file with <code>newline=""</code>, both for writing and for reading.</li>
+     <li>Use <code>"w"</code> only to create the file: it erases every row already in it. Use <code>"a"</code> to add rows.</li>
+     <li>Use <code>writerow()</code> for one row (a list of fields) and <code>writerows()</code> for a list of rows; passing a list of rows to <code>writerow()</code> writes them as one strange row.</li>
+     <li>Skip the header row with <code>next(r)</code> before doing arithmetic on the data rows.</li>
+     <li>Remember that every field read back is a string: convert with <code>int()</code> or <code>float()</code> before adding, and compare roll numbers as strings or after conversion.</li>
+     <li>Close the file (or use <code>with</code>) so that the rows are really written to the disk.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>Byte counts assume 1 byte per character, which is true for English letters, digits and punctuation. Names written in Hindi or with accents take 2–3 bytes per character in UTF-8.</li>
+     <li>CSV stores no data types: the program must know which columns are numbers. A missing or extra comma in a hand-edited file shifts every later column.</li>
+     <li>To show the file live, the lab flushes Python's write buffer after every step. A normal program may keep the rows in memory until <code>close()</code>.</li>
+     <li>The trace follows only the lines in the editor; <code>writerows()</code> and each <code>next()</code> run in one step. A run is stopped after 6000 steps so an endless loop cannot freeze the page.</li>
+     <li>The first run downloads Python (a few megabytes), so it needs an internet connection. students.csv lives in the browser's memory, not on your device.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about CSV files. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 Class 12 CS mock papers</a></li>
+   <li><a href="../../../resources/cs-xii.html">📘 Class 11 &amp; 12 CS portal</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-53.html">🧪 Binary file &amp; pickle (Lab 53)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-50.html">🧪 Text file read &amp; write (Lab 50)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-52.html">🧪 Text file lines &amp; words (Lab 52)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script type="text/x-python" id="pyh">
+import sys, io, json, traceback, os, csv, types
+
+FN = "students.csv"
+HDR = ["Roll", "Name", "City", "Marks"]
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() is not needed in this lab: the file card supplies the values")
+
+def _err(e):
+    if isinstance(e, SyntaxError):
+        return {"msg": "SyntaxError: %s (line %s)" % (e.msg, e.lineno), "line": e.lineno}
+    tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<lab>"]
+    ln = tb[-1].lineno if tb else None
+    return {"msg": "%s: %s" % (type(e).__name__, e) + (" (line %d)" % ln if ln else ""), "line": ln}
+
+def _is_reader(v):
+    return type(v).__module__ == "_csv" and type(v).__name__ == "reader"
+
+def _is_writer(v):
+    return type(v).__module__ == "_csv" and type(v).__name__ == "writer"
+
+def lab_setup(x=None):
+    if os.path.exists(FN):
+        os.remove(FN)
+    return "ok"
+
+def _lines(data):
+    out, s = [], 0
+    while s < len(data):
+        e = data.find(b"\n", s)
+        e = len(data) if e < 0 else e + 1
+        out.append((s, e))
+        s = e
+    return out
+
+def lab_truth(fname=FN):
+    try:
+        data = open(fname, "rb").read()
+        text = data.decode("utf-8")
+        rows = list(csv.reader(io.StringIO(text, newline="")))
+        spans = _lines(data)
+        lines = []
+        for i, (s, e) in enumerate(spans):
+            lines.append({"s": s, "e": e, "f": rows[i] if i < len(rows) else None, "q": b'"' in data[s:e]})
+        return json.dumps({"ok": len(rows) == len(spans), "lines": lines, "size": os.path.getsize(fname), "text": data.decode("latin-1")})
+    except Exception as e:
+        return json.dumps({"ok": False, "msg": "%s: %s" % (type(e).__name__, e)})
+
+def _r(v):
+    if isinstance(v, io.IOBase):
+        return "<file %r, mode %r%s>" % (getattr(v, "name", "?"), getattr(v, "mode", "?"), ", closed" if v.closed else "")
+    if _is_reader(v):
+        return "<csv.reader, line_num=%d>" % v.line_num
+    if _is_writer(v):
+        return "<csv.writer>"
+    r = repr(v)
+    return r if len(r) <= 120 else r[:117] + "..."
+
+def lab_trace(src, limit=6000):
+    ev = []
+    fv = []
+    fvi = {}
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    try:
+        code = compile(src, "<lab>", "exec")
+    except SyntaxError as e:
+        return json.dumps({"ok": False, "err": _err(e), "ev": [], "fv": [], "out": ""})
+
+    def version():
+        if not os.path.exists(FN):
+            return -1
+        with open(FN, "rb") as h:
+            data = h.read()
+        key = data.hex()
+        if key not in fvi:
+            try:
+                p = list(csv.reader(io.StringIO(data.decode("utf-8"), newline="")))
+            except Exception:
+                p = []
+            fvi[key] = len(fv)
+            fv.append({"t": data.decode("latin-1"), "p": p})
+        return fvi[key]
+
+    def filebytes(frame):
+        f = frame
+        while f is not None and f.f_code.co_filename == "<lab>":
+            for v in list(f.f_locals.values()):
+                if isinstance(v, io.TextIOWrapper) and not v.closed:
+                    try:
+                        if v.writable():
+                            v.flush()
+                    except Exception:
+                        pass
+            f = f.f_back
+        return version()
+
+    def snap(frame, kind, arg=None):
+        calls = []
+        f = frame
+        while f is not None and f.f_code.co_filename == "<lab>":
+            calls.append(f.f_code.co_name)
+            f = f.f_back
+        loc = []
+        files = []
+        rd = None
+        col = None
+        L = frame.f_locals
+        for k, v in L.items():
+            if k.startswith("__") or isinstance(v, types.ModuleType) or (callable(v) and not isinstance(v, io.IOBase)):
+                continue
+            if isinstance(v, io.IOBase):
+                files.append([k, getattr(v, "name", "?"), getattr(v, "mode", "?"), v.closed])
+            if _is_reader(v):
+                rd = v.line_num
+            if k == "col" and type(v) is int:
+                col = v
+            loc.append([k, _r(v)])
+        m = frame
+        while m.f_back is not None and m.f_back.f_code.co_filename == "<lab>":
+            m = m.f_back
+        e = {"l": frame.f_lineno, "k": kind, "c": calls[::-1], "o": len(out.getvalue()), "v": loc, "f": files,
+             "fv": filebytes(frame), "rd": rd, "col": col, "ml": m.f_lineno if m.f_code.co_name == "<module>" else None}
+        if kind == "return":
+            e["r"] = _r(arg)
+        ev.append(e)
+        if len(ev) > limit:
+            raise RuntimeError("stopped after %d steps: check for an endless loop" % limit)
+
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event in ("line", "return"):
+            snap(frame, event, arg)
+        return tr
+
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    sys.settrace(tr)
+    try:
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    end = {"l": None, "k": "end", "c": [], "o": len(out.getvalue()), "v": [], "f": [], "fv": version(), "rd": None, "col": None}
+    ev.append(end)
+    return json.dumps({"ok": err is None, "err": err, "ev": ev, "fv": fv, "out": out.getvalue()})
+
+def _mk(name, recs, first=None):
+    with open(name, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(first or HDR)
+        w.writerows(recs)
+
+def lab_test(src):
+    out = io.StringIO()
+    g = {"__name__": "lab_test", "input": _no_input}
+    res = []
+    cnt = [0]
+
+    def guard(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line":
+            cnt[0] += 1
+            if cnt[0] > 20000:
+                raise RuntimeError("stopped after 20000 steps: check for an endless loop")
+        return guard
+
+    def arm():
+        cnt[0] = 0
+        sys.settrace(guard)
+
+    def capture(fn, *a):
+        buf = io.StringIO()
+        o2 = sys.stdout
+        sys.stdout = buf
+        try:
+            r = fn(*a)
+        finally:
+            sys.stdout = o2
+        return r, buf.getvalue()
+
+    old = sys.stdout
+    sys.stdout = out
+    try:
+        try:
+            arm()
+            exec(compile(src, "<lab>", "exec"), g)
+        except BaseException as e:
+            return json.dumps({"load": _err(e), "res": [], "out": out.getvalue()})
+        finally:
+            sys.settrace(None)
+        names = ("write_csv", "search", "column_total")
+        miss = [n for n in names if not callable(g.get(n))]
+        if miss:
+            return json.dumps({"load": {"msg": "Missing function(s): " + ", ".join(miss), "line": None}, "res": [], "out": out.getvalue()})
+        write_csv, search, column_total = (g[n] for n in names)
+
+        def T(name, fn):
+            try:
+                arm()
+                why = fn()
+                res.append([name, not why, why or ""])
+            except Exception as e:
+                m = _err(e)["msg"]
+                if "___" in m:
+                    m += " (a blank ___ is still empty)"
+                elif isinstance(e, TypeError) and ("str" in m and "int" in m):
+                    m += " (every field read by csv.reader is a string: convert it with int() before adding)"
+                elif isinstance(e, ValueError) and "invalid literal for int()" in m:
+                    m += " (int() was given a word from the header row: skip the header first with next(r))"
+                elif isinstance(e, io.UnsupportedOperation) or "not writable" in m or "not readable" in m:
+                    m += " (check the file mode: \"w\" to write, \"r\" to read)"
+                elif isinstance(e, StopIteration):
+                    m += " (next() found no row: was the file written?)"
+                res.append([name, False, m])
+            finally:
+                sys.settrace(None)
+
+        A = [[4, "Asha", "Delhi", 70], [9, "Kabir", "Vashi, Navi Mumbai", 55], [15, "Zoya", "Pune", 88]]
+
+        def t1():
+            with open("_t1.csv", "w", newline="") as f:
+                f.write("OLD,ROW\r\n")
+            recs = [[1, "Ravi", "Agra", 50], [2, "Meera", "Salt Lake, Kolkata", 61], [3, "Om", "Goa", 72]]
+            capture(write_csv, "_t1.csv", list(HDR), recs)
+            data = open("_t1.csv", "rb").read()
+            exp = b'Roll,Name,City,Marks\r\n1,Ravi,Agra,50\r\n2,Meera,"Salt Lake, Kolkata",61\r\n3,Om,Goa,72\r\n'
+            if data == exp:
+                return
+            if data.startswith(b"OLD"):
+                return "the old row OLD,ROW is still at the top: \"a\" appends; use \"w\" so the file is created afresh"
+            if b"[" in data:
+                return "a whole list was written as one field (\"[1, 'Ravi', ...]\"): writerow() writes ONE row; use writerows(rows) for a list of rows"
+            if data == b"Roll,Name,City,Marks\r\n":
+                return "only the header was written: write the data rows with writerows(rows)"
+            if not data.startswith(b"Roll,Name"):
+                return "the first line should be the header Roll,Name,City,Marks — write it with writerow(header)"
+            if b"\r\r\n" in data:
+                return "the lines end with \\r\\r\\n: open the file with newline=\"\""
+            return "the file should hold the header and 3 rows, but it holds %r" % (data.decode("latin-1"),)
+
+        def t2():
+            _mk("_t2.csv", A)
+            a, _ = capture(search, "_t2.csv", 15)
+            if a is None:
+                return "roll 15 is in the file but nothing was found: row[0] is the string '15', and 15 == '15' is False in Python — compare with str(roll)"
+            if list(a) != ["15", "Zoya", "Pune", "88"]:
+                return "for roll 15 it should return ['15', 'Zoya', 'Pune', '88'], but it returned %r" % (a,)
+            b, _ = capture(search, "_t2.csv", 7)
+            if b is not None:
+                return "roll 7 is not in the file, so it should return None, but it returned %r" % (b,)
+
+        def t3():
+            _mk("_t3.csv", A)
+            t, _ = capture(column_total, "_t3.csv", 3)
+            if isinstance(t, str):
+                return "it returned the text %r: convert each field with int() before adding" % (t,)
+            if t != 213:
+                return "the marks 70 + 55 + 88 add up to 213, but it returned %r" % (t,)
+            t0, _ = capture(column_total, "_t3.csv", 0)
+            if t0 != 28:
+                return "column 0 holds the rolls 4 + 9 + 15 = 28, but column_total(fname, 0) returned %r — use row[col], not a fixed column" % (t0,)
+
+        T("write_csv() writes the header and every row", t1)
+        T("search() returns the row, or None if not found", t2)
+        T("column_total() adds up one column", t3)
+        return json.dumps({"load": None, "res": res, "out": out.getvalue()})
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+        for n in ("_t1.csv", "_t2.csv", "_t3.csv"):
+            try:
+                os.remove(n)
+            except OSError:
+                pass
+</script>
+<script>
+(function(){
+'use strict';
+/* ───────── setup ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';   // pinned Python 3.12 runtime
+var KEY='cbse-lab-cs54';
+var NR=6;
+var STARTER=[
+'# CSV file of student records: Roll, Name, City, Marks',
+'import csv',
+'',
+'def write_csv(fname, header, rows):',
+'    # create the file: the header row, then every data row',
+'    with open(fname, "___", newline="") as f:   # (1) write mode',
+'        w = csv.___(f)                           # (2) make a writer object',
+'        w.writerow(header)',
+'        w.___(rows)                              # (3) write a list of rows',
+'',
+'def search(fname, roll):',
+'    # return the whole row (a list) for this roll, or None',
+'    with open(fname, "r", newline="") as f:',
+'        r = csv.___(f)                           # (4) make a reader object',
+'        next(r)                                  # skip the header row',
+'        for row in r:',
+'            if row[0] == ___:                    # (5) every field is a string',
+'                return row',
+'    return None',
+'',
+'def column_total(fname, col):',
+'    # add up the numbers in column col (0 = first column)',
+'    total = 0',
+'    with open(fname, "r", newline="") as f:',
+'        r = csv.reader(f)',
+'        ___(r)                                   # (6) skip the header row',
+'        for row in r:',
+'            total = total + ___(row[col])        # (7) text -> whole number',
+'    return total'].join('\n');
+var HINTS=[
+ 'Blank (1): the mode that creates a file for writing (and erases what was in it). It is a single letter.',
+ 'Blank (2): which function of the csv module returns an object that can write rows into the open file?',
+ 'Blank (3): writerow() writes one row. Which writer method writes a whole list of rows at once?',
+ 'Blank (4): which function of the csv module returns an object that gives the rows of the file one by one?',
+ 'Blank (5): row[0] is a string such as \'15\', but roll is the number 15. Turn roll into a string before comparing.',
+ 'Blank (6): which built-in function takes the next row from the reader? It was used in search() too.',
+ 'Blank (7): which built-in function turns the text \'78\' into the whole number 78?'];
+var NAMES=['Om','Jai','Dev','Ali','Asha','Ravi','Riya','Zoya','Neha','Amit','Kabir','Meera','Tanvi','Arjun','Divya','Sneha','Ayaan','Ishaan','Pranav','Aditya','Fatima','Vikram','Ananya','Joseph','Raghav','Lakshmi','Nandini','Anirudh','Krishna','Gurpreet','Harshita','Siddharth'];
+var CITIES=['Goa','Agra','Pune','Delhi','Kochi','Patna','Surat','Jaipur','Bhopal','Indore','Nagpur','Mysuru','Ranchi','Shimla','Lucknow','Chennai','Kolkata','Guwahati','Dehradun','Varanasi','Amritsar','Navi Mumbai','Coimbatore'];
+var QCITIES=['Adyar, Chennai','Sector 62, Noida','Salt Lake, Kolkata','Vashi, Navi Mumbai','Gomti Nagar, Lucknow','Banjara Hills, Hyderabad'];
+var COLN=['Roll','Name','City','Marks'];
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var S={code:STARTER,card:null,rows:[],sx:{name:'',miss:'',total:''},testsOk:false,testsHash:null,exp:null,revealed:false,hint:0,checked:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.card&&sv.card.recs&&sv.card.recs.length===NR){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+if(!S.card)S.card=makeCard();
+if(!S.rows||S.rows.length!==NR)S.rows=blankRows();
+if(!S.sx)S.sx={name:'',miss:'',total:''};
+function blankRows(){var a=[];for(var i=0;i<NR;i++)a.push({s:'',e:'',r:'',n:'',c:'',m:''});return a}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* hidden unknown: a fresh file card per session (6 rows, one city that needs quotes, a roll to find, a roll that is absent) */
+function chars(r){return String(r[0]).length+r[1].length+r[2].length+String(r[3]).length}
+function makeCard(){
+ for(var t=0;t<400;t++){
+  var names=shuffle(NAMES.slice()).slice(0,NR),cities=shuffle(CITIES.slice()).slice(0,NR),qi=ri(0,NR-1);
+  cities[qi]=QCITIES[ri(0,QCITIES.length-1)];
+  var rolls=shuffle(Array.apply(null,{length:45}).map(function(_,i){return i+1})).slice(0,NR+1),miss=rolls.pop();
+  var recs=names.map(function(n,i){return [rolls[i],n,cities[i],ri(35,98)]});
+  var xs=recs.filter(function(r,i){return i!==qi}).map(chars),dx=xs.filter(function(v,i){return xs.indexOf(v)===i}).length;
+  if(dx<4||Math.max.apply(null,xs)-Math.min.apply(null,xs)<5)continue;
+  var ti=ri(0,NR-1);
+  return {id:'C-'+ri(101,999),recs:recs,target:recs[ti][0],miss:miss,qi:qi}}
+ return {id:'C-100',recs:[[12,'Asha','Pune',78],[5,'Kabir','Vashi, Navi Mumbai',64],[31,'Siddharth','Kochi',55],[8,'Om','Patna',90],[22,'Lakshmi','Coimbatore',47],[17,'Ravi','Goa',69]],target:31,miss:40,qi:1};
+}
+function recLit(r){return '['+r[0]+', "'+r[1]+'", "'+r[2]+'", '+r[3]+']'}
+function driver(c){var R=c.recs,L=[
+ ['# ── File card '+c.id+' (locked: it calls your functions) ──',-1],
+ ['import csv',-1],
+ ['fname = "students.csv"',-1],
+ ['header = ["Roll", "Name", "City", "Marks"]',-1]];
+ R.forEach(function(r,i){L.push([(i?'        ':'rows = [')+recLit(r)+(i===R.length-1?']':','),-1])});
+ return L.concat([
+ ['write_csv(fname, header, rows)',0],
+ ['found = search(fname, '+c.target+')',1],
+ ['print("Search roll '+c.target+':", found)',1],
+ ['print("Search roll '+c.miss+':", search(fname, '+c.miss+'))',2],
+ ['print("Total of column 3 (Marks):", column_total(fname, 3))',3],
+ ['with open(fname, "r", newline="") as f:',4],
+ ['    r = csv.reader(f)',4],
+ ['    for row in r:',4],
+ ['        print(row)',4]])}
+function chips(c){return ['write_csv(fname, header, rows)','search(fname, '+c.target+')','search(fname, '+c.miss+')','column_total(fname, 3)','print every row']}
+function fullSource(){
+ var mine=S.code.replace(/\s+$/,'').split('\n'),drv=driver(S.card),lines=mine.concat(['']).concat(drv.map(function(d){return d[0]}));
+ return {text:lines.join('\n')+'\n',lines:lines,drvStart:mine.length+2,dmap:drv.map(function(d){return d[1]})}}
+function targetRec(){var c=S.card;for(var i=0;i<c.recs.length;i++)if(c.recs[i][0]===c.target)return c.recs[i];return null}
+function cardTotal(){return S.card.recs.reduce(function(s,r){return s+r[3]},0)}
+
+/* ───────── Python (Pyodide, really runs) ───────── */
+var py=null,pyP=null;
+function setPy(c,t){$('py').className='py '+c;$('pyTxt').textContent=t}
+function loadPy(){
+ if(pyP)return pyP;
+ setPy('load','Loading Python 3.12 (a few MB, first time only)…');
+ pyP=new Promise(function(res,rej){if(window.loadPyodide)return res();var s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=function(){res()};s.onerror=function(){rej(new Error('download'))};document.head.appendChild(s)})
+  .then(function(){return window.loadPyodide({indexURL:PYO})})
+  .then(function(p){py=p;p.runPython($('pyh').textContent);setPy('ok','Python 3.12 ready (runs in your browser)');return p})
+  .catch(function(e){pyP=null;setPy('bad','Python could not load. Check your internet connection and press Run again.');throw e});
+ return pyP}
+function callPy(fn,arg){var f=py.globals.get(fn);try{var r=arg===undefined?f():f(arg);return typeof r==='string'&&/^[\[{]/.test(r)?JSON.parse(r):r}finally{if(f&&f.destroy)f.destroy()}}
+
+/* ───────── editor ───────── */
+var ta=$('code'),gut=$('gut'),errLine=null;
+function gutter(){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gut.innerHTML=h;gut.scrollTop=ta.scrollTop}
+ta.value=S.code;
+ta.addEventListener('input',function(){S.code=ta.value;errLine=null;gutter();save()});
+ta.addEventListener('scroll',function(){gut.scrollTop=ta.scrollTop});
+ta.addEventListener('focus',function(){loadPy().catch(function(){})});
+ta.addEventListener('keydown',function(e){
+ var st=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+ if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',st,en,'end');ta.dispatchEvent(new Event('input'))}
+ else if(e.key==='Enter'){var ls=v.lastIndexOf('\n',st-1)+1,line=v.slice(ls,st),ind=(line.match(/^ */)||[''])[0];if(/:\s*(#.*)?$/.test(line))ind+='    ';
+  if(ind){e.preventDefault();ta.setRangeText('\n'+ind,st,en,'end');ta.dispatchEvent(new Event('input'))}}});
+function lockInfo(){var d=driver(S.card);$('lockBox').innerHTML='<b>File card '+esc(S.card.id)+' — added below your code when you trace (locked)</b>'+esc(d.slice(1).map(function(x){return x[0]}).join('\n'))}
+$('resetCode').onclick=function(){if(S.code!==STARTER&&!sure(this,'↺ Reset code'))return;S.code=STARTER;ta.value=STARTER;S.testsOk=false;errLine=null;gutter();save();$('tests').innerHTML='';$('testTag').textContent='not run';say1('The starter code is back.','ok')};
+$('hintBtn').onclick=function(){S.hint=Math.min(HINTS.length,S.hint+1);showHints();save()};
+function showHints(){var h=$('hints');if(!S.hint){h.hidden=true;return}h.hidden=false;h.innerHTML='<ul>'+HINTS.slice(0,S.hint).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function sure(btn,label){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to confirm';setTimeout(function(){delete btn.dataset.sure;btn.textContent=label},3500);return false}
+function say1(t,c){$('msg1').textContent=t;$('msg1').className='msg '+(c||'')}
+function say2(t,c){$('msg2').textContent=t;$('msg2').className='msg '+(c||'')}
+
+$('runTests').onclick=function(){
+ var btn=this;btn.disabled=true;say1('Running your code in Python…');
+ loadPy().then(function(){
+  var r=callPy('lab_test',S.code),ul=$('tests');btn.disabled=false;$('tout').textContent=r.out||'(nothing printed)';
+  if(r.load){errLine=r.load.line;gutter();ul.innerHTML='<li class="no">Your program did not run<small>'+esc(r.load.msg)+'</small></li>';$('testTag').textContent='error';S.testsOk=false;save();
+   say1('Python stopped with an error'+(r.load.line?' on line '+r.load.line:'')+'. Read the message, fix that line and run again.','bad');return}
+  var pass=r.res.filter(function(x){return x[1]}).length;
+  var m=null;r.res.forEach(function(x){var mm=/line (\d+)\)/.exec(x[2]);if(!x[1]&&mm&&!m)m=+mm[1]});errLine=m;gutter();
+  ul.innerHTML=r.res.map(function(x){return '<li class="'+(x[1]?'ok':'no')+'">'+esc(x[0])+(x[1]?'':'<small>'+esc(x[2])+'</small>')+'</li>'}).join('');
+  $('testTag').textContent=pass+' / '+r.res.length+' passed';
+  S.testsOk=pass===r.res.length;S.testsHash=hash(S.code);save();
+  if(S.testsOk)say1('All '+r.res.length+' tests pass — your functions work. Go to Step 2 and trace students.csv.','ok');
+  else say1('Fix the failing test'+(r.res.length-pass>1?'s':'')+' and run again.','bad');
+ }).catch(function(){btn.disabled=false;say1('Python is not available right now, so nothing was run. Check your connection and try again.','bad')})};
+
+/* ───────── byte view of students.csv ───────── */
+function cpr(){var w=$('hxwrap').clientWidth||0;return w>=600?20:10}
+function lineRanges(t){var a=[],s=0;for(var i=0;i<t.length;i++)if(t.charAt(i)==='\n'){a.push({s:s,e:i+1});s=i+1}if(s<t.length)a.push({s:s,e:t.length});return a}
+function lineOf(i,lr){for(var j=0;j<lr.length;j++)if(i>=lr[j].s&&i<lr[j].e)return j;return -1}
+var GLY={'\r':'\\r','\n':'\\n',' ':'·'};
+function charView(text,o){
+ o=o||{};var n=cpr(),lr=o.bands?lineRanges(text||''):[],h='',mv=o.mv,cls=o.wr?'wr':'mv';
+ if(text==null){$('hx').innerHTML='<div class="note" style="color:#93a6bf;padding:10px;font-family:Inter,sans-serif">'+(o.msg||'students.csv does not exist yet.')+'</div>';return}
+ h+='<div class="hr hd"><span class="off"></span>';for(var c=0;c<n;c++)h+='<span class="b">'+c+'</span>';h+='</div>';
+ var total=text.length,rows=Math.max(1,Math.ceil((total+1)/n));
+ for(var r=0;r<rows;r++){var b='';
+  for(c=0;c<n;c++){var i=r*n+c,cl=[];
+   if(i<total){var ch=text.charAt(i),bd=o.bands?lineOf(i,lr):-1;if(bd>=0)cl.push('r'+(bd%2));
+    if(mv&&i>=mv[0]&&i<mv[1])cl.push(cls);
+    if(ch===',')cl.push('cm');else if(ch==='"')cl.push('qt');else if(ch==='\r'||ch==='\n')cl.push('nl');else if(ch===' ')cl.push('sp');
+    b+='<span class="b '+cl.join(' ')+'">'+esc(GLY[ch]||ch)+'</span>'}
+   else if(i===total)b+='<span class="b eof">EOF</span>';
+   else b+='<span class="b"></span>'}
+  h+='<div class="hr"><span class="off">'+(r*n)+'</span>'+b+'</div>'}
+ $('hx').innerHTML=h;
+ var p=$('hx').querySelector('.b.mv,.b.wr');if(p){var w=$('hxwrap'),top=p.offsetTop;if(top<w.scrollTop+10||top>w.scrollTop+w.clientHeight-30)w.scrollTop=top-w.clientHeight/2}}
+function sheet(p,rowHi,colHi){
+ var t=$('sheet');
+ if(!p||!p.length){t.innerHTML='<tr><td style="color:#93a6bf;font-family:Inter,sans-serif;white-space:normal">No rows yet: the file is empty or not created.</td></tr>';$('shTag').textContent='';return}
+ var nc=Math.max.apply(null,p.map(function(r){return r.length})),h='<tr><th></th>';
+ for(var j=0;j<nc;j++)h+='<th class="'+(j===colHi?'ch':'')+'">['+j+']</th>';h+='</tr>';
+ p.forEach(function(row,i){var hit=i===rowHi;h+='<tr class="'+(hit?'hit ':'')+(i===0?'hd':'')+'"><th>line '+(i+1)+'</th>';
+  for(var j=0;j<nc;j++){var c=[];if(j===colHi)c.push('ch');if(hit&&j===colHi)c.push('x');h+='<td class="'+c.join(' ')+'">'+(j<row.length?esc("'"+row[j]+"'"):'')+'</td>'}h+='</tr>'});
+ t.innerHTML=h;var xc=t.querySelector('td.x');if(xc){var sw=t.parentNode;if(xc.offsetLeft+xc.offsetWidth>sw.scrollLeft+sw.clientWidth||xc.offsetLeft<sw.scrollLeft)sw.scrollLeft=xc.offsetLeft-sw.clientWidth/2}$('shTag').textContent=p.length+' line'+(p.length>1?'s':'')+' · '+nc+' columns'}
+
+/* ───────── trace ───────── */
+var T=null,cur=0,playT=null;
+$('runTrace').onclick=function(){
+ var btn=this;
+ if(!(S.testsOk&&S.testsHash===hash(S.code))){say2('First make all the tests pass in Step 1 (your current code has not passed them).','bad');return}
+ btn.disabled=true;say2('Running the file card in Python…');
+ loadPy().then(function(){
+  callPy('lab_setup');
+  var src=fullSource(),r=callPy('lab_trace',src.text);btn.disabled=false;
+  T={ev:r.ev,fv:r.fv,out:r.out,ok:r.ok,err:r.err,src:src,jumps:[],stmt:[]};
+  var prev=null;
+  r.ev.forEach(function(e,i){
+   if(e.k==='line'&&e.c.length===1&&e.l>=src.drvStart){if(!prev||prev.c.length!==1||prev.l!==e.l)T.stmt.push(i)}
+   if(prev&&(e.fv!==prev.fv||(e.rd!=null&&e.rd!==prev.rd&&sameFn(prev,e))))T.jumps.push(i);
+   prev=e});
+  T.jumps=T.jumps.concat(T.stmt).sort(function(a,b){return a-b}).filter(function(v,i,a){return !i||a[i-1]!==v});
+  buildCode();
+  if(!r.ok){say2('Python stopped: '+r.err.msg+'. Fix your code in Step 1.','bad');show(r.ev.length-1);return}
+  var truth=callPy('lab_truth');
+  if(!truth.ok||truth.lines.length!==NR+1){say2('The program ran, but students.csv does not hold a header and '+NR+' rows'+(truth.msg?' ('+truth.msg+')':'')+'. Check your functions in Step 1.','bad');show(0);return}
+  S.exp={id:S.card.id,hash:hash(S.code),truth:truth,out:r.out};save();
+  say2('Trace recorded: '+(r.ev.length-1)+' steps. Press row ⏭ to jump to each line being written or read.','ok');
+  show(0);
+ }).catch(function(e){btn.disabled=false;say2('Python is not available right now, so nothing was run. Check your connection and try again.','bad')})};
+function sameFn(a,b){return a.c.length===b.c.length&&a.c[a.c.length-1]===b.c[b.c.length-1]}
+function buildCode(){
+ var src=T?T.src:fullSource(),ol=$('cvl');
+ ol.innerHTML=src.lines.map(function(l,i){return '<li'+(i+1>=src.drvStart?' class="drv"':'')+'>'+(esc(l)||' ')+'</li>'}).join('');
+ if(T&&T.err&&T.err.line){var li=ol.children[T.err.line-1];if(li)li.classList.add('err')}}
+function stmtOf(e){if(e.ml==null)return -1;var d=e.ml-T.src.drvStart;return d>=0&&d<T.src.dmap.length?T.src.dmap[d]:-1}
+function show(k){
+ if(!T||!T.ev.length)return;
+ k=Math.max(0,Math.min(T.ev.length-1,k));cur=k;var e=T.ev[k],src=T.src,helper=$('helper').checked,CH=chips(S.card);
+ $('scrub').max=T.ev.length-1;$('scrub').value=k;$('stepNow').textContent='step '+k+' / '+(T.ev.length-1);
+ var ol=$('cvl'),old=ol.querySelector('.cur');if(old)old.classList.remove('cur');
+ if(e.l){var li=ol.children[e.l-1];if(li){li.classList.add('cur');var cv=$('cv'),top=li.offsetTop;if(top<cv.scrollTop+20||top>cv.scrollTop+cv.clientHeight-40)cv.scrollTop=top-cv.clientHeight/2}}
+ $('nowLine').textContent=e.k==='end'?(T.ok?'(program finished)':'(stopped by an error)'):(e.k==='return'?'return from '+e.c[e.c.length-1]+'()  →  '+(e.r||''):src.lines[e.l-1].trim());
+ var si=e.k==='end'?-2:stmtOf(e);
+ $('opNow').textContent=si===-2?'Program finished: compare the console with your table':si<0?'Defining the functions (before the file card starts)':'Statement '+(si+1)+' of '+CH.length+': '+CH[si];
+ [].forEach.call($('cardOps').children,function(ch,i){ch.classList.toggle('cur',i===si)});
+ // byte view
+ var V=e.fv>=0?T.fv[e.fv]:null,text=V?V.t:null,mv=null,wr=false,rdLine=null;
+ if(V&&k>0){var p=T.ev[k-1],PV=p.fv>=0?T.fv[p.fv]:null,pt=PV?PV.t:'';
+  if(p.fv!==e.fv&&text.length>pt.length&&text.slice(0,pt.length)===pt){mv=[pt.length,text.length];wr=true}}
+ if(!mv&&V&&e.rd){var lr=lineRanges(text),q=lr[e.rd-1];if(q){mv=[q.s,q.e];rdLine=e.rd}}
+ charView(text,{mv:mv,wr:wr,bands:helper,msg:k===0||!V?'students.csv does not exist yet: write_csv() creates it with "w".':''});
+ $('flTag').textContent=V?(helper?text.length+' bytes':'file on disk'):'no file';
+ var rd='';
+ if(mv&&wr)rd='csv.writer wrote '+(helper?(mv[1]-mv[0])+' bytes (bytes '+mv[0]+' to '+(mv[1]-1)+')':'the highlighted bytes');
+ else if(rdLine)rd='csv.reader has read line '+rdLine+(helper?' (bytes '+mv[0]+' to '+(mv[1]-1)+')':'');
+ $('hxread').textContent=rd;
+ var lrs=helper&&V?lineRanges(text):[];
+ $('recs').innerHTML=lrs.map(function(q,i){return '<span class="r'+(i%2)+'">L'+(i+1)+' · bytes '+q.s+'–'+(q.e-1)+' · '+(q.e-q.s)+' B</span>'}).join('');
+ sheet(V?V.p:null,e.rd?e.rd-1:null,e.col);
+ $('handles').innerHTML=(e.f||[]).map(function(x){return '<span class="'+(x[3]?'cl':'')+'">'+esc(x[0])+' → '+esc(x[1])+' · \''+esc(x[2])+'\' · '+(x[3]?'closed':'open')+'</span>'}).join('');
+ $('frames').innerHTML=e.c.length?'call stack: '+e.c.map(function(n){return '<span>'+esc(n==='<module>'?'main':n+'()')+'</span>'}).join(' '):'';
+ var rows=e.v.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'});
+ if(e.k==='return')rows.push('<tr><td>return value</td><td>'+esc(e.r)+'</td></tr>');
+ $('locals').innerHTML=rows.join('');
+ var st=0;for(var j=0;j<T.stmt.length;j++)if(T.stmt[j]<=k)st=T.ev[T.stmt[j]].o;
+ var txt=T.out.slice(0,e.o),hh=esc(txt.slice(0,st))+'<span class="new">'+esc(txt.slice(st))+'</span>';
+ if(e.k==='end'){hh+=T.ok?'<span class="dim">\n>>> program finished</span>':'<span class="err">\nTraceback: '+esc(T.err.msg)+'</span>'}
+ $('con').innerHTML=txt||e.k==='end'?hh:'<span class="dim">(nothing printed yet)</span>';$('con').scrollTop=1e6;
+ $('conTag').textContent=txt.split('\n').filter(Boolean).length+' line(s)';
+}
+function opJump(dir){if(!T)return;var t=null,j;
+ if(dir>0){for(j=0;j<T.jumps.length;j++)if(T.jumps[j]>cur){t=T.jumps[j];break}if(t===null)t=T.ev.length-1}
+ else{for(j=T.jumps.length-1;j>=0;j--)if(T.jumps[j]<cur){t=T.jumps[j];break}if(t===null)t=0}
+ show(t)}
+function stopPlay(){if(playT){clearInterval(playT);playT=null}$('playBtn').textContent='▶ play'}
+document.querySelectorAll('#ctrl button').forEach(function(b){b.onclick=function(){
+ if(!T){say2('Press “Run & record trace” first.','bad');return}
+ var a=b.dataset.a;if(a!=='play')stopPlay();
+ if(a==='ln+')show(cur+1);else if(a==='ln-')show(cur-1);else if(a==='op+')opJump(1);else if(a==='op-')opJump(-1);
+ else if(playT)stopPlay();else{if(cur>=T.ev.length-1)show(0);b.textContent='⏸ pause';playT=setInterval(function(){if(cur>=T.ev.length-1){stopPlay();return}show(cur+1)},matchMedia('(prefers-reduced-motion:reduce)').matches?900:420)}}});
+$('scrub').oninput=function(){stopPlay();if(T)show(+this.value)};
+$('cv').addEventListener('keydown',function(e){if(!T)return;if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.shiftKey?opJump(1):show(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.shiftKey?opJump(-1):show(cur-1);e.preventDefault()}});
+$('helper').onchange=function(){if(T)show(cur);else clearView()};
+$('newTask').onclick=function(){if(S.rows.some(function(r){return r.s||r.e||r.r||r.n||r.c||r.m})&&!sure(this,'↺ New file card'))return;
+ stopPlay();S.card=makeCard();S.rows=blankRows();S.sx={name:'',miss:'',total:''};S.exp=null;S.revealed=false;S.checked=false;T=null;save();
+ renderTask();buildCode();renderTable();showFb([]);clearView();say2('A new file card ('+S.card.id+') is ready. Run the trace again.','ok')};
+function clearView(){charView(null,{msg:'Run the trace to watch students.csv being written line by line.'});sheet(null);$('handles').innerHTML='';$('hxread').textContent='';$('recs').innerHTML='';$('flTag').textContent='';
+ $('frames').innerHTML='';$('locals').innerHTML='';$('con').innerHTML='<span class="dim">(run the trace to see the output)</span>';$('opNow').textContent='Statement – of 5';$('stepNow').textContent='not run';$('nowLine').textContent='—';$('scrub').max=0}
+function renderTask(){var c=S.card;$('taskId').textContent=c.id;lockInfo();
+ $('cardRecs').innerHTML='<tr><th>Roll</th><th>Name</th><th>City</th><th>Marks</th></tr>'+c.recs.map(function(r){return '<tr'+(r[0]===c.target?' class="tg"':'')+'><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+r[3]+'</td></tr>'}).join('');
+ $('cardTag').textContent=NR+' rows + header';
+ $('cardNote').textContent='The file card searches roll '+c.target+' (present) and roll '+c.miss+' (absent), totals column 3 (Marks) and prints every row of the file.';
+ $('cardOps').innerHTML=chips(c).map(function(o,i){return '<span class="op">'+(i+1)+'. '+esc(o)+'</span>'}).join('')}
+
+/* ───────── modes ───────── */
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){stopPlay();document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m);t.setAttribute('aria-selected',t.dataset.mode===m)});
+ $('codeMode').hidden=m!=='code';$('traceMode').hidden=m!=='trace';
+ $('task').innerHTML=m==='code'
+  ?'<b>Step 1.</b> The three functions have seven blanks <b>___</b>. Fill them with the right file mode, csv function, writer method, comparison or conversion, then press <b>Run tests</b>. If Python shows an error, read the line number, fix it and run again.'
+  :'<b>Step 2.</b> Press <b>Run &amp; record trace</b>, then <b>row ⏭</b> through it. For each data line of students.csv, read its <b>start byte</b> (first character) and <b>end byte</b> (just after <b>\\r\\n</b>) from the byte view (row + column). Copy the four fields of each row from the console into the table.';
+ if(m==='trace'){if(!T){buildCode();clearView()}else show(cur);loadPy().catch(function(){})}}
+
+/* ───────── observation table ───────── */
+var tb=$('tb');
+function num(t){t=String(t==null?'':t).trim();return /^\d{1,4}$/.test(t)?+t:null}
+function nm(t){return String(t==null?'':t).trim()}
+function renderTable(){
+ tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+2)+'</td>'+
+   '<td><input data-k="s" inputmode="numeric" autocomplete="off" aria-label="start byte of line '+(i+2)+'"></td>'+
+   '<td><input data-k="e" inputmode="numeric" autocomplete="off" aria-label="end byte of line '+(i+2)+'"></td><td class="n"></td>'+
+   '<td><input data-k="r" inputmode="numeric" autocomplete="off" aria-label="roll in line '+(i+2)+'"></td>'+
+   '<td><input data-k="n" class="wide" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="name in line '+(i+2)+'"></td>'+
+   '<td><input data-k="c" class="xw" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="city in line '+(i+2)+'"></td>'+
+   '<td><input data-k="m" inputmode="numeric" autocomplete="off" aria-label="marks in line '+(i+2)+'"></td><td class="n"></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.value=r[inp.dataset.k]||'';inp.oninput=function(){r[inp.dataset.k]=inp.value;inp.classList.remove('bad','good');tr.classList.remove('flag');derive();save();drawGraphs();renderResult()}});
+  tb.appendChild(tr)});
+ var c=S.card;
+ $('sx').innerHTML='<label>Name in the row found for roll <b>'+c.target+'</b> <input id="sxN" class="wide" autocomplete="off" spellcheck="false" aria-label="name in the row found for roll '+c.target+'"></label>'+
+  '<label>search() result for roll <b>'+c.miss+'</b> <input id="sxM" class="wide" autocomplete="off" spellcheck="false" aria-label="search result for roll '+c.miss+'"></label>'+
+  '<label>Total printed for column 3 <input id="sxT" inputmode="numeric" autocomplete="off" aria-label="column total printed"></label>';
+ $('sxN').value=S.sx.name||'';$('sxM').value=S.sx.miss||'';$('sxT').value=S.sx.total||'';
+ $('sxN').oninput=function(){S.sx.name=this.value;this.classList.remove('bad','good');save();renderResult()};
+ $('sxM').oninput=function(){S.sx.miss=this.value;this.classList.remove('bad','good');save()};
+ $('sxT').oninput=function(){S.sx.total=this.value;this.classList.remove('bad','good');save()};
+ derive();drawGraphs();renderResult()}
+function rowCalc(r){var s=num(r.s),e=num(r.e),ro=nm(r.r),n=nm(r.n),c=nm(r.c),m=nm(r.m),all=ro&&n&&c&&m;
+ return {s:s,e:e,size:s!==null&&e!==null&&e>s?e-s:null,ch:all?ro.length+n.length+c.length+m.length:null,r:ro,n:n,c:c,m:m,mn:num(r.m)}}
+function derive(){var filled=0,last=null,allE=true,sum=0,okS=true;
+ S.rows.forEach(function(r,i){var c=rowCalc(r),td=tb.children[i]&&tb.children[i].querySelectorAll('td.n');
+  if(td){td[0].textContent=c.size!==null?c.size:'–';td[1].textContent=c.ch!==null?c.ch:'–'}
+  if(c.s!==null&&c.e!==null&&c.r&&c.n&&c.c&&c.m)filled++;
+  if(c.e===null)allE=false;else last=last===null?c.e:Math.max(last,c.e);
+  if(c.mn===null)okS=false;else sum+=c.mn});
+ $('tf').innerHTML='<tr><td>Total</td><td colspan="2">file size = last end byte = '+(allE?last:'–')+'</td><td colspan="4"></td><td>Σ marks = '+(okS?sum:'–')+'</td><td></td></tr>';
+ $('nObs').textContent=filled+' / '+NR;
+ return {size:allE?last:null,filled:filled,total:okS?sum:null}}
+function expValid(){return S.exp&&S.exp.id===S.card.id&&S.exp.hash===hash(S.code)&&S.exp.truth&&S.exp.truth.ok}
+function grade(i){
+ var r=S.rows[i],L=S.exp.truth.lines,ex=L[i+1],F=ex.f,c=rowCalc(r),lo=function(x){return String(x).toLowerCase()},
+  g={s:c.s===ex.s,e:c.e===ex.e,r:c.r===F[0],n:lo(c.n)===lo(F[1]),c:lo(c.c)===lo(F[2]),m:c.m===F[3],why:[]};
+ if(c.s===null)g.why.push('write the start byte as a whole number');
+ else if(!g.s){
+  if(i===0&&c.s===0)g.why.push('byte 0 is the start of the header line Roll,Name,City,Marks — the first data row begins on the byte just after the \\n that ends the header');
+  else if(Math.abs(c.s-ex.s)===1)g.why.push('your start byte is off by one: positions start at 0, so add the row number and the column number exactly as printed');
+  else{var pe=i?num(S.rows[i-1].e):null;if(pe!==null&&c.s!==pe)g.why.push('lines of a text file lie back to back, so line '+(i+2)+' must start where line '+(i+1)+' ends — and recheck that end byte');
+   else g.why.push('find the first character of line '+(i+2)+' (its roll number) in the byte view and add its row and column numbers')}}
+ if(c.e===null)g.why.push('write the end byte as a whole number');
+ else if(!g.e){
+  if(c.e===ex.e-1)g.why.push('the end byte is the position just AFTER \\n — where the next line (or EOF) begins — not the position of \\n itself');
+  else if(c.e===ex.e-2)g.why.push('you stopped at \\r: csv.writer ends every row with two bytes \\r\\n, so the line ends after the \\n');
+  else if(c.e<=ex.s)g.why.push('the end byte must be larger than the start byte');
+  else g.why.push('follow line '+(i+2)+' to its \\r\\n and read the position of the byte just after \\n');}
+ if(!c.r)g.why.push('write row[0], the roll number');else if(!g.r)g.why.push('read row[0] of line '+(i+2)+' from the rows printed in the console');
+ if(!c.n)g.why.push('write row[1], the name');else if(!g.n)g.why.push('read row[1] of line '+(i+2)+' from the console — spelling matters, it decides the line size');
+ if(!c.c)g.why.push('write row[2], the city');
+ else if(!g.c){if(/^".*"$/.test(c.c)&&lo(c.c.slice(1,-1))===lo(F[2]))g.why.push('the quotes in the file are not part of the value — csv.reader removes them, so type the city exactly as printed in the row');
+  else if(F[2].indexOf(',')>=0&&lo(c.c).indexOf(lo(F[2].split(',')[0]))===0)g.why.push('the city of this row contains a comma inside quotes, so it is ONE field: type all of it, '+'as printed in the row');
+  else g.why.push('read row[2] of line '+(i+2)+' from the console');}
+ if(!c.m)g.why.push('write row[3], the marks');else if(!g.m)g.why.push('read row[3] of line '+(i+2)+' from the console');
+ return g}
+function rowOk(g){return g.s&&g.e&&g.r&&g.n&&g.c&&g.m}
+function goodIdx(){if(!expValid())return [];var a=[];for(var i=0;i<NR;i++)if(rowOk(grade(i)))a.push(i);return a}
+function isQuoted(i){return expValid()&&S.exp.truth.lines[i+1].q}
+$('check').onclick=function(){
+ var fb=[],trs=tb.querySelectorAll('tr');
+ if(!S.exp||S.exp.id!==S.card.id){showFb(['Run the trace in Step 2 first (press “Run & record trace”), so your readings can be compared with Python’s students.csv.']);return}
+ if(S.exp.hash!==hash(S.code)){showFb(['⚠ Your code was changed after the last trace. Run the trace again so the readings belong to the code you have now.']);return}
+ S.rows.forEach(function(r,i){var g=grade(i),tr=trs[i];
+  [['s',g.s],['e',g.e],['r',g.r],['n',g.n],['c',g.c],['m',g.m]].forEach(function(p){var inp=tr.querySelector('input[data-k="'+p[0]+'"]');inp.classList.toggle('bad',!p[1]);inp.classList.toggle('good',p[1])});
+  tr.classList.toggle('flag',g.why.length>0);
+  if(g.why.length)fb.push('Line '+(i+2)+': '+g.why.join('; ')+'.')});
+ var tr0=targetRec(),sn=nm(S.sx.name),okN=sn.toLowerCase()===tr0[1].toLowerCase(),sm=nm(S.sx.miss),okM=sm==='None',okT=num(S.sx.total)===cardTotal();
+ [['sxN',okN],['sxM',okM],['sxT',okT]].forEach(function(p){$(p[0]).classList.toggle('bad',!p[1]);$(p[0]).classList.toggle('good',p[1])});
+ if(!okN)fb.push(sn?'Search: read the line “Search roll '+S.card.target+': [...]” in the console — the name is row[1] of the list search() returned.':'Search: write the name in the row found for roll '+S.card.target+'.');
+ if(!okM)fb.push(/^(none|not found|null|)$/i.test(sm)&&sm!=='None'?'search() for roll '+S.card.miss+': type exactly what Python printed after “Search roll '+S.card.miss+':” (Python’s special value, with a capital letter).':'search() for roll '+S.card.miss+': roll '+S.card.miss+' is not in the file, so the loop ends and the function reaches its last line — what does it return? Copy it from the console.');
+ if(!okT)fb.push(num(S.sx.total)===null?'Column total: write the number printed after “Total of column 3 (Marks):”.':'Column total: copy the number printed after “Total of column 3 (Marks):” — it should also equal the Σ marks of your table.');
+ var good=goodIdx().length;S.checked=true;save();
+ if(!fb.length)fb.push('✓ All '+NR+' data lines, both search results and the column total match Python’s students.csv. Well done — see your graphs and result below.');
+ else fb.push(good+' of '+NR+' lines are fully correct. You need at least 5 to draw the size graph and unlock the actual file.');
+ showFb(fb);drawGraphs();renderResult()};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+esc(x).replace(/&lt;(\/?b)&gt;/g,'<$1>')+'</li>'}).join('')}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||600),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return {x:x,w:w,h:h}}
+function empty(g,t){var x=g.x;x.fillStyle=css('--muted')||'#777';x.font='14px Inter, sans-serif';x.textAlign='center';
+ var words=t.split(' '),line='',y=g.h/2-10,lines=[];words.forEach(function(wd){if(x.measureText(line+wd).width>g.w-40){lines.push(line);line=''}line+=wd+' '});lines.push(line);
+ lines.forEach(function(l,i){x.fillText(l.trim(),g.w/2,y+i*20)})}
+var FIT=null;
+function drawGraphs(){
+ var g1=canvas('g1'),g2=canvas('g2'),txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold='#c9a227',navy='#3b6fb8',red='#c0392b';
+ FIT=null;
+ // ── graph 1: line size vs characters in the fields (correct rows only)
+ var gi=goodIdx(),pts=gi.map(function(i){var c=rowCalc(S.rows[i]);return {x:c.ch,y:c.size,q:isQuoted(i)}}),pl=pts.filter(function(p){return !p.q});
+ var dl=pl.map(function(p){return p.x}).filter(function(v,i,a){return a.indexOf(v)===i}).length;
+ if(gi.length<5)empty(g1,'Needs 5 correct lines after “Check my table” ('+gi.length+' so far)');
+ else if(pl.length<3||dl<2)empty(g1,'Too few unquoted lines of different length: press “New file card” for a better spread');
+ else{
+  var n=pl.length,mx=0,my=0;pl.forEach(function(p){mx+=p.x;my+=p.y});mx/=n;my/=n;var sxy=0,sxx=0;pl.forEach(function(p){sxy+=(p.x-mx)*(p.y-my);sxx+=(p.x-mx)*(p.x-mx)});
+  var b=sxy/sxx,a=my-b*mx,x=g1.x,L=50,R=14,T=16,B=44,W=g1.w-L-R,H=g1.h-T-B;
+  var xmax=Math.ceil((Math.max.apply(null,pts.map(function(p){return p.x}))+3)/5)*5,ymax=Math.ceil((Math.max.apply(null,pts.map(function(p){return p.y}))+5)/5)*5;
+  function P(u,v){return [L+u/xmax*W,T+H-v/ymax*H]}
+  x.font='12px Inter, sans-serif';x.lineWidth=1;var xs=xmax<=30?5:10,ys=ymax<=40?5:10;
+  for(var u=0;u<=xmax;u+=xs){var q=P(u,0);x.strokeStyle=bd;x.beginPath();x.moveTo(q[0],T);x.lineTo(q[0],T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(String(u),q[0],T+H+15)}
+  for(var v=0;v<=ymax;v+=ys){q=P(0,v);x.strokeStyle=bd;x.beginPath();x.moveTo(L,q[1]);x.lineTo(L+W,q[1]);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(v),L-6,q[1]+4)}
+  x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+  x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('characters in the 4 fields',L+W/2,g1.h-8);
+  x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText('line size (bytes)',0,0);x.restore();
+  x.strokeStyle=navy;x.lineWidth=2;x.beginPath();var p1=P(0,a),p2=P(xmax,a+b*xmax);x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.stroke();
+  x.fillStyle=red;x.beginPath();x.arc(p1[0],p1[1],5,0,7);x.fill();
+  x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('intercept = '+a.toFixed(1)+' bytes',p1[0]+10,p1[1]+18);
+  var u0=Math.max(2,Math.floor(xmax*.3)),u1=u0+5,ta=P(u0,a+b*u0),tb2=P(u1,a+b*u0),tc=P(u1,a+b*u1);
+  x.strokeStyle=red;x.setLineDash([4,4]);x.lineWidth=1.3;x.beginPath();x.moveTo(ta[0],ta[1]);x.lineTo(tb2[0],tb2[1]);x.lineTo(tc[0],tc[1]);x.stroke();x.setLineDash([]);
+  var sl='slope = '+b.toFixed(2)+' byte/char';x.fillStyle=red;x.textAlign='left';x.fillText(sl,tb2[0]+6,(tb2[1]+tc[1])/2+12);
+  var extra=null;
+  pts.forEach(function(p){var q=P(p.x,p.y);
+   if(p.q){var f=P(p.x,a+b*p.x);extra=p.y-(a+b*p.x);x.strokeStyle='#8a2a8a';x.setLineDash([3,3]);x.lineWidth=1.3;x.beginPath();x.moveTo(f[0],f[1]);x.lineTo(q[0],q[1]);x.stroke();x.setLineDash([]);
+    x.fillStyle='#b54ab5';x.strokeStyle='#5a1a5a';x.beginPath();x.rect(q[0]-5,q[1]-5,10,10);x.fill();x.stroke();
+    var lab='quoted: +'+extra.toFixed(1)+' bytes';x.font='700 12px Inter, sans-serif';x.fillStyle='#8a2a8a';
+    if(q[0]-8-x.measureText(lab).width>L){x.textAlign='right';x.fillText(lab,q[0]-9,q[1]-6)}else{x.textAlign='left';x.fillText(lab,q[0]+9,q[1]-6)}}
+   else{x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],5,0,7);x.fill();x.stroke()}});
+  FIT={a:a,b:b,extra:extra};
+ }
+ // ── graph 2: column 3 (Marks) from the student's own table
+ var bars=S.rows.map(function(r,i){var c=rowCalc(r);return c.mn!==null?{i:i,m:c.mn,n:c.n}:null}).filter(Boolean);
+ if(!bars.length){empty(g2,'Type the marks (row[3]) in the table to draw column 3');return}
+ var y=g2.x,L2=44,R2=14,T2=34,B2=48,W2=g2.w-L2-R2,H2=g2.h-T2-B2,ym=100,slot=W2/NR;
+ function Y(v){return T2+H2-v/ym*H2}
+ y.font='12px Inter, sans-serif';y.lineWidth=1;
+ for(var v2=0;v2<=ym;v2+=20){y.strokeStyle=bd;y.beginPath();y.moveTo(L2,Y(v2));y.lineTo(L2+W2,Y(v2));y.stroke();y.fillStyle=mut;y.textAlign='right';y.fillText(String(v2),L2-6,Y(v2)+4)}
+ y.strokeStyle=txt;y.lineWidth=1.5;y.beginPath();y.moveTo(L2,T2);y.lineTo(L2,T2+H2);y.lineTo(L2+W2,T2+H2);y.stroke();
+ bars.forEach(function(bb){var x0=L2+bb.i*slot+slot*.18,bw=slot*.64,v3=Math.min(ym,bb.m);
+  y.fillStyle=bb.i%2?navy:gold;y.fillRect(x0,Y(v3),bw,T2+H2-Y(v3));
+  y.fillStyle=txt;y.font='700 12px Inter, sans-serif';y.textAlign='center';y.fillText(String(bb.m),x0+bw/2,Y(v3)-5);
+  y.fillStyle=mut;y.font='12px Inter, sans-serif';y.fillText('L'+(bb.i+2),x0+bw/2,T2+H2+15)});
+ var tot=bars.reduce(function(s,bb){return s+bb.m},0),mean=tot/bars.length;
+ y.strokeStyle=red;y.setLineDash([6,4]);y.lineWidth=1.6;y.beginPath();y.moveTo(L2,Y(mean));y.lineTo(L2+W2,Y(mean));y.stroke();y.setLineDash([]);
+ y.strokeStyle=red;y.setLineDash([6,4]);y.beginPath();y.moveTo(L2+4,12);y.lineTo(L2+28,12);y.stroke();y.setLineDash([]);y.fillStyle=red;y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('mean = '+mean.toFixed(1),L2+34,16);
+ y.fillStyle=txt;y.font='600 12px Inter, sans-serif';y.textAlign='center';y.fillText('row[3] of each data line · Σ = '+tot+(bars.length<NR?' (so far)':''),L2+W2/2,g2.h-10);
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();if(T)show(cur)},150)});
+
+/* ───────── result ───────── */
+function renderResult(){
+ var d=derive();
+ $('rT').textContent=d.size!==null?d.size+' bytes':'—';
+ $('rN').textContent=d.filled?String(d.filled):'—';
+ $('rS').textContent=S.card.target+' → '+(nm(S.sx.name)||'?');
+ $('rC').textContent=d.total!==null?String(d.total):'—';
+ $('rG1').textContent=FIT?FIT.a.toFixed(1)+' bytes':'—';
+ $('rG2').textContent=FIT?FIT.b.toFixed(2)+' byte/char':'—';
+ $('rG3').textContent=FIT&&FIT.extra!=null?'+'+FIT.extra.toFixed(1)+' bytes':'—';
+ var tbx=$('trueBox'),e=$('err');tbx.hidden=!(S.revealed&&expValid());e.textContent='';
+ if(S.revealed&&expValid()){var t=S.exp.truth,dl=t.lines.slice(1),sizes=dl.map(function(q){return q.e-q.s});
+  $('rTrue').textContent='os.path.getsize("students.csv") = '+t.size+' bytes · header line '+(t.lines[0].e-t.lines[0].s)+' bytes + '+dl.length+' data lines\nLine sizes: '+sizes.join(', ')+' · each = characters + 3 commas + 2 (\\r\\n), +2 for the quoted field\nColumn 3 total = '+cardTotal()+'\nYour program printed:\n'+S.exp.out.trim();
+  var msg=FIT?'Fixed bytes per line from your graph '+FIT.a.toFixed(1)+' vs actual 5: '+(Math.abs(FIT.a-5)/5*100).toFixed(1)+'% error; slope '+FIT.b.toFixed(2)+' vs 1: '+(Math.abs(FIT.b-1)*100).toFixed(1)+'% error.':'';
+  if(d.size!==null)msg+=' Your file size '+d.size+' bytes '+(d.size===t.size?'matches':'does not match')+' the real '+t.size+' bytes.';
+  if(d.total!==null)msg+=' Your column total '+d.total+' '+(d.total===cardTotal()?'matches':'does not match')+' Python’s '+cardTotal()+'.';
+  e.textContent=msg}}
+$('reveal').onclick=function(){
+ if(!expValid()){$('err').textContent='Run the trace (Step 2) with your current code first.';return}
+ var g=goodIdx().length;if(g<5){$('err').textContent='Get at least 5 lines fully correct first (press “Check my table”). Now: '+g+'.';return}
+ S.revealed=true;save();renderResult()};
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is a CSV file? Is it a text file or a binary file?','CSV stands for comma-separated values. It is a text file that stores a table: each line is one row (record) and the fields in a line are separated by a delimiter, usually a comma. Because it is plain text it can be opened in Notepad, in a spreadsheet and in Python.'],
+ ['Which module is used to work with CSV files, and how do you write and read rows?','The csv module (import csv). For writing: w = csv.writer(f), then w.writerow(row) or w.writerows(rows). For reading: r = csv.reader(f), then for row in r: … gives each row as a list.'],
+ ['What is the difference between writerow() and writerows()?','writerow() writes one row, given as a list (or tuple) of fields. writerows() writes many rows at once, given as a list of such lists. Passing a list of rows to writerow() writes each inner list as a single field.'],
+ ['Why do we write newline="" in open() for a CSV file?','csv.writer already ends each row with \\r\\n. Without newline="", Python on Windows translates the \\n again, so the file gets \\r\\r\\n and a blank row appears between records. newline="" also lets csv.reader handle line breaks inside quoted fields correctly.'],
+ ['What is the data type of each field returned by csv.reader? What problem does this cause?','Every field is a string (str), even if it looks like a number. So row[0] == 15 is False when row[0] is \'15\', and adding row[3] to an int gives a TypeError. Convert with int() or float(), or compare with str(15).'],
+ ['How do you skip the header row while reading a CSV file?','Call next(r) once on the reader object before the loop. It reads (and discards) the first row, so the loop starts at the first data row.'],
+ ['What happens when a field contains a comma, for example the city "Vashi, Navi Mumbai"?','The writer encloses that field in double quotes: "Vashi, Navi Mumbai". The comma inside the quotes is then part of the value, not a separator. csv.reader removes the quotes and returns the whole city as one field.'],
+ ['How can you use a delimiter other than a comma?','Pass it to writer() and reader(), for example csv.writer(f, delimiter="|") or csv.reader(f, delimiter=";"). The same delimiter must be used for writing and reading.'],
+ ['What does the line_num attribute of a reader object tell you?','It is the number of lines read from the file so far. After reading the header it is 1, after the first data row it is 2, and so on.'],
+ ['How will you add new records to an existing CSV file without losing the old ones?','Open it in append mode: open("students.csv", "a", newline=""), make a writer and use writerow() or writerows(). Mode "w" would erase the old rows.'],
+ ['How will you change the marks of one student in a CSV file?','Rows have different lengths, so a row cannot be overwritten in place. Read all rows into a list with csv.reader, change the marks in the list, then open the file in "w" mode and write every row back with writerows().'],
+ ['Write the logic of the CBSE practical: store user-id and password in a CSV file and search the password of a given user-id.','Write rows [user_id, password] with csv.writer into a file opened in "w" (or "a") mode with newline="". To search, open it in "r" mode, make a csv.reader, loop through the rows and if row[0] == uid print row[1] and stop; if the loop ends without a match, print that the user-id was not found.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){
+ var src=fullSource(),rows=S.rows.map(function(r,i){var c=rowCalc(r);return '<tr><td>'+(i+2)+'</td><td>'+esc(r.s)+'</td><td>'+esc(r.e)+'</td><td>'+(c.size!==null?c.size:'')+'</td><td>'+esc(r.r)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.c)+'</td><td>'+esc(r.m)+'</td><td>'+(c.ch!==null?c.ch:'')+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var c=S.card;
+ $('record').innerHTML='<h1>Practical: CSV file — writing, searching and totalling a column</h1><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll No.: ______ &nbsp; Date: ___________ &nbsp; File card: '+esc(c.id)+'</p>'+
+  '<h2>Aim</h2><p>To create a CSV file students.csv with a header and records [roll number, name, city, marks] using csv.writer, to search for a roll number and display the row (or a message if it is not found), and to find the total of the marks column using csv.reader.</p>'+
+  '<h2>Requirements</h2><p>Computer with Python 3 (Python 3.12 via Pyodide in a web browser) and the csv module.</p>'+
+  '<h2>Theory</h2><p>A CSV file is a text file in which each line is a row and fields are separated by commas. csv.writer(f) with writerow()/writerows() writes rows; csv.reader(f) returns each row as a list of strings; next(r) skips the header. The file is opened with newline="" because the writer ends each row with \\r\\n itself. A field containing a comma is enclosed in double quotes. Line size = characters in the fields + 3 commas + 2 bytes (\\r\\n), +2 for a quoted field.</p>'+
+  '<h2>Program</h2><pre>'+esc(src.text)+'</pre>'+
+  '<h2>Observations</h2><table><tr><th>Line</th><th>Start byte</th><th>End byte</th><th>Size (bytes)</th><th>Roll</th><th>Name</th><th>City</th><th>Marks</th><th>Characters</th></tr>'+rows+'</table>'+
+  '<p>Name found for roll '+c.target+': '+esc(S.sx.name||'________')+' &nbsp; search() for roll '+c.miss+': '+esc(S.sx.miss||'____')+' &nbsp; Total of column 3: '+esc(S.sx.total||'____')+'</p>'+
+  '<h2>Output</h2><pre>'+esc(S.exp&&expValid()?S.exp.out:'(run the trace to record the output)')+'</pre>'+
+  '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot line size against characters in the fields, and draw a bar chart of the marks column.)</p>')+
+  '<h2>Result</h2><p>students.csv holds '+esc($('rN').textContent)+' data rows after the header and its size is '+esc($('rT').textContent)+'. Search for roll '+esc($('rS').textContent)+'. The total of column 3 (Marks) is '+esc($('rC').textContent)+'. From the graph, every line adds '+esc($('rG1').textContent)+' (3 commas + \\r\\n) and uses '+esc($('rG2').textContent)+'; the quoted field adds '+esc($('rG3').textContent)+'.</p>'+
+  '<h2>Precautions</h2><ol><li>Open CSV files with newline="".</li><li>Use "w" only to create the file; it erases old rows.</li><li>Use writerow() for one row and writerows() for a list of rows.</li><li>Skip the header with next() before arithmetic.</li><li>Convert fields with int() before adding; compare roll numbers as strings.</li><li>Close the file (or use with).</li></ol>'+
+  '<h2>Limitations</h2><ol><li>Byte counts assume English characters (1 byte each).</li><li>CSV stores no data types; a misplaced comma shifts the columns.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,get T(){return T},show:show,fullSource:fullSource,grade:grade,renderTable:renderTable,opJump:opJump,drawGraphs:drawGraphs,cardTotal:cardTotal};
+gutter();showHints();renderTask();renderTable();clearView();setMode('code');
+})();
+</script>
+<script>(function(){var s=document.createElement('script');s.src='/share-fab.js';s.defer=true;document.body.appendChild(s)})();</script>
+</body>
+</html>
