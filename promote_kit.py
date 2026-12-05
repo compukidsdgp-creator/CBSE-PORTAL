@@ -10,7 +10,8 @@ plus the Blogger blog that posts by itself.
 
 Shapes
   outreach item: {id, org, type: school|coaching|teacher-blog|library, city, their_page, contact (email or contact-page URL),
-                  contact_name (optional, only if public on their site), why, subject, body, link}
+                  contact_name (optional, only if public on their site), why, salutation: Sir|Madam, subject, body, link}
+                  body = promote/outreach_template.txt with {Sir} → salutation, word for word (owner's approved text)
   linkedin item: {id, day: "Tue", text, image (optional, repo path), link}
   whatsapp item: {id, audience: teachers|parents|students, text, image (optional), link}
   blogger file : {date, title, labels: [...], html,
@@ -124,13 +125,11 @@ def check_kit(p, d, kind):
                     for x in json.loads(f.read_text())["items"]}
             if a.get("org", "").lower() in done:
                 errs.append(f"{tag}: {a['org']} was already contacted in an earlier week")
-            n = words(a.get("body", ""))
-            if not 90 <= n <= 220:
-                errs.append(f"{tag}: email body {n} words (keep 90-220)")
-            if a.get("link", "").replace("https://", "") not in a.get("body", ""):
-                errs.append(f"{tag}: the body must contain the link")
-            if "Biswarup" not in a.get("body", ""):
-                errs.append(f"{tag}: sign the email as Biswarup Mukherjee")
+            tpl = (P / "outreach_template.txt").read_text().rstrip("\n")
+            if a.get("salutation") not in ("Sir", "Madam"):
+                errs.append(f"{tag}: salutation must be Sir or Madam")
+            elif a.get("body") != tpl.replace("{Sir}", a["salutation"]):
+                errs.append(f"{tag}: body must be promote/outreach_template.txt word for word (only Sir/Madam changes)")
         else:
             n = words(a.get("text", ""))
             rng = (60, 230) if kind == "linkedin" else (25, 90)
@@ -142,7 +141,7 @@ def check_kit(p, d, kind):
                 errs.append(f"{tag}: audience teachers|parents|students")
             if kind == "linkedin" and a.get("day") not in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"):
                 errs.append(f"{tag}: day Mon..Sun")
-        txt = a.get("body", "") + a.get("text", "")
+        txt = a.get("text", "")
         if re.search(r"https?://(?!(?:www\.)?(?:%s))" % OFFICIAL, txt):
             errs.append(f"{tag}: outside links not allowed")
     return errs
