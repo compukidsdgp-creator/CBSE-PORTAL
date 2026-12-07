@@ -19,9 +19,21 @@ rev = re.match(r"\w+: revise", lines[0])
 kind = ("Revised lab" if rev else "New virtual lab draft") if lab else ("Revised booster" if rev else "New Weekly Knowledge Booster draft") if booster else ("Revised chapter" if rev else "New chapter draft")
 title = re.sub(r"^\w+: (draft|revise)\s*", "", lines[0])
 icon = "🔬" if lab else "⚡" if booster else "📘"
-text = (f"{icon} <b>{kind} ready for review</b>\n{title}\n\n" + (f"Preview: {url}\n" if url else "")
-        + "Approve or request changes in the admin panel → Content tracker"
-        + (" → Weekly Knowledge Booster" if booster else " → Virtual labs" if lab else "") + ":\nhttps://cbsemock.org.in/admin/")
+auto = False
+if lab and not rev:
+    try:
+        import labs_publish
+        auto = labs_publish.auto_window()
+    except Exception:
+        pass
+if auto:
+    live = url.replace("/_drafts/", "/")
+    text = (f"{icon} <b>New virtual lab is LIVE</b> (sprint: published after passing every check)\n{title}\n\n"
+            f"Open: {live}\nSomething wrong? Reply here or tell Claude, and it will be fixed.")
+else:
+  text = (f"{icon} <b>{kind} ready for review</b>\n{title}\n\n" + (f"Preview: {url}\n" if url else "")
+          + "Approve or request changes in the admin panel → Content tracker"
+          + (" → Weekly Knowledge Booster" if booster else " → Virtual labs" if lab else "") + ":\nhttps://cbsemock.org.in/admin/")
 req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage",
                              data=json.dumps({"chat_id": chat, "text": text, "parse_mode": "HTML",
                                               "disable_web_page_preview": True}).encode(),

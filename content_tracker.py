@@ -118,20 +118,59 @@ def build():
             "next": next_up(subjects)}
 
 
+# Board-exam subjects advance together: drafting rotates through these, one chapter each, in chapter order.
+ROTATE = ["class12/physics", "class12/chemistry", "class12/maths", "class12/biology", "class10/maths"]
+CLAIMS = ROOT / "notes_content" / "claims.json"
+
+
+def claimed(hours=8):
+    """Chapters a run claimed in the last few hours, so parallel runs never write the same chapter."""
+    import time
+    try:
+        c = json.loads(CLAIMS.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    return {k for k, t in c.items() if time.time() - t < hours * 3600}
+
+
+def claim(cid):
+    import time
+    try:
+        c = json.loads(CLAIMS.read_text(encoding="utf-8"))
+    except Exception:
+        c = {}
+    c = {k: t for k, t in c.items() if time.time() - t < 48 * 3600}
+    c[cid] = int(time.time())
+    CLAIMS.write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
+
+
 def next_up(subjects):
-    """What the nightly run should do next: fix a chapter with requested changes first, else draft the next new one."""
+    """What a run should do next: fix a chapter with requested changes first, else draft the next new one
+    (rotating through the board-exam subjects in ROTATE, then the rest in QUEUE_ORDER). Claimed chapters are skipped."""
+    skip = claimed()
     for s in subjects:
         for r in s["rows"]:
-            if r["state"] == "changes":
+            if r["state"] == "changes" and r["id"] not in skip:
                 return {"action": "revise", "subject": s["key"], "id": r["id"], "title": r["title"], "note": r["note"]}
+    todo = {s["key"]: [r for r in s["rows"] if r["state"] == "todo" and r["id"] not in skip] for s in subjects}
+    rot = [k for k in ROTATE if todo.get(k)]
+    if rot:
+        # the rotating subject with the fewest chapters done goes next, so they advance evenly
+        done = {s["key"]: sum(r["state"] != "todo" or r["id"] in skip for r in s["rows"]) for s in subjects}
+        k = min(rot, key=lambda k: (done[k], ROTATE.index(k)))
+        r = todo[k][0]
+        return {"action": "draft", "subject": k, "id": r["id"], "title": r["title"], "n": r["n"]}
     for s in subjects:
-        for r in s["rows"]:
-            if r["state"] == "todo":
-                return {"action": "draft", "subject": s["key"], "id": r["id"], "title": r["title"], "n": r["n"]}
+        if todo.get(s["key"]):
+            r = todo[s["key"]][0]
+            return {"action": "draft", "subject": s["key"], "id": r["id"], "title": r["title"], "n": r["n"]}
     return None
 
 
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["claim"] and len(sys.argv) == 3:
+        claim(sys.argv[2]); print("claimed", sys.argv[2]); raise SystemExit
     t = build()
     print(json.dumps(t["totals"]), "\nnext:", t["next"])
     for s in t["subjects"]:
