@@ -224,12 +224,14 @@ def daily():
         try:
             body = json.dumps({"host": "cbsemock.org.in", "key": INDEXNOW_KEY,
                                "keyLocation": f"{SITE}/{INDEXNOW_KEY}.txt", "urlList": fresh}).encode()
-            urllib.request.urlopen(urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+            urllib.request.urlopen(urllib.request.Request("https://www.bing.com/indexnow", data=body,
                                    headers={"Content-Type": "application/json; charset=utf-8"}), timeout=60)
             for u in fresh:
                 pinged[u] = urls[u]
             (ROOT / "seo" / "indexnow.json").write_text(json.dumps(dict(sorted(pinged.items())), indent=1) + "\n")
             print(f"[indexnow] {len(fresh)} URLs sent")
+        except urllib.error.HTTPError as e:
+            print("[indexnow]", e.code, e.read().decode(errors="ignore")[:300])
         except Exception as e:
             print("[indexnow]", e)
 
