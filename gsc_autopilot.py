@@ -27,7 +27,7 @@ SITE = "https://cbsemock.org.in"
 STATE = ROOT / "seo" / "index_status.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 INDEXNOW_KEY = "de126820ade305f141b2f703adfe020d"          # public by design: served at /<key>.txt
-DAILY = 300
+DAILY = int(os.environ.get("GSC_DAILY", "300"))
 RO = "https://www.googleapis.com/auth/webmasters.readonly"
 RW = "https://www.googleapis.com/auth/webmasters"
 PRIORITY = re.compile(r"/(notes|virtual-labs|pyq|jee-neet-why|formula-board|free-mock-papers)/|mock-(papers|tests)\.html")
@@ -67,7 +67,7 @@ def call(method, url, tok, body=None):
     if data:
         h["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, method=method, headers=h)
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read()
         return json.loads(raw) if raw.strip() else {}
 
@@ -167,8 +167,12 @@ def daily():
         st.pop(u)
     before = {u: (r.get("verdict"), r.get("coverage")) for u, r in st.items()}
     tok = token(RO)
-    done, fails = 0, 0
-    for u in pick(urls, st, today):
+    done, fails, t0 = 0, 0, time.time()
+    todo = pick(urls, st, today)
+    print(f"[inspect] {len(todo)} URLs to check", flush=True)
+    for u in todo:
+        if time.time() - t0 > 20 * 60:
+            print("[inspect] time budget used — the rest tomorrow", flush=True); break
         try:
             res = call("POST", "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", tok,
                        {"inspectionUrl": u, "siteUrl": p})["inspectionResult"]
@@ -184,6 +188,10 @@ def daily():
                  "robots": ix.get("robotsTxtState", ""), "google_canonical": ix.get("googleCanonical", ""),
                  "rich": res.get("richResultsResult", {}).get("verdict", "")}
         done += 1
+        if done % 25 == 0:
+            STATE.parent.mkdir(exist_ok=True)
+            STATE.write_text(json.dumps(dict(sorted(st.items())), indent=1) + "\n")
+            print(f"[inspect] {done} done ({time.time() - t0:.0f}s)", flush=True)
         time.sleep(0.2)
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(dict(sorted(st.items())), indent=1) + "\n")
@@ -216,12 +224,14 @@ def daily():
         try:
             body = json.dumps({"host": "cbsemock.org.in", "key": INDEXNOW_KEY,
                                "keyLocation": f"{SITE}/{INDEXNOW_KEY}.txt", "urlList": fresh}).encode()
-            urllib.request.urlopen(urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+            urllib.request.urlopen(urllib.request.Request("https://www.bing.com/indexnow", data=body,
                                    headers={"Content-Type": "application/json; charset=utf-8"}), timeout=60)
             for u in fresh:
                 pinged[u] = urls[u]
             (ROOT / "seo" / "indexnow.json").write_text(json.dumps(dict(sorted(pinged.items())), indent=1) + "\n")
             print(f"[indexnow] {len(fresh)} URLs sent")
+        except urllib.error.HTTPError as e:
+            print("[indexnow]", e.code, e.read().decode(errors="ignore")[:300])
         except Exception as e:
             print("[indexnow]", e)
 
