@@ -1,6 +1,6 @@
 # JEE/NEET PYQ reels — approved plan (owner, 8 Dec 2026)
 
-Source: `pyq/Verified_PYQs_Master_Bank-v2.xlsx` (60 verified PYQs: Physics 27, Maths 13, Biology 11, Chemistry 9; 46 High).
+Source: `pyq/Verified_PYQs_Master_Bank-v3.xlsx` (102 PYQs: Physics 35, Chemistry 24, Biology 22, Maths 21; 78 High). v2 = the owner's original 60; v3 adds 42 from JEE Main 2026 / 2025 and NEET 2024 papers (restated from source with the same data and options, answers re-solved independently; source in column N).
 
 - **Formats (both, English + Hindi):**
   1. PYQ Explainer reel per question (~45 s): hook with exam/date/shift badge → question card (typeset maths) + 5 s "pause and try" → answer reveal → animated 30-sec shortcut → trap option marked → CTA to /pyq/. Template-driven; custom visuals only for the best 15–20 High-priority questions.
