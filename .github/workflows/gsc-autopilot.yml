@@ -13,6 +13,9 @@ on:
         default: daily
         type: choice
         options: [daily, probe]
+      limit:
+        description: "max URLs to inspect"
+        default: "300"
 
 permissions:
   contents: write
@@ -24,7 +27,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +40,8 @@ jobs:
           GSC_PROPERTY:             ${{ vars.GSC_PROPERTY }}
           TELEGRAM_BOT_TOKEN:       ${{ secrets.TELEGRAM_BOT_TOKEN }}
           SEO_REPORT_CHAT_ID:       ${{ secrets.SEO_REPORT_CHAT_ID }}
+          GSC_DAILY:                ${{ github.event.inputs.limit || '300' }}
+          PYTHONUNBUFFERED: "1"
         run: python3 gsc_autopilot.py "${{ github.event.inputs.mode || 'daily' }}"
       - name: Save
         if: ${{ github.event.inputs.mode != 'probe' }}
