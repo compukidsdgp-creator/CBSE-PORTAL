@@ -31,10 +31,11 @@ PRIORITY = [          # search demand first; AI X and CS XII are excluded by the
     "cbse-class-12-physics-mock-papers.html", "cbse-class-12-english-core-mock-papers.html",
     "cbse-class-12-chemistry-mock-papers.html", "cbse-class-12-maths-mock-papers.html",
     "cbse-class-12-biology-mock-papers.html", "cbse-class-10-science-mock-tests.html",
+    "cbse-class-10-computer-applications-mock-tests.html",   # moved up 9 Dec 2026: old papers test Python/SQL, not in the 2026-27 syllabus
     "cbse-class-10-maths-standard-mock-tests.html", "cbse-class-10-social-science-mock-tests.html",
     "cbse-class-10-maths-basic-mock-tests.html", "cbse-class-10-english-language-literature-mock-tests.html",
     "cbse-class-10-english-communicative-mock-tests.html", "cbse-class-10-hindi-course-a-mock-tests.html",
-    "cbse-class-10-computer-applications-mock-tests.html", "cbse-class-12-informatics-practices-practice-papers.html",
+    "cbse-class-12-informatics-practices-practice-papers.html",
     "cbse-class-12-physical-education-practice-papers.html", "cbse-class-12-english-elective-practice-papers.html",
     "cbse-class-12-bengali-practice-papers.html",
 ]

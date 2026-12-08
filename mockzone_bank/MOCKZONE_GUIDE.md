@@ -68,3 +68,13 @@ Commit first line `mockzone: <Subject> papers <a>–<b> (<fresh>/15 fresh)`, bla
 then push (retry up to 4 times).
 A workflow (`mockzone-notify.yml`) then sends the owner a private Telegram message with the page link and two random new
 questions for a spot-check — no action needed from you.
+
+## Subject notes (added 9 Dec 2026 after a full check of the sample questions)
+- **Computer Applications (165), Class 10:** the 2026–27 syllabus is Networking (15), HTML (25) and Cyber ethics (10) only —
+  theory 50 marks, 2 hours. The old papers on this page test Python, CSS and SQL, which are NOT in the syllabus: every one of
+  those items must go. Write networking, HTML and cyber-ethics items only, following the topic list in the official PDF.
+- **Bengali (105), Class 12:** the drama is *Nana Ranger Din* and the supplementary reader *Daakghar*; *Shahjahan* is not in
+  the syllabus. Spell character names exactly as in the text (Jayram, Aadorini).
+- **Physical Education (048):** asanas per disease must match the CBSE list for Unit 3 (e.g. diabetes: Katichakrasana,
+  Pavanmuktasana, Bhujangasana, Shalabhasana, Dhanurasana, Suptavajrasana, Paschimottanasana, Ardha Matsyendrasana, Mandukasana,
+  Gomukhasana, Yogmudra, Ushtrasana, Kapalabhati). League fixtures: staircase, cyclic and tabular methods.
