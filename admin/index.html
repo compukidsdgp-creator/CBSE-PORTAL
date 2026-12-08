@@ -148,6 +148,19 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .pk select.st{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
 .pk .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted)}
 .pk .badge.ok{background:#143b2a;color:#7be0a8}.pk .badge.warn{background:#3d2a12;color:#ffc27a}
+.tk-funnel{display:grid;gap:8px;margin:4px 0 16px}
+.tk-row{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.tk-row .bar{height:22px;background:var(--panel2);border-radius:7px;overflow:hidden}.tk-row .bar i{display:block;height:100%;border-radius:7px}
+.tk-row b{text-align:right}
+.tk-act{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.tk-act span{background:var(--panel2);border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--muted)}.tk-act b{color:var(--text)}
+.tk-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tk-filters select,.tk-filters input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.tk-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tk-table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+.tk-table th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.tk-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.tk-table tr:last-child td{border-bottom:0}
+.tk-table a{color:var(--text)}.tk-table .mut{color:var(--muted);font-size:12px}
+.tk-chart{height:220px;margin:4px 0 16px}
 .qtips{font-size:13px;color:var(--muted);margin:0 0 12px;padding-left:18px}.qtips li{margin:2px 0}
 /* monitor */
 .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;vertical-align:1px}
@@ -284,6 +297,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
           <button type="button" data-k="linkedin">💼 LinkedIn</button>
           <button type="button" data-k="whatsapp">💬 WhatsApp</button>
           <button type="button" data-k="blogger">📝 Blogger</button>
+          <button type="button" data-k="tracker">📊 Tracker</button>
         </div>
         <ul class="qtips" id="pk-tips"></ul>
         <div class="yt-filters" id="pk-weekbar"><label>Week <select id="pk-week"></select></label><button class="btn ghost sm" id="pk-reload" type="button">↻ Reload</button></div>
@@ -739,6 +753,8 @@ const PK_TIPS = {
              'Copy the text, add the card image if one is shown, then Post. Reply to every comment in the first hour.'],
   whatsapp: ['Tap <b>Open WhatsApp</b> to forward it to a teacher, parent or student group, or copy it.',
              'Add the card image when one is shown — image + text gets forwarded far more.'],
+  tracker: ['Every outreach prospect from all weeks in one place, filled automatically from the weekly kits. Change a status here or in ✉️ School outreach — it is the same record.',
+            '<b>Linked ✓</b> = the organisation added CBSE Mock to its page: a real backlink. That is the number to grow.'],
   blogger: ['Articles post automatically on Tuesdays and Fridays (~10:15 AM IST) once the blog is connected.',
             'Each article is original (not copied from the site) and links 2–4 CBSEMock pages: real backlinks from Google\'s own blog platform.']};
 const PK_STATES = {outreach: [['', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['linked', 'Linked ✓'], ['no', 'No / no reply']],
@@ -752,12 +768,13 @@ async function pkStatus(force) {
 async function loadPromote(force) {
   const k = PK.kind, box = $('#pk-list');
   $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
-  $('#pk-weekbar').style.display = k === 'blogger' ? 'none' : '';
+  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker') ? 'none' : '';
   if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
   box.innerHTML = '<p class="empty">Loading…</p>';
   try {
     await pkStatus();
     if (k === 'blogger') return renderBlogger();
+    if (k === 'tracker') return renderProspects();
     if (!PK.files[k]) {
       const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
@@ -818,9 +835,74 @@ function pkWire(box, C) {
       const P = cur ? JSON.parse(fromB64(cur.content)) : {};
       if (sel.value) P[sel.dataset.k] = {s: sel.value, d: new Date(Date.now() + 19800000).toISOString().slice(0, 10)}; else delete P[sel.dataset.k];
       await gh('/contents/promote/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: promote ' + sel.dataset.k + ' ' + (sel.value || 'reset') + ' [skip ci]', content: toB64(JSON.stringify(P, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
-      PK.status = P; renderPromote();
+      PK.status = P; PK.kind === 'tracker' ? renderProspects() : renderPromote();
     } catch (e) { sel.disabled = false; alert('Could not save: ' + e.message); }
   });
+}
+const TK_ORDER = {'': 0, sent: 1, replied: 2, linked: 3, no: 4};
+const TK_LABEL = {'': 'To send', sent: 'Sent', replied: 'Replied', linked: 'Linked ✓', no: 'No / no reply'};
+let tkChart = null;
+async function renderProspects() {
+  const box = $('#pk-list'), S = PK.status || {};
+  if (!PK.files.outreach) {
+    const list = await gh('/contents/promote/outreach?ref=main&t=' + Date.now());
+    PK.files.outreach = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
+  }
+  const rows = [];
+  for (const f of PK.files.outreach) {
+    const key = 'outreach/' + f;
+    if (!PK.cache[key]) { const r = await gh('/contents/promote/outreach/' + f + '?ref=main'); PK.cache[key] = JSON.parse(fromB64(r.content)); }
+    const kit = PK.cache[key];
+    kit.items.forEach(a => { const sk = 'outreach/' + kit.week + '/' + a.id, st = S[sk] || {}; rows.push({...a, week: kit.week, sk, s: st.s || '', d: st.d || ''}); });
+  }
+  let blog = 0; try { blog = Object.keys(JSON.parse(fromB64((await gh('/contents/promote/blogger/posted.json?ref=main&t=' + Date.now())).content))).length; } catch (e) {}
+  const cnt = k => Object.entries(S).filter(([x, v]) => x.startsWith(k + '/') && v.s === 'done').length;
+  const n = rows.length, sent = rows.filter(r => r.s).length, replied = rows.filter(r => r.s === 'replied' || r.s === 'linked').length,
+        linked = rows.filter(r => r.s === 'linked').length, toSend = rows.filter(r => !r.s).length;
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+  const weeks = [...new Set(rows.map(r => r.week))].sort();
+  const types = [...new Set(rows.map(r => r.type))].sort();
+  box.innerHTML = `
+    <div class="grid kpis" style="margin-bottom:14px">
+      <div class="card kpi"><div class="label">Prospects</div><div class="val">${n}</div><div class="sub">${toSend} still to send</div></div>
+      <div class="card kpi"><div class="label">Emails sent</div><div class="val">${sent}</div><div class="sub">${pct(sent, n)} of prospects</div></div>
+      <div class="card kpi"><div class="label">Replies</div><div class="val">${replied}</div><div class="sub">reply rate <b>${pct(replied, sent)}</b></div></div>
+      <div class="card kpi"><div class="label">Backlinks earned</div><div class="val" style="color:var(--green)">${linked}</div><div class="sub">${pct(linked, sent)} of emails sent</div></div>
+    </div>
+    <div class="tk-funnel">${[['To send', toSend, '#2a3350'], ['Sent', sent, 'var(--cyan)'], ['Replied', replied, 'var(--accent)'], ['Linked ✓', linked, 'var(--green)']]
+      .map(([l, v, c]) => `<div class="tk-row"><span>${l}</span><div class="bar"><i style="width:${n ? Math.max(v ? 3 : 0, 100 * v / n) : 0}%;background:${c}"></i></div><b>${v}</b></div>`).join('')}</div>
+    <div class="tk-act"><span>💼 LinkedIn posted <b>${cnt('linkedin')}</b></span><span>💬 WhatsApp shared <b>${cnt('whatsapp')}</b></span><span>📝 Blogger articles live <b>${blog}</b></span></div>
+    <div class="tk-chart"><canvas id="tk-c"></canvas></div>
+    <div class="tk-filters">
+      <select id="tk-fs"><option value="all">All statuses</option>${Object.entries(TK_LABEL).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+      <select id="tk-ft"><option value="all">All types</option>${types.map(t => `<option>${esc(t)}</option>`).join('')}</select>
+      <input id="tk-q" type="search" placeholder="Search organisation or city">
+    </div>
+    <div class="tk-wrap"><table class="tk-table"><thead><tr><th>Organisation</th><th>Type</th><th>City</th><th>Week</th><th>Contact</th><th>Status</th><th>Updated</th></tr></thead><tbody id="tk-body"></tbody></table></div>`;
+  const draw = () => {
+    const fs = $('#tk-fs').value, ft = $('#tk-ft').value, q = $('#tk-q').value.trim().toLowerCase(), C = [];
+    const list = rows.filter(r => (fs === 'all' || r.s === fs) && (ft === 'all' || r.type === ft) && (!q || (r.org + ' ' + r.city).toLowerCase().includes(q)))
+      .sort((a, b) => TK_ORDER[a.s] - TK_ORDER[b.s] || b.week.localeCompare(a.week));
+    $('#tk-body').innerHTML = list.map(r => `<tr>
+      <td><a href="${esc(r.their_page)}" target="_blank" rel="noopener"><b>${esc(r.org)}</b></a></td>
+      <td class="mut">${esc(r.type)}</td><td>${esc(r.city)}</td><td class="mut">${esc(dfmt(r.week))}</td>
+      <td class="mut">${esc((r.contact || '').split(' ')[0])}</td>
+      <td><select class="st pk-st" data-k="${esc(r.sk)}">${Object.entries(TK_LABEL).map(([v, l]) => `<option value="${v}"${v === r.s ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td class="mut">${r.d ? esc(dfmt(r.d)) : '—'}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">No prospects match.</td></tr>';
+    pkWire($('#tk-body'), C);
+  };
+  ['tk-fs', 'tk-ft', 'tk-q'].forEach(id => $('#' + id).addEventListener('input', draw));
+  draw();
+  if (tkChart) { tkChart.destroy(); tkChart = null; }
+  if (window.Chart) {
+    const by = (w, f) => rows.filter(r => r.week === w && f(r)).length;
+    tkChart = new Chart($('#tk-c'), {type: 'bar', data: {labels: weeks.map(w => dfmt(w)), datasets: [
+      {label: 'Prospects', data: weeks.map(w => by(w, () => true)), backgroundColor: '#2a3350'},
+      {label: 'Sent', data: weeks.map(w => by(w, r => r.s)), backgroundColor: '#2ad4ff'},
+      {label: 'Linked ✓', data: weeks.map(w => by(w, r => r.s === 'linked')), backgroundColor: '#3ddc97'}]},
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom'}, title: {display: true, text: 'Outreach by week'}},
+        scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+  }
 }
 async function renderBlogger() {
   const box = $('#pk-list');
