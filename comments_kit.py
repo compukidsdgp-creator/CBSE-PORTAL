@@ -139,7 +139,17 @@ QUERIES = [
 ]
 QUESTION = re.compile(r"\?|\b(how|why|what|which|where|when|can (you|anyone|someone)|anyone|explain|doubt|confus|notes?|pdf|"
                       r"sample paper|pyq|formula|derivation|samajh|kaise|kyu|kyon|kya|kaun|kab|kahan|plz|please (make|upload|share|explain))\b", re.I)
+CREATOR_ASK = re.compile(r"\b(vote|karwa do|kar do|kar dijiye|karwa dijiye|laiye|lao|upload|series (continue|kab)|crash course|batch|"
+                         r"one ?shot (series|laiye)|next video|your (course|batch|book|website)|aapki (website|book)|return|refund|order|₹|"
+                         r"live class|session kab|kab aayegi|kab hoga|thank you sir|love you)\b", re.I)
+ACADEMIC = re.compile(r"\b(formula|derivation|numerical|solve|solution|concept|chapter|syllabus|pyq|notes?|question bank|"
+                      r"sample paper|marks|lens|microscope|current|charge|field|reaction|equation|integra|differentia|matrix|"
+                      r"probability|vector|genetic|cell|dimension|notation|practice|revise|revision|hindi medium)\b", re.I)
 JUNK = re.compile(r"https?://|www\.|t\.me|wa\.me|telegram|whatsapp|\b\d{10}\b|subscribe to my|check my channel|giveaway", re.I)
+
+
+FROZEN_PAGES = {"cbse-class-10-ai-mock-papers.html", "cbse-class-12-computer-science-mock-papers.html",
+                "resources/ai-x.html", "resources/cs-xii.html", "resources/physics-xii-new.html"}
 
 
 def live(url):
@@ -150,7 +160,7 @@ def live(url):
     if p == "" or p.endswith("/"):
         p += "index.html"
     f = ROOT / p
-    if not f.exists() or "/_drafts/" in "/" + p:
+    if not f.exists() or "/_drafts/" in "/" + p or p in FROZEN_PAGES:
         return False
     head = f.read_text(errors="ignore")[:6000]
     return not re.search(r'name="robots"\s+content="noindex', head)
@@ -222,6 +232,8 @@ def scan(n_queries=4, keep=40):
             age = (now - datetime.fromisoformat(c["publishedAt"].replace("Z", "+00:00"))).days
             if cid in seen or not 15 <= len(txt) <= 400 or age > 150 or JUNK.search(txt) or not QUESTION.search(txt):
                 continue
+            if CREATOR_ASK.search(txt) or not ACADEMIC.search(txt):
+                continue
             replies = th["snippet"].get("totalReplyCount", 0)
             score = c.get("likeCount", 0) * 2 + (6 if replies == 0 else 2 if replies < 3 else -4) + max(0, 30 - age) / 5 \
                 + min(meta["views"], 2_000_000) / 400_000
@@ -229,6 +241,12 @@ def scan(n_queries=4, keep=40):
                           "comment_id": cid, "author": c.get("authorDisplayName", ""), "comment": txt,
                           "likes": c.get("likeCount", 0), "replies": replies, "age_days": age, "score": round(score, 1)})
     cands.sort(key=lambda c: -c["score"])
+    per, kept = {}, []
+    for c in cands:                                   # at most 5 per video so the day spreads across channels
+        if per.get(c["video"], 0) < 5:
+            per[c["video"]] = per.get(c["video"], 0) + 1
+            kept.append(c)
+    cands = kept
     jsave(out, {"date": t.isoformat(), "queries": qs, "items": cands[:keep]})
     print(f"[scan] {len(cands[:keep])} doubts from {len(top)} videos → {out.relative_to(ROOT)}")
 
@@ -324,7 +342,7 @@ def check(path):
         if not 35 <= n <= 140:
             errs.append(f"{tag}: {n} words (35–140)")
         line = next((l for l in r.splitlines() if "cbsemock.org.in" in l), "")
-        if not re.search(r"\b(our|my|I run|मेरी|हमारी|हमारे)\b", line, re.I):
+        if not re.search(r"\b(our|my|I run|hamari|hamare|humari|humare|मेरी|हमारी|हमारे)\b", line, re.I):
             errs.append(f"{tag}: the link line must say it is our site (e.g. 'Free step-by-step solution on our site: …')")
         if re.search(r"\b(I am|I'm) a student\b|\btopper\b|\b100% (sure|guaranteed)\b|guarantee", r, re.I):
             errs.append(f"{tag}: no student persona, no guarantees")
