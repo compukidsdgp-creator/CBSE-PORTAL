@@ -81,7 +81,9 @@ def next_cmd():
     for kind in KINDS:
         have = {f.stem for f in kit_files(kind)}
         want = [w.isoformat() for w in (monday(t), monday(t) + timedelta(days=7)) if w.isoformat() not in have]
-        print(f"{kind}: " + (f"write promote/{kind}/{want[-1]}.json" if want else "nothing missing"))
+        # a late run (Mon–Thu) fills the current week first; from Friday on, prepare next week
+        pick = want[0] if want and t.weekday() <= 3 else (want[-1] if want else None)
+        print(f"{kind}: " + (f"write promote/{kind}/{pick}.json" if pick else "nothing missing"))
     q = sorted((P / "blogger" / "queue").glob("*.json"))
     upcoming = [f.name for f in q if f.name[:10] >= t.isoformat()]
     print(f"blogger: {len(upcoming)} article(s) queued from today ({', '.join(upcoming) or 'none'}) — keep the next two Tue/Fri dates covered")
