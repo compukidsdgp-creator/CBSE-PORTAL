@@ -1,0 +1,58 @@
+name: Comment outreach (Doubt Finder + own-channel replies)
+
+# Doubt Finder: reads PUBLIC YouTube comments under popular CBSE/JEE/NEET videos, keeps real student doubts
+# for the daily writer; the owner posts the drafted replies by hand from Admin → Promote → 💬 Doubts.
+# Own-channel: collects new comments on our own YouTube/Facebook/Instagram posts, and posts the writer's replies.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe · scan · collect · reply · all"
+        default: all
+        type: choice
+        options: [all, probe, scan, collect, reply]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: comments
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run
+        env:
+          YT_CLIENT_ID:              ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET:          ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN:          ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_COMMENTS_REFRESH_TOKEN: ${{ secrets.YT_COMMENTS_REFRESH_TOKEN }}
+          YT_API_KEY:                ${{ secrets.YT_API_KEY }}
+          FB_PAGE_ID:                ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN:      ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID:      ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN:        ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID:        ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'all' }}"
+          if [ "$MODE" = "probe" ]; then python3 comments_kit.py probe; exit 0; fi
+          if [ "$MODE" = "all" ] || [ "$MODE" = "reply" ];   then python3 comments_kit.py reply   || true; fi
+          if [ "$MODE" = "all" ] || [ "$MODE" = "scan" ];    then python3 comments_kit.py scan    || true; fi
+          if [ "$MODE" = "all" ] || [ "$MODE" = "collect" ]; then python3 comments_kit.py collect || true; fi
+      - name: Save
+        run: |
+          git config user.name  "social-post-bot"
+          git config user.email "bot@cbsemock.org.in"
+          git add promote/doubts promote/own_comments 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "comments: scan/collect/reply [skip ci]"
+          for i in 1 2 3 4; do git pull -q --no-rebase --no-edit && git push -q && break; sleep 5; done
