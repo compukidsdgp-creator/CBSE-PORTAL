@@ -142,6 +142,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .pk-chips button.on{background:var(--accent,#2ad4ff);color:#04121f;border-color:transparent}
 .pk-chips .n{font-size:11px;opacity:.75;margin-left:4px}
 .pk .meta{font-size:12.5px;color:var(--muted);margin:2px 0 0}.pk .meta a{color:inherit}
+.pk.own{padding:14px 16px;border:1px solid #e9c46a;background:rgba(233,196,106,.08)}.pk.own .own-i{padding:10px 0;border-top:1px solid var(--line)}
 .pk .why{font-size:13px;margin:8px 0;padding:8px 10px;border-left:3px solid var(--line);color:var(--muted)}
 .pk pre{white-space:pre-wrap;word-break:break-word;background:var(--panel2);border-radius:10px;padding:12px 14px;margin:8px 0;font:13.5px/1.55 Inter,system-ui,sans-serif;max-height:300px;overflow:auto}
 .pk .lbl{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
@@ -291,11 +292,12 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
     <!-- PROMOTE -->
     <section id="tab-promote" class="hidden">
       <div class="card">
-        <h2>Promote <small>weekly kits · outreach emails, LinkedIn, WhatsApp · Blogger posts by itself</small></h2>
+        <h2>Promote <small>weekly kits · outreach emails, LinkedIn, WhatsApp · daily student doubts · Blogger posts by itself</small></h2>
         <div class="pk-chips" id="pk-chips">
           <button type="button" data-k="outreach" class="on">✉️ School outreach</button>
           <button type="button" data-k="linkedin">💼 LinkedIn</button>
           <button type="button" data-k="whatsapp">💬 WhatsApp</button>
+          <button type="button" data-k="doubts">🙋 Doubts</button>
           <button type="button" data-k="blogger">📝 Blogger</button>
           <button type="button" data-k="tracker">📊 Tracker</button>
         </div>
@@ -753,12 +755,16 @@ const PK_TIPS = {
              'Copy the text, add the card image if one is shown, then Post. Reply to every comment in the first hour.'],
   whatsapp: ['Tap <b>Open WhatsApp</b> to forward it to a teacher, parent or student group, or copy it.',
              'Add the card image when one is shown — image + text gets forwarded far more.'],
+  doubts: ['Real student doubts found under popular CBSE/JEE/NEET YouTube videos, with a reply already written. Tap <b>▶ Open comment</b> (the doubt is highlighted), tap Reply, paste, post.',
+           'Post from <b>your own YouTube account</b>, 6–8 a day at most, and spread them through the day. Each reply answers the doubt fully and carries one link to the exact page that helps.',
+           'If a channel hides links, the reply still helps the student — just mark it <b>Replied ✓</b>. Clicks are tracked with ?ref=ytd.',
+           'The yellow box at the top (when it shows) lists comments on <b>our own</b> YouTube/Instagram posts that need a reply by hand — Facebook replies go out by themselves.'],
   tracker: ['Every outreach prospect from all weeks in one place, filled automatically from the weekly kits. Change a status here or in ✉️ School outreach — it is the same record.',
             '<b>Linked ✓</b> = the organisation added CBSE Mock to its page: a real backlink. That is the number to grow.'],
   blogger: ['Articles post automatically on Tuesdays and Fridays (~10:15 AM IST) once the blog is connected.',
             'Each article is original (not copied from the site) and links 2–4 CBSEMock pages: real backlinks from Google\'s own blog platform.']};
 const PK_STATES = {outreach: [['', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['linked', 'Linked ✓'], ['no', 'No / no reply']],
-                   linkedin: [['', 'To post'], ['done', 'Posted ✓']], whatsapp: [['', 'To share'], ['done', 'Shared ✓']]};
+                   linkedin: [['', 'To post'], ['done', 'Posted ✓']], doubts: [['', 'To reply'], ['done', 'Replied ✓'], ['gone', 'Skip / comment gone']], whatsapp: [['', 'To share'], ['done', 'Shared ✓']]};
 async function pkStatus(force) {
   if (PK.status && !force) return PK.status;
   try { const r = await gh('/contents/promote/status.json?ref=main&t=' + Date.now()); PK.status = JSON.parse(fromB64(r.content)); }
@@ -780,11 +786,11 @@ async function loadPromote(force) {
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
     }
     const sel = $('#pk-week'); sel.innerHTML = '';
-    PK.files[k].forEach(f => sel.add(new Option('Week of ' + dfmt(f.replace('.json', '')), f)));
+    PK.files[k].forEach(f => sel.add(new Option((k === 'doubts' ? '' : 'Week of ') + dfmt(f.replace('.json', '')), f)));
     const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
     const cur = PK.files[k].find(f => f.replace('.json', '') <= today); if (cur) sel.value = cur;
     renderPromote();
-  } catch (e) { box.innerHTML = '<p class="empty">Nothing here yet — the first kit is written on Sunday.</p>'; }
+  } catch (e) { box.innerHTML = '<p class="empty">Nothing here yet — ' + (k === 'doubts' ? 'the first day of doubts appears once the morning scan has run.' : 'the first kit is written on Sunday.') + '</p>'; }
 }
 function pkCopyBtn(C, txt, label = 'Copy') { C.push(txt); return `<button class="btn ghost sm pk-copy" data-i="${C.length - 1}" type="button">${label}</button>`; }
 async function renderPromote() {
@@ -792,7 +798,7 @@ async function renderPromote() {
   if (!f) { box.innerHTML = '<p class="empty">Nothing yet.</p>'; return; }
   const key = k + '/' + f;
   if (!PK.cache[key]) { const r = await gh('/contents/promote/' + k + '/' + f + '?ref=main'); PK.cache[key] = JSON.parse(fromB64(r.content)); }
-  const kit = PK.cache[key], C = [], S = PK.status;
+  const kit = PK.cache[key], C = [], S = PK.status; kit.week = kit.week || kit.date;
   const stSel = id => { const sk = k + '/' + kit.week + '/' + id, cur = (S[sk] || {}).s || '';
     return `<select class="st pk-st" data-k="${esc(sk)}">${PK_STATES[k].map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${S[sk] ? ` <small class="note">${esc(dfmt(S[sk].d))}</small>` : ''}`; };
   const img = a => a.image ? `<div class="img"><img src="/${esc(a.image)}" alt="" loading="lazy"><span>Add this image · <a href="/${esc(a.image)}" download target="_blank" rel="noopener">save image</a></span></div>` : '';
@@ -809,6 +815,11 @@ async function renderPromote() {
         <div class="acts">${isMail ? `<a class="btn sm" href="${gm}" target="_blank" rel="noopener">✉️ Open in Gmail</a>` : `<a class="btn sm" href="${esc(a.contact.split(' ')[0])}" target="_blank" rel="noopener">Open contact page</a>`}
           ${pkCopyBtn(C, a.contact.split(' ')[0], 'Copy address')} ${pkCopyBtn(C, a.subject, 'Copy subject')} ${pkCopyBtn(C, a.body, 'Copy email')}</div>
         <div class="lbl">Subject</div><pre>${esc(a.subject)}</pre><div class="lbl">Email</div><pre>${esc(a.body)}</pre>`;
+    } else if (k === 'doubts') {
+      h = `<div class="hd"><div><div class="sub">${esc(a.subject)} · ${esc(a.channel || '')}${a.views ? ' · ' + Number(a.views).toLocaleString('en-IN') + ' views' : ''}</div><h3>${esc(a.video_title || a.video)}</h3></div>${stSel(a.id)}</div>
+        <div class="why"><b>${esc(a.author || 'Student')}</b>${a.likes ? ' · 👍 ' + esc(a.likes) : ''}: “${esc(a.comment)}”</div>
+        <div class="acts"><a class="btn sm" href="https://www.youtube.com/watch?v=${esc(a.video)}&lc=${esc(a.comment_id)}" target="_blank" rel="noopener">▶ Open comment</a> ${pkCopyBtn(C, a.reply, 'Copy reply')}</div>
+        <div class="lbl">Your reply</div><pre>${esc(a.reply)}</pre>`;
     } else if (k === 'linkedin') {
       h = `<div class="hd"><div><div class="sub">Suggested day: ${esc(a.day)}</div><h3>${esc(a.text.split('\n')[0])}</h3></div>${stSel(a.id)}</div>
         <div class="acts">${pkCopyBtn(C, a.text, 'Copy post')} <a class="btn ghost sm" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener">Open LinkedIn</a></div>
@@ -818,9 +829,23 @@ async function renderPromote() {
         <div class="acts"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(a.text)}" target="_blank" rel="noopener">💬 Open WhatsApp</a> ${pkCopyBtn(C, a.text, 'Copy message')}</div>
         <pre>${esc(a.text)}</pre>${img(a)}`;
     }
-    return `<div class="qa pk${st === 'linked' || st === 'done' ? ' done' : ''}">${h}</div>`;
+    return `<div class="qa pk${st === 'linked' || st === 'done' || st === 'gone' ? ' done' : ''}">${h}</div>`;
   }).join('');
+  if (k === 'doubts') box.insertAdjacentHTML('afterbegin', await pkOwnManual(C));
   pkWire(box, C);
+}
+async function pkOwnManual(C) {
+  let M = [];
+  try { const r = await gh('/contents/promote/own_comments/manual.json?ref=main&t=' + Date.now()); M = JSON.parse(fromB64(r.content)).items || []; } catch (e) {}
+  const S = PK.status, open = M.filter(m => !['done', 'gone'].includes((S['own/' + m.key] || {}).s));
+  if (!open.length) return '';
+  const ic = {youtube: '▶ YouTube', instagram: '📸 Instagram', facebook: '📘 Facebook'};
+  return `<div class="qa pk own"><h3>Reply by hand on our own posts (${open.length})</h3><p class="meta">Our token can't reply on these automatically yet — open, paste, post, then tick.</p>` +
+    open.map(m => { const sk = 'own/' + m.key;
+      return `<div class="own-i"><div class="sub">${ic[m.platform] || m.platform} · on “${esc((m.post || '').slice(0, 80))}”</div>
+        <div class="why"><b>${esc(m.author)}</b>: “${esc(m.comment)}”</div>
+        <div class="acts"><a class="btn sm" href="${esc(m.link)}" target="_blank" rel="noopener">Open</a> ${pkCopyBtn(C, m.reply, 'Copy reply')}
+        <select class="st pk-st" data-k="${esc(sk)}">${PK_STATES.doubts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div><pre>${esc(m.reply)}</pre></div>`; }).join('') + '</div>';
 }
 function pkWire(box, C) {
   box.querySelectorAll('.pk-copy').forEach(b => b.onclick = async () => {

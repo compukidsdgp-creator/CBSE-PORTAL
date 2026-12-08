@@ -5,6 +5,12 @@ name: Comment outreach (Doubt Finder + own-channel replies)
 # Own-channel: collects new comments on our own YouTube/Facebook/Instagram posts, and posts the writer's replies.
 
 on:
+  schedule:
+    - cron: "11 1 * * *"     # 06:41 IST — scan + collect (the writer drafts at ~07:47 IST)
+    - cron: "11 9 * * *"     # 14:41 IST — collect + post approved own-channel replies
+  push:
+    branches: [main]
+    paths: ["promote/own_comments/replies/**"]
   workflow_dispatch:
     inputs:
       mode:
@@ -44,6 +50,7 @@ jobs:
           SEO_REPORT_CHAT_ID:        ${{ secrets.SEO_REPORT_CHAT_ID }}
         run: |
           MODE="${{ github.event.inputs.mode || 'all' }}"
+          [ "${{ github.event_name }}" = "push" ] && MODE=reply
           if [ "$MODE" = "probe" ]; then python3 comments_kit.py probe; exit 0; fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "reply" ];   then python3 comments_kit.py reply   || true; fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "scan" ];    then python3 comments_kit.py scan    || true; fi
