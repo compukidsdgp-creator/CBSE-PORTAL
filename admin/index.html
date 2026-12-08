@@ -350,6 +350,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <div class="card" id="b-cover" style="margin-top:12px"></div>
       <div class="section-title">Mistake Bank reels <small style="text-transform:none;letter-spacing:0">· English posts 5:31 PM, Hindi 9:01 PM IST — only approved reels go out</small></div>
       <div class="card" id="m-review"></div>
+      <div class="section-title">Page guides <small style="text-transform:none;letter-spacing:0">· exam guides for the Mock Zone and hub pages (search ranking) — they go live on the page only after you approve</small></div>
+      <div class="card" id="g-review"><div class="empty">Loading…</div></div>
       <div class="section-title">Virtual labs <small style="text-transform:none;letter-spacing:0">· every lab rebuilt to the locked standard (reference: convex lens focal length)</small></div>
       <div class="card" id="l-review"></div>
       <div id="l-subjects" style="margin-top:12px"></div>
@@ -441,7 +443,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   if (t.dataset.tab === 'quora') loadQuora();
   if (t.dataset.tab === 'promote') loadPromote();
   if (t.dataset.tab === 'ads' && !ADS) loadAds();
-  if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
+  if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderGuides(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
 });
 
 // ── Live tracking (straight from GitHub, so it never waits for the dashboard rebuild) ─────────────────
@@ -1195,6 +1197,38 @@ function renderMistakes() {
   });
 }
 
+let GUIDES = null;
+async function renderGuides(force) {
+  const box = $('#g-review'), site = 'https://cbsemock.org.in/';
+  try {
+    if (!GUIDES || force) {
+      const [ix, ap] = await Promise.all([gh('/contents/page_guides/index.json?ref=main&t=' + Date.now()), gh('/contents/page_guides/approvals.json?ref=main&t=' + Date.now()).catch(() => null)]);
+      GUIDES = {list: JSON.parse(fromB64(ix.content)), appr: ap ? JSON.parse(fromB64(ap.content) || '{}') : {}};
+    }
+  } catch (e) { box.innerHTML = '<div class="empty">No page guides yet.</div>'; return; }
+  const {list, appr} = GUIDES, live = list.filter(g => (appr[g.id] || {}).status === 'approved').length;
+  const st = g => (appr[g.id] || {}).status || 'draft';
+  const lab = {draft: 'draft', changes: 'changes requested', approved: 'live'}, cls = {draft: 'draft', changes: 'changes', approved: 'live'};
+  const open = list.filter(g => st(g) !== 'approved');
+  box.innerHTML = `<div class="meta" style="margin-bottom:8px"><b>${live}</b> of ${list.length} guides live · ${open.length} waiting for you</div>` +
+    (open.length ? open.map(g => `<div class="rev-item" data-id="${esc(g.id)}">
+      <h3>${esc(g.title)} <span class="st ${cls[st(g)]}">${lab[st(g)]}</span></h3>
+      <div class="meta">${esc(g.page)} · ${g.words} words${(appr[g.id] || {}).note ? ' · your note: ' + esc(appr[g.id].note) : ''}</div>
+      <div class="acts"><a class="btn sm" href="${site + esc(g.preview)}" target="_blank" rel="noopener">Read the guide ↗</a>
+        <a class="btn ghost sm" href="${site + esc(g.page.replace(/index\.html$/, ''))}" target="_blank" rel="noopener">Page it goes on ↗</a>
+        <button class="btn green sm t-approve">✓ Approve &amp; publish</button><button class="btn ghost sm t-change">✎ Request changes</button><span class="note t-msg"></span></div>
+      <textarea class="hidden t-note" placeholder="What should change? e.g. add the chapter-wise weightage; shorter mistakes list"></textarea>
+    </div>`).join('') : '<div class="empty" style="margin-top:10px">All guides are live.</div>');
+  box.querySelectorAll('.rev-item').forEach(el => {
+    const id = el.dataset.id, msg = el.querySelector('.t-msg'), ta = el.querySelector('.t-note');
+    el.querySelector('.t-approve').onclick = () => saveApproval(id, {status: 'approved'}, msg, el, 'guide');
+    el.querySelector('.t-change').onclick = () => {
+      if (ta.classList.contains('hidden')) { ta.classList.remove('hidden'); ta.focus(); return; }
+      if (!ta.value.trim()) { msg.className = 'note bad t-msg'; msg.textContent = 'Write what should change first.'; return; }
+      saveApproval(id, {status: 'changes', note: ta.value.trim()}, msg, el, 'guide');
+    };
+  });
+}
 function renderLabs() {
   const L = DATA.labs, site = 'https://cbsemock.org.in/';
   if (!L) { $('#l-review').innerHTML = '<div class="empty">Lab data appears after the next dashboard refresh.</div>'; $('#l-subjects').innerHTML = ''; return; }
@@ -1272,7 +1306,7 @@ async function saveApproval(id, entry, msg, el, kind) {
   msg.className = 'note t-msg'; msg.textContent = 'Saving…';
   el.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
-    const path = kind === 'booster' ? '/contents/booster_content/approvals.json' : kind === 'lab' ? '/contents/labs_content/approvals.json' : kind === 'mistake' ? '/contents/mistake_reels/approvals.json' : '/contents/notes_content/approvals.json';
+    const path = kind === 'guide' ? '/contents/page_guides/approvals.json' : kind === 'booster' ? '/contents/booster_content/approvals.json' : kind === 'lab' ? '/contents/labs_content/approvals.json' : kind === 'mistake' ? '/contents/mistake_reels/approvals.json' : '/contents/notes_content/approvals.json';
     // read the latest file and write it back; if someone/something changed it in between (409), re-read and retry
     for (let attempt = 1; ; attempt++) {
       const cur = await gh(path + '?ref=main&t=' + Date.now());
@@ -1294,6 +1328,11 @@ async function saveApproval(id, entry, msg, el, kind) {
       msg.className = 'note ok t-msg';
       msg.textContent = entry.status === 'approved' ? '✓ Approved. It joins the posting queue (English 5:31 PM, Hindi 9:01 PM).' : '✓ Sent. The next writing run revises it first.';
       setTimeout(renderMistakes, 2500); return;
+    }
+    if (kind === 'guide') {
+      msg.className = 'note ok t-msg';
+      msg.textContent = entry.status === 'approved' ? '✓ Approved. It appears on the page in about 3 minutes.' : '✓ Sent. Claude revises it and it comes back here for review.';
+      setTimeout(() => renderGuides(true), 2500); return;
     }
     if (kind === 'lab') {
       const r = DATA.labs.subjects.flatMap(s => s.rows).find(x => x.id === id);
