@@ -318,6 +318,10 @@ def check(path):
     cands = {c["comment_id"]: c for f in CAND.glob("*.json") for c in jload(f, {}).get("items", [])}
     earlier = [c["reply"] for f in DOUBTS.glob("*.json") if f.resolve() != p.resolve() for c in jload(f, {}).get("items", [])][-120:]
     ids, mine = set(), []
+    from collections import Counter
+    for v, n in Counter(a.get("video") for a in items).items():
+        if n > 2:
+            errs.append(f"{n} replies under one video ({v}) — at most 2 a day, so it never looks like spam")
     for a in items:
         tag = a.get("id", "?")
         for k in ("id", "video", "comment_id", "comment", "subject", "link", "reply"):
