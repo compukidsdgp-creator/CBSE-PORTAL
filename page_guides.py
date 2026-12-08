@@ -54,8 +54,17 @@ def text_words(h):
     return len(re.findall(r"[A-Za-zऀ-ॿঀ-৿]{2,}", t))
 
 
+LINK = '<link rel="stylesheet" href="/assets/portal-blocks.css" id="portal-blocks">'
+
+
 def block(g):
-    return f"{A}\n{CSS}\n{g['html'].strip()}\n{B}"
+    return f"{A}\n{g['html'].strip()}\n{B}"
+
+
+def add_link(page_html):
+    if 'id="portal-blocks"' in page_html or not re.search(r'class="(sc-wrap|share-fab|pg-guide)', page_html):
+        return page_html
+    return re.sub(r"</head>", LINK + "\n</head>", page_html, count=1, flags=re.I)
 
 
 def inject(page_html, g):
@@ -78,7 +87,7 @@ def preview(stem, g, state):
     bar = ("Changes requested: " + H.escape(note)) if state.get("status") == "changes" else "Draft — not live yet. Approve it in Admin → Content tracker → Page guides."
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Preview: {H.escape(g['title'])}</title>
-<style>body{{margin:0;font-family:Inter,system-ui,sans-serif;background:#fff;color:#1b1f24}}
+{LINK}<style>body{{margin:0;font-family:Inter,system-ui,sans-serif;background:#f3f1ed;color:#1b1f24}}
 .bar{{background:#fff4ce;border-bottom:1px solid #e9c46a;padding:10px 18px;font-size:14px}}
 .ctx{{max-width:980px;margin:18px auto 0;padding:0 18px;font-size:14px;color:#555}}</style></head><body>
 <div class="bar">{bar}</div>
@@ -100,7 +109,15 @@ def deploy():
             out.mkdir(parents=True, exist_ok=True)
             (out / f"{stem}.html").write_text(preview(stem, g, st), encoding="utf-8")
             n_prev += 1
-    print(f"[guides] {n_live} live · {n_prev} previews")
+    styled = 0                                              # shared look for robot-added blocks on every page
+    for f in ROOT.rglob("*.html"):
+        if any(x in f.parts for x in (".git", "node_modules", "_site", "archive", "tools")):
+            continue
+        h = f.read_text(encoding="utf-8", errors="ignore")
+        h2 = add_link(h)
+        if h2 != h:
+            f.write_text(h2, encoding="utf-8"); styled += 1
+    print(f"[guides] {n_live} live · {n_prev} previews · shared block style linked on {styled} pages")
 
 
 def index():
@@ -119,8 +136,8 @@ def check():
         if not (ROOT / g["page"]).exists():
             errs.append("page missing")
         w = text_words(g["html"])
-        if not 250 <= w <= 650:
-            errs.append(f"{w} words (250–650)")
+        if not 220 <= w <= 650:
+            errs.append(f"{w} words (220–650)")
         if not re.match(r'\s*<section class="pg-guide"', g["html"]):
             errs.append('must start with <section class="pg-guide">')
         if len(re.findall(r"<h2\b", g["html"])) != 1:

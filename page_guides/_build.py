@@ -31,8 +31,28 @@ def src(pdf, label):
     return f'<p class="pg-src">Source: <a href="{CUR}{pdf}" rel="nofollow noopener">CBSE {label} curriculum 2026–27</a>. Marks and paper design as published by CBSE; check the official circulars for any later change.</p>'
 
 
+import re as _re
+
+
+def _cta(part, hindi):
+    links = _re.findall(r'<a href="([^"]+)">([^<]+)</a>', part)
+    btns = "".join(f'<a class="{"pg-primary" if i == 0 else ""}" href="{u}">{t[:1].upper() + t[1:]} →</a>' for i, (u, t) in enumerate(links))
+    return f'<h3>{"आगे बढ़ें" if hindi else "Keep going"}</h3><div class="pg-cta">{btns}</div>'
+
+
 def guide(h2, lead, *parts):
-    return f'<section class="pg-guide" id="exam-guide"><h2>{h2}</h2><p>{lead}</p>' + "".join(parts) + "</section>"
+    hindi = any("\u0900" <= ch <= "\u097f" for ch in h2)
+    parts = list(parts)
+    for i in range(len(parts) - 1, -1, -1):                 # the closing "go next" paragraph becomes 3D buttons
+        if parts[i].startswith("<p>") and "<a href" in parts[i] and "pg-src" not in parts[i]:
+            parts[i] = _cta(parts[i], hindi)
+            break
+    for i in range(1, len(parts)):                           # ✕ markers only on the "where students lose marks" list
+        if parts[i].startswith("<ul>") and ("lose marks" in parts[i - 1] or "कटते" in parts[i - 1]):
+            parts[i] = '<ul class="pg-x">' + parts[i][4:]
+    kicker = "बोर्ड परीक्षा गाइड · 2026–27" if hindi else ("Board exam guide · 2026–27" if "2026–27" in h2 else "How it works")
+    return (f'<section class="pg-guide" id="exam-guide"><div class="pg-card"><span class="pg-kicker">{kicker}</span><h2>{h2}</h2>'
+            f'<p class="pg-lead">{lead}</p>' + "".join(parts) + "</div></section>")
 
 
 SCI_PATTERN = table(["Section", "Questions", "Type", "Marks"],
