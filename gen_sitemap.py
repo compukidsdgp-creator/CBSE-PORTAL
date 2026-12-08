@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 DOMAIN = "https://cbsemock.org.in"
 BASE_DIR = Path(__file__).resolve().parent
-EXCLUDED_DIRS = {".git", ".github", "node_modules", "__pycache__", "pyq_src", "quora", "promote"}
+EXCLUDED_DIRS = {".git", ".github", "node_modules", "__pycache__", "pyq_src", "quora", "promote", "seo", "_site", "archive", "tools"}
 EXCLUDED_NAME_RE = re.compile(r"(?:^|[-_.])(backup|draft|old|archive|temp|tmp)(?:[-_.]|$)", re.I)
 
 
@@ -41,7 +41,7 @@ def is_indexable(path: Path) -> bool:
         content = path.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return False
-    if re.search(r'<meta\b(?=[^>]*\bname=["\']robots["\'])[^>]*\bcontent=["\'][^"\']*noindex', content, re.I):
+    if re.search(r'<meta\b(?=[^>]*\bname=["\']?robots\b)[^>]*\bcontent=["\']?[^>]*noindex', content, re.I):
         return False
     if re.search(r'<meta\b[^>]*http-equiv=["\']refresh', content, re.I):
         return False

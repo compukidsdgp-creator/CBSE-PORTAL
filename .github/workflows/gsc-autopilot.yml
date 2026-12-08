@@ -1,0 +1,49 @@
+name: Search Console autopilot
+
+# Daily: URL Inspection on ≤300 sitemap URLs, sitemap resubmit when changed, IndexNow ping (Bing & co.),
+# owner Telegram only when something needs action. See gsc_autopilot.py.
+
+on:
+  schedule:
+    - cron: "37 4 * * *"     # 10:07 IST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily · probe"
+        default: daily
+        type: choice
+        options: [daily, probe]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gsc-autopilot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q google-auth requests
+      - name: Run
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_PROPERTY:             ${{ vars.GSC_PROPERTY }}
+          TELEGRAM_BOT_TOKEN:       ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID:       ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: python3 gsc_autopilot.py "${{ github.event.inputs.mode || 'daily' }}"
+      - name: Save
+        if: ${{ github.event.inputs.mode != 'probe' }}
+        run: |
+          git config user.name  "seo-bot"
+          git config user.email "bot@cbsemock.org.in"
+          git add seo/ || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "seo: daily index check [skip ci]"
+          for i in 1 2 3 4; do git pull -q --no-rebase --no-edit && git push -q && break; sleep 5; done

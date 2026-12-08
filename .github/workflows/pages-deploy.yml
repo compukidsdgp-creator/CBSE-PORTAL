@@ -46,10 +46,13 @@ jobs:
         if: steps.src.outputs.go == '1'
         with:
           ref: main
+          fetch-depth: 0          # full history (commits + trees only) so the sitemap's <lastmod> dates are real
+          filter: blob:none
       - name: Build the web-only site
         if: steps.src.outputs.go == '1'
         run: |
           mkdir -p _site
+          python3 gen_sitemap.py        # always fresh: every public page that is not noindex/redirect/canonicalised away
           python3 -c "import media_lite as L; print('\n'.join(L.site_excludes()))" > /tmp/yt-hosted.txt 2>/dev/null || : > /tmp/yt-hosted.txt
           echo "reels playing from YouTube (placeholders left out): $(wc -l < /tmp/yt-hosted.txt)"
           rsync -a ./ _site/ --exclude-from=/tmp/yt-hosted.txt \
@@ -57,7 +60,7 @@ jobs:
             --exclude='*.py' --exclude='*.pyc' --exclude='*.wav' --exclude='*.xlsx' --exclude='*.csv' \
             --exclude='archive/' --exclude='tools/' --exclude='why_reels/' \
             --exclude='formula-posts/why/voice_hi/' --exclude='mistake_reels/voice/' --exclude='campaign_reels/voice/' \
-            --exclude='formula-posts/hold/' --exclude='quora/' --exclude='promote/' --exclude='pyq_src/'
+            --exclude='formula-posts/hold/' --exclude='quora/' --exclude='promote/' --exclude='pyq_src/' --exclude='seo/'
           # Old Telegram "Preview: …/_drafts/<lab>.html" links keep working after approval: forward them to the live lab
           python3 - <<'PY'
           from pathlib import Path
