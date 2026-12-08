@@ -61,7 +61,10 @@ def call(method, url, tok, body=None):
 
 def err(e):
     try:
-        return f"{e.code} {e.read().decode()[:200]}"
+        b = json.loads(e.read().decode()).get("error", {})
+        why = b.get("message", "")
+        reason = ",".join(x.get("reason", "") for x in b.get("errors", []) or b.get("details", []) if isinstance(x, dict))
+        return f"{e.code} {b.get('status','')} {reason} :: " + re.sub(r"[\w.-]+@[\w.-]+", "<account>", why)[:300]
     except Exception:
         return str(e)[:200]
 
@@ -95,11 +98,18 @@ SC = lambda p: "https://www.googleapis.com/webmasters/v3/sites/" + urllib.parse.
 def probe():
     p = prop()
     print("property:", p)
+    tok = token(RO)
+    for label, fn in (("sites", lambda: call("GET", "https://www.googleapis.com/webmasters/v3/sites", tok).get("siteEntry", [])),
+                      ("sitemaps", lambda: [(x["path"], x.get("lastSubmitted", "")[:10], x.get("lastDownloaded", "")[:10], x.get("errors"))
+                                             for x in call("GET", SC(p) + "/sitemaps", tok).get("sitemap", [])]),
+                      ("inspect", lambda: call("POST", "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", tok,
+                                               {"inspectionUrl": SITE + "/", "siteUrl": p})["inspectionResult"]["indexStatusResult"].get("coverageState"))):
+        try:
+            print(label, ":", fn())
+        except urllib.error.HTTPError as e:
+            print(label, ": FAILED", err(e))
     try:
-        tok = token(RO)
-        call("POST", "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", tok,
-             {"inspectionUrl": SITE + "/", "siteUrl": p})
-        print("URL inspection: ok")
+        print("URL inspection: (see above)")
         sm = call("GET", SC(p) + "/sitemaps", tok).get("sitemap", [])
         print("sitemaps:", [(x["path"], x.get("lastSubmitted", "")[:10], x.get("lastDownloaded", "")[:10]) for x in sm])
         sites = call("GET", "https://www.googleapis.com/webmasters/v3/sites", tok).get("siteEntry", [])
