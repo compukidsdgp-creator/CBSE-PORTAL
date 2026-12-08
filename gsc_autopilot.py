@@ -33,8 +33,21 @@ RW = "https://www.googleapis.com/auth/webmasters"
 PRIORITY = re.compile(r"/(notes|virtual-labs|pyq|jee-neet-why|formula-board|free-mock-papers)/|mock-(papers|tests)\.html")
 
 
+_PROP = {}
+
+
 def prop():
-    return os.environ.get("GSC_PROPERTY", "").strip() or "sc-domain:cbsemock.org.in"
+    """The property the service account can actually open (env GSC_PROPERTY if it has access to it)."""
+    if "p" in _PROP:
+        return _PROP["p"]
+    want = os.environ.get("GSC_PROPERTY", "").strip()
+    try:
+        have = [x["siteUrl"] for x in call("GET", "https://www.googleapis.com/webmasters/v3/sites", token(RO)).get("siteEntry", [])
+                if x.get("permissionLevel") != "siteUnverifiedUser"]
+    except Exception:
+        have = []
+    _PROP["p"] = want if want in have or not have else next((h for h in have if "cbsemock" in h), have[0])
+    return _PROP["p"]
 
 
 def token(scope):
