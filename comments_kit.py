@@ -211,10 +211,13 @@ def scan(n_queries=4, keep=40):
                 continue
             vids[it["id"]["videoId"]] = {"video_title": sn["title"], "channel": sn["channelTitle"], "query": q}
     if vids:
-        st = yt_read("videos", {"part": "statistics,status", "id": ",".join(list(vids)[:50])})
+        st = yt_read("videos", {"part": "statistics,status,contentDetails", "id": ",".join(list(vids)[:50])})
         for v in st.get("items", []):
             vids[v["id"]]["views"] = int(v["statistics"].get("viewCount", 0))
             vids[v["id"]]["comments_on"] = "commentCount" in v["statistics"]
+            m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", v.get("contentDetails", {}).get("duration", "")) or None
+            secs = sum(int(x or 0) * k for x, k in zip(m.groups(), (3600, 60, 1))) if m else 9999
+            vids[v["id"]]["short"] = secs <= 180
     top = sorted((v for v in vids.items() if v[1].get("comments_on") and v[1].get("views", 0) >= 20000),
                  key=lambda kv: -kv[1]["views"])[:14]
     seen, now, cands = seen_ids(), datetime.now(timezone.utc), []
@@ -237,7 +240,7 @@ def scan(n_queries=4, keep=40):
             replies = th["snippet"].get("totalReplyCount", 0)
             score = c.get("likeCount", 0) * 2 + (6 if replies == 0 else 2 if replies < 3 else -4) + max(0, 30 - age) / 5 \
                 + min(meta["views"], 2_000_000) / 400_000
-            cands.append({"video": vid, "video_title": meta["video_title"], "channel": meta["channel"], "views": meta["views"],
+            cands.append({"video": vid, "short": meta.get("short", False), "video_title": meta["video_title"], "channel": meta["channel"], "views": meta["views"],
                           "comment_id": cid, "author": c.get("authorDisplayName", ""), "comment": txt,
                           "likes": c.get("likeCount", 0), "replies": replies, "age_days": age, "score": round(score, 1)})
     cands.sort(key=lambda c: -c["score"])

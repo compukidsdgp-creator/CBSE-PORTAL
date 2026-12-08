@@ -15,7 +15,7 @@ The owner posts the **doubt replies** by hand from his own YouTube account (Admi
   "is X in the 2026–27 syllabus". Skip praise, requests to the creator ("sir make a video on…"), rants, anything personal, and
   anything you cannot match to a genuinely useful live portal page.
 - Spread across videos and subjects — at most 2 from the same video.
-- Copy `video`, `video_title`, `channel`, `views`, `comment_id`, `author`, `comment`, `likes` exactly from the candidate.
+- Copy `video`, `short`, `video_title`, `channel`, `views`, `comment_id`, `author`, `comment`, `likes` exactly from the candidate.
 
 ## Writing a doubt reply (`reply`, plain text, 35–140 words)
 - Answer the doubt **in the comment itself** — the student must be helped even if they never click. Exact physics/chemistry/maths,
