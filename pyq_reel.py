@@ -1,11 +1,11 @@
-"""Render a PYQ reel (explainer or flash) from pyq/specs/<id>.json.
+"""Render a PYQ reel (explainer or flash) from pyq_src/specs/<id>.json.
 
   python3 pyq_reel.py PYQ-001 --lang en --out /tmp/pyq001.mp4 [--preview 1,4.5,9]
 
-English narration: Kokoro (voiceover.synth). Hindi narration: pyq/voice/<id>/hi/<beat>.wav, made on GitHub Actions
+English narration: Kokoro (voiceover.synth). Hindi narration: pyq_src/voice/<id>/hi/<beat>.wav, made on GitHub Actions
 by tools/parler_voice.py (Indic Parler-TTS). The 3D scene runs in headless Chromium (Three.js + KaTeX), frame by
 frame, split across parallel browser pages; frames + voice + background music → MP4 (1080×1920, 30 fps).
-Needs pyq/engine/node_modules (npm i three@0.170.0 katex@0.16.11 in pyq/engine).
+Needs pyq_src/engine/node_modules (npm i three@0.170.0 katex@0.16.11 in pyq_src/engine).
 """
 import argparse
 import functools
@@ -23,9 +23,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-ENGINE = ROOT / "pyq" / "engine"
-SPECS = ROOT / "pyq" / "specs"
-VOICE = ROOT / "pyq" / "voice"
+ENGINE = ROOT / "pyq_src" / "engine"
+SPECS = ROOT / "pyq_src" / "specs"
+VOICE = ROOT / "pyq_src" / "voice"
 MUSIC = ROOT / "formula-posts" / "bg_music.mp3"
 FPS, SR = 30, 24000
 GAP, PAUSE_EXPLAINER, PAUSE_FLASH, TAIL = 0.35, 5.0, 3.5, 1.4

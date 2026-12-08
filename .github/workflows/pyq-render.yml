@@ -6,7 +6,7 @@ name: PYQ reels — render
 on:
   push:
     branches: [main]
-    paths: ["pyq/specs/**"]
+    paths: ["pyq_src/specs/**"]
   workflow_dispatch:
     inputs:
       only:
@@ -44,7 +44,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install --quiet numpy scipy kokoro-onnx soundfile playwright pillow matplotlib
           python -m playwright install --with-deps chromium >/dev/null
-          (cd pyq/engine && npm i --silent --no-save three@0.170.0 katex@0.16.11)
+          (cd pyq_src/engine && npm i --silent --no-save three@0.170.0 katex@0.16.11)
           which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
       - name: Hindi narration (Indic Parler-TTS)
         if: steps.todo.outputs.missing != '0'
@@ -73,7 +73,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add pyq/ledger.json pyq/posters 2>/dev/null || true
+          git add pyq_src/ledger.json pyq/img/posters 2>/dev/null || true
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "pyq: rendered to Drive [skip ci]"
           for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
@@ -88,7 +88,7 @@ jobs:
           import os
           from pathlib import Path
           from tg_photo import send_video
-          on = Path("pyq/ENABLED").exists()
+          on = Path("pyq_src/ENABLED").exists()
           for f in Path("/tmp/new.txt").read_text().split():
               name = Path(f).stem
               note = "Queued for posting." if on else "PILOT — nothing posts until you approve. Tell Claude 'PYQ approved' or what to change."

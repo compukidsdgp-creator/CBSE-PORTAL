@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 DOMAIN = "https://cbsemock.org.in"
 BASE_DIR = Path(__file__).resolve().parent
-EXCLUDED_DIRS = {".git", ".github", "node_modules", "__pycache__"}
+EXCLUDED_DIRS = {".git", ".github", "node_modules", "__pycache__", "pyq_src", "quora", "promote"}
 EXCLUDED_NAME_RE = re.compile(r"(?:^|[-_.])(backup|draft|old|archive|temp|tmp)(?:[-_.]|$)", re.I)
 
 

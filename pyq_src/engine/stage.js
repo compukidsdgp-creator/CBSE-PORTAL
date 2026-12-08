@@ -89,6 +89,69 @@ const HEROES = {
     return {group, update(t, f) { earth.rotation.y = t * .5; group.rotation.z = .15 * Math.sin(t * .4);
       const a = t * 1.2; moon.position.set(Math.cos(a) * 3.6, Math.sin(a) * 3.6 * Math.cos(1.25), Math.sin(a) * 3.6 * Math.sin(1.25)); band.material.emissiveIntensity = .9 + f; spin(t); }};
   },
+  // chemistry: nucleus + electron shells (atomic structure, bonding, periodic trends, d/f block)
+  atom(T) {
+    const group = new T.Group(), nuc = new T.Group(); group.add(nuc);
+    const prot = mat.gold(T), neut = mat.blue(T);
+    for (let i = 0; i < 14; i++) { const a = i * 2.399, r = .38 * Math.sqrt(i / 14 + .05), y = 1 - (i / 13) * 2;
+      const b = new T.Mesh(new T.SphereGeometry(.26, 32, 32), i % 2 ? prot : neut); b.position.set(Math.cos(a) * r * 1.6, y * .45, Math.sin(a) * r * 1.6); nuc.add(b); }
+    const shells = [];
+    [[1.9, '#5fd0ff', 2], [2.9, '#ffcf5a', 3], [3.9, '#ffffff', 4]].forEach(([r, c, n], k) => {
+      const ring = new T.Mesh(new T.TorusGeometry(r, .022, 8, 220), new T.MeshBasicMaterial({color: c, transparent: true, opacity: .8}));
+      ring.rotation.set(1.2 + k * .5, k * .7, 0); group.add(ring);
+      const es = []; for (let j = 0; j < n; j++) { const e = new T.Mesh(new T.SphereGeometry(.13, 20, 20), mat.glow(T, c)); ring.add(e); es.push(e); }
+      shells.push({es, r, w: 1.4 - k * .25});
+    });
+    return {group, update(t, f) { nuc.rotation.set(t * .4, t * .7, 0); group.rotation.y = t * .25;
+      shells.forEach(s => s.es.forEach((e, j) => { const a = t * s.w + j * 2 * Math.PI / s.es.length; e.position.set(Math.cos(a) * s.r, Math.sin(a) * s.r, 0); e.material.emissiveIntensity = 1 + f; })); }};
+  },
+  // biology: DNA double helix (genetics, molecular biology, biotechnology, cells)
+  dna(T) {
+    const group = new T.Group(), helix = new T.Group(); group.add(helix);
+    const a1 = mat.glow(T, '#5fd0ff'), a2 = mat.glow(T, '#ffcf5a'), rung = new T.MeshPhysicalMaterial({color: '#e8eefc', roughness: .3, clearcoat: 1});
+    const pairs = ['#ff6b8f', '#3ddc97', '#a98bff', '#ff9f43'].map(c => new T.MeshPhysicalMaterial({color: c, roughness: .25, clearcoat: 1}));
+    for (let i = 0; i < 16; i++) { const y = (i - 7.5) * .3, a = i * .6, r = 1.4;
+      const p = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), q = new T.Vector3(-Math.cos(a) * r, y, -Math.sin(a) * r);
+      const s1 = new T.Mesh(new T.SphereGeometry(.22, 24, 24), a1); s1.position.copy(p); helix.add(s1);
+      const s2 = new T.Mesh(new T.SphereGeometry(.22, 24, 24), a2); s2.position.copy(q); helix.add(s2);
+      const half = (from, to, m) => { const L = from.distanceTo(to), c = new T.Mesh(new T.CylinderGeometry(.07, .07, L, 12), m);
+        c.position.copy(from.clone().add(to).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.clone().sub(from).normalize()); helix.add(c); };
+      const mid = p.clone().add(q).multiplyScalar(.5); half(p, mid, pairs[i % 4]); half(mid, q, pairs[(i + 2) % 4]);
+    }
+    helix.rotation.z = .35;
+    return {group, update(t, f) { helix.rotation.y = t * .6; a1.emissiveIntensity = .25 + .6 * f; a2.emissiveIntensity = .25 + .6 * f; group.rotation.x = .1 * Math.sin(t * .5); }};
+  },
+  // waves, SHM, optics, sound, EM waves: a glowing travelling wave ribbon + wavefronts
+  wave(T) {
+    const group = new T.Group(), N = 220, pos = new Float32Array(N * 3), g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-5, 0, 0), new T.Vector3(5, 0, 0)]), 200, .08, 10), mat.glow(T, '#5fd0ff'));
+    group.add(tube);
+    const dots = []; for (let i = 0; i < 9; i++) { const d = new T.Mesh(new T.SphereGeometry(.2, 24, 24), i % 2 ? mat.gold(T) : mat.blue(T)); group.add(d); dots.push(d); }
+    const fronts = []; for (let i = 0; i < 4; i++) { const r = new T.Mesh(new T.TorusGeometry(1, .02, 8, 160), new T.MeshBasicMaterial({color: '#ffcf5a', transparent: true, opacity: .6})); r.rotation.y = Math.PI / 2; group.add(r); fronts.push(r); }
+    return {group, update(t, f) {
+      const pts = []; for (let i = 0; i <= 120; i++) { const x = -5 + i / 12; pts.push(new T.Vector3(x, 1.2 * Math.sin(1.6 * x - 3 * t), .5 * Math.cos(1.6 * x - 3 * t))); }
+      tube.geometry.dispose(); tube.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 240, .08, 10);
+      tube.material.emissiveIntensity = 1 + f;
+      dots.forEach((d, i) => { const x = -4 + i; d.position.set(x, 1.2 * Math.sin(1.6 * x - 3 * t), .5 * Math.cos(1.6 * x - 3 * t)); });
+      fronts.forEach((r, i) => { const k = ((t * .5 + i / 4) % 1); r.position.x = -5 + 10 * k; r.scale.setScalar(.6 + 1.6 * k); r.material.opacity = .7 * (1 - k); });
+      group.rotation.set(.25, -.5 + .2 * Math.sin(t * .3), 0); }};
+  },
+  // maths: glowing 3D surface z = f(x, y) with a gold point riding on it (calculus, functions, vectors, conics)
+  surface(T) {
+    const group = new T.Group(), S = 60, g = new T.PlaneGeometry(7, 7, S, S);
+    const m = new T.MeshPhysicalMaterial({color: '#2f7bff', metalness: .2, roughness: .25, clearcoat: 1, side: T.DoubleSide, emissive: '#0a2a66', emissiveIntensity: .5, wireframe: false, transparent: true, opacity: .92});
+    const mesh = new T.Mesh(g, m); mesh.rotation.x = -Math.PI / 2; group.add(mesh);
+    const wire = new T.Mesh(g, new T.MeshBasicMaterial({color: '#5fd0ff', wireframe: true, transparent: true, opacity: .25})); wire.rotation.x = -Math.PI / 2; group.add(wire);
+    const ball = new T.Mesh(new T.SphereGeometry(.22, 32, 32), mat.glow(T, '#ffcf5a')); group.add(ball);
+    const P = g.attributes.position;
+    const f = (x, y, t) => .9 * Math.sin(.9 * x + t * .6) * Math.cos(.9 * y - t * .4);
+    return {group, update(t, fo) {
+      for (let i = 0; i < P.count; i++) P.setZ(i, f(P.getX(i), P.getY(i), t));
+      P.needsUpdate = true; g.computeVertexNormals();
+      const bx = 2.2 * Math.cos(t * .5), by = 2.2 * Math.sin(t * .5); ball.position.set(bx, f(bx, -by, t) + .22, by);
+      ball.material.emissiveIntensity = 1.2 + fo; group.rotation.y = t * .2; group.rotation.x = .35; }};
+  },
   // default: glass crystal with orbiting electrons
   crystal(T) {
     const group = new T.Group(), core = new T.Mesh(new T.IcosahedronGeometry(1.6, 0), mat.glass(T)); group.add(core);

@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 IST = timezone(timedelta(hours=5, minutes=30))
 PLAN, DONE = ROOT / "youtube" / "plan.json", ROOT / "youtube" / "uploaded.json"
-LANE = {"Formula": "Formula", "WHY": "WHY", "JEE NEET": "Comp", "JEE NEET Hindi": "CompHi"}   # everything else goes in the 1:30 PM "extra" lane
+LANE = {"Formula": "Formula", "WHY": "WHY", "JEE NEET": "Comp", "JEE NEET Hindi": "CompHi",
+        "PYQ": "PYQ", "PYQ Hindi": "PYQHi", "PYQ Flash": "PYQFlash", "PYQ Flash Hindi": "PYQFlashHi"}   # everything else goes in the 1:30 PM "extra" lane
 TAGS = ["CBSE", "CBSE board exam", "board exam 2027", "Class 10", "Class 12", "CBSEMock", "revision", "Shorts"]
 
 
@@ -67,6 +68,12 @@ def description(drive_path):
         import media_backup as MB
         _caps = {d: c for _, d, c in MB.items() if c}
     cap = _caps.get(drive_path, "")
+    if not cap:                                   # PYQ masters live only in Drive (no repo copy): caption from the spec
+        try:
+            import pyq_series as PQ
+            cap = PQ.drive_captions().get(drive_path, "")
+        except Exception:
+            pass
     m = re.search(r"DESCRIPTION:\n(.*)", cap, re.S)
     body = (m.group(1) if m else cap).strip()
     body = body.replace("link in bio (cbsemock.org.in/go)", "https://cbsemock.org.in")
@@ -153,6 +160,9 @@ PLAYLISTS = {   # key → (title, description)
     "jee-maths":     ("JEE Maths — WHY? Shorts", "Why do JEE Maths rules work? Calculus, algebra, vectors and more, one idea per Short. https://cbsemock.org.in"),
     "neet-biology":  ("NEET Biology — WHY? Shorts", "NEET Biology concepts explained visually — cell, genetics, physiology, ecology — in under a minute. https://cbsemock.org.in"),
     "jee-neet-hindi": ("JEE & NEET WHY? — हिंदी में", "JEE Main और NEET के भौतिकी, रसायन, गणित और जीवविज्ञान के कॉन्सेप्ट हिंदी में, एक मिनट से कम में। फ्री नोट्स और मॉक पेपर: https://cbsemock.org.in"),
+    "jee-pyq":     ("JEE Main PYQs — 10-Second Tricks", "Real JEE Main previous-year questions (PYQs) solved with a 10-second shortcut and the trap most students fall for, in premium 3D animation. A new PYQ every day. Full solutions: https://cbsemock.org.in/pyq/"),
+    "neet-pyq":    ("NEET PYQs — 10-Second Tricks", "Real NEET previous-year questions (PYQs) explained in under a minute — the shortcut and the trap. A new PYQ every day. https://cbsemock.org.in/pyq/"),
+    "pyq-hindi":   ("JEE & NEET PYQ — हिंदी में", "JEE Main और NEET के असली पिछले साल के प्रश्न (PYQ), 10 सेकंड की ट्रिक के साथ, हिंदी में। रोज़ एक नया PYQ: https://cbsemock.org.in/pyq/"),
     "hindi":       ("हिंदी में WHY? — CBSE Shorts (Hindi)", "CBSE कक्षा 10 और 12 के कॉन्सेप्ट हिंदी में, एक मिनट से कम में। फ्री नोट्स और मॉक पेपर: https://cbsemock.org.in"),
 }
 
@@ -182,6 +192,10 @@ def playlist_keys(e):
             keys.append("c12-physics")
     if e.get("series") == "JEE NEET Hindi":
         return ["jee-neet-hindi"]
+    if e.get("series", "").startswith("PYQ"):
+        if "Hindi" in e["series"]:
+            return ["pyq-hindi"]
+        return ["neet-pyq" if "NEET" in g else "jee-pyq"]
     if e.get("series") == "JEE NEET":
         keys += [{"JEE Physics": "jee-physics", "JEE Chemistry": "jee-chemistry", "JEE Maths": "jee-maths",
                   "NEET Biology": "neet-biology"}.get(g, "jee-physics")]
@@ -226,7 +240,7 @@ def playlist_id(token, key, cache):
     if key in cache:
         return cache[key]
     title, desc = PLAYLISTS[key]
-    res = _yt(token, "POST", "playlists", {"snippet": {"title": title, "description": desc, "defaultLanguage": "hi" if key in ("hindi", "jee-neet-hindi") else "en"},
+    res = _yt(token, "POST", "playlists", {"snippet": {"title": title, "description": desc, "defaultLanguage": "hi" if key in ("hindi", "jee-neet-hindi", "pyq-hindi") else "en"},
                                           "status": {"privacyStatus": "public"}}, {"part": "snippet,status"})
     cache[key] = res["id"]
     jsave(PLAYLISTS_FILE, cache)
@@ -336,6 +350,8 @@ def extend():
     series_of = {"1": "WHY", "2": "WHY Hindi", "3": "Formula", "4": "Mistake Bank", "6": "Board Plan", "10": "JEE NEET", "11": "JEE NEET Hindi"}
     slots.setdefault("Comp", "21:00")
     slots.setdefault("CompHi", "21:30")
+    for k, v in (("PYQ", "17:45"), ("PYQHi", "20:15"), ("PYQFlash", "11:15"), ("PYQFlashHi", "16:15")):
+        slots.setdefault(k, v)
     data["slots"] = slots
     import competitive as CP
     comp_on = CP.enabled()          # JEE/NEET Shorts join the plan only after the owner approved the pilot
@@ -359,6 +375,23 @@ def extend():
         e = {"date": day.isoformat(), "time": slots[lane], "series": s, "group": grp,
              "title": title if len(title) <= 100 else title[:97] + "…", "drive_path": drive}
         plan.append(e); have.add(drive); added.append(e)
+    # PYQ reels: masters only in Drive (pyq_src/ledger.json), join once the owner approved the series
+    try:
+        import pyq_series as PQ
+        if PQ.ENABLED.exists():
+            for e in PQ.youtube_entries():
+                if e["drive_path"] in have:
+                    continue
+                lane = LANE[e["series"]]
+                lane_dates = [datetime.fromisoformat(x["date"]).date() for x in plan if x["time"] == slots[lane]]
+                day = max([first_day - timedelta(days=1)] + lane_dates) + timedelta(days=1)
+                if e["series"].startswith("PYQ Flash"):          # flash recaps go out on Wed / Sun
+                    while day.weekday() not in PQ.FLASH_DAYS:
+                        day += timedelta(days=1)
+                e.update({"date": day.isoformat(), "time": slots[lane]})
+                plan.append(e); have.add(e["drive_path"]); added.append(e)
+    except Exception as err:
+        print(f"[yt] PYQ reels not added: {err}")
     plan.sort(key=lambda e: (e["date"], e["time"]))
     data["plan"] = plan
     jsave(PLAN, data)
