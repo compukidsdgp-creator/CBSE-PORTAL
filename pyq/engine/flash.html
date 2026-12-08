@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/katex/dist/katex.min.css"><link rel="stylesheet" href="ui.css">
+</head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="ui">
+ <div class="abs badge" id="badge"><span class="pyq">PYQ</span><span id="badgeTxt"></span></div>
+ <div class="abs hook" id="hook" data-m></div>
+ <div class="abs num" id="num"></div>
+ <div id="items"></div>
+ <svg class="abs timer" id="timer" viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.15)" stroke-width="10"/>
+  <circle id="ring" cx="70" cy="70" r="60" fill="none" stroke="#ffd36b" stroke-width="10" stroke-linecap="round" transform="rotate(-90 70 70)" stroke-dasharray="377"/>
+  <text id="tnum" x="70" y="86" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="800" font-size="48">3</text></svg>
+ <div class="abs end" id="end"><div class="big" id="endBig"></div><div class="url">cbsemock.org.in/pyq</div></div>
+ <div class="abs cap" id="cap"></div>
+ <div class="abs brand" id="brand"><img src="logo.png"><span id="brandTxt"></span></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script src="node_modules/katex/dist/katex.min.js"></script>
+<script type="module">
+import {makeStage} from './stage.js';
+import {$, ease, seg, place, math, timer, capAt} from './ui.js';
+window.init = function (spec, lang, TL) {
+  const L = spec.lang[lang], S = spec, items = S.items, n = items.length;
+  $('hook').innerHTML = L.hook; $('endBig').innerHTML = L.end; $('brandTxt').textContent = L.brand || 'cbsemock.org.in · ' + S.exam + ' PYQ';
+  $('items').innerHTML = items.map((it, i) => {
+    const T = L.items[i];
+    return `<div class="abs fcard" id="c${i}"><div class="tag">${T.tag}</div><div class="q" data-m>${T.q}</div></div>
+      <div class="abs grid2" id="g${i}">${T.options.map((o, j) => `<div class="fo" id="o${i}_${j}"><span class="l">${'ABCD'[j]}</span><span data-m>${o}</span></div>`).join('')}</div>
+      <div class="abs key" id="k${i}"><b class="k">${L.key_label || '⚡ KEY IDEA'}</b><span data-m>${T.key}</span></div>`;
+  }).join('');
+  math(document);
+  const stage = makeStage($('gl'), S.hero, S.accent);
+  // layout each item: card, options grid under it, key under the grid
+  items.forEach((it, i) => {
+    const cH = $('c' + i).offsetHeight, gTop = 710 + cH + 34, gH = $('g' + i).offsetHeight;
+    $('g' + i).style.top = gTop + 'px'; $('k' + i).style.top = (gTop + gH + 30) + 'px';
+    it._timerTop = gTop + gH + 40;
+  });
+  window.renderAt = function (t) {
+    const c0 = TL.cta[0], q1 = TL.q1[0];
+    const pose = ease(seg(t, q1 - .3, q1 + .7)) * (1 - .45 * ease(seg(t, c0, c0 + 1)));
+    let cur = -1; items.forEach((_, i) => { if (t >= TL['q' + (i + 1)][0] - .35) cur = i; }); if (t >= c0) cur = -1;
+    const ai = cur >= 0 ? TL['a' + (cur + 1)][0] : 0;
+    stage.render(t, pose, cur >= 0 ? .4 * Math.exp(-Math.pow((t - ai) * 3, 2)) : 0);
+    $('badgeTxt').textContent = cur >= 0 ? items[cur].badge : S.badge;
+    place($('badge'), 0, 0, 0, 0, 0, ease(seg(t, .15, .8)));
+    const h = ease(seg(t, .4, 1.2)), hOut = ease(seg(t, q1 - .3, q1 + .2)); place($('hook'), 0, (1 - h) * 40 - hOut * 60, 0, (1 - h) * 25, 0, h * (1 - hOut));
+    $('num').textContent = cur >= 0 ? `${cur + 1} / ${n}` : ''; place($('num'), 0, 0, 0, 0, 0, cur >= 0 ? 1 : 0);
+    items.forEach((it, i) => {
+      const [qs] = TL['q' + (i + 1)], [as] = TL['a' + (i + 1)], nx = i + 1 < n ? TL['q' + (i + 2)][0] : c0;
+      const inn = ease(seg(t, qs - .35, qs + .45)), outp = ease(seg(t, nx - .45, nx - .05));
+      const vis = inn * (1 - outp), dx = (1 - inn) * 700 - outp * 700;
+      place($('c' + i), dx, 0, -(1 - inn) * 400, 0, (1 - inn) * -18 + outp * 18, vis);
+      place($('g' + i), dx * 1.1, 0, 0, 0, 0, vis);
+      const rv = t >= as; for (let j = 0; j < 4; j++) { $(`o${i}_${j}`).classList.toggle('ok', rv && j === it.answer); $(`o${i}_${j}`).classList.toggle('dim', rv && j !== it.answer); }
+      const kv = ease(seg(t, as + .1, as + .6)); place($('k' + i), dx, (1 - kv) * 40, 0, 0, 0, kv * (1 - outp));
+    });
+    if (cur >= 0) {
+      const qe = TL['q' + (cur + 1)][1]; const tm = seg(t, qe, qe + .2) * (1 - seg(t, ai - .2, ai));
+      $('timer').style.top = items[cur]._timerTop + 'px'; place($('timer'), 0, 0, 0, 0, 0, tm); timer(t, qe, ai, $('ring'), $('tnum'), Math.max(1, Math.round(ai - qe)));
+    } else place($('timer'), 0, 0, 0, 0, 0, 0);
+    const en = ease(seg(t, c0 + .3, c0 + 1.1)); place($('end'), 0, (1 - en) * 60, 0, 0, 0, en);
+    const cap = capAt(t, TL, L.beats); $('cap').textContent = cap; place($('cap'), 0, 0, 0, 0, 0, cap ? 1 : 0);
+    place($('brand'), 0, 0, 0, 0, 0, ease(seg(t, .4, 1.2)));
+  };
+  window.ready = true;
+};
+window.loaded = true;
+</script></body></html>

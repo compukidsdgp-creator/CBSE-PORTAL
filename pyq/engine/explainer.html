@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/katex/dist/katex.min.css"><link rel="stylesheet" href="ui.css">
+</head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="ui">
+ <div class="abs badge" id="badge"><span class="pyq">PYQ</span><span id="badgeTxt"></span></div>
+ <div class="abs hook" id="hook" data-m></div>
+ <div class="abs card" id="card"><div class="tag" id="tag"></div><div class="q" id="q" data-m></div></div>
+ <div id="opts"></div>
+ <svg class="abs timer" id="timer" viewBox="0 0 140 140" style="top:1440px"><circle cx="70" cy="70" r="60" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.15)" stroke-width="10"/>
+  <circle id="ring" cx="70" cy="70" r="60" fill="none" stroke="#ffd36b" stroke-width="10" stroke-linecap="round" transform="rotate(-90 70 70)" stroke-dasharray="377"/>
+  <text id="tnum" x="70" y="86" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="800" font-size="48">5</text></svg>
+ <div class="abs steps" id="steps"><div class="h" id="stepsH"></div><div id="stepList"></div></div>
+ <div class="abs end" id="end"><div class="big" id="endBig"></div><div class="url">cbsemock.org.in/pyq</div></div>
+ <div class="abs cap" id="cap"></div>
+ <div class="abs brand" id="brand"><img src="logo.png"><span id="brandTxt"></span></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script src="node_modules/katex/dist/katex.min.js"></script>
+<script type="module">
+import {makeStage} from './stage.js';
+import {$, ease, seg, place, math, timer, capAt} from './ui.js';
+window.init = function (spec, lang, TL) {
+  const L = spec.lang[lang], S = spec;
+  $('badgeTxt').textContent = S.badge; $('tag').textContent = L.tag || S.tag; $('hook').innerHTML = L.hook; $('q').innerHTML = L.question;
+  $('stepsH').textContent = L.steps_title || '⚡ 10-SECOND SHORTCUT'; $('endBig').innerHTML = L.end; $('brandTxt').textContent = L.brand || 'cbsemock.org.in · ' + S.exam + ' PYQ';
+  $('opts').innerHTML = L.options.map((o, i) => `<div class="abs opt" id="o${i}"><span class="l">${'ABCD'[i]}</span><span data-m>${o}</span><span class="flag" id="f${i}"></span></div>`).join('');
+  $('stepList').innerHTML = L.steps.map((s, i) => `<div class="step" id="s${i}"><i>${i + 1}</i><span data-m>${s}</span></div>`).join('')
+    + (L.trap_note ? `<div class="trapnote step" id="tn" data-m>${L.trap_note}</div>` : '');
+  math(document);
+  const stage = makeStage($('gl'), S.hero, S.accent);
+  const nS = L.steps.length, A = S.answer, TR = S.trap;
+  const cardH = $('card').offsetHeight, OY0 = 560 + cardH + 40, GAP = 128;
+  const optH = [0, 1, 2, 3].map(i => $('o' + i).offsetHeight);
+  const stepsTop = OY0 + optH[A] + 30;
+  $('steps').style.top = stepsTop + 'px';
+  window.renderAt = function (t) {
+    const q0 = TL.question[0], o0 = TL.options[0], o1 = TL.options[1], r0 = TL.reveal[0], s0 = TL.step1[0], tr0 = (TL.trap || [1e9])[0], c0 = TL.cta[0];
+    const pose = ease(seg(t, q0 - .2, q0 + .9)) * (1 - .45 * ease(seg(t, c0, c0 + 1)));
+    const focus = .4 * Math.exp(-Math.pow((t - r0) * 3, 2));
+    stage.render(t, pose, focus);
+    const b = ease(seg(t, .15, .8)); place($('badge'), 0, (1 - b) * -60, 0, 0, 0, b);
+    const h = ease(seg(t, .4, 1.2)), hOut = ease(seg(t, q0 - .3, q0 + .3)); place($('hook'), 0, (1 - h) * 40 - hOut * 60, 0, (1 - h) * 25, 0, h * (1 - hOut));
+    const out = ease(seg(t, c0, c0 + .6));
+    const c = ease(seg(t, q0, q0 + 1)); place($('card'), 0, (1 - c) * 260 - out * 80, -(1 - c) * 900, (1 - c) * -35 + 2 * Math.sin(t * .9), (1 - c) * 12 + 1.5 * Math.sin(t * .7), c * (1 - out));
+    for (let i = 0; i < 4; i++) {
+      const el = $('o' + i), e = ease(seg(t, o0 + i * .15, o0 + .8 + i * .15)), flip = ease(seg(t, r0 + i * .05, r0 + .6 + i * .05));
+      const ok = i === A, isTrap = i === TR, col = ease(seg(t, s0 - .2, s0 + .5)), trapIn = ease(seg(t, tr0, tr0 + .6));
+      el.classList.toggle('ok', ok && flip > .5); el.classList.toggle('trap', isTrap && trapIn > .5);
+      $('f' + i).textContent = ok && flip > .5 ? (L.ok_label || '✓ CORRECT') : (isTrap && trapIn > .5 ? (L.trap_label || '✗ THE TRAP') : '');
+      const ry = flip < .5 ? flip * 180 : (1 - flip) * 180;
+      let y = OY0 + i * GAP, op = e * (flip > .5 && !ok ? .35 : 1);
+      if (ok) y = OY0 + i * GAP - col * (i * GAP);                    // correct tile slides to the top slot
+      else { op *= (1 - col); }                                         // others leave for the steps
+      if (isTrap && trapIn > 0) { y = stepsTop + $('steps').offsetHeight + 30; op = trapIn; }
+      el.style.top = y + 'px';
+      place(el, (1 - e) * (i % 2 ? 500 : -500), (1 - e) * 80, -(1 - e) * 600, 0, ry * .5, op * (1 - out), ok ? 1 + .05 * Math.sin(Math.PI * seg(t, r0 + .6, r0 + 1.2)) : 1);
+    }
+    const tm = seg(t, o1, o1 + .2) * (1 - seg(t, r0 - .2, r0)); place($('timer'), 0, 0, 0, 0, 0, tm); timer(t, o1, r0, $('ring'), $('tnum'), Math.round(r0 - o1));
+    const st = ease(seg(t, s0 - .1, s0 + .6)); place($('steps'), 0, (1 - st) * 120, -(1 - st) * 300, (1 - st) * 20, 0, st * (1 - out));
+    for (let i = 0; i < nS; i++) { const k = TL['step' + (i + 1)]; const e = ease(seg(t, k[0], k[0] + .5)); const el = $('s' + i); el.style.opacity = e; el.style.transform = `translateY(${(1 - e) * 16}px)`; }
+    if ($('tn')) { const e = ease(seg(t, tr0, tr0 + .5)); $('tn').style.opacity = e; $('tn').style.transform = `translateY(${(1 - e) * 16}px)`; }
+    const en = ease(seg(t, c0 + .3, c0 + 1.1)); place($('end'), 0, (1 - en) * 60, 0, 0, 0, en);
+    const cap = capAt(t, TL, L.beats); $('cap').textContent = cap; place($('cap'), 0, 0, 0, 0, 0, cap ? 1 : 0);
+    place($('brand'), 0, 0, 0, 0, 0, ease(seg(t, .4, 1.2)));
+  };
+  window.ready = true;
+};
+window.loaded = true;
+</script></body></html>

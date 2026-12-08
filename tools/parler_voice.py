@@ -48,6 +48,18 @@ for f in (sorted((ROOT / "why_reels").glob("[a-z]*.py")) if _os.environ.get("WHY
         out = ROOT / "formula-posts" / "why" / "voice_hi" / f.stem / f"{key}.wav"
         if not out.exists() and not out.with_suffix(".opus").exists():
             todo.append((out, say, STYLE["rohit"]))
+# PYQ reels: pyq/specs/<id>.json lang.hi.beats → pyq/voice/<id>/hi/<beat>.wav (only in the PYQ workflow; not committed)
+import json as _json
+if _os.environ.get("PYQ_HINDI"):
+    todo = []          # the PYQ workflow makes only PYQ clips
+for f in (sorted((ROOT / "pyq" / "specs").glob("*.json")) if _os.environ.get("PYQ_HINDI") else []):
+    _s = _json.loads(f.read_text(encoding="utf-8"))
+    if _os.environ.get("PYQ_ONLY") and _s["id"] not in _os.environ["PYQ_ONLY"].split(","):
+        continue
+    for b in _s.get("lang", {}).get("hi", {}).get("beats", []):
+        out = ROOT / "pyq" / "voice" / _s["id"] / "hi" / f"{b['k']}.wav"
+        if not out.exists():
+            todo.append((out, b["say"], STYLE["rohit"]))
 print(f"{len(todo)} clip(s) to make")
 if todo:
     mid = "ai4bharat/indic-parler-tts"

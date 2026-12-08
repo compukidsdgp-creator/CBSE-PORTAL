@@ -1,0 +1,96 @@
+name: PYQ reels — render
+
+# Renders every PYQ spec × language not yet rendered (3D Three.js scene, Kokoro English / Indic Parler Hindi voice),
+# stores the full-quality master in Google Drive ("12/13 JEE & NEET PYQ"), commits only a small poster + the ledger,
+# and sends the owner a private Telegram preview. No video copies are kept in the repo.
+on:
+  push:
+    branches: [main]
+    paths: ["pyq/specs/**"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these ids (comma-separated), blank = all missing"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: pyq-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Anything to do?
+        id: todo
+        run: |
+          n=$(python3 -c "
+          import pyq_series as P
+          L, S = P.ledger(), P.specs()
+          only = [x for x in '${{ inputs.only }}'.split(',') if x]
+          print(sum(1 for pid, s in S.items() for l in P.LANGS if l in s['lang'] and f'{pid}/{l}' not in L and (not only or pid in only)))")
+          echo "missing=$n" >> $GITHUB_OUTPUT; echo "$n PYQ video(s) missing"
+      - name: Install
+        if: steps.todo.outputs.missing != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet numpy scipy kokoro-onnx soundfile playwright pillow matplotlib
+          python -m playwright install --with-deps chromium >/dev/null
+          (cd pyq/engine && npm i --silent --no-save three@0.170.0 katex@0.16.11)
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+      - name: Hindi narration (Indic Parler-TTS)
+        if: steps.todo.outputs.missing != '0'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PYQ_HINDI: "1"
+          PYQ_ONLY: ${{ inputs.only }}
+        run: |
+          pip install --quiet git+https://github.com/huggingface/parler-tts.git
+          pip install --quiet --force-reinstall --no-deps torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet -U "protobuf>=5.28" sentencepiece
+          python3 tools/parler_voice.py
+      - name: Render → Google Drive
+        if: steps.todo.outputs.missing != '0'
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: |
+          args=""; [ -n "${{ inputs.only }}" ] && args="--only ${{ inputs.only }}"
+          python3 pyq_series.py render-missing $args | tee /tmp/render.log
+          grep '^NEW ' /tmp/render.log | cut -d' ' -f2 > /tmp/new.txt || true
+      - name: Save ledger + posters
+        if: always() && steps.todo.outputs.missing != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add pyq/ledger.json pyq/posters 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "pyq: rendered to Drive [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
+      - name: Private preview to the owner
+        if: always() && steps.todo.outputs.missing != '0'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          [ -s /tmp/new.txt ] || exit 0
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from tg_photo import send_video
+          on = Path("pyq/ENABLED").exists()
+          for f in Path("/tmp/new.txt").read_text().split():
+              name = Path(f).stem
+              note = "Queued for posting." if on else "PILOT — nothing posts until you approve. Tell Claude 'PYQ approved' or what to change."
+              send_video(Path(f), f"🎯 New PYQ reel: {name}\n(full-quality master saved in Google Drive)\n\n{note}", chat=os.environ.get("SEO_REPORT_CHAT_ID"))
+          PY
