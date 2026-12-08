@@ -1,13 +1,23 @@
 name: PYQ reels — post (FB + IG from the Drive master)
 
-# Explainer: daily EN 6:31 PM, HI 8:31 PM IST. Flash recap: Wed + Sun EN 11:31 AM, HI 4:31 PM IST.
+# Explainer: daily EN ~6:47 PM, HI ~8:43 PM IST. Flash recap: Wed + Sun EN ~11:43 AM, HI ~4:43 PM IST.
 # Posts only after the owner approved the series (pyq_src/ENABLED) and never more than once per slot a day.
 on:
   schedule:
-    - cron: '1 13 * * *'      # explainer-en
-    - cron: '1 15 * * *'      # explainer-hi
-    - cron: '1 6 * * 0,3'     # flash-en
-    - cron: '1 11 * * 0,3'    # flash-hi
+    # GitHub drops or delays busy scheduled runs (8 Dec: none fired), so each slot has 3 tries;
+    # `pyq_series.py due` posts a slot at most once a day, so the extra tries are harmless.
+    - cron: '17 13 * * *'     # explainer-en  6:47 PM IST
+    - cron: '47 13 * * *'     # explainer-en  retry
+    - cron: '23 14 * * *'     # explainer-en  retry
+    - cron: '13 15 * * *'     # explainer-hi  8:43 PM IST
+    - cron: '41 15 * * *'     # explainer-hi  retry
+    - cron: '19 16 * * *'     # explainer-hi  retry
+    - cron: '13 6 * * 0,3'    # flash-en  11:43 AM IST
+    - cron: '47 6 * * 0,3'    # flash-en  retry
+    - cron: '23 7 * * 0,3'    # flash-en  retry
+    - cron: '13 11 * * 0,3'   # flash-hi  4:43 PM IST
+    - cron: '43 11 * * 0,3'   # flash-hi  retry
+    - cron: '21 12 * * 0,3'   # flash-hi  retry
   workflow_dispatch:
     inputs:
       slot:
@@ -38,8 +48,10 @@ jobs:
         run: |
           s="${{ github.event.inputs.slot }}"
           case "${{ github.event.schedule }}" in
-            '1 13 * * *') s=explainer-en;; '1 15 * * *') s=explainer-hi;;
-            '1 6 * * 0,3') s=flash-en;; '1 11 * * 0,3') s=flash-hi;;
+            '17 13 * * *'|'47 13 * * *'|'23 14 * * *') s=explainer-en;;
+            '13 15 * * *'|'41 15 * * *'|'19 16 * * *') s=explainer-hi;;
+            '13 6 * * 0,3'|'47 6 * * 0,3'|'23 7 * * 0,3') s=flash-en;;
+            '13 11 * * 0,3'|'43 11 * * 0,3'|'21 12 * * 0,3') s=flash-hi;;
           esac
           echo "slot=$s" >> $GITHUB_OUTPUT; echo "slot: $s"
       - name: Due?
