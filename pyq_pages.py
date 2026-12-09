@@ -46,16 +46,28 @@ def items():
         if s["kind"] != "explainer" or f"{pid}/en" not in L:
             continue
         yid = public_id(L[f"{pid}/en"]["drive"])
-        if not yid:
+        posted = L[f"{pid}/en"].get("fbig")          # the Facebook comment links here the moment the reel is posted
+        if not yid and not posted:
             continue
         hid = public_id(L[f"{pid}/hi"]["drive"]) if f"{pid}/hi" in L else None
-        out.append({"pid": pid, "s": s, "yid": yid, "hid": hid, "slug": PQ.slug(pid), "date": L[f"{pid}/en"].get("fbig") or L[f"{pid}/en"].get("rendered", "")})
+        poster = L[f"{pid}/en"].get("poster")
+        hposter = L.get(f"{pid}/hi", {}).get("poster")
+        if not yid and not (poster and (ROOT / poster).exists()):
+            continue
+        out.append({"pid": pid, "s": s, "yid": yid, "hid": hid, "slug": PQ.slug(pid), "date": posted or L[f"{pid}/en"].get("rendered", ""),
+                    "img": f"https://i.ytimg.com/vi/{yid}/hq720.jpg" if yid else f"{SITE}/{poster}",
+                    "himg": hposter if (hposter and (ROOT / hposter).exists()) else None})
     return sorted(out, key=lambda d: d["date"], reverse=True)
 
 
 def player(vid, lang, label, alt):
     return (f'<div class="pv" data-lang="{lang}"><button class="yt" data-id="{vid}" aria-label="Play the {label} reel">'
             f'<img src="https://i.ytimg.com/vi/{vid}/hq720.jpg" alt="{E(alt)} — {label}" loading="lazy" width="360" height="640"><span class="pl"></span></button></div>')
+
+
+def still(path, lang, label, alt):
+    """Before the Short is public on YouTube: the reel's poster (no play button)."""
+    return f'<div class="pv" data-lang="{lang}"><img src="/{path}" alt="{E(alt)} — {label}" loading="lazy" width="360" height="640"></div>'
 
 
 def page(d, all_items):
@@ -70,9 +82,9 @@ def page(d, all_items):
               {"@type": "ListItem", "position": 1, "name": "CBSEMock", "item": SITE + "/"},
               {"@type": "ListItem", "position": 2, "name": "PYQ Zone", "item": SITE + "/pyq/"},
               {"@type": "ListItem", "position": 3, "name": title, "item": url}]},
-          {"@context": "https://schema.org", "@type": "VideoObject", "name": title, "description": desc,
+          *([] if not d["yid"] else [{"@context": "https://schema.org", "@type": "VideoObject", "name": title, "description": desc,
            "thumbnailUrl": [f"https://i.ytimg.com/vi/{d['yid']}/hq720.jpg"], "uploadDate": d["date"] or datetime.now(PQ.IST).date().isoformat(),
-           "embedUrl": f"https://www.youtube.com/embed/{d['yid']}", "publisher": {"@type": "Organization", "name": "CBSEMock", "url": SITE}},
+           "embedUrl": f"https://www.youtube.com/embed/{d['yid']}", "publisher": {"@type": "Organization", "name": "CBSEMock", "url": SITE}}]),
           {"@context": "https://schema.org", "@type": "Quiz", "name": title, "about": s.get("chapter", ""), "hasPart": [{
               "@type": "Question", "eduQuestionType": "Multiple choice", "text": q,
               "acceptedAnswer": {"@type": "Answer", "text": f"({ans}) " + plain(en["options"][s["answer"]])},
@@ -84,23 +96,25 @@ def page(d, all_items):
     if hi:
         hi_block = (f'<details class="card" lang="hi"><summary>हिंदी में देखें</summary><p>{hi["question"]}</p><ol>'
                     + "".join(f"<li>{x}</li>" for x in hi["steps"]) + "</ol></details>")
-    tabs = ('<div class="tabs"><button class="on" data-t="en">English</button><button data-t="hi" lang="hi">हिंदी</button></div>' if d["hid"] else "")
+    en_p = player(d["yid"], "en", "English", title) if d["yid"] else still(d["img"].replace(SITE + "/", ""), "en", "English", title)
+    hi_p = player(d["hid"], "hi", "हिंदी", title) if d["hid"] else (still(d["himg"], "hi", "हिंदी", title) if (d["himg"] and not d["yid"]) else "")
+    tabs = ('<div class="tabs"><button class="on" data-t="en">English</button><button data-t="hi" lang="hi">हिंदी</button></div>' if hi_p else "")
     more = [x for x in all_items if x["pid"] != d["pid"] and x["s"].get("subject") == s.get("subject")][:6]
     more += [x for x in all_items if x["pid"] != d["pid"] and x not in more][:6 - len(more)]
-    more_html = "".join(f'<a class="mc" href="../{x["slug"]}/"><img src="https://i.ytimg.com/vi/{x["yid"]}/mqdefault.jpg" alt="" loading="lazy" width="120" height="68">'
+    more_html = "".join(f'<a class="mc" href="../{x["slug"]}/"><img src="{x["img"].replace("hq720", "mqdefault")}" alt="" loading="lazy" width="120" height="68">'
                         f'<span><b>{E(x["s"]["badge"])}</b><small>{E(x["s"].get("subject", ""))} · {E(x["s"].get("chapter", ""))}</small></span></a>' for x in more)
     return TEMPLATE.format(title=E(title), desc=E(desc), url=url, ld=json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"),
-                           og=f"https://i.ytimg.com/vi/{d['yid']}/hq720.jpg", badge=E(s["badge"]), subj=E(s.get("subject", "")),
+                           og=d["img"], badge=E(s["badge"]), subj=E(s.get("subject", "")),
                            chapter=E(s.get("chapter", "")), exam=E(s.get("exam", "JEE")), question=en["question"], opts=opts, ans=s["answer"],
                            ansl=ans, steps=steps, trap=trap, hi_block=hi_block, tabs=tabs,
-                           players=player(d["yid"], "en", "English", title) + (player(d["hid"], "hi", "हिंदी", title) if d["hid"] else ""),
+                           players=en_p + hi_p,
                            more=more_html)
 
 
 def hub(all_items):
     subs = sorted({d["s"].get("subject", "") for d in all_items})
     chips = '<button class="on" data-f="all">All</button>' + "".join(f'<button data-f="{E(x)}">{E(x)}</button>' for x in subs)
-    cards = "".join(f'<a class="hc" data-s="{E(d["s"].get("subject", ""))}" href="{d["slug"]}/"><img src="https://i.ytimg.com/vi/{d["yid"]}/hq720.jpg" alt="" loading="lazy" width="270" height="480">'
+    cards = "".join(f'<a class="hc" data-s="{E(d["s"].get("subject", ""))}" href="{d["slug"]}/"><img src="{d["img"]}" alt="" loading="lazy" width="270" height="480">'
                     f'<span><small>{E(d["s"]["badge"])}</small><b>{E(plain(d["s"]["lang"]["en"]["question"])[:110])}</b><i>{E(d["s"].get("subject", ""))} · {E(d["s"].get("chapter", ""))}</i></span></a>'
                     for d in all_items) or '<p class="empty">The first PYQ reels are on their way — a new one every day.</p>'
     return HUB.format(chips=chips, cards=cards, n=len(all_items))
