@@ -1008,7 +1008,7 @@ function ixWireOpen() {             // copy the page address first; the link its
 }
 /* ── Launch campaign: promote/launch/test-centre.json (the plan) + promote/launch/status.json (what is done) ── */
 let LN = null, lnBusy = Promise.resolve();
-const LN_ICON = {YouTube: '▶️', Instagram: '📸', Facebook: '📘', Telegram: '✈️', WhatsApp: '💬', X: '✖️', Reddit: '👽', Quora: '❓', Website: '🌐', All: '📣'};
+const LN_ICON = {YouTube: '▶️', Instagram: '📸', Facebook: '📘', Telegram: '✈️', WhatsApp: '💬', X: '✖️', Reddit: '👽', Quora: '❓', Website: '🌐', All: '📣', Email: '✉️'};
 async function loadLaunch(force) {
   const box = $('#ln-body');
   try {
@@ -1021,8 +1021,9 @@ async function loadLaunch(force) {
   } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
   renderLaunch();
 }
-function lnShare(kind, text) {
+function lnShare(kind, text, subject) {
   const t = encodeURIComponent(text);
+  if (kind === 'mail') return 'mailto:?subject=' + encodeURIComponent(subject || '') + '&body=' + t;
   if (kind === 'wa') return 'https://wa.me/?text=' + t;
   if (kind === 'x') return 'https://twitter.com/intent/tweet?text=' + t;
   if (kind === 'tg') { const m = text.match(/https?:\/\/\S+/); return 'https://t.me/share/url?url=' + encodeURIComponent(m ? m[0] : 'https://cbsemock.org.in/test-centre/') + '&text=' + encodeURIComponent(m ? text.replace(m[0], '').trim() : text); }
@@ -1040,12 +1041,13 @@ function renderLaunch() {
     const d = ph.tasks.filter(t => S[t.id] || t.auto).length;
     h += `<details class="ln-ph" ${d < ph.tasks.length ? 'open' : ''}><summary><b>${esc(ph.title)}</b><span>${d}/${ph.tasks.length}</span></summary><p class="ln-why">${esc(ph.why)}</p>`;
     ph.tasks.forEach(t => {
-      const ok = !!(S[t.id] || t.auto), link = t.share ? lnShare(t.share, t.text) : (t.open || '');
+      const ok = !!(S[t.id] || t.auto), link = t.share ? lnShare(t.share, t.text, t.subject) : (t.open || '');
       h += `<div class="ln-task${ok ? ' ok' : ''}"><label class="ln-chk"><input type="checkbox" data-id="${esc(t.id)}" ${ok ? 'checked' : ''} ${t.auto ? 'disabled' : ''}><span></span></label>
         <div class="ln-main"><div class="ln-h"><span class="ln-p">${LN_ICON[t.p] || '•'} ${esc(t.p)}</span><span class="ln-when">${esc(t.when)}</span>${t.auto ? '<span class="ln-auto">automatic</span>' : ''}${t.sched && !S[t.id] ? '<span class="ln-auto">posts by itself</span>' : ''}${S[t.id] ? '<span class="ln-done">done ' + esc(S[t.id]) + '</span>' : ''}</div>
         <div class="ln-t">${esc(t.title)}</div>${t.note ? '<div class="ln-n">' + esc(t.note) + '</div>' : ''}
+        ${t.subject ? '<div class="ln-n"><b>Subject:</b> ' + esc(t.subject) + ' <button class="btn ghost sm" type="button" data-subj="' + esc(t.id) + '">📋 Copy subject</button></div>' : ''}
         ${t.text ? '<pre class="ln-text">' + esc(t.text) + '</pre>' : ''}
-        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}</div></div></div>`;
+        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share === 'mail' ? '✉️ Open in email, ready to send' : t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}</div></div></div>`;
     });
     h += '</details>';
   });
@@ -1055,6 +1057,11 @@ function renderLaunch() {
     const t = all.find(x => x.id === b.dataset.copy);
     try { await navigator.clipboard.writeText(t.text); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
     setTimeout(() => { b.textContent = '📋 Copy text'; }, 2000);
+  });
+  box.querySelectorAll('[data-subj]').forEach(b => b.onclick = async () => {
+    const t = all.find(x => x.id === b.dataset.subj);
+    try { await navigator.clipboard.writeText(t.subject); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => { b.textContent = '📋 Copy subject'; }, 2000);
   });
   box.querySelectorAll('.ln-chk input').forEach(c => c.onchange = () => lnSave(c.dataset.id, c.checked));
 }
