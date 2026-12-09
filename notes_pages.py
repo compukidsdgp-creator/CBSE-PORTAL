@@ -114,6 +114,15 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def mock_page(cls, subj_slug):
+    """The Mock Zone page for this class and subject (falls back to the class's science page)."""
+    for name in (f"cbse-class-{cls}-{subj_slug}-mock-papers.html", f"cbse-class-{cls}-{subj_slug}-mock-tests.html",
+                 f"cbse-class-{cls}-{subj_slug}-standard-mock-tests.html"):
+        if (ROOT / name).exists():
+            return name
+    return f"cbse-class-{cls}-science-mock-tests.html" if cls == "10" else "mock-zone/"
+
+
 def page(ch):
     cls, subj = ch["class"], ch["subject"]
     rel = f"notes/class-{cls}/{ch['subject_slug']}/{ch['slug']}.html"
@@ -180,7 +189,7 @@ def page(ch):
 </head>
 <body>
 <header class="hero">
-<div class="topbar"><a class="brand" href="{up}index.html">CBSE<b>Mock</b></a><nav class="navbtns"><a class="nb" href="{up}cbse-class-{cls}-science-mock-tests.html">📝 Mock tests</a><a class="nb" href="{up}learn/">📘 Learn</a><a class="nb" href="{up}formula-board/">🧮 Formulas</a></nav></div>
+<div class="topbar"><a class="brand" href="{up}index.html">CBSE<b>Mock</b></a><nav class="navbtns"><a class="nb" href="{up}{mock_page(cls, ch['subject_slug'])}">📝 Mock tests</a><a class="nb" href="{up}learn/">📘 Learn</a><a class="nb" href="{up}formula-board/">🧮 Formulas</a></nav></div>
 <div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}study-zone/index.html">Notes</a> › <a href="./">Class {cls} {E(subj)} chapter notes</a></nav>
 <span class="badge">Chapter {ch['number']} · Class {cls} {E(subj)}</span>
 <h1>{E(ch['title'])}</h1>
@@ -218,15 +227,15 @@ def subject_index(key, chapters):
     rel = f"notes/class-{cls}/{subj_slug}/index.html"
     url = f"{SITE}/notes/class-{cls}/{subj_slug}/"
     up = "../../../"
-    items = []
+    items, upcoming = [], []
     for num, title, _ in s["chapters"]:
         slug = syllabus.slugify(title)
         if not re.match(r"^[a-z0-9-]+$", slug):
             slug = f"chapter-{num}"
         if slug in live:
             items.append(f'<li><a class="chl live" href="{slug}.html"><span class="no">{num}</span><span>{E(title)}</span><b>Read →</b></a></li>')
-        else:
-            items.append(f'<li><div class="chl"><span class="no">{num}</span><span>{E(title)}</span><em>coming soon</em></div></li>')
+        else:                                   # unpublished chapters are not listed as rows (no "coming soon" placeholders)
+            upcoming.append(title)
     name = f"Class {cls} {s['name']}"
     hub = s["hubs"][0]
     desc = f"Chapter-wise CBSE {name} notes for 2026–27: concepts, labelled diagrams, worked board questions, common mistakes and quick revision."
@@ -246,6 +255,7 @@ a.chl.live{color:var(--text);border-color:var(--gold);transition:transform .18s,
 a.chl.live .no{background:var(--grd);color:var(--gold2)}a.chl.live b{color:var(--navy);white-space:nowrap}
 a.chl.live:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,35,71,.15),0 0 0 2px var(--gold2)}
 .wrap1{max-width:860px;margin:0 auto;padding:26px 20px 70px}
+.next{margin-top:14px;color:var(--muted);font-size:.95rem}
 """
     doc = f"""<!doctype html>
 <html lang="en">
@@ -269,11 +279,24 @@ a.chl.live:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,35,71,
 <div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}study-zone/index.html">Notes</a> › {E(name)}</nav>
 <span class="badge">CBSE 2026–27 syllabus</span>
 <h1>{E(name)} — chapter notes</h1>
-<div class="meta"><span class="chip">{len(live)} of {len(s['chapters'])} chapters ready</span><span class="chip">New chapters added regularly</span></div></div>
+<div class="meta"><span class="chip">{len(live)} chapter{'s' if len(live) != 1 else ''} with full notes</span><span class="chip">New chapters added every week</span></div></div>
 </header>
 <main class="wrap1">
 <section><h2>Chapters</h2><p>Each chapter has the concepts in order, labelled diagrams, worked board questions, common mistakes and a quick-revision box. For tests, flashcards and past-year questions, open the <a href="{up}{hub}">{E(s['name'])} notes page</a>.</p>
-<ul class="chlist">{''.join(items)}</ul></section>
+<ul class="chlist">{''.join(items)}</ul>
+{f'<p class="next">Next in this series: {E(", ".join(upcoming[:3]))}. New chapters are added every week.</p>' if upcoming else ''}</section>
+<section><h2>What each chapter gives you</h2>
+<ul><li><b>Concepts in NCERT order</b> — explained with the reasoning a board answer needs, not just definitions.</li>
+<li><b>Labelled diagrams</b> — every diagram CBSE asks you to draw, drawn cleanly so you can copy the layout.</li>
+<li><b>Worked board questions</b> — 1-, 2-, 3- and 5-mark questions with step-by-step model answers.</li>
+<li><b>Common mistakes</b> — what students write, and what to write instead to keep the marks.</li>
+<li><b>Quick revision</b> — one-line facts for the night before the exam.</li></ul></section>
+<section><h2>How to study with these notes</h2>
+<ol><li>Read the chapter once in your NCERT textbook, then read the notes to fix the ideas.</li>
+<li>Cover the model answers and try the worked questions yourself; compare only after writing.</li>
+<li>Copy the common-mistakes table into your notebook — it is the fastest way to stop losing easy marks.</li>
+<li>Take the chapter test or a full practice paper from the <a href="{up}mock-zone/">Mock Zone</a> within a week, while the chapter is fresh.</li></ol>
+<p>All notes follow the CBSE 2026–27 rationalised syllabus and are checked against the NCERT textbook before they go live.</p></section>
 </main>
 <footer>&copy; 2026 CBSEMock.org.in · <a href="{up}about.html">About Us</a> · <a href="{up}privacy.html">Privacy Policy</a> · <a href="{up}contact.html">Contact</a></footer>
 </body>

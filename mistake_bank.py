@@ -170,8 +170,10 @@ def page():
                 btns[l] = f'<a class="ig" href="{E(info["ig_link"])}" target="_blank" rel="noopener">▶ Watch in {label}</a>'
             else:
                 at = sched.get(f"{key(r)}/{l}")
+                if not at:                      # no date yet: show nothing rather than a "coming soon" placeholder
+                    continue
                 phones += f'<span class="ph {l} soon" {img}><b>{label}</b></span>'
-                btns[l] = f'<span class="soon">🕒 {label}: {"premieres " + when(at) if at else "coming soon"}</span>'
+                btns[l] = f'<span class="soon">🕒 {label}: premieres {when(at)}</span>'
         btn = btns.get("en", "") + btns.get("hi", "")
         cards += (f'<article class="mb"><div class="stk">{phones}</div><div class="tx">'
                   f'<div class="hd"><span class="n">#{r["number"]:02d}</span><span>{E(L["badge"])}</span></div>'
