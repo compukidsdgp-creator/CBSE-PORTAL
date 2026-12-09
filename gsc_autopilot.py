@@ -140,10 +140,13 @@ def pick(urls, st, today):
     def age(u):
         c = st.get(u, {}).get("checked")
         return (today - date.fromisoformat(c)).days if c else 10**4
-    new, changed, notidx, rot = [], [], [], []
+    asked = jload(ROOT / "seo" / "requests.json", {})        # pages the owner requested in Search Console (admin)
+    requested, new, changed, notidx, rot = [], [], [], [], []
     for u, lm in urls.items():
         r = st.get(u)
-        if not r:
+        if asked.get(u, {}).get("s") == "requested" and (r or {}).get("verdict") != "PASS" and age(u) >= 2:
+            requested.append(u)
+        elif not r:
             new.append(u)
         elif lm and lm > r.get("checked", ""):
             changed.append(u)
@@ -153,7 +156,7 @@ def pick(urls, st, today):
             rot.append(u)
     key = lambda u: (not PRIORITY.search(u), -age(u))
     out = []
-    for grp in (new, changed, notidx, rot):
+    for grp in (requested, new, changed, notidx, rot):
         out += sorted(grp, key=key)
     return out[:DAILY]
 
@@ -243,7 +246,8 @@ def daily():
                 and u in before]
     canon = [u for u, r in st.items() if r.get("google_canonical") and r["google_canonical"].rstrip("/") != u.rstrip("/")]
     blocked = [u for u, r in st.items() if r.get("robots") == "DISALLOWED" or r.get("fetch") not in ("", "SUCCESSFUL")]
-    ask = [u for u, r in st.items() if r.get("verdict") != "PASS" and PRIORITY.search(u)
+    asked = jload(ROOT / "seo" / "requests.json", {})
+    ask = [u for u, r in st.items() if r.get("verdict") != "PASS" and PRIORITY.search(u) and asked.get(u, {}).get("s") != "requested"
            and r.get("coverage") in ("URL is unknown to Google", "Discovered - currently not indexed", "Crawled - currently not indexed")]
     ask = sorted(ask, key=lambda u: urls.get(u, ""), reverse=True)[:10]
     lines = [f"🔎 Search Console autopilot — {today.strftime('%a %d %b')}",
@@ -257,7 +261,7 @@ def daily():
     if canon:
         lines += ["", f"🔀 Google picked a different canonical ({len(canon)}):"] + ["• " + u for u in canon[:5]]
     if ask and today.weekday() in (0, 3):           # Mon + Thu: a short hand-list, never more than 10
-        lines += ["", "👉 Please 'Request indexing' for these (Search Console → paste URL → Request indexing):"] + ["• " + u for u in ask]
+        lines += ["", "👉 Today's indexing list is in Admin → Google indexing (Search Console → Request indexing, then tick it there):"] + ["• " + u for u in ask]
     lines += ["", "Status: " + " · ".join(f"{k}: {v}" for k, v in cov.most_common(5))]
     if problems or blocked or canon or sm_note or (ask and today.weekday() in (0, 3)):
         owner("\n".join(lines))
