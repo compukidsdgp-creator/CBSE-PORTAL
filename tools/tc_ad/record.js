@@ -14,7 +14,7 @@ function clipDur(b) {
   const src = path.join(ROOT, 'ads/test-centre/voice', LANG, b.k + '.opus');
   if (!fs.existsSync(src)) return { f: null, d: Math.max(3.2, b[LANG].split(/\s+/).length / 2.5) };       // estimate until the voice exists
   const f = path.join(TMP, b.k + '.wav'), cut = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.05';
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', src, '-af', `${cut},areverse,${cut},areverse,atempo=${LANG === 'hi' ? 1.1 : 1.06},loudnorm=I=-16:TP=-1.5:LRA=11`, '-ar', '48000', f]);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', src, '-af', `${cut},areverse,${cut},areverse,atempo=${LANG === 'hi' ? 1.17 : 1.06},loudnorm=I=-16:TP=-1.5:LRA=11`, '-ar', '48000', f]);
   return { f, d: parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) };
 }
 function seed() {   // a test already 62 minutes in, so the scorecard looks like a real attempt
