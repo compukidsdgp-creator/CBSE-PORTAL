@@ -933,7 +933,7 @@ function renderIndexing() {
   const label = r => r.indexed ? '<span class="ix-pill ix-ok">Indexed ✓</span>'
     : !r.checked ? '<span class="ix-pill ix-un">Not checked yet</span>'
     : `<span class="ix-pill ix-no" title="${esc(r.g.coverage || '')}">${esc((r.g.coverage || 'Not indexed').replace(' - currently not indexed', ', not indexed'))}</span>`;
-  const sc = u => 'https://search.google.com/search-console/inspect?resource_id=' + encodeURIComponent(IX_SITE) + '&id=' + encodeURIComponent(u);
+  const sc = () => 'https://search.google.com/search-console?resource_id=' + encodeURIComponent(IX_SITE);   // Google 404s on deep inspect links
   const short = u => u.replace(IX_SITE, '/') ;
   const secs = [...new Set(rows.map(r => r.sec))].sort((a, b) => IX_RANK[a] - IX_RANK[b]);
   box.innerHTML = `
@@ -943,9 +943,9 @@ function renderIndexing() {
       <div class="card kpi"><div class="label">Requested, waiting</div><div class="val">${req}</div><div class="sub">Google usually takes a few days to two weeks</div></div>
       <div class="card kpi"><div class="label">Requested today</div><div class="val">${reqToday}<span style="font-size:15px;color:var(--muted)"> / 10</span></div><div class="sub">Google's daily limit is about 10</div></div>
     </div>
-    <div class="ix-today"><b>👉 Today's list</b> <span class="mut">— open each in Search Console, press <b>Request indexing</b>, then tick it here</span>
+    <div class="ix-today"><b>👉 Today's list</b> <span class="mut">— press <b>📋 Copy &amp; open</b>, paste the address into the search bar at the top of Search Console, press Enter, then <b>Request indexing</b>; tick it here</span>
       ${todayList.length ? '<ol>' + todayList.map(r => `<li><span class="ix-url">${esc(short(r.u))}</span> <span class="mut">· ${esc(r.sec)}</span>
-        <a class="btn sm" href="${sc(r.u)}" target="_blank" rel="noopener">Open in Search Console ↗</a>
+        <a class="btn sm ix-open" data-u="${esc(r.u)}" href="${sc()}" target="_blank" rel="noopener">📋 Copy &amp; open Search Console ↗</a>
         <button class="btn green sm ix-mark" data-u="${esc(r.u)}" data-s="requested">✓ Requested</button></li>`).join('') + '</ol>'
         : `<div class="mut" style="margin-top:6px">${reqToday >= 10 ? 'Done for today — 10 requested. 🎉' : 'Nothing waiting — every checked page is indexed or recently requested.'}</div>`}
     </div>
@@ -966,9 +966,10 @@ function renderIndexing() {
       <td class="ix-url"><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(short(r.u))}</a></td><td class="mut">${esc(r.sec)}</td><td>${label(r)}</td>
       <td class="mut">${esc(r.g.crawled || '—')}</td><td class="mut">${esc(r.g.checked || '—')}</td>
       <td><select class="st ix-sel" data-u="${esc(r.u)}"><option value="">Not requested</option><option value="requested"${r.r.s === 'requested' ? ' selected' : ''}>Requested${r.r.s === 'requested' && r.r.at ? ' ' + esc(r.r.at.slice(5)) : ''}</option><option value="indexed"${r.r.s === 'indexed' ? ' selected' : ''}>Indexed ✓ (seen in Google)</option></select>
-        <a class="mut" href="${sc(r.u)}" target="_blank" rel="noopener" title="Open in Search Console">↗</a></td></tr>`).join('')
+        <a class="mut ix-open" data-u="${esc(r.u)}" href="${sc()}" target="_blank" rel="noopener" title="Copy the address and open Search Console">📋↗</a></td></tr>`).join('')
       : '<tr><td colspan="6" class="mut">No pages in this view.</td></tr>';
     box.querySelectorAll('.ix-sel').forEach(el => el.onchange = () => ixSave(el.dataset.u, el.value));
+    ixWireOpen();
   };
   draw();
   $('#ix-f').onchange = e => { IX.filter = e.target.value; draw(); };
@@ -976,6 +977,13 @@ function renderIndexing() {
   $('#ix-q').oninput = e => { IX.q = e.target.value; draw(); };
   $('#ix-reload').onclick = () => loadIndexing(true);
   box.querySelectorAll('.ix-mark').forEach(b => b.onclick = () => ixSave(b.dataset.u, b.dataset.s));
+  ixWireOpen();
+}
+function ixWireOpen() {             // copy the page address first; the link itself opens the Search Console property
+  $('#ix-body').querySelectorAll('.ix-open').forEach(a => a.onclick = () => {
+    const u = a.dataset.u, done = () => { const t = a.innerHTML; a.innerHTML = '✓ Copied — paste it in Search Console'; setTimeout(() => a.innerHTML = t, 2500); };
+    try { navigator.clipboard.writeText(u).then(done, () => {}); } catch (e) {}
+  });
 }
 let ixBusy = Promise.resolve();
 function ixSave(u, s) {
