@@ -11,9 +11,11 @@ const T = { en: { hk: 'JEE MAIN 2027', c1: ['Solved twice', 'Every question, che
             hi: { hk: 'JEE MAIN 2027', c1: ['दो बार हल', 'हर सवाल की अलग से जाँच'], c2: ['नया फ़ुल पेपर', 'हर बुधवार और रविवार'], f: 'बिल्कुल मुफ़्त · कोई लॉगिन नहीं', s: 'एक टेस्ट देकर देखिए।<br><b>फ़र्क़ ख़ुद महसूस होगा।</b>' } }[LANG];
 
 function clipDur(b) {
-  const f = path.join(ROOT, 'ads/test-centre/voice', LANG, b.k + '.opus');
-  if (fs.existsSync(f)) return { f, d: parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) };
-  return { f: null, d: Math.max(3.2, b[LANG].split(/\s+/).length / 2.5) };       // estimate until the voice exists
+  const src = path.join(ROOT, 'ads/test-centre/voice', LANG, b.k + '.opus');
+  if (!fs.existsSync(src)) return { f: null, d: Math.max(3.2, b[LANG].split(/\s+/).length / 2.5) };       // estimate until the voice exists
+  const f = path.join(TMP, b.k + '.wav'), cut = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.05';
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', src, '-af', `${cut},areverse,${cut},areverse,atempo=${LANG === 'hi' ? 1.1 : 1.06},loudnorm=I=-16:TP=-1.5:LRA=11`, '-ar', '48000', f]);
+  return { f, d: parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) };
 }
 function seed() {   // a test already 62 minutes in, so the scorecard looks like a real attempt
   const Q = []; PAPER.sections.forEach(s => s.questions.forEach(q => Q.push(q)));
@@ -58,7 +60,7 @@ function seed() {   // a test already 62 minutes in, so the scorecard looks like
   const cap = b => page.evaluate(([a, c]) => AD.cap(a, c), LANG === 'hi' ? b.hcap : b.cap);
 
   for (const b of beats) {
-    const st = cursor, D = b.d + 0.45, at = f => until(st + f); starts.push({ k: b.k, st, f: b.f }); cursor = st + D;
+    const st = cursor, D = b.d + 0.32, at = f => until(st + f); starts.push({ k: b.k, st, f: b.f }); cursor = st + D;
     await until(st);
     const c = LANG === 'hi' ? b.hcap : b.cap;
     if (b.k === 'hook') {
@@ -125,10 +127,10 @@ function seed() {   // a test already 62 minutes in, so the scorecard looks like
   const lead = first - t0 / 1000;                               // screencast clock vs our clock (first frame ≈ start)
   const args = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(TMP, 'list.txt')];
   const voiced = starts.filter(s => s.f); let fc = '', mix = '';
-  voiced.forEach((s, i) => { args.push('-i', s.f); fc += `[${i + 1}:a]aresample=48000,adelay=${Math.round(s.st * 1000)}:all=1,volume=1.6[v${i}];`; mix += `[v${i}]`; });
+  voiced.forEach((s, i) => { args.push('-i', s.f); fc += `[${i + 1}:a]aresample=48000,adelay=${Math.round(s.st * 1000)}:all=1,volume=1.0[v${i}];`; mix += `[v${i}]`; });
   args.push('-stream_loop', '-1', '-i', path.join(ROOT, 'formula-posts/bg_music.mp3'));
   const mi = voiced.length + 1;
-  fc += `[${mi}:a]aresample=48000,volume=${voiced.length ? 0.09 : 0.25},afade=t=in:d=0.6,afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2[m];${mix}[m]amix=inputs=${voiced.length + 1}:normalize=0:duration=longest,alimiter=limit=0.95[a]`;
+  fc += `[${mi}:a]aresample=48000,volume=${voiced.length ? 0.07 : 0.25},afade=t=in:d=0.6,afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2[m];${mix}[m]amix=inputs=${voiced.length + 1}:normalize=0:duration=longest,alimiter=limit=0.95[a]`;
   args.push('-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-vf', 'fps=30,scale=1080:1920,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
             '-c:a', 'aac', '-b:a', '160k', '-t', total.toFixed(2), '-movflags', '+faststart', OUT);
   execFileSync('ffmpeg', args, { stdio: 'inherit' });
