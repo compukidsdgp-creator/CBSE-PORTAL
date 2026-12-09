@@ -105,7 +105,7 @@ def stock():
         ready = [i for i in items if i["state"] == "approved" and "en" not in i.get("posted", [])]
         waiting = sum(1 for i in items if i["state"] != "approved")
         add("Mistake Bank reels", len(ready), "daily · EN 5:31 PM + HI 9:01 PM", _runout(len(ready), lambda d: True),
-            f"{waiting} draft(s) waiting for your approval" if waiting else "", red=2, amber=4)
+            f"{waiting} draft(s) being rendered or waiting for your approval" if waiting else "", red=2, amber=4)
     except Exception as e:
         print("[monitor] mistake:", e, file=sys.stderr)
     try:
