@@ -1,397 +1,818 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><title>CBSEMOCK | Simple Pendulum Virtual Lab</title><style>
-:root{--navy:#101c2d;--panel:#17283c;--panel2:#20364d;--line:#35516b;--cyan:#42d5e8;--green:#75dc75;--amber:#ffc85b;--red:#ff7777;--muted:#9db1c5;--white:#edf5fb}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#294967 0,#101b2b 50%,#0b1421 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--white);min-height:100vh}
-header{padding:18px 24px;border-bottom:1px solid #31475e;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#0c1725cc}
-.brand{font-weight:800;letter-spacing:1.5px}.brand span{color:var(--cyan)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.tag{border:1px solid #3e617e;padding:7px 11px;border-radius:20px;color:#b9d9ee;font-size:12px}
-main{max-width:1440px;margin:auto;padding:20px}.topline{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;flex-wrap:wrap}h1{font-size:clamp(22px,3vw,32px);margin:0 0 5px}.intro{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:300px minmax(340px,1fr) 300px;gap:14px;align-items:stretch}
-.panel{background:linear-gradient(160deg,#1b2d42,#142235);border:1px solid #344e67;border-radius:15px;box-shadow:0 12px 30px #0004;overflow:hidden}.panelhead{padding:13px 15px;border-bottom:1px solid #314a63;font-size:12px;letter-spacing:1px;color:#bdd0e1;text-transform:uppercase;display:flex;justify-content:space-between}.panelbody{padding:15px}
-.formula{font-size:30px;text-align:center;font-weight:800;letter-spacing:2px;padding:12px 5px;color:#e8f5ff}.formula b:nth-child(1){color:#61b6ff}.formula b:nth-child(2){color:var(--green)}.formula b:nth-child(3){color:var(--amber)}
-.control{margin:15px 0 20px}.controltop{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:9px}.controltop strong{font-size:15px;color:var(--amber)}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}.limits{display:flex;justify-content:space-between;color:#8299ae;font-size:11px;margin-top:3px}
-.switchrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #31475d;font-size:13px}.toggle{width:48px;height:26px;border:0;border-radius:20px;background:#516276;position:relative;cursor:pointer}.toggle:after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.toggle.on{background:#229c77}.toggle.on:after{left:26px}
-.bench{padding:12px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;min-height:370px;position:relative;overflow:hidden;color:#18212a}
-.bench:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#8e938f 1px,transparent 1.5px);background-size:13px 13px;opacity:.55}
-.benchlabel{position:relative;z-index:1;font-size:11px;font-weight:800;color:#36434b;letter-spacing:1px}
-.circuit{position:relative;z-index:1;width:100%;height:320px;display:block}
-.readings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.meter{background:#0c1722;border:2px solid #41566b;border-radius:9px;padding:10px;text-align:center;box-shadow:inset 0 0 12px #0008}.meter small{display:block;color:#a9bfd2;font-size:11px;letter-spacing:1px}.meter strong{font:700 clamp(20px,2.4vw,28px)/1.5 ui-monospace,monospace;color:var(--green);text-shadow:0 0 10px #69d96a55}.meter.volt strong{color:#59b7ff}.meter em{font-style:normal;font-size:12px;color:#9eb1c2}
-.graphwrap{background:#0c1725;border:1px solid #324b64;border-radius:10px;padding:10px;margin-top:14px}.graphtitle{display:flex;justify-content:space-between;font-size:12px;color:#b9cede;margin-bottom:6px}.graph{width:100%;height:190px;display:block}
-.insight{background:#102b36;border:1px solid #236072;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5;color:#c7e8ef}.insight b{color:#71e1e8}
-.steps{padding-left:19px;margin:0;color:#c7d6e4;font-size:13px;line-height:1.7}.steps li{margin-bottom:8px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid #47647e;background:#243d55;color:#edf7ff;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:650;font-size:12px}.btn.primary{background:#087f88;border-color:#13a4ad}.btn:hover{filter:brightness(1.15)}
-.quiz{margin-top:14px;border-top:1px solid #31475d;padding-top:13px}.quiz p{font-size:13px;line-height:1.5}.quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405a73;background:#1b3046;color:#dcebf7;cursor:pointer}.feedback{font-size:12px;min-height:18px;color:var(--green);margin-top:7px}
-footer{text-align:center;color:#7f95aa;font-size:11px;padding:18px}
-
-.ad-slot{border:1px dashed #58718a;background:linear-gradient(135deg,#14263a,#1b3046);color:#9eb5c9;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
-.ad-slot:before{content:"ADVERTISEMENT";position:absolute;top:7px;left:10px;font-size:9px;letter-spacing:1.2px;color:#7892aa}
-.ad-slot .ad-copy{font-size:12px;line-height:1.5;padding:18px 10px;color:#b8cadd}
-.ad-slot strong{display:block;color:#d7e8f5;font-size:13px;margin-bottom:3px}
-.ad-top,.ad-bottom{max-width:970px;min-height:100px;margin:16px auto}
-.ad-rail{position:fixed;top:190px;width:150px;height:600px;z-index:5}
-.ad-left{left:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-right{right:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-rail .ad-copy{writing-mode:horizontal-tb}
-.ad-bottom{margin-top:18px;min-height:90px}
-@media(max-width:1650px){.ad-rail{width:120px;height:500px}.ad-left{left:8px}.ad-right{right:8px}}
-/* Reserve a dedicated gutter for the fixed side advertisements.
-   This keeps the experiment workspace fully visible instead of sitting underneath them. */
-@media(min-width:1251px){
-  main{width:calc(100% - 300px);max-width:1140px;margin-left:auto;margin-right:auto}
-  .ad-top,.ad-bottom{width:100%;max-width:970px}
-}
-@media(max-width:1250px){.ad-rail{display:none}main{width:auto;max-width:1440px}}
-@media(max-width:700px){.ad-top{min-height:76px;margin:10px 12px}.ad-bottom{min-height:76px;margin:14px 12px}.ad-top .ad-copy,.ad-bottom .ad-copy{font-size:11px}}
-@media print{.ad-slot{display:none!important}}
-
-
-.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
-.learning-card{background:linear-gradient(155deg,#1b3047,#142438);border:1px solid #38546e;border-radius:13px;overflow:hidden}
-.learning-head{padding:12px 15px;border-bottom:1px solid #38546e;color:#c7d9e8;font-size:12px;text-transform:uppercase;letter-spacing:1px}
-.learning-body{padding:14px}.progress-track{height:8px;background:#0b1724;border-radius:20px;overflow:hidden;margin:9px 0}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#32c5d5,#75df9a);transition:width .2s}
-.step-item{display:flex;gap:9px;background:#102238;border:1px solid #344f68;border-radius:8px;padding:9px;margin:6px 0;font-size:13px;color:#c8d8e6}
-.step-item.done{border-color:#3d987c;background:#102d2b}.hintbox{display:none;background:#3a2f19;border:1px solid #8c7136;color:#ffe6a6;border-radius:9px;padding:11px;font-size:13px;margin-top:10px}
-.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match-item,.match-target{border:1px solid #3c5a73;background:#102238;padding:10px;border-radius:8px;font-size:12px;text-align:center;color:#d8e8f4;cursor:pointer}
-.match-item.selected{outline:2px solid #4bd7df}.match-target{border-style:dashed;cursor:pointer}.match-target.correct{border-color:#65d99a;background:#12342c}
-.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;background:#1a3046;border:1px solid #405b73;color:#e8f2fa;padding:10px;border-radius:8px;cursor:pointer}
-.quiz-option.correct{border-color:#61d99a;background:#12392e}.quiz-option.wrong{border-color:#ff8888;background:#402626}
-.lab-notes{width:100%;min-height:90px;background:#0b1927;color:#eaf5ff;border:1px solid #405b73;border-radius:8px;padding:10px}
-@media(max-width:760px){.learning-grid{grid-template-columns:1fr}}@media print{.learning-card{break-inside:avoid}}
-
-@media(max-width:1050px){.grid{grid-template-columns:280px 1fr}.right{grid-column:1/-1}.right .panelbody{display:grid;grid-template-columns:1fr 1fr;gap:18px}.right .panelbody>div{min-width:0}}
-@media(max-width:700px){main{padding:12px}.grid{grid-template-columns:1fr}.right{grid-column:auto}.right .panelbody{display:block}.bench{min-height:300px}.circuit{height:260px}.panelbody{padding:13px}.formula{font-size:26px}}
-
-.lab-specific{min-height:300px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;padding:18px;color:#18212a;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.lab-specific svg{width:100%;height:300px;max-width:760px}
-.lab-readout{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
-.lab-readout .meter{min-width:0}
-.lab-control{margin:14px 0}.lab-control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.lab-control strong{color:#ffc85b}
-.lab-steps label{display:flex;gap:8px;margin:8px 0;color:#c7d6e4;font-size:13px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.lab-specific{min-height:260px}.lab-specific svg{height:250px}}
-
-.v4-studio{margin:18px 0;border:1px solid #41627b;border-radius:15px;background:#102237;overflow:hidden}
-.v4-head{padding:15px 18px;background:linear-gradient(100deg,#17364b,#1b2b45);border-bottom:1px solid #3b5a73}
-.v4-head h2{font-size:18px;margin:0 0 4px}.v4-head p{font-size:12px;color:#aec3d5;margin:0}
-.v4-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:15px}
-.v4-card{background:#0d1d2e;border:1px solid #36546c;border-radius:11px;padding:13px;min-width:0}
-.v4-card h3{font-size:14px;margin:0 0 8px;color:#e8f4fc}.v4-help{font-size:11px;color:#a9bfd0;line-height:1.55}
-.v4-field{width:100%;padding:9px;background:#091827;color:#eef7ff;border:1px solid #47647c;border-radius:7px;margin:5px 0 9px}
-.v4-btn{padding:8px 11px;border-radius:8px;border:1px solid #4b6c85;background:#203e58;color:#f1f8ff;font-size:11px;font-weight:700;cursor:pointer;margin:3px}
-.v4-btn.primary{background:#087f88;border-color:#16a7ad}
-.v4-feedback{font-size:11px;color:#91e5bd;min-height:20px;margin-top:8px;line-height:1.5}
-.v4-box{background:#091827;border:1px solid #304c63;border-radius:8px;padding:10px;font-size:11px;color:#c7e6ec;line-height:1.65;margin:8px 0}
-.v4-options button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405b73;background:#1a3046;color:#e8f2fa;cursor:pointer;font-size:11px}
-.v4-options button.correct{border-color:#61d99a;background:#12392e}.v4-options button.wrong{border-color:#ff8888;background:#402626}
-.v4-canvas{width:100%;height:auto;background:#091827;border:1px solid #2f4d64;border-radius:8px}
-.v4-table{width:100%;border-collapse:collapse;font-size:11px;color:#d8e9f5}.v4-table th,.v4-table td{padding:7px;border-bottom:1px solid #29445b;text-align:right}.v4-table th:first-child,.v4-table td:first-child{text-align:left}
-.v4-rubric{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:11px;color:#d2e4f0;padding:7px 0;border-bottom:1px solid #29445b}
-@media(max-width:760px){.v4-body{grid-template-columns:1fr}}
-@media print{.v4-studio{break-inside:avoid}.v4-btn{display:none}}
-
-
-/* ── SHARE BUTTONS FAB (injected) ── */
-.share-fab-wrap{
-  position:fixed;bottom:28px;right:16px;z-index:1000;
-  display:flex;flex-direction:column;gap:10px;
-  align-items:center;
-}
-.share-fab{
-  display:flex;align-items:center;justify-content:center;
-  width:48px;height:48px;border-radius:50%;border:none;
-  cursor:pointer;text-decoration:none;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-  transition:transform .18s,box-shadow .18s;
-  font-size:1.35rem;
-}
-.share-fab:hover{transform:scale(1.12);box-shadow:0 6px 20px rgba(0,0,0,.45);}
-.share-fab.wa{background:#25D366;}
-.share-fab.fb{background:#1877F2;}
-.share-fab .fab-tooltip{
-  position:absolute;right:58px;
-  background:rgba(20,20,40,.85);color:#fff;
-  font-size:.7rem;font-weight:600;white-space:nowrap;
-  padding:4px 9px;border-radius:6px;
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-}
-.share-fab:hover .fab-tooltip{opacity:1;}
-/* On desktop shift up so it doesn't overlap news FAB */
-@media(min-width:768px){
-  .share-fab-wrap{bottom:28px;right:20px;}
-}
-</style><link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/23-simple-pendulum.html">
-<meta name="description" content="Explore this interactive Simple Pendulum virtual lab for CBSE students. Does the mass of the bob affect the ideal time period?">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="author" content="CBSE Board Exam Hub">
-<meta name="keywords" content="CBSE, CBSE board exam preparation, CBSEMOCK, Simple, Pendulum, Virtual, Lab, mock tests, practice papers">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="CBSE Board Exam Hub">
-<meta property="og:url" content="https://cbsemock.org.in/virtual-labs/physics/23-simple-pendulum.html">
-<meta property="og:title" content="CBSEMOCK | Simple Pendulum Virtual Lab">
-<meta property="og:description" content="Explore this interactive Simple Pendulum virtual lab for CBSE students. Does the mass of the bob affect the ideal time period?">
-<meta property="og:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta property="og:image:alt" content="CBSE Board Exam Hub — CBSE study resources and mock tests">
-<meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CBSEMOCK | Simple Pendulum Virtual Lab">
-<meta name="twitter:description" content="Explore this interactive Simple Pendulum virtual lab for CBSE students. Does the mass of the bob affect the ideal time period?">
-<meta name="twitter:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta name="theme-color" content="#17345f">
-<!-- CBSEMOCK SEO STRUCTURED DATA -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LearningResource",
-  "name": "CBSEMOCK | Simple Pendulum Virtual Lab",
-  "description": "Explore this interactive Simple Pendulum virtual lab for CBSE students. Does the mass of the bob affect the ideal time period?",
-  "url": "https://cbsemock.org.in/virtual-labs/physics/23-simple-pendulum.html",
-  "inLanguage": "en-IN",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://cbsemock.org.in/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Virtual Labs",
-      "item": "https://cbsemock.org.in/virtual-labs/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Physics",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "CBSEMOCK | Simple Pendulum Virtual Lab",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/23-simple-pendulum.html"
-    }
-  ]
-}
-</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2810600896966939" crossorigin="anonymous"></script>
-<style>.pp-leader{display:flex;justify-content:center;padding:10px 0;}</style>
-
-<!-- Google tag (gtag.js) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Simple Pendulum (L–T² Graph) — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Realistic simple pendulum lab: measure the bob with vernier callipers, time 20 oscillations on a stopwatch and plot L–T² to find the second’s pendulum length.">
+<meta name="cbse-lab-standard" content="2026-11">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/23-simple-pendulum.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Simple pendulum: L–T² graph and the second’s pendulum — virtual lab","url":"https://cbsemock.org.in/virtual-labs/physics/23-simple-pendulum.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Time period of a simple pendulum","Effective length of a pendulum","L–T² graph","Second’s pendulum","Vernier callipers","Acceleration due to gravity"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
-<!-- MOBILE-FIX:START --><style id="mobile-fix">@media (max-width:768px){html body div.meter > small,html body div.meter.volt > small,html body p.v4-help > b,html body div.v4-card > p.v4-help,html body div.v4-box > b,html body div.v4-card > div.v4-box,html body #v4Options > button,html body #v4QuizFeedback,html body #v4SubmitPrediction,html body #v4CheckFault,html body #v4FaultFeedback,html body div.v4-card > label.v4-help,html body #v4AddReading,html body #v4ClearReadings,html body #v4GraphAnalysis,html body #v4DownloadReport,html body #v4ReportFeedback,html body div.v4-rubric > span,html body #v4RubricConcept,html body #v4RubricFault,html body #v4RubricData,html body #v4RubricGraph,html body #v4RubricReflect,html body #v4Score,html body #v4DownloadAssessment,html body ol.v4-help > li,html body footer,html body #shareWa > span.fab-tooltip,html body #shareFb > span.fab-tooltip{font-size:12px!important;}html body #length,html body #gravity,html body #mass{padding-top:5px!important;padding-bottom:5px!important;}html body label.step-item > input.stage-check{padding-top:7px!important;padding-bottom:7px!important;}}</style><!-- MOBILE-FIX:END -->
-<!-- LAB-MOBILE:START -->
 <style>
-@media (max-width:760px){
- .portal-backbar #portal-back,.portal-backbar a{min-height:40px;display:inline-flex;align-items:center}
- .share-fab-wrap{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;right:10px!important;gap:8px!important}
- .share-fab{width:42px!important;height:42px!important;opacity:.92}
- .share-fab .fab-tooltip{display:none!important}
- body{padding-bottom:64px}
- input[type=range]{min-height:36px;touch-action:pan-y}
- input[type=checkbox],input[type=radio]{min-width:22px;min-height:22px}
- input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=color]),select,textarea{min-height:40px;font-size:max(16px,1em)}
- button:not(.toggle):not(.share-fab),.btn,[role=button],a.button{min-height:40px}
- .toggle{position:relative}.toggle::before{content:"";position:absolute;inset:-9px -4px}
- img,video,canvas{max-width:100%}
- pre,code{white-space:pre-wrap;word-break:break-word}
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.75rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.78rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.envgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:12px}
+@media(max-width:820px){.envgrid{grid-template-columns:1fr}}
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#pend,#cal{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#pend .grab,#cal .grab{cursor:grab;touch-action:none}
+#pend .grab:focus,#cal .grab:focus{outline:none}
+#pend .grab:focus-visible .ring,#cal .grab:focus-visible .ring{stroke:#e8cc6a;stroke-width:2;stroke-dasharray:4 4}
+.hint{transition:opacity .4s;position:absolute;right:8px;bottom:6px;font-size:.75rem;color:#c9d6e6;background:rgba(5,8,14,.72);padding:4px 9px;border-radius:99px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+#swPanel{order:-1}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#zoom{display:block;width:100%;height:auto;border-radius:10px;max-height:340px}
+.zcap{font-size:.78rem;color:#8ea2bd;margin-top:6px}
+/* stopwatch */
+.swatch{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.lcd{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:2rem;letter-spacing:.04em;color:#1d2a1a;background:linear-gradient(180deg,#b9c9a4,#9fb38a);border-radius:10px;padding:8px 14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 5px #2a2f38,0 0 0 6px #444b57;min-width:180px;text-align:center}
+.lcd small{display:block;font-size:.75rem;letter-spacing:.06em;color:#34452c;font-family:Inter,sans-serif;font-weight:700}
+.swbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cnt{font-family:'JetBrains Mono',monospace}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:42px;min-width:42px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.nlab{font-size:.78rem;color:#93a6bf;margin:8px 0 4px;font-weight:700}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.nudge button:disabled{opacity:.45;cursor:not-allowed}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#c9d6e6;cursor:pointer;padding:8px 0;min-height:42px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.btn.go2{background:#2f7d4f;color:#fff}.btn.stop{background:#a3342b;color:#fff}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.rough{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:.88rem}
+.rough input,.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:16px;width:96px;padding:7px 8px;min-height:42px;border-radius:8px;border:1.5px solid #3a5276;background:#0b1320;color:#fff}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:900px;font-size:.88rem}
+.obs th,.obs td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{background:var(--card);color:var(--text);border-color:var(--border);width:88px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:42px;min-height:42px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1.02rem}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+/* B — lab scene */
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.62);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .swingB{transform-box:view-box;transform-origin:430px 74px;animation:swingB 1.55s ease-in-out infinite alternate}
+@keyframes swingB{from{transform:rotate(8deg)}to{transform:rotate(-8deg)}}
+.sceneB .blink{animation:blink 1s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}
+.sceneB .glowB{animation:pulse 1.6s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.sceneB .swingB,.sceneB .blink,.sceneB .glowB{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
 }
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.obs th{font-size:12px}.lcd{font-size:1.7rem;min-width:150px}.swatch{grid-template-columns:1fr}.hint{font-size:12px}}
 </style>
-<script>
-(function(){if(!window.matchMedia||!matchMedia('(max-width:760px)').matches)return;var runs=0,t=null;
-function lift(){runs++;var els=document.body.getElementsByTagName('*');for(var i=0;i<els.length;i++){var e=els[i];if(e.closest&&e.closest('svg'))continue;
- var txt=false;for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim().length>1){txt=true;break}}if(!txt)continue;
- var fs=parseFloat(getComputedStyle(e).fontSize);if(fs&&fs<12)e.style.fontSize='12px'}}
-function soon(){if(runs>25)return;clearTimeout(t);t=setTimeout(lift,450)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lift);else lift();
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
-</script>
-<!-- LAB-MOBILE:END -->
-</head><body>
-<!-- Vendor: Top Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-top" style="width:100%;max-width:728px;"></div></div>
-
-<header><div><div class="brand">CBSE<span>MOCK</span> <span style="color:#dceaf5">| PHYSICS STUDIO</span></div><div class="sub">Realistic interactive virtual laboratory · CBSE Physics</div></div><div class="tag">EXPERIMENT 23 / 40</div></header>
-<div class="ad-slot ad-top"><div class="ad-copy"><strong>Top banner placement</strong>Reserved advertising space · responsive leaderboard</div></div>
-<aside class="ad-slot ad-rail ad-left"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside><aside class="ad-slot ad-rail ad-right"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside>
-<main><div class="topline"><div><h1>Simple Pendulum</h1><div class="intro">Investigate how pendulum length affects its time period.</div></div><div class="tag">T = 2π√(L/g)</div></div>
-<div class="grid"><section class="panel"><div class="panelhead">Experiment controls <span>23</span></div><div class="panelbody"><div class="formula">T = 2π√(L/g)</div><div class="lab-control"><label for="length"><span>Pendulum length</span><strong id="lengthVal">50 cm</strong></label><input id="length" type="range" min="10" max="100" step="0.1" value="50" data-unit="cm"></div><div class="lab-control"><label for="gravity"><span>Gravitational acceleration</span><strong id="gravityVal">9.8 m/s²</strong></label><input id="gravity" type="range" min="5" max="15" step="0.1" value="9.8" data-unit="m/s²"></div><div class="lab-control"><label for="mass"><span>Bob mass</span><strong id="massVal">50 g</strong></label><input id="mass" type="range" min="10" max="200" step="0.1" value="50" data-unit="g"></div><div class="switchrow"><span>Simulation power / activity</span><button id="power" class="toggle on" aria-label="Toggle activity"></button></div><div class="btnrow"><button class="btn primary" id="record">Record observation</button><button class="btn" id="reset">Reset controls</button></div><div class="insight" id="insight"><b>Observation:</b> Adjust a variable and examine the model response.</div></div></section>
-<section class="panel"><div class="panelhead">Experimental workbench <span id="status">● ACTIVE</span></div><div class="panelbody"><div class="lab-specific"><svg viewBox="0 0 760 330"><path d="M100 260H660" stroke="#3b474d" stroke-width="9"/><path d="M380 65V260" stroke="#59636a" stroke-width="8"/><path d="M380 70L505 200" stroke="#a35e32" stroke-width="5"/><circle cx="505" cy="200" r="28" fill="#d69a53" stroke="#654b30" stroke-width="5"/><path d="M170 240H290" stroke="#257f9a" stroke-width="10"/><rect x="205" y="195" width="65" height="45" rx="8" fill="#d6a75d" stroke="#5c4931" stroke-width="4"/><text x="380" y="35" text-anchor="middle" fill="#26343d" font-size="18" font-weight="bold">Simple Pendulum</text><text x="380" y="305" text-anchor="middle" fill="#26343d" font-size="15">Mechanics workbench · motion and measurement</text></svg></div><div class="lab-readout"><div class="meter"><small>LIVE MODEL VALUE</small><strong id="liveA">—</strong><em>Calculated response</em></div><div class="meter volt"><small>CONTROL SUMMARY</small><strong id="liveB">—</strong><em>Current settings</em></div></div><div class="graphwrap"><div class="graphtitle"><span>LIVE RESPONSE PROFILE</span><span id="graphLabel">Model view</span></div><svg id="graph" class="graph" viewBox="0 0 320 190"></svg></div></div></section>
-<section class="panel right"><div class="panelhead">Live analysis <span>03</span></div><div class="panelbody"><div class="insight"><b>Governing relationship</b><br>T = 2π√(L/g)</div><h3 style="font-size:14px">Guided procedure</h3><ol class="steps"><li>Identify the apparatus and the variables.</li><li>Start with the default settings and note the readings.</li><li>Change one variable at a time.</li><li>Record observations and compare the trend.</li><li>Explain the result using the governing relationship.</li></ol><div class="quiz"><b style="font-size:13px">Challenge</b><p>Does the mass of the bob affect the ideal time period?</p><button class="btn" id="showChallenge">Reveal a thinking prompt</button><div class="feedback" id="challengeOut"></div></div></div></section></div>
-<section class="panel" style="margin-top:14px"><div class="panelhead">Observation notebook <span id="count">0 readings recorded</span></div><div class="panelbody"><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:430px"><thead><tr style="text-align:left"><th>Trial</th><th>Settings</th><th>Model response</th></tr></thead><tbody id="records"><tr><td colspan="3">No observations recorded yet.</td></tr></tbody></table></div></div></section>
-<section class="learning-grid"><div class="learning-card"><div class="learning-head">Guided experiment · progress tracker</div><div class="learning-body"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div id="progressText">0 / 5 completed</div><div id="stages"><label class="step-item"><input class="stage-check" type="checkbox"> Read the aim and principle</label><label class="step-item"><input class="stage-check" type="checkbox"> Identify apparatus and variables</label><label class="step-item"><input class="stage-check" type="checkbox"> Change a control and observe</label><label class="step-item"><input class="stage-check" type="checkbox"> Record at least two readings</label><label class="step-item"><input class="stage-check" type="checkbox"> Complete the challenge</label></div><div class="btnrow"><button class="btn" id="showHint">Show hint</button><button class="btn" id="resetStages">Reset progress</button></div><div class="hintbox" id="hintText">Change one variable at a time. Compare readings while keeping other conditions constant.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical method · drag or tap matching</div><div class="learning-body"><div class="match-grid"><div class="match-item" draggable="true" data-match="0">Control variable</div><div class="match-target" data-target="0">Kept unchanged for a fair comparison</div><div class="match-item" draggable="true" data-match="1">Measured quantity</div><div class="match-target" data-target="1">Value read from an instrument or model</div><div class="match-item" draggable="true" data-match="2">Observation record</div><div class="match-target" data-target="2">A written record of what happened</div></div><div id="matchFeedback" class="feedback">0 / 3 matched</div></div></div>
-<div class="learning-card"><div class="learning-head">Knowledge check</div><div class="learning-body"><p style="font-size:13px">Why should only one independent variable be changed at a time?</p><button class="quiz-option" data-q="wrong">To make the experiment longer</button><button class="quiz-option" data-q="right">To identify which change caused the result</button><button class="quiz-option" data-q="wrong">To avoid recording observations</button><div id="quizFeedback" class="feedback">Choose an answer.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical notebook · export notes</div><div class="learning-body"><textarea id="labNotes" class="lab-notes" placeholder="Write your observations, calculations and conclusion..."></textarea><div class="btnrow"><button class="btn primary" id="downloadNotebook">Download practical record</button><button class="btn" onclick="window.print()">Print lab sheet</button></div></div></div></section>
-<section class="v4-studio" id="v4Studio">
- <div class="v4-head"><h2>Physics V4 · Simple Pendulum — Investigation & Assessment Studio</h2>
- <p>Mechanics and oscillations · Experiment-specific investigation, evidence log, graph analysis and teacher review.</p></div>
- <div class="v4-body">
-  <div class="v4-card">
-   <h3>1 · Investigation mission</h3>
-   <p class="v4-help"><b>Objective:</b> Investigate how pendulum length affects its time period.</p>
-   <div class="v4-box"><b>Prediction question</b><br>If pendulum length is increased, its time period…</div>
-   <div class="v4-options" id="v4Options"><button type="button" data-choice="0">Increases</button><button type="button" data-choice="1">Decreases</button><button type="button" data-choice="2">Remains zero</button></div>
-   <div class="v4-feedback" id="v4QuizFeedback">Choose an answer and submit your prediction.</div>
-   <button class="v4-btn primary" id="v4SubmitPrediction">Check prediction</button>
-   <div class="v4-box"><b>Scientific principle</b><br>Measure length from the point of suspension to the bob’s centre and time multiple oscillations.</div>
+</head>
+<body>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../index.html">Home</a> › <a href="../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../virtual-labs/physics/index.html">Physics</a> › Simple pendulum</nav>
+   <div class="eyebrow">Experiment · Pendulum, stopwatch &amp; vernier</div>
+   <h1><span class="g1">Simple Pendulum</span><span class="g2">L–T² graph &amp; the second’s pendulum</span></h1>
+   <p>Measure the bob with vernier callipers, set the thread length, pull the bob aside and time 20 oscillations yourself. Then plot L against T² and find how long a pendulum must be to beat seconds.</p>
+   <div class="chips"><span>Class 11 · Physics practical</span><span>L–T² graph</span><span>⏱ about 25 min</span></div>
+   <a class="go" href="#lab">Start the pendulum ↓</a>
   </div>
-  <div class="v4-card">
-   <h3>2 · Fault-finding challenge</h3>
-   <p class="v4-help">A student performs this experiment but obtains an unexpected result. Identify the most likely issue.</p>
-   <div class="v4-box">For small oscillations, T = 2π√(L/g); a longer pendulum has a longer period.</div>
-   <select id="v4FaultChoice" class="v4-field"><option value="">Select a possible cause…</option><option value="0">Length measured to bob centre incorrectly</option><option value="1">Amplitude is small</option><option value="2">Bob is spherical</option></select>
-   <button class="v4-btn primary" id="v4CheckFault">Check diagnosis</button>
-   <div class="v4-feedback" id="v4FaultFeedback">Diagnose the experimental setup.</div>
-  </div>
-  <div class="v4-card">
-   <h3>3 · Observation notebook & graph</h3>
-   <p class="v4-help">Use the original simulation controls to perform a trial, then enter the observed values. This table records student-entered observations; it does not claim to read every legacy simulation's internal sensors.</p>
-   <label class="v4-help">Length (m)<input id="v4X" type="number" step="any" class="v4-field" placeholder="Enter length (m)"></label>
-   <label class="v4-help">Time period (s)<input id="v4Y" type="number" step="any" class="v4-field" placeholder="Enter time period (s)"></label>
-   <button class="v4-btn primary" id="v4AddReading">Record observation</button><button class="v4-btn" id="v4ClearReadings">Clear observations</button>
-   <canvas id="v4Graph" class="v4-canvas" width="560" height="280" aria-label="Time period (s) plotted against Length (m)"></canvas>
-   <div class="v4-box" id="v4GraphAnalysis">Record at least two observations to analyse the trend.</div>
-   <table class="v4-table"><thead><tr><th>Trial</th><th>Length (m)</th><th>Time period (s)</th></tr></thead><tbody id="v4Rows"></tbody></table>
-  </div>
-  <div class="v4-card">
-   <h3>4 · Practical reflection & report</h3>
-   <label class="v4-help">Student name<input id="v4Student" class="v4-field" placeholder="Student name"></label>
-   <label class="v4-help">Class / section<input id="v4Class" class="v4-field" placeholder="Class / section"></label>
-   <label class="v4-help">Observation and inference<textarea id="v4Inference" class="v4-field" rows="3" placeholder="Describe the pattern in your observations and explain it using the scientific principle."></textarea></label>
-   <label class="v4-help">Precautions / possible errors<textarea id="v4Precautions" class="v4-field" rows="3" placeholder="List precautions and possible sources of error."></textarea></label>
-   <label class="v4-help">Conclusion<textarea id="v4Conclusion" class="v4-field" rows="3" placeholder="Write your conclusion based on evidence."></textarea></label>
-   <button class="v4-btn primary" id="v4DownloadReport">Download practical report</button>
-   <div class="v4-feedback" id="v4ReportFeedback">Your report includes the objective, entered observations, analysis and reflection.</div>
-  </div>
-  <div class="v4-card">
-   <h3>5 · Teacher assessment rubric</h3>
-   <label class="v4-help">Teacher feedback<textarea id="v4Teacher" class="v4-field" rows="2" placeholder="Feedback and next steps"></textarea></label>
-   <div class="v4-rubric"><span>Conceptual prediction</span><b id="v4RubricConcept">0 / 20</b></div>
-   <div class="v4-rubric"><span>Fault diagnosis</span><b id="v4RubricFault">0 / 20</b></div>
-   <div class="v4-rubric"><span>Observation quality (2+ readings)</span><b id="v4RubricData">0 / 20</b></div>
-   <div class="v4-rubric"><span>Graph / trend analysis</span><b id="v4RubricGraph">0 / 20</b></div>
-   <div class="v4-rubric"><span>Inference and conclusion</span><b id="v4RubricReflect">0 / 20</b></div>
-   <div class="v4-box" id="v4Score">Assessment score: 0 / 100</div>
-   <button class="v4-btn" id="v4DownloadAssessment">Download assessment summary</button>
-  </div>
-  <div class="v4-card">
-   <h3>6 · Guided experimental procedure</h3>
-   <p class="v4-help">Follow the sequence below and use the original experiment controls above to change one variable at a time.</p>
-   <ol class="v4-help"><li>Read the objective and identify the independent and dependent variables.</li><li>Inspect the apparatus and reset the simulation to its initial state.</li><li>Change only the independent variable while keeping other conditions controlled.</li><li>Record at least three observations in the notebook.</li><li>Plot the dependent variable against the independent variable and describe the trend.</li><li>Answer the prediction and fault-finding questions, then write an evidence-based conclusion.</li></ol>
-   <div class="v4-box"><b>Experimental discipline</b><br>Use consistent units, avoid changing multiple variables at once, and distinguish measured observations from theoretical predictions.</div>
-  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6672"/><stop offset=".45" stop-color="#e3e8ee"/><stop offset="1" stop-color="#4b535e"/></linearGradient>
+ <linearGradient id="b-steelh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#8a939f"/><stop offset="1" stop-color="#47505b"/></linearGradient>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <radialGradient id="b-brass" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#e2b84a"/><stop offset="1" stop-color="#7a5612"/></radialGradient>
+ <linearGradient id="b-cork" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6b3c"/><stop offset=".5" stop-color="#d7a56a"/><stop offset="1" stop-color="#8a5c31"/></linearGradient>
+ <linearGradient id="b-scale" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1e4"/><stop offset="1" stop-color="#d9d2bb"/></linearGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="318" width="760" height="42" fill="url(#b-wood)"/>
+<!-- stand -->
+<rect x="150" y="300" width="130" height="20" rx="4" fill="#2d333c" stroke="#59626e"/>
+<rect x="206" y="30" width="10" height="272" fill="url(#b-steel)"/>
+<rect x="196" y="58" width="30" height="24" rx="4" fill="#3a414b" stroke="#59626e"/><circle cx="190" cy="70" r="6" fill="#9aa3ae" stroke="#434a54"/>
+<rect x="226" y="64" width="190" height="10" rx="2" fill="url(#b-steelh)"/>
+<!-- split cork -->
+<path d="M416 52h28v22h-28z" fill="url(#b-cork)" stroke="#5b3b1b"/><path d="M430 52v22" stroke="#4a2f14" stroke-width="1.5"/>
+<!-- protractor -->
+<path d="M370 74 A60 60 0 0 0 490 74" fill="rgba(200,230,255,.08)" stroke="rgba(200,230,255,.45)"/>
+<path d="M430 74 L430 134 M430 74 L420.6 133.3 M430 74 L439.4 133.3 M430 74 L411.4 131 M430 74 L448.6 131" stroke="rgba(200,230,255,.3)" stroke-width="1"/>
+<!-- metre scale -->
+<rect x="480" y="74" width="20" height="240" fill="url(#b-scale)" stroke="#8b8574"/>
+<path d="M480 94h8M480 114h6M480 134h8M480 154h6M480 174h8M480 194h6M480 214h8M480 234h6M480 254h8M480 274h6M480 294h8" stroke="#333" stroke-width="1"/>
+<!-- pendulum -->
+<g class="swingB"><line x1="430" y1="74" x2="430" y2="268" stroke="#e8e2d0" stroke-width="1.6"/><path d="M430 266 v6" stroke="#b88a2a" stroke-width="2.5"/><circle class="glowB" cx="430" cy="286" r="30" fill="url(#b-glow)"/><circle cx="430" cy="286" r="15" fill="url(#b-brass)"/><path d="M424 279 q4 -4 9 -3" stroke="#fffbe0" stroke-width="2" fill="none" opacity=".8"/></g>
+<path d="M430 74 v220" stroke="rgba(255,255,255,.18)" stroke-dasharray="4 5"/>
+<!-- stopwatch -->
+<g transform="translate(620 214)"><rect x="-6" y="-70" width="12" height="12" rx="2" fill="#8a939f"/><circle r="58" fill="#20252d" stroke="#59626e" stroke-width="3"/><circle r="50" fill="#14181e"/>
+ <rect x="-40" y="-16" width="80" height="32" rx="5" fill="#a9bd93"/><text x="0" y="8" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="17" fill="#1d2a1a">0:41<tspan class="blink">.</tspan>27</text>
+ <circle cx="-26" cy="32" r="7" fill="#3c8f5c"/><circle cx="26" cy="32" r="7" fill="#a3342b"/></g>
+<text x="430" y="40" class="tB">SPLIT CORK</text><text x="342" y="300" class="tB">BOB</text><text x="540" y="64" class="tB">METRE SCALE</text><text x="620" y="128" class="tB">STOPWATCH</text>
+</svg></div>
  </div>
-</section>
+ <ol class="hsteps"><li><b>1</b>Measure the bob</li><li><b>2</b>Time 20 oscillations</li><li><b>3</b>L–T² graph</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
 
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Simple pendulum workbench">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="cal" role="tab" type="button"><b>Step 1 · Measure the bob</b><small>Vernier callipers: diameter → radius r</small></button>
+   <button class="tab" data-mode="swing" role="tab" type="button"><b>Step 2 · Lengths &amp; timings</b><small>Time 20 oscillations, two trials, 6 lengths</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="envgrid">
+   <div class="benchbox">
+    <div class="benchscroll">
+     <svg id="pend" viewBox="0 0 600 640" role="img" aria-label="Simple pendulum hanging from a split cork on a clamp stand, with a metre scale and protractor"></svg>
+     <svg id="cal" viewBox="0 0 600 300" role="img" aria-label="Vernier callipers gripping the pendulum bob" hidden></svg>
+    </div>
+    <span class="hint" id="hint"></span>
+   </div>
+   <div class="side">
+    <div class="panel">
+     <h4><span id="zTitle">Zoomed scale</span><span id="bobTag">Bob B-?</span></h4>
+     <svg id="zoom" viewBox="0 0 640 200" aria-label="Zoomed view of the scale"></svg>
+     <div class="zcap" id="zcap"></div>
+    </div>
+    <div class="panel" id="calPanel">
+     <h4><span>Sliding jaw</span><span id="jawTag"></span></h4>
+     <div class="nudge" id="jawNudge"><button type="button" data-d="-0.5">−5 mm</button><button type="button" data-d="-0.05">−½ mm</button><button type="button" data-d="0.05">+½ mm</button><button type="button" data-d="0.5">+5 mm</button></div>
+     <div class="rough">
+      <span>Diameter d <input id="dIn" inputmode="decimal" placeholder="cm" aria-label="bob diameter in cm"></span>
+      <button class="btn gold" id="saveD" type="button">Save diameter</button>
+     </div>
+     <div class="msg" id="msg1" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="swPanel" hidden>
+     <h4><span>Stopwatch</span><span id="liveTag" class="mono"></span></h4>
+     <div class="swatch">
+      <div class="lcd" id="lcd" aria-live="off"><small>MIN : SEC . 1/100</small><span id="lcdV">00:00.00</span></div>
+      <div class="swbtns">
+       <button class="btn go2" id="swGo" type="button">▶ Start</button>
+       <button class="btn ghost" id="swReset" type="button">Reset</button>
+       <button class="btn ghost" id="tally" type="button">Tally <span class="cnt" id="tallyN">0</span></button>
+      </div>
+     </div>
+     <div class="sel" id="speed"><button class="chip on" data-s="1" type="button">Lab clock ×1</button><button class="chip" data-s="2" type="button">×2</button></div>
+    </div>
+   </div>
+  </div>
+  <div class="panel" id="ctlPanel" style="margin-top:12px" hidden>
+   <h4><span>Thread length (pull through the split cork)</span><span id="lenTag" class="mono"></span></h4>
+   <div class="nudge" id="lenNudge"><button type="button" data-d="-1">−1 cm</button><button type="button" data-d="-0.1">−1 mm</button><button type="button" data-d="0.1">+1 mm</button><button type="button" data-d="1">+1 cm</button></div>
+   <div class="nlab">Pull the bob aside (or drag the bob), then release</div>
+   <div class="nudge" id="xNudge"><button type="button" data-d="-2">◀ 2 cm</button><button type="button" data-d="-0.5">◀ ½ cm</button><button type="button" data-d="0.5">½ cm ▶</button><button type="button" data-d="2">2 cm ▶</button></div>
+   <div class="tools">
+    <button class="btn gold" id="relBtn" type="button">Release bob</button>
+    <button class="btn gold" id="recBtn" type="button">＋ Record this timing</button>
+    <span style="flex:1"></span>
+    <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+    <button class="btn ghost" id="newBob" type="button">↺ New sample</button>
+   </div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 6</span></h2>
+  <p class="lead">Least count of vernier callipers = 0.01 cm · least count of stopwatch = 0.01 s · Diameter of bob d = <b id="dShow" class="mono">not measured</b>, radius r = d/2 = <b id="rShow" class="mono">—</b>. Number of oscillations timed n = 20.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>S. No.</th><th>Length of thread<br>+ hook l (cm)</th><th>Radius<br>r (cm)</th><th>Effective length<br>L = l + r (cm)</th><th>Time for 20 osc.<br>Trial 1 (s)</th><th>Time for 20 osc.<br>Trial 2 (s)</th><th>Mean<br>t (s)</th><th>T = t/20<br>(s)</th><th>T²<br>(s²)</th><th>L/T²<br>(cm s⁻²)</th><th></th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">They appear after 5 good observations (both trials correct). Take lengths on both sides of about 1 m.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>L–T² graph.</b> A straight line through the origin. Its slope is g/4π²; the line read at T² = 4 s² gives the second’s pendulum.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>L–T graph.</b> A parabola (L ∝ T²). Read L at T = 2 s.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Second’s pendulum from table (4 × mean L/T²)</small><b id="rT">—</b></div>
+   <div class="rbox"><small>From L–T² graph (L at T² = 4 s²)</small><b id="rG1">—</b></div>
+   <div class="rbox"><small>From L–T graph (L at T = 2 s)</small><b id="rG2">—</b></div>
+   <div class="rbox"><small>g from slope (4π² × slope)</small><b id="rg">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small id="trueLab">Actual value for this lab</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual value</button><span class="note" id="err"></span></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>Using a simple pendulum, to plot its L–T² graph and use it to find the effective length of the second’s pendulum.</p>
+    <h3>Apparatus</h3>
+    <p>A clamp stand, a split cork, a heavy metallic (brass) bob with a hook, a strong light cotton thread about 1.5 m long, a digital stopwatch (least count 0.01 s), vernier callipers (least count 0.01 cm), a metre scale and a set square, chalk.</p>
+    <h3>Theory</h3>
+    <p>A simple pendulum is a heavy point-like bob hung by a light, inextensible thread from a rigid support. For small amplitudes its motion is simple harmonic, with time period</p>
+    <p class="eq">T = 2π √(L / g)</p>
+    <p>Here L is the <b>effective length</b>: the distance from the point of suspension to the centre of the bob, L = l + r, where l is the length of thread plus hook and r is the radius of the bob.</p>
+    <p>Squaring, <span class="mono">L = (g / 4π²) · T²</span>, so L is directly proportional to T². The L–T² graph is a straight line through the origin with slope g/4π², which gives <span class="mono">g = 4π² × slope</span>.</p>
+    <p>A <b>second’s pendulum</b> has a time period of exactly 2 s (each swing takes 1 s). Putting T = 2 s gives <span class="mono">L = g/π²</span>, which is about 99 cm in India.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Find the least count of the vernier callipers and check its zero error. Grip the bob gently between the jaws and read its diameter d = main scale reading + (coinciding vernier division × LC). Find r = d/2.</li>
+     <li>Tie the thread to the hook of the bob, pass it through the split cork and clamp the cork firmly in the stand so the bob hangs freely.</li>
+     <li>Measure the length l of thread + hook from the lower face of the split cork (point of suspension) to the top of the bob with the metre scale and a set square. Start with l ≈ 50 cm.</li>
+     <li>Mark the mean position with a chalk line. Pull the bob aside by a small amount (amplitude under about 10°) and release it so it swings in one vertical plane.</li>
+     <li>Start the stopwatch as the bob crosses the mean position and count “zero”. Count 20 complete oscillations and stop the stopwatch. Note the time t.</li>
+     <li>Repeat the timing once more for the same length (trial 2) and take the mean.</li>
+     <li>Increase the length in steps (for example 50, 70, 90, 100, 110, 120 cm) and repeat. Take lengths on both sides of 1 m.</li>
+     <li>Calculate T = t/20, T² and L/T² for each length, then plot L–T² and L–T graphs.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>The thread should be light, strong, inextensible and free of knots and twists.</li>
+     <li>The split cork must be clamped firmly so the point of suspension is rigid and does not shift.</li>
+     <li>Keep the amplitude small (less than about 10°), so that the motion is simple harmonic.</li>
+     <li>The bob should swing in one vertical plane, without spinning or moving in an ellipse.</li>
+     <li>Start and stop the stopwatch as the bob passes the mean position, where it moves fastest.</li>
+     <li>Switch off fans and close windows so that air currents do not disturb the bob.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li>Reaction time in starting and stopping the stopwatch, and miscounting the oscillations.</li>
+     <li>Air resistance slowly damps the swing, and a large amplitude makes T slightly longer than 2π√(L/g).</li>
+     <li>The thread may stretch a little, and the point of suspension may not be perfectly rigid.</li>
+     <li>Parallax while reading the length on the metre scale, and zero error of the vernier callipers.</li>
+     <li>The bob is not a point mass, so L = l + r is only an approximation.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask in this practical. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../virtual-labs/physics/convex-lens-focal-length.html">🔭 Next lab: focal length of a convex lens</a></li>
+   <li><a href="../../formula-board/">📐 Formula board</a></li>
+   <li><a href="../../cbse-class-12-physics-mock-papers.html">📄 Class 12 Physics mock papers</a></li>
+   <li><a href="../../virtual-labs/physics/index.html">🔬 All physics labs</a></li>
+  </ul>
+ </section>
 </main>
-<div class="ad-slot ad-bottom"><div class="ad-copy"><strong>Bottom banner placement</strong>Reserved advertising space · responsive banner</div></div><footer>CBSEMOCK Physics Studio · Interactive educational model. Refer to a supervised physical practical for real measurements.</footer>
-<script>
-const cfg={"id": 23, "title": "Simple Pendulum", "chapter": "Mechanics", "kind": "pendulum", "description": "Investigate how pendulum length affects its time period.", "formula": "T = 2π√(L/g)", "params": [{"key": "length", "label": "Pendulum length", "min": 10, "max": 100, "value": 50, "unit": "cm"}, {"key": "gravity", "label": "Gravitational acceleration", "min": 5, "max": 15, "value": 9.8, "unit": "m/s²"}, {"key": "mass", "label": "Bob mass", "min": 10, "max": 200, "value": 50, "unit": "g"}], "challenge": "Does the mass of the bob affect the ideal time period?"};const $=id=>document.getElementById(id);let active=true,rows=[];
-const inputs=cfg.params.map(p=>$(p.key)).filter(Boolean);
-function values(){return inputs.map(i=>({label:i.previousElementSibling.querySelector('span').textContent,value:+i.value,unit:i.dataset.unit}))}
-function calc(v){let nums=v.map(x=>x.value),kind=cfg.kind.toLowerCase();let result;
-if(kind.includes('circuit')||kind.includes('electric')||kind.includes('magnet')){let V=nums[0]||0,R=nums[1]||1;result=active?V/Math.max(R,.01):0;return {value:result.toFixed(3)+' A',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-if(kind.includes('thermal')||kind.includes('heat')){result=nums.reduce((a,b)=>a*b,1);return {value:result.toFixed(2)+' (model units)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-result=nums.reduce((a,b)=>a+b,0)/(nums.length||1);return {value:result.toFixed(2)+' (model index)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-function draw(raw){let svg=$('graph'),s='<rect width="320" height="190" fill="#0c1725"/>';for(let n=0;n<5;n++){let y=18+n*35;s+=`<path d="M34 ${y}H306" stroke="#294158"/>`}let pts=[];for(let n=0;n<=10;n++){let y=155-Math.min(120,Math.abs(raw)*n/(10||1)*8);pts.push((35+n*26)+','+y)}s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#54d9a0" stroke-width="3"/>`;svg.innerHTML=s}
-function update(){let v=values(),r=calc(v);$('liveA').textContent=r.value;$('liveB').textContent=r.summary||'No controls';$('insight').innerHTML='<b>Observation:</b> '+(active?'The model response is updating as you adjust the controls.':'Activity paused. Switch it on to continue.');$('status').textContent=active?'● ACTIVE':'○ PAUSED';draw(r.raw)}
-inputs.forEach(i=>i.addEventListener('input',()=>{$(i.id+'Val').textContent=i.value+' '+i.dataset.unit;update()}));
-$('power').onclick=()=>{active=!active;$('power').classList.toggle('on',active);update()};$('reset').onclick=()=>{inputs.forEach(i=>{let p=cfg.params.find(x=>x.key===i.id);i.value=p.value;$(i.id+'Val').textContent=p.value+' '+p.unit});active=true;$('power').classList.add('on');update()};
-$('record').onclick=()=>{let v=values(),r=calc(v);rows.push({v,r});$('count').textContent=rows.length+' readings recorded';$('records').innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x.v.map(a=>a.label+': '+a.value+' '+a.unit).join('; ')}</td><td>${x.r.value}</td></tr>`).join('')};
-$('showChallenge').onclick=()=>$('challengeOut').textContent=cfg.challenge;
-$('showHint').onclick=()=>$('hintText').style.display=$('hintText').style.display==='block'?'none':'block';
-const checks=[...document.querySelectorAll('.stage-check')];function progress(){let n=checks.filter(c=>c.checked).length;$('progressText').textContent=n+' / 5 completed';$('progressFill').style.width=n*20+'%';checks.forEach(c=>c.closest('label').classList.toggle('done',c.checked))}checks.forEach(c=>c.onchange=progress);$('resetStages').onclick=()=>{checks.forEach(c=>c.checked=false);progress()};
-let chosen=null,matched=new Set();document.querySelectorAll('.match-item').forEach(i=>{i.ondragstart=()=>chosen=i;i.onclick=()=>{chosen=i;i.classList.add('selected')}});document.querySelectorAll('.match-target').forEach(t=>{t.ondragover=e=>e.preventDefault();t.ondrop=e=>{e.preventDefault();match(t)};t.onclick=()=>match(t)});function match(t){if(!chosen)return;if(chosen.dataset.match===t.dataset.target){matched.add(t.dataset.target);t.classList.add('correct');t.textContent='✓ '+t.textContent;chosen.style.opacity='.35';chosen.draggable=false;$('matchFeedback').textContent=matched.size+' / 3 matched'}else $('matchFeedback').textContent='Try another match.';chosen=null}
-document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{let ok=b.dataset.q==='right';$('quizFeedback').textContent=ok?'Correct. Changing one variable at a time helps isolate cause and effect.':'Try again. Think about a fair test.';if(ok){checks[4].checked=true;progress()}});
-$('downloadNotebook').onclick=()=>{let text='CBSEMOCK PHYSICS PRACTICAL RECORD\n'+cfg.title+'\nAim: '+cfg.description+'\nPrinciple: '+cfg.formula+'\n\nOBSERVATIONS\n'+rows.map((x,i)=>'Trial '+(i+1)+': '+x.v.map(a=>a.label+'='+a.value+a.unit).join(', ')+'; response='+x.r.value).join('\n')+'\n\nStudent notes\n'+$('labNotes').value;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download='Physics_Practical_23.txt';a.click();URL.revokeObjectURL(u)};
-update();
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../about.html">About Us</a> · <a href="../../privacy.html">Privacy Policy</a> · <a href="../../contact.html">Contact</a></footer>
 
-// Physics V4 experiment-specific assessment and practical notebook.
-(()=>{
- const $=id=>document.getElementById(id);
- const correct=0, faultCorrect=0;
- let selected=null,predictionDone=false,faultDone=false,readings=[],graphReviewed=false,reflectionDone=false;
- $('v4Options').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.choice);$('v4Options').querySelectorAll('button').forEach(x=>x.style.outline=x===b?'2px solid #42d5e8':'none');$('v4QuizFeedback').textContent='Prediction selected. Submit it to check your understanding.'});
- function updateScore(){
-  const a=predictionDone?20:0,b=faultDone?20:0,c=readings.length>=3?20:readings.length>=2?12:readings.length?5:0,d=graphReviewed&&readings.length>=2?20:0,e=reflectionDone?20:0,total=a+b+c+d+e;
-  $('v4RubricConcept').textContent=a+' / 20';$('v4RubricFault').textContent=b+' / 20';$('v4RubricData').textContent=c+' / 20';$('v4RubricGraph').textContent=d+' / 20';$('v4RubricReflect').textContent=e+' / 20';$('v4Score').textContent='Assessment score: '+total+' / 100';
- }
- $('v4SubmitPrediction').onclick=()=>{if(selected===null){$('v4QuizFeedback').textContent='Select an answer first.';return}if(selected===correct){predictionDone=true;$('v4QuizFeedback').textContent="Correct. Measure length from the point of suspension to the bob’s centre and time multiple oscillations.";}else $('v4QuizFeedback').textContent='Not quite. Revisit the scientific principle and try again.';updateScore()};
- $('v4CheckFault').onclick=()=>{let v=$('v4FaultChoice').value;if(v===''){$('v4FaultFeedback').textContent='Select a diagnosis first.';return}if(Number(v)===faultCorrect){faultDone=true;$('v4FaultFeedback').textContent="Correct diagnosis. Measure length from the point of suspension to the bob’s centre and time multiple oscillations.";}else $('v4FaultFeedback').textContent='That is not the most likely cause. Recheck the experimental conditions.';updateScore()};
- function draw(){
-  const c=$('v4Graph'),ctx=c.getContext('2d'),w=c.width,h=c.height,L=52,R=18,T=18,B=42,pw=w-L-R,ph=h-T-B;
-  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#29485f';ctx.lineWidth=1;
-  for(let i=0;i<=5;i++){let x=L+pw*i/5,y=T+ph*i/5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke()}
-  ctx.fillStyle='#c8dbea';ctx.font='12px sans-serif';ctx.fillText('Length (m)',w/2-40,h-10);ctx.save();ctx.translate(14,h/2+25);ctx.rotate(-Math.PI/2);ctx.fillText('Time period (s)',0,0);ctx.restore();
-  if(readings.length){let xmin=Math.min(0,...readings.map(p=>p.x)),xmax=Math.max(...readings.map(p=>p.x)),ymin=Math.min(0,...readings.map(p=>p.y)),ymax=Math.max(...readings.map(p=>p.y));if(xmax===xmin)xmax=xmin+1;if(ymax===ymin)ymax=ymin+1;
-   ctx.fillStyle='#45d9df';readings.forEach(p=>{let x=L+(p.x-xmin)/(xmax-xmin)*pw,y=T+ph-(p.y-ymin)/(ymax-ymin)*ph;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()});
-   $('v4GraphAnalysis').textContent=readings.length>=2?'Recorded '+readings.length+' observations. Compare the plotted trend with the expected relationship: Measure length from the point of suspension to the bob’s centre and time multiple oscillations.':'Add at least one more observation to compare the trend.';
-  }else $('v4GraphAnalysis').textContent='Record at least two observations to analyse the trend.';
-  $('v4Rows').innerHTML=readings.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+p.x+'</td><td>'+p.y+'</td></tr>').join('');updateScore();
- }
- $('v4AddReading').onclick=()=>{let x=Number($('v4X').value),y=Number($('v4Y').value);if($('v4X').value===''||$('v4Y').value===''||!Number.isFinite(x)||!Number.isFinite(y)){$('v4GraphAnalysis').textContent='Enter valid numeric values for both variables.';return}readings.push({x,y});$('v4X').value='';$('v4Y').value='';graphReviewed=false;draw()};
- $('v4ClearReadings').onclick=()=>{readings=[];graphReviewed=false;draw()};
- $('v4Graph').addEventListener('click',()=>{if(readings.length>=2){graphReviewed=true;updateScore();$('v4GraphAnalysis').textContent+=' Graph reviewed — describe this pattern in your inference.'}});
- function val(id){return $(id).value||''}
- function reportText(){
-  let rows=readings.length?readings.map((p,i)=>(i+1)+'\t'+p.x+'\t'+p.y).join('\n'):'No readings recorded.';
-  let controls=[...document.querySelectorAll('input[type=range]')].map(x=>x.id+': '+x.value+(x.dataset.unit||'')).join('\n');
-  return `CBSEMOCK PHYSICS VIRTUAL LAB — Simple Pendulum\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n\nOBJECTIVE\nInvestigate how pendulum length affects its time period.\n\nSCIENTIFIC PRINCIPLE\nMeasure length from the point of suspension to the bob’s centre and time multiple oscillations.\n\nEXPERIMENT CONTROLS AT REPORT TIME\n${controls||'See simulation controls.'}\n\nOBSERVATIONS\nTrial\tLength (m)\tTime period (s)\n${rows}\n\nANALYSIS / INFERENCE\n${val('v4Inference')}\n\nPRECAUTIONS / ERRORS\n${val('v4Precautions')}\n\nCONCLUSION\n${val('v4Conclusion')}\n\nASSESSMENT\n${$('v4Score').textContent}\nPrediction: ${predictionDone?'Correct':'Not completed'}\nFault diagnosis: ${faultDone?'Correct':'Not completed'}\nTeacher feedback: ${val('v4Teacher')}\n`;
- }
- function download(name,txt){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- $('v4DownloadReport').onclick=()=>{reflectionDone=!!(val('v4Inference').trim()&&val('v4Conclusion').trim());updateScore();download('CBSEMOCK_23-simple-pendulum_Practical_Report.txt',reportText());$('v4ReportFeedback').textContent='Practical report downloaded.'};
- $('v4DownloadAssessment').onclick=()=>download('CBSEMOCK_23-simple-pendulum_Teacher_Assessment.txt',`Simple Pendulum\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n${$('v4Score').textContent}\n${$('v4RubricConcept').textContent} Concept\n${$('v4RubricFault').textContent} Fault diagnosis\n${$('v4RubricData').textContent} Data\n${$('v4RubricGraph').textContent} Graph\n${$('v4RubricReflect').textContent} Reflection\nTeacher feedback: ${val('v4Teacher')}`);
- draw();
-})();
+<div id="record"></div>
 
-</script>
-<!-- Vendor: Bottom Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-bottom" style="width:100%;max-width:728px;"></div></div>
-
-<script src="../../ads.js"></script>
-<script src="../../portal-shell.js"></script>
-<!-- Google AdSense Auto Ads -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-2810600896966939"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<!-- end AdSense -->
-<!-- Share FABs -->
-<div class="share-fab-wrap">
-  <a class="share-fab wa" id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.5-1.75A13.94 13.94 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5a11.44 11.44 0 01-5.84-1.6l-.42-.25-4.45 1.04 1.06-4.33-.28-.45A11.46 11.46 0 014.5 16C4.5 9.6 9.6 4.5 16 4.5S27.5 9.6 27.5 16 22.4 27.5 16 27.5zm6.3-8.56c-.34-.17-2.02-1-2.33-1.11-.32-.11-.55-.17-.78.17-.23.34-.89 1.11-1.09 1.34-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.01-1.9-2.35-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.78-1.88-1.07-2.57-.28-.67-.57-.58-.78-.59h-.67c-.23 0-.6.09-.91.43-.32.34-1.2 1.17-1.2 2.86s1.23 3.32 1.4 3.55c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.31-1.62.28-.8.28-1.48.2-1.62-.09-.14-.32-.23-.66-.4z"/></svg>
-    <span class="fab-tooltip">Share on WhatsApp</span>
-  </a>
-  <a class="share-fab fb" id="shareFb" href="#" target="_blank" rel="noopener" aria-label="Share on Facebook">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M29 16C29 8.82 23.18 3 16 3S3 8.82 3 16c0 6.49 4.75 11.87 10.97 12.84V19.7H10.4V16h3.57v-3.1c0-3.52 2.1-5.47 5.31-5.47 1.54 0 3.14.28 3.14.28v3.46h-1.77c-1.74 0-2.28 1.08-2.28 2.19V16h3.89l-.62 3.7h-3.27v9.14C24.25 27.87 29 22.49 29 16z"/></svg>
-    <span class="fab-tooltip">Share on Facebook</span>
-  </a>
-</div>
 <script>
 (function(){
-  var url = encodeURIComponent(window.location.href);
-  var title = encodeURIComponent(document.title);
-  var wa = document.getElementById('shareWa');
-  var fb = document.getElementById('shareFb');
-  if(wa) wa.href = 'https://wa.me/?text=' + title + '%20' + url;
-  if(fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+'use strict';
+/* ───────── model ───────── */
+var NS='http://www.w3.org/2000/svg';
+var N_OSC=20;            // oscillations timed per trial
+var BETA=0.0035;         // amplitude damping constant (s⁻¹): amplitude halves in about 3 minutes
+var L_TOL=0.1;           // allowed length-reading error (cm)
+var T_TOL=0.02;          // allowed stopwatch-reading error (s)
+var D_TOL=0.012;         // allowed vernier-reading error (cm)
+var N_TOL=0.2;           // allowed miscount (oscillations) — covers normal reaction time
+var AMP_MAX=10;          // degrees
+// Indian school labs: latitude (°N) and height above sea level (m). g from the international gravity formula.
+var CITIES=[['Delhi',28.61,216],['Mumbai',19.08,14],['Chennai',13.08,6],['Kolkata',22.57,9],['Bengaluru',12.97,920],['Jaipur',26.91,431],['Shimla',31.10,2200],['Guwahati',26.14,55],['Bhopal',23.26,527],['Lucknow',26.85,123]];
+function gAt(c){var p=c[1]*Math.PI/180,s=Math.sin(p),s2=Math.sin(2*p);return 9.780327*(1+0.0053024*s*s-0.0000058*s2*s2)-3.086e-6*c[2]}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function r1(x){return Math.round(x*10)/10}
+var S={city:0,D:2.2,bobNo:0,dRead:null,rows:[],revealed:false,mode:'cal'};
+try{var sv=JSON.parse(localStorage.getItem('cbse-lab-pendulum')||'null');if(sv&&sv.D){S.city=sv.city;S.D=sv.D;S.bobNo=sv.bobNo;S.dRead=sv.dRead||null;S.rows=sv.rows||[]}}catch(e){}
+if(!S.bobNo)newSample(true);
+function save(){try{localStorage.setItem('cbse-lab-pendulum',JSON.stringify({city:S.city,D:S.D,bobNo:S.bobNo,dRead:S.dRead,rows:S.rows}))}catch(e){}}
+function G(){return gAt(CITIES[S.city])}
+function newSample(silent){
+ S.city=Math.floor(Math.random()*CITIES.length);S.D=Math.round(rnd(1.80,2.60)*1000)/1000;S.bobNo=Math.floor(rnd(101,999));
+ S.dRead=null;S.rows=[];S.revealed=false;save();J=S.D+rnd(0.6,1.4);
+ if(!silent){stopBob();swReset();renderTable();setMode('cal');say('A new bob (unknown diameter) and a new school lab. Start again from Step 1.','ok')}}
+// pendulum state (thread + hook length l in cm, held displacement x in cm)
+var P={l:50,x:0,th:0,om:0,sw:false,t:0,tRel:0,th0:0,cross:[]};
+var J=S.D+1;                              // sliding-jaw opening (cm)
+function Lcm(){return P.l+S.D/2}
+function Leff(){var L=Lcm(),r=S.D/2;return (L+0.4*r*r/L)/100}   // solid sphere: L + 2r²/5L (m)
+function acc(th,om){return -G()/Leff()*Math.sin(th)-2*BETA*om}
+function step(h){
+ var th=P.th,om=P.om;
+ var k1t=om,k1o=acc(th,om);
+ var k2t=om+h/2*k1o,k2o=acc(th+h/2*k1t,om+h/2*k1o);
+ var k3t=om+h/2*k2o,k3o=acc(th+h/2*k2t,om+h/2*k2o);
+ var k4t=om+h*k3o,k4o=acc(th+h*k3t,om+h*k3o);
+ var nth=th+h/6*(k1t+2*k2t+2*k3t+k4t),nom=om+h/6*(k1o+2*k2o+2*k3o+k4o);
+ if(th<0&&nth>=0&&nom>0){P.cross.push(P.t+h*(-th)/(nth-th));if(P.cross.length>4000)P.cross.splice(0,2000)}
+ P.th=nth;P.om=nom}
+// stopwatch (runs on the lab clock)
+var W={run:false,v:0,ts:0,te:0,tRel:-1,valid:false,used:false,l:0,amp:0,n:null};
+function advance(dt){var n=Math.max(1,Math.ceil(dt/0.002)),h=dt/n;
+ for(var i=0;i<n;i++){if(P.sw)step(h);P.t+=h;if(W.run)W.v+=h}}
+function ampDeg(){return P.sw?P.th0*Math.exp(-BETA*(P.t-P.tRel))*180/Math.PI:Math.abs(P.th0)*180/Math.PI}
+function phase(t){var c=P.cross,k=c.length;if(k<2)return null;
+ if(t<c[0])return (t-c[0])/(c[1]-c[0]);
+ if(t>=c[k-1])return (k-1)+(t-c[k-1])/(c[k-1]-c[k-2]);
+ var lo=0,hi=k-1;while(hi-lo>1){var m=(lo+hi)>>1;if(c[m]<=t)lo=m;else hi=m}
+ return lo+(t-c[lo])/(c[lo+1]-c[lo])}
+function oscCount(ts,te){var a=phase(ts),b=phase(te);if(a===null||b===null)return (te-ts)/(2*Math.PI*Math.sqrt(Leff()/G()));return b-a}
+function swDisp(){return Math.floor(W.v*100+1e-6)/100}
+function fmt(v){var m=Math.floor(v/60),s=v-m*60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s.toFixed(2)}
+function swStart(){if(W.run)return;if(W.v>0){say('Reset the stopwatch to zero before a new timing.','bad');return}
+ W.run=true;W.used=false;W.ts=P.t;W.tRel=P.sw?P.tRel:-1;W.valid=P.sw;W.l=P.l;W.amp=ampDeg();W.n=null;renderSW()}
+function swStop(){if(!W.run)return;W.run=false;W.te=P.t;if(W.valid&&P.sw&&P.tRel===W.tRel)W.n=oscCount(W.ts,W.te);else W.valid=false;renderSW()}
+function swReset(){W.run=false;W.v=0;W.used=false;W.valid=false;W.n=null;tallyN=0;renderSW()}
+function release(){if(P.sw)return;document.getElementById('hint').style.opacity=0;var L=Lcm();if(Math.abs(P.x)<0.3){say('Pull the bob aside first (a few cm), then release it.','bad');return}
+ P.th0=Math.asin(Math.max(-0.95,Math.min(0.95,P.x/L)));P.th=P.th0;P.om=0;P.sw=true;P.tRel=P.t;P.cross=[];P.x=0;
+ if(W.run)W.valid=false;
+ say('Released at an amplitude of about '+Math.abs(P.th0*180/Math.PI).toFixed(0)+'°. Start the stopwatch as the bob crosses the mean position.'+(Math.abs(P.th0*180/Math.PI)>AMP_MAX?' That is more than 10°: the formula needs small swings.':''),Math.abs(P.th0*180/Math.PI)>AMP_MAX?'bad':'ok');renderCtl()}
+function stopBob(){P.sw=false;P.th=0;P.om=0;P.x=0;P.th0=0;if(W.run)W.valid=false;renderCtl()}
+
+/* ───────── helpers ───────── */
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function defs(svg,html){var d=el('defs',{},svg);d.innerHTML=html;return d}
+var msgEl=document.getElementById('msg'),msg1=document.getElementById('msg1');
+function say(t,c){var m=S.mode==='cal'?msg1:msgEl;m.textContent=t;m.className='msg '+(c||'')}
+
+/* ───────── pendulum scene ───────── */
+var pend=document.getElementById('pend');
+var PX=4.3,PVX=270,PVY=70;               // px per cm, point of suspension
+defs(pend,
+ '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1420"/><stop offset="1" stop-color="#18202d"/></linearGradient>'+
+ '<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3c24"/><stop offset="1" stop-color="#2e1d10"/></linearGradient>'+
+ '<linearGradient id="rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6672"/><stop offset=".45" stop-color="#e3e8ee"/><stop offset="1" stop-color="#4b535e"/></linearGradient>'+
+ '<linearGradient id="arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#8a939f"/><stop offset="1" stop-color="#47505b"/></linearGradient>'+
+ '<linearGradient id="cork" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6b3c"/><stop offset=".5" stop-color="#d7a56a"/><stop offset="1" stop-color="#8a5c31"/></linearGradient>'+
+ '<linearGradient id="scl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1e4"/><stop offset="1" stop-color="#d8d1ba"/></linearGradient>'+
+ '<radialGradient id="brass" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#e2b84a"/><stop offset="1" stop-color="#7a5612"/></radialGradient>');
+el('rect',{x:0,y:0,width:600,height:640,fill:'url(#wall)'},pend);
+el('rect',{x:0,y:606,width:600,height:34,fill:'url(#floor)'},pend);
+// clamp stand
+el('rect',{x:40,y:592,width:150,height:16,rx:4,fill:'#2d333c',stroke:'#59626e'},pend);
+el('rect',{x:92,y:30,width:10,height:564,fill:'url(#rod)'},pend);
+el('rect',{x:82,y:54,width:30,height:24,rx:4,fill:'#3a414b',stroke:'#59626e'},pend);
+el('circle',{cx:76,cy:66,r:6,fill:'#9aa3ae',stroke:'#434a54'},pend);
+el('rect',{x:112,y:58,width:PVX-112-10,height:10,rx:2,fill:'url(#arm)'},pend);
+el('path',{d:'M'+(PVX-14)+' 48h28v22h-28z',fill:'url(#cork)',stroke:'#5b3b1b'},pend);
+el('path',{d:'M'+PVX+' 48v22',stroke:'#4a2f14','stroke-width':1.5},pend);
+// protractor behind the point of suspension
+(function(){var g=el('g',{opacity:.75},pend),R=110,p='';
+ el('path',{d:'M'+(PVX-R)+' '+PVY+' A'+R+' '+R+' 0 0 0 '+(PVX+R)+' '+PVY+'Z',fill:'rgba(190,225,255,.07)',stroke:'rgba(190,225,255,.5)','stroke-width':1},g);
+ for(var a=-30;a<=30;a+=1){var rad=a*Math.PI/180,l=a%10===0?12:a%5===0?8:4;p+='M'+(PVX+R*Math.sin(rad)).toFixed(1)+' '+(PVY+R*Math.cos(rad)).toFixed(1)+'L'+(PVX+(R-l)*Math.sin(rad)).toFixed(1)+' '+(PVY+(R-l)*Math.cos(rad)).toFixed(1)}
+ el('path',{d:p,stroke:'#cfe6ff','stroke-width':.8},g);
+ [-20,-10,10,20].forEach(function(a){var rad=a*Math.PI/180,t=el('text',{x:(PVX+(R+13)*Math.sin(rad)).toFixed(1),y:(PVY+(R+13)*Math.cos(rad)+4).toFixed(1),'font-size':10,'font-family':'Inter',fill:'#cfe6ff','text-anchor':'middle'},g);t.textContent=Math.abs(a)+'°'})})();
+// chalk line: mean position on the floor
+el('line',{x1:PVX,y1:610,x2:PVX,y2:636,stroke:'#f2f2f2','stroke-width':2,opacity:.7},pend);
+// metre scale hanging beside the thread (zero at the lower face of the cork)
+var SCX=420;
+el('rect',{x:SCX,y:PVY-6,width:28,height:132*PX,fill:'url(#scl)',stroke:'#8b8574'},pend);
+(function(){var p='',lab=el('g',{'font-family':'Inter','font-size':10,fill:'#2b2b2b'},pend);
+ for(var mm=0;mm<=1300;mm+=5){var y=(PVY+mm/10*PX).toFixed(1),h=mm%100===0?12:mm%50===0?8:4;p+='M'+SCX+' '+y+'h'+h;
+  if(mm%100===0){var t=el('text',{x:SCX+14,y:+y+4},lab);t.textContent=mm/10}}
+ el('path',{d:p,stroke:'#2b2b2b','stroke-width':.7},pend)})();
+var tScale=el('text',{x:SCX+14,y:PVY-12,'font-size':11,'font-family':'Inter',fill:'#8ea2bd','text-anchor':'middle'},pend);tScale.textContent='cm';
+// thread, bob
+var thread=el('line',{x1:PVX,y1:PVY,x2:PVX,y2:PVY+200,stroke:'#efe9d6','stroke-width':1.4},pend);
+var bobG=el('g',{class:'grab',tabindex:0,role:'slider','aria-label':'Pendulum bob: left and right arrows pull it aside, up and down change the length, Enter releases'},pend);
+el('circle',{class:'ring',r:42,fill:'rgba(0,0,0,0)',stroke:'none'},bobG);
+var hook=el('path',{d:'M0 0v-6',stroke:'#b88a2a','stroke-width':2},bobG);
+var bobC=el('circle',{r:8,fill:'url(#brass)',stroke:'#5b4210','stroke-width':.8},bobG);
+el('path',{d:'M-3 -4 q3 -3 6 -2',stroke:'#fffbe0','stroke-width':1.4,fill:'none',opacity:.8},bobG);
+var lenLab=el('text',{x:PVX-22,y:PVY+40,'font-family':'JetBrains Mono','font-size':13,fill:'#e8cc6a','text-anchor':'end'},pend);
+var angLab=el('text',{x:PVX,y:PVY+100,'font-family':'JetBrains Mono','font-size':13,fill:'#9cc8ff','text-anchor':'middle'},pend);
+function bobPos(){var Lp=Lcm()*PX,th=P.sw?P.th:Math.asin(Math.max(-0.95,Math.min(0.95,P.x/Lcm())));return {x:PVX+Lp*Math.sin(th),y:PVY+Lp*Math.cos(th),th:th}}
+function renderPend(){
+ var b=bobPos(),rp=Math.max(9,S.D/2*PX),lp=P.l*PX;
+ var tx=PVX+lp*Math.sin(b.th),ty=PVY+lp*Math.cos(b.th);
+ thread.setAttribute('x2',tx.toFixed(2));thread.setAttribute('y2',ty.toFixed(2));
+ bobG.setAttribute('transform','translate('+b.x.toFixed(2)+','+b.y.toFixed(2)+') rotate('+(-b.th*180/Math.PI).toFixed(2)+')');
+ bobC.setAttribute('r',rp.toFixed(1));hook.setAttribute('d','M0 '+(-rp+1)+'v-5');
+ var hp=document.getElementById('helper').checked;
+ lenLab.textContent=hp?'l = '+P.l.toFixed(1)+' cm':'';
+ angLab.textContent=hp&&(P.sw||Math.abs(P.x)>0.05)?'θ₀ ≈ '+ampDeg().toFixed(1)+'°':'';
+ if(!P.sw)P.th0=Math.asin(Math.max(-0.95,Math.min(0.95,P.x/Lcm())));
+}
+// drag the bob sideways (at rest); letting go releases it
+var drag=null;
+function svgPt(svg,evt){var pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+bobG.addEventListener('pointerdown',function(e){if(P.sw){stopBob();say('You caught the bob. Pull it aside again to start a new swing.','');}
+ drag={moved:false};bobG.setPointerCapture(e.pointerId);e.preventDefault()});
+bobG.addEventListener('pointermove',function(e){if(!drag)return;var p=svgPt(pend,e);setX((p.x-PVX)/PX);drag.moved=true});
+bobG.addEventListener('pointerup',function(){if(drag&&drag.moved&&Math.abs(P.x)>=0.3)release();drag=null});
+bobG.addEventListener('pointercancel',function(){drag=null});
+bobG.addEventListener('keydown',function(e){var big=e.shiftKey;
+ if(e.key==='ArrowLeft'){setX(P.x-(big?2:0.5));e.preventDefault()}
+ else if(e.key==='ArrowRight'){setX(P.x+(big?2:0.5));e.preventDefault()}
+ else if(e.key==='ArrowUp'){setLen(P.l-(big?1:0.1));e.preventDefault()}
+ else if(e.key==='ArrowDown'){setLen(P.l+(big?1:0.1));e.preventDefault()}
+ else if(e.key==='Enter'||e.key===' '){P.sw?stopBob():release();e.preventDefault()}});
+function setX(x){if(P.sw)return;var lim=0.42*Lcm();P.x=Math.max(-lim,Math.min(lim,Math.round(x*10)/10));renderCtl()}
+function setLen(l){if(P.sw){say('Stop the bob before changing the length.','bad');return}if(W.run)W.valid=false;P.l=Math.max(40,Math.min(120,r1(l)));setX(P.x);renderCtl()}
+
+/* ───────── vernier callipers ───────── */
+var cal=document.getElementById('cal'),CX0=90,CPX=60;   // main-scale zero at x=90, 60 px per cm
+defs(cal,'<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset=".5" stop-color="#b9c1cb"/><stop offset="1" stop-color="#7f8894"/></linearGradient>'+
+ '<radialGradient id="brass2" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#e2b84a"/><stop offset="1" stop-color="#7a5612"/></radialGradient>');
+el('rect',{x:0,y:0,width:600,height:300,fill:'#0d1420'},cal);
+el('rect',{x:0,y:262,width:600,height:38,fill:'#2e2116'},cal);
+var calBob=el('g',{},cal);
+el('rect',{x:CX0-34,y:70,width:520,height:40,rx:3,fill:'url(#beam)',stroke:'#59626e'},cal);
+(function(){var p='',lab=el('g',{'font-family':'Inter','font-size':11,fill:'#222','text-anchor':'middle'},cal);
+ for(var mm=0;mm<=80;mm++){var x=(CX0+mm/10*CPX).toFixed(1),h=mm%10===0?14:mm%5===0?10:6;p+='M'+x+' 110v-'+h;if(mm%10===0){var t=el('text',{x:x,y:90},lab);t.textContent=mm/10}}
+ el('path',{d:p,stroke:'#222','stroke-width':.8},cal);
+ var u=el('text',{x:CX0+500,y:84,'font-size':11,'font-family':'Inter',fill:'#333','text-anchor':'end'},cal);u.textContent='cm'})();
+// fixed jaw
+el('path',{d:'M'+(CX0-34)+' 70 v175 h34 v-135 z',fill:'url(#beam)',stroke:'#59626e'},cal);
+el('path',{d:'M'+(CX0-30)+' 70 v-36 h30 v36 z',fill:'url(#beam)',stroke:'#59626e'},cal);
+var jawG=el('g',{class:'grab',tabindex:0,role:'slider','aria-label':'Sliding jaw: arrow keys move it'},cal);
+el('rect',{class:'ring',x:-10,y:20,width:150,height:240,fill:'rgba(0,0,0,0)'},jawG);
+el('path',{d:'M0 110 v135 h34 v-135 z',fill:'url(#beam)',stroke:'#59626e'},jawG);
+el('path',{d:'M0 70 v-36 h26 v36 z',fill:'url(#beam)',stroke:'#59626e'},jawG);
+el('rect',{x:0,y:108,width:120,height:26,rx:2,fill:'#c9d0d8',stroke:'#59626e'},jawG);
+(function(){var p='';for(var k=0;k<=10;k++){p+='M'+(k*0.09*CPX).toFixed(1)+' 108v'+(k%5===0?10:6)}el('path',{d:p,stroke:'#222','stroke-width':.8},jawG)})();
+el('circle',{cx:100,cy:150,r:9,fill:'#8a939f',stroke:'#434a54'},jawG);
+var jawLab=el('text',{x:CX0,y:290,'font-family':'JetBrains Mono','font-size':13,fill:'#e8cc6a'},cal);
+function renderCal(){var bx=CX0+S.D/2*CPX,touching=J-S.D<0.0005;
+ calBob.innerHTML='';el('circle',{cx:bx,cy:178,r:S.D/2*CPX,fill:'url(#brass2)',stroke:'#5b4210'},calBob);
+ el('path',{d:'M'+bx+' '+(178-S.D/2*CPX)+'v-12',stroke:'#b88a2a','stroke-width':3},calBob);
+ jawG.setAttribute('transform','translate('+(CX0+J*CPX).toFixed(2)+',0)');
+ document.getElementById('jawTag').textContent=touching?'touching the bob':'not touching';
+ jawLab.textContent=document.getElementById('helper').checked?'reading = '+J.toFixed(2)+' cm':''}
+function moveJaw(d){document.getElementById('hint').style.opacity=0;J=Math.max(S.D,Math.min(7.5,J+d));renderCal();renderZoom()}
+var jdrag=null;
+jawG.addEventListener('pointerdown',function(e){jdrag={dx:svgPt(cal,e).x-(CX0+J*CPX)};jawG.setPointerCapture(e.pointerId);e.preventDefault()});
+jawG.addEventListener('pointermove',function(e){if(!jdrag)return;J=Math.max(S.D,Math.min(7.5,(svgPt(cal,e).x-jdrag.dx-CX0)/CPX));renderCal();renderZoom()});
+jawG.addEventListener('pointerup',function(){jdrag=null});
+jawG.addEventListener('keydown',function(e){var d=e.shiftKey?0.5:0.05;if(e.key==='ArrowLeft'){moveJaw(-d);e.preventDefault()}if(e.key==='ArrowRight'){moveJaw(d);e.preventDefault()}});
+document.querySelectorAll('#jawNudge button').forEach(function(b){b.onclick=function(){moveJaw(parseFloat(b.dataset.d))}});
+
+/* ───────── zoomed views ───────── */
+var zoom=document.getElementById('zoom');
+function renderZoom(){zoom.innerHTML='';
+ if(S.mode==='cal'){ // vernier: main scale above, vernier scale below
+  zoom.setAttribute('viewBox','0 0 640 210');
+  var Z=350,c=J+0.45,X=function(cm){return 320+(cm-c)*Z};
+  el('rect',{x:0,y:0,width:640,height:210,fill:'#20262f'},zoom);
+  el('rect',{x:0,y:14,width:640,height:92,fill:'#d7dde4'},zoom);
+  var p='',from=Math.floor((c-1)*10),to=Math.ceil((c+1)*10);
+  for(var mm=Math.max(0,from);mm<=to;mm++){var x=X(mm/10),h=mm%10===0?40:mm%5===0?30:20;p+='M'+x.toFixed(2)+' 106v-'+h;
+   if(mm%10===0){var t=el('text',{x:x,y:56,'text-anchor':'middle','font-family':'Inter','font-weight':700,'font-size':26,fill:'#1d1d1d'},zoom);t.textContent=mm/10}}
+  el('path',{d:p,stroke:'#1d1d1d','stroke-width':2},zoom);
+  var u=el('text',{x:630,y:34,'text-anchor':'end','font-family':'Inter','font-size':16,fill:'#444'},zoom);u.textContent='main scale (cm)';
+  el('rect',{x:X(J)-30,y:108,width:0.9*Z+60,height:86,fill:'#c3cad3',stroke:'#7f8894'},zoom);
+  var q='';for(var k=0;k<=10;k++){var vx=X(J+k*0.09);q+='M'+vx.toFixed(2)+' 108v'+(k%5===0?34:22);
+   if(k%5===0){var tv=el('text',{x:vx,y:172,'text-anchor':'middle','font-family':'Inter','font-weight':700,'font-size':24,fill:'#1d1d1d'},zoom);tv.textContent=k}}
+  el('path',{d:q,stroke:'#b3261e','stroke-width':2},zoom);
+  var u2=el('text',{x:X(J)+0.9*Z+24,y:190,'text-anchor':'end','font-family':'Inter','font-size':15,fill:'#444'},zoom);u2.textContent='vernier';
+  document.getElementById('zTitle').textContent='Vernier scale (zoomed)';
+  document.getElementById('zcap').innerHTML='10 vernier divisions = 9 main-scale divisions, so <b>LC = 1 mm − 0.9 mm = 0.01 cm</b>. This calliper has no zero error. Diameter = main-scale reading just before the vernier 0 + (division that lines up exactly × 0.01 cm).';
+  return}
+ // metre scale near the top of the bob, with a set square
+ zoom.setAttribute('viewBox','0 0 400 300');
+ var ZP=120,cy=150,Y=function(cm){return cy+(cm-P.l)*ZP};
+ el('rect',{x:0,y:0,width:400,height:300,fill:'#141b26'},zoom);
+ if(P.sw){var t0=el('text',{x:200,y:150,'text-anchor':'middle','font-family':'Inter','font-size':20,fill:'#ffab9e'},zoom);t0.textContent='Stop the bob to measure l';
+  document.getElementById('zTitle').textContent='Metre scale at the top of the bob';document.getElementById('zcap').textContent='';return}
+ el('rect',{x:230,y:0,width:110,height:300,fill:'#efeadb',stroke:'#8b8574'},zoom);
+ var p2='';for(var mm2=Math.floor((P.l-1.4)*10);mm2<=Math.ceil((P.l+1.4)*10);mm2++){var y=Y(mm2/10),h2=mm2%10===0?44:mm2%5===0?30:18;p2+='M230 '+y.toFixed(2)+'h'+h2;
+  if(mm2%10===0){var tl=el('text',{x:300,y:y+9,'text-anchor':'middle','font-family':'Inter','font-weight':700,'font-size':26,fill:'#1d1d1d'},zoom);tl.textContent=mm2/10}}
+ el('path',{d:p2,stroke:'#1d1d1d','stroke-width':2},zoom);
+ var rz=S.D/2*ZP;
+ el('line',{x1:110,y1:0,x2:110,y2:cy-10,stroke:'#efe9d6','stroke-width':3},zoom);
+ el('path',{d:'M110 '+(cy-14)+'v14',stroke:'#b88a2a','stroke-width':6},zoom);
+ el('circle',{cx:110,cy:cy+rz,r:rz,fill:'#d4a83c',stroke:'#7a5612','stroke-width':2},zoom);
+ // set square resting on the bob top, its edge touching the scale
+ el('path',{d:'M60 '+cy+' L232 '+cy+' L232 '+(cy-110)+' Z',fill:'rgba(160,210,255,.18)',stroke:'#9cc8ff','stroke-width':1.5},zoom);
+ el('line',{x1:60,y1:cy,x2:232,y2:cy,stroke:'#9cc8ff','stroke-width':2},zoom);
+ var u3=el('text',{x:390,y:24,'text-anchor':'end','font-family':'Inter','font-size':15,fill:'#8ea2bd'},zoom);u3.textContent='cm';
+ document.getElementById('zTitle').textContent='Metre scale at the top of the bob';
+ document.getElementById('zcap').innerHTML='The scale’s 0 is at the lower face of the split cork. Read <b>l</b> where the set-square edge (top of the bob) meets the scale, to 1 mm.'}
+
+/* ───────── controls ───────── */
+document.querySelectorAll('#lenNudge button').forEach(function(b){b.onclick=function(){setLen(P.l+parseFloat(b.dataset.d))}});
+document.querySelectorAll('#xNudge button').forEach(function(b){b.onclick=function(){if(P.sw){say('Stop the bob first.','bad');return}setX(P.x+parseFloat(b.dataset.d))}});
+document.getElementById('relBtn').onclick=function(){P.sw?(stopBob(),say('Bob stopped.','')):release()};
+var SPEED=1;
+document.querySelectorAll('#speed .chip').forEach(function(b){b.onclick=function(){SPEED=+b.dataset.s;document.querySelectorAll('#speed .chip').forEach(function(c){c.classList.toggle('on',c===b)});
+ if(SPEED>1)say('Lab clock ×2: the bob and the stopwatch both run twice as fast. Your reaction time counts double, so time carefully.','')}});
+document.getElementById('swGo').onclick=function(){W.run?swStop():swStart()};
+document.getElementById('swReset').onclick=function(){if(W.run)return;swReset()};
+var tallyN=0;document.getElementById('tally').onclick=function(){tallyN++;document.getElementById('tallyN').textContent=tallyN};
+document.getElementById('helper').onchange=function(){renderAll()};
+document.getElementById('newBob').onclick=function(){if((S.rows.length||S.dRead)&&!confirmInline(this))return;newSample()};
+function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New sample';return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to clear readings';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New sample'},3500);return false}
+function renderCtl(){var dis=P.sw;
+ document.querySelectorAll('#lenNudge button,#xNudge button').forEach(function(b){b.disabled=dis});
+ var rb=document.getElementById('relBtn');rb.textContent=P.sw?'■ Stop bob':'Release bob';rb.className='btn '+(P.sw?'stop':'gold');
+ var hp=document.getElementById('helper').checked;
+ document.getElementById('lenTag').textContent=hp?'l = '+P.l.toFixed(1)+' cm, pulled '+Math.abs(P.x).toFixed(1)+' cm':(P.sw?'swinging':'at rest');
+ renderPend();renderZoom()}
+function renderSW(){document.getElementById('lcdV').textContent=fmt(swDisp());
+ var g=document.getElementById('swGo');g.textContent=W.run?'■ Stop':'▶ Start';g.className='btn '+(W.run?'stop':'go2');
+ document.getElementById('tallyN').textContent=tallyN;
+ var hp=document.getElementById('helper').checked,lt=document.getElementById('liveTag');
+ if(hp&&W.run&&W.valid)lt.textContent=oscCount(W.ts,P.t).toFixed(1)+' osc';else if(hp&&!W.run&&W.n!==null)lt.textContent=W.n.toFixed(2)+' osc timed';else lt.textContent=''}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m)});
+ var c=m==='cal';document.getElementById('pend').toggleAttribute('hidden',c);document.getElementById('cal').toggleAttribute('hidden',!c);
+ document.getElementById('calPanel').hidden=!c;document.getElementById('swPanel').hidden=c;document.getElementById('ctlPanel').hidden=c;
+ document.getElementById('hint').textContent=c?'Drag the jaw or use the buttons':'Drag the bob aside, let go to release';
+ document.getElementById('task').innerHTML=c
+  ?'<b>Step 1.</b> Close the sliding jaw until it just touches the bob (it will stop there). Read the main scale and the vernier in the zoomed view, type the diameter in cm (two decimal places) and save it.'
+  :'<b>Step 2.</b> Set a length, read <b>l</b> on the zoomed scale, pull the bob a few cm aside and release it (keep under 10°). Start the stopwatch as the bob crosses the mean position, count <b>20 oscillations</b>, stop, then press “Record this timing”. Do <b>two trials</b> for each of 6 lengths from about 50 to 120 cm.'+(S.dRead?'':' <b>Measure the bob in Step 1 first.</b>');
+ say('');renderAll()}
+document.getElementById('saveD').onclick=function(){var v=parseFloat(document.getElementById('dIn').value);
+ if(isNaN(v)){say('Type the diameter in cm, for example 2.14.','bad');return}
+ if(J-S.D>0.0005){say('The jaws are not touching the bob yet. Close the sliding jaw until it stops, then read again.','bad');return}
+ if(Math.abs(v-S.D)>D_TOL){var ms=Math.floor(S.D*10+1e-9)/10;say(Math.abs(v-S.D)>0.08?'Check the main-scale reading: it is the last millimetre mark just before the vernier 0.':'Main-scale part looks right; now find the one vernier line that lines up exactly with a main-scale line, and add that number × 0.01 cm.','bad');return}
+ S.dRead=Math.round(v*100)/100;save();renderTable();
+ say('Diameter d = '+S.dRead.toFixed(2)+' cm, so r = '+(S.dRead/2).toFixed(3)+' cm. Now go to Step 2.','ok')};
+document.getElementById('recBtn').onclick=function(){
+ if(W.run){say('Stop the stopwatch first.','bad');return}
+ if(W.v<=0){say('Time 20 oscillations with the stopwatch first.','bad');return}
+ if(W.used){say('This timing is already recorded. Reset the stopwatch for the next trial.','bad');return}
+ if(!W.valid){say('That timing does not count: start the stopwatch only after the bob is swinging, and do not stop the bob or change anything while timing. Reset and try again.','bad');return}
+ if(S.rows.length>=10&&!S.rows.some(function(r){return !r.T2&&Math.abs(r.T.l-W.l)<0.05})){say('Ten lengths is plenty. Delete one to add another.','bad');return}
+ var tr={t:swDisp(),n:Math.round(W.n*1000)/1000,amp:Math.round(W.amp*10)/10},row=null,idx=-1;
+ S.rows.forEach(function(r,i){if(!row&&!r.T2&&Math.abs(r.T.l-W.l)<0.05){row=r;idx=i}});
+ if(row){row.T2=tr}else{S.rows.push({T:{l:W.l},T1:tr,T2:null,l:'',t1:'',t2:''});idx=S.rows.length-1}
+ W.used=true;save();renderTable();
+ say('Recorded as trial '+(row?2:1)+' for row '+(idx+1)+'. Type the length and the stopwatch reading into the table'+(row?'.':', then time trial 2 at the same length.'),'ok');
+ var ins=document.querySelectorAll('#tb tr')[idx];if(ins){var f=ins.querySelector(row?'input[data-k="t2"]':'input[data-k="l"]');if(f)f.focus({preventScroll:true})}};
+
+/* ───────── table ───────── */
+var tb=document.getElementById('tb');
+function num(s){var v=parseFloat(s);return isNaN(v)?null:v}
+function calc(r){var l=num(r.l),t1=num(r.t1),t2=num(r.t2),rr=S.dRead?S.dRead/2:null;
+ var ts=[t1,t2].filter(function(v){return v!==null&&v>0});
+ var o={l:l,r:rr,L:(l!==null&&rr!==null)?l+rr:null,t:ts.length?ts.reduce(function(a,b){return a+b},0)/ts.length:null};
+ o.T=o.t!==null?o.t/N_OSC:null;o.T2=o.T!==null?o.T*o.T:null;o.LT2=(o.L!==null&&o.T2)?o.L/o.T2:null;return o}
+function renderTable(){
+ document.getElementById('dShow').textContent=S.dRead?S.dRead.toFixed(2)+' cm':'not measured';
+ document.getElementById('rShow').textContent=S.dRead?(S.dRead/2).toFixed(3)+' cm':'—';
+ document.getElementById('nObs').textContent=S.rows.length+' / 6';
+ document.getElementById('bobTag').textContent='Bob B-'+S.bobNo;
+ if(!S.rows.length){tb.innerHTML='<tr><td colspan="11" class="note" style="padding:16px">No observations yet. In Step 2, time 20 oscillations and press “Record this timing”.</td></tr>';drawGraphs();renderResult();return}
+ tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td><input data-k="l" value="'+r.l+'" inputmode="decimal" aria-label="length l row '+(i+1)+'"></td><td class="n"></td><td class="n"></td>'+
+   '<td><input data-k="t1" value="'+r.t1+'" inputmode="decimal" aria-label="trial 1 time row '+(i+1)+'"></td><td>'+(r.T2?'<input data-k="t2" value="'+r.t2+'" inputmode="decimal" aria-label="trial 2 time row '+(i+1)+'">':'<span class="note">time trial 2</span>')+'</td>'+
+   '<td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraphs();renderResult()}});
+  tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};
+  fill(tr,r);tb.appendChild(tr)});
+ drawGraphs();renderResult()}
+function fill(tr,r){var c=calc(r),td=tr.querySelectorAll('td.n');function f(v,d){return v===null?'–':v.toFixed(d)}
+ td[0].textContent=f(c.r,3);td[1].textContent=f(c.L,2);td[2].textContent=f(c.t,2);td[3].textContent=f(c.T,3);td[4].textContent=f(c.T2,3);td[5].textContent=f(c.LT2,2)}
+function rowIssues(r){var m=[],bad={};
+ var l=num(r.l);if(l===null||Math.abs(l-r.T.l)>L_TOL){m.push('re-read the length l on the metre scale (to 1 mm, at the top of the bob)');bad.l=1}
+ [['t1',r.T1,1],['t2',r.T2,2]].forEach(function(a){var k=a[0],T=a[1],n=a[2];
+  if(!T){m.push('time trial 2 at this same length');return}
+  var v=num(r[k]);if(v===null||Math.abs(v-T.t)>T_TOL){m.push('trial '+n+': type the stopwatch reading exactly as it showed (to 0.01 s)');bad[k]=1}
+  if(Math.abs(T.n-N_OSC)>N_TOL){m.push('trial '+n+': you timed about '+T.n.toFixed(1)+' oscillations, not 20 — time it again and count carefully from “zero”');bad[k]=1}
+  if(T.amp>AMP_MAX){m.push('trial '+n+': amplitude was about '+T.amp.toFixed(0)+'° — keep it under 10° and time again');bad[k]=1}});
+ return {m:m,bad:bad}}
+document.getElementById('check').onclick=function(){
+ var fb=[],rows=tb.querySelectorAll('tr');
+ if(!S.rows.length){showFb(['Record some timings first.']);return}
+ if(!S.dRead)fb.push('Measure the diameter of the bob in Step 1: r is needed for the effective length L = l + r.');
+ S.rows.forEach(function(r,i){var tr=rows[i],is=rowIssues(r);
+  tr.querySelectorAll('input').forEach(function(inp){var k=inp.dataset.k,ok=!is.bad[k];inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok)});
+  tr.classList.toggle('flag',is.m.length>0);
+  if(is.m.length)fb.push('Row '+(i+1)+': '+is.m.join('; ')+'.')});
+ var good=goodRows();
+ if(good.length<5)fb.push('You need at least 5 complete, correct rows for the graphs (now '+good.length+').');
+ if(good.length>=3){var lo=good.some(function(c){return c.T<2}),hi=good.some(function(c){return c.T>2});
+  if(!lo||!hi)fb.push('Take some lengths shorter than about 99 cm (T < 2 s) and some longer (T > 2 s), so you read the second’s pendulum from inside your data.');
+  var Ls=good.map(function(c){return c.L});if(Math.max.apply(null,Ls)-Math.min.apply(null,Ls)<40)fb.push('Spread your lengths over at least 40 cm (for example 50 cm to 120 cm) for a reliable straight line.')}
+ if(!fb.length)fb.push('✓ All readings are correct and every timing was good. Well done — see your graphs and result below.');
+ showFb(fb)};
+function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+function goodRows(){if(!S.dRead)return [];return S.rows.filter(function(r){return r.T2&&rowIssues(r).m.length===0}).map(calc)}
+function validRows(){return S.rows.map(calc).filter(function(c){return c.LT2!==null})}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function axes(g,xmax,ymax,xl,yl,xstep,ystep,fx,fy){
+ var x=g.x,L=52,B=44,R=16,T=16,W=g.w-L-R,H=g.h-T-B,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
+ for(var v=0;v<=xmax+1e-9;v+=xstep){var px=L+v/xmax*W;x.strokeStyle=bd;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(fx(v),px,T+H+15)}
+ for(v=0;v<=ymax+1e-9;v+=ystep){var py=T+H-v/ymax*H;x.strokeStyle=bd;x.beginPath();x.moveTo(L,py);x.lineTo(L+W,py);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(fy(v),L-6,py+4)}
+ x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText(xl,L+W/2,g.h-8);
+ x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+ return function(a,b){return [L+a/xmax*W,T+H-b/ymax*H]}}
+function nice(m){var steps=[1,2,2.5,5,10,20,25,50,100],e=Math.pow(10,Math.floor(Math.log10(m/6)));for(var i=0;i<steps.length;i++){if(m/(steps[i]*e)<=7)return steps[i]*e}return m/5}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
+var FIT=null;
+function drawGraphs(){
+ var g1=canvas('g1'),g2=canvas('g2'),rows=goodRows();FIT=null;
+ if(rows.length<5){var t='Needs 5 complete, correct rows ('+rows.length+' so far)';empty(g1,t);empty(g2,t);return}
+ var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b';
+ // L–T²: least-squares line L = a + b·T²
+ var xs=rows.map(function(c){return c.T2}),ys=rows.map(function(c){return c.L}),n=rows.length;
+ var mx=xs.reduce(function(s,v){return s+v},0)/n,my=ys.reduce(function(s,v){return s+v},0)/n,sxy=0,sxx=0;
+ for(var i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx)}
+ var b=sxy/sxx,a=my-b*mx,ls=a+4*b;
+ var xm=Math.max(5,Math.max.apply(null,xs)*1.1),sx=nice(xm);xm=Math.ceil(xm/sx)*sx;
+ var ym=Math.max(ls,Math.max.apply(null,ys))*1.1,sy=nice(ym);ym=Math.ceil(ym/sy)*sy;
+ var Pp=axes(g1,xm,ym,'T² (s²)','L (cm)',sx,sy,function(v){return String(Math.round(v*10)/10)},function(v){return String(Math.round(v))}),x=g1.x;
+ x.strokeStyle=navy;x.lineWidth=2;x.beginPath();var p0=Pp(0,a),p1=Pp(xm,a+b*xm);x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
+ var k=Pp(4,ls),o=Pp(0,0);x.strokeStyle=red;x.setLineDash([3,4]);x.lineWidth=1.3;x.beginPath();x.moveTo(k[0],o[1]);x.lineTo(k[0],k[1]);x.lineTo(o[0],k[1]);x.stroke();x.setLineDash([]);
+ x.fillStyle=red;x.beginPath();x.arc(k[0],k[1],4.5,0,7);x.fill();x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('T² = 4 s² → L = '+ls.toFixed(1)+' cm',o[0]+6,k[1]-8);
+ xs.forEach(function(v,i){var q=Pp(v,ys[i]);x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()});
+ var gs=4*Math.PI*Math.PI*b/100;x.fillStyle=css('--text')||'#222';x.textAlign='left';x.font='600 12px Inter, sans-serif';var pr=Pp(0,ym);x.fillText('slope = '+b.toFixed(2)+' cm s⁻²',pr[0]+8,pr[1]+16);
+ // L–T: parabola L = kT² through the origin (least squares)
+ var Ts=rows.map(function(c){return c.T}),sn=0,sd=0;rows.forEach(function(c){sn+=c.L*c.T2;sd+=c.T2*c.T2});var kk=sn/sd,ls2=4*kk;
+ var tm=Math.max(2.2,Math.max.apply(null,Ts)*1.1),st=nice(tm);tm=Math.ceil(tm/st)*st;
+ var Q=axes(g2,tm,ym,'T (s)','L (cm)',st,sy,function(v){return v.toFixed(st<1?1:0)},function(v){return String(Math.round(v))}),y=g2.x;
+ y.strokeStyle=navy;y.lineWidth=2;y.beginPath();for(var tt=0;tt<=tm+1e-9;tt+=tm/200){if(kk*tt*tt>ym)break;var qq=Q(tt,kk*tt*tt);tt===0?y.moveTo(qq[0],qq[1]):y.lineTo(qq[0],qq[1])}y.stroke();
+ var k2=Q(2,ls2),o2=Q(0,0);y.strokeStyle=red;y.setLineDash([3,4]);y.lineWidth=1.3;y.beginPath();y.moveTo(k2[0],o2[1]);y.lineTo(k2[0],k2[1]);y.lineTo(o2[0],k2[1]);y.stroke();y.setLineDash([]);
+ y.fillStyle=red;y.beginPath();y.arc(k2[0],k2[1],4.5,0,7);y.fill();y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('T = 2 s → L = '+ls2.toFixed(1)+' cm',o2[0]+6,k2[1]-8);
+ Ts.forEach(function(v,i){var q=Q(v,ys[i]);y.fillStyle=gold;y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],4.5,0,7);y.fill();y.stroke()});
+ FIT={ls:ls,ls2:ls2,g:gs,b:b,a:a};
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── result ───────── */
+function renderResult(){var v=goodRows();if(v.length<1)v=validRows();
+ var m=v.length?v.reduce(function(s,c){return s+c.LT2},0)/v.length:null;
+ document.getElementById('rT').textContent=m?(4*m).toFixed(1)+' cm':'—';
+ document.getElementById('rG1').textContent=FIT?FIT.ls.toFixed(1)+' cm':'—';
+ document.getElementById('rG2').textContent=FIT?FIT.ls2.toFixed(1)+' cm':'—';
+ document.getElementById('rg').textContent=FIT?FIT.g.toFixed(2)+' m/s²':'—';
+ var g=G(),c=CITIES[S.city],lsT=g/(Math.PI*Math.PI)*100;
+ document.getElementById('trueBox').hidden=!S.revealed;
+ document.getElementById('trueLab').textContent='Actual for this lab ('+c[0]+', g = '+g.toFixed(3)+' m/s²)';
+ document.getElementById('rTrue').textContent=lsT.toFixed(1)+' cm';
+ var e=document.getElementById('err');e.textContent='';
+ if(S.revealed&&FIT)e.textContent='Your graph value differs from the actual second’s pendulum length by '+(Math.abs(FIT.ls-lsT)/lsT*100).toFixed(1)+'%, and your g by '+(Math.abs(FIT.g-g)/g*100).toFixed(1)+'%.'}
+document.getElementById('reveal').onclick=function(){
+ if(goodRows().length<5||!FIT){document.getElementById('err').textContent='Complete at least 5 correct rows first (press “Check my table”).';return}
+ S.revealed=true;renderResult()};
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is a simple pendulum?','An ideal arrangement of a heavy point mass hung by a weightless, inextensible thread from a rigid, frictionless support. In the lab a small heavy bob on a light thread comes close to it.'],
+ ['What is the effective length of a pendulum?','The distance from the point of suspension to the centre of gravity of the bob, L = length of thread and hook + radius of the bob.'],
+ ['What is a second’s pendulum? What is its length?','A pendulum whose time period is exactly 2 s. Its length is g/π², about 99.3 cm for g = 9.8 m/s² (about 99.1 cm at most places in India).'],
+ ['Why should the amplitude be small?','The formula T = 2π√(L/g) assumes sin θ ≈ θ, which holds only for small angles. For larger amplitudes the restoring force is less than proportional and T becomes slightly longer.'],
+ ['Does the time period depend on the mass of the bob?','No. Both the restoring force and the inertia are proportional to the mass, so it cancels; T depends only on L and g (for small amplitudes).'],
+ ['What is the shape of the L–T² graph and what does its slope give?','A straight line through the origin. Its slope is L/T² = g/4π², so g = 4π² × slope.'],
+ ['What is the shape of the L–T graph?','A parabola, because L is proportional to T².'],
+ ['Why do we time 20 oscillations and not just one?','The reaction-time error in starting and stopping the stopwatch is about the same for 1 or 20 oscillations, so dividing a longer time by 20 makes the error in T about 20 times smaller.'],
+ ['Why do we start and stop the stopwatch at the mean position?','The bob moves fastest there, so the instant it passes the mark is sharp. At the extreme position it is momentarily at rest and the instant is hard to judge.'],
+ ['How will the time period change if the pendulum is taken to the Moon?','g on the Moon is about one-sixth of that on Earth, so T increases by √6, about 2.45 times.'],
+ ['If the length of a pendulum is made four times, what happens to its period?','T ∝ √L, so the period doubles.'],
+ ['Why is a split cork used to hold the thread?','It grips the thread firmly and gives a sharp, fixed point of suspension, so the length does not change while the bob swings.']];
+document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var v=S.rows.map(function(r){return {r:r,c:calc(r)}});
+ function f(x,d){return x===null?'':x.toFixed(d)}
+ var rows=v.map(function(o,i){var c=o.c;return '<tr><td>'+(i+1)+'</td><td>'+(o.r.l||'')+'</td><td>'+f(c.r,3)+'</td><td>'+f(c.L,2)+'</td><td>'+(o.r.t1||'')+'</td><td>'+(o.r.t2||'')+'</td><td>'+f(c.t,2)+'</td><td>'+f(c.T,3)+'</td><td>'+f(c.T2,3)+'</td><td>'+f(c.LT2,2)+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'" alt="L–T² graph"><img src="'+document.getElementById('g2').toDataURL()+'" alt="L–T graph">'}catch(e){}
+ document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Simple pendulum — L–T² graph and the second’s pendulum</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Bob: B-'+S.bobNo+'</p>'+
+  '<h2>Aim</h2><p>Using a simple pendulum, to plot its L–T² graph and use it to find the effective length of the second’s pendulum.</p>'+
+  '<h2>Apparatus</h2><p>Clamp stand, split cork, brass bob with hook, light inextensible thread, digital stopwatch (LC 0.01 s), vernier callipers (LC 0.01 cm), metre scale, set square.</p>'+
+  '<h2>Theory</h2><p>T = 2π√(L/g), so L = (g/4π²)T². L = l + r. For a second’s pendulum T = 2 s, so L = g/π².</p>'+
+  '<h2>Observations</h2><p>Least count of vernier callipers = 0.01 cm; zero error = 0. Diameter of bob d = '+(S.dRead?S.dRead.toFixed(2):'____')+' cm; radius r = '+(S.dRead?(S.dRead/2).toFixed(3):'____')+' cm. Least count of stopwatch = 0.01 s.</p>'+
+  '<table><tr><th>S. No.</th><th>l (cm)</th><th>r (cm)</th><th>L = l + r (cm)</th><th>t₁ for 20 osc. (s)</th><th>t₂ for 20 osc. (s)</th><th>Mean t (s)</th><th>T = t/20 (s)</th><th>T² (s²)</th><th>L/T² (cm s⁻²)</th></tr>'+rows+'</table>'+
+  '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot the L–T² and L–T graphs on graph paper.)</p>')+
+  '<h2>Result</h2><p>Effective length of the second’s pendulum: from the L–T² graph = '+document.getElementById('rG1').textContent+'; from the L–T graph = '+document.getElementById('rG2').textContent+'; from the table = '+document.getElementById('rT').textContent+'. Value of g from the slope = '+document.getElementById('rg').textContent+'.</p>'+
+  '<h2>Precautions</h2><ol><li>The thread should be light, strong and inextensible.</li><li>The split cork should be clamped firmly.</li><li>The amplitude should be small (under 10°).</li><li>The bob should swing in one vertical plane without spinning.</li><li>The stopwatch is started and stopped as the bob passes the mean position.</li></ol>'+
+  '<h2>Sources of error</h2><ol><li>Reaction time in operating the stopwatch.</li><li>Air resistance and a non-rigid support.</li><li>Stretching of the thread.</li><li>Parallax in reading the length.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+document.getElementById('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── loop + start ───────── */
+function renderAll(){renderPend();renderCal();renderZoom();renderCtl();renderSW()}
+var last=null;
+function frame(ts){if(last!==null){var dt=Math.min(0.05,(ts-last)/1000)*SPEED;advance(dt);if(P.sw)renderPend();if(W.run)renderSW()}last=ts;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+if(/[?&]debug/.test(location.search))window.__lab={S:S,P:P,W:W,advance:advance,swStart:swStart,swStop:swStop,swReset:swReset,release:release,stopBob:stopBob,setLen:setLen,setX:setX,moveJaw:moveJaw,G:G,Leff:Leff,renderTable:renderTable,getJ:function(){return J},FIT:function(){return FIT}};
+setMode(S.dRead?'swing':'cal');renderTable();
 })();
 </script>
-</body></html>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
