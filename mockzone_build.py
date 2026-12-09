@@ -159,8 +159,21 @@ def status():
         print(f"{bank['page']:58} {fresh_papers(bank):>8}/{PAPERS}  {', '.join(short) if short else '— complete'}")
 
 
-def next_job():
-    """The page tonight's run should work on, and what to do."""
+def next_job(lane=None, lanes=4):
+    """The page tonight's run should work on, and what to do.
+    `next --lane K` (K = 0..3): parallel runs each get their own fixed share of the pages (position in PRIORITY % 4 == K),
+    so two runs never write the same page at the same time. A lane with nothing left falls back to the normal order."""
+    if lane is not None:
+        for i, page in enumerate(PRIORITY):
+            if i % lanes != lane:
+                continue
+            if not bank_path(page).exists():
+                return {"page": page, "action": "convert", "next_paper": 2, "lane": lane}
+            bank = load(page)
+            f = fresh_papers(bank)
+            if f < PAPERS:
+                return {"page": page, "action": "write", "next_paper": f + 1, "lane": lane,
+                        "need_per_paper": {n: p["per_paper"] for n, p in bank["pools"].items()}}
     for page in PRIORITY:
         if not bank_path(page).exists():
             return {"page": page, "action": "convert", "next_paper": 2}
@@ -222,7 +235,7 @@ if __name__ == "__main__":
     elif cmd == "check":
         sys.exit(1 if check(args) else 0)
     elif cmd == "next":
-        print(json.dumps(next_job(), indent=1))
+        print(json.dumps(next_job(int(args[args.index("--lane") + 1]) if "--lane" in args else None), indent=1))
     elif cmd == "status":
         status()
     else:
