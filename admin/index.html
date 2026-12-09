@@ -178,6 +178,10 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .ln-p{font-weight:700}.ln-when{background:rgba(255,255,255,.08);border-radius:10px;padding:2px 8px;color:var(--muted)}.ln-auto,.ln-done{background:rgba(61,204,128,.18);color:#6fe0a2;border-radius:10px;padding:2px 8px}
 .ln-t{font-weight:600;font-size:14.5px}.ln-n{font-size:12.5px;color:var(--muted);margin-top:4px}
 .ln-text{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;line-height:1.5;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;max-height:190px;overflow:auto}
+.ln-rc{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:0 12px}.ln-rc summary{cursor:pointer;padding:10px 0;font-size:13.5px}
+.ln-r{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap}.ln-r.ok{opacity:.55}
+.ln-rm{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}.ln-rm b{color:var(--text);font-size:14px}.ln-rm a{color:var(--accent)}.ln-re{word-break:break-all}
+.ln-ra{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}.ln-ra a{text-decoration:none}.ln-ra input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--accent)}
 .ln-act{display:flex;gap:8px;flex-wrap:wrap}.ln-act a{text-decoration:none}
 .ix-url{word-break:break-all}
 .tk-chart{height:220px;margin:4px 0 16px}
@@ -1008,25 +1012,46 @@ function ixWireOpen() {             // copy the page address first; the link its
 }
 /* ── Launch campaign: promote/launch/test-centre.json (the plan) + promote/launch/status.json (what is done) ── */
 let LN = null, lnBusy = Promise.resolve();
-const LN_ICON = {YouTube: '▶️', Instagram: '📸', Facebook: '📘', Telegram: '✈️', WhatsApp: '💬', X: '✖️', Reddit: '👽', Quora: '❓', Website: '🌐', All: '📣'};
+const LN_ICON = {YouTube: '▶️', Instagram: '📸', Facebook: '📘', Telegram: '✈️', WhatsApp: '💬', X: '✖️', Reddit: '👽', Quora: '❓', Website: '🌐', All: '📣', Email: '✉️'};
 async function loadLaunch(force) {
   const box = $('#ln-body');
   try {
     if (!LN || force) {
       const get = async (path, dflt) => { try { const r = await gh('/contents/' + path + '?ref=main&t=' + Date.now()); return JSON.parse(fromB64(r.content) || dflt); } catch (e) { return JSON.parse(dflt); } };
-      const [plan, st] = await Promise.all([get('promote/launch/test-centre.json', 'null'), get('promote/launch/status.json', '{}')]);
+      const [plan, st, rc] = await Promise.all([get('promote/launch/test-centre.json', 'null'), get('promote/launch/status.json', '{}'), get('promote/launch/recipients.json', '{"recipients":[]}')]);
       if (!plan) throw new Error('campaign file not found');
-      LN = {plan, st};
+      LN = {plan, st, rc: rc.recipients || []};
     }
   } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
   renderLaunch();
 }
-function lnShare(kind, text) {
+const lnGmail = (to, subject, body) => 'https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(subject || '') + '&body=' + encodeURIComponent(body);
+const lnMailto = (to, subject, body) => 'mailto:' + encodeURIComponent(to || '') + '?subject=' + encodeURIComponent(subject || '') + '&body=' + encodeURIComponent(body);
+function lnShare(kind, text, subject) {
   const t = encodeURIComponent(text);
+  if (kind === 'mail') return lnGmail('', subject, text);
   if (kind === 'wa') return 'https://wa.me/?text=' + t;
   if (kind === 'x') return 'https://twitter.com/intent/tweet?text=' + t;
   if (kind === 'tg') { const m = text.match(/https?:\/\/\S+/); return 'https://t.me/share/url?url=' + encodeURIComponent(m ? m[0] : 'https://cbsemock.org.in/test-centre/') + '&text=' + encodeURIComponent(m ? text.replace(m[0], '').trim() : text); }
   return '';
+}
+function lnMail(t, r) {
+  const who = r.contact_name ? r.contact_name.replace(/\s*\(.*?\)\s*/g, '').trim() : (r.salutation || 'Sir / Madam');
+  const parts = t.text.split('\n\n');
+  parts[0] = 'Respected ' + who + ',';
+  if (r.warm) parts.splice(1, 0, 'I wrote to you recently about CBSE Mock, our free practice portal for CBSE students. I am writing once more because we have added something new that may interest your Class 11–12 science students.');
+  return parts.join('\n\n');
+}
+function lnRecipients(t, S) {
+  const L = LN.rc.filter(r => r.tpl === t.id);
+  if (!L.length) return t.share === 'mail' ? '<div class="ln-n">No recipients listed for this email yet — new ones are researched and added daily.</div>' : '';
+  const sent = L.filter(r => S['mail:' + r.id]).length;
+  return `<details class="ln-rc" ${sent < L.length ? 'open' : ''}><summary><b>Recipients</b> — ${sent} of ${L.length} sent</summary>` + L.map(r => {
+    const ok = S['mail:' + r.id];
+    return `<div class="ln-r${ok ? ' ok' : ''}"><div class="ln-rm"><b>${esc(r.org)}</b><span>${esc([r.type, r.city].filter(Boolean).join(' · '))}${r.contact_name ? ' · ' + esc(r.contact_name) : ''}</span>
+      <span class="ln-re">${esc(r.contact)}${r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener">where it is published</a>' : ''}</span>${r.why ? '<span>' + esc(r.why) + '</span>' : ''}</div>
+      <div class="ln-ra"><a class="btn sm" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, t.subject, lnMail(t, r)))}">✉️ Gmail</a><a class="btn ghost sm" href="${esc(lnMailto(r.contact, t.subject, lnMail(t, r)))}">Mail app</a><button class="btn ghost sm" type="button" data-addr="${esc(r.contact)}">📋 Address</button><label><input type="checkbox" data-id="mail:${esc(r.id)}" ${ok ? 'checked' : ''}> sent${ok ? ' ' + esc(ok) : ''}</label></div></div>`;
+  }).join('') + '</details>';
 }
 function renderLaunch() {
   const box = $('#ln-body'), P = LN.plan, S = LN.st, all = P.phases.flatMap(p => p.tasks), done = all.filter(t => S[t.id] || t.auto).length;
@@ -1040,12 +1065,13 @@ function renderLaunch() {
     const d = ph.tasks.filter(t => S[t.id] || t.auto).length;
     h += `<details class="ln-ph" ${d < ph.tasks.length ? 'open' : ''}><summary><b>${esc(ph.title)}</b><span>${d}/${ph.tasks.length}</span></summary><p class="ln-why">${esc(ph.why)}</p>`;
     ph.tasks.forEach(t => {
-      const ok = !!(S[t.id] || t.auto), link = t.share ? lnShare(t.share, t.text) : (t.open || '');
+      const ok = !!(S[t.id] || t.auto), link = t.share ? lnShare(t.share, t.text, t.subject) : (t.open || '');
       h += `<div class="ln-task${ok ? ' ok' : ''}"><label class="ln-chk"><input type="checkbox" data-id="${esc(t.id)}" ${ok ? 'checked' : ''} ${t.auto ? 'disabled' : ''}><span></span></label>
         <div class="ln-main"><div class="ln-h"><span class="ln-p">${LN_ICON[t.p] || '•'} ${esc(t.p)}</span><span class="ln-when">${esc(t.when)}</span>${t.auto ? '<span class="ln-auto">automatic</span>' : ''}${t.sched && !S[t.id] ? '<span class="ln-auto">posts by itself</span>' : ''}${S[t.id] ? '<span class="ln-done">done ' + esc(S[t.id]) + '</span>' : ''}</div>
         <div class="ln-t">${esc(t.title)}</div>${t.note ? '<div class="ln-n">' + esc(t.note) + '</div>' : ''}
+        ${t.subject ? '<div class="ln-n"><b>Subject:</b> ' + esc(t.subject) + ' <button class="btn ghost sm" type="button" data-subj="' + esc(t.id) + '">📋 Copy subject</button></div>' : ''}
         ${t.text ? '<pre class="ln-text">' + esc(t.text) + '</pre>' : ''}
-        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}</div></div></div>`;
+        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share === 'mail' ? '✉️ Open in Gmail, ready to send' : t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}${t.share === 'mail' ? '<a class="btn ghost sm" href="' + esc(lnMailto('', t.subject, t.text)) + '">Mail app</a>' : ''}</div>${lnRecipients(t, S)}</div></div>`;
     });
     h += '</details>';
   });
@@ -1056,7 +1082,13 @@ function renderLaunch() {
     try { await navigator.clipboard.writeText(t.text); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
     setTimeout(() => { b.textContent = '📋 Copy text'; }, 2000);
   });
-  box.querySelectorAll('.ln-chk input').forEach(c => c.onchange = () => lnSave(c.dataset.id, c.checked));
+  box.querySelectorAll('[data-addr]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.addr); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = b.dataset.addr; } setTimeout(() => { b.textContent = '📋 Address'; }, 2000); });
+  box.querySelectorAll('[data-subj]').forEach(b => b.onclick = async () => {
+    const t = all.find(x => x.id === b.dataset.subj);
+    try { await navigator.clipboard.writeText(t.subject); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => { b.textContent = '📋 Copy subject'; }, 2000);
+  });
+  box.querySelectorAll('.ln-chk input, .ln-ra input').forEach(c => c.onchange = () => lnSave(c.dataset.id, c.checked));
 }
 function lnSave(id, on) {
   lnBusy = lnBusy.then(async () => {
