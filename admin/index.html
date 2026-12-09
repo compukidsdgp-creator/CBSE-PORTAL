@@ -1034,6 +1034,7 @@ function renderLaunch() {
   let h = `<div class="ln-top"><div class="ln-count"><b>${days > 0 ? days : days === 0 ? 'Today' : 'Live'}</b><span>${days > 0 ? 'days to launch (' + esc(P.launch) + ')' : days === 0 ? 'is launch day' : 'since ' + esc(P.launch)}</span></div>
     <div class="ln-bar"><div><i style="width:${Math.round(100 * done / all.length)}%"></i></div><span>${done} of ${all.length} steps done</span></div>
     <button class="btn ghost sm" id="ln-reload" type="button">↻ Reload</button></div>
+    <p class="ln-note"><b>Steps marked “posts by itself” go out automatically on launch day</b> and tick themselves; you get a Telegram message with the result. If one fails, its text and Open button are here to post by hand.</p>
     <p class="ln-note">Videos: <b>${esc(P.videos.en)}</b> (English) and <b>${esc(P.videos.hi)}</b> (Hindi) — save both to your phone first. Always upload the video file itself on each app; do not share a YouTube link on Instagram or Facebook.</p>`;
   P.phases.forEach(ph => {
     const d = ph.tasks.filter(t => S[t.id] || t.auto).length;
@@ -1041,7 +1042,7 @@ function renderLaunch() {
     ph.tasks.forEach(t => {
       const ok = !!(S[t.id] || t.auto), link = t.share ? lnShare(t.share, t.text) : (t.open || '');
       h += `<div class="ln-task${ok ? ' ok' : ''}"><label class="ln-chk"><input type="checkbox" data-id="${esc(t.id)}" ${ok ? 'checked' : ''} ${t.auto ? 'disabled' : ''}><span></span></label>
-        <div class="ln-main"><div class="ln-h"><span class="ln-p">${LN_ICON[t.p] || '•'} ${esc(t.p)}</span><span class="ln-when">${esc(t.when)}</span>${t.auto ? '<span class="ln-auto">automatic</span>' : ''}${S[t.id] ? '<span class="ln-done">done ' + esc(S[t.id]) + '</span>' : ''}</div>
+        <div class="ln-main"><div class="ln-h"><span class="ln-p">${LN_ICON[t.p] || '•'} ${esc(t.p)}</span><span class="ln-when">${esc(t.when)}</span>${t.auto ? '<span class="ln-auto">automatic</span>' : ''}${t.sched && !S[t.id] ? '<span class="ln-auto">posts by itself</span>' : ''}${S[t.id] ? '<span class="ln-done">done ' + esc(S[t.id]) + '</span>' : ''}</div>
         <div class="ln-t">${esc(t.title)}</div>${t.note ? '<div class="ln-n">' + esc(t.note) + '</div>' : ''}
         ${t.text ? '<pre class="ln-text">' + esc(t.text) + '</pre>' : ''}
         <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}</div></div></div>`;

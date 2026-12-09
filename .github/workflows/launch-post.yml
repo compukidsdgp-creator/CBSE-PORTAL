@@ -1,0 +1,106 @@
+name: Test Centre launch — post the ad (FB, IG, YouTube, Telegram)
+
+# Launch day is Sunday 20 Dec 2026: English ad ~9:00 AM IST, Hindi ad ~6:00 PM IST.
+# GitHub can drop a scheduled run, so each slot has three tries; a slot never posts twice on a platform
+# (promote/launch/posted.json), and on any other date the run does nothing.
+on:
+  schedule:
+    - cron: '30 3 20 12 *'     # en  9:00 AM IST
+    - cron: '5 4 20 12 *'      # en  retry
+    - cron: '40 4 20 12 *'     # en  retry
+    - cron: '30 12 20 12 *'    # hi  6:00 PM IST
+    - cron: '5 13 20 12 *'     # hi  retry
+    - cron: '40 13 20 12 *'    # hi  retry
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'en | hi'
+        required: true
+        default: en
+      dry_run:
+        description: 'Dry run — check logins and files, post nothing (true/false)'
+        required: false
+        default: 'true'
+concurrency:
+  group: launch-post
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Which slot?
+        id: slot
+        run: |
+          s="${{ github.event.inputs.slot }}"; force=""
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && force="--force"
+          case "${{ github.event.schedule }}" in
+            '30 3 20 12 *'|'5 4 20 12 *'|'40 4 20 12 *') s=en;;
+            '30 12 20 12 *'|'5 13 20 12 *'|'40 13 20 12 *') s=hi;;
+          esac
+          echo "slot=$s" >> $GITHUB_OUTPUT
+          python3 launch_post.py due $s $force && echo "go=yes" >> $GITHUB_OUTPUT || echo "go=no" >> $GITHUB_OUTPUT
+      - name: Get the video (master on Google Drive; first time from the launch-ad-assets branch)
+        if: steps.slot.outputs.go == 'yes'
+        env:
+          RCLONE_DRIVE_TOKEN:  ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID:     ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: |
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet requests openpyxl || true
+          f=$(python3 -c "import json;print(json.load(open('promote/launch/test-centre.json'))['videos']['${{ steps.slot.outputs.slot }}'])")
+          mkdir -p /tmp/ad
+          python3 - "$f" <<'PY'
+          import sys, subprocess, pathlib, media_backup as MB
+          f = sys.argv[1]; dst = pathlib.Path("/tmp/ad") / f
+          if not MB.drive_login():
+              sys.exit("no Google Drive login")
+          conf, remote = str(MB.rclone_conf()), f"{MB.REMOTE}/Launch/{f}"
+          subprocess.run(["rclone", "--config", conf, "copyto", remote, str(dst)])
+          if dst.exists() and dst.stat().st_size > 1_000_000:
+              print("video fetched from Drive:", dst.stat().st_size, "bytes"); sys.exit(0)
+          print("not on Drive yet — taking it from the launch-ad-assets branch")
+          subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "launch-ad-assets"], check=True)
+          with open(dst, "wb") as out:
+              subprocess.run(["git", "show", f"FETCH_HEAD:{f}"], stdout=out, check=True)
+          assert dst.stat().st_size > 1_000_000, "video missing"
+          r = subprocess.run(["rclone", "--config", conf, "copyto", str(dst), remote])
+          print("Drive copy:", "ok" if r.returncode == 0 else "FAILED")
+          sys.exit(r.returncode)
+          PY
+          echo "VIDEO=/tmp/ad/$f" >> $GITHUB_ENV
+      - name: Post
+        if: steps.slot.outputs.go == 'yes'
+        env:
+          FB_PAGE_ID:             ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN:   ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID:   ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          YT_CLIENT_ID:           ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET:       ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN:       ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN:     ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:       ${{ secrets.TELEGRAM_CHAT_ID }}
+          SEO_REPORT_CHAT_ID:     ${{ secrets.SEO_REPORT_CHAT_ID }}
+          GITHUB_REPOSITORY:      ${{ github.repository }}
+          GITHUB_REF_NAME:        ${{ github.ref_name }}
+        run: |
+          dry=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" != "false" ]; then dry="--dry-run"; fi
+          python3 launch_post.py post ${{ steps.slot.outputs.slot }} "$VIDEO" $dry || echo "::warning::not every platform succeeded"
+      - name: Save what was posted
+        if: steps.slot.outputs.go == 'yes'
+        run: |
+          git config user.name "cbsemock-bot"; git config user.email "bot@cbsemock.org.in"
+          git add promote/launch/posted.json promote/launch/status.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "launch: ad posted (${{ steps.slot.outputs.slot }}) [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash -X theirs origin main && git push -q && exit 0; sleep 5; done; exit 1
