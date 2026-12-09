@@ -111,6 +111,8 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid
 .sol{background:#f3f6fb;border-left:4px solid var(--blue);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.94rem}
 .err{max-width:640px;margin:60px auto;text-align:center}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
 </head>
 <body>
 <div class="top"><div class="brand">CBSE<span>Mock</span> Test Centre</div><div class="tag">Practice simulator</div><div class="sp"></div><div class="paper" id="paperName"></div></div>
@@ -232,6 +234,7 @@ $('#begin').onclick=function(){
   var old=load();
   if(old&&old.endAt&&old.endAt>Date.now()&&!old.submitted)S=old;
   else{S={startAt:Date.now(),endAt:Date.now()+P.duration_min*60000,cur:0,ans:{},st:{},spent:{},submitted:false}}
+  try{gtag('event','tc_start',{paper:id})}catch(e){}
   show('test');buildTabs();go(S.cur,true);tick=setInterval(clock,500);clock();
   window.addEventListener('beforeunload',leave);
 };
@@ -298,7 +301,7 @@ $('#cNo').onclick=function(){$('#confirm').classList.add('hidden')};
 $('#cYes').onclick=function(){finish(false)};
 function finish(auto){
   if(S.submitted)return;var tt=document.querySelector('.toast');if(tt)tt.remove();if(tick)clearInterval(tick);try{track()}catch(e){}
-  S.submitted=true;S.auto=!!auto;S.endedAt=Math.min(Date.now(),S.endAt);store();
+  try{gtag('event','tc_submit',{paper:id,auto:auto?1:0})}catch(e){}S.submitted=true;S.auto=!!auto;S.endedAt=Math.min(Date.now(),S.endAt);store();
   window.removeEventListener('beforeunload',leave);$('#confirm').classList.add('hidden');renderResult();
 }
 /* ── result ─────────────────────────────────────────── */

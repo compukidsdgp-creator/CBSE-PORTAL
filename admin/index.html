@@ -166,6 +166,19 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .ix-today{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--panel2)}
 .ix-today ol{margin:8px 0 0 20px;padding:0}.ix-today li{margin:0 0 8px;font-size:13px;line-height:1.5}
 .ix-today .btn{margin-left:6px}
+.ln-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.ln-count{display:flex;align-items:baseline;gap:8px}.ln-count b{font-size:34px;color:var(--accent);line-height:1}.ln-count span{color:var(--muted);font-size:13px}
+.ln-bar{flex:1;min-width:200px}.ln-bar div{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.ln-bar i{display:block;height:100%;background:var(--accent);border-radius:6px}.ln-bar span{font-size:12px;color:var(--muted)}
+.ln-note{font-size:13px;color:var(--muted);margin:0 0 14px}
+.ln-ph{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 14px}.ln-ph summary{cursor:pointer;padding:14px 0;display:flex;justify-content:space-between;gap:10px;font-size:15px}.ln-ph summary span{color:var(--muted);font-size:13px}
+.ln-why{font-size:13px;color:var(--muted);margin:0 0 10px}
+.ln-task{display:flex;gap:12px;border-top:1px solid var(--line);padding:14px 0}.ln-task.ok{opacity:.55}
+.ln-chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}
+.ln-main{flex:1;min-width:0}.ln-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:4px}
+.ln-p{font-weight:700}.ln-when{background:rgba(255,255,255,.08);border-radius:10px;padding:2px 8px;color:var(--muted)}.ln-auto,.ln-done{background:rgba(61,204,128,.18);color:#6fe0a2;border-radius:10px;padding:2px 8px}
+.ln-t{font-weight:600;font-size:14.5px}.ln-n{font-size:12.5px;color:var(--muted);margin-top:4px}
+.ln-text{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;line-height:1.5;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;max-height:190px;overflow:auto}
+.ln-act{display:flex;gap:8px;flex-wrap:wrap}.ln-act a{text-decoration:none}
 .ix-url{word-break:break-all}
 .tk-chart{height:220px;margin:4px 0 16px}
 .qtips{font-size:13px;color:var(--muted);margin:0 0 12px;padding-left:18px}.qtips li{margin:2px 0}
@@ -210,6 +223,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <button class="tab" data-tab="ytposts">YouTube Posts</button>
       <button class="tab" data-tab="quora">Quora</button>
       <button class="tab" data-tab="promote">Promote</button>
+      <button class="tab" data-tab="launch">🚀 Launch</button>
       <button class="tab" data-tab="indexing">Google indexing</button>
       <button class="tab" data-tab="monitor">Monitor <span id="mon-dot" class="mdot"></span></button>
       <button class="tab" data-tab="ads">Ad blocks</button>
@@ -315,6 +329,12 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
     </section>
 
     <!-- MONITOR -->
+    <section id="tab-launch" class="hidden">
+      <div class="card">
+        <h2>Launch campaign <small>JEE &amp; NEET Test Centre · every post written for you · copy, open the app, tick when done</small></h2>
+        <div id="ln-body"><div class="empty">Loading…</div></div>
+      </div>
+    </section>
     <section id="tab-indexing" class="hidden">
       <div class="card">
         <h2>Google indexing <small>which pages Google has in its index · request the rest in Search Console (about 10 a day) and tick them here</small></h2>
@@ -450,12 +470,13 @@ $('#logoutBtn').onclick = () => { try { sessionStorage.removeItem('cbse_admin_pw
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'promote', 'indexing', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
+  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'promote', 'launch', 'indexing', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
   if (t.dataset.tab === 'monitor') renderMonitor();
   if (t.dataset.tab === 'youtube') loadYouTube();
   if (t.dataset.tab === 'ytposts') loadKits();
   if (t.dataset.tab === 'quora') loadQuora();
   if (t.dataset.tab === 'promote') loadPromote();
+  if (t.dataset.tab === 'launch') loadLaunch();
   if (t.dataset.tab === 'indexing') loadIndexing();
   if (t.dataset.tab === 'ads' && !ADS) loadAds();
   if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderGuides(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
@@ -983,6 +1004,70 @@ function ixWireOpen() {             // copy the page address first; the link its
   $('#ix-body').querySelectorAll('.ix-open').forEach(a => a.onclick = () => {
     const u = a.dataset.u, done = () => { const t = a.innerHTML; a.innerHTML = '✓ Copied — paste it in Search Console'; setTimeout(() => a.innerHTML = t, 2500); };
     try { navigator.clipboard.writeText(u).then(done, () => {}); } catch (e) {}
+  });
+}
+/* ── Launch campaign: promote/launch/test-centre.json (the plan) + promote/launch/status.json (what is done) ── */
+let LN = null, lnBusy = Promise.resolve();
+const LN_ICON = {YouTube: '▶️', Instagram: '📸', Facebook: '📘', Telegram: '✈️', WhatsApp: '💬', X: '✖️', Reddit: '👽', Quora: '❓', Website: '🌐', All: '📣'};
+async function loadLaunch(force) {
+  const box = $('#ln-body');
+  try {
+    if (!LN || force) {
+      const get = async (path, dflt) => { try { const r = await gh('/contents/' + path + '?ref=main&t=' + Date.now()); return JSON.parse(fromB64(r.content) || dflt); } catch (e) { return JSON.parse(dflt); } };
+      const [plan, st] = await Promise.all([get('promote/launch/test-centre.json', 'null'), get('promote/launch/status.json', '{}')]);
+      if (!plan) throw new Error('campaign file not found');
+      LN = {plan, st};
+    }
+  } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
+  renderLaunch();
+}
+function lnShare(kind, text) {
+  const t = encodeURIComponent(text);
+  if (kind === 'wa') return 'https://wa.me/?text=' + t;
+  if (kind === 'x') return 'https://twitter.com/intent/tweet?text=' + t;
+  if (kind === 'tg') { const m = text.match(/https?:\/\/\S+/); return 'https://t.me/share/url?url=' + encodeURIComponent(m ? m[0] : 'https://cbsemock.org.in/test-centre/') + '&text=' + encodeURIComponent(m ? text.replace(m[0], '').trim() : text); }
+  return '';
+}
+function renderLaunch() {
+  const box = $('#ln-body'), P = LN.plan, S = LN.st, all = P.phases.flatMap(p => p.tasks), done = all.filter(t => S[t.id] || t.auto).length;
+  const days = Math.ceil((new Date(P.launch + 'T00:00:00+05:30') - Date.now()) / 864e5);
+  let h = `<div class="ln-top"><div class="ln-count"><b>${days > 0 ? days : days === 0 ? 'Today' : 'Live'}</b><span>${days > 0 ? 'days to launch (' + esc(P.launch) + ')' : days === 0 ? 'is launch day' : 'since ' + esc(P.launch)}</span></div>
+    <div class="ln-bar"><div><i style="width:${Math.round(100 * done / all.length)}%"></i></div><span>${done} of ${all.length} steps done</span></div>
+    <button class="btn ghost sm" id="ln-reload" type="button">↻ Reload</button></div>
+    <p class="ln-note">Videos: <b>${esc(P.videos.en)}</b> (English) and <b>${esc(P.videos.hi)}</b> (Hindi) — save both to your phone first. Always upload the video file itself on each app; do not share a YouTube link on Instagram or Facebook.</p>`;
+  P.phases.forEach(ph => {
+    const d = ph.tasks.filter(t => S[t.id] || t.auto).length;
+    h += `<details class="ln-ph" ${d < ph.tasks.length ? 'open' : ''}><summary><b>${esc(ph.title)}</b><span>${d}/${ph.tasks.length}</span></summary><p class="ln-why">${esc(ph.why)}</p>`;
+    ph.tasks.forEach(t => {
+      const ok = !!(S[t.id] || t.auto), link = t.share ? lnShare(t.share, t.text) : (t.open || '');
+      h += `<div class="ln-task${ok ? ' ok' : ''}"><label class="ln-chk"><input type="checkbox" data-id="${esc(t.id)}" ${ok ? 'checked' : ''} ${t.auto ? 'disabled' : ''}><span></span></label>
+        <div class="ln-main"><div class="ln-h"><span class="ln-p">${LN_ICON[t.p] || '•'} ${esc(t.p)}</span><span class="ln-when">${esc(t.when)}</span>${t.auto ? '<span class="ln-auto">automatic</span>' : ''}${S[t.id] ? '<span class="ln-done">done ' + esc(S[t.id]) + '</span>' : ''}</div>
+        <div class="ln-t">${esc(t.title)}</div>${t.note ? '<div class="ln-n">' + esc(t.note) + '</div>' : ''}
+        ${t.text ? '<pre class="ln-text">' + esc(t.text) + '</pre>' : ''}
+        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}</div></div></div>`;
+    });
+    h += '</details>';
+  });
+  box.innerHTML = h;
+  $('#ln-reload').onclick = () => loadLaunch(true);
+  box.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const t = all.find(x => x.id === b.dataset.copy);
+    try { await navigator.clipboard.writeText(t.text); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => { b.textContent = '📋 Copy text'; }, 2000);
+  });
+  box.querySelectorAll('.ln-chk input').forEach(c => c.onchange = () => lnSave(c.dataset.id, c.checked));
+}
+function lnSave(id, on) {
+  lnBusy = lnBusy.then(async () => {
+    const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(5, 10);
+    try {
+      const cur = await gh('/contents/promote/launch/status.json?ref=main&t=' + Date.now()).catch(() => null);
+      const R = cur ? JSON.parse(fromB64(cur.content) || '{}') : {};
+      if (on) R[id] = today; else delete R[id];
+      await gh('/contents/promote/launch/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: launch ' + (on ? 'done ' : 'undo ') + id + ' [skip ci]',
+        content: toB64(JSON.stringify(R, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+      LN.st = R; renderLaunch();
+    } catch (e) { alert('Not saved: ' + e.message); }
   });
 }
 let ixBusy = Promise.resolve();
