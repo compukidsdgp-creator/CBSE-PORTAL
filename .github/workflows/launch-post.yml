@@ -46,10 +46,9 @@ jobs:
           esac
           echo "slot=$s" >> $GITHUB_OUTPUT
           python3 launch_post.py due $s $force && echo "go=yes" >> $GITHUB_OUTPUT || echo "go=no" >> $GITHUB_OUTPUT
-      - name: Get the video (release asset) and keep the master on Google Drive
+      - name: Get the video (master on Google Drive; first time from the launch-ad-assets branch)
         if: steps.slot.outputs.go == 'yes'
         env:
-          GH_TOKEN: ${{ github.token }}
           RCLONE_DRIVE_TOKEN:  ${{ secrets.RCLONE_DRIVE_TOKEN }}
           DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
           DRIVE_CLIENT_ID:     ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
@@ -58,16 +57,24 @@ jobs:
           which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
           pip install --quiet requests openpyxl || true
           f=$(python3 -c "import json;print(json.load(open('promote/launch/test-centre.json'))['videos']['${{ steps.slot.outputs.slot }}'])")
-          gh release download tc-launch-ad -p "$f" -D /tmp/ad --clobber
-          ls -la /tmp/ad
+          mkdir -p /tmp/ad
           python3 - "$f" <<'PY'
-          import sys, subprocess, media_backup as MB
-          f = sys.argv[1]
-          if MB.drive_login():
-              r = subprocess.run(["rclone", "--config", str(MB.rclone_conf()), "copyto", f"/tmp/ad/{f}", f"{MB.REMOTE}/Launch/{f}"])
-              print("Drive copy:", "ok" if r.returncode == 0 else "FAILED (posting continues)")
-          else:
-              print("::warning::no Drive login — master not copied to Drive")
+          import sys, subprocess, pathlib, media_backup as MB
+          f = sys.argv[1]; dst = pathlib.Path("/tmp/ad") / f
+          if not MB.drive_login():
+              sys.exit("no Google Drive login")
+          conf, remote = str(MB.rclone_conf()), f"{MB.REMOTE}/Launch/{f}"
+          subprocess.run(["rclone", "--config", conf, "copyto", remote, str(dst)])
+          if dst.exists() and dst.stat().st_size > 1_000_000:
+              print("video fetched from Drive:", dst.stat().st_size, "bytes"); sys.exit(0)
+          print("not on Drive yet — taking it from the launch-ad-assets branch")
+          subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "launch-ad-assets"], check=True)
+          with open(dst, "wb") as out:
+              subprocess.run(["git", "show", f"FETCH_HEAD:{f}"], stdout=out, check=True)
+          assert dst.stat().st_size > 1_000_000, "video missing"
+          r = subprocess.run(["rclone", "--config", conf, "copyto", str(dst), remote])
+          print("Drive copy:", "ok" if r.returncode == 0 else "FAILED")
+          sys.exit(r.returncode)
           PY
           echo "VIDEO=/tmp/ad/$f" >> $GITHUB_ENV
       - name: Post
