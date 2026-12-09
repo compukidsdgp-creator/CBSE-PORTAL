@@ -18,7 +18,8 @@
 .card h2{margin:0 0 4px;font-size:1.25rem}.card .mut{color:var(--mut);font-size:.92rem}
 .card ul{padding-left:18px;margin:10px 0 16px;font-size:.94rem}
 .btn{display:inline-block;background:var(--blue);color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:12px 20px;box-shadow:0 4px 0 #123f93;min-height:44px}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #123f93}.btn.off{background:#b9c3d4;box-shadow:0 4px 0 #8d99ad;pointer-events:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #123f93}.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:0 4px 0 #c5d3ee;margin-top:6px}
+.plist{margin:12px 0}.prow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.prow b{flex:1;font-size:.98rem}.prow .btn{padding:9px 16px}.prow.soon{background:#f5f7fb;color:var(--mut)}.prow.soon span{font-size:.84rem;font-weight:700;white-space:nowrap}.pempty{color:var(--mut);font-size:.92rem;padding:8px 0}.btn.off{background:#b9c3d4;box-shadow:0 4px 0 #8d99ad;pointer-events:none}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
 .feat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:.92rem}.feat b{display:block}
 .note{margin-top:18px;font-size:.84rem;color:var(--mut);text-align:center}
@@ -30,12 +31,11 @@
 <p>Practise on a screen that works like the real computer-based test — timer, section tabs, question palette, mark for review and the on-screen number pad — then see your score, analysis and estimated percentile.</p></div>
 <div class="wrap">
   <div class="grid">
-    <div class="card"><h2>JEE Main</h2><div class="mut">Demo practice test · 30 questions · 72 minutes · 120 marks</div>
-      <ul><li>Physics, Chemistry, Mathematics — Section A (MCQ) and Section B (numerical)</li><li>Real marking scheme: +4, −1</li><li>Section A uses verified past-year questions</li></ul>
-      <a class="btn" href="engine.html?paper=jee-main-demo&amp;v=3">Start the demo test</a></div>
-    <div class="card"><h2>NEET (UG)</h2><div class="mut">Coming next · 180 questions · 180 minutes · 720 marks</div>
-      <ul><li>Physics, Chemistry, Biology</li><li>Real marking scheme: +4, −1</li><li>Built for the computer-based format</li></ul>
-      <a class="btn off" href="#">In preparation</a></div>
+    <div class="card"><h2>JEE Main</h2><div class="mut">75 questions · 180 minutes · 300 marks · +4 / −1</div>
+      <div id="list-jee" class="plist"></div>
+      <a class="btn ghost" href="engine.html?paper=jee-main-demo&amp;v=3">Try the 30-question demo first</a></div>
+    <div class="card"><h2>NEET (UG)</h2><div class="mut">180 questions · 180 minutes · 720 marks · +4 / −1</div>
+      <div id="list-neet" class="plist"></div></div>
   </div>
   <div class="feat">
     <div><b>Works like the real test</b>Save &amp; Next, Mark for Review, Clear Response and the five palette colours behave as in the exam hall.</div>
@@ -45,5 +45,18 @@
   </div>
   <p class="note">CBSEMock Test Centre is an independent practice simulator. It is not affiliated with or endorsed by the National Testing Agency (NTA).</p>
 </div>
+<script>
+(function(){
+  var preview=/[?&]preview=1/.test(location.search);
+  var now=new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);   // today's date in India
+  function day(d){return new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+  function fill(id,exam,list){var el=document.getElementById(id),h='',up=0;
+    list.filter(function(p){return p.exam===exam}).sort(function(a,b){return a.release<b.release?-1:a.release>b.release?1:(a.id<b.id?-1:1)}).forEach(function(p){
+      if(p.release<=now||preview)h+='<div class="prow"><b>'+p.title+(p.release>now?' <span class="mut">(preview · '+day(p.release)+')</span>':'')+'</b><a class="btn" href="engine.html?paper='+p.id+'">Start</a></div>';
+      else if(up++<2)h+='<div class="prow soon"><b>'+p.title+'</b><span>Opens '+day(p.release)+'</span></div>'});
+    el.innerHTML=h||'<div class="pempty">Full-length papers open here from 20 December'+(exam==='NEET (UG)'?' (NEET from January)':'')+'. New papers every Wednesday and Sunday.</div>'}
+  fetch('papers/index.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{papers:[]}}).catch(function(){return {papers:[]}}).then(function(d){fill('list-jee','JEE Main',d.papers||[]);fill('list-neet','NEET (UG)',d.papers||[])});
+})();
+</script>
 </body>
 </html>
