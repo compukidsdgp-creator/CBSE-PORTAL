@@ -67,7 +67,8 @@ def player(vid, lang, label, alt):
 
 def still(path, lang, label, alt):
     """Before the Short is public on YouTube: the reel's poster (no play button)."""
-    return f'<div class="pv" data-lang="{lang}"><img src="/{path}" alt="{E(alt)} — {label}" loading="lazy" width="360" height="640"></div>'
+    return (f'<div class="pv still" data-lang="{lang}"><img src="/{path}" alt="{E(alt)} — {label}" loading="lazy" width="360" height="640">'
+            f'<span class="hint">Try it first — the answer shows when you tap “Show the answer”</span></div>')
 
 
 def page(d, all_items):
@@ -179,6 +180,8 @@ ol{{padding-left:22px}}li{{margin:6px 0}}
 .tabs button.on{{background:var(--acc);color:#1b1300;border-color:var(--acc)}}
 .pv{{display:none;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#101f3f;border:1px solid rgba(255,255,255,.2)}}.pv.on{{display:block}}
 .pv iframe,.pv img{{width:100%;height:100%;display:block;object-fit:cover;border:0}}
+.pv.still{{position:relative}}.pv.still img{{filter:blur(16px);transform:scale(1.08);transition:filter .4s}}.rev .pv.still img{{filter:none;transform:none}}
+.pv.still .hint{{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);text-align:center;font-weight:700;background:rgba(10,23,48,.78);border:1px solid var(--line);border-radius:14px;padding:12px}}.rev .pv.still .hint{{display:none}}
 .yt{{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:#000;cursor:pointer}}
 .pl{{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(10,23,48,.75);border:2px solid #fff;display:grid;place-items:center}}
 .pl:before{{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}}
@@ -200,7 +203,7 @@ if(pv.length)show(location.hash==='#hi'&&document.querySelector('.pv[data-lang=h
 [].forEach.call(document.querySelectorAll('.yt'),function(b){{b.addEventListener('click',function(){{var f=document.createElement('iframe');
 f.src='https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-id')+'?autoplay=1&rel=0&playsinline=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=document.title;b.replaceWith(f);
 if(window.gtag)try{{gtag('event','pyq_play',{{v:b.getAttribute('data-id')}});}}catch(e){{}}}});}});
-var r=document.querySelector('.reveal');if(r)r.addEventListener('click',function(){{var c=document.getElementById('qcard');c.classList.add('shown');
+var r=document.querySelector('.reveal');if(r)r.addEventListener('click',function(){{var c=document.getElementById('qcard');c.classList.add('shown');document.body.classList.add('rev');
 var li=c.querySelector('li[data-i="'+c.getAttribute('data-a')+'"]');if(li)li.classList.add('ok');if(window.gtag)try{{gtag('event','pyq_reveal',{{p:location.pathname}});}}catch(e){{}}}});
 [].forEach.call(document.querySelectorAll('.chips button'),function(b){{b.addEventListener('click',function(){{var f=b.getAttribute('data-f');
 [].forEach.call(document.querySelectorAll('.chips button'),function(x){{x.classList.toggle('on',x===b);}});
