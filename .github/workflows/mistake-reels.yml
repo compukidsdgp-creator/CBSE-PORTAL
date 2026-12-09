@@ -65,7 +65,7 @@ jobs:
           git add archive mistake_reels/voice mistake_reels/video mistake_reels/thumb
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "mistake reels: drafts rendered [skip ci]"
-          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
+          for i in 1 2 3 4; do git pull -q --rebase --autostash -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
           git fetch -q origin main; [ -z "$(git log origin/main..HEAD --oneline)" ] || { echo "::error::could not push"; exit 1; }
       - name: Send new drafts to the owner (private Telegram)
         env:
