@@ -161,6 +161,12 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .tk-table th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);background:var(--panel2)}
 .tk-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.tk-table tr:last-child td{border-bottom:0}
 .tk-table a{color:var(--text)}.tk-table .mut{color:var(--muted);font-size:12px}
+.ix-pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.ix-ok{background:rgba(46,204,113,.16);color:var(--green)}.ix-no{background:rgba(255,99,99,.14);color:#ff8a8a}.ix-un{background:var(--panel2);color:var(--muted)}
+.ix-today{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--panel2)}
+.ix-today ol{margin:8px 0 0 20px;padding:0}.ix-today li{margin:0 0 8px;font-size:13px;line-height:1.5}
+.ix-today .btn{margin-left:6px}
+.ix-url{word-break:break-all}
 .tk-chart{height:220px;margin:4px 0 16px}
 .qtips{font-size:13px;color:var(--muted);margin:0 0 12px;padding-left:18px}.qtips li{margin:2px 0}
 /* monitor */
@@ -204,6 +210,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <button class="tab" data-tab="ytposts">YouTube Posts</button>
       <button class="tab" data-tab="quora">Quora</button>
       <button class="tab" data-tab="promote">Promote</button>
+      <button class="tab" data-tab="indexing">Google indexing</button>
       <button class="tab" data-tab="monitor">Monitor <span id="mon-dot" class="mdot"></span></button>
       <button class="tab" data-tab="ads">Ad blocks</button>
     </nav>
@@ -308,6 +315,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
     </section>
 
     <!-- MONITOR -->
+    <section id="tab-indexing" class="hidden">
+      <div class="card">
+        <h2>Google indexing <small>which pages Google has in its index · request the rest in Search Console (about 10 a day) and tick them here</small></h2>
+        <div id="ix-body"><div class="empty">Loading…</div></div>
+      </div>
+    </section>
+
     <section id="tab-monitor" class="hidden">
       <div class="grid kpis" id="mon-kpis"></div>
       <div id="mon-alerts"></div>
@@ -436,12 +450,13 @@ $('#logoutBtn').onclick = () => { try { sessionStorage.removeItem('cbse_admin_pw
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'promote', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
+  ['dash', 'tracker', 'youtube', 'ytposts', 'quora', 'promote', 'indexing', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
   if (t.dataset.tab === 'monitor') renderMonitor();
   if (t.dataset.tab === 'youtube') loadYouTube();
   if (t.dataset.tab === 'ytposts') loadKits();
   if (t.dataset.tab === 'quora') loadQuora();
   if (t.dataset.tab === 'promote') loadPromote();
+  if (t.dataset.tab === 'indexing') loadIndexing();
   if (t.dataset.tab === 'ads' && !ADS) loadAds();
   if (t.dataset.tab === 'tracker') { renderTracker(); renderBooster(); renderMistakes(); renderGuides(); renderLabs(); renderMockzone(); renderCampaign(); renderNightly(); liveApprovals(); }
 });
@@ -869,6 +884,113 @@ function pkWire(box, C) {
 const TK_ORDER = {'': 0, sent: 1, replied: 2, linked: 3, no: 4};
 const TK_LABEL = {'': 'To send', sent: 'Sent', replied: 'Replied', linked: 'Linked ✓', no: 'No / no reply'};
 let tkChart = null;
+const IX = {data: null, filter: 'todo', q: '', sec: ''};
+const IX_SITE = 'https://cbsemock.org.in/';
+function ixSection(u) {
+  const p = u.replace(IX_SITE, '');
+  if (/^cbse-class-1\d-.*(mock-(papers|tests)|practice-papers)\.html$/.test(p)) return 'Mock Zone subject';
+  if (p.startsWith('notes/')) return 'Chapter notes';
+  if (p.startsWith('pyq')) return 'PYQ';
+  if (p.startsWith('virtual-labs/')) return 'Virtual lab';
+  if (p.startsWith('jee-neet-why')) return 'JEE/NEET explainer';
+  if (p === '' || /^[a-z-]+\/$/.test(p)) return 'Hub page';
+  return 'Other';
+}
+const IX_RANK = {'Mock Zone subject': 0, 'Hub page': 1, 'Chapter notes': 2, 'PYQ': 3, 'JEE/NEET explainer': 4, 'Virtual lab': 5, 'Other': 6};
+const IX_FIRST = ['cbse-class-12-physics-mock-papers', 'cbse-class-12-chemistry-mock-papers', 'cbse-class-12-maths-mock-papers', 'cbse-class-12-biology-mock-papers',
+  'cbse-class-10-science-mock-tests', 'cbse-class-10-maths-standard-mock-tests', 'cbse-class-10-social-science-mock-tests', 'cbse-class-10-maths-basic-mock-tests',
+  'cbse-class-12-english-core-mock-papers', 'cbse-class-10-english-language-literature-mock-tests', 'mock-zone/', 'study-zone/', 'pyq/', 'free-mock-papers/', 'formula-board/'];
+const ixPri = u => { const i = IX_FIRST.findIndex(k => u.includes(k)); return i < 0 ? 99 : i; };
+async function loadIndexing(force) {
+  const box = $('#ix-body');
+  try {
+    if (!IX.data || force) {
+      const get = async (path, dflt) => { try { const r = await gh('/contents/' + path + '?ref=main&t=' + Date.now()); return {txt: fromB64(r.content), sha: r.sha}; } catch (e) { return {txt: dflt, sha: null}; } };
+      const [sm, st, rq] = await Promise.all([get('sitemap.xml', ''), get('seo/index_status.json', '{}'), get('seo/requests.json', '{}')]);
+      const urls = [...sm.txt.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+      IX.data = {urls, st: JSON.parse(st.txt || '{}'), rq: JSON.parse(rq.txt || '{}'), sha: rq.sha};
+    }
+  } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
+  renderIndexing();
+}
+function ixRows() {
+  const {urls, st, rq} = IX.data, today = new Date().toISOString().slice(0, 10);
+  const days = d => d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : null;
+  return urls.map(u => {
+    const g = st[u] || {}, r = rq[u] || {}, sec = ixSection(u);
+    const indexed = g.verdict === 'PASS' || r.s === 'indexed';
+    const checked = !!g.checked;
+    const reqAge = r.s === 'requested' ? days(r.at) : null;
+    const todo = !indexed && (r.s !== 'requested' || reqAge >= 14);
+    return {u, sec, g, r, indexed, checked, todo, reqAge};
+  }).sort((a, b) => ixPri(a.u) - ixPri(b.u) || IX_RANK[a.sec] - IX_RANK[b.sec] || a.u.localeCompare(b.u));
+}
+function renderIndexing() {
+  const box = $('#ix-body'), rows = ixRows(), today = new Date().toISOString().slice(0, 10);
+  const n = rows.length, idx = rows.filter(r => r.indexed).length, unk = rows.filter(r => !r.checked && !r.indexed).length;
+  const req = rows.filter(r => r.r.s === 'requested' && !r.indexed).length, reqToday = rows.filter(r => r.r.at === today && r.r.s === 'requested').length;
+  const todayList = rows.filter(r => r.todo && r.checked).slice(0, Math.max(0, 10 - reqToday));
+  const label = r => r.indexed ? '<span class="ix-pill ix-ok">Indexed ✓</span>'
+    : !r.checked ? '<span class="ix-pill ix-un">Not checked yet</span>'
+    : `<span class="ix-pill ix-no" title="${esc(r.g.coverage || '')}">${esc((r.g.coverage || 'Not indexed').replace(' - currently not indexed', ', not indexed'))}</span>`;
+  const sc = u => 'https://search.google.com/search-console/inspect?resource_id=' + encodeURIComponent(IX_SITE) + '&id=' + encodeURIComponent(u);
+  const short = u => u.replace(IX_SITE, '/') ;
+  const secs = [...new Set(rows.map(r => r.sec))].sort((a, b) => IX_RANK[a] - IX_RANK[b]);
+  box.innerHTML = `
+    <div class="grid kpis" style="margin-bottom:14px">
+      <div class="card kpi"><div class="label">Indexed by Google</div><div class="val" style="color:var(--green)">${idx}</div><div class="sub">of ${n} pages in the sitemap</div></div>
+      <div class="card kpi"><div class="label">Not indexed</div><div class="val">${n - idx - unk}</div><div class="sub">${unk} not checked yet (the daily check covers about 180 a day)</div></div>
+      <div class="card kpi"><div class="label">Requested, waiting</div><div class="val">${req}</div><div class="sub">Google usually takes a few days to two weeks</div></div>
+      <div class="card kpi"><div class="label">Requested today</div><div class="val">${reqToday}<span style="font-size:15px;color:var(--muted)"> / 10</span></div><div class="sub">Google's daily limit is about 10</div></div>
+    </div>
+    <div class="ix-today"><b>👉 Today's list</b> <span class="mut">— open each in Search Console, press <b>Request indexing</b>, then tick it here</span>
+      ${todayList.length ? '<ol>' + todayList.map(r => `<li><span class="ix-url">${esc(short(r.u))}</span> <span class="mut">· ${esc(r.sec)}</span>
+        <a class="btn sm" href="${sc(r.u)}" target="_blank" rel="noopener">Open in Search Console ↗</a>
+        <button class="btn green sm ix-mark" data-u="${esc(r.u)}" data-s="requested">✓ Requested</button></li>`).join('') + '</ol>'
+        : `<div class="mut" style="margin-top:6px">${reqToday >= 10 ? 'Done for today — 10 requested. 🎉' : 'Nothing waiting — every checked page is indexed or recently requested.'}</div>`}
+    </div>
+    <div class="tk-filters">
+      <select id="ix-f"><option value="todo">To request</option><option value="requested">Requested, waiting</option><option value="no">Not indexed (all)</option><option value="ok">Indexed</option><option value="unk">Not checked yet</option><option value="all">All pages</option></select>
+      <select id="ix-sec"><option value="">All sections</option>${secs.map(x => `<option>${esc(x)}</option>`).join('')}</select>
+      <input id="ix-q" placeholder="Search a page…" value="${esc(IX.q)}">
+      <button class="btn ghost sm" id="ix-reload">↻ Refresh</button>
+    </div>
+    <div class="tk-wrap"><table class="tk-table"><thead><tr><th>Page</th><th>Section</th><th>Google says</th><th>Last crawled</th><th>Checked</th><th>Your request</th></tr></thead><tbody id="ix-tb"></tbody></table></div>
+    <p class="meta" style="margin-top:10px">“Google says” comes from the daily Search Console check (10:07 IST). A page you requested is re-checked within two days; when Google indexes it, it turns green here by itself.</p>`;
+  $('#ix-f').value = IX.filter; $('#ix-sec').value = IX.sec;
+  const draw = () => {
+    const f = IX.filter, q = IX.q.toLowerCase();
+    const list = rows.filter(r => (f === 'all' || (f === 'todo' && r.todo && r.checked) || (f === 'requested' && r.r.s === 'requested' && !r.indexed) ||
+      (f === 'no' && !r.indexed && r.checked) || (f === 'ok' && r.indexed) || (f === 'unk' && !r.checked && !r.indexed)) && (!IX.sec || r.sec === IX.sec) && (!q || r.u.toLowerCase().includes(q)));
+    $('#ix-tb').innerHTML = list.length ? list.map(r => `<tr>
+      <td class="ix-url"><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(short(r.u))}</a></td><td class="mut">${esc(r.sec)}</td><td>${label(r)}</td>
+      <td class="mut">${esc(r.g.crawled || '—')}</td><td class="mut">${esc(r.g.checked || '—')}</td>
+      <td><select class="st ix-sel" data-u="${esc(r.u)}"><option value="">Not requested</option><option value="requested"${r.r.s === 'requested' ? ' selected' : ''}>Requested${r.r.s === 'requested' && r.r.at ? ' ' + esc(r.r.at.slice(5)) : ''}</option><option value="indexed"${r.r.s === 'indexed' ? ' selected' : ''}>Indexed ✓ (seen in Google)</option></select>
+        <a class="mut" href="${sc(r.u)}" target="_blank" rel="noopener" title="Open in Search Console">↗</a></td></tr>`).join('')
+      : '<tr><td colspan="6" class="mut">No pages in this view.</td></tr>';
+    box.querySelectorAll('.ix-sel').forEach(el => el.onchange = () => ixSave(el.dataset.u, el.value));
+  };
+  draw();
+  $('#ix-f').onchange = e => { IX.filter = e.target.value; draw(); };
+  $('#ix-sec').onchange = e => { IX.sec = e.target.value; draw(); };
+  $('#ix-q').oninput = e => { IX.q = e.target.value; draw(); };
+  $('#ix-reload').onclick = () => loadIndexing(true);
+  box.querySelectorAll('.ix-mark').forEach(b => b.onclick = () => ixSave(b.dataset.u, b.dataset.s));
+}
+let ixBusy = Promise.resolve();
+function ixSave(u, s) {
+  ixBusy = ixBusy.then(async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const cur = await gh('/contents/seo/requests.json?ref=main&t=' + Date.now()).catch(() => null);
+      const R = cur ? JSON.parse(fromB64(cur.content) || '{}') : {};
+      if (s) R[u] = {s, at: today}; else delete R[u];
+      await gh('/contents/seo/requests.json', {method: 'PUT', body: JSON.stringify({message: 'admin: indexing ' + (s || 'reset') + ' ' + u.replace(IX_SITE, '/') + ' [skip ci]',
+        content: toB64(JSON.stringify(R, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+      IX.data.rq = R; renderIndexing();
+    } catch (e) { alert('Not saved: ' + e.message); }
+  });
+}
 async function renderProspects() {
   const box = $('#pk-list'), S = PK.status || {};
   if (!PK.files.outreach) {
