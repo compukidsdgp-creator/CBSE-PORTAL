@@ -64,6 +64,12 @@ def due(lang, force=False):
     today = datetime.now(IST).strftime("%Y-%m-%d")
     if not force and today != P["launch"]:
         print(f"[launch] {lang}: today is {today}, launch is {P['launch']} — nothing to do"); return False
+    if not force:           # never advertise an empty Test Centre: at least one full paper must be released
+        live = [x for x in jload(ROOT / "test-centre" / "papers" / "index.json", {}).get("papers", []) if x.get("release", "9") <= today]
+        if not live:
+            owner("⚠️ Test Centre launch ad NOT posted: no full-length paper is released yet. "
+                  "Once a paper is live, run the “Test Centre launch — post the ad” workflow by hand (slot en / hi, dry run false).")
+            return False
     return True
 
 
