@@ -91,6 +91,9 @@ def text_of(item):
         return item
     parts = [str(item.get(k, "")) for k in ("q", "question", "text", "passage", "stem", "title", "orq")]
     t = " ".join(p for p in parts if p)
+    if not any(item.get(k) for k in ("q", "question", "text", "passage", "stem", "orq")):
+        # a whole question-set item (e.g. {"title": "Set 2", "qs": [...]}): compare its contents, not just the title
+        t = (t + " " + json.dumps({k: v for k, v in item.items() if k != "title"}, ensure_ascii=False)).strip()
     return t or json.dumps(item, ensure_ascii=False)
 
 
