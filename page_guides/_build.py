@@ -564,6 +564,134 @@ G["pyq-papers-today"] = dict(page="pyq-papers/today.html", title="Today's free m
     "<h3>Online papers with instant answers</h3>",
     f"<p>If you would rather practise on screen, the {a('mock-zone/', 'Mock Zone')} has 15 papers per subject with answers shown as soon as you submit, and the {a('free-mock-papers/', 'free mock papers')} page collects every paper in one place.</p>"))
 
+
+G["mock-zone"] = dict(page="mock-zone/index.html", title="Mock Zone — how to practise with board-pattern papers", html=guide(
+    "How to get the most from the Mock Zone",
+    "Every subject page in the Mock Zone has a set of full-length papers built on the CBSE 2026–27 pattern — the same sections, marks, question types and internal choices as the official sample paper. Writing full papers under exam conditions is the single most reliable way to raise board marks, because it trains speed, stamina and answer presentation together.",
+    "<h3>What you will find inside each subject</h3>",
+    ul(["Up to 15 practice papers, written so that questions do not repeat from paper to paper.",
+        "A timer that runs for the real exam duration.",
+        "Model answers and marking points shown after you submit, so you can mark your own work honestly.",
+        "An exam guide on each page: marks by unit, the paper pattern and the mistakes that cost the most marks."]),
+    "<h3>A simple plan that works</h3>",
+    ol(["Choose your class group, then your subject.",
+        "From now until six weeks before the exam, write one full paper per subject each week.",
+        "After each paper, list every lost mark as a concept gap, a calculation slip or a missing step, and revise the concept gaps before the next paper.",
+        "In the last six weeks, move to two papers a week and keep the same honest review."]),
+    "<p>If you are short of time, a half paper (Sections A–C) under a strict timer is still far better practice than reading notes alone.</p>",
+    f"<p>Revise first in the {a('study-zone/', 'Study Zone')}, then come back to the Mock Zone to test yourself.</p>"))
+
+G["mock-zone-classes-9-10"] = dict(page="mock-zone/classes-9-10.html", title="Mock Zone Class 10 — choosing and using the papers", html=guide(
+    "Class 10 practice papers: where to start",
+    "These pages cover the Class 10 board subjects: Science, Mathematics Standard and Basic, Social Science, English Language and Literature, English Communicative, Hindi Course A, Computer Applications and Artificial Intelligence. Each follows the CBSE 2026–27 paper pattern for that subject.",
+    "<h3>Which subjects to practise first</h3>",
+    ul(["<b>Mathematics and Science</b> — 80-mark papers with the most problem-solving; regular timed practice makes the biggest difference here.",
+        "<b>Social Science</b> — half of the 2026–27 paper rewards analysis and evaluation, so practise writing structured 3- and 5-mark answers, plus the map.",
+        "<b>English and Hindi</b> — practise the writing formats (letters, analytical paragraphs) on paper; they are quick marks once the format is automatic."]),
+    "<h3>Two board exams from 2026</h3>",
+    "<p>Class 10 now has a compulsory main board exam in February and an optional second exam in May to improve up to three subjects. Both cover the full syllabus, so the same papers prepare you for either attempt.</p>",
+    "<h3>Mathematics: Standard or Basic?</h3>",
+    "<p>Both have the same syllabus and paper pattern; Standard asks for more problem-solving. Choose Standard if you plan to take Mathematics in Class 11.</p>",
+    "<h3>Make every paper count</h3>",
+    "<p>Write the paper in one sitting with the timer running, then mark it honestly against the model answers. Note each lost mark as a concept gap, a calculation slip or a missing step, and revise the concept gaps before the next paper. One carefully reviewed paper a week does more than three papers rushed through.</p>",
+    f"<p>Need to revise a chapter first? Open the {a('notes/class-10/science/', 'Class 10 Science notes')} or the {a('notes/class-10/maths/', 'Class 10 Maths notes')}.</p>"))
+
+G["mock-zone-classes-11-12"] = dict(page="mock-zone/classes-11-12.html", title="Mock Zone Class 12 — choosing and using the papers", html=guide(
+    "Class 12 practice papers: where to start",
+    "These pages cover the Class 12 board subjects, from Physics, Chemistry, Mathematics and Biology to English, Computer Science, Informatics Practices, Physical Education and Bengali. Every paper follows the CBSE 2026–27 design for its subject.",
+    "<h3>Science students: plan the three big papers</h3>",
+    ul(["<b>Physics and Chemistry</b> — 70-mark theory papers with 33 questions in five sections; about a third of the marks test applying a concept in a new situation.",
+        "<b>Mathematics</b> — 80 marks, with Calculus alone worth 35; accuracy in standard questions brings the quickest gains.",
+        "<b>Biology</b> — 70 marks; Genetics and Evolution carries 20 and rewards exact NCERT terms and labelled diagrams."]),
+    "<h3>Preparing for boards and entrance exams together</h3>",
+    "<p>JEE Main and NEET questions are built on the same Class 11–12 NCERT syllabus. Write a board paper each week, and add the daily previous-year questions in the PYQ Zone for the entrance-exam angle.</p>",
+    "<h3>Make every paper count</h3>",
+    ol(["Write the full paper in one sitting with the timer.",
+        "Mark it honestly against the model answers.",
+        "Revise the chapters behind your lost marks before the next paper."]),
+    "<p>Keep a single notebook of every mistake from every paper, grouped by chapter. In the final fortnight, revising that notebook is worth more than starting new material, because it targets exactly the questions you are most likely to get wrong.</p>",
+    f"<p>Start with the {a('cbse-class-12-physics-mock-papers.html', 'Class 12 Physics papers')} or the {a('pyq/', 'PYQ Zone')}.</p>"))
+
+G["study-zone"] = dict(page="study-zone/index.html", title="Study Zone — how to revise a chapter well", html=guide(
+    "How to use the Study Zone",
+    "The Study Zone is where you learn a chapter properly before you test yourself. For each subject it brings together chapter notes written to the CBSE 2026–27 syllabus, formula summaries, quizzes and links to the matching practice papers and virtual labs.",
+    "<h3>A four-step way to revise any chapter</h3>",
+    ol(["<b>Read</b> the NCERT chapter once, then the chapter notes, which put the ideas in order and add the reasoning a board answer needs.",
+        "<b>Recall</b>: close the notes and write the key definitions, formulas and diagrams from memory.",
+        "<b>Practise</b> the worked board questions — cover the model answer and attempt it first.",
+        "<b>Test</b>: take a quiz or a full paper in the Mock Zone within a week."]),
+    "<h3>What makes these notes different</h3>",
+    ul(["Only what the 2026–27 syllabus examines — deleted topics are left out.",
+        "Labelled diagrams in the form CBSE asks you to draw them.",
+        "A common-mistakes table for every chapter: what students write, and what earns the marks."]),
+    "<h3>Learning beyond the notes</h3>",
+    "<p>Some ideas are easier to see than to read. Pair the notes with the Virtual Labs for practical-based chapters, the formula board for quick revision, and the Weekly Knowledge Booster for the assertion–reason and case-based questions that now make up a large part of every paper.</p>",
+    f"<p>Choose your class group above, or go straight to the {a('notes/class-12/physics/', 'Class 12 Physics notes')}.</p>"))
+
+G["study-zone-classes-9-10"] = dict(page="study-zone/classes-9-10.html", title="Study Zone Class 10 — what to study and how", html=guide(
+    "Studying for Class 10 boards with these resources",
+    "Class 10 is the first board exam, and the subjects with the most marks to gain from steady revision are Science and Mathematics. These pages give you chapter notes, formulas and practice for each Class 10 subject on the CBSE 2026–27 syllabus.",
+    "<h3>Where the marks are</h3>",
+    ul(["<b>Science</b>: Chemistry and Biology carry 25 marks each in the 80-mark paper — half the theory marks.",
+        "<b>Mathematics</b>: Algebra is the largest unit at 20 marks, then Geometry at 15.",
+        "<b>Social Science</b>: four disciplines of 20 marks each, including 5 marks of map work."]),
+    "<h3>A weekly rhythm</h3>",
+    ol(["Two chapters a week per main subject: read, then make your own one-page summary.",
+        "One timed practice paper per subject every week from the Mock Zone.",
+        "Ten minutes a day on the formula and definition lists — little and often beats long sessions."]),
+    "<p>With two board exams from 2026 (February, and an optional May exam to improve up to three subjects), steady preparation now pays off twice.</p>",
+    "<p>Language papers reward practice too: write one letter or analytical paragraph a week, and check it against the format and word limit. These are dependable marks once the format becomes automatic.</p>",
+    f"<p>Start with the {a('notes/class-10/science/', 'Class 10 Science notes')} or the {a('notes/class-10/maths/', 'Class 10 Maths notes')}.</p>"))
+
+G["study-zone-classes-11-12"] = dict(page="study-zone/classes-11-12.html", title="Study Zone Class 12 — what to study and how", html=guide(
+    "Studying for Class 12 boards with these resources",
+    "Class 12 marks decide college admissions, and the core science subjects reward deep understanding over memorising. These pages collect chapter notes, formulas and revision material for Class 12 subjects, all on the CBSE 2026–27 syllabus.",
+    "<h3>High-weight areas to master first</h3>",
+    ul(["<b>Physics</b>: Optics with EM waves (18 marks) and Magnetism with EMI and AC (17).",
+        "<b>Chemistry</b>: Electrochemistry (9) and Aldehydes, Ketones and Carboxylic Acids (8); physical chemistry is about a third of the paper.",
+        "<b>Mathematics</b>: Calculus, 35 of the 80 marks.",
+        "<b>Biology</b>: Genetics and Evolution, 20 of the 70 marks."]),
+    "<h3>Board and entrance preparation together</h3>",
+    "<p>Revise a chapter for the board, then try its JEE Main or NEET previous-year questions: the syllabus is the same, and the shift from board-style to MCQ-style thinking is best made chapter by chapter.</p>",
+    "<h3>A weekly rhythm for Class 12</h3>",
+    ol(["Finish two chapters a week in each main subject: read, summarise on one page, and practise the worked questions.",
+        "Write one full practice paper per subject every week from the Mock Zone, with the timer.",
+        "Spend ten minutes a day on formulas, reactions and definitions — short daily revision keeps them ready for the exam.",
+        "Before each school test, revise from your own mistakes list rather than rereading whole chapters."]),
+    f"<p>Start with the {a('notes/class-12/physics/', 'Class 12 Physics notes')}, the {a('notes/class-12/chemistry/', 'Chemistry notes')} or the {a('pyq/', 'PYQ Zone')}.</p>"))
+
+G["virtual-labs"] = dict(page="virtual-labs/index.html", title="Virtual Labs — how they help with practicals", html=guide(
+    "How to use the Virtual Labs",
+    "The Virtual Labs let you perform CBSE practicals on screen: set up the apparatus, change one variable, take readings and record them in an observation table, as you would in the school laboratory. They are made for revision and understanding, not to replace your practical classes.",
+    "<h3>What each lab includes</h3>",
+    ul(["The aim, apparatus, theory, procedure, precautions and sources of error.",
+        "An interactive set-up driven by the real law, reaction or algorithm, with realistic small errors in readings.",
+        "An observation table you fill in, with a check that explains what went wrong.",
+        "Graphs where the practical needs them, the result with percentage error, and viva questions.",
+        "A printable practical record."]),
+    "<h3>Getting ready for the practical exam</h3>",
+    ol(["Do the virtual experiment once before the school practical, to know the steps.",
+        "Answer the viva questions aloud — the viva carries marks in every science practical.",
+        "Before the exam, redo the labs you found hardest and check your record file against the printable record."]),
+    "<p>New and rebuilt labs are added every week across Physics, Chemistry, Biology, Mathematics, Computer Science and AI.</p>",
+    "<p>The labs work on a phone as well as a computer, and your progress is remembered on your device, so you can start an experiment in class and finish it at home.</p>",
+    f"<p>Start with the {a('virtual-labs/physics/', 'physics labs')} or the {a('virtual-labs/chemistry/', 'chemistry labs')}.</p>"))
+
+G["booster"] = dict(page="booster/index.html", title="Weekly Knowledge Booster — how to use it", html=guide(
+    "How to use the Weekly Knowledge Booster",
+    "Every Monday the Booster takes one chapter per subject and sets the question types CBSE now uses most: assertion–reason, case studies, higher-order thinking (HOTS), competency-based and knowledge questions — 56 in all, each with a model answer.",
+    "<h3>Why these question types</h3>",
+    "<p>CBSE's 2026–27 papers give 30–50% of the marks to applying, analysing and evaluating. Assertion–reason and case-based questions test exactly that, and they are where many students lose easy marks by reading too quickly.</p>",
+    "<h3>A 45-minute weekly routine</h3>",
+    ol(["Do the 10 assertion–reason questions in 10 minutes; check each against its explanation, not just the letter.",
+        "Do two of the four case studies with a timer, writing full answers.",
+        "Pick five HOTS questions and plan each answer in two or three lines.",
+        "Note every question you got wrong under the chapter name; revisit that list before the next test."]),
+    "<p>You can practise online or print the set. Past weeks stay available, so you can work through earlier chapters too.</p>",
+    "<h3>Reading assertion–reason questions correctly</h3>",
+    "<p>Decide first whether the assertion is true, then whether the reason is true, and only then whether the reason actually explains the assertion. Most wrong answers come from skipping the last step: two true statements are not automatically linked.</p>",
+    f"<p>For full papers, go to the {a('mock-zone/', 'Mock Zone')}; to revise a chapter, the {a('study-zone/', 'Study Zone')}.</p>"))
+
 for k, v in G.items():
     (D / f"{k}.json").write_text(json.dumps(v, indent=1, ensure_ascii=False) + "\n")
 print(len(G), "guides written")

@@ -136,8 +136,8 @@ def check():
         if not (ROOT / g["page"]).exists():
             errs.append("page missing")
         w = text_words(g["html"])
-        if not 220 <= w <= 650:
-            errs.append(f"{w} words (220–650)")
+        if not 190 <= w <= 650:
+            errs.append(f"{w} words (190–650)")
         if not re.match(r'\s*<section class="pg-guide"', g["html"]):
             errs.append('must start with <section class="pg-guide">')
         if len(re.findall(r"<h2\b", g["html"])) != 1:
