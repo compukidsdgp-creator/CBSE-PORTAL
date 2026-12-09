@@ -51,7 +51,7 @@ Those V7 rules are kept here where they still fit: real interaction, reset and c
 - Aim, Apparatus/materials, Theory with key equations, Procedure (numbered), Precautions, and Sources of error (or Limitations, for CS/AI/Maths).
 - **Viva voce:** at least 8 questions with reveal answers, written the way examiners ask them.
 - **"Keep going" links** to the matching chapter notes, quiz and mock papers, wherever those files exist.
-- **Printable practical record** (`#record`, print CSS): the student's name/class/date lines, aim, apparatus, theory, their own table, their own graphs, result, precautions, sources of error and a teacher's signature line.
+- **Printable practical record** (`#record`, print CSS; its title is `<h2 class="rh">`, never a second `<h1>` — one H1 per page, for search): the student's name/class/date lines, aim, apparatus, theory, their own table, their own graphs, result, precautions, sources of error and a teacher's signature line.
 - All writing is CBSE 2026–27 syllabus-accurate, original and in plain student English, with Indian context where examples are needed.
 
 ## 6. What "realistic environment" means in each subject
