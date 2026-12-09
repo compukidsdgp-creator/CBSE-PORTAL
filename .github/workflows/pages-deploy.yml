@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.try1.outputs.page_url || steps.try2.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - name: Pages source is GitHub Actions?
         id: src
@@ -86,6 +86,20 @@ jobs:
         if: steps.src.outputs.go == '1'
         with:
           path: _site
-      - id: deployment
+      # GitHub sometimes cannot see the just-uploaded artifact for a few seconds ("No artifacts named github-pages"):
+      # try, and if that fails wait and try again (twice) instead of leaving the site stale.
+      - id: try1
         if: steps.src.outputs.go == '1'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.src.outputs.go == '1' && steps.try1.outcome == 'failure'
+        run: sleep 30
+      - id: try2
+        if: steps.src.outputs.go == '1' && steps.try1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.src.outputs.go == '1' && steps.try1.outcome == 'failure' && steps.try2.outcome == 'failure'
+        run: sleep 60
+      - id: deployment
+        if: steps.src.outputs.go == '1' && steps.try1.outcome == 'failure' && steps.try2.outcome == 'failure'
         uses: actions/deploy-pages@v4
