@@ -225,6 +225,7 @@ TEMPLATE = ("<!doctype html><html lang=\"en\"><head>" + HEAD + """
 <div class="card"><h2>⚡ The 10-second shortcut</h2><ol>{steps}</ol></div>{trap}{hi_block}
 <div class="card"><h2>A new PYQ every day</h2><div class="cta"><a class="y" href="https://www.youtube.com/@CBSEMOCK?sub_confirmation=1" rel="noopener" target="_blank">▶ Subscribe on YouTube</a><a class="t" href="https://t.me/cbsemockportal" rel="noopener" target="_blank">✈ Join Telegram</a><a class="p" href="https://www.pinterest.com/cbsemock_official/" rel="noopener" target="_blank">📌 Follow on Pinterest</a></div></div>
 </div></div></div></section>
+<a href="/test-centre/?ref=pyq" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:linear-gradient(145deg,#12336f,#0a1838);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:16px 18px;margin:22px 0;box-shadow:0 6px 0 #06102a"><span style="font-size:2rem">🎯</span><span style="flex:1"><b style="display:block;color:#ffd24a;font-size:1.08rem">Now attempt a full mock on the real exam screen</b><span style="font-size:.86rem;opacity:.92">JEE &amp; NEET Test Centre — timer, palette, on-screen keypad, instant scorecard. Free, no login.</span></span><span style="font-weight:800;white-space:nowrap">Start →</span></a>
 <section class="more"><h2>More PYQs</h2><div class="mrow">{more}</div></section>
 <footer>© CBSEMock · Free CBSE, JEE &amp; NEET preparation · <a href="/">cbsemock.org.in</a></footer>""" + JS + "</body></html>")
 HUB = ("<!doctype html><html lang=\"en\"><head>" + HEAD + """
@@ -242,6 +243,7 @@ HUB = ("<!doctype html><html lang=\"en\"><head>" + HEAD + """
 <section class="hero"><div class="wrap"><div class="pills"><span class="pill">PYQ ZONE</span><span class="pill o">{n} PYQs · a new one every day</span></div>
 <h1>JEE Main &amp; NEET PYQs — solved in 10 seconds</h1>
 <p style="color:var(--muted);margin:0 0 6px">Real previous-year questions with the answer, the shortcut and the trap most students fall for — each with a 1-minute 3D video in English and हिंदी.</p>
+<a href="/test-centre/?ref=pyqhub" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:linear-gradient(145deg,#12336f,#0a1838);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:16px 18px;margin:22px 0;box-shadow:0 6px 0 #06102a"><span style="font-size:2rem">🎯</span><span style="flex:1"><b style="display:block;color:#ffd24a;font-size:1.08rem">Now attempt a full mock on the real exam screen</b><span style="font-size:.86rem;opacity:.92">JEE &amp; NEET Test Centre — timer, palette, on-screen keypad, instant scorecard. Free, no login.</span></span><span style="font-weight:800;white-space:nowrap">Start →</span></a>
 <div class="chips">{chips}</div><div class="hgrid">{cards}</div></div></section>
 <footer>© CBSEMock · Free CBSE, JEE &amp; NEET preparation · <a href="/">cbsemock.org.in</a></footer>""" + JS + "</body></html>")
 
