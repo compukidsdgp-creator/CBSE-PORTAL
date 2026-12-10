@@ -50,12 +50,12 @@ EXAMS = {
 }
 
 # Writing order (JEE Main first — its exam is in January) and public release dates (Wednesdays / Sundays).
-ORDER = ["jee-main-01", "jee-main-02", "jee-main-03", "neet-01", "jee-main-04", "jee-main-05", "neet-02", "jee-main-06",
+ORDER = ["jee-main-01", "jee-main-02", "jee-main-03", "jee-main-04", "jee-main-05", "neet-01", "jee-main-06", "neet-02",
          "jee-main-07", "neet-03", "jee-main-08", "neet-04", "jee-main-09", "jee-main-10", "neet-05", "neet-06", "neet-07", "neet-08"]
-RELEASE = {"jee-main-01": "2026-12-20", "jee-main-02": "2026-12-20", "jee-main-03": "2026-12-23", "jee-main-04": "2026-12-27",
-           "jee-main-05": "2026-12-30", "neet-01": "2027-01-03", "jee-main-06": "2027-01-03", "jee-main-07": "2027-01-06",
-           "neet-02": "2027-01-10", "jee-main-08": "2027-01-10", "jee-main-09": "2027-01-13", "neet-03": "2027-01-17",
-           "jee-main-10": "2027-01-17", "neet-04": "2027-01-24", "neet-05": "2027-01-31", "neet-06": "2027-02-07",
+RELEASE = {"jee-main-01": "2026-12-14", "jee-main-02": "2026-12-14", "jee-main-03": "2026-12-16", "jee-main-04": "2026-12-20",
+           "jee-main-05": "2026-12-23", "jee-main-06": "2026-12-27", "jee-main-07": "2026-12-30", "neet-01": "2027-01-03",
+           "jee-main-08": "2027-01-03", "jee-main-09": "2027-01-06", "neet-02": "2027-01-10", "jee-main-10": "2027-01-10",
+           "neet-03": "2027-01-17", "neet-04": "2027-01-24", "neet-05": "2027-01-31", "neet-06": "2027-02-07",
            "neet-07": "2027-02-14", "neet-08": "2027-02-21"}
 
 ALLOWED_TAGS = {"sub", "sup", "b", "i", "br", "u"}
@@ -103,7 +103,7 @@ def next_job(kind):
     for paper in ORDER:
         for part in exam_of(paper)["parts"]:
             key, st = f"{paper}/{part}", state(paper, part)
-            if key in c:
+            if f"{kind}:{key}" in c:          # a writer's claim must never block the verifier (and vice versa)
                 continue
             if kind == "write" and st in ("fix", "todo"):
                 subj, m, n = exam_of(paper)["parts"][part]
@@ -241,7 +241,8 @@ def main(a):
     paper, _, part = (a[1] if len(a) > 1 else "/").partition("/")
     if cmd == "claim":
         c = claims()
-        c[a[1]] = int(time.time())
+        kind = "verify" if state(paper, part) == "written" else "write"
+        c[f"{kind}:{a[1]}"] = int(time.time())
         SRC.mkdir(parents=True, exist_ok=True)
         CLAIMS.write_text(json.dumps(c, indent=1) + "\n")
         print("claimed", a[1])

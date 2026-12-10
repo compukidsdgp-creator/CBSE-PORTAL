@@ -1,16 +1,16 @@
 name: Test Centre launch — post the ad (FB, IG, YouTube, Telegram)
 
-# Launch day is Sunday 20 Dec 2026: English ad ~9:00 AM IST, Hindi ad ~6:00 PM IST.
+# Launch day is Monday 14 Dec 2026: English ad ~5:00 PM IST, Hindi ad ~8:00 PM IST (a school day: students are online in the evening).
 # GitHub can drop a scheduled run, so each slot has three tries; a slot never posts twice on a platform
 # (promote/launch/posted.json), and on any other date the run does nothing.
 on:
   schedule:
-    - cron: '30 3 20 12 *'     # en  9:00 AM IST
-    - cron: '5 4 20 12 *'      # en  retry
-    - cron: '40 4 20 12 *'     # en  retry
-    - cron: '30 12 20 12 *'    # hi  6:00 PM IST
-    - cron: '5 13 20 12 *'     # hi  retry
-    - cron: '40 13 20 12 *'    # hi  retry
+    - cron: '30 11 14 12 *'     # en  5:00 PM IST
+    - cron: '5 12 14 12 *'      # en  retry
+    - cron: '40 12 14 12 *'     # en  retry
+    - cron: '30 14 14 12 *'    # hi  8:00 PM IST
+    - cron: '5 15 14 12 *'     # hi  retry
+    - cron: '40 15 14 12 *'    # hi  retry
   workflow_dispatch:
     inputs:
       slot:
@@ -41,8 +41,8 @@ jobs:
           s="${{ github.event.inputs.slot }}"; force=""
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && force="--force"
           case "${{ github.event.schedule }}" in
-            '30 3 20 12 *'|'5 4 20 12 *'|'40 4 20 12 *') s=en;;
-            '30 12 20 12 *'|'5 13 20 12 *'|'40 13 20 12 *') s=hi;;
+            '30 11 14 12 *'|'5 12 14 12 *'|'40 12 14 12 *') s=en;;
+            '30 14 14 12 *'|'5 15 14 12 *'|'40 15 14 12 *') s=hi;;
           esac
           echo "slot=$s" >> $GITHUB_OUTPUT
           python3 launch_post.py due $s $force && echo "go=yes" >> $GITHUB_OUTPUT || echo "go=no" >> $GITHUB_OUTPUT
