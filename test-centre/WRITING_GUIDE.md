@@ -14,6 +14,8 @@ then solved again, blind, by a separate **verifier** run. Only fully verified pa
    The pipeline assumes — JEE Main Paper 1: per subject 20 MCQ (Section A) + 5 numerical (Section B, all
    compulsory), +4 / −1 for both, 180 min, 300 marks. NEET UG: 180 MCQ (Physics 45, Chemistry 45, Biology 90),
    +4 / −1, 180 min, 720 marks. **If the official bulletin says otherwise, write nothing and report the difference.**
+   If the bulletin for the exam year is not published yet, follow the most recent official bulletin and syllabus,
+   and say so in your run summary (the owner re-checks the pattern when the new bulletin appears).
 2. Use the official syllabus for that exam year (NTA JEE Main syllabus; NMC/NTA NEET UG syllabus). Nothing
    outside it. Deleted topics stay deleted.
 

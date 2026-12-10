@@ -49,14 +49,19 @@ EXAMS = {
     },
 }
 
-# Writing order (JEE Main first — its exam is in January) and public release dates (Wednesdays / Sundays).
-ORDER = ["jee-main-01", "jee-main-02", "jee-main-03", "jee-main-04", "jee-main-05", "neet-01", "jee-main-06", "neet-02",
-         "jee-main-07", "neet-03", "jee-main-08", "neet-04", "jee-main-09", "jee-main-10", "neet-05", "neet-06", "neet-07", "neet-08"]
-RELEASE = {"jee-main-01": "2026-12-14", "jee-main-02": "2026-12-14", "jee-main-03": "2026-12-16", "jee-main-04": "2026-12-20",
-           "jee-main-05": "2026-12-23", "jee-main-06": "2026-12-27", "jee-main-07": "2026-12-30", "neet-01": "2027-01-03",
-           "jee-main-08": "2027-01-03", "jee-main-09": "2027-01-06", "neet-02": "2027-01-10", "jee-main-10": "2027-01-10",
-           "neet-03": "2027-01-17", "neet-04": "2027-01-24", "neet-05": "2027-01-31", "neet-06": "2027-02-07",
-           "neet-07": "2027-02-14", "neet-08": "2027-02-21"}
+# Public release dates (Wednesdays / Sundays). JEE Main: twice a week up to the January session, then weekly for
+# the April session. NEET: weekly from January, twice a week in March. Papers are WRITTEN in release order.
+RELEASE = {
+    "jee-main-01": "2026-12-14", "jee-main-02": "2026-12-14", "jee-main-03": "2026-12-16", "jee-main-04": "2026-12-20",
+    "jee-main-05": "2026-12-23", "jee-main-06": "2026-12-27", "jee-main-07": "2026-12-30", "jee-main-08": "2027-01-03",
+    "jee-main-09": "2027-01-06", "jee-main-10": "2027-01-10", "jee-main-11": "2027-01-13", "jee-main-12": "2027-01-17",
+    "jee-main-13": "2027-02-03", "jee-main-14": "2027-02-17", "jee-main-15": "2027-03-03", "jee-main-16": "2027-03-10",
+    "jee-main-17": "2027-03-17", "jee-main-18": "2027-03-24",
+    "neet-01": "2027-01-03", "neet-02": "2027-01-10", "neet-03": "2027-01-17", "neet-04": "2027-01-24", "neet-05": "2027-01-31",
+    "neet-06": "2027-02-07", "neet-07": "2027-02-14", "neet-08": "2027-02-21", "neet-09": "2027-02-28", "neet-10": "2027-03-03",
+    "neet-11": "2027-03-07", "neet-12": "2027-03-10", "neet-13": "2027-03-14", "neet-14": "2027-03-17", "neet-15": "2027-03-21",
+    "neet-16": "2027-03-24"}
+ORDER = sorted(RELEASE, key=lambda k: (RELEASE[k], k))
 
 ALLOWED_TAGS = {"sub", "sup", "b", "i", "br", "u"}
 
