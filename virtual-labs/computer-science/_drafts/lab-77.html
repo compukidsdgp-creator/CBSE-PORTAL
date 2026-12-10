@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Python–SQL Connection Pipeline — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Real Python–MySQL connectivity lab: connect(), cursor(), execute() with %s, commit(), fetchone(), fetchall() and rowcount, traced line by line on a live table.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-77.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Python–SQL connection pipeline (Python–MySQL connectivity) — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-77.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Interface of Python with an SQL database","mysql.connector.connect() and the connection object","cursor() and execute() with %s placeholders","commit() and rollback() of a transaction","fetchone(), fetchall() and fetchmany()","The rowcount attribute of a cursor","INSERT, UPDATE, DELETE and SELECT from Python","Why uncommitted changes are lost when a connection closes"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab code{background:#1d2c45;color:#ffe9a8}
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:#93a6bf}
+.py{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#c9d6e6;background:#101a2b;border:1px solid #23344d;border-radius:99px;padding:5px 12px}
+.py i{width:9px;height:9px;border-radius:50%;background:#6b7a90;display:inline-block}
+.py.load i{background:#e8cc6a;animation:blink 1s infinite}.py.ok i{background:#4cc2a4}.py.bad i{background:#ff8a80}
+@keyframes blink{50%{opacity:.25}}
+.row2{display:grid;grid-template-columns:1fr 380px;gap:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* editor */
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+#code{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;min-height:760px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+.ed:focus-within{border-color:var(--gold)}
+.lock{margin-top:8px;border:1px dashed #3a5276;border-radius:12px;padding:8px 12px;font:13px/1.55 'JetBrains Mono',monospace;color:#9fb3cc;background:#0d1524;overflow-x:auto;white-space:pre;max-height:340px;overflow-y:auto}
+.lock b{font-family:Inter,sans-serif;color:#e8cc6a;font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px;white-space:normal}
+.cardops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.op{font:700 13px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:8px;background:#182a45;border:1px solid #33496a;color:#dfe8f3}
+.op.cur{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+.hintbox li{margin-left:18px}
+.rcw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rc{width:100%;border-collapse:collapse;font:13px/1.5 'JetBrains Mono',monospace;margin-top:4px}
+.rc th{font:700 12px Inter,sans-serif;color:#93a6bf;text-align:left;padding:4px 6px;border-bottom:1px solid #23344d}
+.rc td{padding:5px 6px;border-top:1px solid #1e2d44;color:#dfe8f3;white-space:nowrap}
+/* trace */
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button:hover{background:#21385c}.ctrl button:active{transform:translateY(1px)}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.now{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.84rem;margin-top:4px;color:#c9d6e6}
+.now .mono{background:#0a101b;border:1px solid #2b3e5a;border-radius:8px;padding:4px 10px;color:#ffe9a8;overflow-x:auto;max-width:100%;white-space:pre}
+.rpoint{margin-top:8px;font-size:.86rem;font-weight:700;color:#0b1320;background:var(--gold2);border-radius:10px;padding:7px 12px}
+.tgrid{display:grid;grid-template-columns:1fr 480px;gap:12px;margin-top:12px}
+@media(max-width:1060px){.tgrid{grid-template-columns:1fr 410px}}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}.tgrid .memp{order:-1}}
+.cv{overflow-x:auto;max-height:430px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch;position:relative}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.drv{background:rgba(232,204,106,.05);color:#b9c7d8}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.cv li.cur::before{color:var(--gold2);font-weight:700}
+.cv li.err{background:rgba(255,100,80,.18);box-shadow:inset 4px 0 0 #ff6b57}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:4px 2px 0}
+.card .swipe{color:var(--muted)}
+@media(max-width:700px){.swipe{display:block}}
+#con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:110px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#con .new{color:#ffe9a8;background:rgba(232,204,106,.12)}
+#con .err{color:#ffab9e}
+#con .dim{color:#5f7390}
+/* connection pipeline */
+.pipe{display:flex;align-items:stretch;gap:0}
+.node{flex:1 1 0;min-width:0;background:#0a101b;border:1.5px solid #2b3e5a;border-radius:12px;padding:8px 9px;font-size:.8rem;color:#c9d6e6;transition:border-color .2s,box-shadow .2s}
+.node b{display:block;color:#fff;font-size:.84rem;line-height:1.25}
+.node .st{display:block;font:700 12px/1.4 'JetBrains Mono',monospace;color:#93a6bf;margin-top:3px;word-break:break-word}
+.node.on{border-color:#4cc2a4}.node.off{opacity:.6}
+.node.tx{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(232,204,106,.2)}
+.node.hot{box-shadow:0 0 0 3px rgba(232,204,106,.45)}
+.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3a4a62;margin-right:5px;vertical-align:-1px}
+.lamp.g{background:#4cc2a4}.lamp.y{background:#e8cc6a}.lamp.r{background:#ff8a80}
+.arw{flex:0 0 26px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font:700 14px 'JetBrains Mono',monospace;color:#34496a}
+.arw .go.lit{color:var(--gold2)}.arw .bk.lit{color:#7fe0b8}
+.sqlnow{margin-top:8px;font:13px/1.5 'JetBrains Mono',monospace;color:#ffe9a8;background:#0a101b;border:1px solid #2b3e5a;border-radius:10px;padding:6px 10px;overflow-x:auto;white-space:pre;min-height:34px}
+.shwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #1f2d42;background:#0a101b;margin-top:6px}
+table.sh{border-collapse:collapse;font:13px/1.4 'JetBrains Mono',monospace;min-width:100%}
+.sh th{font:700 12px 'JetBrains Mono',monospace;color:#7f93b0;background:#0d1524;padding:6px 8px;border:1px solid #1f2d42;white-space:nowrap;text-align:left}
+.sh td{padding:6px 8px;border:1px solid #1f2d42;color:#dfe8f3;white-space:nowrap}
+.sh tr.ins td{background:rgba(76,194,164,.22)}
+.sh tr.upd td{background:rgba(232,204,106,.22)}
+.sh tr.del td{background:rgba(255,107,87,.18);color:#ffb3a8;text-decoration:line-through}
+.sh tr.got td{color:#7f93b0}
+.sh tr.nx td{background:rgba(232,204,106,.25);color:#fff}
+.sh td.mk{color:#e8cc6a;font-weight:700;text-align:center}
+.tnote{font-size:.8rem;color:#93a6bf;padding:10px}
+.cnt{font:700 12px 'JetBrains Mono',monospace;color:#0b1320;background:#7fe0b8;border-radius:6px;padding:1px 7px;letter-spacing:0;text-transform:none}
+.cnt.y{background:var(--gold2)}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:#93a6bf;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.frames{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:#93a6bf;margin-top:8px}
+.frames span{font:700 12px 'JetBrains Mono',monospace;background:#182a45;border:1px solid #33496a;border-radius:6px;padding:3px 8px;color:#dfe8f3}
+.frames span:last-child{border-color:var(--gold);color:#ffe9a8}
+.locals{width:100%;border-collapse:collapse;font:13px/1.5 'JetBrains Mono',monospace;margin-top:8px}
+.locals td{border-top:1px solid #1e2d44;padding:5px 6px;color:#dfe8f3;word-break:break-all}
+.locals td:first-child{color:#8fc1ff;width:28%;word-break:normal}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:820px;font-size:.88rem}
+.obs th,.obs td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.stm{font-family:'JetBrains Mono',monospace;font-size:.8rem;text-align:left;white-space:nowrap}
+.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:.95rem;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:40px;width:72px;text-align:center}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green);grid-column:1/-1}
+.rbox.true b{font-size:.92rem;white-space:pre-wrap;display:block;margin-top:4px}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.95rem;overflow-x:auto}
+pre.py3{font:13.5px/1.55 'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.mt{overflow-x:auto}
+table.modes{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
+.modes th,.modes td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.modes th{background:var(--soft);font-size:.8rem}
+.modes td:first-child{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two>div{min-width:0}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .qB{animation:qgo 3.6s linear infinite}
+@keyframes qgo{0%{transform:translateX(0);opacity:0}8%{opacity:1}46%{transform:translateX(196px);opacity:1}50%,100%{transform:translateX(196px);opacity:0}}
+.sceneB .rB{animation:rback 3.6s linear infinite;opacity:0}
+@keyframes rback{0%,50%{transform:translateX(0);opacity:0}56%{opacity:1}94%{transform:translateX(-196px);opacity:1}100%{transform:translateX(-196px);opacity:0}}
+.sceneB .flowB{stroke-dasharray:6 7;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.sceneB .rowB{animation:rowlit 3.6s steps(1) infinite}
+@keyframes rowlit{0%,52%{opacity:0}53%,100%{opacity:.55}}
+.sceneB .litB{animation:lit 1.8s ease-in-out infinite alternate}
+@keyframes lit{from{opacity:.25}to{opacity:1}}
+.sceneB .cur{animation:blink 1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.sceneB .qB,.sceneB .rB,.sceneB .flowB,.sceneB .rowB,.sceneB .litB,.sceneB .cur,.py.load i{animation:none}.sceneB .rB{opacity:0}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.labbar,.op,.frames span,.note,.tab small,.hv .chips span,.crumb,.swipe,.leg,.rc th,.sh th,.node,.node .st,.tnote,.cnt,.obs th,.obs td.stm{font-size:12px}
+ #code,.obs input{font-size:16px}.gut{font-size:16px}
+ #code{min-height:700px}.lock{font-size:13px}.ctrl button{font-size:.8rem}
+ .lab{padding:10px}.panel{padding:10px}
+ .pipe{flex-wrap:wrap;gap:6px}.node{flex:1 1 40%}.arw{display:none}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › Python–SQL connectivity</nav>
+   <div class="eyebrow">Experiment · Python editor + MySQL server</div>
+   <h1><span class="g1">Python ⇄ MySQL</span><span class="g2">connect, cursor, execute, commit and fetch</span></h1>
+   <p>Complete five Python functions that talk to a MySQL database through <code>mysql.connector</code>, run them for real in your browser and trace every statement: the connection, the cursor’s result set, <code>rowcount</code>, and the table as your connection sees it versus what the server has actually saved.</p>
+   <div class="chips"><span>Class 12 · CS 083 · Interface of Python with SQL</span><span>Practical file: insert, update, delete &amp; display records</span><span>⏱ about 40 min</span></div>
+   <a class="go" href="#lab">Open the editor ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a414b"/><stop offset="1" stop-color="#1b1f26"/></linearGradient>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a525d"/><stop offset=".5" stop-color="#b9c1cc"/><stop offset="1" stop-color="#4a525d"/></linearGradient>
+ <linearGradient id="b-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b2230"/><stop offset=".5" stop-color="#2c3646"/><stop offset="1" stop-color="#161c27"/></linearGradient>
+ <linearGradient id="b-cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d4f7a"/><stop offset=".45" stop-color="#3f86bf"/><stop offset="1" stop-color="#16395a"/></linearGradient>
+ <radialGradient id="b-scr" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#13213a"/><stop offset="1" stop-color="#070c15"/></radialGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".33"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="b-lamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<ellipse cx="190" cy="160" rx="230" ry="150" fill="url(#b-glow)"/>
+<ellipse cx="640" cy="160" rx="170" ry="150" fill="url(#b-lamp)"/>
+<!-- monitor with the Python program -->
+<path d="M160 270 h60 l14 30 h-88z" fill="url(#b-steel)"/>
+<rect x="14" y="38" width="350" height="234" rx="12" fill="url(#b-bez)" stroke="#59626e"/>
+<rect x="26" y="50" width="326" height="206" rx="4" fill="url(#b-scr)"/>
+<rect x="26" y="50" width="326" height="18" fill="#1b2638"/><circle cx="38" cy="59" r="3.5" fill="#ff6b57"/><circle cx="50" cy="59" r="3.5" fill="#e8cc6a"/><circle cx="62" cy="59" r="3.5" fill="#4cc2a4"/>
+<text x="190" y="63" fill="#8ea2bd" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">school_db.py — Python 3.12</text>
+<g font-family="JetBrains Mono,monospace" font-size="12">
+ <text x="36" y="88"><tspan fill="#ff9d7a">import</tspan><tspan fill="#d7e1ee"> mysql.connector </tspan><tspan fill="#ff9d7a">as</tspan><tspan fill="#d7e1ee"> sqltor</tspan></text>
+ <text x="36" y="110" fill="#d7e1ee">con = sqltor.<tspan fill="#8fc1ff">connect</tspan>(host=<tspan fill="#9ff0d0">"localhost"</tspan>,</text>
+ <text x="36" y="128" fill="#d7e1ee">        user=<tspan fill="#9ff0d0">"root"</tspan>, database=<tspan fill="#9ff0d0">"school"</tspan>)</text>
+ <text x="36" y="150" fill="#d7e1ee">cur = con.<tspan fill="#8fc1ff">cursor</tspan>()</text>
+ <text x="36" y="172" fill="#d7e1ee">cur.<tspan fill="#8fc1ff">execute</tspan>(q, (<tspan fill="#ffd35c">60</tspan>,))</text>
+ <rect class="litB" x="30" y="160" width="230" height="17" rx="3" fill="#e8cc6a" opacity=".2"/>
+ <text x="36" y="194" fill="#d7e1ee">con.<tspan fill="#8fc1ff">commit</tspan>()</text>
+ <text x="36" y="218" fill="#5f7390">&gt;&gt;&gt; cur.rowcount</text>
+ <text x="36" y="240" fill="#7fe0b8">3</text><rect class="cur" x="48" y="229" width="7" height="14" fill="#e8cc6a" opacity=".8"/>
+</g>
+<rect x="70" y="306" width="240" height="16" rx="4" fill="#2d333c" stroke="#59626e"/>
+<path d="M80 314h220" stroke="#59626e" stroke-dasharray="10 4" stroke-width="5"/>
+<!-- the connection: query goes out, rows come back -->
+<path d="M364 150 C 400 150, 420 150, 470 150" stroke="#2b3e5a" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M364 190 C 400 190, 420 190, 470 190" stroke="#2b3e5a" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path class="flowB" d="M366 150 H 560" stroke="#e8cc6a" stroke-width="2.5" fill="none"/>
+<path class="flowB" d="M560 190 H 366" stroke="#4cc2a4" stroke-width="2.5" fill="none"/>
+<g class="qB"><rect x="368" y="139" width="52" height="22" rx="6" fill="#e8cc6a"/><text x="394" y="154" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#0f2347" text-anchor="middle">SQL</text></g>
+<g class="rB"><rect x="512" y="179" width="52" height="22" rx="6" fill="#4cc2a4"/><text x="538" y="194" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#06261e" text-anchor="middle">rows</text></g>
+<text x="466" y="132" fill="#e8cc6a" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" text-anchor="middle">execute()</text>
+<text x="466" y="222" fill="#7fe0b8" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" text-anchor="middle">fetchall()</text>
+<!-- MySQL server rack with the school database -->
+<rect x="566" y="56" width="180" height="244" rx="10" fill="url(#b-rack)" stroke="#4a5568"/>
+<g fill="#0d121b" stroke="#3a4658"><rect x="578" y="68" width="156" height="24" rx="4"/><rect x="578" y="98" width="156" height="24" rx="4"/></g>
+<circle class="litB" cx="592" cy="80" r="4" fill="#4cc2a4"/><circle cx="606" cy="80" r="4" fill="#e8cc6a" opacity=".7"/><circle cx="592" cy="110" r="4" fill="#4cc2a4" opacity=".7"/>
+<path d="M620 80h100M620 110h100" stroke="#2b3647" stroke-width="6" stroke-dasharray="4 3"/>
+<!-- database cylinder -->
+<path d="M590 140 v54 a66 14 0 0 0 132 0 v-54" fill="url(#b-cyl)"/>
+<ellipse cx="656" cy="140" rx="66" ry="14" fill="#5aa3dc"/>
+<path d="M590 167 a66 14 0 0 0 132 0" fill="none" stroke="#9fd0ff" stroke-opacity=".35"/>
+<text x="656" y="174" fill="#e8f3ff" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" text-anchor="middle">school</text>
+<!-- student table card -->
+<rect x="578" y="218" width="156" height="72" rx="5" fill="#fbf7ea"/>
+<rect x="578" y="218" width="156" height="16" rx="5" fill="#e7dfc7"/>
+<rect class="rowB" x="578" y="250" width="156" height="14" fill="#4cc2a4"/>
+<path d="M578 234h156M578 250h156M578 264h156M578 278h156M606 218v72M672 218v72" stroke="#b9af93" stroke-width="1"/>
+<g font-family="JetBrains Mono,monospace" font-size="10" fill="#2a2418">
+ <text x="583" y="230" font-weight="700" fill="#5a4d2e">roll</text><text x="611" y="230" font-weight="700" fill="#5a4d2e">name</text><text x="677" y="230" font-weight="700" fill="#5a4d2e">marks</text>
+ <text x="583" y="246">3</text><text x="611" y="246">Ravi</text><text x="677" y="246">50</text>
+ <text x="583" y="260">7</text><text x="611" y="260">Meera</text><text x="677" y="260">63</text>
+ <text x="583" y="274">12</text><text x="611" y="274">Asha</text><text x="677" y="274">72</text>
+ <text x="583" y="288">25</text><text x="611" y="288">Kabir</text><text x="677" y="288">90</text>
+</g>
+<circle class="litB" cx="728" cy="72" r="0" fill="none"/>
+<text x="190" y="28" class="tB">PYTHON PROGRAM</text><text x="466" y="104" class="tB" style="font-size:11px">CONNECTION · CURSOR</text><text x="656" y="46" class="tB" style="font-size:11px">MYSQL SERVER</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Complete 7 blanks</li><li><b>2</b>Run &amp; trace the connection</li><li><b>3</b>Record rowcounts &amp; graph</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Python editor, connection pipeline and MySQL table views">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="code" role="tab" type="button"><b>Step 1 · Complete the code</b><small>Fill the 7 blanks, then run the tests</small></button>
+   <button class="tab" data-mode="trace" role="tab" type="button"><b>Step 2 · Run &amp; trace the connection</b><small>Watch every query, fetch and commit</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labbar"><span class="py" id="py"><i></i><span id="pyTxt">Python not loaded yet</span></span><span>File card <b class="mono" id="taskId" style="color:#e8cc6a">D-?</b> · your Python really runs (Pyodide) · the MySQL server is a practice SQLite database</span></div>
+
+  <div id="codeMode" class="row2">
+   <div class="panel">
+    <h4><span>school_db.py — your functions</span><span>edit freely</span></h4>
+    <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea></div>
+    <div class="lock" id="lockBox"></div>
+   </div>
+   <div class="panel">
+    <h4><span>Test bench</span><span id="testTag">not run</span></h4>
+    <div class="tools" style="margin-top:0">
+     <button class="btn gold" id="runTests" type="button">▶ Run tests</button>
+     <button class="btn ghost" id="hintBtn" type="button">💡 Hint</button>
+     <button class="btn ghost" id="resetCode" type="button">↺ Reset code</button>
+    </div>
+    <div class="hintbox" id="hints" hidden></div>
+    <ul class="tests" id="tests"></ul>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+    <h4 style="margin-top:12px"><span>Program output (tests)</span></h4>
+    <pre id="tout" style="font:13px/1.5 'JetBrains Mono',monospace;background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:8px 10px;min-height:48px;max-height:180px;overflow:auto;white-space:pre-wrap;color:#cfe3d5"></pre>
+    <h4 style="margin-top:12px"><span>Records on this file card</span><span id="cardTag"></span></h4>
+    <div class="rcw"><table class="rc" id="cardRecs"></table></div>
+    <p class="note" style="color:#93a6bf;margin-top:6px" id="cardNote"></p>
+   </div>
+  </div>
+
+  <div id="traceMode" hidden>
+   <div class="panel">
+    <h4><span id="opNow">Operation – of 8</span><span id="stepNow">step 0 / 0</span></h4>
+    <div class="cardops" id="cardOps"></div>
+    <div class="tools" style="margin:0 0 10px">
+     <button class="btn gold" id="runTrace" type="button">▶ Run &amp; record trace</button>
+     <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+     <span style="flex:1"></span>
+     <button class="btn ghost" id="newTask" type="button">↺ New file card</button>
+    </div>
+    <div class="msg" id="msg2" aria-live="polite" style="margin:0 0 8px"></div>
+    <div class="ctrl" id="ctrl">
+     <button type="button" data-a="op-" aria-label="Previous query, fetch or reading point">⏮ event</button>
+     <button type="button" data-a="ln-" aria-label="Previous step">◀ step</button>
+     <button type="button" data-a="play" class="play" id="playBtn" aria-label="Play">▶ play</button>
+     <button type="button" data-a="ln+" aria-label="Next step">step ▶</button>
+     <button type="button" data-a="op+" aria-label="Next query, fetch or reading point">event ⏭</button>
+    </div>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Trace step">
+    <div class="now"><span>Next line to run:</span><span class="mono" id="nowLine">—</span></div>
+    <div class="rpoint" id="rpoint" hidden></div>
+   </div>
+   <div class="panel" style="margin-top:12px">
+     <h4><span>Connection pipeline</span><span id="pipeTag"></span></h4>
+     <div class="pipe" id="pipe">
+      <div class="node" id="nPy"><b>Python program</b><span class="st" id="sPy">—</span></div>
+      <div class="arw"><span class="go" id="aGo1">→</span><span class="bk" id="aBk1">←</span></div>
+      <div class="node" id="nCon"><b>con · connection</b><span class="st" id="sCon">—</span></div>
+      <div class="arw"><span class="go" id="aGo2">→</span><span class="bk" id="aBk2">←</span></div>
+      <div class="node" id="nCur"><b>cur · cursor</b><span class="st" id="sCur">—</span></div>
+      <div class="arw"><span class="go" id="aGo3">→</span><span class="bk" id="aBk3">←</span></div>
+      <div class="node" id="nSrv"><b>MySQL server</b><span class="st" id="sSrv">—</span></div>
+     </div>
+     <div class="sqlnow" id="sqlNow">cur.statement: —</div>
+   </div>
+   <div class="tgrid">
+    <div style="min-width:0">
+     <div class="panel">
+      <h4><span>Code (current line highlighted)</span><span>arrow keys step</span></h4>
+      <div class="cv" id="cv" tabindex="0" aria-label="Program trace"><ol id="cvl"></ol></div>
+      <div class="swipe">⟷ swipe the code sideways for long lines</div>
+     </div>
+     <div class="panel" style="margin-top:12px">
+      <h4><span>Console (output so far)</span><span id="conTag"></span></h4>
+      <pre id="con"></pre>
+     </div>
+    </div>
+    <div class="panel memp">
+     <h4><span>Cursor’s result set (rows waiting to be fetched)</span><span id="rsTag"></span></h4>
+     <div class="shwrap"><table class="sh" id="rset"></table></div>
+     <h4 style="margin-top:12px"><span>student — as your connection sees it</span><span id="seenTag"></span></h4>
+     <div class="shwrap"><table class="sh" id="seen"></table></div>
+     <h4 style="margin-top:12px"><span>student — stored on the server (committed)</span><span id="storedTag"></span></h4>
+     <div class="shwrap"><table class="sh" id="stored"></table></div>
+     <div class="swipe">⟷ swipe the tables sideways if they are cut off</div>
+     <div class="leg"><span><i style="background:rgba(76,194,164,.55)"></i>inserted, not committed</span><span><i style="background:rgba(232,204,106,.55)"></i>changed, not committed</span><span><i style="background:rgba(255,107,87,.5)"></i>deleted by your connection, still stored</span><span><i style="background:rgba(232,204,106,.35)"></i>next row to fetch</span></div>
+     <div class="frames" id="frames"></div>
+     <table class="locals" id="locals"></table>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 8</span></h2>
+  <p class="lead">One row for each operation of the file card. <b>Printed value</b> is the number the program printed for it (copy it from the console). The other two you read yourself at the operation’s <b>reading point</b> — the moment just after its <span class="mono">print()</span> line has run (Step 2 stops there when you press <b>event ⏭</b>): count the rows in <b>student — as your connection sees it</b> and in <b>student — stored on the server</b>. Write 0 if the table is empty.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Op</th><th>What the file card does</th><th>Printed value<br>(rowcount)</th><th>Rows your connection<br>sees</th><th>Rows stored on<br>the server</th><th>Not yet committed<br>= seen − stored</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <div class="swipe">⟷ swipe the table sideways</div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">The first graph is drawn from your table once all eight rows have both row counts. The second is drawn from the file card’s records, so you can predict each rowcount before you trace.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="600" height="450"></canvas><figcaption><b>Rows in student after each operation.</b> Gold: what your connection sees. Blue: what the server has stored. Where they differ, a change is waiting for <span class="mono">commit()</span> — the shaded gap. Read the size of the gap and see what <span class="mono">close()</span> does to it.</figcaption></figure>
+   <figure><canvas id="g2" width="600" height="450"></canvas><figcaption><b>Marks of each student before (light) and after (solid) the UPDATE.</b> Count the bars below each dashed line: that is how many rows the WHERE clause matches — compare with the rowcounts in your table.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Rows inserted (op 1)</small><b id="rI">—</b></div>
+   <div class="rbox"><small>Rows changed by UPDATE (op 3)</small><b id="rU">—</b></div>
+   <div class="rbox"><small>Rows with marks ≥ cut-off (op 4)</small><b id="rC">—</b></div>
+   <div class="rbox"><small>Rows brought back by rollback on close</small><b id="rL">—</b></div>
+   <div class="rbox"><small>Rows on the server at the end</small><b id="rF">—</b></div>
+   <div class="rbox"><small>Largest uncommitted gap (graph)</small><b id="rG">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>What Python and the server actually did</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual readings</button><span class="note" id="err"></span></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To write a Python program that connects to a MySQL database <code>school</code> using <code>mysql.connector</code> and, through a cursor, (a) inserts student records [roll, name, city, marks] into a table, (b) updates the marks of students below a limit, (c) displays the records using <code>fetchall()</code> and counts matching records using <code>fetchone()</code>, and (d) deletes records — observing <code>rowcount</code> after each statement and the effect of <code>commit()</code>.</p>
+    <h3>Requirements</h3>
+    <p>A computer or phone with a web browser; Python 3 (here Python 3.12 running in the browser through Pyodide); the <code>mysql.connector</code> interface; the records, password and conditions on this session’s file card. In this lab the MySQL server is replaced by a practice database (SQLite, through sql.js) behind a small <code>mysql.connector</code>-compatible module — see Limitations.</p>
+    <h3>Theory</h3>
+    <p>A Python program and a MySQL database are separate programs. The program sends SQL to the server and gets rows back through a <b>connection</b>. In CBSE practicals this is done with the <code>mysql.connector</code> package (installed with <code>pip install mysql-connector-python</code>).</p>
+    <ol>
+     <li><b>Import:</b> <code>import mysql.connector as sqltor</code></li>
+     <li><b>Connect:</b> <code>con = sqltor.connect(host="localhost", user="root", passwd="…", database="school")</code> returns a <b>connection object</b>. <code>con.is_connected()</code> returns True while it is open.</li>
+     <li><b>Cursor:</b> <code>cur = con.cursor()</code> makes a <b>cursor object</b>. It sends a query and holds the <b>result set</b> — the rows the server sent back — until you fetch them.</li>
+     <li><b>Execute:</b> <code>cur.execute(query)</code> or <code>cur.execute(query, values)</code>. Each <code>%s</code> in the query is replaced, in order, by one value from the tuple <code>values</code>; strings are quoted for you. A single value still needs a tuple: <code>(cutoff,)</code>, because <code>(cutoff)</code> is just the number.</li>
+     <li><b>Fetch</b> (after SELECT): <code>fetchone()</code> gives the next row as a tuple, or <code>None</code> when no rows are left; <code>fetchall()</code> gives a list of all the remaining rows; <code>fetchmany(n)</code> gives a list of at most n rows.</li>
+     <li><b>Commit:</b> INSERT, UPDATE and DELETE are only <b>pending</b> until <code>con.commit()</code>. Until then your own connection sees the change, but the server has not stored it; <code>con.rollback()</code> — or closing the connection — throws it away.</li>
+     <li><b>Close:</b> <code>con.close()</code> ends the connection.</li>
+    </ol>
+    <div class="mt"><table class="modes">
+     <tr><th>After …</th><th>cur.rowcount is</th></tr>
+     <tr><td>INSERT / UPDATE / DELETE</td><td>the number of rows inserted, changed or deleted</td></tr>
+     <tr><td>SELECT, before any fetch</td><td>0 (−1 if you connect with use_pure=True)</td></tr>
+     <tr><td>each fetchone() that returns a row</td><td>goes up by 1</td></tr>
+     <tr><td>fetchall()</td><td>goes up by the number of rows returned</td></tr>
+     <tr><td>CREATE TABLE</td><td>0</td></tr>
+    </table></div>
+    <p class="eq">rowcount after a SELECT = rows fetched so far &nbsp;·&nbsp; rows stored = rows seen − changes not yet committed</p>
+    <p><b>Why commit() matters.</b> <code>mysql.connector</code> starts with autocommit <b>off</b>, so the first INSERT, UPDATE or DELETE opens a <b>transaction</b>. Everything until <code>commit()</code> belongs to it. If the program ends, crashes or calls <code>close()</code> first, the server rolls the transaction back and the table is exactly as it was. A CREATE TABLE (or any other DDL statement) commits implicitly.</p>
+    <p><b>Unread result found.</b> Rows of a SELECT wait in the result set. If you call <code>execute()</code> again before reading them all, the connector stops with <code>InternalError: Unread result found</code>. Fetch every row (loop until <code>fetchone()</code> gives None, or use <code>fetchall()</code>) before the next query.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Read the starter program. The five functions <code>open_db()</code>, <code>add_student()</code>, <code>raise_marks()</code>, <code>show_all()</code> and <code>count_at_least()</code> have seven blanks <code>___</code>.</li>
+     <li>Fill each blank with the right connector function, cursor method, attribute or value.</li>
+     <li>Press <b>Run tests</b>. Your code really runs in Python against a test table; read any error (for example <code>ProgrammingError</code> or <code>AttributeError</code>) and its line number, correct the code and run again until every test passes.</li>
+     <li>Open Step 2 and press <b>Run &amp; record trace</b>. The locked file card connects with its password, creates the table, inserts its six records, displays them, raises marks, counts a cut-off, deletes rows <b>without</b> commit, closes, reconnects, deletes again <b>with</b> commit and displays the table.</li>
+     <li>Step through the trace with <b>event ⏭</b>. Watch the SQL being sent, the result set being fetched row by row, and the two views of the table: what your connection sees and what the server has stored.</li>
+     <li>At each operation’s reading point, copy the printed value from the console and count the rows in both table views. Enter them in the observation table.</li>
+     <li>Press <b>Check my table</b>, correct any flagged readings, study the graphs and compare with the actual readings.</li>
+    </ol>
+    <h3>Program (complete version)</h3>
+    <pre class="py3">import mysql.connector as sqltor
+
+def open_db(pwd):
+    con = sqltor.connect(host="localhost", user="root",
+                         passwd=pwd, database="school")
+    return con
+
+def add_student(con, rec):
+    cur = con.cursor()
+    q = "INSERT INTO student VALUES (%s, %s, %s, %s)"
+    cur.execute(q, rec)
+    con.commit()
+    return cur.rowcount
+
+def raise_marks(con, limit, extra):
+    cur = con.cursor()
+    q = "UPDATE student SET marks = marks + %s WHERE marks &lt; %s"
+    cur.execute(q, (extra, limit))
+    con.commit()
+    return cur.rowcount
+
+def show_all(con):
+    cur = con.cursor()
+    cur.execute("SELECT * FROM student ORDER BY roll")
+    data = cur.fetchall()
+    for row in data:
+        print(row)
+    return cur.rowcount
+
+def count_at_least(con, cutoff):
+    cur = con.cursor()
+    q = "SELECT name, marks FROM student WHERE marks &gt;= %s"
+    cur.execute(q, (cutoff,))
+    row = cur.fetchone()
+    while row is not None:
+        row = cur.fetchone()
+    return cur.rowcount</pre>
+    <p class="note">Shown for revision. Try the lab before you look.</p>
+    <p>The same query can also be built with <code>format()</code> or an f-string, for example <code>"… WHERE marks &lt; {}".format(limit)</code>. The <code>%s</code> form is safer: the connector quotes each value itself, so a value can never change the meaning of the query.</p>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Call <code>con.commit()</code> after every INSERT, UPDATE or DELETE that must be saved. Without it the change is lost when the connection closes.</li>
+     <li>Pass values as a tuple: <code>(x,)</code> for one value. Do not put quotes around <code>%s</code> in the query; the connector adds them.</li>
+     <li>Write <code>rowcount</code> without brackets — it is an attribute, not a method.</li>
+     <li>Fetch all the rows of one SELECT before running the next query on the same connection.</li>
+     <li>Use the correct host, user, password and database name; a wrong password gives error 1045 and a wrong database error 1049.</li>
+     <li>Close the connection at the end with <code>con.close()</code>.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>Your Python code really runs (Python 3.12 in Pyodide), but no MySQL server can run in a browser. The tables live in SQLite (sql.js), and a small module in this page provides <code>mysql.connector.connect()</code>, cursors, <code>commit()</code>, <code>rollback()</code>, rowcount and the common MySQL error numbers. SQL is carried out by SQLite, so MySQL-only features (AUTO_INCREMENT, DATE functions, users and privileges) are not available.</li>
+     <li>The practice server accepts one open connection at a time.</li>
+     <li>For an UPDATE that sets a column to the value it already has, MySQL does not count the row in rowcount; this practice server does. Whole-number DECIMAL or FLOAT values print without “.0”.</li>
+     <li>The trace follows only the lines in the editor; a call such as <code>fetchall()</code> runs in one step. A run is stopped after 6000 steps so an endless loop cannot freeze the page.</li>
+     <li>The first run downloads Python and SQLite (a few megabytes), so it needs an internet connection. The database lives in the browser’s memory and is reset on every run.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about Python–MySQL connectivity. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 Class 12 CS mock papers</a></li>
+   <li><a href="../../../chapters/database-sql-12.html">📝 Database &amp; SQL chapter quiz</a></li>
+   <li><a href="../../../resources/cs-xii.html">📘 Class 11 &amp; 12 CS portal</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-71.html">🧪 SQL SELECT &amp; WHERE (Lab 71)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-74.html">🧪 SQL aggregate functions (Lab 74)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-76.html">🧪 SQL joins (Lab 76)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-54.html">🧪 CSV files in Python (Lab 54)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script type="text/x-python" id="pyh">
+import sys, io, json, traceback, types, re
+from js import labsql
+
+# ───────── a mysql.connector-compatible module over the practice server ─────────
+VER = [0]          # changes whenever the database or a connection changes
+OPEN = {}          # the one open connection (key "c")
+COMM = {}          # db name -> committed snapshot of its tables
+LAST = [None]      # the cursor that ran the latest execute()
+SERIAL = [0]
+DROPPED = [False]  # program ended with an uncommitted transaction
+PWD = ["tiger"]
+
+class Error(Exception):
+    def __init__(self, msg=None, errno=None, sqlstate=None):
+        self.msg = msg
+        self.errno = -1 if errno is None else errno
+        self.sqlstate = sqlstate
+        Exception.__init__(self, msg)
+    def __str__(self):
+        if self.errno != -1 and self.sqlstate:
+            return "%d (%s): %s" % (self.errno, self.sqlstate, self.msg)
+        if self.errno != -1:
+            return "%d: %s" % (self.errno, self.msg)
+        return str(self.msg)
+
+class InterfaceError(Error): pass
+class DatabaseError(Error): pass
+class InternalError(DatabaseError): pass
+class OperationalError(DatabaseError): pass
+class ProgrammingError(DatabaseError): pass
+class IntegrityError(DatabaseError): pass
+class DataError(DatabaseError): pass
+class NotSupportedError(DatabaseError): pass
+
+def _raw(db, sql):
+    r = json.loads(labsql.run(db, sql))
+    if not r["ok"]:
+        raise _mapped(db, sql, r["err"])
+    return r
+
+def _snap(db):
+    if not labsql.has(db):
+        return {}
+    out = {}
+    for (t,) in _raw(db, "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")["rows"]:
+        r = _raw(db, 'SELECT * FROM "%s"' % t)
+        rows = sorted(r["rows"], key=lambda x: (x[0] is None, str(type(x[0])), x[0] if x[0] is not None else 0))
+        out[t] = {"c": r["cols"], "r": rows}
+    return out
+
+def _lit(v):
+    if v is None:
+        return "NULL"
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    if isinstance(v, str):
+        return "'" + v.replace("'", "''") + "'"
+    raise ProgrammingError("Failed processing format-parameters; Python '%s' cannot be converted to a MySQL type" % type(v).__name__)
+
+def _subst(op, params):
+    if not params:
+        return op
+    if isinstance(params, dict):
+        def rep(m):
+            k = m.group(1)
+            if k not in params:
+                raise ProgrammingError("Not enough parameters for the SQL statement")
+            return _lit(params[k])
+        return re.sub(r"%\((\w+)\)s", rep, op)
+    if not isinstance(params, (list, tuple)):
+        raise ProgrammingError("Could not process parameters: %s(%s), it must be of type list, tuple or dict" % (type(params).__name__, params))
+    vals = [_lit(v) for v in params]
+    i = [0]
+    def rep(m):
+        if i[0] >= len(vals):
+            raise ProgrammingError("Not enough parameters for the SQL statement")
+        i[0] += 1
+        return vals[i[0] - 1]
+    out = re.sub(r"%s", rep, op)
+    if i[0] != len(vals):
+        raise ProgrammingError("Not all parameters were used in the SQL statement")
+    return out
+
+def _semis(s):
+    q = None
+    for ch in s:
+        if q:
+            if ch == q:
+                q = None
+        elif ch in "'\"`":
+            q = ch
+        elif ch == ";":
+            return True
+    return False
+
+def _mapped(db, sql, msg):
+    m = re.match(r"no such table: (?:\w+\.)?(\w+)", msg)
+    if m:
+        return ProgrammingError("Table '%s.%s' doesn't exist" % (db, m.group(1)), 1146, "42S02")
+    m = re.match(r"table \"?(\w+)\"? already exists", msg)
+    if m:
+        return ProgrammingError("Table '%s' already exists" % m.group(1), 1050, "42S01")
+    m = re.match(r"no such column: (\S+)", msg)
+    if m:
+        c = m.group(1).split(".")[-1]
+        w = re.search(r"\bwhere\b", sql, re.I)
+        place = "where clause" if (w and re.search(r"\b%s\b" % re.escape(c), sql[w.end():])) else "field list"
+        return ProgrammingError("Unknown column '%s' in '%s'" % (c, place), 1054, "42S22")
+    m = re.match(r'near "(.*?)": syntax error', msg, re.S)
+    if m or "incomplete input" in msg:
+        tok = m.group(1) if m else ""
+        p = sql.find(tok) if tok else len(sql)
+        near = sql[p:p + 80] if p >= 0 else tok
+        return ProgrammingError("You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '%s' at line 1" % near, 1064, "42000")
+    m = re.match(r"UNIQUE constraint failed: (\w+)\.(\w+)", msg)
+    if m:
+        t, c = m.group(1), m.group(2)
+        val = None
+        mi = re.match(r"\s*INSERT\s+INTO\s+`?\w+`?\s+VALUES\s*\((.*)\)\s*$", sql, re.I | re.S)
+        try:
+            info = json.loads(labsql.run(db, 'PRAGMA table_info("%s")' % t))["rows"]
+            idx = [r[1] for r in info].index(c)
+            if mi:
+                parts = [x.strip().strip("'") for x in re.split(r",(?=(?:[^']*'[^']*')*[^']*$)", mi.group(1))]
+                val = parts[idx]
+        except Exception:
+            pass
+        return IntegrityError(("Duplicate entry '%s' for key '%s.PRIMARY'" % (val, t)) if val is not None else ("Duplicate entry for key '%s.PRIMARY'" % t), 1062, "23000")
+    m = re.match(r"NOT NULL constraint failed: \w+\.(\w+)", msg)
+    if m:
+        return IntegrityError("Column '%s' cannot be null" % m.group(1), 1048, "23000")
+    if re.search(r"has \d+ columns but \d+ values were supplied|\d+ values for \d+ columns", msg):
+        return DataError("Column count doesn't match value count at row 1", 1136, "21S01")
+    return DatabaseError("practice server: " + msg)
+
+class MySQLCursor:
+    def __init__(self, con):
+        self._con = con
+        self._rows = None
+        self._p = 0
+        self._unread = False
+        self._rc = -1
+        self.description = None
+        self.statement = None
+        self.column_names = ()
+        self._closed = False
+        self._kind = ""
+
+    @property
+    def rowcount(self):
+        return self._rc
+
+    def _result(self, cols, rows):
+        self.description = tuple((c, None, None, None, None, None, 1) for c in cols)
+        self.column_names = tuple(cols)
+        self._rows = [tuple(r) for r in rows]
+        self._p = 0
+        self._rc = 0
+        self._unread = True
+        self._con._uc = self
+
+    def execute(self, operation, params=None, multi=False):
+        con = self._con
+        if self._closed or con is None or not con._open:
+            raise ProgrammingError("Cursor is not connected", 2055)
+        if not operation:
+            return None
+        con._check_unread()
+        sql = _subst(str(operation), params)
+        self.statement = sql
+        s = sql.strip()
+        while s.endswith(";"):
+            s = s[:-1].rstrip()
+        if _semis(s):
+            raise ProgrammingError("This practice server runs one SQL statement per execute(): remove the extra statement after ';'")
+        self._rows = None
+        self._p = 0
+        self._unread = False
+        self.description = None
+        self.column_names = ()
+        self._rc = -1
+        LAST[0] = self
+        try:
+            con._dispatch(self, s)
+        finally:
+            VER[0] += 1
+            con._after()
+        return None
+
+    def _check(self):
+        if self._closed:
+            raise ProgrammingError("Cursor is not connected", 2055)
+        if self._rows is None:
+            raise InterfaceError("No result set to fetch from")
+
+    def _done(self):
+        self._unread = False
+        if self._con is not None and self._con._uc is self:
+            self._con._uc = None
+
+    def fetchone(self):
+        self._check()
+        VER[0] += 1
+        if self._p < len(self._rows):
+            r = self._rows[self._p]
+            self._p += 1
+            self._rc += 1
+            if self._p == len(self._rows):
+                self._done()
+            return r
+        self._done()
+        return None
+
+    def fetchmany(self, size=1):
+        self._check()
+        VER[0] += 1
+        out = self._rows[self._p:self._p + size]
+        self._p += len(out)
+        self._rc += len(out)
+        if self._p >= len(self._rows):
+            self._done()
+        return out
+
+    def fetchall(self):
+        self._check()
+        VER[0] += 1
+        out = self._rows[self._p:]
+        self._p = len(self._rows)
+        self._rc += len(out)
+        self._done()
+        return out
+
+    def __iter__(self):
+        while True:
+            r = self.fetchone()
+            if r is None:
+                return
+            yield r
+
+    def close(self):
+        if self._closed or self._con is None:
+            return False
+        self._con._check_unread()
+        self._closed = True
+        VER[0] += 1
+        return True
+
+class MySQLConnection:
+    def __init__(self, database):
+        SERIAL[0] += 1
+        self.n = SERIAL[0]
+        self.database = database
+        self._open = True
+        self._tx = False
+        self._uc = None
+        self.autocommit = False
+
+    def _check_unread(self):
+        if self._uc is not None and self._uc._unread:
+            raise InternalError("Unread result found")
+
+    def is_connected(self):
+        if not self._open:
+            return False
+        self._check_unread()
+        return True
+
+    def cursor(self, *a, **k):
+        if not self._open:
+            raise OperationalError("MySQL Connection not available.")
+        self._check_unread()
+        return MySQLCursor(self)
+
+    def _need_db(self):
+        if not self.database:
+            raise ProgrammingError("No database selected", 1046, "3D000")
+        return self.database
+
+    def _begin(self):
+        if not self._tx:
+            _raw(self.database, "BEGIN")
+            self._tx = True
+
+    def _end(self, how):
+        if self._tx:
+            _raw(self.database, how)
+            self._tx = False
+
+    def commit(self):
+        if not self._open:
+            raise OperationalError("MySQL Connection not available.")
+        self._check_unread()
+        self._end("COMMIT")
+        VER[0] += 1
+        self._after()
+
+    def rollback(self):
+        if not self._open:
+            raise OperationalError("MySQL Connection not available.")
+        if self._uc is not None:
+            self._uc._done()
+        self._end("ROLLBACK")
+        VER[0] += 1
+        self._after()
+
+    def close(self):
+        if not self._open:
+            return
+        if self._uc is not None:
+            self._uc._done()
+        self._end("ROLLBACK")
+        self._open = False
+        OPEN.pop("c", None)
+        VER[0] += 1
+        self._after()
+
+    disconnect = close
+
+    def _after(self):
+        if self.database and not self._tx:
+            COMM[self.database] = _snap(self.database)
+
+    def _dispatch(self, cur, s):
+        w = (re.match(r"[A-Za-z]+", s.lstrip("( ")) or [""])[0].upper()
+        if w in ("CREATE", "DROP") and re.match(r"(CREATE|DROP)\s+(DATABASE|SCHEMA)\b", s, re.I):
+            self._end("COMMIT")
+            m = re.match(r"(CREATE|DROP)\s+(?:DATABASE|SCHEMA)\s+(IF\s+(?:NOT\s+)?EXISTS\s+)?`?(\w+)`?$", s, re.I)
+            if not m:
+                raise ProgrammingError("You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '%s' at line 1" % s[:80], 1064, "42000")
+            name, ifx = m.group(3), bool(m.group(2))
+            if m.group(1).upper() == "CREATE":
+                if labsql.has(name):
+                    if not ifx:
+                        raise DatabaseError("Can't create database '%s'; database exists" % name, 1007, "HY000")
+                    cur._rc = 0
+                else:
+                    labsql.mkdb(name)
+                    cur._rc = 1
+            else:
+                if not labsql.has(name):
+                    if not ifx:
+                        raise DatabaseError("Can't drop database '%s'; database doesn't exist" % name, 1008, "HY000")
+                    cur._rc = 0
+                else:
+                    labsql.dropdb(name)
+                    COMM.pop(name, None)
+                    if self.database == name:
+                        self.database = None
+                    cur._rc = 0
+            return
+        if w == "USE":
+            m = re.match(r"USE\s+`?(\w+)`?$", s, re.I)
+            name = m.group(1) if m else ""
+            if not labsql.has(name):
+                raise ProgrammingError("Unknown database '%s'" % name, 1049, "42000")
+            self._end("COMMIT")
+            self.database = name
+            cur._rc = 0
+            return
+        if w == "SHOW":
+            if re.match(r"SHOW\s+DATABASES$", s, re.I):
+                names = json.loads(labsql.dbs())
+                cur._result(["Database"], [[n] for n in names])
+                return
+            if re.match(r"SHOW\s+TABLES$", s, re.I):
+                db = self._need_db()
+                rows = _raw(db, "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")["rows"]
+                cur._result(["Tables_in_" + db], rows)
+                return
+            raise ProgrammingError("This practice server understands SHOW DATABASES and SHOW TABLES only")
+        if w in ("DESC", "DESCRIBE"):
+            m = re.match(r"DESC(?:RIBE)?\s+`?(\w+)`?$", s, re.I)
+            db = self._need_db()
+            info = _raw(db, 'PRAGMA table_info("%s")' % (m.group(1) if m else ""))["rows"] if m else []
+            if not info:
+                raise ProgrammingError("Table '%s.%s' doesn't exist" % (db, m.group(1) if m else "?"), 1146, "42S02")
+            rows = [[r[1], (r[2] or "").lower(), "NO" if (r[3] or r[5]) else "YES", "PRI" if r[5] else "", r[4], ""] for r in info]
+            cur._result(["Field", "Type", "Null", "Key", "Default", "Extra"], rows)
+            return
+        if w in ("START", "BEGIN"):
+            self._need_db()
+            self._end("COMMIT")
+            self._begin()
+            cur._rc = 0
+            return
+        if w == "COMMIT":
+            self._end("COMMIT")
+            cur._rc = 0
+            return
+        if w == "ROLLBACK":
+            self._end("ROLLBACK")
+            cur._rc = 0
+            return
+        db = self._need_db()
+        if w in ("CREATE", "DROP", "ALTER", "TRUNCATE", "RENAME"):
+            self._end("COMMIT")            # DDL commits implicitly
+            if w == "TRUNCATE":
+                m = re.match(r"TRUNCATE\s+(?:TABLE\s+)?`?(\w+)`?$", s, re.I)
+                if not m:
+                    raise ProgrammingError("You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '%s' at line 1" % s[:80], 1064, "42000")
+                _raw(db, 'DELETE FROM "%s"' % m.group(1))
+            else:
+                _raw(db, s)
+            cur._rc = 0
+            return
+        if w in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
+            if not self.autocommit:
+                self._begin()
+            r = _raw(db, s)
+            cur._rc = r["ch"]
+            return
+        if w in ("SELECT", "WITH", "VALUES"):
+            r = _raw(db, s)
+            cur._result(r["cols"], r["rows"])
+            return
+        raise ProgrammingError("You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '%s' at line 1" % s[:80], 1064, "42000")
+
+def connect(*args, **kw):
+    host = kw.get("host", "127.0.0.1")
+    user = kw.get("user", kw.get("username", ""))
+    pwd = kw.get("passwd", kw.get("password", ""))
+    db = kw.get("database", kw.get("db"))
+    if str(host) not in ("localhost", "127.0.0.1"):
+        raise DatabaseError("Unknown MySQL server host '%s'" % host, 2005, "HY000")
+    if user != "root" or pwd != PWD[0]:
+        raise ProgrammingError("Access denied for user '%s'@'localhost' (using password: %s)" % (user, "YES" if pwd else "NO"), 1045, "28000")
+    if db is not None and not labsql.has(str(db)):
+        raise ProgrammingError("Unknown database '%s'" % db, 1049, "42000")
+    if "c" in OPEN:
+        raise RuntimeError("This practice server accepts one open connection at a time: call close() on the first connection before connecting again")
+    con = MySQLConnection(str(db) if db is not None else None)
+    if kw.get("autocommit"):
+        con.autocommit = True
+    OPEN["c"] = con
+    VER[0] += 1
+    con._after()
+    return con
+
+_err_mod = types.ModuleType("mysql.connector.errors")
+_conn_mod = types.ModuleType("mysql.connector")
+for _n, _v in list(globals().items()):
+    if isinstance(_v, type) and issubclass(_v, Exception) and _v.__module__ == __name__:
+        setattr(_err_mod, _n, _v)
+        setattr(_conn_mod, _n, _v)
+_conn_mod.connect = connect
+_conn_mod.errors = _err_mod
+_conn_mod.MySQLConnection = MySQLConnection
+_my_mod = types.ModuleType("mysql")
+_my_mod.connector = _conn_mod
+sys.modules["mysql"] = _my_mod
+sys.modules["mysql.connector"] = _conn_mod
+sys.modules["mysql.connector.errors"] = _err_mod
+
+# ───────── lab harness ─────────
+TABLE = "CREATE TABLE student (roll INT PRIMARY KEY, name VARCHAR(20), city VARCHAR(20), marks INT)"
+
+def lab_setup(pwd=None):
+    if pwd:
+        PWD[0] = pwd
+    OPEN.clear()
+    COMM.clear()
+    LAST[0] = None
+    DROPPED[0] = False
+    SERIAL[0] = 0
+    labsql.reset()
+    COMM["school"] = {}
+    VER[0] += 1
+    return "ok"
+
+def _closeall():
+    c = OPEN.get("c")
+    if c is not None:
+        c.close()
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() is not needed in this lab: the file card supplies the values")
+
+def _err(e):
+    if isinstance(e, SyntaxError):
+        return {"msg": "SyntaxError: %s (line %s)" % (e.msg, e.lineno), "line": e.lineno}
+    tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<lab>"]
+    ln = tb[-1].lineno if tb else None
+    name = type(e).__name__
+    if isinstance(e, Error):
+        name = "mysql.connector.errors." + name
+    return {"msg": "%s: %s" % (name, e) + (" (line %d)" % ln if ln else ""), "line": ln}
+
+def _r(v):
+    if isinstance(v, MySQLConnection):
+        if not v._open:
+            return "<MySQLConnection #%d · closed>" % v.n
+        return "<MySQLConnection #%d to '%s' · open%s>" % (v.n, v.database, " · uncommitted changes" if v._tx else "")
+    if isinstance(v, MySQLCursor):
+        return "<MySQLCursor rowcount=%d%s>" % (v._rc, " · closed" if v._closed else "")
+    r = repr(v)
+    return r if len(r) <= 120 else r[:117] + "..."
+
+def lab_trace(src, limit=6000):
+    ev, tv, tvi = [], [], {}
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    try:
+        code = compile(src, "<lab>", "exec")
+    except SyntaxError as e:
+        return json.dumps({"ok": False, "err": _err(e), "ev": [], "tv": [], "out": "", "dropped": False})
+    cache = {"v": None, "sv": -1, "cv": -1}
+
+    def tid(obj):
+        key = json.dumps(obj, sort_keys=True)
+        if key not in tvi:
+            tvi[key] = len(tv)
+            tv.append(obj)
+        return tvi[key]
+
+    def state():
+        if cache["v"] != VER[0]:
+            c = OPEN.get("c")
+            cache["sv"] = tid(_snap(c.database)) if (c is not None and c.database) else -1
+            cache["cv"] = tid(COMM.get("school", {}))
+            cache["v"] = VER[0]
+        c = OPEN.get("c")
+        cn = {"n": c.n, "db": c.database, "tx": c._tx, "ac": c.autocommit} if c is not None else None
+        k = LAST[0]
+        cs = None
+        if k is not None:
+            cs = {"s": k.statement, "rc": k._rc, "cols": list(k.column_names), "rows": [list(x) for x in k._rows] if k._rows is not None else None,
+                  "p": k._p, "u": k._unread, "x": k._closed or not k._con._open}
+        return cache["sv"], cache["cv"], cn, cs
+
+    def snap(frame, kind, arg=None):
+        calls = []
+        f = frame
+        while f is not None and f.f_code.co_filename == "<lab>":
+            calls.append(f.f_code.co_name)
+            f = f.f_back
+        loc = []
+        for k, v in frame.f_locals.items():
+            if k.startswith("__") or isinstance(v, types.ModuleType) or (callable(v) and not isinstance(v, (MySQLConnection, MySQLCursor))):
+                continue
+            loc.append([k, _r(v)])
+        m = frame
+        while m.f_back is not None and m.f_back.f_code.co_filename == "<lab>":
+            m = m.f_back
+        sv, cv, cn, cs = state()
+        e = {"l": frame.f_lineno, "k": kind, "c": calls[::-1], "o": len(out.getvalue()), "v": loc, "sv": sv, "cv": cv, "cn": cn, "cs": cs, "q": VER[0],
+             "ml": m.f_lineno if m.f_code.co_name == "<module>" else None}
+        if kind == "return":
+            e["r"] = _r(arg)
+        ev.append(e)
+        if len(ev) > limit:
+            raise RuntimeError("stopped after %d steps: check for an endless loop" % limit)
+
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event in ("line", "return"):
+            snap(frame, event, arg)
+        return tr
+
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    sys.settrace(tr)
+    try:
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    c = OPEN.get("c")
+    if c is not None:
+        DROPPED[0] = bool(c._tx)
+        c.close()                   # the program ended: the server drops the connection
+    sv, cv, cn, cs = state()
+    ev.append({"l": None, "k": "end", "c": [], "o": len(out.getvalue()), "v": [], "sv": sv, "cv": cv, "cn": cn, "cs": cs, "q": VER[0], "ml": None})
+    return json.dumps({"ok": err is None, "err": err, "ev": ev, "tv": tv, "out": out.getvalue(), "dropped": DROPPED[0]})
+
+B = [(3, "Ravi", "Goa", 45), (7, "Meera", "Agra", 58), (12, "Asha", "Pune", 72), (25, "Kabir", "Surat", 90), (31, "Riya", "Kochi", 59)]
+
+def _fresh(rows):
+    _closeall()
+    labsql.reset()
+    _raw("school", TABLE)
+    for r in rows:
+        _raw("school", "INSERT INTO student VALUES (%s, %s, %s, %s)" % tuple(_lit(x) for x in r))
+    COMM["school"] = _snap("school")
+
+def _stored():
+    _closeall()
+    return [tuple(x) for x in _snap("school").get("student", {"r": []})["r"]]
+
+def lab_test(arg):
+    a = json.loads(arg)
+    src = a["src"]
+    lab_setup(a["pwd"])
+    pwd = a["pwd"]
+    out = io.StringIO()
+    g = {"__name__": "lab_test", "input": _no_input}
+    res = []
+    cnt = [0]
+
+    def guard(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line":
+            cnt[0] += 1
+            if cnt[0] > 20000:
+                raise RuntimeError("stopped after 20000 steps: check for an endless loop")
+        return guard
+
+    def arm():
+        cnt[0] = 0
+        sys.settrace(guard)
+
+    def capture(fn, *args):
+        buf = io.StringIO()
+        o2 = sys.stdout
+        sys.stdout = buf
+        try:
+            r = fn(*args)
+        finally:
+            sys.stdout = o2
+        return r, buf.getvalue()
+
+    old = sys.stdout
+    sys.stdout = out
+    try:
+        try:
+            arm()
+            exec(compile(src, "<lab>", "exec"), g)
+        except BaseException as e:
+            return json.dumps({"load": _err(e), "res": [], "out": out.getvalue()})
+        finally:
+            sys.settrace(None)
+        names = ("open_db", "add_student", "raise_marks", "show_all", "count_at_least")
+        miss = [n for n in names if not callable(g.get(n))]
+        if miss:
+            return json.dumps({"load": {"msg": "Missing function(s): " + ", ".join(miss), "line": None}, "res": [], "out": out.getvalue()})
+        open_db, add_student, raise_marks, show_all, count_at_least = (g[n] for n in names)
+
+        def T(name, fn):
+            try:
+                arm()
+                why = fn()
+                res.append([name, not why, why or ""])
+            except Exception as e:
+                m = _err(e)["msg"]
+                if "___" in m:
+                    m += " (a blank ___ is still empty)"
+                elif "Could not process parameters" in m:
+                    m += " (one value in brackets is not a tuple: write (cutoff,) with a comma)"
+                elif isinstance(e, TypeError) and "'int' object is not callable" in m:
+                    m += " (rowcount is an attribute, not a method: write cur.rowcount without brackets)"
+                elif "Access denied" in m:
+                    m += " (pass the pwd that open_db() receives as passwd; do not type a password of your own)"
+                elif "Unknown database" in m:
+                    m += " (the database is called school)"
+                elif "Connection not available" in m or "Cursor is not connected" in m:
+                    m += " (the connection was closed too early: do not call close() inside these functions)"
+                elif "Unread result found" in m:
+                    m += " (fetch every row of the SELECT before the next query)"
+                elif "Not enough parameters" in m or "Not all parameters" in m:
+                    m += " (the tuple must hold exactly one value for each %s)"
+                res.append([name, False, m])
+            finally:
+                sys.settrace(None)
+                _closeall()
+
+        def t1():
+            _fresh([])
+            con = open_db(pwd)
+            if not isinstance(con, MySQLConnection):
+                return "open_db() should return the connection object made by connect(), but it returned %r" % (con,)
+            if not con.is_connected():
+                return "the connection is already closed: open_db() should return it open"
+            if con.database != "school":
+                return "the connection should use database=\"school\""
+
+        def t2():
+            _fresh(B)
+            con = open_db(pwd)
+            r, _ = capture(add_student, con, (9, "Zoya", "Agra", 66))
+            st = _stored()
+            if (9, "Zoya", "Agra", 66) not in st:
+                if any(x[0] == 9 for x in st):
+                    return "the row was stored with the wrong values: %r" % ([x for x in st if x[0] == 9][0],)
+                return "the INSERT ran but the new row was gone once the connection closed: an INSERT is saved only by con.commit()"
+            if len(st) != len(B) + 1:
+                return "the table should hold %d rows after one INSERT, but it holds %d" % (len(B) + 1, len(st))
+            if r != 1:
+                return "add_student() should return cur.rowcount, which is 1 after one INSERT; it returned %r" % (r,)
+
+        def t3():
+            _fresh(B)
+            con = open_db(pwd)
+            r, _ = capture(raise_marks, con, 60, 5)
+            if callable(r):
+                return "it returned a method: rowcount is an attribute, write cur.rowcount without brackets"
+            st = _stored()
+            got = [x[3] for x in st]
+            exp = [50, 63, 72, 90, 64]
+            if got != exp:
+                if got == [x[3] for x in B]:
+                    return "no marks changed with raise_marks(con, 60, 5): the second %s is the limit, so the tuple must be (extra, limit)"
+                return "after raise_marks(con, 60, 5) the marks should be %s, but they are %s" % (exp, got)
+            if r != 3:
+                return "3 students were below 60, so it should return cur.rowcount = 3, but it returned %r" % (r,)
+
+        def t4():
+            _fresh(B)
+            con = open_db(pwd)
+            r, txt = capture(show_all, con)
+            lines = [x for x in txt.splitlines() if x.strip()]
+            exp = [repr(x) for x in sorted(B)]
+            if lines != exp:
+                if lines == [repr(v) for v in sorted(B)[0]]:
+                    return "it printed the fields of only ONE row: fetchone() returns one row (a tuple); use fetchall() to get a list of every row"
+                return "it should print the 5 rows %s … in roll order, one per line, but printed %r" % (exp[0], txt[:160])
+            if r != 5:
+                return "after fetchall() of 5 rows, cur.rowcount should be 5, but it returned %r" % (r,)
+
+        def t5():
+            _fresh(B)
+            con = open_db(pwd)
+            r, _ = capture(count_at_least, con, 60)
+            if r != 2:
+                return "2 students have marks >= 60 (72 and 90), so after fetching them rowcount should be 2, but it returned %r" % (r,)
+            r0, _ = capture(count_at_least, con, 0)
+            if r0 != 5:
+                return "count_at_least(con, 0) should fetch all 5 rows, but it returned %r" % (r0,)
+
+        T("open_db() connects to the school database", t1)
+        T("add_student() inserts a record and commits it", t2)
+        T("raise_marks() updates only the rows below the limit", t3)
+        T("show_all() prints every row with fetchall()", t4)
+        T("count_at_least() fetches rows one by one with fetchone()", t5)
+        return json.dumps({"load": None, "res": res, "out": out.getvalue()})
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+        _closeall()
+</script>
+<script>
+(function(){
+'use strict';
+/* ───────── setup ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';      // pinned Python 3.12 runtime
+var SQLJS='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'; // pinned SQLite (WebAssembly)
+var KEY='cbse-lab-cs77';
+var NR=6, NOPS=8;
+var STARTER=[
+'# Student records in the MySQL database "school"',
+'import mysql.connector as sqltor',
+'',
+'def open_db(pwd):',
+'    # connect to the MySQL server running on this computer',
+'    con = sqltor.___(host="localhost", user="root",',
+'                     passwd=pwd, database="school")   # (1) make the connection',
+'    return con',
+'',
+'def add_student(con, rec):',
+'    # rec is one tuple: (roll, name, city, marks)',
+'    cur = con.___()                                  # (2) make a cursor',
+'    q = "INSERT INTO student VALUES (%s, %s, %s, %s)"',
+'    cur.execute(q, rec)',
+'    con.___()                                        # (3) save the change for good',
+'    return cur.rowcount',
+'',
+'def raise_marks(con, limit, extra):',
+'    # add extra marks to every student below limit',
+'    cur = con.cursor()',
+'    q = "UPDATE student SET marks = marks + %s WHERE marks < %s"',
+'    cur.execute(q, (extra, ___))                     # (4) value for the 2nd %s',
+'    con.commit()',
+'    return cur.___                                   # (5) number of rows changed',
+'',
+'def show_all(con):',
+'    # print every row, in roll-number order',
+'    cur = con.cursor()',
+'    cur.execute("SELECT * FROM student ORDER BY roll")',
+'    data = cur.___()                                 # (6) all the rows at once',
+'    for row in data:',
+'        print(row)',
+'    return cur.rowcount',
+'',
+'def count_at_least(con, cutoff):',
+'    # fetch the matching rows one at a time',
+'    cur = con.cursor()',
+'    q = "SELECT name, marks FROM student WHERE marks >= %s"',
+'    cur.execute(q, ___)                              # (7) a tuple holding one value',
+'    row = cur.fetchone()',
+'    while row is not None:',
+'        row = cur.fetchone()',
+'    return cur.rowcount'].join('\n');
+var HINTS=[
+ 'Blank (1): which function of mysql.connector (imported as sqltor) opens a connection to the server and returns a connection object?',
+ 'Blank (2): which method of the connection object returns a cursor — the object that runs queries?',
+ 'Blank (3): until you call this method of the connection, an INSERT is only pending and is lost when the connection closes.',
+ 'Blank (4): the query has two %s. The first gets extra; the second is compared with marks in the WHERE clause.',
+ 'Blank (5): which attribute of the cursor holds the number of rows the last INSERT, UPDATE or DELETE affected? No brackets — it is not a method.',
+ 'Blank (6): fetchone() gives one row. Which cursor method gives a list of all the rows?',
+ 'Blank (7): execute() needs a tuple of values. A tuple with one value is written with a comma after it.'];
+var NAMES=['Om','Jai','Dev','Ali','Asha','Ravi','Riya','Zoya','Neha','Amit','Kabir','Meera','Tanvi','Arjun','Divya','Sneha','Ayaan','Ishaan','Pranav','Aditya','Fatima','Vikram','Ananya','Joseph','Raghav','Lakshmi','Nandini','Krishna','Gurpreet','Harshita'];
+var CITIES=['Goa','Agra','Pune','Delhi','Kochi','Patna','Surat','Jaipur','Bhopal','Indore','Nagpur','Mysuru','Ranchi','Shimla','Lucknow','Chennai','Kolkata','Guwahati','Dehradun','Varanasi','Amritsar','Madurai'];
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var S={code:STARTER,card:null,rows:[],testsOk:false,testsHash:null,exp:null,revealed:false,hint:0,checked:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.card&&sv.card.recs&&sv.card.recs.length===NR&&sv.card.pwd){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+if(!S.card)S.card=makeCard();
+if(!S.rows||S.rows.length!==NOPS)S.rows=blankRows();
+function blankRows(){var a=[];for(var i=0;i<NOPS;i++)a.push({p:'',s:'',c:''});return a}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* hidden unknown: a fresh file card per session (password, 6 records, the limit, extra marks, cut-off and delete level) */
+function after(c){return c.recs.map(function(r){return r[3]<c.L?r[3]+c.E:r[3]})}
+function makeCard(){
+ for(var t=0;t<800;t++){
+  var names=shuffle(NAMES.slice()).slice(0,NR),cities=shuffle(CITIES.slice()).slice(0,NR);
+  var rolls=shuffle(Array.apply(null,{length:45}).map(function(_,i){return i+1})).slice(0,NR);
+  var recs=names.map(function(n,i){return [rolls[i],n,cities[i],ri(38,96)]});
+  var c={recs:recs,L:pick([50,55,60,65]),E:pick([3,4,5,6]),C:pick([70,75,80,85]),D:pick([45,50,55,60,65])};
+  var m=recs.map(function(r){return r[3]}),a=after(c);
+  var k=m.filter(function(v){return v<c.L}).length,mc=a.filter(function(v){return v>=c.C}).length,d=a.filter(function(v){return v<c.D}).length;
+  if(k<2||k>4||mc<1||mc>4||d<1||d>2)continue;
+  if(a.some(function(v){return v===c.C||v===c.D})&&Math.random()<.5)continue;
+  c.id='D-'+ri(101,999);c.pwd='cbse'+ri(100,999);return c}
+ return {id:'D-100',pwd:'cbse417',recs:[[12,'Asha','Pune',58],[5,'Kabir','Surat',64],[31,'Riya','Kochi',47],[8,'Om','Patna',90],[22,'Lakshmi','Goa',81],[17,'Ravi','Agra',72]],L:60,E:5,C:75,D:55};
+}
+function recLit(r){return '('+r[0]+', "'+r[1]+'", "'+r[2]+'", '+r[3]+')'}
+/* driver lines: [text, operation index (-1 = setup), reading point?] */
+function driver(c){var R=c.recs,L=[
+ ['# ── File card '+c.id+' (locked: it calls your functions) ──',-1],
+ ['import mysql.connector as sqltor',-1]];
+ R.forEach(function(r,i){L.push([(i?'           ':'records = [')+recLit(r)+(i===R.length-1?']':','),-1])});
+ return L.concat([
+ ['con = open_db("'+c.pwd+'")',-1],
+ ['print("Connected:", con.is_connected())',-1],
+ ['cur = con.cursor()',-1],
+ ['cur.execute("CREATE TABLE student (roll INT PRIMARY KEY,"',-1],
+ ['            " name VARCHAR(20), city VARCHAR(20), marks INT)")',-1],
+ ['added = 0',0],
+ ['for rec in records:',0],
+ ['    added = added + add_student(con, rec)',0],
+ ['print("Rows added:", added)',0,1],
+ ['print("show_all rowcount:", show_all(con))',1,1],
+ ['print("Rows updated:", raise_marks(con, '+c.L+', '+c.E+'))',2,1],
+ ['print("Marks >= '+c.C+':", count_at_least(con, '+c.C+'))',3,1],
+ ['cur = con.cursor()',4],
+ ['cur.execute("DELETE FROM student WHERE marks < %s", ('+c.D+',))',4],
+ ['print("Deleted, no commit:", cur.rowcount)',4,1],
+ ['print("Rows seen now:", count_at_least(con, 0))',4],
+ ['con.close()',5],
+ ['con = open_db("'+c.pwd+'")',5],
+ ['print("After reconnect:", count_at_least(con, 0))',5,1],
+ ['cur = con.cursor()',6],
+ ['cur.execute("DELETE FROM student WHERE marks < %s", ('+c.D+',))',6],
+ ['con.commit()',6],
+ ['print("Deleted, committed:", cur.rowcount)',6,1],
+ ['print("show_all rowcount:", show_all(con))',7,1],
+ ['con.close()',7]])}
+var LABELS=function(c){return ['Rows added:','show_all rowcount:','Rows updated:','Marks >= '+c.C+':','Deleted, no commit:','After reconnect:','Deleted, committed:','show_all rowcount:']};
+function opsText(c){return ['INSERT 6 records with add_student()','show_all(con) — SELECT + fetchall()','raise_marks(con, '+c.L+', '+c.E+') — UPDATE','count_at_least(con, '+c.C+') — fetchone() loop','DELETE marks < '+c.D+' — no commit','close(), then open_db() again','DELETE marks < '+c.D+' + commit()','show_all(con) at the end']}
+function chips(c){return ['add_student() × 6','show_all()','raise_marks()','count_at_least('+c.C+')','DELETE, no commit','close + reconnect','DELETE + commit','show_all() again']}
+function fullSource(){
+ var mine=S.code.replace(/\s+$/,'').split('\n'),drv=driver(S.card),lines=mine.concat(['']).concat(drv.map(function(d){return d[0]}));
+ var start=mine.length+2,rp=[];drv.forEach(function(d,i){if(d[2])rp.push(start+i)});
+ return {text:lines.join('\n')+'\n',lines:lines,drvStart:start,dmap:drv.map(function(d){return d[1]}),rp:rp}}
+
+/* ───────── SQLite (sql.js) + Python (Pyodide): both really run ───────── */
+var SQL=null,DBS={};
+function newDb(){var d=new SQL.Database();return d}
+window.labsql={
+ reset:function(){for(var k in DBS){try{DBS[k].close()}catch(e){}}DBS={school:newDb()};return 'ok'},
+ has:function(n){return Object.prototype.hasOwnProperty.call(DBS,String(n))},
+ mkdb:function(n){DBS[String(n)]=newDb();return 'ok'},
+ dropdb:function(n){try{DBS[n].close()}catch(e){}delete DBS[n];return 'ok'},
+ dbs:function(){return JSON.stringify(Object.keys(DBS).sort())},
+ run:function(db,sql){var d=DBS[db];if(!d)return JSON.stringify({ok:0,err:'no such database'});
+  try{var st=d.prepare(sql),cols,rows=[];try{cols=st.getColumnNames();while(st.step())rows.push(st.get())}finally{st.free()}
+   return JSON.stringify({ok:1,cols:cols,rows:rows,ch:d.getRowsModified()})}catch(e){return JSON.stringify({ok:0,err:String(e&&e.message||e)})}}
+};
+var py=null,pyP=null;
+function setPy(c,t){$('py').className='py '+c;$('pyTxt').textContent=t}
+function addScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=function(){res()};s.onerror=function(){rej(new Error('download'))};document.head.appendChild(s)})}
+function loadPy(){
+ if(pyP)return pyP;
+ setPy('load','Loading Python 3.12 and SQLite (a few MB, first time only)…');
+ pyP=(window.initSqlJs?Promise.resolve():addScript(SQLJS+'sql-wasm.js'))
+  .then(function(){return window.initSqlJs({locateFile:function(f){return SQLJS+f}})})
+  .then(function(m){SQL=m;labsql.reset();return window.loadPyodide?null:addScript(PYO+'pyodide.js')})
+  .then(function(){return window.loadPyodide({indexURL:PYO})})
+  .then(function(p){py=p;p.runPython($('pyh').textContent);setPy('ok','Python 3.12 + practice MySQL server ready (in your browser)');return p})
+  .catch(function(e){pyP=null;setPy('bad','Python could not load. Check your internet connection and press Run again.');throw e});
+ return pyP}
+function callPy(fn,arg){var f=py.globals.get(fn);try{var r=arg===undefined?f():f(arg);return typeof r==='string'&&/^[\[{]/.test(r)?JSON.parse(r):r}finally{if(f&&f.destroy)f.destroy()}}
+
+/* ───────── editor ───────── */
+var ta=$('code'),gut=$('gut'),errLine=null;
+function gutter(){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gut.innerHTML=h;gut.scrollTop=ta.scrollTop}
+ta.value=S.code;
+ta.addEventListener('input',function(){S.code=ta.value;errLine=null;gutter();save()});
+ta.addEventListener('scroll',function(){gut.scrollTop=ta.scrollTop});
+ta.addEventListener('focus',function(){loadPy().catch(function(){})});
+ta.addEventListener('keydown',function(e){
+ var st=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+ if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',st,en,'end');ta.dispatchEvent(new Event('input'))}
+ else if(e.key==='Enter'){var ls=v.lastIndexOf('\n',st-1)+1,line=v.slice(ls,st),ind=(line.match(/^ */)||[''])[0];if(/:\s*(#.*)?$/.test(line))ind+='    ';
+  if(ind){e.preventDefault();ta.setRangeText('\n'+ind,st,en,'end');ta.dispatchEvent(new Event('input'))}}});
+function lockInfo(){var d=driver(S.card);$('lockBox').innerHTML='<b>File card '+esc(S.card.id)+' — added below your code when you trace (locked)</b>'+esc(d.slice(1).map(function(x){return x[0]}).join('\n'))}
+$('resetCode').onclick=function(){if(S.code!==STARTER&&!sure(this,'↺ Reset code'))return;S.code=STARTER;ta.value=STARTER;S.testsOk=false;errLine=null;gutter();save();$('tests').innerHTML='';$('testTag').textContent='not run';say1('The starter code is back.','ok')};
+$('hintBtn').onclick=function(){S.hint=Math.min(HINTS.length,S.hint+1);showHints();save()};
+function showHints(){var h=$('hints');if(!S.hint){h.hidden=true;return}h.hidden=false;h.innerHTML='<ul>'+HINTS.slice(0,S.hint).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function sure(btn,label){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to confirm';setTimeout(function(){delete btn.dataset.sure;btn.textContent=label},3500);return false}
+function say1(t,c){$('msg1').textContent=t;$('msg1').className='msg '+(c||'')}
+function say2(t,c){$('msg2').textContent=t;$('msg2').className='msg '+(c||'')}
+
+$('runTests').onclick=function(){
+ var btn=this;btn.disabled=true;say1('Running your code in Python…');
+ loadPy().then(function(){
+  var r=callPy('lab_test',JSON.stringify({src:S.code,pwd:S.card.pwd})),ul=$('tests');btn.disabled=false;$('tout').textContent=r.out||'(nothing printed)';
+  if(r.load){errLine=r.load.line;gutter();ul.innerHTML='<li class="no">Your program did not run<small>'+esc(r.load.msg)+'</small></li>';$('testTag').textContent='error';S.testsOk=false;save();
+   say1('Python stopped with an error'+(r.load.line?' on line '+r.load.line:'')+'. Read the message, fix that line and run again.','bad');return}
+  var pass=r.res.filter(function(x){return x[1]}).length;
+  var m=null;r.res.forEach(function(x){var mm=/line (\d+)\)/.exec(x[2]);if(!x[1]&&mm&&!m)m=+mm[1]});errLine=m;gutter();
+  ul.innerHTML=r.res.map(function(x){return '<li class="'+(x[1]?'ok':'no')+'">'+esc(x[0])+(x[1]?'':'<small>'+esc(x[2])+'</small>')+'</li>'}).join('');
+  $('testTag').textContent=pass+' / '+r.res.length+' passed';
+  S.testsOk=pass===r.res.length;S.testsHash=hash(S.code);save();
+  if(S.testsOk)say1('All '+r.res.length+' tests pass — your functions work. Go to Step 2 and trace the file card.','ok');
+  else say1('Fix the failing test'+(r.res.length-pass>1?'s':'')+' and run again.','bad');
+ }).catch(function(){btn.disabled=false;say1('Python is not available right now, so nothing was run. Check your connection and try again.','bad')})};
+
+/* ───────── trace ───────── */
+var T=null,cur=0,playT=null;
+function nrows(id){if(!T||id<0)return null;var t=T.tv[id].student;return t?t.r.length:0}
+function readAt(P){for(var i=0;i<T.ev.length;i++){var e=T.ev[i];if(e.k==='end'||(e.k==='line'&&e.c.length===1&&e.l>P))return i}return T.ev.length-1}
+function parsePrinted(out){var lines=out.split('\n'),labs=LABELS(S.card),res=[],j=0;
+ labs.forEach(function(lb){var v=null;for(;j<lines.length;j++){if(lines[j].indexOf(lb)===0){var m=/(-?\d+)\s*$/.exec(lines[j]);v=m?+m[1]:null;j++;break}}res.push(v)});return res}
+$('runTrace').onclick=function(){
+ var btn=this;
+ if(!(S.testsOk&&S.testsHash===hash(S.code))){say2('First make all the tests pass in Step 1 (your current code has not passed them).','bad');return}
+ btn.disabled=true;say2('Running the file card in Python…');
+ loadPy().then(function(){
+  callPy('lab_setup',S.card.pwd);
+  var src=fullSource(),r=callPy('lab_trace',src.text);btn.disabled=false;
+  T={ev:r.ev,tv:r.tv,out:r.out,ok:r.ok,err:r.err,src:src,jumps:[],rpi:[],dropped:r.dropped};
+  src.rp.forEach(function(P){T.rpi.push(readAt(P))});
+  var prev=null;
+  r.ev.forEach(function(e,i){
+   if(prev&&(e.q!==prev.q))T.jumps.push(i);
+   prev=e});
+  T.jumps=T.jumps.concat(T.rpi).sort(function(a,b){return a-b}).filter(function(v,i,a){return !i||a[i-1]!==v});
+  buildCode();
+  if(!r.ok){say2('Python stopped: '+r.err.msg+'. Fix your code in Step 1.','bad');show(r.ev.length-1);return}
+  var pr=parsePrinted(r.out),se=T.rpi.map(function(i){return nrows(T.ev[i].sv)}),st=T.rpi.map(function(i){return nrows(T.ev[i].cv)});
+  if(pr.some(function(v){return v===null})||se.some(function(v){return v===null})){say2('The program ran, but its output is not what the file card expects. Check your functions in Step 1.','bad');show(0);return}
+  S.exp={id:S.card.id,hash:hash(S.code),out:r.out,pr:pr,se:se,st:st};save();
+  say2('Trace recorded: '+(r.ev.length-1)+' steps. Press event ⏭ to jump to each query, fetch, commit and reading point.','ok');
+  show(0);
+ }).catch(function(e){btn.disabled=false;say2('Python is not available right now, so nothing was run. Check your connection and try again.','bad')})};
+function buildCode(){
+ var src=T?T.src:fullSource(),ol=$('cvl');
+ ol.innerHTML=src.lines.map(function(l,i){return '<li'+(i+1>=src.drvStart?' class="drv"':'')+'>'+(esc(l)||' ')+'</li>'}).join('');
+ if(T&&T.err&&T.err.line){var li=ol.children[T.err.line-1];if(li)li.classList.add('err')}}
+function stmtOf(e){if(e.ml==null)return -1;var d=e.ml-T.src.drvStart;return d>=0&&d<T.src.dmap.length?T.src.dmap[d]:-1}
+function rowKey(r){return JSON.stringify(r)}
+function tableHTML(tab,other,mode){
+ if(!tab)return '<tr><td class="tnote">'+(mode==='seen'?'No open connection: nothing is seen.':'Table student does not exist yet.')+'</td></tr>';
+ var om={},ok={};if(other)other.r.forEach(function(r){om[r[0]]=r;ok[rowKey(r)]=1});
+ var h='<tr>'+tab.c.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>';
+ if(!tab.r.length)h+='<tr><td class="tnote" colspan="'+tab.c.length+'">(no rows)</td></tr>';
+ tab.r.forEach(function(r){var cl='';
+  if(other){if(mode==='seen'){if(!(r[0] in om))cl='ins';else if(!ok[rowKey(r)])cl='upd'}else if(!(r[0] in om))cl='del'}
+  h+='<tr class="'+cl+'">'+r.map(function(v){return '<td>'+esc(v===null?'NULL':v)+'</td>'}).join('')+'</tr>'});
+ return h}
+function show(k){
+ if(!T||!T.ev.length)return;
+ k=Math.max(0,Math.min(T.ev.length-1,k));cur=k;var e=T.ev[k],p=k>0?T.ev[k-1]:null,src=T.src,helper=$('helper').checked,CH=chips(S.card);
+ $('scrub').max=T.ev.length-1;$('scrub').value=k;$('stepNow').textContent='step '+k+' / '+(T.ev.length-1);
+ var ol=$('cvl'),old=ol.querySelector('.cur');if(old)old.classList.remove('cur');
+ if(e.l){var li=ol.children[e.l-1];if(li){li.classList.add('cur');var cv=$('cv'),top=li.offsetTop;if(top<cv.scrollTop+20||top>cv.scrollTop+cv.clientHeight-40)cv.scrollTop=top-cv.clientHeight/2}}
+ $('nowLine').textContent=e.k==='end'?(T.ok?'(program finished)':'(stopped by an error)'):(e.k==='return'?'return from '+e.c[e.c.length-1]+'()  →  '+(e.r||''):src.lines[e.l-1].trim());
+ var si=e.k==='end'?-2:stmtOf(e);
+ $('opNow').textContent=si===-2?'Program finished: compare the console with your table':si<0?(e.ml!=null&&e.ml>=src.drvStart?'Setting up: connect and CREATE TABLE':'Defining the functions (before the file card starts)'):'Operation '+(si+1)+' of '+NOPS+': '+CH[si];
+ [].forEach.call($('cardOps').children,function(ch,i){ch.classList.toggle('cur',i===si)});
+ // reading point?
+ var ri_=T.rpi.indexOf(k),rp=$('rpoint');
+ if(ri_>=0){rp.hidden=false;rp.textContent='📍 Reading point for op '+(ri_+1)+' ('+CH[ri_]+'): copy the printed value, then count the rows in both table views now.'}else rp.hidden=true;
+ // pipeline
+ var cn=e.cn,cs=e.cs,sent=p&&e.q!==p.q&&cs&&p.cs&&(cs.s!==p.cs.s||cs.rc!==p.cs.rc||cs.p!==p.cs.p||cs.rows!==p.cs.rows),fetched=p&&cs&&p.cs&&cs.s===p.cs.s&&cs.p>p.cs.p,newq=p&&cs&&(!p.cs||cs.s!==p.cs.s||(cs.p===0&&p.cs.p>0)||(e.q!==p.q&&!fetched&&cs.rc!==p.cs.rc));
+ var conChanged=p&&JSON.stringify(cn)!==JSON.stringify(p.cn);
+ $('sPy').textContent=e.c.length?(e.c[e.c.length-1]==='<module>'?'main program':e.c[e.c.length-1]+'()'):'finished';
+ $('nCon').className='node '+(cn?(cn.tx?'tx':'on'):'off')+(conChanged?' hot':'');
+ $('sCon').innerHTML=cn?'<span class="lamp g"></span>open #'+cn.n+' · '+esc(cn.db||'no database')+'<br><span class="lamp '+(cn.tx?'y':'')+'"></span>'+(cn.tx?'uncommitted changes':'nothing pending'):'<span class="lamp r"></span>'+(e.k==='end'||(p&&p.cn)?'closed':'not connected yet');
+ $('nCur').className='node '+(cs&&!cs.x?'on':'off')+(newq||fetched?' hot':'');
+ $('sCur').textContent=cs?(cs.rows?'result set: '+(helper?cs.rows.length+' row(s), '+cs.p+' fetched':cs.p+' fetched')+(cs.u?' · unread rows':''):'last: '+(cs.s||'').split(/\s+/)[0].toUpperCase())+(helper?' · rowcount = '+cs.rc:''):'none yet';
+ var sn=nrows(e.cv);$('nSrv').className='node on'+(conChanged||newq?' hot':'');
+ $('sSrv').textContent='database school'+(helper&&sn!==null?' · '+sn+' row(s) stored':'');
+ var go=!!(newq&&!fetched),bk=!!(fetched||(newq&&cs&&cs.rows));
+ ['1','2','3'].forEach(function(n){$('aGo'+n).classList.toggle('lit',go);$('aBk'+n).classList.toggle('lit',bk)});
+ $('pipeTag').textContent=fetched?'rows fetched ←':go?'SQL sent →':'';
+ $('sqlNow').textContent='cur.statement: '+(cs&&cs.s?cs.s:'—');
+ // result set
+ if(cs&&cs.rows){var h='<tr><th></th>'+cs.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>';
+  if(!cs.rows.length)h+='<tr><td class="tnote" colspan="'+(cs.cols.length+1)+'">(the SELECT matched no rows)</td></tr>';
+  cs.rows.forEach(function(r,i){var c=i<cs.p?'got':i===cs.p?'nx':'';h+='<tr class="'+c+'"><td class="mk">'+(i<cs.p?'✓':i===cs.p?'▶':'')+'</td>'+r.map(function(v){return '<td>'+esc(v)+'</td>'}).join('')+'</tr>'});
+  $('rset').innerHTML=h;$('rsTag').textContent=helper?cs.p+' of '+cs.rows.length+' fetched':''}
+ else{$('rset').innerHTML='<tr><td class="tnote">'+(cs?'The last statement was not a SELECT, so there is no result set.':'No query has been run yet.')+'</td></tr>';$('rsTag').textContent=''}
+ // the two table views
+ var seenT=e.sv>=0?T.tv[e.sv].student||null:null,stT=e.cv>=0?T.tv[e.cv].student||null:null,pending=cn&&cn.tx;
+ $('seen').innerHTML=e.sv<0?tableHTML(null,null,'seen'):(seenT?tableHTML(seenT,pending?stT:null,'seen'):'<tr><td class="tnote">Table student does not exist yet.</td></tr>');
+ $('stored').innerHTML=tableHTML(stT,pending&&seenT?seenT:null,'stored');
+ $('seenTag').innerHTML=helper&&seenT?'<span class="cnt y">'+seenT.r.length+' rows</span>':'';
+ $('storedTag').innerHTML=helper&&stT?'<span class="cnt">'+stT.r.length+' rows</span>':'';
+ $('frames').innerHTML=e.c.length?'call stack: '+e.c.map(function(n){return '<span>'+esc(n==='<module>'?'main':n+'()')+'</span>'}).join(' '):(e.k==='end'&&T.dropped?'<span>program ended with uncommitted changes: the server rolled them back</span>':'');
+ var rows=e.v.map(function(q){return '<tr><td>'+esc(q[0])+'</td><td>'+esc(q[1])+'</td></tr>'});
+ if(e.k==='return')rows.push('<tr><td>return value</td><td>'+esc(e.r)+'</td></tr>');
+ $('locals').innerHTML=rows.join('');
+ var stt=0;for(var j=0;j<T.ev.length&&j<=k;j++){var ej=T.ev[j];if(ej.k==='line'&&ej.c.length===1&&ej.l>=src.drvStart&&(j===0||T.ev[j-1].c.length!==1||T.ev[j-1].l!==ej.l))stt=ej.o}
+ var txt=T.out.slice(0,e.o),hh=esc(txt.slice(0,stt))+'<span class="new">'+esc(txt.slice(stt))+'</span>';
+ if(e.k==='end'){hh+=T.ok?'<span class="dim">\n>>> program finished</span>':'<span class="err">\nTraceback: '+esc(T.err.msg)+'</span>'}
+ $('con').innerHTML=txt||e.k==='end'?hh:'<span class="dim">(nothing printed yet)</span>';$('con').scrollTop=1e6;
+ $('conTag').textContent=txt.split('\n').filter(Boolean).length+' line(s)';
+}
+function opJump(dir){if(!T)return;var t=null,j;
+ if(dir>0){for(j=0;j<T.jumps.length;j++)if(T.jumps[j]>cur){t=T.jumps[j];break}if(t===null)t=T.ev.length-1}
+ else{for(j=T.jumps.length-1;j>=0;j--)if(T.jumps[j]<cur){t=T.jumps[j];break}if(t===null)t=0}
+ show(t);var pane=document.querySelector('.memp');if(pane&&matchMedia('(max-width:820px)').matches){var r=pane.getBoundingClientRect();if(r.top<-40||r.top>innerHeight*.6)pane.scrollIntoView({block:'start',behavior:'smooth'})}}
+function stopPlay(){if(playT){clearInterval(playT);playT=null}$('playBtn').textContent='▶ play'}
+document.querySelectorAll('#ctrl button').forEach(function(b){b.onclick=function(){
+ if(!T){say2('Press “Run & record trace” first.','bad');return}
+ var a=b.dataset.a;if(a!=='play')stopPlay();
+ if(a==='ln+')show(cur+1);else if(a==='ln-')show(cur-1);else if(a==='op+')opJump(1);else if(a==='op-')opJump(-1);
+ else if(playT)stopPlay();else{if(cur>=T.ev.length-1)show(0);b.textContent='⏸ pause';playT=setInterval(function(){if(cur>=T.ev.length-1){stopPlay();return}show(cur+1)},matchMedia('(prefers-reduced-motion:reduce)').matches?900:420)}}});
+$('scrub').oninput=function(){stopPlay();if(T)show(+this.value)};
+$('cv').addEventListener('keydown',function(e){if(!T)return;if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.shiftKey?opJump(1):show(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.shiftKey?opJump(-1):show(cur-1);e.preventDefault()}});
+$('helper').onchange=function(){if(T)show(cur);else clearView()};
+$('newTask').onclick=function(){if(S.rows.some(function(r){return r.p||r.s||r.c})&&!sure(this,'↺ New file card'))return;
+ stopPlay();S.card=makeCard();S.rows=blankRows();S.exp=null;S.revealed=false;S.checked=false;S.testsOk=false;T=null;save();
+ renderTask();buildCode();renderTable();showFb([]);clearView();$('tests').innerHTML='';$('testTag').textContent='not run';
+ say2('A new file card ('+S.card.id+') with a new password is ready. Run the tests in Step 1 again, then trace.','ok')};
+function clearView(){['rset','seen','stored'].forEach(function(id){$(id).innerHTML='<tr><td class="tnote">Run the trace to see this.</td></tr>'});
+ ['sPy','sCon','sCur','sSrv'].forEach(function(id){$(id).textContent='—'});['nCon','nCur','nSrv'].forEach(function(id){$(id).className='node off'});
+ $('sqlNow').textContent='cur.statement: —';$('rsTag').textContent='';$('seenTag').textContent='';$('storedTag').textContent='';$('pipeTag').textContent='';$('rpoint').hidden=true;
+ $('frames').innerHTML='';$('locals').innerHTML='';$('con').innerHTML='<span class="dim">(run the trace to see the output)</span>';$('opNow').textContent='Operation – of '+NOPS;$('stepNow').textContent='not run';$('nowLine').textContent='—';$('scrub').max=0}
+function renderTask(){var c=S.card;$('taskId').textContent=c.id;lockInfo();
+ $('cardRecs').innerHTML='<tr><th>roll</th><th>name</th><th>city</th><th>marks</th></tr>'+c.recs.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+r[3]+'</td></tr>'}).join('');
+ $('cardTag').textContent=NR+' records';
+ $('cardNote').textContent='Password '+c.pwd+'. The file card raises marks below '+c.L+' by '+c.E+', counts marks ≥ '+c.C+' and deletes marks below '+c.D+' — first without commit(), then with it.';
+ $('cardOps').innerHTML=chips(c).map(function(o,i){return '<span class="op">'+(i+1)+'. '+esc(o)+'</span>'}).join('')}
+
+/* ───────── modes ───────── */
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){stopPlay();document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m);t.setAttribute('aria-selected',t.dataset.mode===m)});
+ $('codeMode').hidden=m!=='code';$('traceMode').hidden=m!=='trace';
+ $('task').innerHTML=m==='code'
+  ?'<b>Step 1.</b> The five functions have seven blanks <b>___</b>. Fill them with the right connector function, cursor method, attribute or value, then press <b>Run tests</b>. If Python shows an error, read its name and line number, fix that line and run again.'
+  :'<b>Step 2.</b> Press <b>Run &amp; record trace</b>, then <b>event ⏭</b> through it. At each 📍 reading point copy the printed value from the console and <b>count the rows</b> in “as your connection sees it” and in “stored on the server”. Enter them in the observation table below.';
+ if(m==='trace'){if(!T){buildCode();clearView()}else show(cur);loadPy().catch(function(){})}}
+
+/* ───────── observation table ───────── */
+var tb=$('tb');
+function num(t){t=String(t==null?'':t).trim();return /^-?\d{1,3}$/.test(t)?+t:null}
+function renderTable(){
+ var OT=opsText(S.card);tb.innerHTML='';
+ S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="stm">'+esc(OT[i])+'</td>'+
+   '<td><input data-k="p" inputmode="numeric" autocomplete="off" aria-label="printed value for operation '+(i+1)+'"></td>'+
+   '<td><input data-k="s" inputmode="numeric" autocomplete="off" aria-label="rows seen by the connection after operation '+(i+1)+'"></td>'+
+   '<td><input data-k="c" inputmode="numeric" autocomplete="off" aria-label="rows stored on the server after operation '+(i+1)+'"></td><td class="n"></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.value=r[inp.dataset.k]||'';inp.oninput=function(){r[inp.dataset.k]=inp.value;inp.classList.remove('bad','good');tr.classList.remove('flag');derive();save();drawGraphs();renderResult()}});
+  tb.appendChild(tr)});
+ derive();drawGraphs();renderResult()}
+function rowCalc(r){var p=num(r.p),s=num(r.s),c=num(r.c);return {p:p,s:s,c:c,gap:s!==null&&c!==null?s-c:null}}
+function derive(){var filled=0;
+ S.rows.forEach(function(r,i){var c=rowCalc(r),td=tb.children[i]&&tb.children[i].querySelector('td.n');
+  if(td)td.textContent=c.gap!==null?(c.gap>0?'+':'')+c.gap:'–';
+  if(c.p!==null&&c.s!==null&&c.c!==null)filled++});
+ $('nObs').textContent=filled+' / '+NOPS;return {filled:filled}}
+function expValid(){return S.exp&&S.exp.id===S.card.id&&S.exp.hash===hash(S.code)&&S.exp.pr}
+var PHINT=[
+ function(e){return 'add_student() returns cur.rowcount, which is 1 after each INSERT; the loop adds them up — copy the number after “Rows added:”'},
+ function(e){return 'after fetchall() rowcount equals the number of rows fetched — copy the first “show_all rowcount:”'},
+ function(e){return 'an UPDATE’s rowcount is the number of rows its WHERE clause changed (marks < '+S.card.L+') — copy “Rows updated:”, and check it against graph 2'},
+ function(e){return 'each fetchone() that returns a row adds 1 to rowcount; the loop fetched every row with marks ≥ '+S.card.C+' after the UPDATE — copy “Marks >= '+S.card.C+':”'},
+ function(e){return 'a DELETE’s rowcount is the number of rows it removed — copy “Deleted, no commit:”'},
+ function(e){return 'copy the number after “After reconnect:” — the rows the new connection could fetch'},
+ function(e){return 'copy the number after “Deleted, committed:”'},
+ function(e){return 'copy the second “show_all rowcount:” — fetchall() at the end of the program'}];
+function grade(i){
+ var r=rowCalc(S.rows[i]),E=S.exp,g={p:r.p===E.pr[i],s:r.s===E.se[i],c:r.c===E.st[i],why:[]};
+ if(r.p===null)g.why.push('write the printed value as a whole number');else if(!g.p)g.why.push(PHINT[i]());
+ if(r.s===null)g.why.push('write the rows your connection sees (count the rows in “as your connection sees it”)');
+ else if(!g.s){
+  if(r.s===E.st[i]&&E.st[i]!==E.se[i])g.why.push('you counted the server’s stored table; your own connection already sees its uncommitted '+(E.se[i]<E.st[i]?'DELETE':'change')+' — count “as your connection sees it”');
+  else if(i===5)g.why.push('after reconnecting, the new connection sees what the server stored — the uncommitted DELETE was rolled back when close() ran');
+  else g.why.push('go to reading point '+(i+1)+' (event ⏭) and count the rows in “as your connection sees it”');}
+ if(r.c===null)g.why.push('write the rows stored on the server');
+ else if(!g.c){
+  if(r.c===E.se[i]&&E.st[i]!==E.se[i])g.why.push('the DELETE has not been committed yet, so the server has still stored all '+E.st[i]+' rows — count “stored on the server”');
+  else if(i===6)g.why.push('commit() has run, so the server now stores the table without the deleted rows');
+  else g.why.push('go to reading point '+(i+1)+' and count the rows in “stored on the server (committed)”');}
+ return g}
+function rowOk(g){return g.p&&g.s&&g.c}
+function goodIdx(){if(!expValid())return [];var a=[];for(var i=0;i<NOPS;i++)if(rowOk(grade(i)))a.push(i);return a}
+$('check').onclick=function(){
+ var fb=[],trs=tb.querySelectorAll('tr');
+ if(!S.exp||S.exp.id!==S.card.id){showFb(['Run the trace in Step 2 first (press “Run & record trace”), so your readings can be compared with what the program really did.']);return}
+ if(S.exp.hash!==hash(S.code)){showFb(['⚠ Your code was changed after the last trace. Run the trace again so the readings belong to the code you have now.']);return}
+ S.rows.forEach(function(r,i){var g=grade(i),tr=trs[i];
+  [['p',g.p],['s',g.s],['c',g.c]].forEach(function(q){var inp=tr.querySelector('input[data-k="'+q[0]+'"]');inp.classList.toggle('bad',!q[1]);inp.classList.toggle('good',q[1])});
+  tr.classList.toggle('flag',g.why.length>0);
+  if(g.why.length)fb.push('Op '+(i+1)+': '+g.why.join('; ')+'.')});
+ var good=goodIdx().length;S.checked=true;save();
+ if(!fb.length)fb.push('✓ All '+NOPS+' operations match what Python and the server really did. Well done — see your graph and result below.');
+ else fb.push(good+' of '+NOPS+' operations are fully correct. You need at least 6 to unlock the actual readings.');
+ showFb(fb);drawGraphs();renderResult()};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||600),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return {x:x,w:w,h:h}}
+function empty(g,t){var x=g.x;x.fillStyle=css('--muted')||'#777';x.font='14px Inter, sans-serif';x.textAlign='center';
+ var words=t.split(' '),line='',y=g.h/2-10,lines=[];words.forEach(function(wd){if(x.measureText(line+wd).width>g.w-40){lines.push(line);line=''}line+=wd+' '});lines.push(line);
+ lines.forEach(function(l,i){x.fillText(l.trim(),g.w/2,y+i*20)})}
+var GAP=null;
+function drawGraphs(){
+ var g1=canvas('g1'),g2=canvas('g2'),txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold='#c9a227',navy='#3b6fb8',red='#c0392b',green='#237d69';
+ GAP=null;
+ // ── graph 1: rows seen vs rows stored after each operation (from the student's table)
+ var R=S.rows.map(rowCalc),ok=R.every(function(r){return r.s!==null&&r.c!==null});
+ if(!ok)empty(g1,'Fill both row counts for all '+NOPS+' operations to draw this graph ('+R.filter(function(r){return r.s!==null&&r.c!==null}).length+' so far)');
+ else{
+  var x=g1.x,L=44,Rm=12,Tp=30,Bm=46,W=g1.w-L-Rm,H=g1.h-Tp-Bm,ymax=Math.max(NR+1,Math.max.apply(null,R.map(function(r){return Math.max(r.s,r.c)}))+1),step=W/NOPS;
+  function X(i){return L+step*(i+.5)}function Y(v){return Tp+H-v/ymax*H}
+  x.font='12px Inter, sans-serif';x.lineWidth=1;
+  for(var v=0;v<=ymax;v++){x.strokeStyle=bd;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(v),L-6,Y(v)+4)}
+  for(var i=0;i<NOPS;i++){x.fillStyle=mut;x.textAlign='center';x.fillText(String(i+1),X(i),Tp+H+15)}
+  x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,Tp);x.lineTo(L,Tp+H);x.lineTo(L+W,Tp+H);x.stroke();
+  x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('operation number',L+W/2,g1.h-8);
+  x.save();x.translate(12,Tp+H/2);x.rotate(-Math.PI/2);x.fillText('rows in student',0,0);x.restore();
+  var gmax=0,gi=-1;
+  R.forEach(function(r,i){var gp=Math.abs(r.s-r.c);if(gp>0){x.fillStyle='rgba(201,162,39,.22)';var y1=Y(Math.max(r.s,r.c)),y2=Y(Math.min(r.s,r.c));x.fillRect(X(i)-step*.32,y1,step*.64,y2-y1)}if(gp>gmax){gmax=gp;gi=i}});
+  function line(key,col,dash,off){x.strokeStyle=col;x.lineWidth=2.4;x.setLineDash(dash);x.beginPath();R.forEach(function(r,i){var px=X(i)+off,py=Y(r[key]);if(!i)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();x.setLineDash([]);
+   R.forEach(function(r,i){x.fillStyle=col;x.beginPath();x.arc(X(i)+off,Y(r[key]),4.5,0,7);x.fill()})}
+  line('c',navy,[6,4],2);line('s',gold,[],-2);
+  if(gi>=0){var top=Y(Math.max(R[gi].s,R[gi].c)),lab='uncommitted: '+(R[gi].s-R[gi].c>0?'+':'')+(R[gi].s-R[gi].c)+' row'+(gmax>1?'s':'');x.fillStyle=red;x.font='700 12px Inter, sans-serif';
+   var tw=x.measureText(lab).width,lx=Math.min(Math.max(X(gi)-tw/2,L+2),L+W-tw-2);x.textAlign='left';x.fillText(lab,lx,top-8)}
+  if(gi>=0&&gi+1<NOPS&&R[gi+1].s===R[gi+1].c){var ax=X(gi+1),py0=Y(R[gi+1].s)+8,ty=Math.min(Y(Math.min(R[gi].s,R[gi].c)-1.2),Tp+H-8);x.strokeStyle=green;x.lineWidth=1.4;x.beginPath();x.moveTo(ax,ty-14);x.lineTo(ax,py0);x.stroke();x.fillStyle=green;x.beginPath();x.moveTo(ax,py0-2);x.lineTo(ax-4,py0+6);x.lineTo(ax+4,py0+6);x.fill();
+   x.font='700 12px Inter, sans-serif';x.textAlign='center';var lw=x.measureText('close() → rollback').width;x.fillText('close() → rollback',Math.min(Math.max(ax,L+lw/2+2),L+W-lw/2-2),ty)}
+  x.font='600 12px Inter, sans-serif';x.textAlign='left';x.fillStyle=gold;x.fillRect(L+4,9,18,4);x.fillText('seen by connection',L+28,15);
+  var w2=x.measureText('seen by connection').width;x.strokeStyle=navy;x.setLineDash([6,4]);x.lineWidth=2.4;x.beginPath();x.moveTo(L+40+w2,11);x.lineTo(L+58+w2,11);x.stroke();x.setLineDash([]);x.fillStyle=navy;x.fillText('stored',L+64+w2,15);
+  GAP=gmax;
+ }
+ // ── graph 2: marks before and after the UPDATE (from the file card)
+ var c=S.card,recs=c.recs.slice().sort(function(a,b){return a[0]-b[0]}),af=recs.map(function(r){return r[3]<c.L?r[3]+c.E:r[3]});
+ var y=g2.x,L2=40,R2=12,T2=14,B2=48,W2=g2.w-L2-R2,H2=g2.h-T2-B2,ym=100,slot=W2/NR;
+ function Y2(v){return T2+H2-v/ym*H2}
+ y.font='12px Inter, sans-serif';y.lineWidth=1;
+ for(var v2=0;v2<=ym;v2+=20){y.strokeStyle=bd;y.beginPath();y.moveTo(L2,Y2(v2));y.lineTo(L2+W2,Y2(v2));y.stroke();y.fillStyle=mut;y.textAlign='right';y.fillText(String(v2),L2-6,Y2(v2)+4)}
+ y.strokeStyle=txt;y.lineWidth=1.5;y.beginPath();y.moveTo(L2,T2);y.lineTo(L2,T2+H2);y.lineTo(L2+W2,T2+H2);y.stroke();
+ recs.forEach(function(r,i){var x0=L2+i*slot+slot*.18,bw=slot*.64;
+  y.fillStyle='rgba(59,111,184,.25)';y.fillRect(x0,Y2(r[3]),bw,T2+H2-Y2(r[3]));
+  y.fillStyle=af[i]!==r[3]?gold:navy;y.fillRect(x0+bw*.2,Y2(af[i]),bw*.6,T2+H2-Y2(af[i]));
+  y.fillStyle=txt;y.font='700 12px Inter, sans-serif';y.textAlign='center';y.fillText(String(af[i]),x0+bw/2,Y2(Math.max(af[i],r[3]))-5);
+  y.fillStyle=mut;y.font='12px Inter, sans-serif';y.fillText('roll '+r[0],x0+bw/2,T2+H2+15)});
+ [[c.L,red,'UPDATE < '+c.L],[c.C,green,'≥ '+c.C],[c.D,'#8a2a8a','DELETE < '+c.D]].forEach(function(q,i){y.strokeStyle=q[1];y.setLineDash([6,4]);y.lineWidth=1.6;y.beginPath();y.moveTo(L2,Y2(q[0]));y.lineTo(L2+W2,Y2(q[0]));y.stroke();y.setLineDash([]);
+  q.push(Y2(q[0]))});
+ var labs=[[c.L,red,'UPDATE < '+c.L],[c.C,green,'≥ '+c.C],[c.D,'#8a2a8a','DELETE < '+c.D]].sort(function(a,b){return b[0]-a[0]}),lastY=-99,bg=css('--card')||'#fff';
+ labs.forEach(function(q){var ly=Math.max(Y2(q[0])-5,lastY+17);lastY=ly;y.font='700 12px Inter, sans-serif';var tw=y.measureText(q[2]).width;
+  y.fillStyle=bg;y.globalAlpha=.88;y.fillRect(L2+W2-tw-8,ly-12,tw+6,16);y.globalAlpha=1;y.fillStyle=q[1];y.textAlign='right';y.fillText(q[2],L2+W2-4,ly)});
+ y.fillStyle=txt;y.font='600 12px Inter, sans-serif';y.textAlign='center';y.fillText(g2.w<420?'light = before · solid = after UPDATE':'light: marks before · solid: after UPDATE (+'+c.E+' if below '+c.L+')',L2+W2/2,g2.h-10);
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();if(T)show(cur)},150)});
+
+/* ───────── result ───────── */
+function renderResult(){
+ derive();var R=S.rows.map(rowCalc);
+ function v(x){return x===null?'—':String(x)}
+ $('rI').textContent=v(R[0].p);$('rU').textContent=v(R[2].p);$('rC').textContent=v(R[3].p);
+ $('rL').textContent=R[5].s!==null&&R[4].s!==null?String(R[5].s-R[4].s):'—';
+ $('rF').textContent=v(R[7].c);
+ $('rG').textContent=GAP!==null?GAP+' row'+(GAP===1?'':'s'):'—';
+ var tbx=$('trueBox'),e=$('err');tbx.hidden=!(S.revealed&&expValid());e.textContent='';
+ if(S.revealed&&expValid()){var E=S.exp,OT=chips(S.card);
+  $('rTrue').textContent=OT.map(function(o,i){return (i+1)+'. '+o+': printed '+E.pr[i]+' · seen '+E.se[i]+' · stored '+E.st[i]}).join('\n')+'\nRows lost because the first DELETE was not committed: '+(E.se[5]-E.se[4])+'\nYour program printed:\n'+E.out.trim();
+  var msg='',lost=E.se[5]-E.se[4];
+  if(R[7].c!==null)msg+='Final rows on the server: yours '+R[7].c+', actual '+E.st[7]+' → '+(Math.abs(R[7].c-E.st[7])/E.st[7]*100).toFixed(1)+'% error. ';
+  if(R[5].s!==null&&R[4].s!==null)msg+='Rows brought back by the rollback: yours '+(R[5].s-R[4].s)+', actual '+lost+' → '+(Math.abs(R[5].s-R[4].s-lost)/lost*100).toFixed(1)+'% error. ';
+  msg+='Readings correct: '+goodIdx().length+' of '+NOPS+' operations.';
+  e.textContent=msg}}
+$('reveal').onclick=function(){
+ if(!expValid()){$('err').textContent='Run the trace (Step 2) with your current code first.';return}
+ var g=goodIdx().length;if(g<6){$('err').textContent='Get at least 6 operations fully correct first (press “Check my table”). Now: '+g+'.';return}
+ S.revealed=true;save();renderResult()};
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['Which module is used to connect Python with MySQL, and how is it installed?','The mysql.connector module, from the package mysql-connector-python. It is installed with pip install mysql-connector-python and imported with import mysql.connector (often as import mysql.connector as sqltor). pymysql is another module that can be used.'],
+ ['What arguments are passed to connect()? What does it return?','host (the server, usually localhost), user (for example root), passwd or password, and database (the database to use). It returns a connection object, which stays open until close() is called.'],
+ ['What is a cursor? Why do we need it?','A cursor is an object made with con.cursor(). It sends SQL queries to the server through the connection with execute() and holds the result set of a SELECT, from which rows are taken with fetchone(), fetchmany() or fetchall().'],
+ ['What is the difference between fetchone(), fetchmany() and fetchall()?','fetchone() returns the next row as a tuple, or None if no rows are left. fetchmany(n) returns a list of at most n rows. fetchall() returns a list of all the remaining rows; it gives an empty list if none are left.'],
+ ['What does the rowcount attribute tell you?','After an INSERT, UPDATE or DELETE it is the number of rows affected. After a SELECT it is the number of rows fetched so far: 0 just after execute() with the default connector, then it grows with every row fetched.'],
+ ['Why is commit() needed? What happens if you forget it?','mysql.connector starts with autocommit off, so INSERT, UPDATE and DELETE only make pending changes in a transaction. commit() saves them permanently. Without it the changes are rolled back when the connection closes or the program ends, so the table stays as it was.'],
+ ['What is the use of rollback()?','con.rollback() cancels all the changes made since the last commit, for example when one statement of a group fails. Changes already committed cannot be rolled back.'],
+ ['How do you pass values into a query? Why is %s preferred to building the string yourself?','Write %s in the query for each value and pass a tuple: cur.execute("UPDATE student SET marks = %s WHERE roll = %s", (80, 12)). The connector quotes each value itself, so names with quotes work and a value cannot change the meaning of the query (SQL injection). format() and f-strings also work but put the value into the query text as it is.'],
+ ['Why does cur.execute(q, (cutoff)) give an error but cur.execute(q, (cutoff,)) work?','Brackets alone do not make a tuple: (cutoff) is just the number. The connector needs a list, tuple or dict, so it raises ProgrammingError: Could not process parameters. The comma in (cutoff,) makes a one-value tuple.'],
+ ['What does the error “Unread result found” mean?','The program ran a new query, or committed, while rows of the previous SELECT were still waiting in the result set. Fetch all the rows (fetchall(), or fetchone() until it returns None) before the next query.'],
+ ['How do you check whether the connection was made successfully?','con.is_connected() returns True while the connection is open. If connect() fails it raises an error instead, for example 1045 Access denied for a wrong password or 1049 Unknown database for a wrong database name.'],
+ ['Write the steps to display all records of a table from Python.','import mysql.connector; con = mysql.connector.connect(host, user, passwd, database); cur = con.cursor(); cur.execute("SELECT * FROM student"); data = cur.fetchall(); for row in data: print(row); then print cur.rowcount if needed and call con.close().']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){
+ var src=fullSource(),OT=opsText(S.card),rows=S.rows.map(function(r,i){var c=rowCalc(r);return '<tr><td>'+(i+1)+'</td><td style="text-align:left">'+esc(OT[i])+'</td><td>'+esc(r.p)+'</td><td>'+esc(r.s)+'</td><td>'+esc(r.c)+'</td><td>'+(c.gap!==null?c.gap:'')+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var c=S.card;
+ $('record').innerHTML='<h2 class="rh">Practical: Python–MySQL connectivity — insert, update, delete and display records</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll No.: ______ &nbsp; Date: ___________ &nbsp; File card: '+esc(c.id)+'</p>'+
+  '<h2>Aim</h2><p>To connect Python to the MySQL database school using mysql.connector and, through a cursor, insert records into the table student, update marks below a limit, display records with fetchall(), count matching records with fetchone(), and delete records, observing rowcount and the effect of commit().</p>'+
+  '<h2>Requirements</h2><p>Computer with Python 3 and mysql.connector (here Python 3.12 via Pyodide in a web browser, with a practice MySQL-compatible database).</p>'+
+  '<h2>Theory</h2><p>connect() returns a connection object; con.cursor() returns a cursor that runs queries with execute(query, values), where each %s is replaced by one value of the tuple. fetchone() returns the next row or None, fetchall() a list of the remaining rows. rowcount is the number of rows affected by INSERT/UPDATE/DELETE, or fetched so far after a SELECT. Changes are saved only by con.commit(); closing the connection without it rolls them back.</p>'+
+  '<h2>Program</h2><pre>'+esc(src.text)+'</pre>'+
+  '<h2>Observations</h2><table><tr><th>Op</th><th>Operation</th><th>Printed value</th><th>Rows seen</th><th>Rows stored</th><th>Seen − stored</th></tr>'+rows+'</table>'+
+  '<h2>Output</h2><pre>'+esc(S.exp&&expValid()?S.exp.out:'(run the trace to record the output)')+'</pre>'+
+  '<h2>Graphs</h2>'+(GAP!==null?img:'<p>(Plot rows seen and rows stored against operation number; draw the marks before and after the UPDATE with the limit lines.)</p>')+
+  '<h2>Result</h2><p>'+esc($('rI').textContent)+' records were inserted; the UPDATE changed '+esc($('rU').textContent)+' rows; '+esc($('rC').textContent)+' rows had marks of at least '+c.C+'. The DELETE without commit() was undone when the connection closed ('+esc($('rL').textContent)+' rows came back); after the committed DELETE the server stores '+esc($('rF').textContent)+' rows. Largest uncommitted gap from the graph: '+esc($('rG').textContent)+'.</p>'+
+  '<h2>Precautions</h2><ol><li>Call commit() after every change that must be saved.</li><li>Pass values as a tuple, (x,) for one value; no quotes around %s.</li><li>rowcount is an attribute: no brackets.</li><li>Fetch all rows of a SELECT before the next query.</li><li>Use the correct host, user, password and database.</li><li>Close the connection at the end.</li></ol>'+
+  '<h2>Limitations</h2><ol><li>The MySQL server is simulated by an SQLite database with a mysql.connector-compatible module; MySQL-only features are not available.</li><li>One connection can be open at a time.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,get T(){return T},show:show,fullSource:fullSource,grade:grade,renderTable:renderTable,opJump:opJump,drawGraphs:drawGraphs,setMode:setMode};
+gutter();showHints();renderTask();renderTable();clearView();setMode('code');
+})();
+</script>
+</body>
+</html>
