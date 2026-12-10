@@ -229,7 +229,9 @@ def assemble():
                       "marks": sum(ex["marking"][s["type"]]["correct"] * len(s["questions"]) for s in sections),
                       "duration_min": ex["duration_min"], "release": RELEASE.get(paper, "2099-01-01")})
         built.append(paper)
-    (OUT / "index.json").write_text(json.dumps({"papers": index}, ensure_ascii=False, indent=1) + "\n")
+    # the public calendar: every planned paper with its date, so the hub can show "Coming next"
+    plan = [{"id": k, "exam": exam_of(k)["exam"], "title": exam_of(k)["title"].format(n=int(k.rsplit("-", 1)[1])), "release": RELEASE[k]} for k in ORDER]
+    (OUT / "index.json").write_text(json.dumps({"papers": index, "plan": plan}, ensure_ascii=False, indent=1) + "\n")
     return built
 
 
