@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Logic Gates and Truth Tables — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Logic gate trainer lab: test AND, OR, NOT, NAND, NOR and XOR chips, identify a mystery IC, build a circuit for a Boolean expression and verify it in Python.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-07.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Logic gates and truth tables — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-07.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Logic gates NOT, AND, OR, NAND, NOR, XOR","Truth tables","De Morgan's laws","Logic circuits for Boolean expressions","Boolean operators in Python"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.ov{text-decoration:overline}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;display:inline-block;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.75rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:820px){.tabs{grid-template-columns:1fr 1fr}}
+.tab{text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 12px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.92rem}.tab small{display:block;font-size:.76rem;color:#93a6bf;line-height:1.35}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+#board{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#board [data-sw],#board [data-slot]{cursor:pointer;outline:none}
+#board [data-sw]:focus-visible .hit,#board [data-slot]:focus-visible .hit{stroke:#e8cc6a;stroke-width:3;stroke-dasharray:6 4}
+#board .wire{fill:none;stroke-linecap:round}
+#board .wire.hi{stroke-dasharray:10 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){#board{min-width:820px}.hint{display:none}.benchbox::after{content:'⟷ swipe the trainer board';position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 9px;border-radius:99px;pointer-events:none}}
+.hint{position:absolute;left:12px;bottom:10px;font-size:.75rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
+.row2{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel h5{font-size:.8rem;color:#c9d6e6;margin:12px 0 6px;font-weight:700}
+#ledZoom{display:block;width:150px;height:150px;margin:0 auto}
+.dmm{margin:10px auto 0;max-width:250px;background:#262b33;border-radius:14px;padding:10px 12px 12px;box-shadow:inset 0 0 0 2px #3b4250,0 8px 18px rgba(0,0,0,.4)}
+.dmm .brandm{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#e8cc6a;letter-spacing:.06em}
+.lcd{margin-top:6px;background:linear-gradient(180deg,#b9c9a6,#a5b78f);color:#16220d;border-radius:8px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;text-align:right;letter-spacing:.04em;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.lcd small{font-size:14px;margin-left:6px}
+.scrcap{font-size:.78rem;color:#8ea2bd;text-align:center;margin-top:10px}
+.helpv{margin-top:8px;text-align:center;font-family:'JetBrains Mono',monospace;color:#e8cc6a;font-weight:700;min-height:1.4em}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:42px;min-width:44px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.gchip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border:1.5px solid #466184;background:linear-gradient(180deg,#1b2d48,#13213a);color:#fff;font:inherit;font-weight:800;font-size:.9rem;padding:6px 10px;border-radius:12px;min-height:46px;min-width:66px;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.gchip small{font-size:12px;color:#9fb3cc;font-weight:600}
+.gchip.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+.dragghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%);background:#1d3253;border:2px solid var(--gold);color:#fff;font-weight:800;padding:8px 14px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.swrow{display:flex;gap:8px;flex-wrap:wrap}
+.swbtn{cursor:pointer;font:inherit;font-weight:800;font-size:.95rem;min-height:44px;min-width:76px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:6px 12px}
+.swbtn.hi{background:#5a1e1e;border-color:#ff6b5e}
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srcs label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:#c9d6e6}
+.srcs select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;padding:6px 8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:42px}
+.sw input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+/* python */
+.pybar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.82rem;color:#93a6bf;margin-bottom:10px}
+.pyst{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#c9d6e6}.pyst i{width:10px;height:10px;border-radius:50%;background:#7a8799;display:inline-block}
+.pyst.ready i{background:#4cc2a4}.pyst.busy i{background:#e8cc6a}.pyst.err i{background:#ff6b5e}
+.pygrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px}.pygrid>div{min-width:0}
+@media(max-width:820px){.pygrid{grid-template-columns:1fr}}
+#code{display:block;width:100%;min-height:270px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:16px;line-height:1.5;background:#060b14;color:#e6edf3;border:1.5px solid #2b4163;border-radius:12px;padding:10px 12px;tab-size:4;white-space:pre;overflow-x:auto}
+.console{font-family:'JetBrains Mono',monospace;font-size:14px;background:#03060b;color:#b7f7d1;border:1px solid #23344d;border-radius:10px;padding:10px 12px;min-height:110px;max-height:260px;overflow:auto;white-space:pre}
+.console .e{color:#ffab9e}
+.trace{font-family:'JetBrains Mono',monospace;font-size:13px;background:#060b14;border:1px solid #23344d;border-radius:10px;padding:6px 0;max-height:260px;overflow:auto}
+.trace div{white-space:pre;padding:1px 10px;color:#9fb3cc}.trace div.cur{background:#3a2f0b;color:#fff3c4;box-shadow:inset 3px 0 #e8cc6a}
+.trace div b{display:inline-block;width:2.2em;color:#5d728f;font-weight:500}
+.vars{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:14px;margin-top:8px}
+.vars td,.vars th{border:1px solid #23344d;padding:5px 8px;text-align:center}.vars th{color:#93a6bf;font-size:12px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.stepper button{cursor:pointer;font:inherit;font-weight:800;min-height:42px;min-width:46px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.stepper span{font-size:.82rem;color:#c9d6e6}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;font-size:.88rem}
+#t1{min-width:820px}#t2{min-width:560px}
+.obs th,.obs td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs th small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{font-family:'JetBrains Mono',monospace;font-size:16px;width:44px;height:42px;text-align:center;padding:4px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text)}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs td.dm{color:var(--muted)}
+.ok1{color:var(--green);font-weight:800}.no1{color:var(--red);font-weight:800}
+.note{font-size:.82rem;color:var(--muted)}
+.idrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.idrow select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.15rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem}
+.gt{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}.gt td,.gt th{border:1px solid var(--border);padding:6px;text-align:center}.gt th{background:var(--soft)}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+/* B — lab scene */
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.62);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+.sceneB .hw{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke .3s}
+.sceneB .hw.on{stroke-dasharray:9 7;animation:flow 1s linear infinite}
+.sceneB .lev{transition:transform .35s ease}
+.sceneB .ledg{transition:opacity .35s}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media(prefers-reduced-motion:reduce){.sceneB .hw.on,#board .wire.hi{animation:none}.sceneB .lev,.sceneB .ledg{transition:none}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4pt 0}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+ #record pre{font-size:9pt;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.tab small,.obs th,.note{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › Logic gates</nav>
+   <div class="eyebrow">Experiment · Digital Logic Trainer</div>
+   <h1><span class="g1">Logic Gates</span><span class="g2">and Truth Tables</span></h1>
+   <p>Plug gate chips into a trainer board, flip the input switches and read the LED. Unmask a mystery IC, wire up a circuit for a Boolean expression and prove it with real Python.</p>
+   <div class="chips"><span>Class 11 · CS (083) Boolean logic</span><span>NOT · AND · OR · NAND · NOR · XOR</span><span>⏱ about 30 min</span></div>
+   <a class="go" href="#lab">Switch on the trainer ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="h-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="h-pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14603f"/><stop offset=".55" stop-color="#0d4a30"/><stop offset="1" stop-color="#083521"/></linearGradient>
+ <linearGradient id="h-ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d42"/><stop offset=".2" stop-color="#1c1e21"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>
+ <linearGradient id="h-pin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a939f"/><stop offset=".5" stop-color="#eef2f6"/><stop offset="1" stop-color="#6b737e"/></linearGradient>
+ <radialGradient id="h-led" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd6cf"/><stop offset=".35" stop-color="#ff4a3a"/><stop offset="1" stop-color="#b3150a"/></radialGradient>
+ <radialGradient id="h-glow"><stop offset="0" stop-color="#ff5a45" stop-opacity=".75"/><stop offset=".4" stop-color="#ff3b2b" stop-opacity=".25"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="h-sled" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d7ffe5"/><stop offset=".4" stop-color="#3ee07f"/><stop offset="1" stop-color="#11803c"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#h-wood)"/>
+<rect x="34" y="70" width="692" height="232" rx="14" fill="#04170e"/>
+<rect x="40" y="64" width="680" height="232" rx="14" fill="url(#h-pcb)" stroke="#1f7a52"/>
+<circle cx="58" cy="82" r="5" fill="#c9ccd1"/><circle cx="702" cy="82" r="5" fill="#c9ccd1"/><circle cx="58" cy="278" r="5" fill="#c9ccd1"/><circle cx="702" cy="278" r="5" fill="#c9ccd1"/>
+<text x="76" y="88" fill="#d9f3e4" opacity=".75" font-family="Inter" font-size="11" font-weight="700" letter-spacing="2">DIGITAL LOGIC TRAINER · +5 V DC</text>
+<path d="M60 102H700" stroke="#d94b3b" stroke-width="3"/><text x="690" y="98" fill="#ffb4a8" font-family="Inter" font-size="10" text-anchor="end">+5 V</text>
+<path d="M60 284H700" stroke="#1b2430" stroke-width="3"/><text x="690" y="279" fill="#bcd" font-family="Inter" font-size="10" text-anchor="end">GND</text>
+<!-- wires (jumpers) -->
+<path id="hwA" class="hw" d="M178 160 C250 160 270 252 331 252" stroke="#5b2f2a"/>
+<path id="hwB" class="hw" d="M178 236 C240 236 280 262 346 252" stroke="#5b2f2a"/>
+<path id="hwY" class="hw" d="M361 252 C390 290 520 290 560 222 L572 205" stroke="#5b2f2a"/>
+<path d="M331 170 C300 170 296 130 296 102" stroke="#e05a3a" stroke-width="3" fill="none"/>
+<path d="M421 252 C430 270 430 280 430 284" stroke="#222" stroke-width="3" fill="none"/>
+<!-- switches -->
+<g transform="translate(130 160)"><rect x="-24" y="-30" width="48" height="60" rx="6" fill="#1b1d21" stroke="#4a4f57"/><circle r="12" fill="#9aa3ae" stroke="#444"/>
+ <g class="lev" id="hsA"><line x1="0" y1="0" x2="0" y2="-26" stroke="#e6e9ee" stroke-width="7" stroke-linecap="round"/><circle cy="-27" r="6" fill="#f3f5f8"/></g>
+ <circle cx="0" cy="0" r="4" fill="#555"/><circle cx="40" cy="-22" r="6" fill="#163a24"/><circle id="hLA" class="ledg" cx="40" cy="-22" r="6" fill="url(#h-sled)"/>
+ <text x="-40" y="6" fill="#fff" font-family="Inter" font-weight="800" font-size="18" text-anchor="middle">A</text><circle cx="48" cy="0" r="5" fill="#d7b46a"/></g>
+<g transform="translate(130 236)"><rect x="-24" y="-30" width="48" height="60" rx="6" fill="#1b1d21" stroke="#4a4f57"/><circle r="12" fill="#9aa3ae" stroke="#444"/>
+ <g class="lev" id="hsB"><line x1="0" y1="0" x2="0" y2="-26" stroke="#e6e9ee" stroke-width="7" stroke-linecap="round"/><circle cy="-27" r="6" fill="#f3f5f8"/></g>
+ <circle cx="0" cy="0" r="4" fill="#555"/><circle cx="40" cy="-22" r="6" fill="#163a24"/><circle id="hLB" class="ledg" cx="40" cy="-22" r="6" fill="url(#h-sled)"/>
+ <text x="-40" y="6" fill="#fff" font-family="Inter" font-weight="800" font-size="18" text-anchor="middle">B</text><circle cx="48" cy="0" r="5" fill="#d7b46a"/></g>
+<!-- XOR symbol silk-printed on the board -->
+<g transform="translate(378 138)" fill="none" stroke="#e9f6ee" stroke-width="2" opacity=".85"><path d="M-36 -22Q-20 0 -36 22Q6 22 26 0Q6 -22 -36 -22Z"/><path d="M-44 -22Q-28 0 -44 22"/><path d="M-56 -11H-39M-56 11H-39M26 0H44"/></g>
+<!-- 74LS86 DIP-14 -->
+<g><rect x="322" y="176" width="112" height="70" rx="4" fill="url(#h-ic)" stroke="#000"/>
+ <path d="M322 203a8 8 0 0 1 0 16" fill="#0a0a0a" stroke="#333"/>
+ <text x="380" y="208" fill="#e6e6e6" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700" text-anchor="middle">74LS86</text>
+ <text x="380" y="226" fill="#9a9a9a" font-family="Inter" font-size="9" text-anchor="middle">QUAD 2-INPUT XOR</text>
+ <g fill="url(#h-pin)"><rect x="327" y="246" width="8" height="10"/><rect x="342" y="246" width="8" height="10"/><rect x="357" y="246" width="8" height="10"/><rect x="372" y="246" width="8" height="10"/><rect x="387" y="246" width="8" height="10"/><rect x="402" y="246" width="8" height="10"/><rect x="417" y="246" width="8" height="10"/>
+ <rect x="327" y="166" width="8" height="10"/><rect x="342" y="166" width="8" height="10"/><rect x="357" y="166" width="8" height="10"/><rect x="372" y="166" width="8" height="10"/><rect x="387" y="166" width="8" height="10"/><rect x="402" y="166" width="8" height="10"/><rect x="417" y="166" width="8" height="10"/></g></g>
+<!-- resistor + output LED -->
+<path d="M572 205 l6 -8 l8 16 l8 -16 l8 16 l8 -16 l6 8" stroke="#d8c39a" stroke-width="3" fill="none"/>
+<path d="M616 205 H640" stroke="#c0c6ce" stroke-width="3"/>
+<circle id="hGY" class="ledg" cx="660" cy="190" r="46" fill="url(#h-glow)"/>
+<rect x="644" y="206" width="32" height="8" rx="2" fill="#7d1b12"/><path d="M644 206 v-24 a16 16 0 0 1 32 0 v24 Z" fill="#5a1410"/>
+<path id="hLY" class="ledg" d="M644 206 v-24 a16 16 0 0 1 32 0 v24 Z" fill="url(#h-led)"/>
+<path d="M652 214v70M668 214v30" stroke="#c0c6ce" stroke-width="3"/>
+<text x="130" y="122" class="tB">INPUT SWITCHES</text><text x="380" y="274" class="tB">74LS86 · XOR GATE</text><text x="660" y="136" class="tB">OUTPUT LED</text>
+<text x="380" y="330" fill="#e8cc6a" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" text-anchor="middle" id="hEq">A=0  B=0  →  Y = A ⊕ B = 0</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Test the gates</li><li><b>2</b>Mystery chip</li><li><b>3</b>Build the circuit</li><li><b>4</b>Python check &amp; result</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="lab" id="lab" aria-label="Digital logic trainer">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="gate" role="tab" type="button"><b>Step 1 · Basic gates</b><small>Fit each chip, try every input, read the LED</small></button>
+   <button class="tab" data-mode="mystery" role="tab" type="button"><b>Step 2 · Mystery chip</b><small>Find which gate an unmarked IC is</small></button>
+   <button class="tab" data-mode="circuit" role="tab" type="button"><b>Step 3 · Build a circuit</b><small>Wire up to 3 gates for a Boolean expression</small></button>
+   <button class="tab" data-mode="python" role="tab" type="button"><b>Step 4 · Verify in Python</b><small>Real Python prints the truth table</small></button>
+  </div>
+  <div class="task" id="task"></div>
+
+  <div id="trainer">
+   <div class="benchbox">
+    <div class="benchscroll" id="benchScroll"><svg id="board" viewBox="0 0 1000 420" role="group" aria-label="Digital logic trainer board with input switches, gate sockets and an output LED"></svg></div>
+    <span class="hint" id="hint">Tap a switch to flip it · drag a gate from the palette onto a socket</span>
+   </div>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Output LED &amp; multimeter</span><span id="probeTag">Probe: Y</span></h4>
+     <svg id="ledZoom" viewBox="0 0 120 120" aria-label="Close-up of the output LED"></svg>
+     <div class="dmm"><div class="brandm"><span>DMM · DC V</span><span id="dmmRange">20 V</span></div><div class="lcd" id="lcd">0.00<small>V</small></div></div>
+     <div class="helpv" id="helpv"></div>
+     <div class="scrcap">LED lit or meter above 2.0 V → logic <b>1</b>. LED dark or meter below 0.8 V → logic <b>0</b>.</div>
+    </div>
+    <div class="panel">
+     <h4><span>Input switches</span><span id="chipTag"></span></h4>
+     <div class="swrow" id="swrow"></div>
+     <div id="palBox"><h5>Gate palette <span class="note" style="color:#93a6bf;font-weight:500">— drag onto a socket, or tap to fit</span></h5><div class="sel" id="palette"></div></div>
+     <div id="cirBox" hidden>
+      <h5>Socket to edit</h5><div class="sel" id="slotSel"></div>
+      <div class="srcs"><label>Input 1 wire <select id="in1"></select></label><label>Input 2 wire <select id="in2"></select></label></div>
+      <h5>Multimeter probe on</h5><div class="sel" id="probeSel"></div>
+     </div>
+     <div class="tools">
+      <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="pull" type="button">⏏ Remove chip</button>
+      <button class="btn ghost" id="newChip" type="button" hidden>↺ New mystery chip</button>
+      <button class="btn ghost" id="newTarget" type="button" hidden>↺ New challenge</button>
+      <button class="btn gold" id="checkCir" type="button" hidden>✓ Check my circuit</button>
+     </div>
+     <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <div id="pyBox" hidden>
+   <div class="pybar"><span class="pyst" id="pyst"><i></i><span id="pyTxt">Python not loaded yet</span></span><span>Your code really runs in Python 3.12 (Pyodide) inside this page.</span></div>
+   <div class="pygrid">
+    <div>
+     <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea>
+     <div class="tools">
+      <button class="btn gold" id="run" type="button">▶ Run</button>
+      <button class="btn ghost" id="insertExpr" type="button">Insert my circuit’s expression</button>
+      <button class="btn ghost" id="resetCode" type="button">↺ Starter code</button>
+     </div>
+     <div class="msg" id="pymsg" aria-live="polite"></div>
+    </div>
+    <div>
+     <div class="panel" style="padding:10px"><h4><span>Console output</span></h4><div class="console" id="console">Press ▶ Run.</div></div>
+     <div class="panel" style="padding:10px;margin-top:10px"><h4><span>Trace: line by line</span><span id="stepTxt"></span></h4>
+      <div class="trace" id="trace"></div>
+      <table class="vars"><thead><tr><th>A</th><th>B</th><th>C</th><th>Y</th></tr></thead><tbody><tr id="varsRow"><td>–</td><td>–</td><td>–</td><td>–</td></tr></tbody></table>
+      <div class="stepper"><button type="button" id="st0" aria-label="First step">⏮</button><button type="button" id="stP" aria-label="Previous step">◀</button><button type="button" id="stN" aria-label="Next step">▶</button><button type="button" id="stE" aria-label="Last step">⏭</button><span id="stInfo">Run the code to trace it.</span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · Truth tables of the gates <span class="pill" id="n1">0 / 28</span></h2>
+  <p class="lead">Fill each column only after you have tested that gate on the trainer. Type <b>1</b> if the LED glows (meter above 2.0 V) and <b>0</b> if it stays dark. The last two columns are calculated for you from A and B: compare them with your NAND and NOR columns.</p>
+  <div class="tbl"><table class="obs" id="t1">
+   <thead><tr><th>A</th><th>B</th><th>NOT<small><span class="ov">A</span></small></th><th>AND<small>A·B</small></th><th>OR<small>A + B</small></th><th>NAND<small><span class="ov">A·B</span></small></th><th>NOR<small><span class="ov">A + B</span></small></th><th>XOR<small>A ⊕ B</small></th><th>XNOR<small><span class="ov">A ⊕ B</span></small></th><th>Mystery<small id="mxHead">chip</small></th><th><span class="ov">A</span> + <span class="ov">B</span><small>calculated</small></th><th><span class="ov">A</span> · <span class="ov">B</span><small>calculated</small></th></tr></thead>
+   <tbody id="tb1"></tbody>
+  </table></div>
+  <div class="idrow"><label for="ans"><b>The mystery chip behaves like:</b></label><select id="ans"><option value="">— choose —</option><option>AND</option><option>OR</option><option>NAND</option><option>NOR</option><option>XOR</option><option>XNOR</option></select></div>
+
+  <h2 style="margin-top:22px">Observation table 2 · Your circuit <span class="pill" id="n2">0 / 8</span></h2>
+  <p class="lead">Target: <b id="tgt2"></b>. Circuit used: <span class="mono" id="net2">—</span></p>
+  <div class="tbl"><table class="obs" id="t2">
+   <thead><tr><th>S. No.</th><th>A</th><th>B</th><th>C</th><th>Y read from<br>the LED</th><th>Y printed<br>by Python</th><th>LED and Python<br>agree?</th></tr></thead>
+   <tbody id="tb2"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my tables</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs: timing diagrams</h2>
+  <p class="lead">A timing diagram is the “graph” of a logic circuit: each input and output is drawn as a square wave, one time slot per row of the truth table. Shaded slots are where an output is 1. Red marks a value from your table that does not match the trainer.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>Basic gates (Table 1).</b> Slots t1–t4 are AB = 00, 01, 10, 11. Notice XOR is high only in the middle two slots, where A ≠ B.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Your circuit (Table 2).</b> Slots t1–t8 are ABC = 000 … 111. The intermediate signals G1 and G2 come from your wiring.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Table 1: cells read correctly</small><b id="rT1">—</b></div>
+   <div class="rbox"><small>Mystery chip (your answer)</small><b id="rAns">—</b></div>
+   <div class="rbox"><small>Circuit for the target</small><b id="rCir">—</b></div>
+   <div class="rbox"><small>Python truth table</small><b id="rPy">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual mystery chip</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the mystery chip</button><span class="note" id="err"></span></div>
+  <p class="note" style="margin-top:10px" id="deM"></p>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To study the logic gates NOT, AND, OR, NAND, NOR, XOR (and XNOR), to verify their truth tables and De Morgan’s laws, and to build and verify a logic circuit for a given Boolean expression.</p>
+    <h3>Requirements</h3>
+    <p>A digital logic trainer kit (+5 V supply, toggle switches, LED indicators with driver circuits), ICs 7404 (NOT), 7408 (AND), 7432 (OR), 7400 (NAND), 7402 (NOR), 7486 (XOR) and an XNOR IC, connecting wires, a digital multimeter, and a computer with Python 3 (here Python 3.12 runs in the browser through Pyodide).</p>
+    <h3>Theory</h3>
+    <p>A <b>logic gate</b> is an electronic circuit with one or more binary inputs and one binary output; the output is a fixed Boolean function of the inputs. A <b>truth table</b> lists the output for every combination of inputs, so a gate with n inputs has 2<sup>n</sup> rows (4 rows for 2 inputs, 8 rows for 3 inputs).</p>
+    <table class="gt"><tr><th>Gate</th><th>Expression</th><th>Output is 1 when…</th></tr>
+     <tr><td>NOT</td><td>Y = <span class="ov">A</span></td><td>A is 0</td></tr>
+     <tr><td>AND</td><td>Y = A·B</td><td>both inputs are 1</td></tr>
+     <tr><td>OR</td><td>Y = A + B</td><td>at least one input is 1</td></tr>
+     <tr><td>NAND</td><td>Y = <span class="ov">A·B</span></td><td>not both inputs are 1</td></tr>
+     <tr><td>NOR</td><td>Y = <span class="ov">A + B</span></td><td>both inputs are 0</td></tr>
+     <tr><td>XOR</td><td>Y = A ⊕ B = A·<span class="ov">B</span> + <span class="ov">A</span>·B</td><td>the inputs are different</td></tr>
+     <tr><td>XNOR</td><td>Y = <span class="ov">A ⊕ B</span> = A·B + <span class="ov">A</span>·<span class="ov">B</span></td><td>the inputs are the same</td></tr></table>
+    <p><b>De Morgan’s laws</b> let us swap AND and OR by complementing:</p>
+    <p class="eq"><span class="ov">A·B</span> = <span class="ov">A</span> + <span class="ov">B</span> &nbsp;&nbsp;and&nbsp;&nbsp; <span class="ov">A + B</span> = <span class="ov">A</span> · <span class="ov">B</span></p>
+    <p>NAND and NOR are <b>universal gates</b>: any Boolean function can be built using only NAND gates, or only NOR gates.</p>
+    <p>On a 5 V TTL board an input below 0.8 V is read as 0 and an input above 2.0 V is read as 1. A 74LS gate’s HIGH output is typically about 3.4 V and its LOW output about 0.3 V; a 74HC (CMOS) gate swings almost from 0 V to 5 V. An unconnected (floating) TTL input behaves like a 1, which is why every input must be wired.</p>
+    <p>In Python, <code>and</code>, <code>or</code> and <code>not</code> are the Boolean operators. For bits stored as 0/1, <code>A ^ B</code> gives XOR, but <code>~A</code> is <i>not</i> NOT: <code>~1</code> is −2. Use <code>not A</code> or <code>1 - A</code>.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Switch on the trainer. Check that the output LED is dark when no chip is fitted.</li>
+     <li>Fit the NOT chip (7404). Set switch A to 0 and to 1, read the LED and the multimeter each time, and write the output in Table 1.</li>
+     <li>Repeat with the AND, OR, NAND, NOR, XOR and XNOR chips. For each chip set AB = 00, 01, 10 and 11 in turn and record the output.</li>
+     <li>Compare your NAND column with the calculated column <span class="ov">A</span> + <span class="ov">B</span>, and your NOR column with <span class="ov">A</span>·<span class="ov">B</span>. Equal columns verify De Morgan’s laws.</li>
+     <li>Fit the unmarked mystery chip. Test all four input combinations, write its truth table and compare it with the known gates to identify it.</li>
+     <li>Draw the logic circuit for the target expression. Fit gates in sockets G1, G2 and G3 and connect each gate input to A, B, C or to the output of an earlier gate. G3 drives the LED.</li>
+     <li>Set all eight combinations of A, B and C, read the LED and complete Table 2.</li>
+     <li>Write the same expression in Python, run the program and compare the printed truth table with your LED readings.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Fit or remove chips only with the supply switched off, with the notch of the IC facing the marked end of the socket.</li>
+     <li>Connect every gate input; never leave an input floating.</li>
+     <li>Connect V<sub>CC</sub> (pin 14) to +5 V and GND (pin 7) to ground before testing a 14-pin gate IC.</li>
+     <li>Change one switch at a time and read the output only after the switch has settled.</li>
+     <li>Test every row of the truth table; do not guess a row from the pattern.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Sources of error and limitations</h3>
+    <ul>
+     <li>A loose jumper wire or a badly seated IC can make an input float: a TTL gate usually reads it as 1, a CMOS gate unpredictably.</li>
+     <li>A weak supply or a faulty LED can make a HIGH output look dim; check doubtful readings with the multimeter.</li>
+     <li>Mechanical switches bounce for a few milliseconds when flipped. This does not matter for reading a steady LED, but it does matter for counters.</li>
+     <li>This page simulates the trainer: each gate output is calculated exactly from its Boolean function, with typical output voltages plus small meter noise. It does not model propagation delay, fan-out or temperature.</li>
+     <li>Python only checks the expression you type. If your typed expression does not match your circuit, the two tables will not agree.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask in this practical. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../virtual-labs/computer-science/lab-08.html">🧪 Next lab: Truth table explorer</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-09.html">🧪 De Morgan transformation lab</a></li>
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 Computer Science mock papers</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+/* ───────── logic + state ───────── */
+var GATES=['NOT','AND','OR','NAND','NOR','XOR','XNOR'];
+var TWO=['AND','OR','NAND','NOR','XOR','XNOR'];
+var FN={NOT:function(a){return 1-a},AND:function(a,b){return a&b},OR:function(a,b){return a|b},NAND:function(a,b){return 1-(a&b)},
+ NOR:function(a,b){return 1-(a|b)},XOR:function(a,b){return a^b},XNOR:function(a,b){return 1-(a^b)}};
+var CHIP={NOT:'74LS04',AND:'74LS08',OR:'74LS32',NAND:'74LS00',NOR:'74LS02',XOR:'74LS86',XNOR:'74HC266'};
+var RULE={NOT:'NOT inverts its single input.',AND:'AND gives 1 only when both inputs are 1.',OR:'OR gives 1 when at least one input is 1.',NAND:'NAND gives 0 only when both inputs are 1.',
+ NOR:'NOR gives 1 only when both inputs are 0.',XOR:'XOR gives 1 when the inputs are different.',XNOR:'XNOR gives 1 when the inputs are the same.'};
+var PYOP={NOT:function(x){return '(not '+x+')'},AND:function(x,y){return '('+x+' and '+y+')'},OR:function(x,y){return '('+x+' or '+y+')'},
+ NAND:function(x,y){return '(not ('+x+' and '+y+'))'},NOR:function(x,y){return '(not ('+x+' or '+y+'))'},XOR:function(x,y){return '('+x+' != '+y+')'},XNOR:function(x,y){return '('+x+' == '+y+')'}};
+var TARGETS=[
+ {h:'Y = A·B + C',t:'Y = A.B + C',f:function(a,b,c){return (a&b)|c}},
+ {h:'Y = (A + B)·<span class="ov">C</span>',t:"Y = (A + B).C'",f:function(a,b,c){return (a|b)&(1-c)}},
+ {h:'Y = <span class="ov">A·B</span> + C',t:"Y = (A.B)' + C",f:function(a,b,c){return (1-(a&b))|c}},
+ {h:'Y = A·<span class="ov">B</span> + C',t:"Y = A.B' + C",f:function(a,b,c){return (a&(1-b))|c}},
+ {h:'Y = <span class="ov">A + B·C</span>',t:"Y = (A + B.C)'",f:function(a,b,c){return 1-(a|(b&c))}},
+ {h:'Y = (A ⊕ B)·C',t:'Y = (A XOR B).C',f:function(a,b,c){return (a^b)&c}}];
+var COLS=['NOT','AND','OR','NAND','NOR','XOR','XNOR','M'];
+var R1=[[0,0],[0,1],[1,0],[1,1]];
+var R2=[];for(var a_=0;a_<2;a_++)for(var b_=0;b_<2;b_++)for(var c_=0;c_<2;c_++)R2.push([a_,b_,c_]);
+var SLOTS=['G1','G2','G3'];
+var KEY='cbse-lab-cs07';
+var STARTER='# Truth table of a 3-input logic circuit\n# Python\'s Boolean operators: and, or, not\nprint("A B C | Y")\nfor A in (0, 1):\n    for B in (0, 1):\n        for C in (0, 1):\n            Y = int((A and B) or C)    # <- write YOUR circuit\'s expression here\n            print(A, B, C, "|", Y)\n';
+function freshSlots(){return {G1:{g:null,i1:'A',i2:'B'},G2:{g:null,i1:'',i2:''},G3:{g:null,i1:'G1',i2:'G2'}}}
+var S={mode:'gate',A:0,B:0,C:0,gate:null,mystery:null,chipNo:0,target:0,t1:{},ans:'',t2:{},py:null,code:STARTER,slots:freshSlots(),sel:'G1',probe:'Y',
+ tested:{},helper:false,revealed:false,checked:false};
+function newMystery(){S.mystery=TWO[Math.floor(Math.random()*TWO.length)];S.chipNo=100+Math.floor(Math.random()*900);S.ans='';S.revealed=false;
+ for(var i=0;i<4;i++)delete S.t1['M|'+i];Object.keys(S.tested).forEach(function(k){if(k.indexOf('M|')===0)delete S.tested[k]})}
+function newTarget(){var o=S.target;do{S.target=Math.floor(Math.random()*TARGETS.length)}while(S.target===o&&TARGETS.length>1);S.t2={};S.py=null;
+ Object.keys(S.tested).forEach(function(k){if(k.indexOf('C|')===0)delete S.tested[k]})}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(sv&&TWO.indexOf(sv.mystery)>=0){['mystery','chipNo','target','t1','ans','t2','py','code','slots','tested','revealed'].forEach(function(k){if(sv[k]!==undefined)S[k]=sv[k]})}}catch(e){}
+if(!S.mystery){newMystery();S.target=Math.floor(Math.random()*TARGETS.length)}
+if(!TARGETS[S.target])S.target=0;
+if(!S.slots||!S.slots.G3)S.slots=freshSlots();
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mystery:S.mystery,chipNo:S.chipNo,target:S.target,t1:S.t1,ans:S.ans,t2:S.t2,py:S.py,code:S.code,slots:S.slots,tested:S.tested,revealed:S.revealed}))}catch(e){}}
+
+/* circuit evaluation (Step 3) — a real netlist: G1 → G2 → G3 */
+function sig(){return JSON.stringify(SLOTS.map(function(k){var s=S.slots[k];return [s.g,s.i1,s.i2]}))}
+function evalCircuit(a,b,c){var v={A:a,B:b,C:c},out={},fl=[];
+ SLOTS.forEach(function(k){var s=S.slots[k];
+  function src(n,name){if(!n){fl.push(k+' input '+name+' is not connected');return 1}
+   if(v[n]!==undefined)return v[n];
+   if(out[n]===null||out[n]===undefined){fl.push(k+' input '+name+' is wired to '+n+', which is empty');return 1}return out[n]}
+  if(!s.g){out[k]=null;return}
+  var x=src(s.i1,'1');out[k]=s.g==='NOT'?FN.NOT(x):FN[s.g](x,src(s.i2,'2'))});
+ return {G1:out.G1,G2:out.G2,G3:out.G3,Y:out.G3,floating:fl}}
+function netText(){var p=[];SLOTS.forEach(function(k){var s=S.slots[k];if(!s.g)return;p.push(k+' = '+s.g+'('+(s.g==='NOT'?(s.i1||'open'):(s.i1||'open')+', '+(s.i2||'open'))+')')});return p.length?p.join(';  ')+(S.slots.G3.g?'':'  (G3 empty: LED not driven)'):'—'}
+function circuitTable(){return R2.map(function(r){return evalCircuit(r[0],r[1],r[2]).Y})}
+function circuitCheck(){var T=TARGETS[S.target],msgs=[];
+ if(!S.slots.G3.g)return {ok:false,msgs:['Fit a gate in socket G3 — its output drives the LED.']};
+ var fl=evalCircuit(0,0,0).floating;if(fl.length)msgs.push('Floating input: '+fl[0]+'. A floating TTL input usually acts like 1 (a CMOS 74HC input can read either way) — connect it.');
+ var bad=[];R2.forEach(function(r){var y=evalCircuit(r[0],r[1],r[2]).Y;if(y!==T.f(r[0],r[1],r[2]))bad.push(''+r[0]+r[1]+r[2])});
+ if(bad.length)msgs.push('Your circuit gives the wrong output for ABC = '+bad.join(', ')+'. Draw the circuit for '+T.t+' on paper first: which operation is done last? That gate goes in G3.');
+ return {ok:!bad.length&&!fl.length,msgs:msgs}}
+
+/* current output on the trainer */
+function current(){
+ if(S.mode==='gate'){if(!S.gate)return {y:null,fam:null};return {y:S.gate==='NOT'?FN.NOT(S.A):FN[S.gate](S.A,S.B),fam:CHIP[S.gate]}}
+ if(S.mode==='mystery')return {y:FN[S.mystery](S.A,S.B),fam:'74LS'};
+ var e=evalCircuit(S.A,S.B,S.C),node=S.probe==='Y'?'G3':S.probe,g=S.slots[node].g;
+ return {y:e.Y,probe:e[node],fam:g?CHIP[g]:null,e:e,famY:S.slots.G3.g?CHIP[S.slots.G3.g]:null}}
+function volts(level,fam){if(level===null||level===undefined||!fam)return 0;var hc=/HC/.test(fam),n=(Math.random()*2-1);
+ if(level)return hc?4.92+n*.04:3.42+n*.12;return hc?0.04+Math.abs(n)*.03:0.27+n*.06}
+function record(){var c=current();
+ if(S.mode==='gate'&&S.gate){S.tested[S.gate==='NOT'?'NOT|'+S.A:S.gate+'|'+S.A+S.B]=c.y}
+ else if(S.mode==='mystery'){S.tested['M|'+S.A+S.B]=c.y}
+ else if(S.mode==='circuit'&&c.y!==null&&c.y!==undefined){S.tested['C|'+S.A+S.B+S.C]={y:c.y,s:sig()}}
+ save()}
+
+/* ───────── drawing the trainer board ───────── */
+var board=document.getElementById('board');
+var DEFS='<defs><linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#156644"/><stop offset=".6" stop-color="#0e4c31"/><stop offset="1" stop-color="#093722"/></linearGradient>'+
+ '<pattern id="pcbtrace" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 20H14L20 14V0M40 26H28L22 32V40" stroke="#1d7a52" stroke-width="1.4" fill="none" opacity=".35"/></pattern>'+
+ '<linearGradient id="ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d42"/><stop offset=".25" stop-color="#1c1e21"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>'+
+ '<linearGradient id="pin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a939f"/><stop offset=".5" stop-color="#eef2f6"/><stop offset="1" stop-color="#6b737e"/></linearGradient>'+
+ '<radialGradient id="ledOn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe1db"/><stop offset=".35" stop-color="#ff4a3a"/><stop offset="1" stop-color="#b3150a"/></radialGradient>'+
+ '<radialGradient id="ledOff" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a4a44"/><stop offset=".5" stop-color="#4f1612"/><stop offset="1" stop-color="#2a0906"/></radialGradient>'+
+ '<radialGradient id="glow"><stop offset="0" stop-color="#ff5a45" stop-opacity=".8"/><stop offset=".4" stop-color="#ff3b2b" stop-opacity=".25"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="sOn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d7ffe5"/><stop offset=".4" stop-color="#3ee07f"/><stop offset="1" stop-color="#11803c"/></radialGradient>'+
+ '<radialGradient id="sGlow"><stop offset="0" stop-color="#3ee07f" stop-opacity=".6"/><stop offset="1" stop-color="#3ee07f" stop-opacity="0"/></radialGradient></defs>';
+function sym(g,cx,cy,s){ // ANSI gate symbol; inputs at (−50,±17), output at (+50,0), scaled by s
+ var body,lead='',bub=/^N|XNOR/.test(g)&&g!=='NOT',p='';
+ if(g==='AND'||g==='NAND')body='M-30 -30H0A30 30 0 0 1 0 30H-30Z';
+ else if(g==='NOT')body='M-26 -24L20 0L-26 24Z';
+ else body='M-36 -30Q-18 0 -36 30Q8 30 30 0Q8 -30 -36 -30Z';
+ if(g==='XOR'||g==='XNOR')p+='<path d="M-44 -30Q-26 0 -44 30"/>';
+ var lx=(g==='AND'||g==='NAND')?-30:(g==='XOR'||g==='XNOR')?-38:-30;
+ if(g==='NOT'){lead='M-50 0H-26M'+(25+5)+' 0H50';p+='<circle cx="25" cy="0" r="5"/>'}
+ else{lead='M-50 -17H'+lx+'M-50 17H'+lx+(bub?'M40 0H50':'M30 0H50');if(bub)p+='<circle cx="35" cy="0" r="5"/>'}
+ return '<g transform="translate('+cx+' '+cy+') scale('+s+')" fill="none" stroke="#eef6f0" stroke-width="2.2" vector-effect="non-scaling-stroke"><path d="'+body+'" fill="rgba(255,255,255,.06)" vector-effect="non-scaling-stroke"/><path d="'+lead+'" vector-effect="non-scaling-stroke"/>'+p.replace(/\/>/g,' vector-effect="non-scaling-stroke"/>')+'</g>'}
+function dip(cx,y,label,sub){var s='<g><rect x="'+(cx-52)+'" y="'+y+'" width="104" height="34" rx="3" fill="url(#ic)" stroke="#000"/><path d="M'+(cx-52)+' '+(y+11)+'a6 6 0 0 1 0 12" fill="#0a0a0a" stroke="#333"/>';
+ for(var i=0;i<7;i++){var x=cx-45+i*14;s+='<rect x="'+x+'" y="'+(y-6)+'" width="6" height="6" fill="url(#pin)"/><rect x="'+x+'" y="'+(y+34)+'" width="6" height="6" fill="url(#pin)"/>'}
+ return s+'<text x="'+cx+'" y="'+(y+16)+'" fill="#e6e6e6" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" text-anchor="middle">'+label+'</text><text x="'+cx+'" y="'+(y+29)+'" fill="#9a9a9a" font-family="Inter" font-size="9" text-anchor="middle">'+sub+'</text></g>'}
+// geometry
+var SWY={A:120,B:210,C:300},SWX=105,SWOUT=172;
+function geo(){if(S.mode==='circuit')return {G1:{cx:410,cy:125,s:1.1},G2:{cx:410,cy:305,s:1.1},G3:{cx:660,cy:215,s:1.1},led:{x:880,y:215}};
+ return {S:{cx:500,cy:205,s:1.6},led:{x:880,y:205}}}
+function term(m,which){var dy=-12*m.s;if(which==='o')return [m.cx+50*m.s,m.cy+dy];var g=S.mode==='circuit'?S.slots[m.k].g:S.mode==='gate'?S.gate:'XOR';
+ if(g==='NOT'&&which==='1')return [m.cx-50*m.s,m.cy+dy];return [m.cx-50*m.s,m.cy+dy+(which==='1'?-17:17)*m.s]}
+function wire(p,q,hi,col){var dx=Math.max(40,Math.abs(q[0]-p[0])*.45);var d='M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' C'+(p[0]+dx).toFixed(1)+' '+p[1].toFixed(1)+' '+(q[0]-dx).toFixed(1)+' '+q[1].toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1);
+ return '<path d="'+d+'" stroke="#000" stroke-opacity=".35" stroke-width="7" fill="none" transform="translate(1.5 2.5)"/><path class="wire'+(hi?' hi':'')+'" d="'+d+'" stroke="'+(hi?'#ff5a3c':col||'#3a5f8a')+'" stroke-width="4.5"/>'}
+function render(){
+ var c=current(),G=geo(),h=DEFS;
+ h+='<rect x="8" y="8" width="984" height="404" rx="18" fill="#031a10"/><rect x="12" y="12" width="976" height="396" rx="16" fill="url(#pcb)" stroke="#2a8a5f"/><rect x="12" y="12" width="976" height="396" rx="16" fill="url(#pcbtrace)"/>';
+ [[30,30],[970,30],[30,390],[970,390]].forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#c9ccd1" stroke="#666"/><path d="M'+(p[0]-4)+' '+p[1]+'h8" stroke="#666" stroke-width="1.5"/>'});
+ h+='<text x="52" y="36" fill="#d9f3e4" opacity=".8" font-family="Inter" font-size="13" font-weight="700" letter-spacing="2">CBSEMOCK DIGITAL LOGIC TRAINER · DLT-07</text>';
+ h+='<path d="M40 52H960" stroke="#d94b3b" stroke-width="3"/><text x="955" y="46" fill="#ffb4a8" font-family="Inter" font-size="12" font-weight="700" text-anchor="end">+5 V</text>';
+ h+='<path d="M40 380H960" stroke="#1b2430" stroke-width="3"/><text x="955" y="398" fill="#cfe0ee" font-family="Inter" font-size="12" font-weight="700" text-anchor="end">GND</text>';
+ // switches
+ var ins=S.mode==='circuit'?['A','B','C']:['A','B'];
+ ['A','B','C'].forEach(function(k){var y=SWY[k],on=S[k],use=ins.indexOf(k)>=0;
+  h+='<g data-sw="'+k+'" role="button" tabindex="'+(use?0:-1)+'" aria-label="Switch '+k+', now '+on+'. Press to flip." opacity="'+(use?1:.28)+'" style="'+(use?'':'pointer-events:none')+'">'+
+   '<rect class="hit" x="'+(SWX-62)+'" y="'+(y-44)+'" width="'+124+'" height="88" rx="12" fill="rgba(0,0,0,0)"/>'+
+   '<rect x="'+(SWX-24)+'" y="'+(y-32)+'" width="48" height="64" rx="7" fill="#1b1d21" stroke="#4a4f57"/>'+
+   '<text x="'+(SWX+32)+'" y="'+(y-8)+'" fill="#d9f3e4" font-family="Inter" font-size="12" font-weight="700">1</text><text x="'+(SWX+32)+'" y="'+(y+24)+'" fill="#d9f3e4" font-family="Inter" font-size="12" font-weight="700">0</text>'+
+   '<circle cx="'+SWX+'" cy="'+y+'" r="13" fill="#9aa3ae" stroke="#444"/>'+
+   '<line x1="'+SWX+'" y1="'+y+'" x2="'+SWX+'" y2="'+(y+(on?-27:27))+'" stroke="#e6e9ee" stroke-width="8" stroke-linecap="round"/><circle cx="'+SWX+'" cy="'+(y+(on?-28:28))+'" r="7" fill="#f6f8fa" stroke="#999"/>'+
+   '<text x="'+(SWX-46)+'" y="'+(y+8)+'" fill="#fff" font-family="Inter" font-weight="800" font-size="24" text-anchor="middle">'+k+'</text>'+
+   '<circle cx="'+(SWX+44)+'" cy="'+(y-24)+'" r="7" fill="#163a24"/>'+(on&&use?'<circle cx="'+(SWX+44)+'" cy="'+(y-24)+'" r="16" fill="url(#sGlow)"/><circle cx="'+(SWX+44)+'" cy="'+(y-24)+'" r="7" fill="url(#sOn)"/>':'')+
+   '<circle cx="'+SWOUT+'" cy="'+y+'" r="6" fill="#d7b46a" stroke="#7a5d22"/>'+
+   (S.helper&&use?'<text x="'+(SWX+44)+'" y="'+(y+30)+'" fill="#e8cc6a" font-family="JetBrains Mono" font-size="14" font-weight="700" text-anchor="middle">'+on+'</text>':'')+'</g>'});
+ var srcPt=function(n){if(SWY[n])return [SWOUT,SWY[n]];var m=G[n];m.k=n;return term(m,'o')};
+ var level=function(n){if(n==='A'||n==='B'||n==='C')return S[n];var e=c.e;return e?(e[n]===null?0:e[n]):0};
+ // gate modules
+ var mods=S.mode==='circuit'?SLOTS:['S'];
+ mods.forEach(function(k){var m=G[k];m.k=k;var g=S.mode==='circuit'?S.slots[k].g:S.mode==='gate'?S.gate:'MYST';
+  var w=100*m.s+34,ht=70*m.s+64,x0=m.cx-w/2,y0=m.cy-12*m.s-35*m.s-14,selc=S.mode==='circuit'&&S.sel===k;
+  h+='<g data-slot="'+k+'" role="button" tabindex="0" aria-label="'+(k==='S'?'Gate socket':'Socket '+k)+(g&&g!=='MYST'?', holds '+g:g==='MYST'?', holds the mystery chip':', empty')+'">';
+  h+='<rect class="hit" x="'+(x0-6)+'" y="'+(y0-6)+'" width="'+(w+12)+'" height="'+(ht+12)+'" rx="14" fill="rgba(0,0,0,0)"/>';
+  h+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+ht+'" rx="12" fill="'+(g?'#0d2a1f':'rgba(0,0,0,.18)')+'" stroke="'+(selc?'#e8cc6a':g?'#3fa173':'#7fbf9f')+'" stroke-width="'+(selc?3:1.5)+'"'+(g?'':' stroke-dasharray="7 6"')+'/>';
+  if(k!=='S')h+='<text x="'+(x0+10)+'" y="'+(y0+18)+'" fill="#e8cc6a" font-family="Inter" font-size="14" font-weight="800">'+k+'</text>';
+  if(g==='MYST'){h+='<text x="'+m.cx+'" y="'+(m.cy-12*m.s+10)+'" fill="#e8cc6a" font-family="Crimson Pro,Georgia,serif" font-size="'+(46*m.s/1.6)+'" font-weight="700" text-anchor="middle">?</text>'+dip(m.cx,y0+ht-46,'MX-'+S.chipNo,'MARKING REMOVED')}
+  else if(g){h+=sym(g,m.cx,m.cy-12*m.s,m.s)+dip(m.cx,y0+ht-46,CHIP[g],g==='NOT'?'HEX INVERTER':'QUAD 2-INPUT '+g)}
+  else h+='<text x="'+m.cx+'" y="'+(m.cy-6)+'" fill="#bfe3cf" font-family="Inter" font-size="14" font-weight="700" text-anchor="middle">empty socket</text><text x="'+m.cx+'" y="'+(m.cy+14)+'" fill="#8fc2a7" font-family="Inter" font-size="12" text-anchor="middle">drop a gate here</text>';
+  var tg=g==='MYST'?'XOR':g;var p1=term(m,'1'),p2=term(m,'2'),po=term(m,'o');
+  h+='<circle cx="'+p1[0]+'" cy="'+p1[1]+'" r="5" fill="#d7b46a" stroke="#7a5d22"/>'+(tg==='NOT'?'':'<circle cx="'+p2[0]+'" cy="'+p2[1]+'" r="5" fill="#d7b46a" stroke="#7a5d22"/>')+'<circle cx="'+po[0]+'" cy="'+po[1]+'" r="5" fill="#d7b46a" stroke="#7a5d22"/>';
+  h+='</g>';
+  // wires into this module
+  var src1,src2;if(S.mode==='circuit'){src1=S.slots[k].i1;src2=S.slots[k].i2}else{src1='A';src2='B'}
+  if(src1)h+=wire(srcPt(src1),p1,level(src1),'#3a5f8a');
+  if(tg!=='NOT'&&src2)h+=wire(srcPt(src2),p2,level(src2),'#6a4f8a');
+ });
+ // output: resistor + LED
+ var outM=S.mode==='circuit'?G.G3:G.S;outM.k=S.mode==='circuit'?'G3':'S';var po=term(outM,'o'),L=G.led,on=c.y===1;
+ h+=wire(po,[L.x-78,L.y],on,'#3a5f8a');
+ h+='<path d="M'+(L.x-78)+' '+L.y+'h8l5 -9l9 18l9 -18l9 18l9 -18l5 9h8" stroke="#d8c39a" stroke-width="3" fill="none"/><text x="'+(L.x-50)+'" y="'+(L.y-16)+'" fill="#d9f3e4" font-family="Inter" font-size="11" text-anchor="middle">LED DRIVER</text>';
+ h+='<path d="M'+(L.x-16)+' '+L.y+'H'+(L.x-12)+'" stroke="#c0c6ce" stroke-width="3"/>';
+ if(on)h+='<circle cx="'+L.x+'" cy="'+(L.y-14)+'" r="62" fill="url(#glow)"/>';
+ h+='<path d="M'+(L.x-10)+' '+(L.y+18)+'V'+(L.y+180)+'M'+(L.x+10)+' '+(L.y+18)+'V'+(L.y+40)+'" stroke="#c0c6ce" stroke-width="3"/>';
+ h+='<rect x="'+(L.x-22)+'" y="'+(L.y+12)+'" width="44" height="9" rx="2" fill="'+(on?'#9b2318':'#3a0d09')+'"/><path d="M'+(L.x-20)+' '+(L.y+12)+'v-30a20 20 0 0 1 40 0v30Z" fill="url(#'+(on?'ledOn':'ledOff')+')" stroke="'+(on?'#ff8a7a':'#5a1a14')+'"/>';
+ h+='<path d="M'+(L.x-11)+' '+(L.y-24)+'q2 -9 9 -11" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+ h+='<text x="'+L.x+'" y="'+(L.y-58)+'" fill="#fff" font-family="Inter" font-size="15" font-weight="800" text-anchor="middle">Y</text><text x="'+L.x+'" y="'+(L.y+60)+'" fill="#d9f3e4" font-family="Inter" font-size="12" text-anchor="middle">OUTPUT LED</text>';
+ if(S.helper&&c.y!==null&&c.y!==undefined)h+='<text x="'+L.x+'" y="'+(L.y+82)+'" fill="#e8cc6a" font-family="JetBrains Mono" font-size="16" font-weight="700" text-anchor="middle">Y = '+c.y+'</text>';
+ // probe marker
+ var pr=S.mode==='circuit'?(S.probe==='Y'?term(G.G3,'o'):term(G[S.probe],'o')):po;
+ h+='<g transform="translate('+(pr[0]+4)+' '+(pr[1]-6)+') rotate(-35)"><rect x="0" y="-4" width="40" height="8" rx="3" fill="#c62828"/><path d="M0 0l-9 0" stroke="#ddd" stroke-width="2"/></g>';
+ board.innerHTML=h;
+ drawLed(c);updatePanel(c);
+}
+var ledZ=document.getElementById('ledZoom');
+function drawLed(c){var on=c.y===1;
+ ledZ.innerHTML='<defs><radialGradient id="zOn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe1db"/><stop offset=".35" stop-color="#ff4a3a"/><stop offset="1" stop-color="#b3150a"/></radialGradient><radialGradient id="zOff" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a4a44"/><stop offset=".5" stop-color="#4f1612"/><stop offset="1" stop-color="#2a0906"/></radialGradient><radialGradient id="zG"><stop offset="0" stop-color="#ff5a45" stop-opacity=".85"/><stop offset=".45" stop-color="#ff3b2b" stop-opacity=".25"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect width="120" height="120" rx="14" fill="#0b2a1c"/>'+(on?'<circle cx="60" cy="52" r="58" fill="url(#zG)"/>':'')+
+  '<rect x="34" y="78" width="52" height="10" rx="2" fill="'+(on?'#9b2318':'#3a0d09')+'"/><path d="M36 78v-30a24 24 0 0 1 48 0v30Z" fill="url(#'+(on?'zOn':'zOff')+')" stroke="'+(on?'#ff8a7a':'#5a1a14')+'"/>'+
+  '<path d="M46 40q3 -11 12 -13" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 88v24M70 88v14" stroke="#c0c6ce" stroke-width="3"/>'}
+var lcd=document.getElementById('lcd'),lastV=null;
+function meterLevel(c){return S.mode==='circuit'?c.probe:c.y}
+function meterFam(c){return S.mode==='circuit'?c.fam:c.fam}
+function updateMeter(){var c=current(),v=volts(meterLevel(c),meterFam(c));lastV=v;lcd.innerHTML=v.toFixed(2)+'<small>V</small>'}
+setInterval(function(){if(S.mode!=='python')updateMeter()},700);
+
+/* ───────── panel + interaction ───────── */
+var msgEl=document.getElementById('msg');function say(t,c){msgEl.innerHTML=t;msgEl.className='msg '+(c||'')}
+function updatePanel(c){
+ updateMeter();
+ document.getElementById('probeTag').textContent=S.mode==='circuit'?'Probe: '+S.probe:'Probe: Y';
+ document.getElementById('chipTag').textContent=S.mode==='gate'?(S.gate?CHIP[S.gate]+' fitted':'no chip fitted'):S.mode==='mystery'?'Chip MX-'+S.chipNo:'3 sockets';
+ var hv=document.getElementById('helpv');
+ if(S.helper){var lv=meterLevel(c);hv.textContent=(lv===null||lv===undefined)?'no signal (socket empty)':(S.mode==='circuit'?S.probe:'Y')+' = '+lv+(lv?' (HIGH)':' (LOW)')}else hv.textContent='';
+ var sw=document.getElementById('swrow');sw.innerHTML='';(S.mode==='circuit'?['A','B','C']:['A','B']).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='swbtn'+(S[k]?' hi':'');b.textContent='Switch '+k+': '+S[k];b.onclick=function(){flip(k)};sw.appendChild(b)});
+ var pal=document.getElementById('palette');pal.innerHTML='';
+ GATES.forEach(function(g){var b=document.createElement('button');b.type='button';b.className='gchip'+((S.mode==='gate'&&S.gate===g)||(S.mode==='circuit'&&S.slots[S.sel].g===g)?' on':'');b.dataset.g=g;b.innerHTML=g+'<small>'+CHIP[g]+'</small>';b.setAttribute('aria-label','Fit '+g+' gate');pal.appendChild(b)});
+ if(S.mode==='circuit'){
+  var ss=document.getElementById('slotSel');ss.innerHTML='';SLOTS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip'+(S.sel===k?' on':'');b.textContent=k+(S.slots[k].g?' · '+S.slots[k].g:' · empty');b.onclick=function(){selectSlot(k)};ss.appendChild(b)});
+  var opts={G1:['A','B','C'],G2:['A','B','C','G1'],G3:['A','B','C','G1','G2']}[S.sel],sl=S.slots[S.sel];
+  ['in1','in2'].forEach(function(id,j){var s=document.getElementById(id),cur=j?sl.i2:sl.i1;s.innerHTML='<option value="">not connected</option>'+opts.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>'}).join('');s.disabled=j===1&&sl.g==='NOT'});
+  var ps=document.getElementById('probeSel');ps.innerHTML='';['Y','G1','G2'].forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip'+(S.probe===k?' on':'');b.textContent=k==='Y'?'Y (G3 output)':k+' output';b.onclick=function(){S.probe=k;render()};ps.appendChild(b)});
+ }
+ renderTask();
+}
+function flip(k){S[k]=1-S[k];render();record();renderAll(false);
+ var el=board.querySelector('[data-sw="'+k+'"]');if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#board')&&el)el.focus({preventScroll:true})}
+function place(g,slot){
+ if(S.mode==='gate'){S.gate=g;say('<b>'+g+'</b> chip ('+CHIP[g]+') fitted. Try every switch setting and read the LED. '+(g==='NOT'?'NOT uses only switch A.':''),'ok')}
+ else if(S.mode==='circuit'){slot=slot||S.sel;S.slots[slot].g=g;S.sel=slot;say(g+' fitted in '+slot+'. Now check the two input wires below.','ok')}
+ else return;
+ render();record();renderAll(false)}
+function selectSlot(k){S.sel=k;render();scrollTo(k)}
+function scrollTo(k){var bs=document.getElementById('benchScroll');if(bs.scrollWidth<=bs.clientWidth+4)return;var G=geo(),m=G[k];if(!m)return;var px=m.cx/1000*bs.scrollWidth;bs.scrollLeft=px-bs.clientWidth/2}
+board.addEventListener('click',function(e){var t=e.target.closest('[data-sw]');if(t){flip(t.getAttribute('data-sw'));return}
+ var s=e.target.closest('[data-slot]');if(s&&S.mode==='circuit')selectSlot(s.getAttribute('data-slot'));
+ else if(s&&S.mode==='gate'&&!S.gate)say('Drag a gate from the palette onto this socket, or tap a gate in the palette.','')});
+board.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var t=e.target.closest('[data-sw],[data-slot]');if(!t)return;e.preventDefault();
+ if(t.hasAttribute('data-sw'))flip(t.getAttribute('data-sw'));else if(S.mode==='circuit'){selectSlot(t.getAttribute('data-slot'));var n=board.querySelector('[data-slot="'+S.sel+'"]');if(n)n.focus({preventScroll:true})}});
+document.addEventListener('keydown',function(e){if(S.mode==='python'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;var k=e.key.toUpperCase();
+ if((k==='A'||k==='B'||(k==='C'&&S.mode==='circuit'))&&e.target.closest&&e.target.closest('#lab')){flip(k);e.preventDefault()}});
+// palette: tap to fit, or drag with pointer events onto a socket
+var drag=null,ghost=null,suppress=false;
+var palEl=document.getElementById('palette');
+palEl.addEventListener('pointerdown',function(e){var b=e.target.closest('.gchip');if(!b)return;drag={g:b.dataset.g,x:e.clientX,y:e.clientY,moved:false,el:b,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(err){}});
+palEl.addEventListener('pointermove',function(e){if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;ghost=document.createElement('div');ghost.className='dragghost';ghost.textContent=drag.g;document.body.appendChild(ghost)}
+ if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';e.preventDefault()}});
+function endDrag(e,cancel){if(!drag)return;var d=drag;drag=null;if(ghost){ghost.remove();ghost=null}
+ if(d.moved){suppress=true;setTimeout(function(){suppress=false},50);if(cancel)return;var t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest&&t.closest('[data-slot]');
+  if(s){var k=s.getAttribute('data-slot');if(S.mode==='circuit')place(d.g,k);else if(S.mode==='gate')place(d.g)}else say('Drop the chip onto a socket on the board.','')}}
+palEl.addEventListener('pointerup',function(e){endDrag(e,false)});palEl.addEventListener('pointercancel',function(e){endDrag(e,true)});
+palEl.addEventListener('click',function(e){var b=e.target.closest('.gchip');if(!b||suppress)return;place(b.dataset.g)});
+['in1','in2'].forEach(function(id,j){document.getElementById(id).onchange=function(){S.slots[S.sel][j?'i2':'i1']=this.value;render();record();renderAll(false)}});
+document.getElementById('helper').onchange=function(){S.helper=this.checked;render()};
+document.getElementById('pull').onclick=function(){if(S.mode==='gate'){S.gate=null;say('Chip removed.','')}else if(S.mode==='circuit'){S.slots[S.sel].g=null;say('Chip removed from '+S.sel+'.','')}render();renderAll(false)};
+function confirmInline(btn,label,fn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn();return}
+ btn.dataset.sure=1;btn.textContent='Tap again to confirm';setTimeout(function(){delete btn.dataset.sure;btn.textContent=label},3500)}
+document.getElementById('newChip').onclick=function(){confirmInline(this,'↺ New mystery chip',function(){newMystery();save();render();renderAll(true);say('A new unmarked chip is in the socket. Clear the mystery column and test it again.','ok')})};
+document.getElementById('newTarget').onclick=function(){confirmInline(this,'↺ New challenge',function(){newTarget();save();render();renderAll(true);say('New target: '+TARGETS[S.target].h,'ok')})};
+document.getElementById('checkCir').onclick=function(){var r=circuitCheck();
+ if(r.ok)say('✓ Your circuit gives exactly '+TARGETS[S.target].h+' for all 8 input combinations. Now read the LED for each row and fill Table 2.','ok');else say(r.msgs.join(' '),'bad');renderResult()};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m);t.setAttribute('aria-selected',t.dataset.mode===m)});
+ var py=m==='python';document.getElementById('trainer').hidden=py;document.getElementById('pyBox').hidden=!py;
+ document.getElementById('palBox').hidden=m==='mystery';document.getElementById('cirBox').hidden=m!=='circuit';
+ document.getElementById('pull').hidden=m==='mystery';document.getElementById('newChip').hidden=m!=='mystery';
+ document.getElementById('newTarget').hidden=m!=='circuit';document.getElementById('checkCir').hidden=m!=='circuit';
+ say('');if(!py){render();record();if(m==='mystery')scrollTo('S');if(m==='circuit')scrollTo(S.sel)}else renderTask();renderTable2()}
+function renderTask(){var t=document.getElementById('task'),done=GATES.filter(function(g){return R1.every(function(r,i){return S.t1[g+'|'+i]!==undefined&&S.t1[g+'|'+i]!==''})}).length;
+ if(S.mode==='gate')t.innerHTML='<b>Step 1.</b> Drag a gate chip from the palette onto the socket (or tap it). Set switches A and B to 00, 01, 10 and 11, read the LED or meter each time, and type the output in that gate’s column of <b>Observation table 1</b>. Columns filled: <b>'+done+' / 7</b>.';
+ else if(S.mode==='mystery')t.innerHTML='<b>Step 2.</b> Chip <b>MX-'+S.chipNo+'</b> has had its markings scratched off. Try all four switch settings, fill the <b>Mystery</b> column of Table 1, then choose below the table which gate it behaves like.';
+ else if(S.mode==='circuit')t.innerHTML='<b>Step 3.</b> Build a circuit for <b>'+TARGETS[S.target].h+'</b>. Pick a socket (G1, G2 or G3), tap a gate to fit it and choose its input wires. G3 drives the LED. Press “Check my circuit”, then set all 8 switch combinations and fill <b>Observation table 2</b>.';
+ else t.innerHTML='<b>Step 4.</b> Write your circuit’s expression on the marked line (Python uses <span class="mono">and</span>, <span class="mono">or</span>, <span class="mono">not</span>), press <b>Run</b> and compare the printed Y column with your LED readings in Table 2. Step through the trace to watch A, B, C and Y change.'}
+
+/* ───────── tables ───────── */
+var tb1=document.getElementById('tb1'),tb2=document.getElementById('tb2');
+function truth1(col,i){var r=R1[i];if(col==='M')return FN[S.mystery](r[0],r[1]);if(col==='NOT')return FN.NOT(r[0]);return FN[col](r[0],r[1])}
+function testedKey(col,i){var r=R1[i];if(col==='M')return 'M|'+r[0]+r[1];if(col==='NOT')return 'NOT|'+r[0];return col+'|'+r[0]+r[1]}
+function cellName(col){return col==='M'?'the mystery chip':col}
+function renderTable1(){tb1.innerHTML='';
+ R1.forEach(function(r,i){var tr=document.createElement('tr'),h='<td class="n">'+r[0]+'</td><td class="n">'+r[1]+'</td>';
+  COLS.forEach(function(col){var v=S.t1[col+'|'+i]||'';h+='<td><input data-c="'+col+'" data-i="'+i+'" value="'+v+'" inputmode="numeric" maxlength="1" aria-label="'+cellName(col)+' output for A='+r[0]+', B='+r[1]+'"></td>'});
+  h+='<td class="n dm" data-d="nand"></td><td class="n dm" data-d="nor"></td>';tr.innerHTML=h;tb1.appendChild(tr)});
+ tb1.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){var v=inp.value.replace(/[^01]/g,'').slice(-1);inp.value=v;S.t1[inp.dataset.c+'|'+inp.dataset.i]=v;inp.classList.remove('bad','good');S.checked=false;save();derived();renderAll(false)}});
+ derived()}
+function derived(){tb1.querySelectorAll('tr').forEach(function(tr,i){var r=R1[i],nA=1-r[0],nB=1-r[1],o=nA|nB,a=nA&nB;
+ var sn=S.t1['NAND|'+i],sr=S.t1['NOR|'+i];
+ tr.querySelector('[data-d="nand"]').innerHTML=o+(sn===''||sn===undefined?'':(+sn===o?' <span class="ok1">= NAND ✓</span>':' <span class="no1">≠ NAND</span>'));
+ tr.querySelector('[data-d="nor"]').innerHTML=a+(sr===''||sr===undefined?'':(+sr===a?' <span class="ok1">= NOR ✓</span>':' <span class="no1">≠ NOR</span>'))})}
+function renderTable2(){var T=TARGETS[S.target];document.getElementById('tgt2').innerHTML=T.h;document.getElementById('net2').textContent=netText();tb2.innerHTML='';
+ R2.forEach(function(r,i){var tr=document.createElement('tr'),v=S.t2[i]||'',p=S.py?S.py[i]:null;
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="n">'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td><td><input data-i="'+i+'" value="'+v+'" inputmode="numeric" maxlength="1" aria-label="LED output for A='+r[0]+', B='+r[1]+', C='+r[2]+'"></td><td class="n">'+(p===null||p===undefined?'–':p)+'</td><td class="n">'+(v===''||p===null||p===undefined?'–':(+v===p?'<span class="ok1">✓ yes</span>':'<span class="no1">✗ no</span>'))+'</td>';
+  tb2.appendChild(tr)});
+ tb2.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){var v=inp.value.replace(/[^01]/g,'').slice(-1);inp.value=v;S.t2[inp.dataset.i]=v;save();
+  var tr=inp.closest('tr'),p=S.py?S.py[+inp.dataset.i]:null;tr.lastChild.innerHTML=(v===''||p===null||p===undefined?'–':(+v===p?'<span class="ok1">✓ yes</span>':'<span class="no1">✗ no</span>'));inp.classList.remove('bad','good');renderAll(false)}})}
+function grade1(){var res={ok:0,total:0,cells:{}};COLS.forEach(function(col){R1.forEach(function(r,i){var v=S.t1[col+'|'+i],k=testedKey(col,i),why=null;
+  if(v===undefined||v===''){why='empty'}else if(S.tested[k]===undefined){why='untested'}else if(+v!==truth1(col,i)){why='wrong'}
+  if(col!=='M'){res.total++;if(!why)res.ok++}res.cells[col+'|'+i]=why})});return res}
+function grade2(){var tab=circuitTable(),T=TARGETS[S.target],cur=sig(),res={ok:0,cells:[]};
+ R2.forEach(function(r,i){var v=S.t2[i],t=S.tested['C|'+r[0]+r[1]+r[2]],why=null;
+  if(v===undefined||v==='')why='empty';else if(!t)why='untested';else if(t.s!==cur)why='stale';else if(+v!==t.y)why='wrong';else if(t.y!==T.f(r[0],r[1],r[2]))why='circuit';
+  if(!why)res.ok++;res.cells.push(why)});return res}
+document.getElementById('check').onclick=function(){
+ var fb=[],g1=grade1(),g2=grade2(),T=TARGETS[S.target];S.checked=true;
+ tb1.querySelectorAll('input').forEach(function(inp){var why=g1.cells[inp.dataset.c+'|'+inp.dataset.i];inp.classList.toggle('bad',!!why&&why!=='empty');inp.classList.toggle('good',!why)});
+ var byCol={};COLS.forEach(function(col){R1.forEach(function(r,i){var why=g1.cells[col+'|'+i];if(why&&why!=='empty'){(byCol[col]=byCol[col]||[]).push({i:i,why:why})}})});
+ Object.keys(byCol).forEach(function(col){byCol[col].forEach(function(o){var r=R1[o.i],ab=col==='NOT'?'A = '+r[0]:'A = '+r[0]+', B = '+r[1];
+  if(o.why==='untested')fb.push(cellName(col)+' with '+ab+': you have not tested this on the trainer yet. Fit the chip, set the switches and read the LED before you write the value.');
+  else fb.push(cellName(col)+' with '+ab+': misread. Set the switches again and look at the LED (lit = 1) or the meter (above 2.0 V = 1).'+(col!=='M'?' Hint: '+RULE[col]:''))})});
+ var empty1=Object.keys(g1.cells).filter(function(k){return g1.cells[k]==='empty'}).length;
+ if(empty1)fb.push(empty1+' cell'+(empty1>1?'s':'')+' of Table 1 '+(empty1>1?'are':'is')+' still empty.');
+ if(!S.ans)fb.push('Choose which gate the mystery chip behaves like (below Table 1).');
+ tb2.querySelectorAll('input').forEach(function(inp){var why=g2.cells[+inp.dataset.i];inp.classList.toggle('bad',!!why&&why!=='empty');inp.classList.toggle('good',!why)});
+ var cc=circuitCheck();if(!cc.ok)fb.push('Circuit: '+cc.msgs.join(' '));
+ g2.cells.forEach(function(why,i){var r=R2[i],abc='A = '+r[0]+', B = '+r[1]+', C = '+r[2];
+  if(why==='untested')fb.push('Table 2, row '+(i+1)+' ('+abc+'): not tested on the trainer yet.');
+  else if(why==='stale')fb.push('Table 2, row '+(i+1)+': this reading was taken before you changed the circuit. Set '+abc+' again and re-read the LED.');
+  else if(why==='wrong')fb.push('Table 2, row '+(i+1)+' ('+abc+'): misread. Set the switches again and look at the LED.');
+  else if(why==='circuit')fb.push('Table 2, row '+(i+1)+': you read the LED correctly, but your circuit is not yet '+T.t+', so this output is wrong for the target.')});
+ var e2=g2.cells.filter(function(w){return w==='empty'}).length;if(e2)fb.push(e2+' row'+(e2>1?'s':'')+' of Table 2 '+(e2>1?'are':'is')+' still empty.');
+ if(S.py&&R2.some(function(r,i){return S.py[i]!==T.f(r[0],r[1],r[2])}))fb.push('Python: the truth table printed by your program is not the target expression. Check the Y = … line in Step 4.');
+ if(!S.py)fb.push('Step 4: run your expression in Python to fill the “Y printed by Python” column.');
+ if(!fb.length)fb.push('✓ Every reading is correct and your circuit, LED readings and Python output all agree. Well done — reveal the mystery chip in the Result card.');
+ document.getElementById('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('');renderAll(false)};
+
+/* ───────── timing diagrams ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id,rows){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=44+rows*38+18;
+ c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function timing(id,slotLabels,traces){
+ var g=canvas(id,traces.length),x=g.x,L=78,R=10,T=40,RH=38,n=slotLabels.length,W=g.w-L-R,sw=W/n;
+ var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',red=css('--red')||'#b3261e',navy='#3b6fb8';
+ x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.textAlign='center';
+ for(var s=0;s<n;s++){x.fillStyle=mut;x.fillText('t'+(s+1),L+sw*(s+.5),14);x.font='600 12px JetBrains Mono, monospace';x.fillText(slotLabels[s],L+sw*(s+.5),30);x.font='12px Inter, sans-serif'}
+ for(s=0;s<=n;s++){x.strokeStyle=bd;x.setLineDash([3,4]);x.beginPath();x.moveTo(L+sw*s,T-4);x.lineTo(L+sw*s,T+traces.length*RH);x.stroke()}x.setLineDash([]);
+ traces.forEach(function(tr,k){var y0=T+k*RH,hi=y0+8,lo=y0+RH-8;
+  x.fillStyle=txt;x.textAlign='right';x.font='700 12px Inter, sans-serif';x.fillText(tr.name,L-8,y0+RH/2+4);x.textAlign='center';
+  for(var s=0;s<n;s++){var v=tr.vals[s];if(v===1&&tr.out){x.fillStyle='rgba(201,162,39,.16)';x.fillRect(L+sw*s+1,y0+4,sw-2,RH-8)}}
+  x.lineWidth=2.2;var prev=null;
+  for(s=0;s<n;s++){var v2=tr.vals[s],xa=L+sw*s,xb=xa+sw;
+   if(v2===null||v2===undefined){x.strokeStyle=mut;x.setLineDash([4,4]);x.beginPath();x.moveTo(xa,(hi+lo)/2);x.lineTo(xb,(hi+lo)/2);x.stroke();x.setLineDash([]);x.fillStyle=mut;x.fillText('?',xa+sw/2,(hi+lo)/2-4);prev=null;continue}
+   var y=v2?hi:lo;x.strokeStyle=tr.bad&&tr.bad[s]?red:(tr.out?navy:txt);x.beginPath();if(prev!==null&&prev!==y){x.moveTo(xa,prev);x.lineTo(xa,y)}else x.moveTo(xa,y);x.lineTo(xb,y);x.stroke();
+   if(tr.bad&&tr.bad[s]){x.fillStyle=red;x.beginPath();x.arc(xa+sw/2,y,4,0,7);x.fill()}prev=y}
+  x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(L,y0+RH);x.lineTo(L+W,y0+RH);x.stroke()});
+}
+function drawGraphs(){
+ var g1=grade1(),tr=[{name:'A',vals:R1.map(function(r){return r[0]})},{name:'B',vals:R1.map(function(r){return r[1]})}];
+ COLS.forEach(function(col){tr.push({name:col==='M'?'Mystery':col,out:true,vals:R1.map(function(r,i){var v=S.t1[col+'|'+i];return v===''||v===undefined?null:+v}),bad:R1.map(function(r,i){return S.checked&&(g1.cells[col+'|'+i]==='wrong'||g1.cells[col+'|'+i]==='untested')})})});
+ timing('g1',['00','01','10','11'],tr);
+ var g2=grade2(),ev=R2.map(function(r){return evalCircuit(r[0],r[1],r[2])});
+ var t2=[{name:'A',vals:R2.map(function(r){return r[0]})},{name:'B',vals:R2.map(function(r){return r[1]})},{name:'C',vals:R2.map(function(r){return r[2]})},
+  {name:'G1',out:true,vals:ev.map(function(e){return e.G1===null?null:e.G1})},{name:'G2',out:true,vals:ev.map(function(e){return e.G2===null?null:e.G2})},
+  {name:'Y (LED)',out:true,vals:R2.map(function(r,i){var v=S.t2[i];return v===''||v===undefined?null:+v}),bad:g2.cells.map(function(w){return S.checked&&!!w&&w!=='empty'})},
+  {name:'Y (Python)',out:true,vals:R2.map(function(r,i){return S.py?S.py[i]:null})}];
+ timing('g2',R2.map(function(r){return ''+r[0]+r[1]+r[2]}),t2)}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── result ───────── */
+var ansSel=document.getElementById('ans');ansSel.value=S.ans||'';ansSel.onchange=function(){S.ans=this.value;save();renderResult()};
+function filledMystery(){return R1.every(function(r,i){var v=S.t1['M|'+i];return v!==undefined&&v!==''})}
+function canReveal(){var g=grade1();return g.ok>=26&&filledMystery()&&!!S.ans&&R1.every(function(r,i){return g.cells['M|'+i]===null})}
+function renderResult(){var g=grade1(),cc=circuitCheck(),T=TARGETS[S.target];
+ document.getElementById('n1').textContent=Object.keys(S.t1).filter(function(k){return S.t1[k]!==''&&k.indexOf('M|')!==0}).length+' / 28';
+ document.getElementById('n2').textContent=Object.keys(S.t2).filter(function(k){return S.t2[k]!==''}).length+' / 8';
+ document.getElementById('rT1').textContent=g.ok+' / '+g.total;
+ document.getElementById('rAns').textContent=S.ans||'—';
+ document.getElementById('rCir').innerHTML=cc.ok?'✓ verified':'not yet';
+ var pyOk=S.py&&R2.every(function(r,i){return S.py[i]===T.f(r[0],r[1],r[2])});
+ document.getElementById('rPy').textContent=S.py?(pyOk?'✓ matches target':'✗ differs from target'):'not run';
+ var tb=document.getElementById('trueBox');tb.hidden=!S.revealed;document.getElementById('rTrue').textContent=S.mystery+' ('+CHIP[S.mystery]+')';
+ var e=document.getElementById('err');e.textContent='';
+ if(S.revealed){var g2=grade2(),cells=g.total+4+8,wrong=(g.total-g.ok)+R1.filter(function(r,i){return g1m(g,i)}).length+(8-g2.ok);
+  e.textContent=(S.ans===S.mystery?'✓ You identified the chip correctly. ':'✗ Your answer was '+S.ans+'. Compare your mystery column with the theory table. ')+'Reading error over both tables: '+(wrong/cells*100).toFixed(1)+'% ('+wrong+' of '+cells+' cells wrong or untested).'}
+ var nd=R1.every(function(r,i){return S.t1['NAND|'+i]!==undefined&&S.t1['NAND|'+i]!==''&&+S.t1['NAND|'+i]===((1-r[0])|(1-r[1]))}),nr=R1.every(function(r,i){return S.t1['NOR|'+i]!==undefined&&S.t1['NOR|'+i]!==''&&+S.t1['NOR|'+i]===((1-r[0])&(1-r[1]))});
+ document.getElementById('deM').innerHTML='De Morgan’s laws from your Table 1: <span class="ov">A·B</span> = <span class="ov">A</span> + <span class="ov">B</span> '+(nd?'<b class="ok1">verified ✓</b>':'— not yet shown')+'; <span class="ov">A + B</span> = <span class="ov">A</span>·<span class="ov">B</span> '+(nr?'<b class="ok1">verified ✓</b>':'— not yet shown')+'.'}
+function g1m(g,i){return g.cells['M|'+i]!==null}
+document.getElementById('reveal').onclick=function(){
+ if(!canReveal()){var g=grade1();document.getElementById('err').textContent='First get at least 26 of the 28 gate cells right ('+g.ok+' now), fill all four mystery cells from real tests on the trainer, and choose your answer.';return}
+ S.revealed=true;save();renderResult()};
+function renderAll(rebuild){if(rebuild){renderTable1();ansSel.value=S.ans||''}renderTable2();derived();drawGraphs();renderResult();if(S.mode!=='python')renderTask()}
+
+/* ───────── Python (Pyodide, really runs) ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';   // pinned Python 3.12 runtime
+var codeEl=document.getElementById('code'),cons=document.getElementById('console'),pyP=null,pyo=null,STEPS=[],OUT='',stepI=0,LINES=[];
+codeEl.value=S.code||STARTER;codeEl.oninput=function(){S.code=codeEl.value;save()};
+function pyState(cls,t){var e=document.getElementById('pyst');e.className='pyst '+cls;document.getElementById('pyTxt').textContent=t}
+var RUNNER=['import sys, io, json, traceback','def _lab_run(src):','    out = io.StringIO()','    steps = []',
+ '    def tr(frame, ev, arg):','        if frame.f_code.co_filename != "<lab>":','            return None','        if ev == "line":',
+ '            vs = {k: (int(v) if isinstance(v, bool) else v) for k, v in frame.f_locals.items() if k in ("A", "B", "C", "Y") and isinstance(v, (int, bool))}',
+ '            steps.append([frame.f_lineno, vs, len(out.getvalue())])','            if len(steps) > 4000:','                raise RuntimeError("stopped after 4000 steps - is there an endless loop?")','        return tr',
+ '    g = {"__name__": "__main__"}','    old = sys.stdout','    sys.stdout = out','    err = ""','    try:','        code = compile(src, "<lab>", "exec")','        sys.settrace(tr)','        exec(code, g)',
+ '    except SyntaxError as e:','        err = "SyntaxError on line %s: %s" % (e.lineno, e.msg)','    except Exception as e:','        ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "<lab>"]',
+ '        err = "%s on line %s: %s" % (type(e).__name__, ln[-1] if ln else "?", e)','    finally:','        sys.settrace(None)','        sys.stdout = old','    return json.dumps({"out": out.getvalue(), "err": err, "steps": steps})'].join('\n');
+function loadPy(){if(pyP)return pyP;pyState('busy','Downloading Python (about 10 MB, first time only)…');
+ pyP=new Promise(function(res,rej){if(window.loadPyodide)return res();var s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=function(){res()};s.onerror=function(){rej(new Error('download'))};document.head.appendChild(s)})
+  .then(function(){return window.loadPyodide({indexURL:PYO})}).then(function(p){pyo=p;p.runPython(RUNNER);pyState('ready','Python 3.12 ready');return p})
+  .catch(function(e){pyP=null;pyState('err','Python could not be downloaded');throw e});return pyP}
+document.getElementById('run').onclick=function(){var btn=this;btn.disabled=true;document.getElementById('pymsg').textContent='';
+ loadPy().then(function(p){pyState('busy','Running…');p.globals.set('_src',codeEl.value);var r=JSON.parse(p.runPython('_lab_run(_src)'));pyState('ready','Python 3.12 ready');showRun(r)})
+  .catch(function(){cons.innerHTML='<span class="e">Python could not be downloaded. Check your internet connection and press Run again. (Nothing was run: this page never fakes output.)</span>'})
+  .then(function(){btn.disabled=false})};
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function showRun(r){OUT=r.out;STEPS=r.steps;LINES=codeEl.value.split('\n');stepI=STEPS.length?STEPS.length-1:0;
+ cons.innerHTML=esc(r.out)+(r.err?'<span class="e">'+esc(r.err)+'</span>':'');
+ var rows=parsePy(r.out),pm=document.getElementById('pymsg'),T=TARGETS[S.target];
+ if(r.err){pm.className='msg bad';pm.textContent='Python stopped with an error — read the red line in the console, fix that line and run again.'}
+ else if(!rows){pm.className='msg bad';pm.textContent='Run finished, but I could not find 8 lines like “0 0 1 | 1” in the output. Keep the print format of the starter code.'}
+ else{S.py=rows;save();var ok=R2.every(function(rr,i){return rows[i]===T.f(rr[0],rr[1],rr[2])}),c=circuitTable(),same=R2.every(function(rr,i){return rows[i]===c[i]});
+  pm.className='msg '+(ok?'ok':'bad');pm.innerHTML=(ok?'✓ Python’s truth table matches the target '+T.h+'.':'✗ Python’s truth table is not the target '+T.h+'.')+(S.slots.G3.g?(same?' It also matches your circuit on the trainer.':' It does not match the circuit on your trainer.'):'')+' The “Y printed by Python” column of Table 2 is filled in.'}
+ showStep();renderAll(false)}
+function parsePy(out){var rows=[],re=/^\s*([01])\s+([01])\s+([01])\s*\|\s*(0|1|True|False)\s*$/;
+ out.split('\n').forEach(function(l){var m=l.match(re);if(m){var i=(+m[1])*4+(+m[2])*2+(+m[3]);rows[i]=(m[4]==='1'||m[4]==='True')?1:0}});
+ for(var i=0;i<8;i++)if(rows[i]===undefined)return null;return rows}
+function showStep(){var tr=document.getElementById('trace');if(!STEPS.length){tr.innerHTML='';document.getElementById('stInfo').textContent='Run the code to trace it.';document.getElementById('stepTxt').textContent='';return}
+ var s=STEPS[stepI],ln=s[0];
+ tr.innerHTML=LINES.map(function(l,i){return '<div'+(i+1===ln?' class="cur"':'')+'><b>'+(i+1)+'</b>'+esc(l||' ')+'</div>'}).join('');
+ var cur=tr.querySelector('.cur');if(cur)tr.scrollTop=cur.offsetTop-tr.clientHeight/2;
+ var v=s[1];document.getElementById('varsRow').innerHTML=['A','B','C','Y'].map(function(k){return '<td>'+(v[k]===undefined?'–':v[k])+'</td>'}).join('');
+ document.getElementById('stInfo').textContent='Step '+(stepI+1)+' of '+STEPS.length+' · about to run line '+ln;
+ document.getElementById('stepTxt').textContent='line '+ln;
+ cons.innerHTML=esc(OUT.slice(0,s[2]))+(stepI===STEPS.length-1?esc(OUT.slice(s[2])):'')}
+document.getElementById('st0').onclick=function(){stepI=0;showStep()};document.getElementById('stE').onclick=function(){stepI=Math.max(0,STEPS.length-1);showStep()};
+document.getElementById('stP').onclick=function(){if(stepI>0)stepI--;showStep()};document.getElementById('stN').onclick=function(){if(stepI<STEPS.length-1)stepI++;showStep()};
+function pyExpr(){var memo={};function s(n){if(n==='A'||n==='B'||n==='C')return n;if(!n)return '1';var sl=S.slots[n];if(!sl||!sl.g)return '1';return node(n)}
+ function node(k){var sl=S.slots[k];return sl.g==='NOT'?PYOP.NOT(s(sl.i1)):PYOP[sl.g](s(sl.i1),s(sl.i2))}
+ if(!S.slots.G3.g)return null;return 'int'+(function(e){return e.charAt(0)==='('?e:'('+e+')'})(node('G3'))}
+document.getElementById('insertExpr').onclick=function(){var e=pyExpr(),pm=document.getElementById('pymsg');
+ if(!e){pm.className='msg bad';pm.textContent='Fit a gate in G3 in Step 3 first.';return}
+ var lines=codeEl.value.split('\n'),i=lines.findIndex(function(l){return /^\s*Y\s*=/.test(l)});
+ if(i<0){pm.className='msg bad';pm.textContent='I could not find a line starting with “Y =”. Press “Starter code” to get it back.';return}
+ var ind=lines[i].match(/^\s*/)[0];lines[i]=ind+'Y = '+e+'    # from your circuit: '+netText();codeEl.value=lines.join('\n');S.code=codeEl.value;save();pm.className='msg ok';pm.textContent='Line '+(i+1)+' now holds your circuit’s expression. Press Run.'};
+document.getElementById('resetCode').onclick=function(){codeEl.value=STARTER;S.code=STARTER;save()};
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is a logic gate?','An electronic circuit with one or more binary inputs and one binary output, whose output is a fixed Boolean function of the inputs. Gates are the building blocks of digital circuits.'],
+ ['How many rows does the truth table of a 3-input circuit have?','2³ = 8 rows, one for each combination of the three inputs (000 to 111).'],
+ ['Which gate gives output 1 only when its inputs are different?','The XOR (exclusive-OR) gate: Y = A ⊕ B = A·B̄ + Ā·B.'],
+ ['State De Morgan’s laws.','The complement of a product is the sum of the complements: (A·B)‾ = Ā + B̄. The complement of a sum is the product of the complements: (A + B)‾ = Ā·B̄.'],
+ ['Why are NAND and NOR called universal gates?','Because any Boolean function, including NOT, AND and OR, can be built using only NAND gates (or only NOR gates).'],
+ ['How do you get a NOT gate from a NAND gate?','Join both inputs of the NAND gate together. Then Y = (A·A)‾ = Ā.'],
+ ['What is the output of an AND gate if any one input is 0?','0. An AND gate gives 1 only when all its inputs are 1.'],
+ ['How did you identify the mystery chip?','By setting all four input combinations, writing its truth table from the LED, and matching that table with the known truth tables of AND, OR, NAND, NOR, XOR and XNOR.'],
+ ['What happens if a TTL gate input is left unconnected?','It floats and usually behaves like logic 1, but it can also pick up noise. That is why every input must be connected to a switch, to +5 V, to ground or to another gate.'],
+ ['What voltage does a TTL gate treat as 0 and as 1?','Below 0.8 V is read as 0 and above 2.0 V is read as 1. Voltages in between are not valid logic levels.'],
+ ['Why should you not use ~A to invert a bit in Python?','Because ~ is the bitwise complement of a signed integer: ~1 is −2 and ~0 is −1. Use not A, or 1 − A, to get 0 and 1.'],
+ ['Write the Boolean expression of XNOR using AND, OR and NOT.','Y = A·B + Ā·B̄. It is 1 when both inputs are equal, so it is the complement of XOR.']];
+document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var T=TARGETS[S.target];
+ var t1='<table><tr><th>A</th><th>B</th><th>NOT A</th><th>AND</th><th>OR</th><th>NAND</th><th>NOR</th><th>XOR</th><th>XNOR</th><th>Mystery</th><th>A̅ + B̅</th><th>A̅·B̅</th></tr>'+
+  R1.map(function(r,i){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td>'+COLS.map(function(c){return '<td>'+(S.t1[c+'|'+i]||'')+'</td>'}).join('')+'<td>'+((1-r[0])|(1-r[1]))+'</td><td>'+((1-r[0])&(1-r[1]))+'</td></tr>'}).join('')+'</table>';
+ var t2='<table><tr><th>S. No.</th><th>A</th><th>B</th><th>C</th><th>Y (LED)</th><th>Y (Python)</th></tr>'+R2.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(S.t2[i]||'')+'</td><td>'+(S.py?S.py[i]:'')+'</td></tr>'}).join('')+'</table>';
+ var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'"><img src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}
+ document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Logic gates and truth tables</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Mystery chip: MX-'+S.chipNo+'</p>'+
+  '<h2>Aim</h2><p>To study the logic gates NOT, AND, OR, NAND, NOR, XOR and XNOR, verify their truth tables and De Morgan’s laws, and build and verify a logic circuit for '+esc(T.t)+'.</p>'+
+  '<h2>Requirements</h2><p>Digital logic trainer kit (+5 V), ICs 7404, 7408, 7432, 7400, 7402, 7486 and an XNOR IC, connecting wires, digital multimeter, computer with Python 3.</p>'+
+  '<h2>Theory</h2><p>NOT: Y = A̅; AND: Y = A·B; OR: Y = A + B; NAND: Y = (A·B)̅; NOR: Y = (A + B)̅; XOR: Y = A ⊕ B; XNOR: Y = (A ⊕ B)̅. De Morgan’s laws: (A·B)̅ = A̅ + B̅ and (A + B)̅ = A̅·B̅. A gate with n inputs has 2<sup>n</sup> rows in its truth table.</p>'+
+  '<h2>Observations</h2><p><b>Table 1: Truth tables of the gates</b></p>'+t1+'<p>The mystery chip behaves like: <b>'+(S.ans||'________')+'</b></p>'+
+  '<p><b>Table 2: Circuit for '+esc(T.t)+'</b> &nbsp; Circuit used: '+esc(netText())+'</p>'+t2+
+  '<h2>Program</h2><pre>'+esc(codeEl.value)+'</pre>'+
+  '<h2>Graphs (timing diagrams)</h2>'+img+
+  '<h2>Result</h2><p>The truth tables of all the gates were verified ('+document.getElementById('rT1').textContent+' cells correct). De Morgan’s laws were '+(document.getElementById('deM').textContent.indexOf('not yet')<0?'verified':'checked')+'. The mystery chip was identified as '+(S.ans||'____')+'. The circuit for '+esc(T.t)+' was '+(circuitCheck().ok?'verified on the trainer':'built')+' and its truth table '+(S.py?'was checked with a Python program':'was recorded')+'.</p>'+
+  '<h2>Precautions</h2><ol><li>Fit or remove ICs only with the supply off, notch towards the marked end.</li><li>Connect every gate input; never leave an input floating.</li><li>Connect pin 14 to +5 V and pin 7 to ground.</li><li>Change one switch at a time and read the output after it settles.</li></ol>'+
+  '<h2>Sources of error / limitations</h2><ol><li>Loose wires or badly seated ICs make inputs float (read as 1 by TTL).</li><li>Weak supply or a faulty LED can make a HIGH output look dim.</li><li>The Python program checks only the expression typed, not the wiring.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+document.getElementById('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── header animation: the XOR chip on the trainer ───────── */
+(function(){var i=0,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function set(a,b){var y=a^b;
+  document.getElementById('hsA').setAttribute('transform',a?'':'rotate(180)');document.getElementById('hsB').setAttribute('transform',b?'':'rotate(180)');
+  document.getElementById('hLA').style.opacity=a;document.getElementById('hLB').style.opacity=b;document.getElementById('hLY').style.opacity=y;document.getElementById('hGY').style.opacity=y;
+  [['hwA',a],['hwB',b],['hwY',y]].forEach(function(w){var e=document.getElementById(w[0]);e.classList.toggle('on',!!w[1]);e.setAttribute('stroke',w[1]?'#ff5a3c':'#5b2f2a')});
+  document.getElementById('hEq').textContent='A='+a+'  B='+b+'  →  Y = A ⊕ B = '+y}
+ if(red){set(1,0);return}set(0,0);setInterval(function(){i=(i+1)%4;set(i>>1,i&1)},1600)})();
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,place:place,flip:flip,setMode:setMode,evalCircuit:evalCircuit,TARGETS:TARGETS,FN:FN,save:save,renderAll:renderAll,showRun:showRun};
+renderTable1();setMode('gate');renderAll(false);
+})();
+</script>
+</body>
+</html>
