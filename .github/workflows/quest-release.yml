@@ -39,5 +39,13 @@ jobs:
           git config user.name  "quest-release-bot"
           git config user.email "bot@cbsemock.org.in"
           git add quest/data/
-          git diff --cached --quiet && echo "Nothing to commit — quest data already up to date." || \
-          (git commit -m "chore: quest release $(python3 -c \"from datetime import datetime; print(datetime.utcnow().strftime('%B %Y'))\")" && git push)
+          if git diff --cached --quiet; then
+            echo "Nothing to commit — quest data already up to date."
+            exit 0
+          fi
+          git commit -m "chore: quest release $(date -u +'%B %Y')"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash -q origin main && git push -q origin main && exit 0
+            sleep 15
+          done
+          echo "::error::could not push the quest release"; exit 1
