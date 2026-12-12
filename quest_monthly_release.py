@@ -5,7 +5,7 @@ quest_monthly_release.py — Automated monthly Quest data publisher
 Runs on the 1st of each month (via GitHub Actions cron) to:
   1. Find the current month's folder in quest-bank/future-releases/
   2. Copy its questions/ files into quest/data/questions/
-  3. Replace quest/data/catalogue-entry.json with the month's catalogue
+  3. Put the month's catalogue in quest/data/catalogue-entry.json, keeping earlier months' quests (archive)
   4. Commit and push
 
 GitHub Actions setup (add to .github/workflows/quest-release.yml):
@@ -131,6 +131,19 @@ def run_release(year: int, month: int, dry_run: bool = False) -> bool:
     catalogue["status"] = "published"
 
     catalogue_dest = LIVE_DIR / "catalogue-entry.json"
+    # Keep every earlier month in the Quest calendar: carry over the already-published quests of other months.
+    try:
+        old = json.loads(catalogue_dest.read_text(encoding="utf-8"))
+        new_ids = {q.get("id") for q in catalogue.get("quests", [])}
+        this_month = catalogue.get("month")
+        kept = [q for q in old.get("quests", [])
+                if q.get("id") not in new_ids and (q.get("month") or old.get("month")) != this_month]
+        for q in kept:
+            q.setdefault("month", old.get("month"))
+        catalogue["quests"] = catalogue.get("quests", []) + kept
+        print(f"[OK] Kept {len(kept)} quests from earlier months in the calendar")
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
     with open(catalogue_dest, "w", encoding="utf-8") as f:
         json.dump(catalogue, f, indent=2, ensure_ascii=False)
     print(f"[OK] catalogue-entry.json updated → {month_name} {year}")
