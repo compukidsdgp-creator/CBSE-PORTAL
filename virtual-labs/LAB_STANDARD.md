@@ -71,7 +71,7 @@ Those V7 rules are kept here where they still fit: real interaction, reset and c
 ## 5a. Level 2 — inquiry layer (added by the owner on 12 Dec 2026; mandatory for every lab built from now on)
 Labs published before 12 Dec 2026 stay as they are. Every lab built or revised after that date carries
 `<meta name="cbse-lab-level" content="2">` (as well as the `2026-11` standard meta) and has all six parts below.
-**Pattern to copy:** `virtual-labs/physics/_preview/convex-lens-focal-length.html` — its “Before you start” card, the
+**Pattern to copy:** the reference lab `virtual-labs/physics/convex-lens-focal-length.html` — its “Before you start” card, the
 `uncert()` result box, the “Explain with your own data” card and the Investigate switch. Adapt the content to the
 experiment; keep the ids and the behaviour.
 
