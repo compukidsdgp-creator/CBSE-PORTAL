@@ -50,7 +50,22 @@ def check(path, live=False):
     need(viva >= 8, f"viva needs at least 8 questions (found {viva})")
     need('id="record"' in s and "@media print" in s and "Teacher" in s, "missing printable practical record (#record + print CSS + teacher signature)")
     need("Keep going" in s, "missing 'Keep going' links")
+    # Level 2 (inquiry layer, 12 Dec 2026): every new draft must be Level 2; older live labs are not re-judged
+    level2 = 'name="cbse-lab-level" content="2"' in s
+    if not live:
+        need(level2, 'missing <meta name="cbse-lab-level" content="2"> — every new lab is Level 2 (standard §5a)')
+    if level2 or not live:
+        need('id="safety"' in s and s.count('type="checkbox"') >= 3, "Level 2: missing the safety and set-up check (#safety with three ticks)")
+        need("In the real lab" in s, "Level 2: missing the 'In the real lab' note")
+        need('id="predict"' in s, "Level 2: missing the Predict-first questions (#predict)")
+        need('id="explain"' in s, "Level 2: missing 'Explain with your own data' (#explain)")
+        need("Investigate" in s, "Level 2: missing the Investigate what-if control")
+        need("±" in s and re.search(r"[Ll]east count|range of|spread", s), "Level 2: result must be given as value ± uncertainty (or a range over repeated runs)")
+        need("focus-visible" in s and s.count("aria-live") >= 2, "Level 2: needs :focus-visible outline and aria-live feedback regions")
+        need("Prediction and conclusion" in s, "Level 2: printable record needs the 'Prediction and conclusion' paragraph")
     for src in re.findall(r'<script[^>]+src="([^"]+)"', s):
+        if src.startswith("/") and not src.startswith("//"):
+            continue  # the site's own scripts
         need(any(h in src for h in ALLOWED_SCRIPT_HOSTS), f"script from a host that is not allowed: {src}")
         if "googletagmanager" not in src:
             need(re.search(r"@\d+\.\d+(\.\d+)?|/\d+\.\d+\.\d+/", src), f"script version must be pinned: {src}")

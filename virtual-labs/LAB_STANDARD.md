@@ -68,12 +68,44 @@ Those V7 rules are kept here where they still fit: real interaction, reset and c
 
 **Retained CS reference features:** the Lab 07 logic-gate builder (gate palette, binary inputs, live output, truth table), the Lab 25 loop pattern studio (editable bounds, iteration trace) and the Lab 33 list memory studio (append/insert/update/delete/sort/reverse/search) must stay when those labs are rebuilt.
 
+## 5a. Level 2 — inquiry layer (added by the owner on 12 Dec 2026; mandatory for every lab built from now on)
+Labs published before 12 Dec 2026 stay as they are. Every lab built or revised after that date carries
+`<meta name="cbse-lab-level" content="2">` (as well as the `2026-11` standard meta) and has all six parts below.
+**Pattern to copy:** `virtual-labs/physics/_preview/convex-lens-focal-length.html` — its “Before you start” card, the
+`uncert()` result box, the “Explain with your own data” card and the Investigate switch. Adapt the content to the
+experiment; keep the ids and the behaviour.
+
+1. **Safety and set-up check** (`id="safety"`, inside the “Before you start” card above the lab): three ticks written for
+   THIS experiment — its real hazards and the real set-up errors (flame, acid, glassware, hot liquid, live circuit, sharp
+   blade; for CS/AI/Maths use set-up checks instead: data backed up, units chosen, variables named). One short
+   **“In the real lab”** note saying honestly what differs from this virtual version.
+2. **Predict first** (`id="predict"`): two short multiple-choice predictions about what will happen, made BEFORE the
+   first reading, with no marks. The first reading cannot be recorded until the ticks and predictions are done (show a
+   clear message, scroll to the card). Predictions target the common misconception of the experiment.
+3. **Uncertainty** (Physics, Chemistry, Biology measurements; Maths where something is measured): state the least count
+   of each instrument, require repeated readings, and give the result as **value ± uncertainty** (half the spread of
+   the repeated values, never less than the least count). After “Reveal”, say whether the actual value lies inside the
+   student's range. For CS/AI: the equivalent is repeating the run (different inputs / random seeds / test split) and
+   reporting the range, not a single lucky number.
+4. **Investigate** (the word “Investigate” on the control): one genuine what-if the real practical allows, driven by
+   the same model — change one thing and watch (cover half the lens, double the length, use a weaker acid, change k).
+   Never a canned animation.
+5. **Explain with your own data** (`id="explain"`, after the Result card; opens only after enough correct readings):
+   (a) each prediction shown beside the student's own numbers, with ✓/✗; (b) four checked questions — at least one
+   that needs the student's own result as input, one on the main source of error, and the Investigate question, which
+   opens only after the student has actually tried it. Every answer gets a reason, right or wrong.
+   The printable record gains a “Prediction and conclusion” paragraph and the ± result.
+6. **Access for every student:** state is never shown by colour alone (use ✓ / ✗ / words as well); messages and
+   feedback sit in `aria-live="polite"` regions; every control is reachable and usable by keyboard with a visible
+   `:focus-visible` outline; text contrast at least 4.5 : 1 in both light and dark mode.
+
 ## 7. Quality gates (checked before a lab can be approved)
 - `python3 lab_check.py <file>` prints 0 problems. It checks the structure in §1–§5.
 - `node tools/lab_mobile_audit.js http://127.0.0.1:8765 audit.json <file>` reports `doc: 0`, no overflowing elements, no text under 12 px and no tap target under 32 px at both 360 and 390 px. The only exceptions are non-interactive labels and checkboxes inside a clickable label.
 - Playwright: no console errors; the whole flow is done once (set up → readings → check → graph → result) with a correct answer.
 - A screenshot of the header, the environment and the graphs, looked at on both desktop and phone.
 - A subject check of every number, equation, reaction, label and code output.
+- Level 2: the full run-through also makes the predictions, tries the Investigate control, answers the four Explain questions (one wrongly on purpose, to see the reason appear) and checks the ± result.
 
 ## 8. Workflow
 - **Same address:** a rebuilt lab keeps its file name, so links and the subject index stay valid. The draft is built at `virtual-labs/<subject>/_drafts/<file>` (noindex). When the owner approves it in Admin → Content tracker → Virtual labs, the publish workflow moves it into place, removes noindex and the draft bar, and refreshes the sitemap.
