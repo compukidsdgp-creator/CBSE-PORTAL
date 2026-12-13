@@ -258,7 +258,13 @@ def analytics():
         print(f"[warn] GA4 query failed: {e}", file=sys.stderr)
         return {"error": str(e)[:200]}
     rows = sorted(daily.get("rows", []), key=lambda r: r["dimensionValues"][0]["value"])
+    try:
+        tc = test_centre(url, tok)
+    except Exception as e:
+        print(f"[warn] Test Centre report failed: {e}", file=sys.stderr)
+        tc = {"error": str(e)[:200]}
     return {
+        "test_centre": tc,
         "daily": [{"date": f'{r["dimensionValues"][0]["value"][:4]}-{r["dimensionValues"][0]["value"][4:6]}-{r["dimensionValues"][0]["value"][6:]}',
                    "users": int(r["metricValues"][0]["value"]), "views": int(r["metricValues"][1]["value"]),
                    "sessions": int(r["metricValues"][2]["value"])} for r in rows],
@@ -267,6 +273,66 @@ def analytics():
         "sources": [{"name": r["dimensionValues"][0]["value"], "sessions": int(r["metricValues"][0]["value"])}
                     for r in sources.get("rows", [])],
     }
+
+
+def test_centre(url, tok):
+    """JEE / NEET Test Centre usage from the site's own GA4 events: tc_start (a student began a test),
+    tc_submit (finished it), tc_result (score, sent once per attempt). "Students" = distinct browsers."""
+    rng = [{"startDate": "2026-12-01", "endDate": "today"}]
+    flt = {"filter": {"fieldName": "eventName", "inListFilter": {"values": ["tc_start", "tc_submit", "tc_result"]}}}
+    iv = lambda r, i: int(float(r["metricValues"][i]["value"] or 0))
+    dv = lambda r, i: r["dimensionValues"][i]["value"]
+    tot = post_json(url, {"dateRanges": rng, "dimensions": [{"name": "eventName"}], "dimensionFilter": flt,
+                          "metrics": [{"name": "eventCount"}, {"name": "totalUsers"}]}, tok)
+    day = post_json(url, {"dateRanges": rng, "dimensions": [{"name": "date"}, {"name": "eventName"}], "dimensionFilter": flt,
+                          "metrics": [{"name": "eventCount"}, {"name": "totalUsers"}], "limit": 2000}, tok)
+    pap = post_json(url, {"dateRanges": rng, "dimensions": [{"name": "pagePathPlusQueryString"}, {"name": "eventName"}],
+                          "dimensionFilter": flt, "limit": 2000,
+                          "metrics": [{"name": "eventCount"}, {"name": "totalUsers"}, {"name": "eventValue"}]}, tok)
+    hub = post_json(url, {"dateRanges": rng, "dimensions": [{"name": "pagePath"}],
+                          "dimensionFilter": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "BEGINS_WITH", "value": "/test-centre"}}},
+                          "metrics": [{"name": "screenPageViews"}, {"name": "totalUsers"}]}, tok)
+    totals = {dv(r, 0): {"count": iv(r, 0), "users": iv(r, 1)} for r in tot.get("rows", [])}
+    days = defaultdict(lambda: {"starts": 0, "submits": 0, "students": 0})
+    for r in day.get("rows", []):
+        d = dv(r, 0); d = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+        if dv(r, 1) == "tc_start":
+            days[d]["starts"] += iv(r, 0); days[d]["students"] += iv(r, 1)
+        elif dv(r, 1) == "tc_submit":
+            days[d]["submits"] += iv(r, 0)
+    titles = {}
+    try:
+        for p in json.loads((ROOT / "test-centre/papers/index.json").read_text(encoding="utf-8")).get("papers", []):
+            titles[p["id"]] = (p["title"], p["exam"], p.get("marks"))
+    except Exception:
+        pass
+    papers = defaultdict(lambda: {"starts": 0, "students": 0, "submits": 0, "results": 0, "score_sum": 0.0})
+    for r in pap.get("rows", []):
+        m = re.search(r"[?&]paper=([a-z0-9-]+)", dv(r, 0))
+        if not m:
+            continue
+        x, ev = papers[m.group(1)], dv(r, 1)
+        if ev == "tc_start":
+            x["starts"] += iv(r, 0); x["students"] += iv(r, 1)
+        elif ev == "tc_submit":
+            x["submits"] += iv(r, 0)
+        elif ev == "tc_result":
+            x["results"] += iv(r, 0); x["score_sum"] += float(r["metricValues"][2]["value"] or 0)
+    out = []
+    for pid, x in papers.items():
+        t = titles.get(pid, ("Demo Practice Test" if pid.endswith("demo") else pid, "NEET (UG)" if pid.startswith("neet") else "JEE Main", None))
+        out.append({"id": pid, "title": t[0], "exam": t[1], "marks": t[2], "starts": x["starts"], "students": x["students"],
+                    "submits": x["submits"], "avg_score": round(x["score_sum"] / x["results"], 1) if x["results"] else None})
+    out.sort(key=lambda p: -p["starts"])
+    hv = [r for r in hub.get("rows", []) if dv(r, 0).rstrip("/") in ("/test-centre", "/test-centre/index.html")]
+    return {"since": "2026-12-01",
+            "hub_views": sum(iv(r, 0) for r in hv), "hub_visitors": max([iv(r, 1) for r in hv] or [0]),
+            "students": totals.get("tc_start", {}).get("users", 0), "starts": totals.get("tc_start", {}).get("count", 0),
+            "finishers": totals.get("tc_submit", {}).get("users", 0), "submits": totals.get("tc_submit", {}).get("count", 0),
+            "by_exam": {ex: {"starts": sum(p["starts"] for p in out if p["exam"] == ex and not p["id"].endswith("demo")),
+                             "submits": sum(p["submits"] for p in out if p["exam"] == ex and not p["id"].endswith("demo"))}
+                        for ex in ("JEE Main", "NEET (UG)")},
+            "daily": [dict(date=d, **v) for d, v in sorted(days.items())][-45:], "papers": out}
 
 
 # ── Assemble ─────────────────────────────────────────────────────────────────

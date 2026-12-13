@@ -322,6 +322,7 @@ function renderResult(){
   var att=tot.c+tot.w,acc=att?Math.round(100*tot.c/att):0,full=(P._total===P.full_marks_real);
   var scaled=full?tot.score:Math.round(tot.score*P.full_marks_real/P._total),pc=pctOf(P.exam,scaled);
   try{S.res={score:tot.score,total:P._total,pct:pc===null?null:+pc.toFixed(pc>99?2:1),c:tot.c,w:tot.w,s:tot.s};store()}catch(e){}
+  try{if(!S.sent){gtag('event','tc_result',{paper:id,value:Math.max(0,tot.score),total:P._total});S.sent=1;store()}}catch(e){}
   var h='<div class="card"><h1>Your result — '+P.title+'</h1><div class="mut">'+(S.auto?'Time was up, so the test was submitted automatically.':'Submitted by you.')+' Time used: '+fmtM((S.endedAt-S.startAt)/1000)+' of '+P.duration_min+' min.</div>';
   h+='<div class="score"><div class="tile big"><b>'+tot.score+' / '+P._total+'</b><span>Your score</span></div><div class="tile"><b style="color:var(--green)">'+tot.c+'</b><span>Correct</span></div><div class="tile"><b style="color:var(--red)">'+tot.w+'</b><span>Wrong</span></div><div class="tile"><b>'+tot.s+'</b><span>Not attempted</span></div><div class="tile"><b>'+acc+'%</b><span>Accuracy (of attempted)</span></div><div class="tile"><b style="font-size:1.25rem">'+fmtM((S.endedAt-S.startAt)/1000)+'</b><span>Time taken (of '+P.duration_min+' min)</span></div></div>';
   if(pc!==null){var lo=Math.max(0,pc-(pc>99?0.15:pc>95?0.6:2.5)),hi=Math.min(100,pc+(pc>99?0.1:pc>95?0.5:2.5));

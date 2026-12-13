@@ -20,6 +20,10 @@ done at publish time, never by editing the frozen source files.
 - [ ] Trim the 103 titles over 65 characters and 69 descriptions over 165; add share images where missing (153 pages).
 - [ ] Save weekly Search Console queries to `seo/queries/` so content follows what students search.
 - [ ] "Embed this lab" code with a credit link on every Level-2 lab.
+- [ ] Admin → "Lab outreach" section (owner asked 13 Dec): a list of relevant subject teachers / science departments at
+      schools and institutes (publicly listed official contact addresses only, tagged by subject), a professional
+      embed-request email per subject with the embed code and a sample lab, Gmail buttons and sent ticks — same
+      machinery as the Launch recipients list. Build straight after the embed code is live; a research run fills the list.
 - [ ] Add "add CBSEMock to your students' resources page" to the school email templates; press note for the Test Centre.
 
 ## Measure
