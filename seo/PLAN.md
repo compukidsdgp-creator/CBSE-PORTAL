@@ -40,7 +40,7 @@ Blogger (promote_kit.py; Tue & Fri, 3 posts out on 13 Dec; blog cbsemockpaperpor
 - [ ] One search question per post, in the title as a student types it (add this rule to the article writer's brief).
 - [ ] Interlink posts + a "more on this chapter" block (portal notes, quiz, lab) in every article; re-send old posts.
 - [ ] Reuse each article: a pin (new blog feed), a LinkedIn version and a Quora answer in the Promote kits.
-- [ ] Owner: add the blog as a Search Console property and submit its sitemap (give him the steps).
+- [x] Blog added to Search Console with sitemap (3 pages discovered) — owner did this 13 Dec.
 - [ ] Later: three posts a week once more chapter notes are live.
 
 ## Measure
