@@ -1,8 +1,8 @@
-name: WHY? reel (Sunday + Wednesday + Friday — exact time from cron-job.org)
+name: WHY? reel (daily until the board exams — exact time from cron-job.org where set)
 
 on:
   schedule:
-    - cron: '0 13 * * 0,3,5'      # fallback only: Sun + Wed + Fri 13:00 UTC (cron-job.org calls it on time)
+    - cron: '30 11 * * *'         # daily 17:00 IST (owner, 13 Dec 2026: daily until the boards); cron-job.org calls Sun/Wed/Fri on time, the 12-hour check stops doubles
   workflow_dispatch:
     inputs:
       dry_run:
@@ -56,6 +56,7 @@ jobs:
           TELEGRAM_BOT_TOKEN:     ${{ secrets.TELEGRAM_BOT_TOKEN }}
           SEO_REPORT_CHAT_ID:     ${{ secrets.SEO_REPORT_CHAT_ID }}
           GH_TOKEN:               ${{ secrets.GITHUB_TOKEN }}
+          WHY_FORCE:              ${{ github.event.inputs.force }}
         run: |
           if python3 trig_series.py due why; then        # a WHY? trig-series part takes today's slot
             if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then

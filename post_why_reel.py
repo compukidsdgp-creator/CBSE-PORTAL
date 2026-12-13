@@ -12,6 +12,7 @@ stops with a warning so new WHY? reels can be added.
     python3 post_why_reel.py --status
 """
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -62,6 +63,17 @@ def main():
     if not queued:
         print("::warning::The WHY? queue and the backup queue are both empty")
         return
+    if not a.dry_run and not os.environ.get("WHY_FORCE"):       # never two WHY? reels within 12 hours (late fallback runs)
+        try:
+            import csv as _csv
+            from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+            last = [r for r in _csv.DictReader(open(ROOT / "formula-posts/why/why_log.csv", encoding="utf-8")) if str(r.get("dry_run")).lower() != "true"][-1]
+            t = _dt.strptime(last["date_ist"] + " " + last["time_ist"], "%Y-%m-%d %H:%M").replace(tzinfo=_tz(_td(hours=5, minutes=30)))
+            if _dt.now(_tz.utc) - t < _td(hours=12):
+                print(f"[WHY] a reel already went out at {last['date_ist']} {last['time_ist']} IST — nothing to post now")
+                return
+        except Exception as e:
+            print(f"[WHY] 12-hour check skipped: {e}")
     reel = queued[0]
     txt = reel.with_suffix(".txt")
     caption = txt.read_text(encoding="utf-8").strip() if txt.exists() else default_caption(reel.stem)

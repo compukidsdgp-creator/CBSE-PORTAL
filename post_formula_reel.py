@@ -322,7 +322,26 @@ def _upload_video_fb_classic(video_path: Path, caption: str, dry_run: bool) -> s
         print(f"[FB FAIL] Finish: {finish_resp}")
         return None
 
+_IG_UPLOAD_STAGE_FAIL = False
+
+
 def _upload_reel_instagram(video_path: Path, caption: str, dry_run: bool) -> str | None:
+    """Instagram sometimes rejects the byte upload ("ProcessingFailedError"); the container is then dead, so a retry
+    must start again with a NEW container. Only failures before the publish step are retried, so a reel can never
+    be posted twice."""
+    global _IG_UPLOAD_STAGE_FAIL
+    for round_no in range(3):
+        _IG_UPLOAD_STAGE_FAIL = False
+        media_id = _upload_reel_instagram_once(video_path, caption, dry_run)
+        if media_id or not _IG_UPLOAD_STAGE_FAIL or round_no == 2:
+            return media_id
+        wait = 40 * (round_no + 1)
+        print(f"[IG] Upload was rejected — starting again with a fresh container in {wait} s (try {round_no + 2} of 3)")
+        time.sleep(wait)
+    return None
+
+
+def _upload_reel_instagram_once(video_path: Path, caption: str, dry_run: bool) -> str | None:
     """
     Upload Reel to Instagram using the Reels publish flow.
     Returns media ID or None.
@@ -404,8 +423,9 @@ def _upload_reel_instagram(video_path: Path, caption: str, dry_run: bool) -> str
             except urllib.error.HTTPError as e:
                 err = e.read().decode()
                 print(f"[IG] Upload attempt {attempt+1} failed: {e.code}: {err[:200]}")
-                if attempt == 2:
-                    print(f"[IG ERROR] Upload failed after 3 attempts")
+                if attempt == 2 or "not in the status to upload" in err:
+                    print(f"[IG ERROR] Upload failed on this container")
+                    globals()["_IG_UPLOAD_STAGE_FAIL"] = True
                     return None
                 time.sleep(5)
         if upload_result is None:
