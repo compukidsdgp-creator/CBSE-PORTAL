@@ -1237,6 +1237,8 @@ function renderTC() {
   const ex = t.by_exam || {}, jee = ex['JEE Main'] || {starts: 0, submits: 0}, neet = ex['NEET (UG)'] || {starts: 0, submits: 0};
   const max = Math.max(1, ...t.daily.map(d => d.starts));
   const bars = t.daily.length ? t.daily.map(d => `<div title="${d.date}: ${d.starts} started, ${d.submits} submitted" style="flex:1;min-width:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:120px"><div style="height:${Math.round(100 * d.starts / max)}%;background:#4f8cff;border-radius:3px 3px 0 0;min-height:${d.starts ? 3 : 0}px;position:relative"><div style="position:absolute;bottom:0;left:0;right:0;height:${d.starts ? Math.round(100 * d.submits / d.starts) : 0}%;background:#34d399;border-radius:0"></div></div><div style="font-size:9.5px;color:var(--muted);text-align:center">${d.date.slice(8)}</div></div>`).join('') : '<div class="empty">No tests started yet.</div>';
+  const w = t.where || {};
+  const lst = (title, L) => { const m = Math.max(1, ...(L || []).map(x => x.students)); return `<div class="card"><h2>${title}</h2>` + ((L || []).length ? L.map(x => `<div style="display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px"><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</div><div style="height:6px;border-radius:4px;background:#4f8cff;width:${Math.max(2, Math.round(100 * x.students / m))}%"></div></div><b style="text-align:right">${fmt(x.students)}</b></div>`).join('') : '<div class="empty">No data yet.</div>') + '</div>'; };
   const rows = t.papers.length ? t.papers.map(p => `<tr><td><b>${esc(p.title)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(p.exam)}</div></td><td>${fmt(p.students)}</td><td>${fmt(p.starts)}</td><td>${fmt(p.submits)}</td><td>${pct(p.submits, p.starts)}</td><td>${p.avg_score == null ? '—' : p.avg_score + (p.marks ? ' / ' + p.marks : '')}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">No tests started yet.</td></tr>';
   box.innerHTML = `<div class="grid kpis">
     ${kpi('Students who started a test', fmt(t.students), fmt(t.starts) + ' tests started in all')}
@@ -1251,9 +1253,12 @@ function renderTC() {
      <div><b style="font-size:20px">${fmt(t.finishers)}</b><br><span style="color:var(--muted)">submitted at least one</span></div></div></div>
    <div class="section-title">Day by day <small style="font-weight:500;color:var(--muted)">blue = started · green = submitted</small></div>
    <div class="card"><div style="display:flex;gap:3px;align-items:flex-end;overflow-x:auto">${bars}</div></div>
+   <div class="section-title">Where the students are <small style="font-weight:500;color:var(--muted)">students who started a test</small></div>
+   <div class="grid two">${lst('States', w.states)}${lst('Cities and towns', w.cities)}</div>
+   <div class="grid two" style="margin-top:14px">${lst('Devices', w.devices)}${lst('Countries', w.countries)}</div>
    <div class="section-title">Paper by paper</div>
    <div class="card" style="overflow-x:auto"><table class="tk-table" style="width:100%;border-collapse:collapse"><thead><tr><th>Paper</th><th>Students</th><th>Started</th><th>Submitted</th><th>Finished</th><th>Average score</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <p style="color:var(--muted);font-size:12.5px;margin-top:12px">Counted since ${esc(t.since)} from the site's own Google Analytics events; refreshed every 3 hours, and Google can take a day to settle its numbers. A “student” is one browser, so someone using both phone and laptop counts twice, and students who block analytics are not counted. No names or personal details are collected. Average score is available for attempts from 13 Dec 2026 onward (negative totals count as 0).</p>`;
+   <p style="color:var(--muted);font-size:12.5px;margin-top:12px">Counted since ${esc(t.since)} from the site's own Google Analytics events; refreshed every 3 hours, and Google can take a day to settle its numbers. A “student” is one browser, so someone using both phone and laptop counts twice, and students who block analytics are not counted. No names or personal details are collected. Location is the approximate state and city Google works out from the internet connection — it is often the nearest large city, not the student’s exact town. Average score is available for attempts from 13 Dec 2026 onward (negative totals count as 0).</p>`;
 }
 function renderMonitor() {
   const m = DATA.monitor;

@@ -292,6 +292,19 @@ def test_centre(url, tok):
     hub = post_json(url, {"dateRanges": rng, "dimensions": [{"name": "pagePath"}],
                           "dimensionFilter": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "BEGINS_WITH", "value": "/test-centre"}}},
                           "metrics": [{"name": "screenPageViews"}, {"name": "totalUsers"}]}, tok)
+    started = {"filter": {"fieldName": "eventName", "stringFilter": {"value": "tc_start"}}}
+    def top(dims, limit):
+        try:
+            r = post_json(url, {"dateRanges": rng, "dimensions": [{"name": d} for d in dims], "dimensionFilter": started,
+                                "metrics": [{"name": "totalUsers"}, {"name": "eventCount"}],
+                                "orderBys": [{"metric": {"metricName": "totalUsers"}, "desc": True}], "limit": limit}, tok)
+            return [{"name": ", ".join(x for x in (dv(row, i) for i in range(len(dims))) if x and x != "(not set)") or "Unknown",
+                     "students": iv(row, 0), "starts": iv(row, 1)} for row in r.get("rows", [])]
+        except Exception as e:
+            print(f"[warn] Test Centre {dims}: {e}", file=sys.stderr)
+            return []
+    where = {"states": top(["region"], 15), "cities": top(["city", "region"], 20), "countries": top(["country"], 8),
+             "devices": top(["deviceCategory"], 4)}
     totals = {dv(r, 0): {"count": iv(r, 0), "users": iv(r, 1)} for r in tot.get("rows", [])}
     days = defaultdict(lambda: {"starts": 0, "submits": 0, "students": 0})
     for r in day.get("rows", []):
@@ -325,7 +338,7 @@ def test_centre(url, tok):
                     "submits": x["submits"], "avg_score": round(x["score_sum"] / x["results"], 1) if x["results"] else None})
     out.sort(key=lambda p: -p["starts"])
     hv = [r for r in hub.get("rows", []) if dv(r, 0).rstrip("/") in ("/test-centre", "/test-centre/index.html")]
-    return {"since": "2026-12-01",
+    return {"since": "2026-12-01", "where": where,
             "hub_views": sum(iv(r, 0) for r in hv), "hub_visitors": max([iv(r, 1) for r in hv] or [0]),
             "students": totals.get("tc_start", {}).get("users", 0), "starts": totals.get("tc_start", {}).get("count", 0),
             "finishers": totals.get("tc_submit", {}).get("users", 0), "submits": totals.get("tc_submit", {}).get("count", 0),
