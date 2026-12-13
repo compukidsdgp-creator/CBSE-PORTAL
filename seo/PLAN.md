@@ -26,5 +26,21 @@ done at publish time, never by editing the frozen source files.
       machinery as the Launch recipients list. Build straight after the embed code is live; a research run fills the list.
 - [ ] Add "add CBSEMock to your students' resources page" to the school email templates; press note for the Test Centre.
 
+## Phase 3 — Pinterest and Blogger growth (owner approved 13 Dec; after Phase 2 items 1–4)
+Pinterest (pinterest_feeds.py; 182 pins in 4 feeds on 13 Dec):
+- [ ] Keyword-led pin titles and descriptions ("Class 10 Maths formulas — trigonometry …") in every feed.
+- [ ] Split into ~12 narrower boards/feeds by class and subject (owner must create the boards and connect each feed
+      in Pinterest → Settings → Bulk create Pins → Auto-publish; give him the exact list and feed URLs).
+- [ ] New pin types from existing content: chapter-notes diagrams, Mistake Bank cards, lab apparatus pictures,
+      one-page revision sheets.
+- [ ] Steady daily trickle: cap new items per feed per day instead of bursts.
+- [ ] Owner: claim cbsemock.org.in in Pinterest settings; keyword profile description; a few saves a week.
+Blogger (promote_kit.py; Tue & Fri, 3 posts out on 13 Dec; blog cbsemockpaperportal.blogspot.com):
+- [ ] One search question per post, in the title as a student types it (add this rule to the article writer's brief).
+- [ ] Interlink posts + a "more on this chapter" block (portal notes, quiz, lab) in every article; re-send old posts.
+- [ ] Reuse each article: a pin (new blog feed), a LinkedIn version and a Quora answer in the Promote kits.
+- [ ] Owner: add the blog as a Search Console property and submit its sitemap (give him the steps).
+- [ ] Later: three posts a week once more chapter notes are live.
+
 ## Measure
 Re-run the index count every Monday (seo/index_status.json). Target: subject pages indexed, 60% of sitemap by end of January.
