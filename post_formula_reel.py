@@ -138,7 +138,93 @@ def _api_post(url: str, data: dict, dry_run: bool = False, label: str = "") -> d
         print(f"[API ERROR {e.code}] {err[:300]}")
         return {"error": err}
 
+def _video_seconds(video_path: Path) -> float | None:
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video_path)],
+                             capture_output=True, text=True, timeout=30).stdout.strip()
+        return float(out)
+    except Exception:
+        return None
+
+
+def _upload_reel_fb(video_path: Path, caption: str) -> str | None:
+    """Facebook's dedicated Reels publishing flow (/video_reels): start → upload the whole file → finish (publish).
+    Posts count as Reels (Reels reach + Reels monetization). Returns the video id, or None so the caller can fall back."""
+    start = _api_post(f"{FB_API_BASE}/{PAGE_ID}/video_reels", {"upload_phase": "start", "access_token": FB_TOKEN}, label="fbr-start")
+    vid, up_url = start.get("video_id"), start.get("upload_url")
+    if not vid or not up_url:
+        print(f"[FB Reels] start failed: {str(start)[:300]}")
+        return None
+    data = video_path.read_bytes()
+    req = urllib.request.Request(up_url, data=data, method="POST")
+    req.add_header("Authorization", f"OAuth {FB_TOKEN}")
+    req.add_header("offset", "0")
+    req.add_header("file_size", str(len(data)))
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            res = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        print(f"[FB Reels] upload failed: {e.code} {e.read().decode()[:300]}")
+        return None
+    if not res.get("success"):
+        print(f"[FB Reels] upload not accepted: {res}")
+        return None
+    fin = _api_post(f"{FB_API_BASE}/{PAGE_ID}/video_reels",
+                    {"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
+                     "description": caption, "access_token": FB_TOKEN}, label="fbr-finish")
+    if not fin.get("success"):
+        print(f"[FB Reels] publish failed: {str(fin)[:300]}")
+        return None
+    # wait (briefly) for Facebook to finish processing so a failure shows up in the log
+    for _ in range(12):
+        try:
+            q = urllib.parse.urlencode({"fields": "status", "access_token": FB_TOKEN})
+            with urllib.request.urlopen(f"{FB_API_BASE}/{vid}?{q}", timeout=20) as r:
+                st = json.loads(r.read()).get("status", {})
+            vs = st.get("video_status")
+            if vs == "error":
+                print(f"[FB Reels] processing error: {st}")
+                return None
+            if vs == "ready" or (st.get("publishing_phase") or {}).get("status") == "complete":
+                break
+        except Exception:
+            pass
+        time.sleep(10)
+    print(f"[FB OK] Reel published — video ID {vid} ({len(data)/1e6:.1f} MB)")
+    return vid
+
+
+def _full_quality(video_path: Path) -> Path | None:
+    """The full-quality original to post. Repo videos may be light copies (originals live in Google Drive);
+    media_lite.original() downloads the original. If Drive can't supply it, return None — never post a light copy."""
+    try:
+        import media_lite
+        return Path(media_lite.original(video_path))
+    except Exception as e:
+        print(f"::error::Not posting {video_path.name}: {e}")
+        return None
+
+
 def _upload_video_fb(video_path: Path, caption: str, dry_run: bool) -> str | None:
+    """Post a vertical video to the Facebook Page as a Reel; falls back to a normal video upload if the Reels flow fails
+    or the video is longer than Facebook allows for Reels (90 s)."""
+    if not dry_run:
+        video_path = _full_quality(video_path)
+        if video_path is None:
+            return None
+    if not dry_run and FB_TOKEN:
+        secs = _video_seconds(video_path)
+        if secs is None or 3 <= secs <= 90:
+            vid = _upload_reel_fb(video_path, caption)
+            if vid:
+                return vid
+            print("[FB] Reels flow failed — falling back to a normal video upload")
+        else:
+            print(f"[FB] {secs:.0f}s is outside Reels limits (3–90 s) — normal video upload")
+    return _upload_video_fb_classic(video_path, caption, dry_run)
+
+
+def _upload_video_fb_classic(video_path: Path, caption: str, dry_run: bool) -> str | None:
     """
     Upload video to Facebook Page using chunked/resumable upload.
     Returns post ID or None on failure.
@@ -172,38 +258,51 @@ def _upload_video_fb(video_path: Path, caption: str, dry_run: bool) -> str | Non
     end_offset   = int(init_resp.get("end_offset",   file_size))
     print(f"[FB] Upload session {session_id} — transferring {file_size/1e6:.1f} MB…")
 
-    # Step 2 — Transfer (single chunk; FB allows up to 1 GB in one chunk)
+    # Step 2 — Transfer, chunk by chunk. Facebook says which byte range it wants next (start_offset/end_offset)
+    # and keeps asking until start_offset == end_offset. Sending only the first chunk publishes a cut-off video.
     transfer_url = f"{FB_API_BASE}/{PAGE_ID}/videos"
-    with open(video_path, "rb") as fh:
-        video_bytes = fh.read(end_offset - start_offset)
-
     boundary = "----CBSEMockBoundary"
-    body_parts = (
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="upload_phase"\r\n\r\n'
-        f"transfer\r\n"
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="upload_session_id"\r\n\r\n'
-        f"{session_id}\r\n"
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="start_offset"\r\n\r\n'
-        f"{start_offset}\r\n"
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="access_token"\r\n\r\n'
-        f"{FB_TOKEN}\r\n"
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="video_file_chunk"; filename="{video_path.name}"\r\n'
-        f"Content-Type: video/mp4\r\n\r\n"
-    ).encode() + video_bytes + f"\r\n--{boundary}--\r\n".encode()
-
-    req = urllib.request.Request(transfer_url, data=body_parts, method="POST")
-    req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            transfer_resp = json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        print(f"[FB ERROR] Transfer: {e.code} {e.read().decode()[:300]}")
+    chunks = 0
+    with open(video_path, "rb") as fh:
+        while start_offset < end_offset:
+            fh.seek(start_offset)
+            video_bytes = fh.read(end_offset - start_offset)
+            body_parts = (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="upload_phase"\r\n\r\n'
+                f"transfer\r\n"
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="upload_session_id"\r\n\r\n'
+                f"{session_id}\r\n"
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="start_offset"\r\n\r\n'
+                f"{start_offset}\r\n"
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="access_token"\r\n\r\n'
+                f"{FB_TOKEN}\r\n"
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="video_file_chunk"; filename="{video_path.name}"\r\n'
+                f"Content-Type: video/mp4\r\n\r\n"
+            ).encode() + video_bytes + f"\r\n--{boundary}--\r\n".encode()
+            req = urllib.request.Request(transfer_url, data=body_parts, method="POST")
+            req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+            for attempt in range(3):
+                try:
+                    with urllib.request.urlopen(req, timeout=120) as r:
+                        transfer_resp = json.loads(r.read())
+                    break
+                except urllib.error.HTTPError as e:
+                    print(f"[FB ERROR] Transfer chunk at {start_offset}: {e.code} {e.read().decode()[:300]}")
+                    if attempt == 2:
+                        return None
+                    time.sleep(3 * (attempt + 1))
+            chunks += 1
+            start_offset = int(transfer_resp.get("start_offset", end_offset))
+            end_offset = int(transfer_resp.get("end_offset", end_offset))
+    if start_offset < file_size:
+        print(f"[FB ERROR] Upload incomplete: {start_offset}/{file_size} bytes — not publishing a cut-off video")
         return None
+    print(f"[FB] Transferred {file_size/1e6:.1f} MB in {chunks} chunk(s)")
 
     # Step 3 — Finish (description shown under FB Reel; URL in text is tappable on FB)
     finish_data = {
@@ -223,7 +322,26 @@ def _upload_video_fb(video_path: Path, caption: str, dry_run: bool) -> str | Non
         print(f"[FB FAIL] Finish: {finish_resp}")
         return None
 
+_IG_UPLOAD_STAGE_FAIL = False
+
+
 def _upload_reel_instagram(video_path: Path, caption: str, dry_run: bool) -> str | None:
+    """Instagram sometimes rejects the byte upload ("ProcessingFailedError"); the container is then dead, so a retry
+    must start again with a NEW container. Only failures before the publish step are retried, so a reel can never
+    be posted twice."""
+    global _IG_UPLOAD_STAGE_FAIL
+    for round_no in range(3):
+        _IG_UPLOAD_STAGE_FAIL = False
+        media_id = _upload_reel_instagram_once(video_path, caption, dry_run)
+        if media_id or not _IG_UPLOAD_STAGE_FAIL or round_no == 2:
+            return media_id
+        wait = 40 * (round_no + 1)
+        print(f"[IG] Upload was rejected — starting again with a fresh container in {wait} s (try {round_no + 2} of 3)")
+        time.sleep(wait)
+    return None
+
+
+def _upload_reel_instagram_once(video_path: Path, caption: str, dry_run: bool) -> str | None:
     """
     Upload Reel to Instagram using the Reels publish flow.
     Returns media ID or None.
@@ -236,6 +354,9 @@ def _upload_reel_instagram(video_path: Path, caption: str, dry_run: bool) -> str
     if dry_run:
         print(f"  [DRY-RUN] Would upload {video_path.name} ({video_path.stat().st_size/1e6:.1f} MB)")
         return "dry-run-ig-reel"
+    video_path = _full_quality(video_path)
+    if video_path is None:
+        return None
 
     # Instagram Reels: use resumable upload (direct binary) so no public URL needed.
     file_size = video_path.stat().st_size
@@ -302,8 +423,9 @@ def _upload_reel_instagram(video_path: Path, caption: str, dry_run: bool) -> str
             except urllib.error.HTTPError as e:
                 err = e.read().decode()
                 print(f"[IG] Upload attempt {attempt+1} failed: {e.code}: {err[:200]}")
-                if attempt == 2:
-                    print(f"[IG ERROR] Upload failed after 3 attempts")
+                if attempt == 2 or "not in the status to upload" in err:
+                    print(f"[IG ERROR] Upload failed on this container")
+                    globals()["_IG_UPLOAD_STAGE_FAIL"] = True
                     return None
                 time.sleep(5)
         if upload_result is None:
@@ -396,8 +518,12 @@ def main():
     print(f"\n── Caption preview ──\n{caption[:300]}\n────────────────────\n")
 
     # Post to both platforms
+    import social_links as SL
+    links = SL.links_for_formula_reel(reel_path.stem)
     fb_id = _upload_video_fb(reel_path, caption, dry_run=args.dry_run)
-    ig_id = _upload_reel_instagram(reel_path, caption, dry_run=args.dry_run)
+    if fb_id:
+        SL.post_fb_comment(fb_id, SL.comment_text(links, topic_label), FB_TOKEN, dry_run=args.dry_run)
+    ig_id = _upload_reel_instagram(reel_path, SL.ig_caption(caption), dry_run=args.dry_run)
 
     # Move to posted/ (even on dry-run so queue advances in test)
     if not args.dry_run:
