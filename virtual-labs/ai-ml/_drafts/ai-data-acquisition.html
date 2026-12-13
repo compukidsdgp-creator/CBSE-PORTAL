@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Data Acquisition for an AI Project — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Collect data for a paddy AI: read a leaf colour chart, sample every block of a district and train a real k-NN model to see how data choices change accuracy.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ai-data-acquisition.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Data acquisition for an AI project — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ai-data-acquisition.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 9","Class 10"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["AI project cycle","Data acquisition","Primary and secondary data","Representative sampling","Data features and labels","Data privacy and consent","k-nearest neighbours","Accuracy from a confusion matrix"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4ae;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;display:inline-block;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.75rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 200px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.78rem;color:#a3b4ca}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#map{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#map .plot{cursor:pointer}#map .plot:focus{outline:none}#map .plot:focus-visible .ring{stroke:#e8cc6a;stroke-width:3}
+.hint{position:absolute;left:12px;top:10px;font-size:12px;color:#c3d0e0;background:rgba(5,8,14,.72);padding:4px 9px;border-radius:99px;pointer-events:none}
+.swipe{display:none}
+@media(max-width:700px){#map{min-width:820px}.hint{display:none}.swipe{display:block;position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.78);padding:3px 9px;border-radius:99px;pointer-events:none}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#a3b4ca;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel p{font-size:.9rem;color:#d0dbe8}
+#chart{display:block;width:100%;height:auto;border-radius:10px;touch-action:pan-y}
+#chart .leaf{cursor:grab;touch-action:none}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.84rem;font-weight:700;padding:8px 13px;border-radius:99px;min-height:42px;min-width:42px}
+.chip[aria-pressed="true"],.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.chip:disabled{opacity:.55;cursor:not-allowed}
+.nudge{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.nudge button,.step button{cursor:pointer;font:inherit;font-weight:800;font-size:.88rem;min-height:42px;min-width:42px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover,.step button:hover{background:#21385c}
+.step button:disabled{opacity:.45;cursor:not-allowed}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.86rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.88rem;padding:10px 16px;border-radius:99px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffb4a8}
+/* plan step */
+.srcs{display:grid;gap:10px}
+.src{background:#0d1626;border:1px solid #23344d;border-radius:12px;padding:10px 12px}
+.src p{margin:0 0 8px;font-size:.9rem;color:#e0e8f2}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .chip{font-size:.8rem;padding:7px 11px}
+.src.ok{border-color:#3f9e86}.src.no{border-color:#e07a6c}
+.src .v{font-size:.85rem;margin-top:6px}
+.prob{font-size:.9rem;color:#d0dbe8;line-height:1.55}.prob b{color:var(--gold2)}
+.fbl{margin-top:10px;font-size:.88rem;padding-left:18px;color:#d8e2ef}.fbl li{margin:4px 0}
+/* train step */
+.blk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #23344d}
+.blk:last-child{border-bottom:0}
+.blk .nm{font-size:.88rem;color:#e0e8f2;line-height:1.35}.blk .nm small{display:block;color:#a3b4ca;font-size:.78rem}
+.step{display:flex;gap:4px;align-items:center}
+.step output{font-family:'JetBrains Mono',monospace;font-weight:700;min-width:44px;text-align:center;font-size:1rem;color:#fff}
+@media(max-width:420px){.blk{grid-template-columns:1fr}.step{justify-content:space-between}}
+.tot{font-size:.88rem;color:#d0dbe8;margin-top:8px}
+pre.log{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.55;background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:10px;color:#9fe6c8;white-space:pre-wrap;word-break:break-word;min-height:72px}
+.cmx{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px;margin-top:10px;font-size:.84rem;text-align:center}
+.cmx div{background:#13213a;border:1px solid #2b4163;border-radius:8px;padding:8px 4px;color:#d8e2ef}
+.cmx .h{background:transparent;border:0;color:#a3b4ca;font-weight:700}
+.cmx .v{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;color:#fff}
+.cmx .v small{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:#a3b4ca}
+.pb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pb span{font-size:.82rem;font-weight:700;padding:6px 10px;border-radius:99px;background:#13213a;border:1px solid #2b4163}
+.pb span.lo{border-color:#e07a6c;color:#ffc2b8}.pb span.hi{border-color:#3f9e86;color:#a5ebd4}
+.dtbl{overflow-x:auto;margin-top:10px;border:1px solid #23344d;border-radius:10px}
+.dtbl table{border-collapse:collapse;width:100%;min-width:420px;font-size:.82rem}
+.dtbl th,.dtbl td{padding:6px 8px;border-bottom:1px solid #23344d;text-align:center}.dtbl th{color:#a3b4ca;font-size:.78rem}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem}
+table.obs.wide{min-width:1000px}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs small{font-size:12px}
+.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:16px;width:90px;min-height:40px;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text)}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:40px;min-height:40px;border-radius:8px}
+.obs tr.flag td{background:rgba(201,162,39,.1)}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.25rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:30px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}.links li:nth-child(4) a{background:linear-gradient(135deg,#b0702a,#4a2b0c)}
+footer{text-align:center;padding:26px 16px;font-size:.82rem;color:rgba(255,255,255,.78);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.82)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.66);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite alternate}
+.sceneB .sway.s2{animation-delay:-1.1s}.sceneB .sway.s3{animation-delay:-2.2s}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.sceneB .flowD{stroke-dasharray:4 12;animation:flowD 1.4s linear infinite}
+@keyframes flowD{to{stroke-dashoffset:-32}}
+.sceneB .rowIn{animation:rowIn 4.8s ease-in-out infinite}
+.sceneB .rowIn.r2{animation-delay:.8s}.sceneB .rowIn.r3{animation-delay:1.6s}.sceneB .rowIn.r4{animation-delay:2.4s}
+@keyframes rowIn{0%,10%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}
+.sceneB .glint{animation:pulse 2.4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.sceneB .sway,.sceneB .flowD,.sceneB .rowIn,.sceneB .glint{animation:none}.sceneB .rowIn{opacity:1}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.obs th,.dtbl th,.tab small{font-size:12px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:44px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.9rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:130px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:44px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.88rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.9rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/ai-ml/index.html">AI / ML</a> › Data acquisition</nav>
+   <div class="eyebrow">Experiment · Field survey &amp; k-NN model</div>
+   <h1><span class="g1">Data Acquisition</span><span class="g2">for an AI Project</span></h1>
+   <p>Build the data for a paddy-field AI that tells farmers when a plot needs urea. Choose lawful sources, read a leaf colour chart yourself, sample a whole district, then train a real model and see how your data choices change its accuracy.</p>
+   <div class="chips"><span>Class 10 · AI (417) · AI project cycle</span><span>Class 9 · Data literacy</span><span>⏱ about 25 min</span></div>
+   <a class="go" href="#lab">Start the survey ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="h-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3b4f"/><stop offset="1" stop-color="#0b1a24"/></linearGradient>
+ <linearGradient id="h-card" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e6dc"/><stop offset=".5" stop-color="#fbfaf5"/><stop offset="1" stop-color="#d9d5c8"/></linearGradient>
+ <linearGradient id="h-leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dbc4f"/><stop offset=".55" stop-color="#6b983b"/><stop offset="1" stop-color="#4f8030"/></linearGradient>
+ <linearGradient id="h-skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a3a"/><stop offset=".5" stop-color="#b07a52"/><stop offset="1" stop-color="#7c4f32"/></linearGradient>
+ <linearGradient id="h-tab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3340"/><stop offset="1" stop-color="#151a22"/></linearGradient>
+ <radialGradient id="h-sun"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<circle class="glint" cx="640" cy="60" r="90" fill="url(#h-sun)"/>
+<!-- paddy field: flooded plot with rows of seedlings -->
+<path d="M0 230 L760 214 L760 360 L0 360Z" fill="url(#h-water)"/>
+<path d="M0 252 L760 238 M0 280 L760 268 M0 314 L760 304" stroke="#3d6a52" stroke-width="2" opacity=".5"/>
+<g fill="none" stroke-linecap="round">
+ <g class="sway" stroke="#5f9a3e" stroke-width="3"><path d="M40 250 q-4 -26 -12 -38 M40 250 q2 -30 6 -44 M40 250 q6 -22 16 -32"/></g>
+ <g class="sway s2" stroke="#6faa45" stroke-width="3"><path d="M110 246 q-4 -26 -12 -38 M110 246 q2 -30 6 -44 M110 246 q6 -22 16 -32"/></g>
+ <g class="sway s3" stroke="#4e8a34" stroke-width="3"><path d="M180 244 q-4 -26 -12 -38 M180 244 q2 -30 6 -44 M180 244 q6 -22 16 -32"/></g>
+ <g class="sway" stroke="#7bb14d" stroke-width="3.4"><path d="M70 300 q-5 -32 -15 -46 M70 300 q2 -36 7 -54 M70 300 q8 -28 20 -40"/></g>
+ <g class="sway s3" stroke="#5f9a3e" stroke-width="3.4"><path d="M150 296 q-5 -32 -15 -46 M150 296 q2 -36 7 -54 M150 296 q8 -28 20 -40"/></g>
+ <g class="sway s2" stroke="#a9c25a" stroke-width="3.4"><path d="M430 292 q-5 -32 -15 -46 M430 292 q2 -36 7 -54 M430 292 q8 -28 20 -40"/></g>
+ <g class="sway" stroke="#6faa45" stroke-width="3"><path d="M520 236 q-4 -26 -12 -38 M520 236 q2 -30 6 -44 M520 236 q6 -22 16 -32"/></g>
+ <g class="sway s3" stroke="#4e8a34" stroke-width="3.4"><path d="M690 286 q-5 -32 -15 -46 M690 286 q2 -36 7 -54 M690 286 q8 -28 20 -40"/></g>
+ <g class="sway s2" stroke="#5f9a3e" stroke-width="3"><path d="M720 232 q-4 -26 -12 -38 M720 232 q2 -30 6 -44 M720 232 q6 -22 16 -32"/></g>
+</g>
+<!-- leaf colour chart held in a hand, with a rice leaf laid beside shade 4 -->
+<g transform="translate(206 70) rotate(-6)">
+ <rect x="0" y="0" width="98" height="200" rx="10" fill="url(#h-card)" stroke="#bdb7a6"/>
+ <rect x="12" y="14" width="34" height="26" fill="#d6d873"/><rect x="12" y="42" width="34" height="26" fill="#b3c95c"/><rect x="12" y="70" width="34" height="26" fill="#8fb24a"/>
+ <rect x="12" y="98" width="34" height="26" fill="#6b983b"/><rect x="12" y="126" width="34" height="26" fill="#4c7d2f"/><rect x="12" y="154" width="34" height="26" fill="#335f24"/>
+ <g font-family="Inter" font-size="13" font-weight="700" fill="#2b2b2b"><text x="54" y="32">1</text><text x="54" y="60">2</text><text x="54" y="88">3</text><text x="54" y="116">4</text><text x="54" y="144">5</text><text x="54" y="172">6</text></g>
+ <path d="M70 -6 C78 50 80 120 76 240 L66 240 C62 120 62 50 70 -6Z" fill="url(#h-leaf)" stroke="#3e6b25" stroke-width="1"/>
+ <path d="M70 4 C72 60 72 150 71 236" stroke="#c8dd8c" stroke-width="1.2" fill="none" opacity=".8"/>
+ <path d="M-14 150 q-6 34 10 58 l44 8 q16 -6 10 -22 l-8 -40 q-20 -14 -56 -4Z" fill="url(#h-skin)"/>
+ <path d="M6 150 q10 -6 22 -2 M6 166 q12 -6 26 -2 M8 182 q12 -6 26 -2" stroke="#6b4228" stroke-width="2" fill="none"/>
+</g>
+<!-- data flowing from the chart to the survey tablet -->
+<path class="flowD" d="M318 150 C380 110 420 120 470 150" stroke="#e8cc6a" stroke-width="3" fill="none"/>
+<!-- survey tablet with rows of data and a k-NN accuracy bar -->
+<g transform="translate(470 92)">
+ <rect x="0" y="0" width="190" height="136" rx="12" fill="url(#h-tab)" stroke="#59626e" stroke-width="2"/>
+ <rect x="10" y="10" width="170" height="116" rx="6" fill="#0d1a2b"/>
+ <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#9fe6c8">
+  <text x="18" y="28" fill="#e8cc6a">blk var LCC label</text>
+  <text class="rowIn" x="18" y="46">A  HYV 4.5 enough</text>
+  <text class="rowIn r2" x="18" y="62">B  BAS 2.5 needs N</text>
+  <text class="rowIn r3" x="18" y="78">C  HYB 5.5 enough</text>
+  <text class="rowIn r4" x="18" y="94">D  HYV 3.0 needs N</text>
+ </g>
+ <rect x="18" y="104" width="150" height="10" rx="5" fill="#22324a"/><rect class="glint" x="18" y="104" width="126" height="10" rx="5" fill="#4cc2a4"/>
+</g>
+<text x="236" y="40" class="tB">LEAF COLOUR CHART</text><text x="565" y="78" class="tB">SURVEY TABLET · k-NN</text><text x="560" y="340" class="tB">PADDY PLOT</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Plan the data</li><li><b>2</b>Read the leaf chart</li><li><b>3</b>Sample &amp; train</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I know the question my data must answer (“does this plot need a urea top-dressing now?”) and which column is the label.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>Every farmer whose plot is surveyed is asked for consent, and I will not collect names, mobile numbers or Aadhaar numbers that the AI does not need.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will read the chart in the shade of my body, against the middle of the youngest fully opened leaf, and keep my data sheet backed up.</span></label>
+    <p class="reallab"><b>In the real lab:</b> a survey team walks every plot, reads about ten leaves per plot and waits days for the tissue-test results that become the labels. Here one leaf stands for the plot, the district is simulated, and the lab result appears at once. The model, however, really trains and predicts in your browser.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> The AI must work for the whole district. Which training data will give the better model?</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">200 plots, all from Block A beside the main road</button><button class="opt2" type="button" data-v="b">60 plots spread over all four blocks</button><button class="opt2" type="button" data-v="c">Both will be equally good</button></div></div>
+    <div class="qq"><p><b>P2.</b> If you read the leaf colour chart in bright, direct sunlight, your reading will most likely be…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">too high (leaf looks darker green)</button><button class="opt2" type="button" data-v="b">too low (leaf looks lighter)</button><button class="opt2" type="button" data-v="c">unchanged — light does not matter</button></div></div>
+    <p class="note">You will compare these with your own observations at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Data acquisition workspace">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-step="plan" role="tab" type="button"><b>Step 1 · Plan the data</b><small>Sources, features and the law</small></button>
+   <button class="tab" data-step="pilot" role="tab" type="button"><b>Step 2 · Pilot survey</b><small>Read the leaf colour chart yourself</small></button>
+   <button class="tab" data-step="train" role="tab" type="button"><b>Step 3 · Sample &amp; train</b><small>Collect from the district, train k-NN</small></button>
+  </div>
+  <div class="task" id="task"></div>
+
+  <!-- STEP 1: PLAN -->
+  <div id="pPlan">
+   <div class="row2" style="margin-top:0">
+    <div class="panel">
+     <h4><span>Problem statement (from problem scoping)</span></h4>
+     <p class="prob"><b>Who:</b> paddy farmers of Sonpur district and the local Krishi Vigyan Kendra (KVK).<br><b>What:</b> farmers cannot easily tell when a plot is short of nitrogen. Too little urea lowers the yield; too much wastes money and pollutes canals.<br><b>Where:</b> in the field, on a phone.<br><b>Why:</b> an AI that says <i>“Needs N now”</i> or <i>“Enough N”</i> from simple field data saves urea and protects the crop.</p>
+     <p class="prob" style="margin-top:8px"><b>Label (what the AI predicts):</b> the result of a laboratory tissue test of the plot's leaves — <i>Needs N</i> or <i>Enough N</i>.</p>
+     <h4 style="margin-top:14px"><span>Features to collect for every plot</span><span>tap to choose</span></h4>
+     <div class="sel" id="feats"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Possible data sources</span><span>classify each one</span></h4>
+     <div class="srcs" id="srcs"></div>
+    </div>
+   </div>
+   <div class="tools"><button class="btn gold" id="planCheck" type="button">✓ Check my data plan</button><span class="note" style="color:#a3b4ca" id="planState"></span></div>
+   <ul class="fbl" id="planFb" aria-live="polite"></ul>
+  </div>
+
+  <!-- STEP 2: PILOT -->
+  <div id="pPilot" hidden>
+   <div class="benchbox">
+    <div class="benchscroll" id="mapScroll"><svg id="map" viewBox="0 0 1000 410" role="group" aria-label="Map of Sonpur district with four blocks and survey plots"></svg></div>
+    <span class="hint">Tap a numbered plot to walk to it</span><span class="swipe">⟷ swipe the map · tap a plot</span>
+   </div>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Leaf against the chart (close-up)</span><span id="plotTag">no plot chosen</span></h4>
+     <svg id="chart" viewBox="0 0 520 300" role="img" aria-label="Leaf colour chart with six shades and a rice leaf"></svg>
+     <div class="nudge" style="margin-top:8px"><button type="button" id="leafL" aria-label="Slide the leaf one shade to the left">◀ Slide leaf</button><button type="button" id="leafR" aria-label="Slide the leaf one shade to the right">Slide leaf ▶</button></div>
+    </div>
+    <div class="panel">
+     <h4><span>Reading the chart</span><span id="lightTag">in direct sun</span></h4>
+     <p>Slide the leaf next to each shade (or drag it, or tap a shade). Compare the <b>middle</b> of the leaf, not its yellowish tip. If it falls between two shades, use the half value, e.g. 3.5.</p>
+     <div class="tools">
+      <label class="sw"><input type="checkbox" id="shade"> Shade the leaf with my body</label>
+      <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+     </div>
+     <div class="tools">
+      <button class="btn gold" id="recBtn" type="button">＋ Record this plot</button>
+      <button class="btn ghost" id="newDist" type="button">↺ New district</button>
+     </div>
+     <p class="note" style="color:#a3b4ca;margin-top:6px">Then type your chart reading into the pilot table below. Survey at least 6 plots from 3 or more blocks.</p>
+     <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- STEP 3: SAMPLE & TRAIN -->
+  <div id="pTrain" hidden>
+   <div class="row2" style="margin-top:0">
+    <div class="panel">
+     <h4><span>Sampling plan · plots to survey per block</span><span id="budget"></span></h4>
+     <div id="blocks"></div>
+     <div class="tools">
+      <button class="chip" type="button" id="presetProp">Proportional to block size</button>
+      <button class="chip" type="button" id="presetEq">Equal from each block</button>
+     </div>
+     <label class="sw"><input type="checkbox" id="conv"> Investigate: convenience sample — survey only Block A, beside the road</label>
+     <h4 style="margin-top:10px"><span>Features the model uses</span></h4>
+     <div class="sel" id="mfeats"></div>
+     <h4><span>k (number of neighbours)</span></h4>
+     <div class="sel" id="kSel"></div>
+     <div class="tools"><button class="btn gold" id="trainBtn" type="button">▶ Collect data &amp; train the model</button></div>
+     <div class="msg" id="msg2" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Model output</span><span id="runTag">no run yet</span></h4>
+     <pre class="log" id="log">Plan your sample, then press “Collect data &amp; train”.</pre>
+     <div id="cm"></div>
+     <div class="dtbl" id="preview" hidden></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · Pilot survey <span class="pill" id="nPilot">0 / 6</span></h2>
+  <p class="lead">Your own chart readings. They check the reading method before the survey team uses it across the district.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>S. No.</th><th>Block</th><th>Plot</th><th>Variety<br>(from tag)</th><th>Light when<br>read</th><th>LCC reading<br>(shade 1–6)</th><th>Leaf looks</th><th>Tissue-test<br>label</th><th></th></tr></thead>
+   <tbody id="tbP"></tbody>
+  </table></div>
+  <h2 style="margin-top:22px">Observation table 2 · Training runs <span class="pill" id="nRuns">0 runs</span></h2>
+  <p class="lead">Each run collects a fresh random sample and tests the model on the same 300 test plots. Read the confusion matrix and type the accuracy to one decimal place.</p>
+  <div class="tbl"><table class="obs wide">
+   <thead><tr><th>Run</th><th>Plots from<br>A / B / C / D</th><th>n</th><th>Features</th><th>k</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th><th>Accuracy (%)<br>you calculate</th><th>Weakest<br>block</th><th>Plots needing N<br>in sample (%)</th><th></th></tr></thead>
+   <tbody id="tbR"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my tables</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">They appear after 3 correctly calculated runs. Try samples of different sizes (for example 20, 40, 80 and 160 plots).</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>Learning curve.</b> Test accuracy against the number of training plots, with the best-fit curve accuracy = a + b·ln n for representative samples.<br><span style="color:#a07d10">●</span> representative (LCC + variety) &nbsp;<span style="color:#c0392b">■</span> convenience (Block A only) &nbsp;<span style="color:#8a8f98">▲</span> other feature sets<br><b id="g1read"></b></figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Accuracy in each block.</b> <span style="color:#a07d10">■</span> representative samples compared with <span style="color:#c0392b">■</span> convenience samples (Block A only). <span id="g2n"></span></figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Best plan: model accuracy (repeated runs)</small><b id="rAcc">—</b></div>
+   <div class="rbox"><small>Your best plan</small><b id="rPlan" style="font-size:1rem">—</b></div>
+   <div class="rbox"><small>Convenience sample: accuracy</small><b id="rConv">—</b></div>
+   <div class="rbox"><small>Your result with uncertainty: plots needing N in the district</small><b id="rU">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual share of plots needing N</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the district's actual value</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">Resolution of accuracy = 1 test plot in 300 ≈ 0.3 %. Repeat the same plan at least 3 times (each run draws new plots). The uncertainty is half the spread of your repeated values, never less than 0.3 %. A good result is one where the actual value lies inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your data show. These questions use <b>your</b> tables.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To plan and carry out the data acquisition stage of an AI project: choose relevant, representative and lawful data sources and features, collect data by careful measurement, and find out how these choices change the accuracy of a model trained on the data.</p>
+    <h3>Apparatus / requirements</h3>
+    <p>A leaf colour chart (LCC) with six shades of green, a survey data sheet or tablet, a map of the district's blocks, farmers' consent forms, tissue-test results from a soil and plant testing laboratory (the labels), and a computer with this lab (a k-nearest-neighbours classifier written in JavaScript).</p>
+    <h3>Theory</h3>
+    <p>The <b>AI project cycle</b> runs: problem scoping → data acquisition → data exploration → modelling → evaluation → deployment. <b>Data acquisition</b> means collecting data from reliable and authentic sources for the problem that has been scoped.</p>
+    <ul>
+     <li><b>Features</b> are the inputs the model sees (here: LCC reading, rice variety). The <b>label</b> is the answer it must learn (Needs N / Enough N).</li>
+     <li><b>Sources of data:</b> surveys, observations, sensors, cameras, web scraping and APIs. <b>Primary data</b> is collected by you for this project; <b>secondary data</b> was collected by someone else (an open government dataset, a published report).</li>
+     <li><b>Good data</b> is relevant to the question, representative of everyone the AI will serve, large enough, accurately measured and lawfully collected — with consent and only the personal data really needed (the Digital Personal Data Protection Act, 2023).</li>
+     <li><b>Sampling:</b> a random or proportional sample from every block represents the district; a <i>convenience sample</i> (only the easiest plots) is biased.</li>
+     <li><b>Leaf colour chart:</b> the leaf is compared with six shades from yellowish green (1) to dark green (6). A leaf lighter than the <i>critical shade</i> means the plot needs nitrogen. The critical shade differs between varieties — light-green varieties such as basmati are judged against a lower shade — so variety is a relevant feature. In this virtual district the critical shades are hidden; the model has to learn them from data.</li>
+     <li><b>k-NN:</b> a new plot gets the label held by the majority of its k nearest training plots.</li>
+    </ul>
+    <p class="eq">Accuracy = (TP + TN) / (TP + TN + FP + FN) × 100 %</p>
+    <p>TP = needs N, predicted needs N; TN = enough N, predicted enough N; FP = enough N, predicted needs N; FN = needs N, predicted enough N.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Read the problem statement and decide which column is the label.</li>
+     <li>Classify every possible source as primary or secondary, and decide whether it may be used (relevant, reliable, lawful).</li>
+     <li>Choose the features to collect. Leave out anything personal or unrelated to the question.</li>
+     <li>Pilot survey: walk to at least 6 plots in 3 or more blocks. Shade the leaf with your body, slide it beside the shades and record the matching shade (half values allowed).</li>
+     <li>Press “Check my tables”. Re-take any reading that was misread or taken in direct sunlight.</li>
+     <li>Plan a sample for the whole district: number of plots from each block. Choose the model's features and k.</li>
+     <li>Collect the data and train. Read the confusion matrix and calculate the accuracy.</li>
+     <li>Repeat the same plan at least 3 times, and try different sample sizes.</li>
+     <li>Investigate: take a convenience sample from Block A only and compare.</li>
+     <li>Plot the learning curve and the block-wise accuracy, then write the result with its uncertainty.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Ask for consent before surveying a farmer's plot, and collect only the data the AI needs.</li>
+     <li>Read the chart in the shade of your body; direct sunlight makes the leaf look lighter.</li>
+     <li>Compare the middle of the youngest fully opened leaf, not the tip or a damaged part.</li>
+     <li>Sample every block, in proportion to its size, so the data represents the whole district.</li>
+     <li>Keep the test plots separate: never use them for training.</li>
+     <li>Back up the data sheet and record readings immediately, not from memory.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li>Human judgement in matching a leaf to the nearest shade (two people may differ by half a shade).</li>
+     <li>Lighting: sun, cloud and glare change how the green looks.</li>
+     <li>Label noise: the tissue test and the leaf colour do not agree perfectly for every plot.</li>
+     <li>Sampling error: a small sample may, by chance, miss some varieties or blocks.</li>
+     <li>Sampling bias: convenience samples or equal samples from blocks of very different sizes.</li>
+    </ul>
+    <h3>Limitations of this virtual lab</h3>
+    <ul><li>The district, its plots and their hidden critical shades are simulated; the k-NN model and its accuracy are real calculations on that data.</li></ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask on data acquisition. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers</a></li>
+   <li><a href="../../../resources/ai-x.html">📘 Class 10 AI resources</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-data-exploration.html">🔬 Next stage: data exploration lab</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-bias.html">⚖️ Bias in AI lab</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var KEY='cbse-lab-ai-data-acq-l2';
+/* ───────── seeded random numbers ───────── */
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function gauss(r){var u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function r1(x){return Math.round(x*10)/10}
+function half(x){return clamp(Math.round(x*2)/2,1,6)}
+
+/* ───────── the hidden district (re-built from its seed) ───────── */
+var VNAME={BAS:'Basmati',HYV:'HYV',HYB:'Hybrid'};
+var VLONG={BAS:'Basmati (scented)',HYV:'High-yielding (HYV)',HYB:'Hybrid'};
+var BLK=['A','B','C','D'];
+var BPLACE={A:'Roadside, near the KVK',B:'Canal villages',C:'Riverside',D:'Upland villages'};
+var W=null;
+function makeWorld(seed){
+ var r=rng(seed),w={seed:seed,crit:{},blocks:{},pop:[],test:[],pool:{},pilot:{}};
+ w.crit.BAS=Math.round((3.0+(r()-.5)*.4)*20)/20;w.crit.HYV=Math.round((4.0+(r()-.5)*.4)*20)/20;w.crit.HYB=Math.round((5.0+(r()-.5)*.3)*20)/20;
+ var base={A:{size:[480,220],mix:{HYV:.75,BAS:.25},mean:4.3},B:{size:[520,260],mix:{BAS:.65,HYV:.35},mean:3.8},C:{size:[420,240],mix:{HYB:.8,HYV:.2},mean:4.3},D:{size:[300,180],mix:{HYV:.4,HYB:.45,BAS:.15},mean:3.7}};
+ var OFF={BAS:-.5,HYV:0,HYB:.5};
+ BLK.forEach(function(b){var B=base[b],mix={},s=0;for(var v in B.mix){mix[v]=Math.max(.05,B.mix[v]+(r()-.5)*.16);s+=mix[v]}for(v in mix)mix[v]/=s;
+  w.blocks[b]={id:b,size:Math.round(B.size[0]+r()*B.size[1]),mix:mix,mean:B.mean+(r()-.5)*.6}});
+ BLK.forEach(function(b){var B=w.blocks[b];for(var i=0;i<B.size;i++){var x=r(),acc=0,v='HYV';for(var k in B.mix){acc+=B.mix[k];if(x<=acc){v=k;break}}
+  var g=clamp(B.mean+OFF[v]+gauss(r)*.75,1.2,5.9),area=r1(.4+r()*3.1),lab=(g+gauss(r)*.2)<w.crit[v]?1:0;
+  w.pop.push({b:b,v:v,g:g,area:area,y:lab})}});
+ var idx=w.pop.map(function(_,i){return i});for(var i=idx.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t}
+ w.test=idx.slice(0,300).map(function(i){var p=w.pop[i];return {b:p.b,v:p.v,area:p.area,y:p.y,lcc:half(p.g+gauss(r)*.25)}});
+ BLK.forEach(function(b){w.pool[b]=[];w.pilot[b]=[]});
+ idx.slice(300).forEach(function(i){var p=w.pop[i];if(w.pilot[p.b].length<6)w.pilot[p.b].push(i);else w.pool[p.b].push(i)});
+ var n=0;w.pop.forEach(function(p){n+=p.y});w.trueP=n/w.pop.length*100;w.total=w.pop.length;
+ return w}
+
+/* ───────── state ───────── */
+var S={seed:0,distNo:0,step:'plan',src:{},feat:{lcc:0,variety:0,area:0,mobile:0},planOK:false,visit:null,shade:false,helper:false,leafAt:0,
+ pilot:[],runs:[],runNo:0,plan:{A:10,B:10,C:10,D:10},conv:false,mf:{variety:1,area:0},k:5,revealed:false,last:null,
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',tried:false}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed){for(var k0 in sv)if(k0 in S&&k0!=='l2')S[k0]=sv[k0];if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2]}}catch(e){}
+function save(){try{var o={};['seed','distNo','step','src','feat','planOK','pilot','runs','runNo','plan','conv','mf','k','revealed','l2'].forEach(function(k){o[k]=S[k]});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function newDistrict(silent){S.seed=Math.floor(Math.random()*2e9)+1;S.distNo=Math.floor(100+Math.random()*900);S.pilot=[];S.runs=[];S.runNo=0;S.revealed=false;S.visit=null;S.last=null;
+ S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=false;W=makeWorld(S.seed);save();
+ if(!silent){drawMap();drawChart();renderTables();say('A new district is ready. Its plots and its hidden critical shades are new: start the pilot survey again.','ok')}}
+if(!S.seed)newDistrict(true);else W=makeWorld(S.seed);
+S.visit=null;
+
+/* ───────── helpers ───────── */
+function $(id){return document.getElementById(id)}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+var msgEl=$('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+function say2(t,c){var m=$('msg2');m.textContent=t;m.className='msg '+(c||'')}
+var SHADES=['#d6d873','#b3c95c','#8fb24a','#6b983b','#4c7d2f','#335f24'];
+function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+function shadeColour(g){g=clamp(g,1,6);var i=Math.min(4,Math.floor(g-1)),f=g-1-i,a=hex(SHADES[i]),b=hex(SHADES[i+1]);
+ return 'rgb('+a.map(function(x,j){return Math.round(x+(b[j]-x)*f)}).join(',')+')'}
+function sunLift(g){return g-0.8}  // glare makes the waxy leaf look about 0.8 shade lighter
+
+/* ───────── STEP 1: plan ───────── */
+var FEATS=[['lcc','Leaf colour chart reading'],['variety','Rice variety sown'],['area','Plot area (acres)'],['mobile','Farmer’s name & mobile no.']];
+var SRC=[
+ {k:'s1',t:'Our own field survey: read each plot’s leaf with the leaf colour chart and send leaves for a laboratory tissue test, with the farmer’s consent.',type:'P',use:'Y',
+  why:'Primary data, collected by us for exactly this question, with consent and a reliable label (the tissue test).'},
+ {k:'s2',t:'The state agriculture department’s open dataset listing the rice variety sown in every plot, published on its open-data portal.',type:'S',use:'Y',
+  why:'Secondary data (collected by the department), open for public use and relevant: it gives the variety feature for every plot.'},
+ {k:'s3',t:'Leaf photos copied from a farmers’ social-media group, labelled with what each farmer guessed about the crop.',type:'S',use:'N',
+  why:'Do not use: the photos were taken by others without permission for this purpose, and the labels are guesses, not tissue tests — unreliable and not lawful to reuse.'},
+ {k:'s4',t:'Farmers’ Aadhaar and mobile numbers copied from the ration-shop list.',type:'S',use:'N',
+  why:'Do not use: personal data collected for another purpose, without consent, and it tells the AI nothing about a leaf’s nitrogen.'}];
+function buildPlan(){
+ var fb=$('feats');fb.innerHTML='';FEATS.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=f[1];b.setAttribute('aria-pressed',S.feat[f[0]]?'true':'false');
+  b.onclick=function(){S.feat[f[0]]=S.feat[f[0]]?0:1;S.planOK=false;save();buildPlan()};fb.appendChild(b)});
+ var sb=$('srcs');sb.innerHTML='';SRC.forEach(function(s,i){var a=S.src[s.k]||{},d=document.createElement('div');d.className='src';
+  d.innerHTML='<p><b>'+(i+1)+'.</b> '+s.t+'</p><div class="seg" role="group" aria-label="Source '+(i+1)+'"></div>';
+  var seg=d.querySelector('.seg');
+  [['type','P','Primary'],['type','S','Secondary'],['use','Y','✓ Use'],['use','N','✗ Don’t use']].forEach(function(o){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o[2];
+   b.setAttribute('aria-pressed',a[o[0]]===o[1]?'true':'false');b.onclick=function(){S.src[s.k]=S.src[s.k]||{};S.src[s.k][o[0]]=o[1];S.planOK=false;save();buildPlan()};seg.appendChild(b)});
+  sb.appendChild(d)});
+ $('planState').textContent=S.planOK?'✓ Plan approved — go to Step 2.':''}
+$('planCheck').onclick=function(){var fb=[],ok=true;
+ SRC.forEach(function(s,i){var a=S.src[s.k]||{},box=$('srcs').children[i],good=a.type===s.type&&a.use===s.use;box.classList.toggle('ok',good);box.classList.toggle('no',!good);
+  var old=box.querySelector('.v');if(old)old.remove();var v=document.createElement('div');v.className='v';
+  if(!a.type||!a.use){v.textContent='✗ Choose both: primary or secondary, and use or don’t use.';ok=false}
+  else if(good)v.textContent='✓ '+s.why;
+  else{ok=false;v.textContent='✗ '+(a.type!==s.type?(s.type==='P'?'This is primary data: you collect it yourself for this project. ':'This is secondary data: someone else collected it. '):'')+(a.use!==s.use?(s.use==='Y'?'It is relevant, reliable and lawful, so it can be used.':'Think about consent, reliability and relevance before using it.'):'')}
+  box.appendChild(v)});
+ if(!S.feat.lcc){fb.push('✗ Add the leaf colour chart reading: leaf colour is the evidence of nitrogen status.');ok=false}
+ if(!S.feat.variety){fb.push('✗ Add the rice variety: different varieties are judged against different critical shades, so the same colour can mean different things.');ok=false}
+ if(S.feat.mobile){fb.push('✗ Remove the farmer’s name and mobile number: it is personal data with no link to the leaf’s nitrogen. Collect only what the AI needs (data minimisation).');ok=false}
+ if(S.feat.area)fb.push('ℹ Plot area is allowed, but ask yourself whether it says anything about the leaf’s nitrogen. You can test it in Step 3.');
+ if(ok)fb.push('✓ Your data plan is relevant and lawful. Go to Step 2 and run the pilot survey.');
+ S.planOK=ok;save();$('planFb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('');$('planState').textContent=ok?'✓ Plan approved — go to Step 2.':''};
+
+/* ───────── STEP 2: map ───────── */
+var map=$('map');
+var BX={A:[20,20,470,170],B:[510,20,470,170],C:[20,200,470,165],D:[510,200,470,165]};
+var BCOL={A:'#2a3b26',B:'#243a33',C:'#22333d',D:'#36352a'};
+function plotPos(b,i){var r=BX[b];return [r[0]+60+(i%3)*150,r[1]+70+Math.floor(i/3)*62]}
+function drawMap(){map.innerHTML='';
+ el('rect',{x:0,y:0,width:1000,height:410,fill:'#0e1a14'},map);
+ BLK.forEach(function(b){var r=BX[b];el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:14,fill:BCOL[b],stroke:'#3d5a48','stroke-width':1.5},map);
+  var t=el('text',{x:r[0]+14,y:r[1]+26,'font-family':'Inter','font-size':17,'font-weight':800,fill:'#e8cc6a'},map);t.textContent='Block '+b;
+  var t2=el('text',{x:r[0]+96,y:r[1]+26,'font-family':'Inter','font-size':15,fill:'#c3d0e0'},map);t2.textContent=BPLACE[b]+' · ≈'+W.blocks[b].size+' plots'});
+ // landmarks: road (A), canal (B), river (C), hills (D), KVK
+ el('path',{d:'M20 182 H980',stroke:'#6d6a63','stroke-width':9},map);el('path',{d:'M20 182 H980',stroke:'#e8e2c8','stroke-width':1.2,'stroke-dasharray':'14 12'},map);
+ el('path',{d:'M500 20 V365',stroke:'#3c7fa3','stroke-width':5,opacity:.8},map);
+ el('path',{d:'M20 352 C150 340 300 366 490 350',stroke:'#4a8fc0','stroke-width':8,fill:'none',opacity:.75},map);
+ el('path',{d:'M800 365 l50 -40 l40 30 l40 -44 l50 50',stroke:'#7d7458',fill:'#4a4433',opacity:.8},map);
+ var kvk=el('g',{transform:'translate(420 128)'},map);el('rect',{x:0,y:8,width:44,height:28,fill:'#c9c2ad'},kvk);el('path',{d:'M-4 10 L22 -6 L48 10Z',fill:'#8a4b32'},kvk);
+ var kt=el('text',{x:22,y:50,'text-anchor':'middle','font-family':'Inter','font-size':13,'font-weight':700,fill:'#e8eef6'},kvk);kt.textContent='KVK';
+ BLK.forEach(function(b){W.pilot[b].forEach(function(pi,i){var p=W.pop[pi],xy=plotPos(b,i),done=S.pilot.some(function(r){return r.b===b&&r.i===i}),on=S.visit&&S.visit.b===b&&S.visit.i===i;
+  var g=el('g',{class:'plot',transform:'translate('+xy[0]+' '+xy[1]+')',tabindex:0,role:'button','aria-label':'Block '+b+' plot '+(i+1)+(done?', surveyed':'')},map);
+  el('rect',{x:-30,y:-28,width:60,height:56,fill:'transparent'},g);   // generous touch area
+  el('rect',{class:'ring',x:-24,y:-20,width:48,height:40,rx:6,fill:'#5f8f3e',stroke:on?'#e8cc6a':'#1b2a1f','stroke-width':on?3:1.5,opacity:.95},g);
+  for(var q=-16;q<=16;q+=8)el('path',{d:'M'+q+' 14 v-10 M'+(q-2)+' 6 l2 -2 l2 2',stroke:'#203315','stroke-width':1.2,fill:'none',opacity:.6},g);
+  var t=el('text',{x:0,y:-4,'text-anchor':'middle','font-family':'Inter','font-size':16,'font-weight':800,fill:'#fff',stroke:'#0b1320','stroke-width':3,'paint-order':'stroke'},g);t.textContent=b+(i+1);
+  if(done){var c=el('text',{x:20,y:-14,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#7fe0b8',stroke:'#0b1320','stroke-width':3,'paint-order':'stroke'},g);c.textContent='✓'}
+  function go(){visit(b,i)}
+  g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})})}
+function visit(b,i){S.visit={b:b,i:i};S.leafAt=Math.max(0,Math.min(5,Math.round(S.leafAt)));drawMap();drawChart();
+ var p=W.pop[W.pilot[b][i]];say('You are at plot '+b+(i+1)+' ('+VLONG[p.v]+'). Read the leaf against the chart, then record it.','ok');
+ var ms=$('mapScroll');if(ms.scrollWidth>ms.clientWidth+4){var xy=plotPos(b,i),px=xy[0]/1000*ms.scrollWidth;ms.scrollLeft=px-ms.clientWidth/2}}
+
+/* ───────── STEP 2: chart close-up ───────── */
+var chart=$('chart');
+function drawChart(){chart.innerHTML='';
+ var sun=!S.shade,d=el('defs',{},chart);
+ d.innerHTML='<linearGradient id="cc" x1="0" x2="1"><stop offset="0" stop-color="#e7e3d6"/><stop offset=".5" stop-color="#faf8f1"/><stop offset="1" stop-color="#dcd7c8"/></linearGradient>'+
+  '<radialGradient id="glare" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>';
+ el('rect',{x:0,y:0,width:520,height:300,fill:sun?'#4a5a3a':'#1d261b'},chart);
+ el('rect',{x:10,y:12,width:500,height:180,rx:12,fill:'url(#cc)',stroke:'#a9a391'},chart);
+ var lt=el('text',{x:260,y:34,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':700,fill:'#3a3a3a'},chart);lt.textContent='LEAF COLOUR CHART';
+ for(var i=0;i<6;i++){(function(i){var x=24+i*81;
+  var s=el('rect',{x:x,y:44,width:70,height:112,fill:SHADES[i],stroke:'#00000022'},chart);
+  var t=el('text',{x:x+17,y:182,'text-anchor':'middle','font-family':'Inter','font-size':24,'font-weight':800,fill:'#222'},chart);t.textContent=i+1;
+  var hit=el('rect',{x:x,y:40,width:76,height:150,fill:'transparent',style:'cursor:pointer'},chart);hit.addEventListener('click',function(){S.leafAt=i;drawChart()})})(i)}
+ if(!S.visit){var m=el('text',{x:260,y:250,'text-anchor':'middle','font-family':'Inter','font-size':17,fill:'#c3d0e0'},chart);m.textContent='Tap a plot on the map to pick a leaf';return}
+ var p=W.pop[W.pilot[S.visit.b][S.visit.i]],g=sun?sunLift(p.g):p.g;
+ var lx=24+S.leafAt*81+34;  // leaf is laid over the right half of the chosen shade
+ var leaf=el('g',{class:'leaf',transform:'translate('+lx+' 0)',tabindex:0,role:'slider','aria-label':'Rice leaf; beside shade '+(S.leafAt+1),'aria-valuemin':1,'aria-valuemax':6,'aria-valuenow':S.leafAt+1},chart);
+ var lg=el('linearGradient',{id:'lfg',x1:0,y1:0,x2:0,y2:1},d);
+ [[0,g-.6],[.3,g],[.62,g],[1,g+.3]].forEach(function(s){el('stop',{offset:s[0],'stop-color':shadeColour(s[1])},lg)});
+ el('rect',{x:-4,y:20,width:44,height:280,fill:'transparent'},leaf);
+ el('path',{d:'M18 18 C32 70 36 190 35 298 L1 298 C0 190 4 70 18 18Z',fill:'url(#lfg)',stroke:'#2d4a1c','stroke-width':1},leaf);
+ el('path',{d:'M18 28 C19 110 19 200 18 296',stroke:'#e3edc0',opacity:.55,'stroke-width':1.4,fill:'none'},leaf);
+ el('path',{d:'M3 92 L11 92 M25 92 L33 92 M3 132 L11 132 M25 132 L33 132',stroke:'#fff3b0','stroke-width':2,opacity:.9},leaf);
+ if(sun){el('ellipse',{cx:260,cy:110,rx:230,ry:90,fill:'url(#glare)'},chart);el('ellipse',{cx:lx+18,cy:120,rx:22,ry:80,fill:'url(#glare)'},chart)}
+ var tg=el('text',{x:500,y:290,'text-anchor':'end','font-family':'Inter','font-size':14,'font-weight':700,fill:'#e8eef6'},chart);tg.textContent='compare the leaf between the marks';
+ if(S.helper){var h=el('text',{x:16,y:290,'font-family':'JetBrains Mono','font-size':16,'font-weight':700,fill:'#e8cc6a'},chart);h.textContent='helper: shade '+half(p.g).toFixed(1)+(sun?' (sun misleads!)':'')}
+ // drag the leaf sideways (snaps to the nearest shade)
+ leaf.addEventListener('pointerdown',function(e){leaf.setPointerCapture(e.pointerId);leaf._d=true;e.preventDefault()});
+ leaf.addEventListener('pointermove',function(e){if(!leaf._d)return;var pt=chart.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var x=pt.matrixTransform(chart.getScreenCTM().inverse()).x;
+  var n=clamp(Math.round((x-24-52)/81),0,5);if(n!==S.leafAt){S.leafAt=n;leaf.setAttribute('transform','translate('+(24+n*81+34)+' 0)');leaf.setAttribute('aria-valuenow',n+1)}});
+ leaf.addEventListener('pointerup',function(){leaf._d=false;drawChart()});
+ leaf.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){S.leafAt=Math.max(0,S.leafAt-1);drawChart();chart.querySelector('.leaf').focus();e.preventDefault()}if(e.key==='ArrowRight'){S.leafAt=Math.min(5,S.leafAt+1);drawChart();chart.querySelector('.leaf').focus();e.preventDefault()}});
+ $('plotTag').textContent='Plot '+S.visit.b+(S.visit.i+1)+' · '+VNAME[p.v]}
+$('leafL').onclick=function(){S.leafAt=Math.max(0,S.leafAt-1);drawChart()};
+$('leafR').onclick=function(){S.leafAt=Math.min(5,S.leafAt+1);drawChart()};
+$('shade').onchange=function(){S.shade=this.checked;$('lightTag').textContent=S.shade?'shaded by your body':'in direct sun';drawChart()};
+$('helper').onchange=function(){S.helper=this.checked;drawChart();if(S.last)showRun(S.last)};
+$('newDist').onclick=function(){var b=this;if((S.pilot.length||S.runs.length)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear all data';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New district'},3500);return}
+ delete b.dataset.sure;b.textContent='↺ New district';newDistrict();$('log').textContent='Plan your sample, then press “Collect data & train”.';$('cm').innerHTML='';$('preview').hidden=true;$('runTag').textContent='no run yet'};
+$('recBtn').onclick=function(){
+ if(b4count()<5){say('First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!S.planOK){say('Check and approve your data plan in Step 1 first.','bad');return}
+ if(!S.visit){say('Tap a plot on the map first.','bad');return}
+ var b=S.visit.b,i=S.visit.i;if(S.pilot.some(function(r){return r.b===b&&r.i===i&&r.light==='shade'})){say('This plot is already recorded. Walk to another plot.','bad');return}
+ if(S.pilot.length>=12){say('Twelve pilot plots is plenty. Delete one to add another.','bad');return}
+ var p=W.pop[W.pilot[b][i]];S.pilot.push({b:b,i:i,v:p.v,light:S.shade?'shade':'sun',y:p.y,r:''});save();renderTables();drawMap();
+ say('Plot '+b+(i+1)+' recorded'+(S.shade?'':' (in direct sun)')+'. Type your chart reading into the pilot table.','ok');
+ var ins=document.querySelectorAll('#tbP tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
+
+/* ───────── STEP 3: sampling plan + k-NN ───────── */
+var MAXN=200;
+function cap(b){return Math.min(W.pool[b].length,MAXN)}
+function planTotal(){return BLK.reduce(function(s,b){return s+S.plan[b]},0)}
+function effPlan(){if(!S.conv)return S.plan;var n=Math.max(1,planTotal());return {A:Math.min(n,cap('A')),B:0,C:0,D:0}}
+function buildTrain(){var bx=$('blocks');bx.innerHTML='';var ep=effPlan();
+ BLK.forEach(function(b){var row=document.createElement('div');row.className='blk';
+  row.innerHTML='<div class="nm">Block '+b+' · '+BPLACE[b]+'<small>≈ '+W.blocks[b].size+' plots in the block</small></div><div class="step"><button type="button" data-d="-10" aria-label="Block '+b+' minus 10">−10</button><button type="button" data-d="-1" aria-label="Block '+b+' minus 1">−1</button><output aria-live="polite">'+ep[b]+'</output><button type="button" data-d="1" aria-label="Block '+b+' plus 1">+1</button><button type="button" data-d="10" aria-label="Block '+b+' plus 10">+10</button></div>';
+  row.querySelectorAll('button').forEach(function(bt){bt.disabled=S.conv;bt.onclick=function(){var t=planTotal(),d=+bt.dataset.d,nv=clamp(S.plan[b]+d,0,cap(b));if(t-S.plan[b]+nv>MAXN)nv=MAXN-(t-S.plan[b]);S.plan[b]=Math.max(0,nv);save();buildTrain()}});
+  bx.appendChild(row)});
+ var n=BLK.reduce(function(s,b){return s+ep[b]},0);$('budget').textContent='n = '+n+' / '+MAXN;
+ $('presetProp').disabled=$('presetEq').disabled=S.conv;$('conv').checked=S.conv;
+ var mf=$('mfeats');mf.innerHTML='';[['lcc','LCC reading'],['variety','Variety'],['area','Plot area']].forEach(function(f){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=f[1];
+  var on=f[0]==='lcc'?true:!!S.mf[f[0]];b.setAttribute('aria-pressed',on?'true':'false');if(f[0]==='lcc'){b.disabled=true;b.title='Always used'}
+  else b.onclick=function(){S.mf[f[0]]=S.mf[f[0]]?0:1;save();buildTrain()};mf.appendChild(b)});
+ var ks=$('kSel');ks.innerHTML='';[3,5,7].forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent='k = '+k;b.setAttribute('aria-pressed',S.k===k?'true':'false');b.onclick=function(){S.k=k;save();buildTrain()};ks.appendChild(b)})}
+function setTotal(n,mode){var t={},s=0,tot=BLK.reduce(function(a,b){return a+W.blocks[b].size},0);
+ BLK.forEach(function(b){t[b]=mode==='eq'?Math.round(n/4):Math.round(n*W.blocks[b].size/tot);t[b]=Math.min(t[b],cap(b));s+=t[b]});S.plan=t;save();buildTrain()}
+$('presetProp').onclick=function(){setTotal(Math.max(20,planTotal()),'prop')};
+$('presetEq').onclick=function(){setTotal(Math.max(20,planTotal()),'eq')};
+$('conv').onchange=function(){S.conv=this.checked;save();buildTrain();if(S.conv)say2('Convenience sample: all '+effPlan().A+' plots come from Block A beside the road. Train and compare the block-wise accuracy.','ok')};
+function vec(row,f){var x=[row.lcc/5];if(f.variety){x.push(row.v==='BAS'?1:0,row.v==='HYV'?1:0,row.v==='HYB'?1:0)}if(f.area)x.push((row.area-.4)/3.1);return x}
+function knn(train,f,k,q){var qx=vec(q,f),d=train.map(function(t,i){var s=0;for(var j=0;j<qx.length;j++){var z=qx[j]-t.x[j];s+=z*z}return {d:s,y:t.y,i:i}});
+ d.sort(function(a,b){return a.d-b.d||a.i-b.i});var v=0,kk=Math.min(k,d.length);for(var i=0;i<kk;i++)v+=d[i].y;return v*2>kk?1:0}
+function runModel(plan,f,k,seed){var r=rng(seed),rows=[];
+ BLK.forEach(function(b){var pool=W.pool[b].slice(),n=Math.min(plan[b],pool.length);for(var i=0;i<n;i++){var j=i+Math.floor(r()*(pool.length-i)),t=pool[i];pool[i]=pool[j];pool[j]=t;
+  var p=W.pop[pool[i]];rows.push({b:b,v:p.v,area:p.area,y:p.y,lcc:half(p.g+gauss(r)*.25)})}});
+ rows.forEach(function(t){t.x=vec(t,f)});
+ var cm={tp:0,fn:0,fp:0,tn:0},pb={};BLK.forEach(function(b){pb[b]={n:0,c:0}});
+ W.test.forEach(function(t){var yh=knn(rows,f,k,t);if(t.y&&yh)cm.tp++;else if(t.y)cm.fn++;else if(yh)cm.fp++;else cm.tn++;pb[t.b].n++;if(yh===t.y)pb[t.b].c++});
+ var acc=(cm.tp+cm.tn)/W.test.length*100,est=rows.reduce(function(s,t){return s+t.y},0)/rows.length*100;
+ return {rows:rows,cm:cm,acc:acc,pb:BLK.map(function(b){return pb[b].n?pb[b].c/pb[b].n*100:0}),est:est}}
+$('trainBtn').onclick=function(){
+ if(b4count()<5){say2('First finish “Before you start” above the lab.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!S.planOK){say2('Approve your data plan in Step 1 first.','bad');return}
+ if(S.pilot.length<3){say2('Run the pilot survey first (Step 2): record at least 3 plots so you know how the chart is read.','bad');return}
+ var ep=effPlan(),n=BLK.reduce(function(s,b){return s+ep[b]},0);
+ if(n<10){say2('Collect at least 10 plots so k-NN has neighbours to vote.','bad');return}
+ if(S.runs.length>=16){say2('Sixteen runs is plenty. Delete one in table 2 to add another.','bad');return}
+ S.runNo++;var seed=(S.seed*31+S.runNo*104729)>>>0,f={variety:S.mf.variety,area:S.mf.area},res=runModel(ep,f,S.k,seed);
+ var run={no:S.runNo,plan:{A:ep.A,B:ep.B,C:ep.C,D:ep.D},n:n,f:f,k:S.k,conv:S.conv,seed:seed,cm:res.cm,acc:res.acc,pb:res.pb,est:res.est,r:''};
+ if(S.conv)S.l2.tried=true;S.runs.push(run);save();S.last={run:run,rows:res.rows};showRun(S.last);renderTables();renderExplain();
+ say2('Run '+run.no+' done. Read the confusion matrix and type the accuracy into table 2.','ok')};
+function fname(f){return 'LCC'+(f.variety?' + variety':'')+(f.area?' + area':'')}
+function showRun(L){var run=L.run,rows=L.rows,cm=run.cm;
+ $('runTag').textContent='Run '+run.no;
+ $('log').textContent='> collected '+run.n+' plots: A '+run.plan.A+' · B '+run.plan.B+' · C '+run.plan.C+' · D '+run.plan.D+(run.conv?'  (convenience sample)':'')+
+  '\n> features: '+fname(run.f)+(run.f.variety?' (variety one-hot encoded)':'')+' · k = '+run.k+
+  '\n> test set: 300 plots picked at random from all blocks, never used for training'+
+  '\n> predicting 300 test plots … done'+(S.helper?'\n> helper: accuracy = '+run.acc.toFixed(1)+' %':'');
+ $('cm').innerHTML='<div class="cmx"><div class="h"></div><div class="h">Predicted<br>Needs N</div><div class="h">Predicted<br>Enough N</div>'+
+  '<div class="h">Actual<br>Needs N</div><div class="v">'+cm.tp+'<small>TP</small></div><div class="v">'+cm.fn+'<small>FN</small></div>'+
+  '<div class="h">Actual<br>Enough N</div><div class="v">'+cm.fp+'<small>FP</small></div><div class="v">'+cm.tn+'<small>TN</small></div></div>'+
+  '<div class="pb" aria-label="Accuracy in each block">'+BLK.map(function(b,i){var a=run.pb[i];return '<span class="'+(a<75?'lo':'hi')+'">Block '+b+': '+a.toFixed(0)+' % '+(a<75?'✗ weak':'✓ good')+'</span>'}).join('')+'</div>';
+ var pv=$('preview');if(rows){pv.hidden=false;pv.innerHTML='<table><thead><tr><th>#</th><th>Block</th><th>Variety</th><th>LCC</th><th>Area (acre)</th><th>Label</th></tr></thead><tbody>'+rows.slice(0,6).map(function(t,i){return '<tr><td>'+(i+1)+'</td><td>'+t.b+'</td><td>'+VNAME[t.v]+'</td><td>'+t.lcc.toFixed(1)+'</td><td>'+t.area.toFixed(1)+'</td><td>'+(t.y?'Needs N':'Enough N')+'</td></tr>'}).join('')+'<tr><td colspan="6">… '+rows.length+' rows in all (first 6 shown)</td></tr></tbody></table>'}}
+
+/* ───────── tabs ───────── */
+var TASK={plan:'<b>Step 1.</b> Classify each data source as primary or secondary and decide whether it may be used. Choose the features to collect for every plot, then press <b>Check my data plan</b>.',
+ pilot:'<b>Step 2.</b> Walk to a plot, <b>shade the leaf with your body</b>, slide it beside the shades and find the closest match. Record the plot and type your reading into table 1. Survey at least <b>6 plots from 3 or more blocks</b>.',
+ train:'<b>Step 3.</b> Plan how many plots the team surveys in each block (up to 200), then collect and train. Repeat the <b>same plan 3 times</b>, try different sample sizes, and use <b>Investigate</b> to try a convenience sample.'};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(t.dataset.step)}});
+function setStep(s){S.step=s;save();document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.step===s;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+ $('pPlan').hidden=s!=='plan';$('pPilot').hidden=s!=='pilot';$('pTrain').hidden=s!=='train';$('task').innerHTML=TASK[s];
+ if(s==='plan')buildPlan();if(s==='pilot'){drawMap();drawChart()}if(s==='train')buildTrain()}
+
+/* ───────── tables ───────── */
+var READ_TOL=0.5,ACC_TOL=0.2;
+function looks(x){return x<2?'yellowish green':x<3.5?'light green':x<4.75?'green':'dark green'}
+function pilotOK(r){var v=parseFloat(r.r),p=W.pop[W.pilot[r.b][r.i]];return !isNaN(v)&&Math.abs(v-p.g)<=READ_TOL}
+function goodPilot(){return S.pilot.filter(function(r){return pilotOK(r)&&r.light==='shade'})}
+function runOK(u){var v=parseFloat(u.r);return !isNaN(v)&&Math.abs(v-u.acc)<=ACC_TOL}
+function goodRuns(){return S.runs.filter(runOK)}
+function renderTables(){var tb=$('tbP');
+ var gp=goodPilot(),blks={};gp.forEach(function(r){blks[r.b]=1});$('nPilot').textContent=gp.length+' / 6';
+ if(!S.pilot.length)tb.innerHTML='<tr><td colspan="9" class="note" style="padding:16px">No plots yet. Go to Step 2, walk to a plot and press “Record this plot”.</td></tr>';
+ else{tb.innerHTML='';S.pilot.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td>'+r.b+'</td><td>'+r.b+(r.i+1)+'</td><td>'+VLONG[r.v]+'</td><td>'+(r.light==='shade'?'shaded':'direct sun')+'</td><td><input data-k="r" value="'+r.r+'" inputmode="decimal" aria-label="LCC reading for plot '+r.b+(r.i+1)+'"></td><td class="n lk"></td><td>'+(r.y?'Needs N':'Enough N')+'</td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
+  var inp=tr.querySelector('input'),lk=tr.querySelector('.lk');function fill(){var v=parseFloat(r.r);lk.textContent=isNaN(v)||v<1||v>6?'–':looks(v)}
+  inp.oninput=function(){r.r=inp.value.trim();inp.classList.remove('bad','good');fill();save();renderResult()};fill();
+  tr.querySelector('.del').onclick=function(){S.pilot.splice(i,1);save();renderTables();drawMap()};tb.appendChild(tr)})}
+ var tr2=$('tbR');$('nRuns').textContent=S.runs.length+(S.runs.length===1?' run':' runs');
+ if(!S.runs.length)tr2.innerHTML='<tr><td colspan="13" class="note" style="padding:16px">No runs yet. Go to Step 3, plan your sample and press “Collect data &amp; train”.</td></tr>';
+ else{tr2.innerHTML='';S.runs.forEach(function(u,i){var tr=document.createElement('tr'),wi=u.pb.indexOf(Math.min.apply(null,u.pb));
+  tr.innerHTML='<td>'+u.no+(u.conv?'<br><small>conv.</small>':'')+'</td><td class="n">'+u.plan.A+' / '+u.plan.B+' / '+u.plan.C+' / '+u.plan.D+'</td><td class="n">'+u.n+'</td><td>'+fname(u.f)+'</td><td class="n">'+u.k+'</td><td class="n">'+u.cm.tp+'</td><td class="n">'+u.cm.fn+'</td><td class="n">'+u.cm.fp+'</td><td class="n">'+u.cm.tn+'</td>'+
+   '<td><input data-k="r" value="'+u.r+'" inputmode="decimal" aria-label="Accuracy for run '+u.no+'"></td><td class="n">'+BLK[wi]+' ('+u.pb[wi].toFixed(0)+' %)</td><td class="n">'+u.est.toFixed(1)+'</td><td><button class="del" type="button" aria-label="Delete run '+u.no+'">✕</button></td>';
+  var inp=tr.querySelector('input');inp.oninput=function(){u.r=inp.value.trim();inp.classList.remove('bad','good');save();drawGraphs();renderResult()};
+  tr.querySelector('.del').onclick=function(){S.runs.splice(i,1);save();renderTables()};tr2.appendChild(tr)})}
+ drawGraphs();renderResult()}
+$('check').onclick=function(){var fb=[];
+ if(!S.pilot.length&&!S.runs.length){showFb(['Record some pilot plots and training runs first.']);return}
+ var prow=$('tbP').querySelectorAll('tr');
+ S.pilot.forEach(function(r,i){var inp=prow[i].querySelector('input'),ok=pilotOK(r),m=[],v=parseFloat(r.r),p=W.pop[W.pilot[r.b][r.i]];
+  inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok&&r.light==='shade');
+  if(isNaN(v))m.push('type the shade you read (1 to 6, half values allowed)');
+  else if(!ok)m.push('re-read the chart: your '+v.toFixed(1)+' is '+(v<p.g?'lighter':'darker')+' than the middle of the leaf — compare it with the two nearest shades');
+  if(r.light!=='shade')m.push('this leaf was read in direct sunlight, which makes it look about one shade lighter — shade it with your body and record it again');
+  prow[i].classList.toggle('flag',m.length>0);if(m.length)fb.push('Pilot plot '+r.b+(r.i+1)+': '+m.join('; ')+'.')});
+ var gp=goodPilot(),bl={};gp.forEach(function(r){bl[r.b]=1});
+ if(gp.length<6||Object.keys(bl).length<3)fb.push('You need at least 6 correct, shaded pilot readings from 3 or more blocks (now '+gp.length+' from '+Object.keys(bl).length+' block'+(Object.keys(bl).length===1?'':'s')+').');
+ var rrow=$('tbR').querySelectorAll('tr');
+ S.runs.forEach(function(u,i){var inp=rrow[i].querySelector('input'),ok=runOK(u),v=parseFloat(u.r);inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);rrow[i].classList.toggle('flag',!ok);
+  if(isNaN(v))fb.push('Run '+u.no+': calculate the accuracy from the confusion matrix and type it.');
+  else if(!ok)fb.push('Run '+u.no+': recalculate — accuracy = (TP + TN) ÷ 300 × 100 = ('+u.cm.tp+' + '+u.cm.tn+') ÷ 300 × 100. '+(Math.abs(v-(u.cm.tp+u.cm.fn)/3)<.2?'You added TP and FN (all plots that need N), not the correct predictions.':''))});
+ if(goodRuns().length<3)fb.push('You need at least 3 correctly calculated runs for the graphs (now '+goodRuns().length+').');
+ else if(!bestGroup())fb.push('Repeat one representative plan (same plots per block, LCC + variety, same k) at least 3 times to get a result with uncertainty.');
+ if(!fb.length)fb.push('✓ All readings and calculations are correct. Well done — see your graphs and result below.');
+ showFb(fb)};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+
+/* ───────── result: groups of repeated runs ───────── */
+function sig(u){return [u.plan.A,u.plan.B,u.plan.C,u.plan.D,u.f.variety,u.f.area,u.k,u.conv?1:0].join(',')}
+function groups(){var g={};goodRuns().forEach(function(u){var s=sig(u);(g[s]=g[s]||[]).push(u)});return g}
+function stat(a){var m=a.reduce(function(s,x){return s+x},0)/a.length;return {m:m,d:Math.max(0.3,Math.round((Math.max.apply(null,a)-Math.min.apply(null,a))/2*10)/10)}}
+function bestGroup(){var g=groups(),best=null;for(var s in g){var a=g[s];if(a.length<3||a[0].conv||!a[0].f.variety)continue;var st=stat(a.map(function(u){return u.acc}));if(!best||st.m>best.acc.m)best={runs:a,acc:st,est:stat(a.map(function(u){return u.est}))}}return best}
+function convRuns(){return goodRuns().filter(function(u){return u.conv})}
+function uncert(){var b=bestGroup();return b?b.est:null}
+function planTxt(p){return 'A '+p.A+' · B '+p.B+' · C '+p.C+' · D '+p.D}
+function isProp(p){var n=p.A+p.B+p.C+p.D,tot=W.total;return BLK.every(function(b){return Math.abs(p[b]-n*W.blocks[b].size/tot)<=Math.max(2,n*.04)})}
+function renderResult(){var b=bestGroup(),cv=convRuns();
+ $('rAcc').textContent=b?b.acc.m.toFixed(1)+' ± '+b.acc.d.toFixed(1)+' %':'—';
+ $('rPlan').textContent=b?planTxt(b.runs[0].plan)+' · '+fname(b.runs[0].f)+' · k = '+b.runs[0].k:'—';
+ $('rConv').textContent=cv.length?(cv.reduce(function(s,u){return s+u.acc},0)/cv.length).toFixed(1)+' % (mean of '+cv.length+')':'—';
+ $('rU').textContent=b?b.est.m.toFixed(1)+' ± '+b.est.d.toFixed(1)+' %':'—';
+ $('trueBox').hidden=!S.revealed;$('rTrue').textContent=W.trueP.toFixed(1)+' %';
+ var e=$('err');e.textContent='';
+ if(S.revealed&&b){var inside=Math.abs(b.est.m-W.trueP)<=b.est.d+0.05;
+  e.textContent='Your estimate differs from the actual value by '+(Math.abs(b.est.m-W.trueP)/W.trueP*100).toFixed(1)+' %. '+(inside?'✓ The actual value lies inside your range '+b.est.m.toFixed(1)+' ± '+b.est.d.toFixed(1)+' %.':'✗ The actual value lies outside your range.'+(isProp(b.runs[0].plan)?' Your sample was proportional, so this is chance sampling error — larger samples narrow it.':' Your sample was not proportional to block size, so some blocks counted too much — try the “Proportional” plan.'))}
+ renderExplain()}
+$('reveal').onclick=function(){
+ if(goodPilot().length<6){$('err').textContent='Complete at least 6 correct, shaded pilot readings first (press “Check my tables”).';return}
+ if(!bestGroup()){$('err').textContent='Repeat one representative plan (LCC + variety) 3 times and calculate each accuracy correctly first.';return}
+ S.revealed=true;save();renderResult()};
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function axes(g,x0,x1,y0,y1,xl,yl,xs,ys,noX){
+ var x=g.x,L=56,B=44,R=16,T=16,Wd=g.w-L-R,H=g.h-T-B,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
+ for(var v=x0;v<=x1+1e-9;v+=xs){var px=L+(v-x0)/(x1-x0)*Wd;x.strokeStyle=bd;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();
+ if(!noX){x.fillStyle=mut;x.textAlign='center';x.fillText(String(Math.round(v)),px,T+H+16)}}
+ for(v=y0;v<=y1+1e-9;v+=ys){var py=T+H-(v-y0)/(y1-y0)*H;x.strokeStyle=bd;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(Math.round(v)),L-6,py+4)}
+ x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+Wd,T+H);x.stroke();
+ x.fillStyle=txt;x.font='600 13px Inter, sans-serif';x.textAlign='center';x.fillText(xl,L+Wd/2,g.h-6);
+ x.save();x.translate(14,T+H/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+ return {P:function(a,b){return [L+(a-x0)/(x1-x0)*Wd,T+H-(b-y0)/(y1-y0)*H]},L:L,T:T,W:Wd,H:H}}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
+var FIT=null;
+function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2'),gr=goodRuns();FIT=null;
+ if(gr.length<3){var t='Needs 3 correctly calculated runs ('+gr.length+' so far)';empty(g1,t);empty(g2,t);$('g1read').textContent='';$('g2n').textContent='';return}
+ var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b',grey='#8a8f98',txt=css('--text')||'#222';
+ var lo=Math.min.apply(null,gr.map(function(u){return u.acc})),y0=Math.max(0,Math.floor((lo-5)/10)*10);
+ var A=axes(g1,0,200,y0,100,'training plots, n','test accuracy (%)',40,10),x=g1.x;
+ var rep=gr.filter(function(u){return !u.conv&&u.f.variety&&!u.f.area});
+ var ns={};rep.forEach(function(u){ns[u.n]=1});
+ if(Object.keys(ns).length>=3){var X=rep.map(function(u){return Math.log(u.n)}),Y=rep.map(function(u){return u.acc}),n=X.length,mx=X.reduce(function(s,v){return s+v},0)/n,my=Y.reduce(function(s,v){return s+v},0)/n,sxy=0,sxx=0;
+  for(var i=0;i<n;i++){sxy+=(X[i]-mx)*(Y[i]-my);sxx+=(X[i]-mx)*(X[i]-mx)}var b=sxy/sxx,a=my-b*mx;FIT={a:a,b:b};
+  x.strokeStyle=navy;x.lineWidth=2;x.beginPath();var first=true;for(var nn=Math.max(8,Math.min.apply(null,rep.map(function(u){return u.n}))*.8);nn<=200;nn+=2){var q=A.P(nn,clamp(a+b*Math.log(nn),y0,100));if(first){x.moveTo(q[0],q[1]);first=false}else x.lineTo(q[0],q[1])}x.stroke();
+  var p1=A.P(100,clamp(a+b*Math.log(100),y0,100)),p2=A.P(200,clamp(a+b*Math.log(200),y0,100));
+  x.strokeStyle=red;x.setLineDash([3,4]);x.lineWidth=1.2;x.beginPath();x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p1[1]);x.lineTo(p2[0],p2[1]);x.stroke();x.setLineDash([]);
+  $('g1read').textContent='Read from the curve: doubling the sample from 100 to 200 plots adds about '+(b*Math.log(2)).toFixed(1)+' percentage points (red step).'}
+ else $('g1read').textContent='Best-fit curve: needs representative runs at 3 different sample sizes.';
+ gr.forEach(function(u){var q=A.P(u.n,clamp(u.acc,y0,100));x.lineWidth=1;
+  if(u.conv){x.fillStyle=red;x.fillRect(q[0]-5,q[1]-5,10,10)}
+  else if(!u.f.variety||u.f.area){x.fillStyle=grey;x.beginPath();x.moveTo(q[0],q[1]-6);x.lineTo(q[0]+6,q[1]+5);x.lineTo(q[0]-6,q[1]+5);x.closePath();x.fill()}
+  else{x.fillStyle=gold;x.strokeStyle='#5c4600';x.beginPath();x.arc(q[0],q[1],5,0,7);x.fill();x.stroke()}});
+ // block-wise bars
+ var rp=gr.filter(function(u){return !u.conv&&u.f.variety}),cv=gr.filter(function(u){return u.conv});
+ function mean(arr,i){return arr.length?arr.reduce(function(s,u){return s+u.pb[i]},0)/arr.length:null}
+ var B2=axes(g2,0,4,0,110,'block','accuracy (%)',4,20,true),y=g2.x,bw=B2.W/4;
+ BLK.forEach(function(b,i){var cx=B2.L+bw*i+bw/2;y.fillStyle=css('--muted')||'#666';y.font='600 13px Inter, sans-serif';y.textAlign='center';y.fillText(b,cx,B2.T+B2.H+16);
+  [[rp,gold,-1],[cv,red,1]].forEach(function(s){var m=mean(s[0],i);if(m===null)return;var w=bw*.32,x0=cx+(s[2]<0?-w-2:2),top=B2.P(0,m)[1];
+   y.fillStyle=s[1];y.fillRect(x0,top,w,B2.T+B2.H-top);y.fillStyle=txt;y.font='700 12px Inter, sans-serif';y.fillText(m.toFixed(0),x0+w/2,top-4)})});
+ $('g2n').textContent='Runs averaged: representative '+rp.length+', convenience '+(cv.length||'0 — try Investigate')+'.'}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── Level 2 ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'200 plots, all from Block A',b:'60 plots spread over all four blocks',c:'both equally good'},p2:{a:'too high',b:'too low',c:'unchanged'}};
+var EX=[
+ {k:'e1',num:true,q:function(){return 'The district has '+W.total.toLocaleString('en-IN')+' paddy plots. Using your own estimate of the share that needs nitrogen, about how many plots should the KVK prepare urea advice for?'},
+  why:'Number of plots = your estimated share × total plots. A representative sample lets you scale up from a few hundred plots to the whole district.'},
+ {k:'e2',q:'Two survey members read the same leaf as 3.5 and 4. The main reason the acquired data is not perfect is…',o:{a:'the value of k used by the model',b:'human judgement in matching the leaf to the nearest shade, made worse by changing light',c:'the test set has too many plots',d:'the chart changes colour with the plot area'},ans:'b',
+  why:'Reading a colour chart is a human measurement: people differ by about half a shade, and glare makes leaves look lighter. That is why the survey uses a fixed method (shade the leaf, read its middle, several leaves) and why repeated runs give a spread.'},
+ {k:'e3',q:'Adding “plot area” as a feature for k-NN…',o:{a:'always raises accuracy, because more columns means more information',b:'does not help and can lower accuracy, because plot area is unrelated to leaf nitrogen and adds noise to the distances',c:'is needed by law for every farm survey'},ans:'b',
+  why:'k-NN finds neighbours by distance over all features. An irrelevant feature makes plots that look alike in leaf colour and variety seem far apart, so the vote gets worse. Relevance matters more than the number of columns — try it in Step 3 to see your own numbers.'},
+ {k:'e4',inv:true,q:'Investigate: your convenience sample (Block A only) did worse on the district’s test plots. The main reason is that…',o:{a:'it had too few rows',b:'Block A has almost no hybrid paddy, so the model never learned where hybrids need nitrogen — the sample was not representative',c:'the test set was chosen wrongly',d:'k-NN cannot use data from one block'},ans:'b',
+  why:'Even 200 rows from one block miss the varieties and conditions of the others. The model then applies the wrong critical shade in Blocks C and D. Representative data beats a large but one-sided sample.'}];
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var u=uncert();if(!u)return null;var want=u.m/100*W.total;return Math.abs(parseFloat(a)-want)<=Math.max(15,want*.03)}return a===x.ans}
+function renderExplain(){var body=$('exBody');if(!body)return;var gp=goodPilot().length,gr=goodRuns().length,h='',n=0;
+ if(gp<6||gr<3){body.innerHTML='<p class="locked">🔒 This opens after 6 correct, shaded pilot readings and 3 correctly calculated runs. You have '+gp+' and '+gr+' so far — press “Check my tables”.</p>';$('exPill').textContent='0 / 4';return}
+ var rep=goodRuns().filter(function(u){return !u.conv&&u.f.variety}),cv=convRuns(),bestRep=rep.slice().sort(function(a,b){return b.acc-a.acc})[0],cvBest=cv.slice().sort(function(a,b){return b.n-a.n})[0];
+ var t1='You chose <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. ';
+ if(cvBest&&bestRep)t1+='Your data: convenience sample of '+cvBest.n+' plots → '+cvBest.acc.toFixed(1)+' %; representative sample of '+bestRep.n+' plots → '+bestRep.acc.toFixed(1)+' %. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show that spread-out data beats a bigger one-sided sample.');
+ else t1+='Use “Investigate: convenience sample” in Step 3 to test this with your own runs.';
+ var sun=S.pilot.filter(function(r){return r.light==='sun'&&!isNaN(parseFloat(r.r))}),t2='You chose <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. ';
+ if(sun.length){var dv=sun.reduce(function(s,r){return s+(parseFloat(r.r)-W.pop[W.pilot[r.b][r.i]].g)},0)/sun.length;t2+='Your '+sun.length+' sunlit reading'+(sun.length>1?'s were':' was')+' on average '+Math.abs(dv).toFixed(1)+' shade '+(dv<0?'too low':'too high')+'. '}
+ else t2+='All your readings were shaded; in direct sun this leaf colour looks about 0.8 shade lighter. ';
+ t2+=(S.l2.p2==='b'?'✓ Your prediction was right.':'✗ Glare makes the leaf look lighter, so the reading is too low — and the AI would wrongly say “Needs N”.');
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>'+t1+'</div><div class="pv"><b>Prediction 2</b>'+t2+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k],q=typeof x.q==='function'?x.q():x.q;if(r)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+q+'</p>';
+  if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it first: in Step 3 tick “Investigate: convenience sample”, train, then come back.</p>';
+  else if(x.num)h+=uncert()?'<div class="opts"><input class="numin" id="exNum" inputmode="numeric" placeholder="plots" aria-label="Number of plots" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>':'<p class="locked">Repeat one representative plan 3 times first, so you have your own estimate.</p>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!(x.inv&&!S.l2.tried)){var u=uncert();h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num&&!r?'Multiply your estimated share (as a fraction) by the total number of plots.':x.why)+(x.num&&u?' With your '+u.m.toFixed(1)+' % that is about '+Math.round(u.m/100*W.total).toLocaleString('en-IN')+' plots.':'')+'</p>'}
+  h+='</div>'});
+ body.innerHTML=h;$('exPill').textContent=n+' / 4';
+ var go=$('exNumGo');if(go)go.onclick=function(){S.l2.e1=$('exNum').value.trim().replace(/,/g,'');save();renderExplain()}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain()});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is data acquisition in the AI project cycle?','It is the stage after problem scoping in which we collect the data needed to train and test the model, from reliable and authentic sources.'],
+ ['What is the difference between primary and secondary data? Give one example of each from this lab.','Primary data is collected by us for this project (our own leaf-colour survey and tissue tests). Secondary data was collected by someone else (the agriculture department’s open dataset of varieties).'],
+ ['Name any four sources of data for an AI project.','Surveys, observations, sensors, cameras, web scraping and APIs (application programming interfaces).'],
+ ['What are features and labels? Name them for this AI.','Features are the inputs the model uses — here the leaf colour chart reading and the rice variety. The label is the output it learns to predict — Needs N or Enough N, from the tissue test.'],
+ ['Why must training data be representative?','The model can only learn patterns that are present in its data. If some varieties, places or groups are missing, it will make more mistakes for them — the data, and so the AI, is biased.'],
+ ['What is a convenience sample, and why is it risky?','A sample taken from whatever is easiest to reach, such as plots beside the road. It usually differs from the whole population, so it gives biased estimates and a model that fails elsewhere.'],
+ ['Is all data on the internet free to use for training an AI?','No. Data may be copyrighted or personal, may have been shared without consent, and its labels may be unreliable. We must check permissions, terms of use and quality.'],
+ ['Why did we not collect the farmer’s mobile or Aadhaar number?','It is personal data that does not help predict leaf nitrogen. Collecting only what is needed (data minimisation) with consent is required by the Digital Personal Data Protection Act, 2023, and it reduces privacy risk.'],
+ ['Does more data always give a better model?','No. More relevant and representative data usually helps, but the learning curve flattens, and a large one-sided or noisy dataset can be worse than a smaller balanced one.'],
+ ['Why is a separate test set needed?','To check the model on plots it has never seen. Testing on training data would give an over-optimistic accuracy.'],
+ ['How is accuracy calculated from a confusion matrix?','Accuracy = (TP + TN) ÷ (TP + TN + FP + FN) × 100 %, i.e. correct predictions divided by all predictions.'],
+ ['Why should the leaf colour chart be read in the shade of your body?','Direct sunlight and glare make the leaf look lighter than it is, so the reading comes out too low and the plot may wrongly seem to need nitrogen.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){
+ var pr=S.pilot.map(function(r,i){var v=parseFloat(r.r);return '<tr><td>'+(i+1)+'</td><td>'+r.b+'</td><td>'+r.b+(r.i+1)+'</td><td>'+VLONG[r.v]+'</td><td>'+(r.light==='shade'?'shaded':'direct sun')+'</td><td>'+(r.r||'')+'</td><td>'+(isNaN(v)?'':looks(v))+'</td><td>'+(r.y?'Needs N':'Enough N')+'</td></tr>'}).join('');
+ var rr=S.runs.map(function(u){return '<tr><td>'+u.no+(u.conv?' (conv.)':'')+'</td><td>'+u.plan.A+'/'+u.plan.B+'/'+u.plan.C+'/'+u.plan.D+'</td><td>'+u.n+'</td><td>'+fname(u.f)+'</td><td>'+u.k+'</td><td>'+u.cm.tp+'</td><td>'+u.cm.fn+'</td><td>'+u.cm.fp+'</td><td>'+u.cm.tn+'</td><td>'+(u.r||'')+'</td><td>'+u.est.toFixed(1)+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var b=bestGroup(),cv=convRuns();
+ $('record').innerHTML='<h2 class="rh">Experiment: Data acquisition for an AI project</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; District: Sonpur-'+S.distNo+'</p>'+
+  '<h2>Aim</h2><p>To plan and carry out the data acquisition stage of an AI project — choosing relevant, representative and lawful sources and features, collecting data by careful measurement — and to find how these choices change the accuracy of a model trained on the data.</p>'+
+  '<h2>Apparatus / requirements</h2><p>Leaf colour chart (6 shades), survey data sheet, district map, consent forms, laboratory tissue-test results, computer with a k-NN classifier.</p>'+
+  '<h2>Theory</h2><p>AI project cycle: problem scoping → data acquisition → data exploration → modelling → evaluation → deployment. Features: LCC reading, variety. Label: Needs N / Enough N. Accuracy = (TP + TN) / (TP + TN + FP + FN) × 100 %.</p>'+
+  '<h2>Observations</h2><p><b>Table 1: Pilot survey</b></p><table><tr><th>S. No.</th><th>Block</th><th>Plot</th><th>Variety</th><th>Light</th><th>LCC reading</th><th>Leaf looks</th><th>Tissue test</th></tr>'+pr+'</table>'+
+  '<p><b>Table 2: Training runs</b> (test set: 300 plots from all blocks)</p><table><tr><th>Run</th><th>A/B/C/D</th><th>n</th><th>Features</th><th>k</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th><th>Accuracy (%)</th><th>Needs N in sample (%)</th></tr>'+rr+'</table>'+
+  '<h2>Graphs</h2>'+(goodRuns().length>=3?img:'<p>(Plot test accuracy against n, and accuracy in each block.)</p>')+
+  '<h2>Result</h2><p>Best plan: '+(b?planTxt(b.runs[0].plan)+', '+fname(b.runs[0].f)+', k = '+b.runs[0].k:'______')+'. Model accuracy = '+$('rAcc').textContent+'. Convenience sample accuracy = '+$('rConv').textContent+'.</p><p><b>Result with uncertainty: share of plots needing nitrogen = '+$('rU').textContent+'</b> (repeated runs; resolution 0.3 %).'+(S.revealed?' Actual value: '+W.trueP.toFixed(1)+' %.':'')+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the better training data would be '+(PTXT.p1[S.l2.p1]||'______')+', and that reading the chart in direct sun would give a reading that is '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that a representative sample from every block gives a more accurate model than a larger convenience sample from one block'+(cv.length&&b?' ('+b.acc.m.toFixed(1)+' % against '+(cv.reduce(function(s,u){return s+u.acc},0)/cv.length).toFixed(1)+' %)':'')+', that readings taken in the sun are too low, and that only relevant, lawfully collected features should be used.</p>'+
+  '<h2>Precautions</h2><ol><li>Take consent and collect only the data the AI needs.</li><li>Read the chart in the shade of your body, against the middle of the youngest fully opened leaf.</li><li>Sample every block in proportion to its size.</li><li>Keep the test set separate from the training data.</li></ol>'+
+  '<h2>Sources of error</h2><ol><li>Human judgement in matching leaf colour to a shade.</li><li>Lighting and glare.</li><li>Label noise in tissue tests.</li><li>Sampling error and sampling bias.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,W:function(){return W},pilotOK:pilotOK,goodRuns:goodRuns,bestGroup:bestGroup,setStep:setStep,visit:visit,renderTables:renderTables};
+setStep(S.step||'plan');renderTables();paintB4();renderExplain();
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
