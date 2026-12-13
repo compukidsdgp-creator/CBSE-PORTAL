@@ -34,7 +34,8 @@ Pinterest (pinterest_feeds.py; 182 pins in 4 feeds on 13 Dec):
 - [ ] New pin types from existing content: chapter-notes diagrams, Mistake Bank cards, lab apparatus pictures,
       one-page revision sheets.
 - [ ] Steady daily trickle: cap new items per feed per day instead of bursts.
-- [ ] Owner: claim cbsemock.org.in in Pinterest settings; keyword profile description; a few saves a week.
+- [x] Website already claimed in Pinterest (owner confirmed 13 Dec).
+- [ ] Owner: keyword profile description; a few saves a week.
 Blogger (promote_kit.py; Tue & Fri, 3 posts out on 13 Dec; blog cbsemockpaperportal.blogspot.com):
 - [ ] One search question per post, in the title as a student types it (add this rule to the article writer's brief).
 - [ ] Interlink posts + a "more on this chapter" block (portal notes, quiz, lab) in every article; re-send old posts.
