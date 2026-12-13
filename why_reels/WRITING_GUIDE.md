@@ -5,6 +5,10 @@ The WHY? series is the channel's best performer on Facebook ("Why is sin²θ + c
 
 **Plan:** `formula-posts/why/plan.json` — the owner's 132-topic pool in priority order. `python3 why_backup.py next`
 gives the topic to make. Entries with `skip` are never made; entries with `guard` carry a rule you must follow.
+Entries with `first` are the owner's fast lane (famous formulas every student has memorised but never seen explained —
+the pattern of the viral reels): they are written before everything else and posted as soon as they are rendered.
+Ranks 133+ come from the owner's most-searched list (13 Dec 2026); their `concept` is a visual idea, not a script —
+check every fact against NCERT as usual.
 **Output:** `why_reels/<short_name>.py` with `PLAN_RANK = <rank>`, rendered into
 `formula-posts/why/backup/<rank:03d>_why_<short_name>.mp4` + `.txt` caption. Posting takes the backup automatically
 once the main queue (`formula-posts/why/queue/`) is empty.

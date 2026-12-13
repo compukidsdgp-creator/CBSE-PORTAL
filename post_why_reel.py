@@ -46,6 +46,16 @@ def main():
         queued = sorted((QUEUE.parent / "backup").glob("*.mp4"))
         if queued:
             print(f"[WHY] main queue empty — posting from the backup queue ({len(queued)} ready)")
+    # Owner's fast lane (13 Dec 2026): a finished backup reel whose plan entry has "first": true jumps the whole queue
+    try:
+        import json as _json
+        fast = {r["rank"] for r in _json.loads((QUEUE.parent / "plan.json").read_text(encoding="utf-8"))["reels"] if r.get("first")}
+        jump = [f for f in sorted((QUEUE.parent / "backup").glob("*.mp4")) if f.name[:3].isdigit() and int(f.name[:3]) in fast]
+        if jump:
+            print(f"[WHY] fast-lane reel ready: {jump[0].name}")
+            queued = jump + [q for q in queued if q not in jump]
+    except Exception as e:
+        print(f"[WHY] fast lane skipped: {e}")
     if a.status:
         print("Queue:", [q.name for q in queued]); print("Posted:", sorted(p.name for p in POSTED.glob("*.mp4")))
         return

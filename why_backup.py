@@ -41,7 +41,7 @@ def has_video(name):
 
 def next_job():
     done = modules()
-    for r in plan():
+    for r in sorted(plan(), key=lambda r: (not r.get("first"), r["rank"])):   # "first" topics are written before the rest
         if r.get("skip") or r["rank"] in done:
             continue
         return {"action": "write", **r}
