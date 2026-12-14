@@ -1,0 +1,59 @@
+name: Instagram catch-up (one missed reel a day)
+on:
+  schedule:
+    - cron: '37 5 * * *'       # ~11:07 IST daily, away from the other posting slots; does nothing once all are caught up
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (true/false)'
+        required: false
+        default: 'false'
+concurrency:
+  group: ig-catchup
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Anything missing?
+        id: guard
+        run: |
+          h=$(TZ=Asia/Kolkata date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$h" -lt 8 ] || [ "$h" -ge 22 ]; }; then
+            echo "Scheduled run arrived at night ($h h IST) — not posting"; echo "go=no" >> $GITHUB_OUTPUT; exit 0
+          fi
+          python3 ig_catchup.py status
+          python3 ig_catchup.py status | head -1 | grep -q '^0 ' && echo "go=no" >> $GITHUB_OUTPUT || echo "go=yes" >> $GITHUB_OUTPUT
+      - name: Install
+        if: steps.guard.outputs.go == 'yes'
+        run: |
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet openpyxl requests || true
+      - name: Post one missed reel to Instagram
+        if: steps.guard.outputs.go == 'yes'
+        env:
+          INSTAGRAM_ACCOUNT_ID:   ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          RCLONE_DRIVE_TOKEN:  ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID:     ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+          GITHUB_REPOSITORY:      ${{ github.repository }}
+          GITHUB_REF_NAME:        ${{ github.ref_name }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then python3 ig_catchup.py post --dry-run; else python3 ig_catchup.py post; fi
+      - name: Save
+        if: always() && github.event.inputs.dry_run != 'true' && steps.guard.outputs.go == 'yes'
+        run: |
+          git config user.name  "social-post-bot"
+          git config user.email "bot@cbsemock.org.in"
+          git add formula-posts/why/why_log.csv formula-posts/why/hindi/hindi_log.csv formula-posts/competitive/comp_log.csv formula-posts/competitive/comp_hi_log.csv pyq_src/post_log.csv
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: Instagram catch-up reel posted [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase --autostash -q origin main && git push -q origin main && exit 0; sleep $((i * 6)); done
+          echo "::warning::Could not save the catch-up log"
