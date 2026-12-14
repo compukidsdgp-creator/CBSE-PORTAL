@@ -23,6 +23,10 @@ jobs:
       - name: Anything missing?
         id: guard
         run: |
+          h=$(TZ=Asia/Kolkata date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$h" -lt 8 ] || [ "$h" -ge 22 ]; }; then
+            echo "Scheduled run arrived at night ($h h IST) — not posting"; echo "go=no" >> $GITHUB_OUTPUT; exit 0
+          fi
           python3 ig_catchup.py status
           python3 ig_catchup.py status | head -1 | grep -q '^0 ' && echo "go=no" >> $GITHUB_OUTPUT || echo "go=yes" >> $GITHUB_OUTPUT
       - name: Install

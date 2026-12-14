@@ -45,6 +45,10 @@ jobs:
             '30 14 14 12 *'|'5 15 14 12 *'|'40 15 14 12 *') s=hi;;
           esac
           echo "slot=$s" >> $GITHUB_OUTPUT
+          # GitHub can deliver a scheduled run many hours late: never let a late run post at night
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Asia/Kolkata date +%H%M)" -gt 2145 ]; then
+            echo "Scheduled run arrived too late in the evening — not posting"; echo "go=no" >> $GITHUB_OUTPUT; exit 0
+          fi
           python3 launch_post.py due $s $force && echo "go=yes" >> $GITHUB_OUTPUT || echo "go=no" >> $GITHUB_OUTPUT
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
