@@ -17,6 +17,9 @@
    reply   — posts the writer's approved replies from promote/own_comments/replies/*.json, records them in
              promote/own_comments/done.json (never twice), and the first-comment links under our new Shorts.
    check-replies <file> — validate a replies file
+   to-verify — for the CHECKER (a second, independent run): replies that are drafted but not yet double-checked
+   verify <file> <key> ok | fix "<corrected reply>" | skip "<reason>" — the checker's verdict on one reply
+   Owner's rule (14 Dec 2026): replies stay fully automatic, but NOTHING is posted until the checker has verified it.
 
    probe   — prints which of the above our tokens allow (no secrets printed).
 
@@ -474,6 +477,44 @@ def check_replies(path):
     return not errs
 
 
+def to_verify():
+    """For the checker: every drafted reply that has not been double-checked, with the comment it answers."""
+    done = jload(OWN / "done.json", {})
+    q = {c["key"]: c for c in jload(OWN / "queue.json", {}).get("items", [])}
+    out = []
+    for f in sorted((OWN / "replies").glob("*.json")):
+        for r in jload(f, {}).get("replies", []):
+            k = r.get("key")
+            if r.get("skip") or r.get("checked") or k in done or k not in q:
+                continue
+            c = q[k]
+            out.append({"file": str(f.relative_to(ROOT)), "key": k, "platform": c.get("platform"), "post": c.get("post_title") or c.get("video_title") or c.get("post"),
+                        "author": c.get("author"), "comment": c.get("text") or c.get("comment"), "drafted_reply": r.get("reply")})
+    print(json.dumps({"to_verify": out}, ensure_ascii=False, indent=1))
+    return out
+
+
+def verify(path, key, verdict, text=""):
+    p = Path(path) if Path(path).is_absolute() else ROOT / path
+    d = jload(p, None)
+    for r in (d or {}).get("replies", []):
+        if r.get("key") == key:
+            if verdict == "ok":
+                r["checked"] = {"ok": True, "at": today().isoformat()}
+            elif verdict == "fix" and text.strip():
+                r["drafted"] = r.get("reply"); r["reply"] = text.strip()
+                r["checked"] = {"ok": True, "fixed": True, "at": today().isoformat()}
+            elif verdict == "skip":
+                r["skip"] = True; r["checked"] = {"ok": False, "why": text.strip()[:200], "at": today().isoformat()}
+            else:
+                print('verdict must be: ok | fix "<corrected reply>" | skip "<reason>"'); return False
+            jsave(p, d)
+            ok = check_replies(p)
+            print(f"[verify] {key}: {verdict}" + ("" if ok else "  — but the file now FAILS check-replies; correct it"))
+            return ok
+    print(f"[verify] {key} not found in {path}"); return False
+
+
 def _send(item, text):
     pf = item["platform"]
     if pf == "facebook":
@@ -492,7 +533,7 @@ def reply(limit=15):
         if st.get("own/" + k, {}).get("s") in ("done", "gone"):
             done[k] = {"at": today().isoformat(), "by": "owner"}
             manual.pop(k)
-    sent = 0
+    sent = waiting = 0
     for f in sorted((OWN / "replies").glob("*.json")):
         if not check_replies(f):
             print(f"[reply] {f.name} fails the check — skipped"); continue
@@ -505,6 +546,9 @@ def reply(limit=15):
                 continue
             if r.get("skip"):
                 done[k] = {"at": today().isoformat(), "skipped": True}; continue
+            if not (r.get("checked") or {}).get("ok"):
+                waiting += 1                                   # not double-checked yet → never posted
+                continue
             if sent >= limit:
                 break
             try:
@@ -523,7 +567,7 @@ def reply(limit=15):
     jsave(OWN / "manual.json", {"items": list(manual.values())})
     q = {k: v for k, v in q.items() if k not in done and k not in manual}
     jsave(OWN / "queue.json", {"updated": jload(OWN / "queue.json", {}).get("updated", ""), "items": list(q.values())})
-    print(f"[reply] {sent} posted · {len(manual)} waiting in admin for a hand reply")
+    print(f"[reply] {sent} posted · {waiting} waiting for the double-check · {len(manual)} waiting in admin for a hand reply")
 
 
 # ── probe ────────────────────────────────────────────────────────────────────
@@ -597,5 +641,9 @@ if __name__ == "__main__":
         reply()
     elif cmd == "check-replies" and len(a) == 2:
         sys.exit(0 if check_replies(a[1]) else 1)
+    elif cmd == "to-verify":
+        to_verify()
+    elif cmd == "verify" and len(a) >= 4:
+        sys.exit(0 if verify(a[1], a[2], a[3], a[4] if len(a) > 4 else "") else 1)
     else:
         print(__doc__)
