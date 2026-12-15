@@ -596,6 +596,10 @@ def probe():
         try:
             d = _get(FB + "debug_token", {"input_token": t, "access_token": t}).get("data", {})
             out.append(f"{label} scopes: " + " ".join(sorted(d.get("scopes", []))))
+            exp, dexp = d.get("expires_at", 0), d.get("data_access_expires_at", 0)
+            import datetime as _d
+            fmt = lambda t: "never" if not t else _d.datetime.fromtimestamp(t, _d.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+            out.append(f"{label} token type: {d.get('type')} · expires: {fmt(exp)} · data access until: {fmt(dexp)} · valid: {d.get('is_valid')}")
         except Exception as e:
             out.append(f"{label} debug_token: {_err(e) if isinstance(e, urllib.error.HTTPError) else e}")
     try:
