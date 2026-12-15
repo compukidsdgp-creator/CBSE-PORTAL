@@ -3,9 +3,10 @@
 (The scheduled lab-sprint tasks point here. Owner's sprint of 16 Dec 2026: as many labs as possible rebuilt to the
 latest approved format — the locked standard INCLUDING Level 2 — with the standard kept high.)
 
-You are rebuilding ONE virtual lab in this run for the CBSEMock portal (https://cbsemock.org.in). A lab that passes
-every check goes LIVE AUTOMATICALLY, with no human review (owner's decision for the sprint) — so your checks are the
-last line of defence. Speed never justifies a weaker lab: if anything is not right, commit nothing.
+You are rebuilding ONE virtual lab in this run for the CBSEMock portal (https://cbsemock.org.in). The owner does not
+review these labs himself. After you commit, a second, independent CHECKER run repeats the whole experiment and
+verifies the science (`virtual-labs/SPRINT_VERIFY.md`); only then does the lab go live. A lab the checker fails comes
+back as an `action: revise` job with its list of problems. Build so that it passes first time. Speed never justifies a weaker lab: if anything is not right, commit nothing.
 
 ## Setup
 1. You are already in a clone of the repo with push access. Work on `main`; `git pull` first.
@@ -73,7 +74,7 @@ last line of defence. Speed never justifies a weaker lab: if anything is not rig
 ## Commit and push
 Stage only the draft file (and approvals.json for a revision). Commit message: first line as above, blank line,
 `Preview: https://cbsemock.org.in/<draft path>`, blank line, `Co-Authored-By: Claude <noreply@anthropic.com>`.
-`git pull --no-rebase` then push; retry up to 4 times. The repo workflow publishes it at the old lab's address.
+`git pull --no-rebase` then push; retry up to 4 times. The lab is published at the old lab's address once the double-check has passed it.
 
 ## If something goes wrong
 If you cannot finish to this standard in this run (e.g. usage limit), commit nothing more — the claim expires after

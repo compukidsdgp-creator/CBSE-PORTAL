@@ -99,6 +99,12 @@ experiment; keep the ids and the behaviour.
    feedback sit in `aria-live="polite"` regions; every control is reachable and usable by keyboard with a visible
    `:focus-visible` outline; text contrast at least 4.5 : 1 in both light and dark mode.
 
+## 6a. Double-check before release (owner, 15 Dec 2026)
+No rebuilt lab is published until a second, independent run has verified that exact version of the file
+(`lab_verify.py`, instructions in `virtual-labs/SPRINT_VERIFY.md`). The checker repeats the experiment, recomputes the
+result, reads every statement and either passes the lab or sends it back with a list of problems. Builders never
+verify their own lab.
+
 ## 7. Quality gates (checked before a lab can be approved)
 - `python3 lab_check.py <file>` prints 0 problems. It checks the structure in §1–§5.
 - `node tools/lab_mobile_audit.js http://127.0.0.1:8765 audit.json <file>` reports `doc: 0`, no overflowing elements, no text under 12 px and no tap target under 32 px at both 360 and 390 px. The only exceptions are non-interactive labels and checkboxes inside a clickable label.

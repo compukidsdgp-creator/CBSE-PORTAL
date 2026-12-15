@@ -2,7 +2,8 @@
 Removes the noindex meta and the draft bar, then deletes the draft. Only drafts that pass lab_check --live are moved.
 
 Sprint (owner's decision, 8 Dec 2026 – 7 Jan 2027): while today (IST) ≤ the date in labs_content/auto_publish_until,
-every new draft (not one with requested changes) that passes all checks is approved automatically ("by": "auto-sprint")
+every new draft (not one with requested changes) that passes all checks AND has been double-checked by a second run
+(lab_verify.py) is approved automatically ("by": "auto-sprint")
 and goes live; the owner spot-checks afterwards. From the next day on, drafts wait for the owner again.
     python3 labs_publish.py
 """
@@ -32,7 +33,12 @@ def auto_approve():
     f = ROOT / "labs_content" / "approvals.json"
     appr = LR.approvals()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    new = [lab["id"] for lab in LR.labs() if lab["state"] == "draft" and appr.get(lab["id"], {}).get("status") != "approved"]
+    import lab_verify                       # owner, 15 Dec 2026: nothing is released until a second run has verified it
+    new = [lab["id"] for lab in LR.labs() if lab["state"] == "draft" and appr.get(lab["id"], {}).get("status") != "approved"
+           and lab_verify.is_verified(lab)]
+    held = [lab["id"] for lab in LR.labs() if lab["state"] == "draft" and not lab_verify.is_verified(lab)]
+    if held:
+        print("[labs] waiting for the double-check:", ", ".join(held))
     for i in new:
         appr[i] = {"status": "approved", "at": now, "by": "auto-sprint"}
     if new:
@@ -48,6 +54,9 @@ def publish():
     for lab in LR.labs():
         if not lab["draft"] or appr.get(lab["id"], {}).get("status") != "approved":
             continue
+        import lab_verify
+        if appr[lab["id"]].get("by") == "auto-sprint" and not lab_verify.is_verified(lab):
+            print(f"[labs] {lab['id']}: auto-approved but this version is not double-checked — held"); continue
         draft, target = ROOT / lab["draft"], ROOT / lab["file"]
         s = draft.read_text(encoding="utf-8")
         s = re.sub(r'\s*<meta name="robots" content="noindex[^"]*">', "", s, count=1)
