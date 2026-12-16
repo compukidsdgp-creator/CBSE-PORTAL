@@ -38,8 +38,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -69,7 +69,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:4px 0}
-.sw input{width:18px;height:18px;accent-color:var(--gold)}
+.sw input{flex:none;width:22px;height:22px;accent-color:var(--gold)}
 .btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
@@ -112,7 +112,7 @@ details.q p{margin-top:8px;color:var(--text)}
 .links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
 .links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
-.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#1f7a64,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#7452ad,#392653)}
 footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
 footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
 #record{display:none}
@@ -230,7 +230,7 @@ table.obs{min-width:0}.obs .del{min-width:42px;min-height:42px}
    <div class="eyebrow">Experiment · Hydrilla Bubble Counter</div>
    <h1><span class="g1">Photosynthesis</span><span class="g2">How Light and CO₂ Set the Rate</span></h1>
    <p>Cut a sprig of Hydrilla, switch on the lamp and count the oxygen bubbles it gives off. Then move the lamp, change the bicarbonate solution and find out which factor is holding the plant back.</p>
-   <div class="chips"><span>Class 11 · Photosynthesis in Higher Plants</span><span>Class 10 · Nutrition in plants</span><span>⏱ about 25 min</span></div>
+   <div class="chips"><span>Class 11 · Photosynthesis in Higher Plants</span><span>Class 10 · Life Processes (enrichment)</span><span>⏱ about 25 min</span></div>
    <a class="go" href="#lab">Set up the bubbler ↓</a>
   </div>
   <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -669,6 +669,7 @@ function drawMag(c){var W=400,k=62,mid=W/2,p='',h='<rect width="400" height="110
  $('mag').innerHTML=h}
 
 /* ───────── tables ───────── */
+function fI(v){return v<10?v.toFixed(2):v.toFixed(1)} // two decimals below 10, so 40 cm reads 6.25
 function tol(n){return Math.max(1,Math.round(n*.06))}
 function calcL(r){var l=parseFloat(r.lr),n=parseFloat(r.ct);if(!(l>SPRIG)||isNaN(n))return null;var d=l-SPRIG;return {d:d,I:10000/(d*d),n:n}}
 function problems(r){var m=[],v=parseFloat(r.ct);
@@ -687,7 +688,7 @@ function renderTables(){
    tr.innerHTML='<td>'+(i+1)+'</td>'+(L?'<td><input data-k="lr" inputmode="decimal" aria-label="Lamp reading in cm, row '+(i+1)+'"></td><td class="n"></td><td class="n"></td>':'<td class="n">'+r.c.toFixed(2)+'</td><td class="n">'+(r.k==='D'?'40 (dim)':'10')+'</td>')+
     '<td><input data-k="ct" inputmode="numeric" aria-label="Bubbles in one minute, row '+(i+1)+'"></td><td class="st">'+status(r)+'</td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
    if(S.checked&&!isGood(r))tr.className='flag';
-   function derive(){if(!L)return;var c=calcL(r),t=tr.querySelectorAll('td.n');t[0].textContent=c?c.d.toFixed(1):'–';t[1].textContent=c?c.I.toFixed(1):'–'}
+   function derive(){if(!L)return;var c=calcL(r),t=tr.querySelectorAll('td.n');t[0].textContent=c?c.d.toFixed(1):'–';t[1].textContent=c?fI(c.I):'–'}
    tr.querySelectorAll('input').forEach(function(inp){var k=inp.dataset.k;inp.value=r[k];if(S.checked){var ok=k==='lr'?Math.abs(parseFloat(r.lr)-r.pos)<=READ_TOL:Math.abs(parseFloat(r.ct)-r.n)<=tol(r.n);inp.classList.add(ok?'good':'bad')}
     inp.oninput=function(){r[k]=inp.value.trim();inp.classList.remove('good','bad');tr.querySelector('.st').textContent='–';derive();save();drawGraphs();renderResult()}});
    tr.querySelector('.del').onclick=function(){S.rows.splice(S.rows.indexOf(r),1);save();renderAll()};
@@ -737,12 +738,12 @@ function empty(g,a){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted');g.x.
 function dot(x,q,c){x.fillStyle=c||css('--gold');x.strokeStyle=css('--text');x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()}
 function line(x,a,b,c,w,dash){x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}
 function fitC(p){var b=null;for(var K=.02;K<=.6;K+=.005){var a=0,c=0;p.forEach(function(q){var f=q.c/(q.c+K);a+=f*q.n;c+=f*f});var V=a/c,e=0;p.forEach(function(q){e+=Math.pow(q.n-V*q.c/(q.c+K),2)});if(!b||e<b.e)b={e:e,V:V,K:K}}return b}
-function drawGraphs(){FIT=analyse();var g1=canvas('g1'),g2=canvas('g2'),navy=LIGHT?'#1a3a6b':'#4f86d6',red=LIGHT?'#c0392b':'#e0554a',L=good('L').map(calcL);
+function drawGraphs(){FIT=analyse();var g1=canvas('g1'),g2=canvas('g2'),navy=LIGHT?'#1a3a6b':'#4f86d6',red=LIGHT?'#c0392b':css('--red'),L=good('L').map(calcL);
  if(L.length<3)empty(g1,['Needs your light counts','('+L.length+' good so far)']);
  else{var ym=Math.ceil(Math.max.apply(null,L.map(function(c){return c.n}))*1.2/10)*10,P=axes(g1,105,ym,'Relative light intensity I','Bubbles per minute',20,10,String),x=g1.x;
   if(FIT){var k=P(FIT.Ik,FIT.m);line(x,P(0,0),P(Math.min(105,FIT.Ik*1.12),Math.min(ym,FIT.s*FIT.Ik*1.12)),navy,2);line(x,P(FIT.Ik*.85,FIT.m),P(104,FIT.m),navy,2);line(x,k,P(FIT.Ik,0),red,1.4,[4,4]);x.fillStyle=red;x.beginPath();x.arc(k[0],k[1],5,0,7);x.fill();
-   x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('limiting point',k[0]+9,k[1]+22);x.fillText('I = '+FIT.Ik.toFixed(1),k[0]+9,k[1]+38);
-   x.fillStyle=css('--text');x.textAlign='right';x.fillText('CO₂ limiting',P(103,0)[0],P(0,FIT.m)[1]-14)}
+   x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('limiting point',k[0]+9,k[1]+44);x.fillText('I = '+FIT.Ik.toFixed(1),k[0]+9,k[1]+60);
+   x.fillStyle=css('--text');x.textAlign='center';x.fillText('CO₂ limiting',P(72,0)[0],P(0,FIT.m)[1]-12)}
   L.forEach(function(c){dot(x,P(c.I,c.n))})}
  var C=good('C').map(function(r){return {c:r.c,n:parseFloat(r.ct)}}),D=good('D').map(function(r){return {c:r.c,n:parseFloat(r.ct)}}),nC=uniq(C.map(function(q){return q.c})).length;
  if(nC<4){empty(g2,['Needs 4 different solutions','in bright light ('+nC+' good so far)']);return}
@@ -751,6 +752,7 @@ function drawGraphs(){FIT=analyse();var g1=canvas('g1'),g2=canvas('g2'),navy=LIG
  C.forEach(function(q){dot(z,Q(q.c,q.n))});
  var Dp=D.filter(function(q){return q.c>=.05});if(uniq(Dp.map(function(q){return q.c})).length>=2){var m=Dp.reduce(function(s,q){return s+q.n},0)/Dp.length;line(z,Q(.05,m),Q(.265,m),css('--green'),2,[6,4]);z.fillStyle=css('--green');z.font='700 12px Inter, sans-serif';z.textAlign='right';z.fillText('dim light: light limiting',Q(.265,m)[0],Q(0,m)[1]-12)}
  D.forEach(function(q){var t=Q(q.c,q.n);z.fillStyle=css('--green');z.strokeStyle=css('--text');z.lineWidth=1;z.beginPath();z.moveTo(t[0],t[1]-6);z.lineTo(t[0]+6,t[1]+5);z.lineTo(t[0]-6,t[1]+5);z.closePath();z.fill();z.stroke()})}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){drawGraphs()})}catch(e){}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
 /* ───────── result ───────── */
@@ -819,7 +821,7 @@ var VIVA=[
 $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
 
 /* ───────── printable record ───────── */
-function buildRecord(){var esc=function(s){return String(s).replace(/[&<>"]/g,'')},a='',b='',i=0,j=0;S.rows.forEach(function(r){if(r.k==='L'){var c=calcL(r);a+='<tr><td>'+(++i)+'</td><td>'+esc(r.lr)+'</td><td>'+(c?c.d.toFixed(1):'')+'</td><td>'+(c?c.I.toFixed(1):'')+'</td><td>'+esc(r.ct)+'</td></tr>'}else b+='<tr><td>'+(++j)+'</td><td>'+r.c.toFixed(2)+'</td><td>'+(r.k==='D'?'40 (dim light)':'10')+'</td><td>'+esc(r.ct)+'</td></tr>'});
+function buildRecord(){var esc=function(s){return String(s).replace(/[&<>"]/g,'')},a='',b='',i=0,j=0;S.rows.forEach(function(r){if(r.k==='L'){var c=calcL(r);a+='<tr><td>'+(++i)+'</td><td>'+esc(r.lr)+'</td><td>'+(c?c.d.toFixed(1):'')+'</td><td>'+(c?fI(c.I):'')+'</td><td>'+esc(r.ct)+'</td></tr>'}else b+='<tr><td>'+(++j)+'</td><td>'+r.c.toFixed(2)+'</td><td>'+(r.k==='D'?'40 (dim light)':'10')+'</td><td>'+esc(r.ct)+'</td></tr>'});
  var f=FIT,img='';if(f){LIGHT=true;try{drawGraphs();img='<img alt="Light graph" src="'+$('g1').toDataURL()+'">'+(done()?'<img alt="Carbon dioxide graph" src="'+$('g2').toDataURL()+'">':'')}catch(e){}LIGHT=false;drawGraphs()}
  var blank='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>',inv=invDone();
  $('record').innerHTML='<h2 class="rh">Experiment: Effect of light intensity and carbon dioxide on the rate of photosynthesis</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Sprig: H-'+S.no+'</p>'+
