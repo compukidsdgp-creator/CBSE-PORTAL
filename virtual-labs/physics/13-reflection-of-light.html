@@ -1,397 +1,833 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><title>CBSEMOCK | Reflection of Light Virtual Lab</title><style>
-:root{--navy:#101c2d;--panel:#17283c;--panel2:#20364d;--line:#35516b;--cyan:#42d5e8;--green:#75dc75;--amber:#ffc85b;--red:#ff7777;--muted:#9db1c5;--white:#edf5fb}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#294967 0,#101b2b 50%,#0b1421 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--white);min-height:100vh}
-header{padding:18px 24px;border-bottom:1px solid #31475e;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#0c1725cc}
-.brand{font-weight:800;letter-spacing:1.5px}.brand span{color:var(--cyan)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.tag{border:1px solid #3e617e;padding:7px 11px;border-radius:20px;color:#b9d9ee;font-size:12px}
-main{max-width:1440px;margin:auto;padding:20px}.topline{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;flex-wrap:wrap}h1{font-size:clamp(22px,3vw,32px);margin:0 0 5px}.intro{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:300px minmax(340px,1fr) 300px;gap:14px;align-items:stretch}
-.panel{background:linear-gradient(160deg,#1b2d42,#142235);border:1px solid #344e67;border-radius:15px;box-shadow:0 12px 30px #0004;overflow:hidden}.panelhead{padding:13px 15px;border-bottom:1px solid #314a63;font-size:12px;letter-spacing:1px;color:#bdd0e1;text-transform:uppercase;display:flex;justify-content:space-between}.panelbody{padding:15px}
-.formula{font-size:30px;text-align:center;font-weight:800;letter-spacing:2px;padding:12px 5px;color:#e8f5ff}.formula b:nth-child(1){color:#61b6ff}.formula b:nth-child(2){color:var(--green)}.formula b:nth-child(3){color:var(--amber)}
-.control{margin:15px 0 20px}.controltop{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:9px}.controltop strong{font-size:15px;color:var(--amber)}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}.limits{display:flex;justify-content:space-between;color:#8299ae;font-size:11px;margin-top:3px}
-.switchrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #31475d;font-size:13px}.toggle{width:48px;height:26px;border:0;border-radius:20px;background:#516276;position:relative;cursor:pointer}.toggle:after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.toggle.on{background:#229c77}.toggle.on:after{left:26px}
-.bench{padding:12px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;min-height:370px;position:relative;overflow:hidden;color:#18212a}
-.bench:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#8e938f 1px,transparent 1.5px);background-size:13px 13px;opacity:.55}
-.benchlabel{position:relative;z-index:1;font-size:11px;font-weight:800;color:#36434b;letter-spacing:1px}
-.circuit{position:relative;z-index:1;width:100%;height:320px;display:block}
-.readings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.meter{background:#0c1722;border:2px solid #41566b;border-radius:9px;padding:10px;text-align:center;box-shadow:inset 0 0 12px #0008}.meter small{display:block;color:#a9bfd2;font-size:11px;letter-spacing:1px}.meter strong{font:700 clamp(20px,2.4vw,28px)/1.5 ui-monospace,monospace;color:var(--green);text-shadow:0 0 10px #69d96a55}.meter.volt strong{color:#59b7ff}.meter em{font-style:normal;font-size:12px;color:#9eb1c2}
-.graphwrap{background:#0c1725;border:1px solid #324b64;border-radius:10px;padding:10px;margin-top:14px}.graphtitle{display:flex;justify-content:space-between;font-size:12px;color:#b9cede;margin-bottom:6px}.graph{width:100%;height:190px;display:block}
-.insight{background:#102b36;border:1px solid #236072;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5;color:#c7e8ef}.insight b{color:#71e1e8}
-.steps{padding-left:19px;margin:0;color:#c7d6e4;font-size:13px;line-height:1.7}.steps li{margin-bottom:8px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid #47647e;background:#243d55;color:#edf7ff;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:650;font-size:12px}.btn.primary{background:#087f88;border-color:#13a4ad}.btn:hover{filter:brightness(1.15)}
-.quiz{margin-top:14px;border-top:1px solid #31475d;padding-top:13px}.quiz p{font-size:13px;line-height:1.5}.quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405a73;background:#1b3046;color:#dcebf7;cursor:pointer}.feedback{font-size:12px;min-height:18px;color:var(--green);margin-top:7px}
-footer{text-align:center;color:#7f95aa;font-size:11px;padding:18px}
-
-.ad-slot{border:1px dashed #58718a;background:linear-gradient(135deg,#14263a,#1b3046);color:#9eb5c9;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
-.ad-slot:before{content:"ADVERTISEMENT";position:absolute;top:7px;left:10px;font-size:9px;letter-spacing:1.2px;color:#7892aa}
-.ad-slot .ad-copy{font-size:12px;line-height:1.5;padding:18px 10px;color:#b8cadd}
-.ad-slot strong{display:block;color:#d7e8f5;font-size:13px;margin-bottom:3px}
-.ad-top,.ad-bottom{max-width:970px;min-height:100px;margin:16px auto}
-.ad-rail{position:fixed;top:190px;width:150px;height:600px;z-index:5}
-.ad-left{left:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-right{right:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-rail .ad-copy{writing-mode:horizontal-tb}
-.ad-bottom{margin-top:18px;min-height:90px}
-@media(max-width:1650px){.ad-rail{width:120px;height:500px}.ad-left{left:8px}.ad-right{right:8px}}
-/* Reserve a dedicated gutter for the fixed side advertisements.
-   This keeps the experiment workspace fully visible instead of sitting underneath them. */
-@media(min-width:1251px){
-  main{width:calc(100% - 300px);max-width:1140px;margin-left:auto;margin-right:auto}
-  .ad-top,.ad-bottom{width:100%;max-width:970px}
-}
-@media(max-width:1250px){.ad-rail{display:none}main{width:auto;max-width:1440px}}
-@media(max-width:700px){.ad-top{min-height:76px;margin:10px 12px}.ad-bottom{min-height:76px;margin:14px 12px}.ad-top .ad-copy,.ad-bottom .ad-copy{font-size:11px}}
-@media print{.ad-slot{display:none!important}}
-
-
-.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
-.learning-card{background:linear-gradient(155deg,#1b3047,#142438);border:1px solid #38546e;border-radius:13px;overflow:hidden}
-.learning-head{padding:12px 15px;border-bottom:1px solid #38546e;color:#c7d9e8;font-size:12px;text-transform:uppercase;letter-spacing:1px}
-.learning-body{padding:14px}.progress-track{height:8px;background:#0b1724;border-radius:20px;overflow:hidden;margin:9px 0}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#32c5d5,#75df9a);transition:width .2s}
-.step-item{display:flex;gap:9px;background:#102238;border:1px solid #344f68;border-radius:8px;padding:9px;margin:6px 0;font-size:13px;color:#c8d8e6}
-.step-item.done{border-color:#3d987c;background:#102d2b}.hintbox{display:none;background:#3a2f19;border:1px solid #8c7136;color:#ffe6a6;border-radius:9px;padding:11px;font-size:13px;margin-top:10px}
-.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match-item,.match-target{border:1px solid #3c5a73;background:#102238;padding:10px;border-radius:8px;font-size:12px;text-align:center;color:#d8e8f4;cursor:pointer}
-.match-item.selected{outline:2px solid #4bd7df}.match-target{border-style:dashed;cursor:pointer}.match-target.correct{border-color:#65d99a;background:#12342c}
-.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;background:#1a3046;border:1px solid #405b73;color:#e8f2fa;padding:10px;border-radius:8px;cursor:pointer}
-.quiz-option.correct{border-color:#61d99a;background:#12392e}.quiz-option.wrong{border-color:#ff8888;background:#402626}
-.lab-notes{width:100%;min-height:90px;background:#0b1927;color:#eaf5ff;border:1px solid #405b73;border-radius:8px;padding:10px}
-@media(max-width:760px){.learning-grid{grid-template-columns:1fr}}@media print{.learning-card{break-inside:avoid}}
-
-@media(max-width:1050px){.grid{grid-template-columns:280px 1fr}.right{grid-column:1/-1}.right .panelbody{display:grid;grid-template-columns:1fr 1fr;gap:18px}.right .panelbody>div{min-width:0}}
-@media(max-width:700px){main{padding:12px}.grid{grid-template-columns:1fr}.right{grid-column:auto}.right .panelbody{display:block}.bench{min-height:300px}.circuit{height:260px}.panelbody{padding:13px}.formula{font-size:26px}}
-
-.lab-specific{min-height:300px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;padding:18px;color:#18212a;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.lab-specific svg{width:100%;height:300px;max-width:760px}
-.lab-readout{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
-.lab-readout .meter{min-width:0}
-.lab-control{margin:14px 0}.lab-control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.lab-control strong{color:#ffc85b}
-.lab-steps label{display:flex;gap:8px;margin:8px 0;color:#c7d6e4;font-size:13px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.lab-specific{min-height:260px}.lab-specific svg{height:250px}}
-
-.v4-studio{margin:18px 0;border:1px solid #41627b;border-radius:15px;background:#102237;overflow:hidden}
-.v4-head{padding:15px 18px;background:linear-gradient(100deg,#17364b,#1b2b45);border-bottom:1px solid #3b5a73}
-.v4-head h2{font-size:18px;margin:0 0 4px}.v4-head p{font-size:12px;color:#aec3d5;margin:0}
-.v4-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:15px}
-.v4-card{background:#0d1d2e;border:1px solid #36546c;border-radius:11px;padding:13px;min-width:0}
-.v4-card h3{font-size:14px;margin:0 0 8px;color:#e8f4fc}.v4-help{font-size:11px;color:#a9bfd0;line-height:1.55}
-.v4-field{width:100%;padding:9px;background:#091827;color:#eef7ff;border:1px solid #47647c;border-radius:7px;margin:5px 0 9px}
-.v4-btn{padding:8px 11px;border-radius:8px;border:1px solid #4b6c85;background:#203e58;color:#f1f8ff;font-size:11px;font-weight:700;cursor:pointer;margin:3px}
-.v4-btn.primary{background:#087f88;border-color:#16a7ad}
-.v4-feedback{font-size:11px;color:#91e5bd;min-height:20px;margin-top:8px;line-height:1.5}
-.v4-box{background:#091827;border:1px solid #304c63;border-radius:8px;padding:10px;font-size:11px;color:#c7e6ec;line-height:1.65;margin:8px 0}
-.v4-options button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405b73;background:#1a3046;color:#e8f2fa;cursor:pointer;font-size:11px}
-.v4-options button.correct{border-color:#61d99a;background:#12392e}.v4-options button.wrong{border-color:#ff8888;background:#402626}
-.v4-canvas{width:100%;height:auto;background:#091827;border:1px solid #2f4d64;border-radius:8px}
-.v4-table{width:100%;border-collapse:collapse;font-size:11px;color:#d8e9f5}.v4-table th,.v4-table td{padding:7px;border-bottom:1px solid #29445b;text-align:right}.v4-table th:first-child,.v4-table td:first-child{text-align:left}
-.v4-rubric{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:11px;color:#d2e4f0;padding:7px 0;border-bottom:1px solid #29445b}
-@media(max-width:760px){.v4-body{grid-template-columns:1fr}}
-@media print{.v4-studio{break-inside:avoid}.v4-btn{display:none}}
-
-
-/* ── SHARE BUTTONS FAB (injected) ── */
-.share-fab-wrap{
-  position:fixed;bottom:28px;right:16px;z-index:1000;
-  display:flex;flex-direction:column;gap:10px;
-  align-items:center;
-}
-.share-fab{
-  display:flex;align-items:center;justify-content:center;
-  width:48px;height:48px;border-radius:50%;border:none;
-  cursor:pointer;text-decoration:none;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-  transition:transform .18s,box-shadow .18s;
-  font-size:1.35rem;
-}
-.share-fab:hover{transform:scale(1.12);box-shadow:0 6px 20px rgba(0,0,0,.45);}
-.share-fab.wa{background:#25D366;}
-.share-fab.fb{background:#1877F2;}
-.share-fab .fab-tooltip{
-  position:absolute;right:58px;
-  background:rgba(20,20,40,.85);color:#fff;
-  font-size:.7rem;font-weight:600;white-space:nowrap;
-  padding:4px 9px;border-radius:6px;
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-}
-.share-fab:hover .fab-tooltip{opacity:1;}
-/* On desktop shift up so it doesn't overlap news FAB */
-@media(min-width:768px){
-  .share-fab-wrap{bottom:28px;right:20px;}
-}
-</style><link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/13-reflection-of-light.html">
-<meta name="description" content="Explore this interactive Reflection of Light virtual lab for CBSE students. Does changing the object distance change the angle of reflection?">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="author" content="CBSE Board Exam Hub">
-<meta name="keywords" content="CBSE, CBSE board exam preparation, CBSEMOCK, Reflection, Light, Virtual, Lab, mock tests, practice papers">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="CBSE Board Exam Hub">
-<meta property="og:url" content="https://cbsemock.org.in/virtual-labs/physics/13-reflection-of-light.html">
-<meta property="og:title" content="CBSEMOCK | Reflection of Light Virtual Lab">
-<meta property="og:description" content="Explore this interactive Reflection of Light virtual lab for CBSE students. Does changing the object distance change the angle of reflection?">
-<meta property="og:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta property="og:image:alt" content="CBSE Board Exam Hub — CBSE study resources and mock tests">
-<meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CBSEMOCK | Reflection of Light Virtual Lab">
-<meta name="twitter:description" content="Explore this interactive Reflection of Light virtual lab for CBSE students. Does changing the object distance change the angle of reflection?">
-<meta name="twitter:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta name="theme-color" content="#17345f">
-<!-- CBSEMOCK SEO STRUCTURED DATA -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LearningResource",
-  "name": "CBSEMOCK | Reflection of Light Virtual Lab",
-  "description": "Explore this interactive Reflection of Light virtual lab for CBSE students. Does changing the object distance change the angle of reflection?",
-  "url": "https://cbsemock.org.in/virtual-labs/physics/13-reflection-of-light.html",
-  "inLanguage": "en-IN",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://cbsemock.org.in/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Virtual Labs",
-      "item": "https://cbsemock.org.in/virtual-labs/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Physics",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "CBSEMOCK | Reflection of Light Virtual Lab",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/13-reflection-of-light.html"
-    }
-  ]
-}
-</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2810600896966939" crossorigin="anonymous"></script>
-<style>.pp-leader{display:flex;justify-content:center;padding:10px 0;}</style>
-
-<!-- Google tag (gtag.js) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Reflection of Light: Plane Mirror and Pins — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Realistic pins-and-mirror lab: sight pin images in a plane mirror, trace the reflected ray, read the protractor and verify the laws of reflection, i = r.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/13-reflection-of-light.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Laws of reflection with a plane mirror and pins — virtual lab","url":"https://cbsemock.org.in/virtual-labs/physics/13-reflection-of-light.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 10"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Laws of reflection","Angle of incidence and angle of reflection","Image formed by a plane mirror"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
-<!-- MOBILE-FIX:START --><style id="mobile-fix">@media (max-width:768px){html body div.meter > small,html body div.meter.volt > small,html body p.v4-help > b,html body div.v4-card > p.v4-help,html body div.v4-box > b,html body div.v4-card > div.v4-box,html body #v4Options > button,html body #v4QuizFeedback,html body #v4SubmitPrediction,html body #v4CheckFault,html body #v4FaultFeedback,html body div.v4-card > label.v4-help,html body #v4AddReading,html body #v4ClearReadings,html body #v4GraphAnalysis,html body #v4DownloadReport,html body #v4ReportFeedback,html body div.v4-rubric > span,html body #v4RubricConcept,html body #v4RubricFault,html body #v4RubricData,html body #v4RubricGraph,html body #v4RubricReflect,html body #v4Score,html body #v4DownloadAssessment,html body ol.v4-help > li,html body footer,html body #shareWa > span.fab-tooltip,html body #shareFb > span.fab-tooltip{font-size:12px!important;}html body #angle,html body #distance{padding-top:5px!important;padding-bottom:5px!important;}html body label.step-item > input.stage-check{padding-top:7px!important;padding-bottom:7px!important;}}</style><!-- MOBILE-FIX:END -->
-<!-- LAB-MOBILE:START -->
 <style>
-@media (max-width:760px){
- .portal-backbar #portal-back,.portal-backbar a{min-height:40px;display:inline-flex;align-items:center}
- .share-fab-wrap{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;right:10px!important;gap:8px!important}
- .share-fab{width:42px!important;height:42px!important;opacity:.92}
- .share-fab .fab-tooltip{display:none!important}
- body{padding-bottom:64px}
- input[type=range]{min-height:36px;touch-action:pan-y}
- input[type=checkbox],input[type=radio]{min-width:22px;min-height:22px}
- input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=color]),select,textarea{min-height:40px;font-size:max(16px,1em)}
- button:not(.toggle):not(.share-fab),.btn,[role=button],a.button{min-height:40px}
- .toggle{position:relative}.toggle::before{content:"";position:absolute;inset:-9px -4px}
- img,video,canvas{max-width:100%}
- pre,code{white-space:pre-wrap;word-break:break-word}
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.hero-in{max-width:1180px;margin:0 auto;padding-top:20px}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.badge{display:inline-block;background:var(--gold);color:var(--navy2);border-radius:20px;padding:5px 14px;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+.hero h1{font-size:clamp(1.7rem,4vw,2.5rem);margin-bottom:8px}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+#bench{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#bench .up{cursor:grab;touch-action:none}#bench .up.drag{cursor:grabbing}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){#bench{min-width:820px;touch-action:pan-x}.hint{display:none}}
+.hint{position:absolute;left:12px;top:10px;font-size:.74rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
+.row2{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+#screenView{display:block;width:100%;max-width:276px;margin:0 auto;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 6px #2a2f38,0 0 0 7px #3b4250,0 10px 24px rgba(0,0,0,.5)}
+.scrcap{font-size:.76rem;color:#8ea2bd;text-align:center;margin-top:12px}
+#mag{display:block;width:100%;height:auto;border-radius:10px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:38px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:42px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:4px 0}
+.sw input{width:18px;height:18px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.rough{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:.88rem}
+.rough input,.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:.9rem;width:90px;padding:7px 8px;border-radius:8px;border:1.5px solid #3a5276;background:#0b1320;color:#fff}
+.msg{font-size:.85rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{background:var(--card);color:var(--text);border-color:var(--border);width:84px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;padding:4px 8px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1.05rem}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+/* ray diagram (shared) */
+.rd{display:block;width:100%;height:auto;font-family:Inter,sans-serif}
+.rd .axis{stroke-dasharray:6 6;stroke-width:1.2}.rd .marks text,.rd .dims text,.rd .lbl{font-size:13px;font-weight:700;text-anchor:middle}
+.rd .ray{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 7;animation:flow 1.6s linear infinite}
+.rd .r2{animation-delay:-.5s}.rd .r3{animation-delay:-1s}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.rd .lens{stroke-width:1.5}.rd .wax{fill:#f6efdc}.rd .wick{stroke:#222;stroke-width:1.5}
+.rd .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
+.rd .img .flame{transform-origin:50% 0}
+@keyframes flick{0%{transform:scaleY(1)}40%{transform:scaleY(1.08) skewX(2deg)}100%{transform:scaleY(.95) skewX(-2deg)}}
+.rd .dims path{fill:none;stroke-width:1.3}
+@media(prefers-reduced-motion:reduce){.rd .ray,.rd .flame,.sceneB .flameB,.sceneB .glowB{animation:none}}
+/* B — lab scene */
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+.sceneB .flameB{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.2s ease-in-out infinite alternate}
+.sceneB .glowB{animation:pulse 1.6s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.7}}
+.sceneB .beamB{animation:pulse 2.4s ease-in-out infinite alternate}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+ #record .lines{border-bottom:1px solid #aaa;height:18pt}
 }
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small{font-size:12px}.sw input{width:22px;height:22px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* ── reflection lab ── */
+.two>div,.l2grid>div,.row2>div{min-width:0}
+.lab .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:820px){.lab .row2{grid-template-columns:minmax(0,1fr)}}
+#board{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#board text,#view text{font-family:Inter,sans-serif}
+#board .grab{cursor:grab;touch-action:none}#board .grab.drag{cursor:grabbing}
+#board .hot{fill:#fff;fill-opacity:0}
+#board .grab:focus-visible{outline:none}#board .grab:focus-visible .hot{stroke:#b3261e;stroke-width:3;fill-opacity:.2}
+.swipeh,.swipet{display:none}
+@media(max-width:830px){.swipet{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin:0 2px 6px}}
+@media(max-width:820px){#board{width:760px;min-width:760px}.benchbox::after{content:none!important}.swipeh{display:block;font-size:.8rem;color:#e8cc6a;margin:6px 2px 0}}
+#view{display:block;width:100%;max-width:470px;height:auto;margin:0 auto;border-radius:10px;background:#05080e}
+.panel h3.ph{font-family:Inter,sans-serif;font-size:.92rem;color:#e8cc6a;margin:0 0 8px}
+.lblrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:.88rem;color:#c9d6e6}
+.lblrow>span{margin-right:4px}
+.lab .chip{min-height:42px;min-width:42px}
+.nudge.six{grid-template-columns:repeat(6,1fr)}.nudge button{min-height:44px;padding:4px 2px}
+.cap{font-size:.82rem;color:#a9bad0;margin-top:8px;line-height:1.5}
+.sw{min-height:42px}.sw input{width:22px;height:22px}
+.rough input{font-size:16px;min-height:42px;width:84px}
+.obs input{font-size:16px!important;min-height:42px}
+.obs .del{min-width:42px;min-height:42px}
+.help{font-size:.86rem;color:#7fe0b8;margin-top:8px}
+.lab .tbl{border-color:#2f4566;margin-top:10px}.lab table.obs{min-width:0}.lab .obs th{background:#13213a}.lab .obs td,.lab .obs th{border-color:#2f4566}
+.gone{max-width:620px}
+.syl{font-size:.9rem;background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:14px}
+.sceneB .ray{stroke-dasharray:10 8;animation:flow2 1.1s linear infinite}@keyframes flow2{to{stroke-dashoffset:-18}}
+@media(max-width:860px){.sceneB .tB{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.sceneB .ray{animation:none}.btn,.hv .go,.links a{transition:none}}
+@media(prefers-color-scheme:dark){.card h3,.l2 h3{color:var(--gold2)}}
+.result .rbox small{text-transform:none;letter-spacing:0;font-size:.82rem}
+#record ol{padding-left:18pt}#record h2{break-after:avoid}#record img{width:52%!important;display:block}
+.qq .why{margin:10px 0 0}
+@media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{padding:9px 10px}}
 </style>
-<script>
-(function(){if(!window.matchMedia||!matchMedia('(max-width:760px)').matches)return;var runs=0,t=null;
-function lift(){runs++;var els=document.body.getElementsByTagName('*');for(var i=0;i<els.length;i++){var e=els[i];if(e.closest&&e.closest('svg'))continue;
- var txt=false;for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim().length>1){txt=true;break}}if(!txt)continue;
- var fs=parseFloat(getComputedStyle(e).fontSize);if(fs&&fs<12)e.style.fontSize='12px'}}
-function soon(){if(runs>25)return;clearTimeout(t);t=setTimeout(lift,450)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lift);else lift();
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
-</script>
-<!-- LAB-MOBILE:END -->
-</head><body>
-<!-- Vendor: Top Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-top" style="width:100%;max-width:728px;"></div></div>
-
-<header><div><div class="brand">CBSE<span>MOCK</span> <span style="color:#dceaf5">| PHYSICS STUDIO</span></div><div class="sub">Realistic interactive virtual laboratory · CBSE Physics</div></div><div class="tag">EXPERIMENT 13 / 40</div></header>
-<div class="ad-slot ad-top"><div class="ad-copy"><strong>Top banner placement</strong>Reserved advertising space · responsive leaderboard</div></div>
-<aside class="ad-slot ad-rail ad-left"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside><aside class="ad-slot ad-rail ad-right"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside>
-<main><div class="topline"><div><h1>Reflection of Light</h1><div class="intro">Investigate the law of reflection using a plane mirror.</div></div><div class="tag">Angle of incidence = angle of reflection</div></div>
-<div class="grid"><section class="panel"><div class="panelhead">Experiment controls <span>13</span></div><div class="panelbody"><div class="formula">Angle of incidence = angle of reflection</div><div class="lab-control"><label for="angle"><span>Angle of incidence</span><strong id="angleVal">35 °</strong></label><input id="angle" type="range" min="0" max="80" step="0.1" value="35" data-unit="°"></div><div class="lab-control"><label for="distance"><span>Object distance</span><strong id="distanceVal">5 cm</strong></label><input id="distance" type="range" min="1" max="10" step="0.1" value="5" data-unit="cm"></div><div class="switchrow"><span>Simulation power / activity</span><button id="power" class="toggle on" aria-label="Toggle activity"></button></div><div class="btnrow"><button class="btn primary" id="record">Record observation</button><button class="btn" id="reset">Reset controls</button></div><div class="insight" id="insight"><b>Observation:</b> Adjust a variable and examine the model response.</div></div></section>
-<section class="panel"><div class="panelhead">Experimental workbench <span id="status">● ACTIVE</span></div><div class="panelbody"><div class="lab-specific"><svg viewBox="0 0 760 330"><path d="M80 250H680" stroke="#39454b" stroke-width="8"/><path d="M140 235V95M620 235V95" stroke="#35444b" stroke-width="8"/><path d="M140 130L390 130L620 80" stroke="#e64e38" stroke-width="4" fill="none"/><path d="M390 55Q345 160 390 265" stroke="#2684bd" stroke-width="9" fill="none"/><path d="M140 130L390 130L620 180" stroke="#e3a42f" stroke-width="3" fill="none" stroke-dasharray="8 6"/><rect x="105" y="235" width="70" height="18" rx="5" fill="#3b4a52"/><rect x="585" y="235" width="70" height="18" rx="5" fill="#3b4a52"/><text x="380" y="32" text-anchor="middle" fill="#26343d" font-size="18" font-weight="bold">Reflection of Light</text><text x="380" y="305" text-anchor="middle" fill="#26343d" font-size="15">Optical bench · ray path and image plane</text></svg></div><div class="lab-readout"><div class="meter"><small>LIVE MODEL VALUE</small><strong id="liveA">—</strong><em>Calculated response</em></div><div class="meter volt"><small>CONTROL SUMMARY</small><strong id="liveB">—</strong><em>Current settings</em></div></div><div class="graphwrap"><div class="graphtitle"><span>LIVE RESPONSE PROFILE</span><span id="graphLabel">Model view</span></div><svg id="graph" class="graph" viewBox="0 0 320 190"></svg></div></div></section>
-<section class="panel right"><div class="panelhead">Live analysis <span>03</span></div><div class="panelbody"><div class="insight"><b>Governing relationship</b><br>Angle of incidence = angle of reflection</div><h3 style="font-size:14px">Guided procedure</h3><ol class="steps"><li>Identify the apparatus and the variables.</li><li>Start with the default settings and note the readings.</li><li>Change one variable at a time.</li><li>Record observations and compare the trend.</li><li>Explain the result using the governing relationship.</li></ol><div class="quiz"><b style="font-size:13px">Challenge</b><p>Does changing the object distance change the angle of reflection?</p><button class="btn" id="showChallenge">Reveal a thinking prompt</button><div class="feedback" id="challengeOut"></div></div></div></section></div>
-<section class="panel" style="margin-top:14px"><div class="panelhead">Observation notebook <span id="count">0 readings recorded</span></div><div class="panelbody"><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:430px"><thead><tr style="text-align:left"><th>Trial</th><th>Settings</th><th>Model response</th></tr></thead><tbody id="records"><tr><td colspan="3">No observations recorded yet.</td></tr></tbody></table></div></div></section>
-<section class="learning-grid"><div class="learning-card"><div class="learning-head">Guided experiment · progress tracker</div><div class="learning-body"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div id="progressText">0 / 5 completed</div><div id="stages"><label class="step-item"><input class="stage-check" type="checkbox"> Read the aim and principle</label><label class="step-item"><input class="stage-check" type="checkbox"> Identify apparatus and variables</label><label class="step-item"><input class="stage-check" type="checkbox"> Change a control and observe</label><label class="step-item"><input class="stage-check" type="checkbox"> Record at least two readings</label><label class="step-item"><input class="stage-check" type="checkbox"> Complete the challenge</label></div><div class="btnrow"><button class="btn" id="showHint">Show hint</button><button class="btn" id="resetStages">Reset progress</button></div><div class="hintbox" id="hintText">Change one variable at a time. Compare readings while keeping other conditions constant.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical method · drag or tap matching</div><div class="learning-body"><div class="match-grid"><div class="match-item" draggable="true" data-match="0">Control variable</div><div class="match-target" data-target="0">Kept unchanged for a fair comparison</div><div class="match-item" draggable="true" data-match="1">Measured quantity</div><div class="match-target" data-target="1">Value read from an instrument or model</div><div class="match-item" draggable="true" data-match="2">Observation record</div><div class="match-target" data-target="2">A written record of what happened</div></div><div id="matchFeedback" class="feedback">0 / 3 matched</div></div></div>
-<div class="learning-card"><div class="learning-head">Knowledge check</div><div class="learning-body"><p style="font-size:13px">Why should only one independent variable be changed at a time?</p><button class="quiz-option" data-q="wrong">To make the experiment longer</button><button class="quiz-option" data-q="right">To identify which change caused the result</button><button class="quiz-option" data-q="wrong">To avoid recording observations</button><div id="quizFeedback" class="feedback">Choose an answer.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical notebook · export notes</div><div class="learning-body"><textarea id="labNotes" class="lab-notes" placeholder="Write your observations, calculations and conclusion..."></textarea><div class="btnrow"><button class="btn primary" id="downloadNotebook">Download practical record</button><button class="btn" onclick="window.print()">Print lab sheet</button></div></div></div></section>
-<section class="v4-studio" id="v4Studio">
- <div class="v4-head"><h2>Physics V4 · Reflection of Light — Investigation & Assessment Studio</h2>
- <p>Geometrical optics · Experiment-specific investigation, evidence log, graph analysis and teacher review.</p></div>
- <div class="v4-body">
-  <div class="v4-card">
-   <h3>1 · Investigation mission</h3>
-   <p class="v4-help"><b>Objective:</b> Test the law of reflection using a plane mirror and a normal.</p>
-   <div class="v4-box"><b>Prediction question</b><br>The angle of reflection is measured from…</div>
-   <div class="v4-options" id="v4Options"><button type="button" data-choice="0">The mirror surface</button><button type="button" data-choice="1">The normal</button><button type="button" data-choice="2">The incident ray</button></div>
-   <div class="v4-feedback" id="v4QuizFeedback">Choose an answer and submit your prediction.</div>
-   <button class="v4-btn primary" id="v4SubmitPrediction">Check prediction</button>
-   <div class="v4-box"><b>Scientific principle</b><br>The incident ray, reflected ray and normal lie in one plane; i = r.</div>
+</head>
+<body>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../index.html">Home</a> › <a href="../../virtual-labs/index.html">Virtual Labs</a> › Physics › Reflection of light</nav>
+   <div class="eyebrow">Experiment · Plane mirror and pins</div>
+   <h1><span class="g1">Reflection of Light</span><span class="g2">at a Plane Mirror</span></h1>
+   <p>Look into the mirror, line up two pins with the images of two others, and you have traced a ray of light. Then measure its angles and test the law.</p>
+   <div class="chips"><span>Class 10 · Chapter 9, section 9.1</span><span>Supporting activity</span><span>⏱ about 25 min</span></div>
+   <a class="go" href="#lab">Set up the mirror ↓</a>
   </div>
-  <div class="v4-card">
-   <h3>2 · Fault-finding challenge</h3>
-   <p class="v4-help">A student performs this experiment but obtains an unexpected result. Identify the most likely issue.</p>
-   <div class="v4-box">Angles must be measured from the normal, not from the mirror surface.</div>
-   <select id="v4FaultChoice" class="v4-field"><option value="">Select a possible cause…</option><option value="0">Angle measured from mirror surface</option><option value="1">Mirror is plane</option><option value="2">Ray is narrow</option></select>
-   <button class="v4-btn primary" id="v4CheckFault">Check diagnosis</button>
-   <div class="v4-feedback" id="v4FaultFeedback">Diagnose the experimental setup.</div>
-  </div>
-  <div class="v4-card">
-   <h3>3 · Observation notebook & graph</h3>
-   <p class="v4-help">Use the original simulation controls to perform a trial, then enter the observed values. This table records student-entered observations; it does not claim to read every legacy simulation's internal sensors.</p>
-   <label class="v4-help">Angle of incidence (°)<input id="v4X" type="number" step="any" class="v4-field" placeholder="Enter angle of incidence (°)"></label>
-   <label class="v4-help">Angle of reflection (°)<input id="v4Y" type="number" step="any" class="v4-field" placeholder="Enter angle of reflection (°)"></label>
-   <button class="v4-btn primary" id="v4AddReading">Record observation</button><button class="v4-btn" id="v4ClearReadings">Clear observations</button>
-   <canvas id="v4Graph" class="v4-canvas" width="560" height="280" aria-label="Angle of reflection (°) plotted against Angle of incidence (°)"></canvas>
-   <div class="v4-box" id="v4GraphAnalysis">Record at least two observations to analyse the trend.</div>
-   <table class="v4-table"><thead><tr><th>Trial</th><th>Angle of incidence (°)</th><th>Angle of reflection (°)</th></tr></thead><tbody id="v4Rows"></tbody></table>
-  </div>
-  <div class="v4-card">
-   <h3>4 · Practical reflection & report</h3>
-   <label class="v4-help">Student name<input id="v4Student" class="v4-field" placeholder="Student name"></label>
-   <label class="v4-help">Class / section<input id="v4Class" class="v4-field" placeholder="Class / section"></label>
-   <label class="v4-help">Observation and inference<textarea id="v4Inference" class="v4-field" rows="3" placeholder="Describe the pattern in your observations and explain it using the scientific principle."></textarea></label>
-   <label class="v4-help">Precautions / possible errors<textarea id="v4Precautions" class="v4-field" rows="3" placeholder="List precautions and possible sources of error."></textarea></label>
-   <label class="v4-help">Conclusion<textarea id="v4Conclusion" class="v4-field" rows="3" placeholder="Write your conclusion based on evidence."></textarea></label>
-   <button class="v4-btn primary" id="v4DownloadReport">Download practical report</button>
-   <div class="v4-feedback" id="v4ReportFeedback">Your report includes the objective, entered observations, analysis and reflection.</div>
-  </div>
-  <div class="v4-card">
-   <h3>5 · Teacher assessment rubric</h3>
-   <label class="v4-help">Teacher feedback<textarea id="v4Teacher" class="v4-field" rows="2" placeholder="Feedback and next steps"></textarea></label>
-   <div class="v4-rubric"><span>Conceptual prediction</span><b id="v4RubricConcept">0 / 20</b></div>
-   <div class="v4-rubric"><span>Fault diagnosis</span><b id="v4RubricFault">0 / 20</b></div>
-   <div class="v4-rubric"><span>Observation quality (2+ readings)</span><b id="v4RubricData">0 / 20</b></div>
-   <div class="v4-rubric"><span>Graph / trend analysis</span><b id="v4RubricGraph">0 / 20</b></div>
-   <div class="v4-rubric"><span>Inference and conclusion</span><b id="v4RubricReflect">0 / 20</b></div>
-   <div class="v4-box" id="v4Score">Assessment score: 0 / 100</div>
-   <button class="v4-btn" id="v4DownloadAssessment">Download assessment summary</button>
-  </div>
-  <div class="v4-card">
-   <h3>6 · Guided experimental procedure</h3>
-   <p class="v4-help">Follow the sequence below and use the original experiment controls above to change one variable at a time.</p>
-   <ol class="v4-help"><li>Read the objective and identify the independent and dependent variables.</li><li>Inspect the apparatus and reset the simulation to its initial state.</li><li>Change only the independent variable while keeping other conditions controlled.</li><li>Record at least three observations in the notebook.</li><li>Plot the dependent variable against the independent variable and describe the trend.</li><li>Answer the prediction and fault-finding questions, then write an evidence-based conclusion.</li></ol>
-   <div class="v4-box"><b>Experimental discipline</b><br>Use consistent units, avoid changing multiple variables at once, and distinguish measured observations from theoretical predictions.</div>
-  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>
+<linearGradient id="h-tab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1c10"/><stop offset="1" stop-color="#6b4a2e"/></linearGradient>
+<linearGradient id="h-pap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc8b4"/><stop offset="1" stop-color="#f8f4e8"/></linearGradient>
+<linearGradient id="h-mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9d3e6"/><stop offset=".5" stop-color="#6f8ea6"/><stop offset="1" stop-color="#3a5266"/></linearGradient>
+<radialGradient id="h-gl"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/></radialGradient>
+<clipPath id="h-cl"><polygon points="235.1,153.5 558.4,168.5 570.8,50.9 224.7,38.0"/></clipPath></defs>
+<path d="M0 82H760V400H0Z" fill="url(#h-tab)"/>
+<polygon points="130.1,129.2 677.5,153.8 752.9,398.5 -12.4,350.2" fill="url(#h-pap)"/>
+<polygon points="235.1,153.5 558.4,168.5 570.8,50.9 224.7,38.0" fill="url(#h-mir)"/>
+<g clip-path="url(#h-cl)">
+<polygon points="193.1,31.5 645.0,48.2 683.8,174.3 118.0,148.0" fill="#e9e4d4" opacity=".75"/>
+<line x1="394.7" y1="160.5" x2="270.4" y2="71.6" stroke="#ff8a1c" stroke-width="3" opacity=".75"/>
+<g opacity="0.8"><line x1="283.4" y1="81.2" x2="312.6" y2="78.5" stroke="#000" stroke-opacity=".28" stroke-width="3"/><line x1="283.4" y1="81.2" x2="279.7" y2="18.4" stroke="#7d8794" stroke-width="3.2"/><line x1="282.8" y1="81.2" x2="279.1" y2="18.4" stroke="#e9eef4" stroke-width="1"/><circle cx="279.7" cy="18.4" r="6.6" fill="#d8392f"/><circle cx="277.3" cy="15.8" r="2.2" fill="#fff" opacity=".7"/></g>
+<g opacity="0.8"><line x1="340.1" y1="121.8" x2="371.3" y2="118.7" stroke="#000" stroke-opacity=".28" stroke-width="3"/><line x1="340.1" y1="121.8" x2="338.4" y2="55.5" stroke="#7d8794" stroke-width="3.2"/><line x1="339.5" y1="121.8" x2="337.8" y2="55.5" stroke="#e9eef4" stroke-width="1"/><circle cx="338.4" cy="55.5" r="7.1" fill="#2f6fd0"/><circle cx="336.0" cy="52.9" r="2.2" fill="#fff" opacity=".7"/></g>
+</g>
+<polygon points="235.1,153.5 558.4,168.5 570.8,50.9 224.7,38.0" fill="none" stroke="#e6f2fb" stroke-width="2.5"/>
+<polygon points="228.9,145.2 248.3,146.1 242.9,158.9 223.0,158.0" fill="#3a414b"/><line x1="235.1" y1="153.5" x2="224.3" y2="34.0" stroke="#59626e" stroke-width="6" stroke-linecap="round"/>
+<polygon points="547.3,159.8 567.7,160.7 569.4,174.2 548.5,173.2" fill="#3a414b"/><line x1="558.4" y1="168.5" x2="571.2" y2="46.8" stroke="#59626e" stroke-width="6" stroke-linecap="round"/>
+<line x1="394.7" y1="160.9" x2="363.4" y2="346.7" stroke="#444" stroke-width="2" stroke-dasharray="7 6"/>
+<line x1="174.8" y1="271.0" x2="394.7" y2="160.9" stroke="#e07a10" stroke-width="4.5" class="ray"/>
+<line x1="394.7" y1="160.9" x2="580.2" y2="293.7" stroke="#e07a10" stroke-width="4.5" class="ray"/>
+<polyline fill="none" stroke="#1a3a6b" stroke-width="2.4" points="387.4,204.3 381.4,203.9 375.4,203.3 369.6,202.4 363.9,201.3 358.4,200.0 353.2,198.6 348.1,196.9 343.3,195.1 338.9,193.1 334.7,190.9"/>
+<text x="346" y="220" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-style="italic" font-weight="700" font-size="25" fill="#1a3a6b">i</text>
+<polyline fill="none" stroke="#1a3a6b" stroke-width="2.4" points="387.4,204.3 393.5,204.5 399.5,204.5 405.6,204.2 411.6,203.7 417.4,203.0 423.2,202.0 428.8,200.9 434.1,199.5 439.3,198.0 444.2,196.3"/>
+<text x="426" y="224" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-style="italic" font-weight="700" font-size="25" fill="#1a3a6b">r</text>
+<circle class="glowB" cx="395" cy="161" r="17" fill="url(#h-gl)"/>
+<g opacity="1"><line x1="318.7" y1="198.9" x2="354.3" y2="194.9" stroke="#000" stroke-opacity=".28" stroke-width="3"/><line x1="318.7" y1="198.9" x2="315.7" y2="126.5" stroke="#7d8794" stroke-width="3.2"/><line x1="318.1" y1="198.9" x2="315.1" y2="126.5" stroke="#e9eef4" stroke-width="1"/><circle cx="315.7" cy="126.5" r="8.1" fill="#2f6fd0"/><circle cx="313.3" cy="123.9" r="2.2" fill="#fff" opacity=".7"/></g>
+<g opacity="1"><line x1="457.5" y1="205.8" x2="492.5" y2="201.7" stroke="#000" stroke-opacity=".28" stroke-width="3"/><line x1="457.5" y1="205.8" x2="460.8" y2="132.9" stroke="#7d8794" stroke-width="3.2"/><line x1="456.9" y1="205.8" x2="460.2" y2="132.9" stroke="#e9eef4" stroke-width="1"/><circle cx="460.8" cy="132.9" r="8.2" fill="#2c9a63"/><circle cx="458.4" cy="130.3" r="2.2" fill="#fff" opacity=".7"/></g>
+<g opacity="1"><line x1="213.7" y1="251.5" x2="252.9" y2="246.8" stroke="#000" stroke-opacity=".28" stroke-width="3"/><line x1="213.7" y1="251.5" x2="205.4" y2="175.4" stroke="#7d8794" stroke-width="3.2"/><line x1="213.1" y1="251.5" x2="204.8" y2="175.4" stroke="#e9eef4" stroke-width="1"/><circle cx="205.4" cy="175.4" r="8.8" fill="#d8392f"/><circle cx="203.0" cy="172.8" r="2.2" fill="#fff" opacity=".7"/></g>
+<g opacity="1"><line x1="546.5" y1="269.5" x2="584.4" y2="264.6" stroke="#000" stroke-opacity=".28" stroke-width="3"/><line x1="546.5" y1="269.5" x2="554.6" y2="192.2" stroke="#7d8794" stroke-width="3.2"/><line x1="545.9" y1="269.5" x2="554.0" y2="192.2" stroke="#e9eef4" stroke-width="1"/><circle cx="554.6" cy="192.2" r="9.1" fill="#e0a020"/><circle cx="552.2" cy="189.6" r="2.2" fill="#fff" opacity=".7"/></g>
+<text x="395" y="32" class="tB" text-anchor="middle">plane mirror</text>
+<text x="186" y="253" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="25" fill="#222">P₁</text>
+<text x="291" y="201" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="25" fill="#222">P₂</text>
+<text x="485" y="208" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="25" fill="#222">P₃</text>
+<text x="575" y="272" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="25" fill="#222">P₄</text>
+<text x="369" y="351" text-anchor="start" font-family="Inter,sans-serif" font-weight="700" font-size="24" fill="#444">normal</text>
+</svg></div>
  </div>
-</section>
+ <ol class="hsteps"><li><b>1</b>Set the mirror</li><li><b>2</b>Sight the pins</li><li><b>3</b>Measure i and r</li><li><b>4</b>Graph, result &amp; viva</li></ol>
+</header>
+ <main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Safety and set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>The edges of the mirror strip are sharp: I will hold it by its stand, and report any chip or crack to the teacher.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>Pins go into the soft board only. I will keep them away from my eyes when I bend down to look, and count them back into the box.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>The sheet is pinned flat on the drawing board, so it cannot shift once the mirror line MM′ is in use.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you rule the lines yourself, and the usual mirror is silvered at the <i>back</i> of the glass, so it is the back edge that must stand on MM′. Here the rays are already ruled and the mirror reflects at its front face. The pins here may lean a little, just as real ones do.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> A ray meets a plane mirror, making an angle of 30° with the <b>surface of the mirror</b>. The angle of reflection will be…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">30°</button><button class="opt2" type="button" data-v="b">60°</button><button class="opt2" type="button" data-v="c">90°</button></div></div>
+    <div class="qq"><p><b>P2.</b> Pin P₁ is moved farther from the mirror, but it stays on the same incident ray. The angle of reflection will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">become larger</button><button class="opt2" type="button" data-v="b">become smaller</button><button class="opt2" type="button" data-v="c">stay the same</button></div></div>
+    <p class="note">You will compare these with your own readings at the end.</p>
+   </div>
+  </div>
+  <p class="syl"><b>Where this fits (2026–27):</b> the two laws of reflection open Chapter 9 of NCERT Class 10 Science (section 9.1), and every ray diagram for spherical mirrors uses them. This is a supporting activity, <b>not</b> one of the experiments in the CBSE Class 10 practical list. The pins-and-protractor method is the one you need for the listed glass slab and prism experiments.</p>
+ </section>
 
+ <section class="lab" id="lab" aria-label="Drawing board with plane mirror and pins">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="mir" role="tab" type="button"><b>Step 1 · Set the mirror</b><small>Reflecting face exactly on line MM′</small></button>
+   <button class="tab" data-mode="pin" role="tab" type="button"><b>Step 2 · Fix the pins</b><small>Sight P₃ and P₄ in line with the images</small></button>
+   <button class="tab" data-mode="mea" role="tab" type="button"><b>Step 3 · Measure i and r</b><small>Protractor, from the normal</small></button>
+   <button class="tab" data-mode="inv" role="tab" type="button"><b>Investigate</b><small>Turn the mirror, keep the ray fixed</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div id="rayRow" class="lblrow"></div>
+  <div class="benchbox"><div class="benchscroll" id="scr"><svg id="board" viewBox="0 0 820 560" role="group" aria-label="Top view of the drawing board"></svg></div></div>
+  <div class="swipeh">⟷ Swipe the board sideways to see all of it</div>
+  <div class="row2">
+   <div class="panel">
+    <h3 class="ph" id="vTitle"></h3>
+    <svg id="view" viewBox="0 0 360 290" role="img"></svg>
+    <div class="cap" id="vCap"></div>
+   </div>
+   <div class="panel">
+    <h3 class="ph" id="cTitle"></h3>
+    <div id="cMir">
+     <div class="lblrow"><span>Turn the mirror about O:</span></div>
+     <div class="nudge" id="nMir"><button type="button" data-d="-1" aria-label="Turn anticlockwise a lot">↺ more</button><button type="button" data-d="-0.2" aria-label="Turn anticlockwise a little">↺ little</button><button type="button" data-d="0.2" aria-label="Turn clockwise a little">↻ little</button><button type="button" data-d="1" aria-label="Turn clockwise a lot">↻ more</button></div>
+     <div class="tools"><button class="btn gold" type="button" id="chkMir">Check the mirror line</button></div>
+    </div>
+    <div id="cPin" hidden>
+     <div class="lblrow" id="sel"></div>
+     <div class="nudge six" id="nPin"><button type="button" data-d="-3" aria-label="Left, big step">◀◀◀</button><button type="button" data-d="-0.5" aria-label="Left, medium step">◀◀</button><button type="button" data-d="-0.1" aria-label="Left, fine step">◀</button><button type="button" data-d="0.1" aria-label="Right, fine step">▶</button><button type="button" data-d="0.5" aria-label="Right, medium step">▶▶</button><button type="button" data-d="3" aria-label="Right, big step">▶▶▶</button></div>
+     <div class="lblrow" style="margin-top:12px"><span>OP₁ = <b id="d1v" class="mono"></b></span><button class="chip" type="button" id="d1m" aria-label="P1 one centimetre nearer">− 1 cm</button><button class="chip" type="button" id="d1p" aria-label="P1 one centimetre farther">+ 1 cm</button></div>
+     <div class="tools"><button class="btn gold" type="button" id="recBtn">＋ Draw the reflected ray (record)</button></div>
+    </div>
+    <div id="cMea" hidden>
+     <div class="lblrow" id="rowSel"></div>
+     <div class="lblrow" id="sideSel"></div>
+     <div class="rough"><span>∠i = <input id="inI" inputmode="decimal" placeholder="°" aria-label="Angle of incidence in degrees"></span><span>∠r = <input id="inR" inputmode="decimal" placeholder="°" aria-label="Angle of reflection in degrees"></span><button class="btn gold" type="button" id="saveIR">Save to table</button></div>
+    </div>
+    <div id="cInv" hidden>
+     <div class="lblrow"><span>Mirror turned from MM′ by <b id="thV" class="mono"></b></span></div>
+     <div class="nudge" id="nInv"><button type="button" data-d="-5">− 5°</button><button type="button" data-d="-1">− 1°</button><button type="button" data-d="1">+ 1°</button><button type="button" data-d="5">+ 5°</button></div>
+     <div class="rough"><span>Reflected ray at <input id="inV" inputmode="decimal" placeholder="°" aria-label="Protractor reading of the reflected ray in degrees"></span><button class="btn gold" type="button" id="recInv">Record</button></div>
+     <div class="tbl"><table class="obs"><thead><tr><th>Mirror turned by</th><th>Reflected ray at</th><th>Ray turned by</th></tr></thead><tbody id="invTb"></tbody></table></div>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="help" id="help" hidden></div>
+    <div class="tools">
+     <label class="sw"><input type="checkbox" id="hlp"> Show readings (helper)</label>
+     <label class="sw"><input type="checkbox" id="pth"> Show ray path</label>
+     <button class="btn ghost" id="newSheet" type="button">↺ New sheet</button>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs"></span></h2>
+  <p class="lead">You need <b>5 different rays</b>, and <b>one ray repeated</b> with P₁ at least 3 cm nearer or farther. Both angles are measured from the normal ON.</p>
+  <div class="swipet">⟷ Swipe the table sideways to see every column</div>
+  <div class="tbl" tabindex="0" role="region" aria-label="Observation table"><table class="obs">
+   <thead><tr><th>S. No.</th><th>Ray</th><th>Distance<br>OP₁ (cm)</th><th>Angle of<br>incidence ∠i (°)</th><th>Angle of<br>reflection ∠r (°)</th><th>∠r − ∠i (°)</th><th>Check</th><th><span aria-hidden="true">✕</span></th></tr></thead>
+   <tbody id="tb"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="check" type="button">✓ Check my table</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graph</h2>
+  <p class="lead">It appears after 5 different rays have been measured correctly.</p>
+  <div class="graphs gone" style="grid-template-columns:minmax(0,1fr)"><figure><canvas id="g1" width="560" height="460" role="img" aria-label="Graph of angle of reflection against angle of incidence"></canvas><figcaption><b>∠r against ∠i.</b> If the law holds, the points lie on a straight line through the origin with slope 1 (the dashed line). The solid line is the best fit to your points; the red triangle is used for its slope.</figcaption></figure></div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Mean of (∠r − ∠i)</small><b id="rM">—</b></div>
+   <div class="rbox"><small>Your result with uncertainty: ∠r − ∠i</small><b id="rU">—</b></div>
+   <div class="rbox"><small>Slope of the ∠r–∠i graph</small><b id="rS">—</b></div>
+   <div class="rbox"><small>Same ray, P₁ moved</small><b id="rP" style="font-size:1rem">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Law of reflection (actual)</small><b style="font-size:1.1rem">∠r − ∠i = 0°, slope = 1</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual values</button></div>
+  <p id="err" style="margin-top:8px;font-size:.92rem" aria-live="polite"></p>
+  <p class="note" style="margin-top:10px">Least count of the protractor = 1°; judge the last half-degree by eye. Every reading is a fresh test of the same quantity, ∠r − ∠i, so the uncertainty shown is half the spread of these values, and never less than the least count.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your readings show. These questions use <b>your</b> table.</p>
+  <div id="exBody" aria-live="polite"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two"><div>
+   <h3>Aim</h3>
+   <p>To verify the laws of reflection of light with a plane mirror and pins, and to test whether the angle of reflection depends on how far the object pin is from the mirror.</p>
+   <h3>Apparatus</h3>
+   <p>Plane mirror strip with a stand, drawing board, white sheet, drawing pins, four all-pins, protractor (least count 1°), scale and a sharp pencil.</p>
+   <h3>Theory</h3>
+   <p>When light falls on a polished surface, it is sent back into the same medium. This is reflection. The <b>normal</b> is the line at right angles to the mirror at the point of incidence O. The angle of incidence ∠i lies between the incident ray and the normal; the angle of reflection ∠r lies between the reflected ray and the normal.</p>
+   <ul><li><b>First law:</b> the two angles are equal.</li><li><b>Second law:</b> the incident ray, the reflected ray and the normal at O are all in one plane.</li></ul>
+   <p class="eq">∠i = ∠r</p>
+   <p>An angle measured from the mirror surface is not ∠i. It is 90° − ∠i.</p>
+   <p>In a plane mirror each pin has a virtual image as far behind the mirror as the pin is in front. Light from P₁ and P₂ reaches your eye <i>as if</i> it came straight from their images. So a line of sight on which both images overlap is the path of the reflected ray.</p>
+  </div><div>
+   <h3>Procedure</h3>
+   <ol>
+    <li>Fix the sheet on the board. Draw the mirror line MM′, a point O on it and the normal ON at O.</li>
+    <li>Draw an incident ray to O. Stand the mirror upright with its reflecting surface exactly on MM′.</li>
+    <li>Fix two pins P₁ and P₂ upright on the incident ray, at least 4 cm apart.</li>
+    <li>Look into the mirror from the other side of the normal, with your eye near the level of the board. Move your head until the images of P₁ and P₂ are in one line.</li>
+    <li>Fix P₃ and then P₄ so that they hide the images: all four must appear in one straight line.</li>
+    <li>Remove the mirror and the pins. Join the pin marks of P₄ and P₃ and extend the line to the mirror line. It should meet it at O.</li>
+    <li>Measure ∠i and ∠r from the normal with a protractor.</li>
+    <li>Repeat for at least five angles of incidence. Repeat one of them with P₁ at a different distance.</li>
+    <li>Plot ∠r against ∠i and find the slope.</li>
+   </ol>
+  </div></div>
+  <div class="two"><div>
+   <h3>Precautions</h3>
+   <ul><li>The mirror should be plane, thin and upright, with its reflecting surface on MM′.</li><li>Fix the pins upright, and judge the line by their <b>feet</b>, not their heads.</li><li>Keep P₁ and P₂ well apart, and P₃ and P₄ well apart.</li><li>Use a sharp pencil, and draw thin lines.</li><li>Place the centre of the protractor exactly on O and its zero line on the normal.</li><li>Keep the angles of incidence between about 10° and 70°. Nearer to the normal your head blocks the pins, and nearer to the mirror the images are hard to sight.</li></ul>
+  </div><div>
+   <h3>Sources of error</h3>
+   <ul><li>The mirror may not stand exactly on MM′. If it is turned by 1°, the reflected ray turns by 2°.</li><li>Pins have thickness and may lean, so “in one line” is a judgement.</li><li>In an ordinary mirror, light passes through the glass before it meets the silvering, so the ray appears to leave from a point slightly away from O.</li><li>The protractor can be read only to about half a degree.</li></ul>
+  </div></div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Likely oral questions on this activity. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../notes/class-10/science/light-reflection-and-refraction.html">📘 Chapter notes: Light (Class 10)</a></li>
+   <li><a href="../../chapters/light-optics-10.html">📝 Quiz: Reflection and refraction</a></li>
+   <li><a href="../../cbse-class-10-science-mock-tests.html">📄 Class 10 Science mock tests</a></li>
+  </ul>
+ </section>
 </main>
-<div class="ad-slot ad-bottom"><div class="ad-copy"><strong>Bottom banner placement</strong>Reserved advertising space · responsive banner</div></div><footer>CBSEMOCK Physics Studio · Interactive educational model. Refer to a supervised physical practical for real measurements.</footer>
-<script>
-const cfg={"id": 13, "title": "Reflection of Light", "chapter": "Optics", "kind": "optics", "description": "Investigate the law of reflection using a plane mirror.", "formula": "Angle of incidence = angle of reflection", "params": [{"key": "angle", "label": "Angle of incidence", "min": 0, "max": 80, "value": 35, "unit": "°"}, {"key": "distance", "label": "Object distance", "min": 1, "max": 10, "value": 5, "unit": "cm"}], "challenge": "Does changing the object distance change the angle of reflection?"};const $=id=>document.getElementById(id);let active=true,rows=[];
-const inputs=cfg.params.map(p=>$(p.key)).filter(Boolean);
-function values(){return inputs.map(i=>({label:i.previousElementSibling.querySelector('span').textContent,value:+i.value,unit:i.dataset.unit}))}
-function calc(v){let nums=v.map(x=>x.value),kind=cfg.kind.toLowerCase();let result;
-if(kind.includes('circuit')||kind.includes('electric')||kind.includes('magnet')){let V=nums[0]||0,R=nums[1]||1;result=active?V/Math.max(R,.01):0;return {value:result.toFixed(3)+' A',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-if(kind.includes('thermal')||kind.includes('heat')){result=nums.reduce((a,b)=>a*b,1);return {value:result.toFixed(2)+' (model units)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-result=nums.reduce((a,b)=>a+b,0)/(nums.length||1);return {value:result.toFixed(2)+' (model index)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-function draw(raw){let svg=$('graph'),s='<rect width="320" height="190" fill="#0c1725"/>';for(let n=0;n<5;n++){let y=18+n*35;s+=`<path d="M34 ${y}H306" stroke="#294158"/>`}let pts=[];for(let n=0;n<=10;n++){let y=155-Math.min(120,Math.abs(raw)*n/(10||1)*8);pts.push((35+n*26)+','+y)}s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#54d9a0" stroke-width="3"/>`;svg.innerHTML=s}
-function update(){let v=values(),r=calc(v);$('liveA').textContent=r.value;$('liveB').textContent=r.summary||'No controls';$('insight').innerHTML='<b>Observation:</b> '+(active?'The model response is updating as you adjust the controls.':'Activity paused. Switch it on to continue.');$('status').textContent=active?'● ACTIVE':'○ PAUSED';draw(r.raw)}
-inputs.forEach(i=>i.addEventListener('input',()=>{$(i.id+'Val').textContent=i.value+' '+i.dataset.unit;update()}));
-$('power').onclick=()=>{active=!active;$('power').classList.toggle('on',active);update()};$('reset').onclick=()=>{inputs.forEach(i=>{let p=cfg.params.find(x=>x.key===i.id);i.value=p.value;$(i.id+'Val').textContent=p.value+' '+p.unit});active=true;$('power').classList.add('on');update()};
-$('record').onclick=()=>{let v=values(),r=calc(v);rows.push({v,r});$('count').textContent=rows.length+' readings recorded';$('records').innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x.v.map(a=>a.label+': '+a.value+' '+a.unit).join('; ')}</td><td>${x.r.value}</td></tr>`).join('')};
-$('showChallenge').onclick=()=>$('challengeOut').textContent=cfg.challenge;
-$('showHint').onclick=()=>$('hintText').style.display=$('hintText').style.display==='block'?'none':'block';
-const checks=[...document.querySelectorAll('.stage-check')];function progress(){let n=checks.filter(c=>c.checked).length;$('progressText').textContent=n+' / 5 completed';$('progressFill').style.width=n*20+'%';checks.forEach(c=>c.closest('label').classList.toggle('done',c.checked))}checks.forEach(c=>c.onchange=progress);$('resetStages').onclick=()=>{checks.forEach(c=>c.checked=false);progress()};
-let chosen=null,matched=new Set();document.querySelectorAll('.match-item').forEach(i=>{i.ondragstart=()=>chosen=i;i.onclick=()=>{chosen=i;i.classList.add('selected')}});document.querySelectorAll('.match-target').forEach(t=>{t.ondragover=e=>e.preventDefault();t.ondrop=e=>{e.preventDefault();match(t)};t.onclick=()=>match(t)});function match(t){if(!chosen)return;if(chosen.dataset.match===t.dataset.target){matched.add(t.dataset.target);t.classList.add('correct');t.textContent='✓ '+t.textContent;chosen.style.opacity='.35';chosen.draggable=false;$('matchFeedback').textContent=matched.size+' / 3 matched'}else $('matchFeedback').textContent='Try another match.';chosen=null}
-document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{let ok=b.dataset.q==='right';$('quizFeedback').textContent=ok?'Correct. Changing one variable at a time helps isolate cause and effect.':'Try again. Think about a fair test.';if(ok){checks[4].checked=true;progress()}});
-$('downloadNotebook').onclick=()=>{let text='CBSEMOCK PHYSICS PRACTICAL RECORD\n'+cfg.title+'\nAim: '+cfg.description+'\nPrinciple: '+cfg.formula+'\n\nOBSERVATIONS\n'+rows.map((x,i)=>'Trial '+(i+1)+': '+x.v.map(a=>a.label+'='+a.value+a.unit).join(', ')+'; response='+x.r.value).join('\n')+'\n\nStudent notes\n'+$('labNotes').value;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download='Physics_Practical_13.txt';a.click();URL.revokeObjectURL(u)};
-update();
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../about.html">About Us</a> · <a href="../../privacy.html">Privacy Policy</a> · <a href="../../contact.html">Contact</a></footer>
+<div id="record"></div>
 
-// Physics V4 experiment-specific assessment and practical notebook.
-(()=>{
- const $=id=>document.getElementById(id);
- const correct=1, faultCorrect=0;
- let selected=null,predictionDone=false,faultDone=false,readings=[],graphReviewed=false,reflectionDone=false;
- $('v4Options').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.choice);$('v4Options').querySelectorAll('button').forEach(x=>x.style.outline=x===b?'2px solid #42d5e8':'none');$('v4QuizFeedback').textContent='Prediction selected. Submit it to check your understanding.'});
- function updateScore(){
-  const a=predictionDone?20:0,b=faultDone?20:0,c=readings.length>=3?20:readings.length>=2?12:readings.length?5:0,d=graphReviewed&&readings.length>=2?20:0,e=reflectionDone?20:0,total=a+b+c+d+e;
-  $('v4RubricConcept').textContent=a+' / 20';$('v4RubricFault').textContent=b+' / 20';$('v4RubricData').textContent=c+' / 20';$('v4RubricGraph').textContent=d+' / 20';$('v4RubricReflect').textContent=e+' / 20';$('v4Score').textContent='Assessment score: '+total+' / 100';
- }
- $('v4SubmitPrediction').onclick=()=>{if(selected===null){$('v4QuizFeedback').textContent='Select an answer first.';return}if(selected===correct){predictionDone=true;$('v4QuizFeedback').textContent="Correct. The incident ray, reflected ray and normal lie in one plane; i = r.";}else $('v4QuizFeedback').textContent='Not quite. Revisit the scientific principle and try again.';updateScore()};
- $('v4CheckFault').onclick=()=>{let v=$('v4FaultChoice').value;if(v===''){$('v4FaultFeedback').textContent='Select a diagnosis first.';return}if(Number(v)===faultCorrect){faultDone=true;$('v4FaultFeedback').textContent="Correct diagnosis. The incident ray, reflected ray and normal lie in one plane; i = r.";}else $('v4FaultFeedback').textContent='That is not the most likely cause. Recheck the experimental conditions.';updateScore()};
- function draw(){
-  const c=$('v4Graph'),ctx=c.getContext('2d'),w=c.width,h=c.height,L=52,R=18,T=18,B=42,pw=w-L-R,ph=h-T-B;
-  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#29485f';ctx.lineWidth=1;
-  for(let i=0;i<=5;i++){let x=L+pw*i/5,y=T+ph*i/5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke()}
-  ctx.fillStyle='#c8dbea';ctx.font='12px sans-serif';ctx.fillText('Angle of incidence (°)',w/2-40,h-10);ctx.save();ctx.translate(14,h/2+25);ctx.rotate(-Math.PI/2);ctx.fillText('Angle of reflection (°)',0,0);ctx.restore();
-  if(readings.length){let xmin=Math.min(0,...readings.map(p=>p.x)),xmax=Math.max(...readings.map(p=>p.x)),ymin=Math.min(0,...readings.map(p=>p.y)),ymax=Math.max(...readings.map(p=>p.y));if(xmax===xmin)xmax=xmin+1;if(ymax===ymin)ymax=ymin+1;
-   ctx.fillStyle='#45d9df';readings.forEach(p=>{let x=L+(p.x-xmin)/(xmax-xmin)*pw,y=T+ph-(p.y-ymin)/(ymax-ymin)*ph;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()});
-   $('v4GraphAnalysis').textContent=readings.length>=2?'Recorded '+readings.length+' observations. Compare the plotted trend with the expected relationship: The incident ray, reflected ray and normal lie in one plane; i = r.':'Add at least one more observation to compare the trend.';
-  }else $('v4GraphAnalysis').textContent='Record at least two observations to analyse the trend.';
-  $('v4Rows').innerHTML=readings.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+p.x+'</td><td>'+p.y+'</td></tr>').join('');updateScore();
- }
- $('v4AddReading').onclick=()=>{let x=Number($('v4X').value),y=Number($('v4Y').value);if($('v4X').value===''||$('v4Y').value===''||!Number.isFinite(x)||!Number.isFinite(y)){$('v4GraphAnalysis').textContent='Enter valid numeric values for both variables.';return}readings.push({x,y});$('v4X').value='';$('v4Y').value='';graphReviewed=false;draw()};
- $('v4ClearReadings').onclick=()=>{readings=[];graphReviewed=false;draw()};
- $('v4Graph').addEventListener('click',()=>{if(readings.length>=2){graphReviewed=true;updateScore();$('v4GraphAnalysis').textContent+=' Graph reviewed — describe this pattern in your inference.'}});
- function val(id){return $(id).value||''}
- function reportText(){
-  let rows=readings.length?readings.map((p,i)=>(i+1)+'\t'+p.x+'\t'+p.y).join('\n'):'No readings recorded.';
-  let controls=[...document.querySelectorAll('input[type=range]')].map(x=>x.id+': '+x.value+(x.dataset.unit||'')).join('\n');
-  return `CBSEMOCK PHYSICS VIRTUAL LAB — Reflection of Light\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n\nOBJECTIVE\nTest the law of reflection using a plane mirror and a normal.\n\nSCIENTIFIC PRINCIPLE\nThe incident ray, reflected ray and normal lie in one plane; i = r.\n\nEXPERIMENT CONTROLS AT REPORT TIME\n${controls||'See simulation controls.'}\n\nOBSERVATIONS\nTrial\tAngle of incidence (°)\tAngle of reflection (°)\n${rows}\n\nANALYSIS / INFERENCE\n${val('v4Inference')}\n\nPRECAUTIONS / ERRORS\n${val('v4Precautions')}\n\nCONCLUSION\n${val('v4Conclusion')}\n\nASSESSMENT\n${$('v4Score').textContent}\nPrediction: ${predictionDone?'Correct':'Not completed'}\nFault diagnosis: ${faultDone?'Correct':'Not completed'}\nTeacher feedback: ${val('v4Teacher')}\n`;
- }
- function download(name,txt){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- $('v4DownloadReport').onclick=()=>{reflectionDone=!!(val('v4Inference').trim()&&val('v4Conclusion').trim());updateScore();download('CBSEMOCK_13-reflection-of-light_Practical_Report.txt',reportText());$('v4ReportFeedback').textContent='Practical report downloaded.'};
- $('v4DownloadAssessment').onclick=()=>download('CBSEMOCK_13-reflection-of-light_Teacher_Assessment.txt',`Reflection of Light\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n${$('v4Score').textContent}\n${$('v4RubricConcept').textContent} Concept\n${$('v4RubricFault').textContent} Fault diagnosis\n${$('v4RubricData').textContent} Data\n${$('v4RubricGraph').textContent} Graph\n${$('v4RubricReflect').textContent} Reflection\nTeacher feedback: ${val('v4Teacher')}`);
- draw();
-})();
-
-</script>
-<!-- Vendor: Bottom Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-bottom" style="width:100%;max-width:728px;"></div></div>
-
-<script src="../../ads.js"></script>
-<script src="../../portal-shell.js"></script>
-<!-- Google AdSense Auto Ads -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-2810600896966939"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<!-- end AdSense -->
-<!-- Share FABs -->
-<div class="share-fab-wrap">
-  <a class="share-fab wa" id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.5-1.75A13.94 13.94 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5a11.44 11.44 0 01-5.84-1.6l-.42-.25-4.45 1.04 1.06-4.33-.28-.45A11.46 11.46 0 014.5 16C4.5 9.6 9.6 4.5 16 4.5S27.5 9.6 27.5 16 22.4 27.5 16 27.5zm6.3-8.56c-.34-.17-2.02-1-2.33-1.11-.32-.11-.55-.17-.78.17-.23.34-.89 1.11-1.09 1.34-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.01-1.9-2.35-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.78-1.88-1.07-2.57-.28-.67-.57-.58-.78-.59h-.67c-.23 0-.6.09-.91.43-.32.34-1.2 1.17-1.2 2.86s1.23 3.32 1.4 3.55c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.31-1.62.28-.8.28-1.48.2-1.62-.09-.14-.32-.23-.66-.4z"/></svg>
-    <span class="fab-tooltip">Share on WhatsApp</span>
-  </a>
-  <a class="share-fab fb" id="shareFb" href="#" target="_blank" rel="noopener" aria-label="Share on Facebook">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M29 16C29 8.82 23.18 3 16 3S3 8.82 3 16c0 6.49 4.75 11.87 10.97 12.84V19.7H10.4V16h3.57v-3.1c0-3.52 2.1-5.47 5.31-5.47 1.54 0 3.14.28 3.14.28v3.46h-1.77c-1.74 0-2.28 1.08-2.28 2.19V16h3.89l-.62 3.7h-3.27v9.14C24.25 27.87 29 22.49 29 16z"/></svg>
-    <span class="fab-tooltip">Share on Facebook</span>
-  </a>
-</div>
 <script>
 (function(){
-  var url = encodeURIComponent(window.location.href);
-  var title = encodeURIComponent(document.title);
-  var wa = document.getElementById('shareWa');
-  var fb = document.getElementById('shareFb');
-  if(wa) wa.href = 'https://wa.me/?text=' + title + '%20' + url;
-  if(fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+'use strict';
+var NS='http://www.w3.org/2000/svg',D2R=Math.PI/180;
+/* ───────── model ─────────
+   Everything is measured in cm on the sheet, with O as origin. A direction is an angle from the drawn normal ON:
+   negative on the incident side, positive on the reflected side. A mirror turned by e (clockwise seen from its
+   back, i.e. its normal swings towards the reflected side) sends a ray that arrives at angle i out at i + 2e. */
+var DP2=3,DP3=5,DP4=11,DEYE=22,RPRO=7,HM=6,EYEH=2,PINH=3.5;
+var TOL3=1.2,TOL4=0.9,TOLE=0.5,TOLREAD=1;
+var INVRAY=1;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function $(id){return document.getElementById(id)}
+function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+function r1(x){return Math.round(x*10)/10}
+function refl(i,e){return i+2*e}
+var KEY='cbse-lab-reflection13-l2';
+var S={sheet:0,ang:null,eps:0,ray:0,d1:10,p:{eye:40,p3:45,p4:48},lean:{},mode:'mir',sel:'eye',rows:[],cur:-1,side:'i',revealed:false,hlp:false,pth:false,th:0,inv:[],l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.ang&&sv.ang.length===6){['sheet','ang','eps','ray','d1','p','lean','rows','inv'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var kk in sv.l2)S.l2[kk]=sv.l2[kk];S.cur=S.rows.length-1}}catch(e){}
+if(!S.ang)fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify({sheet:S.sheet,ang:S.ang,eps:S.eps,ray:S.ray,d1:S.d1,p:S.p,lean:S.lean,rows:S.rows,inv:S.inv,l2:S.l2}))}catch(e){}}
+function fresh(){S.sheet=Math.floor(rnd(101,999));
+ S.ang=[15,25,35,45,55,65].map(function(a){return Math.round((a+rnd(-3,3))*2)/2});
+ S.eps=(Math.random()<.5?-1:1)*Math.round(rnd(10,18))/5;S.ray=0;S.d1=10;S.rows=[];S.cur=-1;S.inv=[];S.th=0;S.revealed=false;S.side='i';
+ ['e1','e2','e3','e4'].forEach(function(k){S.l2[k]=''});loosePins();save()}
+function loosePins(){ // a new ray: the student starts with the eye and P3, P4 away from the line of sight
+ var i=S.ang[S.ray],s=(i<30||Math.random()<.5)?1:-1;S.p={eye:r1(clamp(i+s*rnd(6,10),6,80)),p3:r1(clamp(i+s*rnd(13,16),4,82)),p4:r1(clamp(i+s*rnd(17,20),4,82))};
+ ['p1','p2','p3','p4'].forEach(function(k){S.lean[k]=Math.round(rnd(-.13,.13)*100)/100});S.sel='eye'}
+function lineFrom(p3,p4){ // pencil line through the feet of P3 and P4: where it meets MM′ and its protractor reading at radius RPRO (centre O)
+ var a=[DP3*Math.sin(p3*D2R),DP3*Math.cos(p3*D2R)],b=[DP4*Math.sin(p4*D2R),DP4*Math.cos(p4*D2R)],d=[b[0]-a[0],b[1]-a[1]];
+ var t0=-a[1]/d[1],x0=a[0]+t0*d[0];
+ var A=d[0]*d[0]+d[1]*d[1],B=2*(a[0]*d[0]+a[1]*d[1]),C=a[0]*a[0]+a[1]*a[1]-RPRO*RPRO,t=(-B+Math.sqrt(B*B-4*A*C))/(2*A);
+ return {x0:x0,r:Math.atan2(a[0]+t*d[0],a[1]+t*d[1])/D2R,a:a,d:d}}
+
+/* ───────── svg helpers ───────── */
+function el(tag,at,par){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
+function txt(par,x,y,s,at){at=at||{};at.x=x;at.y=y;if(!at['font-size'])at['font-size']=14;if(!at['text-anchor'])at['text-anchor']='middle';var t=el('text',at,par);t.textContent=s;return t}
+var OX=312,OY=66,PX=22,board=$('board');
+function bx(f,d){return OX+PX*d*Math.sin(f*D2R)}function by(f,d){return OY+PX*d*Math.cos(f*D2R)}
+el('defs',{},board).innerHTML='<linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5636"/><stop offset="1" stop-color="#4a3019"/></linearGradient>'+
+ '<pattern id="gr" width="160" height="22" patternUnits="userSpaceOnUse"><path d="M0 7Q40 2 80 8T160 7M0 16Q50 12 90 17T160 15" stroke="#000" stroke-opacity=".13" fill="none"/></pattern>'+
+ '<linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8ee"/><stop offset="1" stop-color="#ece6d4"/></linearGradient>'+
+ '<linearGradient id="mr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5a68"/><stop offset=".7" stop-color="#8fb0c6"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>';
+el('rect',{x:0,y:0,width:820,height:560,fill:'#1a222e'},board);
+el('rect',{x:2,y:8,width:640,height:512,rx:6,fill:'url(#wd)'},board);el('rect',{x:2,y:8,width:640,height:512,rx:6,fill:'url(#gr)'},board);
+el('rect',{x:13,y:20,width:618,height:482,fill:'url(#pp)',stroke:'#b9b097'},board);
+[[24,31],[620,31],[24,491],[620,491]].forEach(function(c){el('circle',{cx:c[0],cy:c[1],r:6,fill:'#c9a227',stroke:'#5c4600'},board);el('circle',{cx:c[0]-2,cy:c[1]-2,r:1.8,fill:'#fff',opacity:.7},board)});
+var gSheet=el('g',{},board),gRay=el('g',{},board),gPath=el('g',{},board),gPro=el('g',{},board);
+el('line',{x1:OX-PX*9.5,x2:OX+PX*9.5,y1:OY,y2:OY,stroke:'#222','stroke-width':1.3},gSheet);
+txt(gSheet,OX-PX*10,OY+5,'M',{fill:'#222','font-weight':700});txt(gSheet,OX+PX*10+2,OY+5,'M′',{fill:'#222','font-weight':700});
+el('line',{x1:OX,x2:OX,y1:OY,y2:OY+PX*17.6,stroke:'#333','stroke-width':1.2,'stroke-dasharray':'9 6'},gSheet);
+txt(gSheet,OX+15,OY+PX*17.4,'N',{fill:'#222','font-weight':700});
+var sheetNo=txt(gSheet,42,484,'',{fill:'#555','font-size':14,'text-anchor':'start'});
+/* mirror */
+var gMir=el('g',{class:'grab',tabindex:0,role:'button','aria-label':'Mirror. Left and right arrow keys turn it.'},board);
+el('rect',{class:'hot',x:-PX*HM-14,y:-34,width:PX*HM*2+28,height:46},gMir);
+el('rect',{x:-PX*HM,y:-10,width:PX*HM*2,height:10,fill:'url(#mr)',stroke:'#2c3844','stroke-width':.8},gMir);
+[-1,1].forEach(function(s){el('rect',{x:s*PX*(HM-1)-13,y:-22,width:26,height:14,rx:2,fill:'#3a414b',stroke:'#111'},gMir)});
+/* ray box for the Investigate step */
+var gBox=el('g',{},board);
+el('rect',{x:-17,y:0,width:34,height:54,rx:5,fill:'#20262f',stroke:'#8ea2bd'},gBox);el('rect',{x:-2,y:-5,width:4,height:7,fill:'#ff6a5e'},gBox);el('path',{d:'M-9 16h18M-9 24h18M-9 32h18',stroke:'#59626e','stroke-width':2},gBox);
+/* pins and eye */
+var COL={p1:'#d8392f',p2:'#2f6fd0',p3:'#2c9a63',p4:'#e0a020'},LAB={p1:'P₁',p2:'P₂',p3:'P₃',p4:'P₄'},G={};
+['p1','p2','p3','p4'].forEach(function(k){var mv=k==='p3'||k==='p4',at={};if(mv)at={class:'grab',tabindex:0,role:'button','aria-label':'Pin '+LAB[k]+'. Left and right arrow keys move it sideways.'};
+ var g=el('g',at,board);if(mv)el('circle',{class:'hot',r:27},g);
+ el('line',{x1:0,y1:0,x2:13,y2:6,stroke:'#000','stroke-opacity':.25,'stroke-width':3},g);
+ el('circle',{r:2,fill:'#222'},g);G[k]={g:g,h:el('circle',{r:6.5,fill:COL[k],stroke:'#222','stroke-width':.7},g)};
+ txt(g,k==='p1'||k==='p2'?-19:21,-6,LAB[k],{fill:'#222','font-weight':800,'font-size':15})});
+var gEye=el('g',{class:'grab',tabindex:0,role:'button','aria-label':'Your eye. Left and right arrow keys move it.'},board);
+el('circle',{class:'hot',r:30},gEye);
+el('g',{},gEye).innerHTML='<path d="M-21 0Q0 -17 21 0Q0 17 -21 0Z" fill="#fff" stroke="#e8cc6a" stroke-width="2"/><circle r="8" cy="-2" fill="#5b3a1e"/><circle r="3.6" cy="-3.5" fill="#000"/><circle r="1.6" cx="-2" cy="-6" fill="#fff"/>';
+var eyeT=el('g',{'pointer-events':'none'},board); // caption on its own dark tag, always above and to the right of the eye
+el('rect',{x:0,y:0,width:70,height:23,rx:7,fill:'#141c28',stroke:'#e8cc6a','stroke-width':1},eyeT);txt(eyeT,35,16,'your eye',{fill:'#ffe08a','font-size':14,'font-weight':700});
+
+/* ───────── the view panel ───────── */
+var V=$('view'),VC=180,VH=150,HX=40,HY=12;
+function clearV(h){V.innerHTML='';V.setAttribute('viewBox','0 0 360 '+h)}
+function cam(){var f=S.p.eye*D2R,ex=DEYE*Math.sin(f),ey=DEYE*Math.cos(f);
+ return function(x,y,z){var dx=x-ex,dy=y-ey,dep=-dx*Math.sin(f)-dy*Math.cos(f),lat=dx*Math.cos(f)-dy*Math.sin(f);if(dep<.5)dep=.5;
+  return {x:VC+HX*Math.atan(lat/dep)/D2R,y:VH+HY*Math.atan((EYEH-z)/dep)/D2R,d:dep}}}
+function throughMirror(px,py){ // does the straight line eye → image point cross the mirror strip?
+ var f=S.p.eye*D2R,ex=DEYE*Math.sin(f),ey=DEYE*Math.cos(f),e=S.eps*D2R,ux=Math.cos(e),uy=-Math.sin(e),nx=Math.sin(e),ny=Math.cos(e);
+ var a=ex*nx+ey*ny,b=px*nx+py*ny;if(a<=0||b>=0)return false;var t=a/(a-b),x=ex+t*(px-ex),y=ey+t*(py-ey);return Math.abs(x*ux+y*uy)<=HM}
+function drawSight(){clearV(290);var P=cam(),i=S.ang[S.ray],ft=refl(i,S.eps),e=S.eps*D2R;
+ el('defs',{},V).innerHTML='<linearGradient id="vb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26303d"/><stop offset="1" stop-color="#3d4957"/></linearGradient><linearGradient id="vp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc8b4"/><stop offset="1" stop-color="#f6f1e2"/></linearGradient><linearGradient id="vm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9db2"/><stop offset="1" stop-color="#a9bfcc"/></linearGradient><linearGradient id="vs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6672"/><stop offset=".4" stop-color="#eef2f6"/><stop offset="1" stop-color="#525b66"/></linearGradient><clipPath id="vc"><rect width="360" height="290"/></clipPath>';
+ var g=el('g',{'clip-path':'url(#vc)'},V);el('rect',{width:360,height:290,fill:'url(#vb)'},g);
+ var mx=HM*Math.cos(e),my=-HM*Math.sin(e),fl=P(-mx,-my,0),fr=P(mx,my,0),tl=P(-mx,-my,5.5),tr=P(mx,my,5.5);
+ var far=P(0,-2,0);el('rect',{y:far.y,width:360,height:290-far.y,fill:'url(#vp)'},g);
+ var mp=[fl,fr,tr,tl].map(function(q){return q.x.toFixed(1)+','+q.y.toFixed(1)}).join(' ');
+ el('polygon',{points:mp,fill:'url(#vm)'},g);
+ var cp=el('clipPath',{id:'vmc'},V);el('polygon',{points:mp},cp);
+ var gi=el('g',{'clip-path':'url(#vmc)'},g);
+ var hor=P(0,-14,0);el('rect',{x:0,y:hor.y,width:360,height:290,fill:'#e4dfcf',opacity:.55},gi);
+ function ln(par,f,a,b,c,w,o){var p='',k;for(k=0;k<=12;k++){var d=a+(b-a)*k/12,q=P(d*Math.sin(f*D2R),d*Math.cos(f*D2R),0);p+=(k?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1)}el('path',{d:p,stroke:c,'stroke-width':w,fill:'none',opacity:o},par)}
+ ln(gi,ft,0,-14,'#555',1.4,.8);               // image of the ruled incident ray
+ ln(g,0,0,15,'#333',1.5,.8);                    // the normal on the sheet
+ el('path',{d:'M'+fl.x+' '+fl.y+'L'+fr.x+' '+fr.y,stroke:'#1f2933','stroke-width':2},g);
+ el('path',{d:'M'+tl.x+' '+tl.y+'L'+tr.x+' '+tr.y,stroke:'#dfeefa','stroke-width':2.5},g);
+ var lbl=[];
+ function pin(par,k,f,d,img){var x=d*Math.sin(f*D2R),y=d*Math.cos(f*D2R);if(img&&!throughMirror(x,y))return null;
+  var a=P(x,y,0),b=P(x,y,PINH),w=HX*(.07/a.d)/D2R,off=HX*((img?-1:1)*S.lean[k]/a.d)/D2R,hr=HX*(.085/a.d)/D2R,hx=b.x+off;
+  if(a.x<-12||a.x>372)return a.x<0?'l':'r';
+  el('path',{d:'M'+(a.x-w/2)+' '+a.y+'L'+(hx-w/2)+' '+b.y+'L'+(hx+w/2)+' '+b.y+'L'+(a.x+w/2)+' '+a.y+'Z',fill:'url(#vs)',stroke:'#3a414b','stroke-width':.5},par);
+  el('ellipse',{cx:a.x,cy:a.y,rx:w*.9,ry:Math.max(1.4,w*.3),fill:'#222',opacity:.75},par);
+  el('ellipse',{cx:hx,cy:b.y,rx:hr,ry:Math.max(5,hr*.75),fill:COL[k],stroke:'#1b1b1b','stroke-width':.6},par);
+  lbl.push({k:k,x:hx,y:b.y,r:hr,fx:a.x,fy:a.y,t:LAB[k]+(img?'′':''),w:img?27:22});return 'in'}
+ var o1=pin(gi,'p1',ft,-S.d1,true),o2=pin(gi,'p2',ft,-DP2,true),o3=pin(g,'p3',S.p.p3,DP3),o4=pin(g,'p4',S.p.p4,DP4);
+ function out(o,t,y){if(o==='l')txt(g,8,y,'◀ '+t,{'text-anchor':'start','font-size':15,'font-weight':700,fill:'#ffe08a',stroke:'#10161e','stroke-width':3,'paint-order':'stroke'});if(o==='r')txt(g,352,y,t+' ▶',{'text-anchor':'end','font-size':15,'font-weight':700,fill:'#ffe08a',stroke:'#10161e','stroke-width':3,'paint-order':'stroke'})}
+ out(o3,'P₃',26);out(o4,'P₄',48);if(o1==='l'||o1==='r')out(o1,'P₁′',70);if(o2==='l'||o2==='r')out(o2,'P₂′',92);
+ /* pin labels: of each pair the left pin is named on its left and the right pin on its right; then each label takes the nearest place that is clear of the other labels and heads */
+ var used=[];[[o3,26],[o4,48],[o1,70],[o2,92]].forEach(function(q){if(q[0]==='l')used.push([4,q[1]-14,56,q[1]+5]);if(q[0]==='r')used.push([304,q[1]-14,356,q[1]+5])});
+ function cut(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
+ function mate(q){var o={p1:'p2',p2:'p1',p3:'p4',p4:'p3'}[q.k];return lbl.filter(function(z){return z.k===o})[0]}
+ lbl.forEach(function(q){var m=mate(q),pr=m&&Math.abs(m.x-q.x)>1?q.x>m.x:(q.k==='p1'||q.k==='p4'),best=null;
+  [pr,!pr].forEach(function(rt,si){[0,-18,18,-36,36].forEach(function(dy){var x0=clamp(rt?q.x+q.r+5:q.x-q.r-5-q.w,4,354-q.w),y0=q.y+5+dy,bb=[x0-2,y0-13,x0+q.w+2,y0+5],c=si*12+Math.abs(dy)/3;
+   used.forEach(function(u){if(cut(bb,u))c+=200});
+   lbl.forEach(function(z){if(cut(bb,[z.x-z.r,z.y-6,z.x+z.r,z.y+6]))c+=60;else if(z!==q&&cut(bb,[Math.min(z.x,z.fx)-1,z.y,Math.max(z.x,z.fx)+1,z.fy]))c+=5});
+   if(!best||c<best.c)best={c:c,x:x0,y:y0,b:bb}})});
+  used.push(best.b);txt(g,best.x,best.y,q.t,{'text-anchor':'start','font-size':15,'font-weight':800,fill:'#fff',stroke:'#10161e','stroke-width':3,'paint-order':'stroke'})});
+if(!o1&&!o2)txt(g,180,281,'Images not visible from here: move your eye',{'font-size':14,'font-weight':700,fill:'#ffe08a',stroke:'#10161e','stroke-width':3,'paint-order':'stroke'})}
+function drawEnds(){clearV(300);el('rect',{width:360,height:300,fill:'#f4efdf'},V);
+ var mmpx=18;[[-1,'Left end (M side)',0],[1,'Right end (M′ side)',152]].forEach(function(a,n){var id='ce'+n;el('clipPath',{id:id},V).innerHTML='<rect x="0" y="'+a[2]+'" width="360" height="146"/>';
+  var g=el('g',{'clip-path':'url(#'+id+')'},V),y0=a[2]+78;el('rect',{y:a[2],width:360,height:146,fill:'#f8f4e6'},g);
+  var s=a[0],e=S.eps*D2R,yE=y0-s*HM*10*Math.sin(e)*mmpx,sl=-Math.tan(e),xe=s<0?110:250; // end of the strip, zoomed
+  var xo=s<0?360:0,y1=yE,y2=yE+(xo-xe)*sl;
+  el('polygon',{points:xe+','+y1+' '+xo+','+y2+' '+xo+','+(y2-46)+' '+xe+','+(y1-46),fill:'#8fb0c6',stroke:'#2c3844'},g);
+  el('line',{x1:xe,y1:y1,x2:xo,y2:y2,stroke:'#0d3a5c','stroke-width':3.5},g);
+  el('line',{x1:0,x2:360,y1:y0,y2:y0,stroke:'#b3261e','stroke-width':2},g);
+  var rx=s<0?26:334,p='';for(var k=-3;k<=3;k++)p+='M'+(rx-9)+' '+(y0+k*mmpx)+'h18';el('path',{d:p,stroke:'#333','stroke-width':1.3},g);txt(g,rx,y0-3.4*mmpx,'mm',{'font-size':14,fill:'#333'});
+  el('rect',{x:100,y:a[2]+121,width:160,height:23,rx:6,fill:'#fffdf4',stroke:'#b9b097'},g);txt(g,180,a[2]+137,a[1],{'font-size':15,'font-weight':700,fill:'#222',stroke:'#f8f4e6','stroke-width':4,'paint-order':'stroke'});
+  txt(g,s<0?62:298,y0-6,s<0?'M':'M′',{'font-size':16,'font-weight':800,fill:'#b3261e'})});
+ el('rect',{y:146,width:360,height:6,fill:'#101a2b'},V)}
+function drawProt(val,side,name){clearV(190);el('rect',{width:360,height:190,fill:'#f8f4e6'},V);
+ if(val==null){txt(V,180,95,'Record a reflected ray in Step 2 first',{'font-size':16,fill:'#555'});return}
+ var dir=side==='i'?-1:1,k=24,y=44;                 // px per degree; arc straightened
+ el('rect',{x:0,y:y,width:360,height:104,fill:'#cfe6f3',opacity:.85},V);el('line',{x1:0,x2:360,y1:y,y2:y,stroke:'#27475c','stroke-width':1.6},V);
+ var p='';for(var a=Math.floor(val-8);a<=Math.ceil(val+8);a++){if(a<0||a>180)continue;var x=180+dir*(a-val)*k,h=a%10===0?34:a%5===0?25:15;p+='M'+x.toFixed(1)+' '+y+'v'+h;
+  if(a%10===0&&x>=20&&x<=340){txt(V,x,y+56,a,{'font-size':21,'font-weight':800,fill:'#12222e'});txt(V,x,y+84,180-a,{'font-size':17,'font-weight':600,fill:'#9a3a2c'})}}
+ el('path',{d:p,stroke:'#12222e','stroke-width':1.5},V);
+ el('line',{x1:180,x2:180,y1:0,y2:y+37,stroke:S.mode==='inv'?'#d8392f':'#1d1d1d','stroke-width':2.4},V);
+ txt(V,188,20,name,{'font-size':15,'font-weight':700,fill:'#222','text-anchor':'start'});
+ txt(V,180,176,dir<0?'90° (mirror) ◀   outer scale in black   ▶ normal 0°':'normal 0° ◀   outer scale in black   ▶ 90° (mirror)',{'font-size':14,fill:'#333'})}
+
+/* ───────── board rendering ───────── */
+function protractor(g,side){var s=side==='i'?-1:1,R=PX*RPRO,h='';
+ el('path',{d:'M'+OX+' '+(OY+R)+'A'+R+' '+R+' 0 0 '+(s>0?0:1)+' '+OX+' '+(OY-R<4?OY-R:OY-R)+'Z',fill:'#bfe0f2','fill-opacity':.5,stroke:'#27475c','stroke-width':1.2},g);
+ for(var a=0;a<=125;a++){var L=a%10===0?.62:a%5===0?.45:.26;h+='M'+bx(s*a,RPRO)+' '+by(s*a,RPRO)+'L'+bx(s*a,RPRO-L)+' '+by(s*a,RPRO-L)}
+ el('path',{d:h,stroke:'#12222e','stroke-width':.8},g);var inv=S.mode==='inv';for(a=0;a<=(inv?100:110);a+=10){var ro=inv&&a>=90?RPRO+.75:RPRO-1.15;txt(g,bx(s*a,ro),by(s*a,ro)+(inv&&a===90?17:5),a,{fill:'#12222e','font-size':13.5,'font-weight':700})}
+ el('circle',{cx:OX,cy:OY,r:3.5,fill:'none',stroke:'#b3261e','stroke-width':1.5},g)}
+function curRow(){return S.rows[S.cur]||null}
+function render(){var m=S.mode,i=S.ang[S.ray],e=m==='inv'?S.th:S.eps,ft=refl(i,S.eps);
+ sheetNo.textContent='Sheet '+S.sheet;gRay.innerHTML='';gPath.innerHTML='';gPro.innerHTML='';
+ var row=m==='mea'?curRow():null,act=m==='inv'?INVRAY:m==='mea'?(row?row.ray:-1):S.ray;
+ S.ang.forEach(function(a,n){var on=n===act;el('line',{x1:OX,y1:OY,x2:bx(-a,14.2),y2:by(-a,14.2),stroke:on?'#1d1d1d':'#8d8672','stroke-width':on?1.8:.9},gRay);
+  var wide=a>56;txt(gRay,bx(-a,wide?13.6:15.1),by(-a,wide?13.6:15.1)+(wide?-9:5),n+1,{fill:on?'#b3261e':'#6b6452','font-weight':on?800:600,'font-size':on?17:14})});
+ txt(gRay,OX+((m==='mea'&&S.side==='r')||m==='inv'?-13:13),OY+(m==='inv'?-17:m==='mea'?-8:19),'O',{fill:'#222','font-weight':800,'font-size':14});
+ gMir.style.display=m==='mea'?'none':'';gMir.setAttribute('transform','translate('+OX+','+OY+') rotate('+(-e)+')');
+ var pins=m==='pin';['p1','p2','p3','p4'].forEach(function(k){G[k].g.style.display=pins?'':'none'});
+ gEye.style.display=eyeT.style.display=pins?'':'none';gBox.style.display=m==='inv'?'':'none';
+ if(pins){[['p1',-i,S.d1],['p2',-i,DP2],['p3',S.p.p3,DP3],['p4',S.p.p4,DP4]].forEach(function(a){G[a[0]].g.setAttribute('transform','translate('+bx(a[1],a[2]).toFixed(1)+','+by(a[1],a[2]).toFixed(1)+')')});
+  ['p3','p4'].forEach(function(k){G[k].h.setAttribute('stroke-width',S.sel===k?3:.7)});
+  var x=bx(S.p.eye,DEYE),y=by(S.p.eye,DEYE);gEye.setAttribute('transform','translate('+x+','+y+') rotate('+(-S.p.eye)+')');eyeT.setAttribute('transform','translate('+Math.min(x+26,746).toFixed(1)+','+(y-49).toFixed(1)+')');
+  el('line',{x1:OX,y1:OY,x2:bx(S.p.eye,DEYE-1),y2:by(S.p.eye,DEYE-1),stroke:'#8a6d00','stroke-width':1,'stroke-dasharray':'2 7',opacity:.8},gPath);
+  if(S.pth){beam(-i,S.d1,0);beam(ft,0,20);el('line',{x1:OX,y1:OY,x2:bx(ft,-2.6),y2:by(ft,-2.6),stroke:'#e07a10','stroke-width':1.6,'stroke-dasharray':'5 5'},gPath)}}
+ if(m==='mea'&&row){var l=lineFrom(row.p3,row.p4),u=Math.sqrt(l.d[0]*l.d[0]+l.d[1]*l.d[1]),T=(14-DP3)/u,X=OX+PX*(l.a[0]+T*l.d[0]),Y=OY+PX*(l.a[1]+T*l.d[1]);
+  protractor(gPro,S.side);
+  el('line',{x1:OX+PX*l.x0,y1:OY,x2:X,y2:Y,stroke:'#1d1d1d','stroke-width':1.8},gPro);el('line',{x1:OX,y1:OY,x2:bx(-S.ang[row.ray],14.2),y2:by(-S.ang[row.ray],14.2),stroke:'#1d1d1d','stroke-width':1.8},gPro);
+  [['P₃',row.p3,DP3],['P₄',row.p4,DP4],['P₁',-S.ang[row.ray],row.d1],['P₂',-S.ang[row.ray],DP2]].forEach(function(a){el('circle',{cx:bx(a[1],a[2]),cy:by(a[1],a[2]),r:3,fill:'#fff',stroke:'#1d1d1d','stroke-width':1.4},gPro);if(a[2]>RPRO+.4)txt(gPro,bx(a[1],a[2])+(a[1]<0?-17:18),by(a[1],a[2])-5,a[0],{fill:'#222','font-weight':700})});
+  txt(gPro,bx(-S.ang[row.ray],12.6)+(row.d1>11?22:-4),by(-S.ang[row.ray],12.6)-(row.d1>11?-18:12),'',{})}
+ if(m==='inv'){var q=S.ang[INVRAY],f2=refl(q,S.th);protractor(gPro,'r');gBox.setAttribute('transform','translate('+bx(-q,14)+','+by(-q,14)+') rotate('+q+')');
+  beam(-q,14,0,'#e0281c');beam(f2,0,16,'#e0281c');
+  if(S.th){el('line',{x1:OX,y1:OY,x2:bx(S.th,15.5),y2:by(S.th,15.5),stroke:'#1a5fb4','stroke-width':1.4,'stroke-dasharray':'6 5'},gPro);txt(gPro,bx(S.th,16.4)+(S.th>0?12:-12),by(S.th,16.4),'new normal',{fill:'#1a5fb4','font-weight':700,'text-anchor':S.th>0?'start':'end'})}}
+ paintPanel()}
+function beam(f,a,b,c){el('line',{x1:bx(f,a),y1:by(f,a),x2:bx(f,b),y2:by(f,b),stroke:c||'#e07a10','stroke-width':2.6,opacity:.85},gPath)}
+function paintPanel(){var m=S.mode,h='';
+ if(m==='mir'){$('vTitle').textContent='Close-up of both ends of the mirror';drawEnds();$('vCap').innerHTML='The <b>red line</b> is MM′ on the sheet. The <b>dark blue edge</b> is the reflecting face of the mirror. Turn the mirror until the edge sits on the line at <b>both</b> ends.';
+  h='Helper: the mirror is turned '+Math.abs(S.eps).toFixed(1)+'° from MM′.'}
+ if(m==='pin'){$('vTitle').textContent='What your eye sees in the mirror';drawSight();$('vCap').innerHTML='P₁′ and P₂′ are the <b>images</b> of P₁ and P₂. P₃ and P₄ stand in front of the mirror. Judge the line by the <b>feet</b>; the heads may lean. Sideways gaps are drawn magnified.';
+  $('d1v').textContent=S.d1+' cm';h='Helper: your eye is at '+S.p.eye.toFixed(1)+'°, P₃ at '+S.p.p3.toFixed(1)+'° and P₄ at '+S.p.p4.toFixed(1)+'° from the normal.'}
+ if(m==='mea'){var r=curRow(),v=r?(S.side==='i'?S.ang[r.ray]:r.tr):null;$('vTitle').textContent='Protractor edge, close-up ('+(S.side==='i'?'incident':'reflected')+' ray)';drawProt(v,S.side,S.side==='i'?'incident ray':'reflected ray');
+  $('vCap').innerHTML='The centre of the protractor is on O and its zero line is on the <b>normal</b>. Read the <b>black</b> scale, which starts from 0° at the normal. The smallest division is 1°; estimate to the nearest half-degree.';h=r?'Helper: this ray is at '+v.toFixed(1)+'° from the normal.':''}
+ if(m==='inv'){var f=refl(S.ang[INVRAY],S.th);$('vTitle').textContent='Protractor edge, close-up (reflected ray)';drawProt(f,'r','reflected ray');$('vCap').innerHTML='The protractor stays fixed, with its zero line on the <b>first</b> normal ON. So this reading tells you the direction of the reflected ray, not the new ∠r.';
+  $('thV').textContent=(S.th>0?'+':S.th<0?'−':'')+Math.abs(S.th)+'°'+(S.th?' ('+turnDir(S.th).trim()+')':'');h='Helper: reflected ray at '+f.toFixed(1)+'° from ON.'}
+ V.setAttribute('aria-label',$('vTitle').textContent);
+ var H=$('help');H.hidden=!S.hlp||!h;H.textContent=h}
+
+/* ───────── controls ───────── */
+function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+function chips(box,label,items,cur,fn){var b=$(box);b.innerHTML=label?'<span>'+label+'</span>':'';items.forEach(function(it){var c=document.createElement('button');c.type='button';c.className='chip'+(it[0]===cur?' on':'');c.setAttribute('aria-pressed',it[0]===cur);c.textContent=it[1];c.onclick=function(){fn(it[0]);var again=$(box).querySelector('.chip.on');if(again)again.focus({preventScroll:true})};b.appendChild(c)})}
+var TASK={mir:'<b>Step 1.</b> The mirror has been put down carelessly. Turn it until its reflecting face lies exactly on MM′ at <b>both</b> ends, then press “Check the mirror line”.',
+ pin:'<b>Step 2.</b> Choose a ray. <b>(a)</b> Move your <b>eye</b> until the images P₁′ and P₂′ are one behind the other. <b>(b)</b> Move <b>P₃</b> until it hides both images. <b>(c)</b> Move <b>P₄</b> until it hides P₃ as well. Then record. Do 5 different rays, and repeat one with P₁ at a new distance.',
+ mea:'<b>Step 3.</b> The mirror and pins are gone; P₄P₃ has been joined and extended to the mirror line. Read ∠i on the incident side and ∠r on the reflected side, then save both.',
+ inv:'<b>Investigate.</b> A ray box now sends a thin beam along Ray '+(INVRAY+1)+' and does not move. Record the direction of the reflected ray with the mirror on MM′ (0°). Then turn the <b>mirror</b> and record at least two more.'};
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+ $('cMir').hidden=m!=='mir';$('cPin').hidden=m!=='pin';$('cMea').hidden=m!=='mea';$('cInv').hidden=m!=='inv';$('task').innerHTML=TASK[m];
+ $('cTitle').textContent={mir:'Turn the mirror',pin:'Move your eye and the pins',mea:'Read and save',inv:'Turn the mirror'}[m];
+ if(m==='mea'&&!curRow())S.cur=S.rows.length-1;
+ say('');paintSel();render();scrollTo2()}
+function paintSel(){var m=S.mode;$('rayRow').hidden=m!=='pin';
+ if(m==='pin'){chips('rayRow','Incident ray:',S.ang.map(function(_,n){var c=S.rows.filter(function(r){return r.ray===n}).length;return [n,'Ray '+(n+1)+(c?' ✓'+(c>1?' ×'+c:''):'')]}),S.ray,function(n){if(n!==S.ray){S.ray=n;loosePins();save()}paintSel();render();scrollTo2();say('')});
+  chips('sel','Move:',[['eye','Eye'],['p3','Pin P₃'],['p4','Pin P₄']],S.sel,function(k){S.sel=k;paintSel();render();scrollTo2()})}
+ if(m==='mea'){chips('rowSel',S.rows.length?'Reading:':'No readings yet. Record a ray in Step 2.',S.rows.map(function(r,n){return [n,(n+1)+' (Ray '+(r.ray+1)+')'+(r.i!==''&&r.r!==''?' ✓':'')]}),S.cur,function(n){S.cur=n;S.side='i';paintSel();render();say('')});
+  chips('sideSel','Protractor on:',[['i','Incident side'],['r','Reflected side']],S.side,function(k){S.side=k;paintSel();render();scrollTo2()});
+  var r=curRow();$('inI').value=r?r.i:'';$('inR').value=r?r.r:''}}
+function scrollTo2(){var b=$('scr');if(b.scrollWidth<=b.clientWidth+4)return;var x=S.mode==='pin'?{eye:bx(S.p.eye,DEYE)-60,p3:bx(S.p.p3,DP3),p4:bx(S.p.p4,DP4)+45}[S.sel]:S.mode==='mea'&&S.side==='i'?OX-70:S.mode==='mir'?OX:OX+90;
+ b.scrollLeft=x/820*b.scrollWidth-b.clientWidth/2}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function turn(d){S.eps=r1(clamp(S.eps+d,-8,8));S.eps=Math.round(S.eps*10)/10;save();render()}
+/* clockwise on the screen = SVG angle up = the mirror's normal swings to the incident side = eps down */
+$('nMir').onclick=function(e){var b=e.target.closest('button');if(b){turn(-parseFloat(b.dataset.d));say('')}};
+$('chkMir').onclick=function(){var a=Math.abs(S.eps);if(a<=TOLE-.1)say('✓ The reflecting face lies on MM′ at both ends. Go to Step 2.','ok');
+ else say('✗ Not on the line yet: the left end is '+(S.eps>0?'in front of':'behind')+' MM′ and the right end is '+(S.eps>0?'behind':'in front of')+' it. Turn the mirror '+(S.eps>0?'clockwise ↻':'anticlockwise ↺')+(a<1.2?' a little.':'.'),'bad')};
+function mv(k,v){S.p[k]=Math.round(clamp(v,3,k==='eye'?80:84)*10)/10;save();render()}
+$('nPin').onclick=function(e){var b=e.target.closest('button');if(!b)return;mv(S.sel,S.p[S.sel]+parseFloat(b.dataset.d));scrollTo2()};
+function setD(d){S.d1=clamp(S.d1+d,7,13);save();render();say(S.d1===7?'P₁ is as near to P₂ as it should be.':S.d1===13?'P₁ is at the end of the ruled line.':'')}
+$('d1m').onclick=function(){setD(-1)};$('d1p').onclick=function(){setD(1)};
+var drag=null;function pt(e){var p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(board.getScreenCTM().inverse());return Math.atan2(p.x-OX,p.y-OY)/D2R}
+[['eye',gEye],['p3',G.p3.g],['p4',G.p4.g]].forEach(function(a){var k=a[0],g=a[1];
+ g.addEventListener('pointerdown',function(e){S.sel=k;drag={k:k,o:pt(e)-S.p[k]};g.classList.add('drag');g.setPointerCapture(e.pointerId);paintSel();render();e.preventDefault()});
+ g.addEventListener('pointermove',function(e){if(drag&&drag.k===k)mv(k,pt(e)-drag.o)});
+ ['pointerup','pointercancel'].forEach(function(n){g.addEventListener(n,function(){drag=null;g.classList.remove('drag')})});
+ g.addEventListener('focus',function(){if(S.sel!==k){S.sel=k;paintSel();render()}});
+ g.addEventListener('keydown',function(e){var d=e.shiftKey?1:.1;if(e.key==='ArrowLeft')d=-d;else if(e.key!=='ArrowRight')return;mv(k,S.p[k]+d);e.preventDefault()})});
+function mAng(e){var p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(board.getScreenCTM().inverse());var x=p.x-OX,y=p.y-OY;if(x<0){x=-x;y=-y}return -Math.atan2(y,Math.max(x,20))/D2R}
+gMir.addEventListener('pointerdown',function(e){drag={k:'m',o:mAng(e)-(S.mode==='inv'?S.th:S.eps)};gMir.setPointerCapture(e.pointerId);e.preventDefault()});
+gMir.addEventListener('pointermove',function(e){if(!drag||drag.k!=='m')return;var v=mAng(e)-drag.o;if(S.mode==='mir'){S.eps=Math.round(clamp(v,-8,8)*5)/5;save();render()}else if(S.mode==='inv'){S.th=Math.round(clamp(v,-5,15));render()}});
+['pointerup','pointercancel'].forEach(function(n){gMir.addEventListener(n,function(){drag=null})});
+gMir.addEventListener('keydown',function(e){var s=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!s)return;if(S.mode==='mir')turn(s*(e.shiftKey?1:.2));else if(S.mode==='inv'){S.th=clamp(S.th+s,-5,15);render()}e.preventDefault()});
+$('hlp').onchange=function(){S.hlp=this.checked;render()};$('pth').onchange=function(){S.pth=this.checked;render();if(S.pth&&S.mode!=='pin')say('The ray path is drawn in Step 2.','ok')};
+$('newSheet').onclick=function(){var b=this;if(S.rows.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear readings';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New sheet'},3500);return}
+ delete b.dataset.sure;b.textContent='↺ New sheet';fresh();showFb([]);renderTable();renderInv();setMode('mir');say('A new sheet is on the board, with new angles. Start again from Step 1.','ok')};
+
+$('recBtn').onclick=function(){
+ if(b4count()<5){say('✗ First finish “Before you start” above the board: tick the three checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return}
+ var i=S.ang[S.ray],ft=refl(i,S.eps);
+ if(S.rows.length>=12){say('✗ Twelve readings is plenty. Delete one to add another.','bad');return}
+ if(Math.abs(S.p.p4-ft)>4||Math.abs(S.p.p3-ft)>5){say('✗ P₃ and P₄ do not stand in line with the images yet. First line up P₁′ and P₂′ by moving your eye, then bring in P₃ and P₄.','bad');return}
+ var l=lineFrom(S.p.p3,S.p.p4);
+ S.rows.push({ray:S.ray,d1:S.d1,p3:S.p.p3,p4:S.p.p4,e:S.eps,tr:l.r,x0:l.x0,i:'',r:''});S.cur=S.rows.length-1;S.side='i';loosePins();save();renderTable();paintSel();render();
+ say('✓ Reading '+S.rows.length+' drawn (Ray '+(S.ray+1)+', OP₁ = '+S.d1+' cm). Measure it in Step 3, now or later.','ok')};
+$('saveIR').onclick=function(){var r=curRow();if(!r){say('✗ Record a reflected ray in Step 2 first.','bad');return}
+ var a=$('inI').value.trim().replace('°',''),b=$('inR').value.trim().replace('°','');if(a===''||b===''||isNaN(+a)||isNaN(+b)){say('✗ Type both angles in degrees, for example 34.5.','bad');return}
+ r.i=a;r.r=b;r.c='';save();renderTable();paintSel();var n=-1;S.rows.forEach(function(q,k){if(n<0&&(q.i===''||q.r===''))n=k});
+ say('✓ Saved as reading '+(S.cur+1)+'. '+(n>=0?'Next, measure reading '+(n+1)+'.':'Go to Step 2 for another ray, or press “Check my table” below.'),'ok')};
+
+/* ───────── table and check ───────── */
+var tb=$('tb');
+function nums(r){var a=parseFloat(r.i),b=parseFloat(r.r);return r.i===''||r.r===''||isNaN(a)||isNaN(b)?null:{i:a,r:b,d:b-a,ray:r.ray,d1:r.d1}}
+function judge(r){var m=[],ti=S.ang[r.ray],ft=refl(ti,r.e),okI=Math.abs(parseFloat(r.i)-ti)<=TOLREAD,okR=Math.abs(parseFloat(r.r)-r.tr)<=TOLREAD;
+ function why(v,t,n){v=parseFloat(v);if(isNaN(v))return n+' is missing';if(Math.abs(90-2*t)>8&&Math.abs(v-(90-t))<=1.5)return n+' was measured from the mirror surface; measure it from the normal';if(Math.abs(v-(180-t))<=1.5)return n+' was read on the wrong (red) scale; use the one that starts from 0° at the normal';return 're-read '+n+' on the protractor, counting from 0° at the normal'}
+ if(!okI)m.push(why(r.i,ti,'∠i'));if(!okR)m.push(why(r.r,r.tr,'∠r'));
+ if(Math.abs(r.e)>TOLE)m.push('the mirror was not on MM′ when this ray was taken, so the reflected ray was turned; correct Step 1 and take it again');
+ if(Math.abs(r.p3-ft)>TOL3||Math.abs(r.p4-ft)>TOL4)m.push('P₃ and P₄ were not exactly in line with the images; sight them again');
+ return {okI:okI,okR:okR,m:m}}
+function goodIdx(){var a=[];S.rows.forEach(function(r,n){if(nums(r)&&!judge(r).m.length)a.push(n)});return a}
+function good(){return goodIdx().map(function(n){var c=nums(S.rows[n]);c.n=n+1;return c})}
+function rays(g){var o={};g.forEach(function(c){o[c.ray]=1});return Object.keys(o).length}
+function pair(g){var best=null;g.forEach(function(a){g.forEach(function(b){if(a.ray===b.ray&&b.d1-a.d1>=3&&(!best||b.d1-a.d1>best[1].d1-best[0].d1))best=[a,b]})});return best}
+function ready(g){return rays(g)>=5&&!!pair(g)}
+function sg(x){return (x>0.04?'+':x<-0.04?'−':'')+Math.abs(x).toFixed(1)}
+function renderTable(){tb.innerHTML='';
+ if(!S.rows.length)tb.innerHTML='<tr><td colspan="8" class="note" style="padding:16px">No readings yet. Set the mirror in Step 1, then fix the pins in Step 2 and press “Draw the reflected ray”.</td></tr>';
+ S.rows.forEach(function(r,n){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(n+1)+'</td><td>'+(r.ray+1)+'</td><td class="n">'+r.d1+'</td><td><input data-k="i" inputmode="decimal" aria-label="Reading '+(n+1)+', angle of incidence"></td><td><input data-k="r" inputmode="decimal" aria-label="Reading '+(n+1)+', angle of reflection"></td><td class="n df"></td><td class="ck">'+(r.c||'–')+'</td><td><button class="del" type="button" aria-label="Delete reading '+(n+1)+'">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(q){q.value=r[q.dataset.k];q.oninput=function(){r[q.dataset.k]=q.value.trim().replace('°','');r.c='';tr.querySelector('.ck').textContent='–';q.classList.remove('bad','good');df();save();after()}});
+  function df(){var c=nums(r);tr.querySelector('.df').textContent=c?sg(c.d):'–'}df();
+  tr.querySelector('.del').onclick=function(){S.rows.splice(n,1);S.cur=S.rows.length-1;save();renderTable();paintSel();render()};tb.appendChild(tr)});
+ after()}
+function after(){var g=good();$('nObs').textContent=rays(g)+' / 5 rays · repeat '+(pair(g)?'✓':'✗');drawGraph();renderResult()}
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+$('check').onclick=function(){if(!S.rows.length){showFb(['✗ Record some readings first (Steps 1 to 3).']);return}
+ var fb=[],trs=tb.querySelectorAll('tr');S.rows.forEach(function(r,n){var j=judge(r),q=trs[n].querySelectorAll('input');q[0].classList.toggle('bad',!j.okI);q[0].classList.toggle('good',j.okI);q[1].classList.toggle('bad',!j.okR);q[1].classList.toggle('good',j.okR);
+  r.c=j.m.length?'✗':'✓';trs[n].querySelector('.ck').textContent=r.c;trs[n].classList.toggle('flag',!!j.m.length);if(j.m.length)fb.push('✗ Reading '+(n+1)+': '+j.m.join('; ')+'.')});save();
+ var g=good(),k=rays(g);if(k<5)fb.push('You have '+k+' of 5 different rays measured correctly.');
+ if(!pair(g))fb.push('Repeat any one ray with P₁ at least 3 cm nearer or farther (for example, OP₁ = 8 cm and 13 cm).');
+ if(!fb.length)fb.push('✓ Every reading is correct, and the pins were in line each time. See your graph and result below.');else if(g.length)fb.push('✓ '+g.length+' correct reading'+(g.length>1?'s':'')+' so far.');showFb(fb)};
+
+/* ───────── graph ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+var FIT=null;
+function fitLine(g){var n=g.length,mx=0,my=0,a=0,b=0;g.forEach(function(c){mx+=c.i/n;my+=c.r/n});g.forEach(function(c){a+=(c.i-mx)*(c.r-my);b+=(c.i-mx)*(c.i-mx)});var m=a/b;return {m:m,c:my-m*mx}}
+function drawGraph(){var g=good();FIT=rays(g)>=5?fitLine(g):null;var c=$('g1'),w=Math.max(280,c.getBoundingClientRect().width||560),d=window.devicePixelRatio||1;paintGraph(c,w,w*.82,d,g,{t:css('--text')||'#222',m:css('--muted')||'#666',b:css('--border')||'#ddd',r:css('--red')||'#b3261e',l:matchMedia('(prefers-color-scheme:dark)').matches?'#7fb0f0':'#2f62a8'})}
+function paintGraph(c,w,h,d,g,K){c.width=w*d;c.height=h*d;c.style.aspectRatio=w+'/'+h;var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);if(K.bg){x.fillStyle=K.bg;x.fillRect(0,0,w,h)}
+ if(!FIT){x.fillStyle=K.m;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs 5 different rays, read correctly ('+rays(g)+' so far)',w/2,h/2);return}
+ var L=50,B=46,R=14,T=14,W=w-L-R,H=h-T-B,M=80;function X(v){return L+v/M*W}function Y(v){return T+H-v/M*H}
+ x.font='12px Inter, sans-serif';x.lineWidth=1;for(var v=0;v<=M;v+=10){x.strokeStyle=K.b;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),T+H);x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillStyle=K.m;x.textAlign='center';x.fillText(v,X(v),T+H+16);x.textAlign='right';x.fillText(v,L-6,Y(v)+4)}
+ x.strokeStyle=K.t;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=K.t;x.font='600 13px Inter, sans-serif';x.textAlign='center';x.fillText('∠i (degrees)',L+W/2,h-8);x.save();x.translate(14,T+H/2);x.rotate(-Math.PI/2);x.fillText('∠r (degrees)',0,0);x.restore();
+ x.strokeStyle='#b8901a';x.setLineDash([7,6]);x.lineWidth=1.6;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(M),Y(M));x.stroke();x.setLineDash([]);
+ var f=function(a){return FIT.m*a+FIT.c},lo=Math.min.apply(null,g.map(function(c){return c.i})),hi=Math.max.apply(null,g.map(function(c){return c.i}));
+ x.strokeStyle=K.l;x.lineWidth=2.2;x.beginPath();lo=Math.min(lo-4,18);hi=Math.max(hi+4,62);x.moveTo(X(lo),Y(f(lo)));x.lineTo(X(hi),Y(f(hi)));x.stroke();
+ x.strokeStyle=K.r;x.lineWidth=1.4;x.beginPath();x.moveTo(X(20),Y(f(20)));x.lineTo(X(60),Y(f(20)));x.lineTo(X(60),Y(f(60)));x.stroke();
+ x.fillStyle=K.r;x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText('40.0°',X(40),Y(f(20))+16);x.textAlign='left';x.fillText((FIT.m*40).toFixed(1)+'°',X(60)+6,Y(40));
+ g.forEach(function(c){x.fillStyle='#e0b020';x.strokeStyle='#4d3a00';x.lineWidth=1.2;x.beginPath();x.arc(X(c.i),Y(c.r),5,0,7);x.fill();x.stroke()});
+ x.fillStyle=K.t;x.font='700 13px Inter, sans-serif';x.textAlign='left';x.fillText('slope = '+(FIT.m*40).toFixed(1)+' ÷ 40.0 = '+FIT.m.toFixed(2),L+12,T+20)}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawGraph);
+
+/* ───────── result ───────── */
+function uncert(g){if(g.length<3)return null;var d=g.map(function(c){return c.d}),m=d.reduce(function(a,b){return a+b},0)/d.length;return {m:m,u:Math.max(1,Math.round((Math.max.apply(null,d)-Math.min.apply(null,d))/2*10)/10)}}
+function ut(u){return sg(u.m)+' ± '+u.u.toFixed(1)+'°'}
+function renderResult(){var g=good(),u=uncert(g),p=pair(g),ok=ready(g);if(!ok)S.revealed=false;
+ $('rM').textContent=u?sg(u.m)+'°':'—';$('rU').textContent=u?ut(u):'—';$('rS').textContent=FIT?FIT.m.toFixed(2):'—';
+ $('rP').textContent=p?'Ray '+(p[0].ray+1)+': ∠r = '+p[0].r+'° ('+p[0].d1+' cm), '+p[1].r+'° ('+p[1].d1+' cm)':'—';
+ $('trueBox').hidden=!S.revealed;
+ if(S.revealed)$('err').innerHTML=(Math.abs(u.m)<=u.u+1e-9?'✓ The law gives 0°, and 0° lies inside your range '+ut(u)+'.':'✗ The law gives 0°, which lies outside your range '+ut(u)+'. Sight the pins again for the readings with the largest difference.')+' Your slope differs from 1 by '+(Math.abs(FIT.m-1)*100).toFixed(1)+'%.<br>The rays on sheet '+S.sheet+' were ruled at '+S.ang.map(function(a,n){return 'Ray '+(n+1)+': '+a.toFixed(1)+'°'}).join(', ')+'.';else $('err').textContent='';
+ renderExplain()}
+$('reveal').onclick=function(){if(!ready(good())){$('err').textContent='🔒 First measure 5 different rays correctly, and repeat one with P₁ at a new distance. Then press “Check my table”.';return}S.revealed=true;renderResult()};
+
+/* ───────── investigate ───────── */
+$('nInv').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.th=clamp(S.th+parseFloat(b.dataset.d),-5,15);$('inV').value='';render();say(S.th===15||S.th===-5?'That is as far as the mirror turns here.':'')};
+function turnDir(x){return x>0?' anticlockwise':x<0?' clockwise':''}
+function invDone(){return S.inv.length>=3&&S.inv.some(function(q){return q.t===0})}
+$('recInv').onclick=function(){var v=parseFloat($('inV').value),t=refl(S.ang[INVRAY],S.th);if(isNaN(v)){say('✗ Read the reflected ray on the protractor and type the angle.','bad');return}
+ if(Math.abs(v-t)>TOLREAD){say('✗ Re-read the protractor: use the black scale, which starts from 0° at ON.','bad');return}
+ S.inv=S.inv.filter(function(q){return q.t!==S.th});S.inv.push({t:S.th,v:v});S.inv.sort(function(a,b){return a.t-b.t});$('inV').value='';save();renderInv();renderExplain();
+ say(invDone()?'✓ Recorded. Compare the first and last columns, then answer Q4 in “Explain with your own data”.':'✓ Recorded. '+(S.inv.some(function(q){return q.t===0})?'Turn the mirror and record again.':'Record the reading at 0° as well, so that you can find how far the ray turned.'),'ok')};
+function renderInv(){var z=S.inv.filter(function(q){return q.t===0})[0];$('invTb').innerHTML=S.inv.length?S.inv.map(function(q){return '<tr><td class="n">'+(q.t>0?'+':q.t<0?'−':'')+Math.abs(q.t)+'°</td><td class="n">'+q.v+'°</td><td class="n">'+(z?(q.t===0?'0':sg(q.v-z.v))+'°':'–')+'</td></tr>'}).join(''):'<tr><td colspan="3">No readings yet. Begin with the mirror at 0°.</td></tr>'}
+
+/* ───────── Level 2: predict and explain ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[o.dataset.q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PT={p1:{a:'30°',b:'60°',c:'90°'},p2:{a:'become larger',b:'become smaller',c:'stay the same'}};
+function big(g){return g.slice().sort(function(a,b){return b.i-a.i})[0]}
+var EX=[
+ {k:'e1',num:true},
+ {k:'e2',o:{a:'∠r grows when the object pin is farther away',b:'∠r does not depend on the distance of the pin; it depends only on ∠i',c:'∠r depends on the distance, but only for small angles',d:'nothing, because the pin must never be moved'},ans:'b',
+  no:{a:'Any difference between your two values is within about 1° to 2°, the size of ordinary sighting and reading errors, not a trend.',c:'The incident ray is the same line for both distances at every angle, so nothing about the reflection changes.',d:'Moving one thing and keeping the rest the same is exactly how we test whether it matters.'},
+  why:'Both positions of P₁ are on the same incident ray, so ∠i is the same and so is ∠r. The small difference comes from sighting and reading.'},
+ {k:'e3',q:'In a set of real readings, ∠r − ∠i is close to 0° but is seldom exactly 0° every time. The main reason is…',o:{a:'the law is only roughly true for glass mirrors',b:'the mirror absorbs some of the light',c:'small errors in lining up the pins and setting the mirror on MM′, and in reading the protractor',d:'light travels slower after reflection'},ans:'c',
+  no:{a:'The law holds for every smooth reflecting surface. It is the measurement that is not exact.',b:'A mirror does absorb a little light. That makes the image slightly dimmer, but it does not change the angle.',d:'The light stays in air, so its speed does not change on reflection.'},
+  why:'A pin placed 1 mm to the side at P₄ (11 cm from O) already shifts the direction by about 0.5°, and a mirror turned by 0.5° shifts the ray by 1°.'},
+ {k:'e4',inv:true,q:'Investigate: the incident ray was fixed and only the mirror was turned. If the mirror turns through an angle θ, the reflected ray turns through…',o:{a:'θ',b:'2θ',c:'θ/2',d:'0°, because the incident ray did not move'},ans:'b',
+  no:{a:'Look at your table again: compare the first and last columns.',c:'Look at your table again: the ray turned through more than the mirror did.',d:'The incident ray is fixed, but the normal turns with the mirror, so ∠i changes.'},
+  why:'When the mirror turns by θ, the normal also turns by θ, so ∠i and ∠r both change by θ. The reflected ray therefore turns by θ + θ = 2θ.'}];
+function qText(x,g){if(x.k==='e1'){var b=big(g);return 'In reading '+b.n+' you found ∠r = '+b.r+'°. What angle did that <b>reflected ray make with the surface of the mirror</b>?'}
+ if(x.k==='e2'){var p=pair(g);return 'You took Ray '+(p[0].ray+1)+' twice. With P₁ at '+p[0].d1+' cm you got ∠r = '+p[0].r+'°, and with P₁ at '+p[1].d1+' cm you got ∠r = '+p[1].r+'°. This shows that…'}return x.q}
+function exOk(x,g){var a=S.l2[x.k];if(!a)return null;if(x.num)return Math.abs(parseFloat(a)-(90-big(g).r))<=.55;return a===x.ans}
+function renderExplain(){var B=$('exBody'),g=good(),h='',n=0;if(!ready(g)){B.innerHTML='<p class="locked">🔒 This opens after 5 different rays and one repeat have been measured correctly. So far: '+rays(g)+' of 5 rays, repeat '+(pair(g)?'done ✓':'not done ✗')+'.</p>';$('exPill').textContent='0 / 4';return}
+ var b=big(g),p=pair(g),df=Math.abs(p[1].r-p[0].r);
+ h='<div class="pvs"><div class="pv"><b>Prediction 1</b>For a ray at 30° to the mirror surface you said ∠r would be <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your reading '+b.n+': the ray came in at 90° − '+b.i+'° = '+r1(90-b.i)+'° to the mirror, and ∠r was '+b.r+'°, not '+r1(90-b.i)+'°. In the same way, 30° to the mirror means ∠i = 60°, so ∠r = 60°. '+(S.l2.p1==='b'?'✓ Your prediction was right.':'✗ Both angles are measured from the normal, not from the mirror.')+'</div>'+
+ '<div class="pv"><b>Prediction 2</b>You said that with P₁ farther away ∠r would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Ray '+(p[0].ray+1)+' gave '+p[0].r+'° at '+p[0].d1+' cm and '+p[1].r+'° at '+p[1].d1+' cm: a difference of '+df.toFixed(1)+'°, '+(df<=2?'no more than the sighting and reading error.':'which is large; repeat this ray more carefully.')+' '+(S.l2.p2==='c'?'✓ Your prediction was right.':'✗ The distance makes no real difference.')+'</div></div>';
+ EX.forEach(function(x,k){var a=S.l2[x.k],r=exOk(x,g),lock=x.inv&&!invDone();if(r&&!lock)n++;
+  h+='<div class="qq"><p><b>Q'+(k+1)+'.</b> '+qText(x,g)+'</p>';
+  if(lock){h+='<p class="locked">🔒 Try it first: open the “Investigate” tab above the board and record the reflected ray with the mirror at 0° and at two other positions ('+S.inv.length+' of 3 done).</p></div>';return}
+  if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="°" aria-label="Angle in degrees" value="'+String(a).replace(/[^0-9.\-]/g,'')+'"><button class="btn navy" type="button" id="exGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(o){var s=a===o;return '<button class="opt2'+(s?(o===x.ans?' ok':' no'):'')+'" type="button" data-v="'+o+'" aria-pressed="'+s+'">'+(s?(o===x.ans?'✓ ':'✗ '):'')+x.o[o]+'</button>'}).join('')+'</div>';
+  if(a)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?'The normal is at 90° to the mirror, so the angle with the surface is 90° − '+b.r+'° = '+r1(90-b.r)+'°. This is not ∠r.':Math.abs(parseFloat(a)-b.r)<=.55?'That is ∠r itself, which is measured from the normal. The normal is at 90° to the mirror.':'The normal is at 90° to the mirror. Subtract your ∠r from 90°.'):r?x.why:x.no[a])+'</p>';
+  h+='</div>'});
+ B.innerHTML=h;$('exPill').textContent=n+' / 4';
+ var go=$('exGo');function sub(){S.l2.e1=$('exNum').value.trim();save();renderExplain();var q=$('exNum');if(q)q.focus({preventScroll:true})}go.onclick=sub;$('exNum').onkeydown=function(e){if(e.key==='Enter')sub()}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;var q=b.parentNode.dataset.q,v=b.dataset.v;S.l2[q]=v;save();renderExplain();var f=$('exBody').querySelector('[data-q="'+q+'"] [data-v="'+v+'"]');if(f)f.focus({preventScroll:true})});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['State the two laws of reflection.','The angle of incidence equals the angle of reflection. The incident ray, the reflected ray and the normal at the point of incidence lie in one plane.'],
+ ['What is the normal, and why do we measure angles from it?','It is the line at right angles to the mirror at the point of incidence. It exists at every point of a flat or curved mirror, so the same law works for both.'],
+ ['How does this activity show the second law?','The feet of all the pins, the mirror line and the normal are on one flat sheet of paper. Both rays are traced on that sheet, so they lie in the plane that contains the normal.'],
+ ['A ray falls along the normal. What are the angles of incidence and reflection?','Both are 0°. The ray goes back along its own path.'],
+ ['The angle between the incident ray and the reflected ray is 80°. Find the angle of incidence.','The two angles are equal and add up to 80°, so the angle of incidence is 40°.'],
+ ['Why should P₁ and P₂ be kept far apart?','Two marks close together fix the direction of a line poorly. The farther apart they are, the less a small sideways error changes the angle.'],
+ ['Why do we look at the feet of the pins and not at the heads?','A pin may lean, so its head may be off the line. The foot marks the true point on the paper.'],
+ ['Why must the reflecting surface stand exactly on the line MM′?','The angles are measured from the normal drawn to MM′. If the mirror is turned by 1°, the reflected ray turns by 2° and the two measured angles no longer agree.'],
+ ['What kind of image of the pins do you see in the mirror?','Virtual and erect, of the same size as the pin, laterally inverted, and as far behind the mirror as the pin is in front of it.'],
+ ['Do the laws of reflection hold for a concave or a convex mirror?','Yes, at every point of the mirror. The normal at any point passes through the centre of curvature.'],
+ ['Light reflects from this page, yet you cannot see your face in it. Does the law fail?','No. The paper is rough, so the normals at neighbouring points have different directions. Each ray obeys the law, but the reflected rays scatter. This is diffuse reflection.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function esc(s){return String(s).replace(/[&<>"]/g,'')}
+function buildRecord(){var g=good(),u=uncert(g),p=pair(g),z=S.inv.filter(function(q){return q.t===0})[0],img='';
+ if(FIT){try{var c=document.createElement('canvas');paintGraph(c,560,460,2,g,{t:'#111',m:'#333',b:'#ccc',r:'#b3261e',l:'#2f62a8',bg:'#fff'});img='<img alt="Graph of angle of reflection against angle of incidence" src="'+c.toDataURL()+'">'}catch(e){}}
+ var turned=S.inv.filter(function(q){return q.t!==0});
+ $('record').innerHTML='<h2 class="rh">Activity: Laws of reflection at a plane mirror</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Sheet: '+S.sheet+'</p>'+
+ '<h2>Aim</h2><p>To verify the laws of reflection of light with a plane mirror and pins, and to test whether the angle of reflection depends on the distance of the object pin.</p>'+
+ '<h2>Apparatus</h2><p>Plane mirror strip with stand, drawing board, white sheet, drawing pins, four all-pins, protractor (least count 1°), scale, sharp pencil.</p>'+
+ '<h2>Theory</h2><p>The angle of incidence ∠i and the angle of reflection ∠r are measured from the normal at the point of incidence. First law: ∠i = ∠r. Second law: the incident ray, the reflected ray and the normal lie in one plane.</p>'+
+ '<h2>Observations</h2><table><tr><th>S. No.</th><th>Ray</th><th>OP₁ (cm)</th><th>∠i (°)</th><th>∠r (°)</th><th>∠r − ∠i (°)</th></tr>'+S.rows.map(function(r,n){var c=nums(r);return '<tr><td>'+(n+1)+'</td><td>'+(r.ray+1)+'</td><td>'+r.d1+'</td><td>'+esc(r.i)+'</td><td>'+esc(r.r)+'</td><td>'+(c?sg(c.d):'')+'</td></tr>'}).join('')+'</table>'+
+ '<h2>Graph</h2>'+(img||'<p>(Plot ∠r against ∠i on graph paper.)</p>')+
+ '<h2>Result</h2><p>Mean of ∠r − ∠i = '+(u?sg(u.m)+'°':'______')+'. Slope of the ∠r–∠i graph = '+(FIT?FIT.m.toFixed(2):'______')+'.</p><p><b>Result with uncertainty: ∠r − ∠i = '+(u?ut(u):'______')+'</b> (least count of the protractor 1°).'+(u&&Math.abs(u.m)<=u.u?' Within the limits of error, ∠i = ∠r. Both rays and the normal lie in the plane of the sheet.':'')+'</p>'+
+ '<h2>Prediction and conclusion</h2><p>I predicted that for a ray at 30° to the mirror surface ∠r would be '+(PT.p1[S.l2.p1]||'______')+', and that ∠r would '+(PT.p2[S.l2.p2]||'______')+' when P₁ was moved farther away. The correct value for the first is 60°, because the angles are measured from the normal. '+(p?'For Ray '+(p[0].ray+1)+' I measured ∠r = '+esc(p[0].r)+'° with P₁ at '+p[0].d1+' cm and '+esc(p[1].r)+'° at '+p[1].d1+' cm, so the distance of the pin makes no real difference. ':'')+(z&&turned.length?'With the incident ray fixed, '+turned.map(function(q){var dv=r1(q.v-z.v);return 'turning the mirror '+Math.abs(q.t)+'°'+turnDir(q.t)+' turned the reflected ray '+Math.abs(dv).toFixed(1)+'°'+turnDir(dv)}).join('; ')+'.':'')+'</p>'+
+ '<h2>Precautions</h2><ol><li>The reflecting surface of the mirror should stand exactly on MM′.</li><li>Pins should be upright and well apart, and lined up by their feet.</li><li>Lines should be thin and drawn with a sharp pencil.</li><li>The centre of the protractor should be on O and its zero line on the normal.</li></ol>'+
+ '<h2>Sources of error</h2><ol><li>Mirror not exactly on MM′.</li><li>Thickness and leaning of the pins.</li><li>Thickness of the glass of the mirror.</li><li>Least count of the protractor.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+paintB4();renderInv();renderTable();setMode('mir');
 })();
 </script>
-</body></html>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
