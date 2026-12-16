@@ -342,7 +342,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  <section class="card">
   <h2>Graphs</h2>
   <div class="graphs">
-   <figure><canvas id="g0" width="720" height="540" role="img" aria-label="Flux and emf against angle for one turn"></canvas><figcaption><b>One turn.</b> The curves are drawn from Φ = NBA cos θ and ε = NBAω sin θ. The dots are your four rows of Table 1. The emf is zero where the flux is greatest, and greatest where the flux is zero.</figcaption></figure>
+   <figure><canvas id="g0" width="720" height="540" role="img" aria-label="Flux and emf against angle for one turn"></canvas><figcaption><b>One turn.</b> The curves are drawn from Φ = NBA cos θ and ε = NBAω sin θ. The dots are your four rows of Table 1. The emf is zero where the flux is greatest in size (θ = 0° and 180°), and greatest in size where the flux is zero (θ = 90° and 270°).</figcaption></figure>
    <figure><canvas id="g1" width="720" height="540" role="img" aria-label="Graph of peak emf against angular speed with best-fit line"></canvas><figcaption><b>ε₀–ω graph.</b> A straight line through the origin (within error). Slope = NBA, so B = slope ÷ NA, with NA = 0.40 m².</figcaption></figure>
   </div>
  </section>
@@ -356,7 +356,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="rbox true" id="trueBox" hidden><small>Actual field of this magnet</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual field</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px"><b>Least count:</b> one small division of the screen = 0.2 div (for example 0.1 V at 0.5 V per division, or 10 ms at 50 ms per division). <b>Reading error used here:</b> half a small division, 0.1 div, because you can judge the trace to the nearest half of a small division. The uncertainty is half the spread of your values of B, but never less than the reading error of your best single reading, (0.1/H + 0.1/L) × B.</p>
+  <p class="note" style="margin-top:10px"><b>Least count:</b> one small division of the screen = 0.2 div (for example 0.1 V at 0.5 V per division, or 10 ms at 50 ms per division). <b>Reading error used here:</b> one small division, 0.2 div, in both H and L; “Check my tables” accepts readings within the same 0.2 div. For one row this gives an error of (0.2/H + 0.2/L) × B. The uncertainty is half the spread of your values of B, but never less than the average of these reading errors. It is rounded up to 0.001 T.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -380,7 +380,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <p class="eq">ε = −dΦ/dt = NBAω sin ωt</p>
     <p>The emf changes as a sine function, so it is an <b>alternating</b> emf. Its greatest value is the peak emf:</p>
     <p class="eq">ε₀ = NBAω &nbsp;⇒&nbsp; B = ε₀ / (NAω)</p>
-    <p>When the plane of the coil is perpendicular to the field (θ = 0° or 180°), the flux is greatest but for an instant it is not changing, so ε = 0. When the plane is parallel to the field (θ = 90° or 270°), the flux is zero but is changing fastest, so the emf is greatest.</p>
+    <p>When the plane of the coil is perpendicular to the field (θ = 0° or 180°), the flux is greatest in size (+NBA at 0°, −NBA at 180°) but for an instant it is not changing, so ε = 0. When the plane is parallel to the field (θ = 90° or 270°), the flux is zero but is changing fastest, so the emf is greatest in size (+NBAω at 90°, −NBAω at 270°).</p>
    </div>
    <div>
     <h3>Slip rings and brushes</h3>
@@ -413,7 +413,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div>
     <h3>Sources of error</h3>
     <ul>
-     <li>H and L can be read only to about 0.1 division.</li>
+     <li>H and L can be read only to the least count, one small division (0.2 division).</li>
      <li>The thickness of the trace hides its exact edge.</li>
      <li>The speed of the motor and belt is not perfectly constant.</li>
      <li>The field between the poles is not perfectly uniform, so the result is an average over the coil.</li>
@@ -450,7 +450,7 @@ var N=100,AREA=0.08*0.05,NA=N*AREA;                    // 0.40 m²
 var SLOW=0.25;                                         // Step 1: 1 turn in 4 s
 var NMIN=2,NMAX=10;                                    // Step 2: turns per second
 var RL=10,RC=5,DROOP=2e-4;                             // load 10 Ω, coil 5 Ω, drive: N m of drag per rad/s lost
-var LCD=0.1,TOL=0.2001;                                // reading error and accepted error, in divisions
+var LCD=0.2,TOL=LCD+1e-4;                              // reading error = least count = error accepted by the check, in divisions
 var $=function(i){return document.getElementById(i)};
 function rd(x,n){var p=Math.pow(10,n);return (Math.round((x+1e-9)*p)/p).toFixed(n)}
 function num(s){s=String(s).trim().replace(',','.');return /^\d*\.?\d+$|^\d+\.$/.test(s)?parseFloat(s):NaN}
@@ -594,7 +594,7 @@ function frame(t){var dt=Math.min(.1,(t-lastT)/1000);if(dt>=.03){lastT=t;for(var
 function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
 function show(x){var b=$('benchScroll');if(b.scrollWidth>b.clientWidth+4){var p=x/1000*b.scrollWidth;b.scrollLeft=p-b.clientWidth/2}}
 function run(){if(M.hold){M.hold=null;return true}return false}
-function setSp(v){if(M.mode!==2){say('In Step 1 the drive stays at its slowest speed. Change the speed in Step 2.','bad');return}M.sp=Math.max(0,Math.min(1,Math.round(v*1000)/1000));if(run())say('Speed changed: the trace is running again.');paintStatic()}
+function setSp(v){if(M.mode!==2){say('In Step 1 the coil is turned slowly at a fixed speed. Change the speed in Step 2.','bad');return}M.sp=Math.max(0,Math.min(1,Math.round(v*1000)/1000));if(run())say('Speed changed: the trace is running again.');paintStatic()}
 $('nSp').onclick=function(e){var b=e.target.closest('button');if(b)setSp(M.sp+parseFloat(b.dataset.d))};
 function setLoad(v){if(M.mode!==2){say('Use the resistor in Step 2.','bad');return}M.load=v;M.lt=0;run();$('load').checked=v;paintStatic();say(v?'The 10 Ω resistor is connected, so a current flows through the coil. Watch the height and the length of the wave.':'The resistor is disconnected: almost no current flows.','')}
 $('load').onchange=function(){setLoad(this.checked)};
@@ -716,8 +716,8 @@ function graph(x,w,h,C){var g=good().map(calc);FIT=null;x.clearRect(0,0,w,h);
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
 
 /* ───────── result ───────── */
-function uncert(){var g=good().map(calc);if(g.length<5)return null;var b=g.map(function(p){return p.B}),m=b.reduce(function(a,c){return a+c},0)/b.length,hs=(Math.max.apply(null,b)-Math.min.apply(null,b))/2,lc=Math.min.apply(null,g.map(function(p){return p.B*(LCD/p.H+LCD/p.L)}));
- return {m:+rd(m,3),d:+rd(Math.max(hs,lc,.001),3)}}
+function uncert(){var g=good().map(calc);if(g.length<5)return null;var b=g.map(function(p){return p.B}),m=b.reduce(function(a,c){return a+c},0)/b.length,hs=(Math.max.apply(null,b)-Math.min.apply(null,b))/2,lc=g.reduce(function(a,p){return a+p.B*(LCD/p.H+LCD/p.L)},0)/g.length;   // average reading error of one value of B
+ return {m:+rd(m,3),d:Math.ceil(Math.max(hs,lc,.001)*1000-1e-6)/1000}}
 function renderResult(){var u=uncert();$('rT').textContent=u?rd(u.m,3)+' T':'—';$('rG').textContent=FIT?rd(FIT.B,3)+' T':'—';$('rU').textContent=u?rd(u.m,3)+' ± '+rd(u.d,3)+' T':'—';
  var s=S.revealed&&!!u;$('trueBox').hidden=!s;$('rTrue').textContent=s?rd(S.B,3)+' T':'—';
  $('err').textContent=s?'Error of your mean = '+rd(Math.abs(u.m-S.B)/S.B*100,1)+'%. '+(Math.abs(u.m-S.B)<=u.d+1e-9?'✓ The actual value lies inside your range ':'✗ The actual value lies outside your range ')+rd(u.m,3)+' ± '+rd(u.d,3)+' T.':''}
@@ -734,8 +734,8 @@ var EX=[
  {k:'e1',q:'In your Table 1 the emf is greatest when the flux through the coil is zero. Why?',o:{a:'the magnetic field is stronger at that position',b:'the flux is changing fastest at that instant',c:'the coil moves faster at that position',d:'the area of the coil is largest at that position'},ans:'b',
   why:'By Faraday’s law the emf depends on how fast the flux changes, not on how large it is. The field, the speed and the area of the coil are the same at every position. When the plane of the coil is parallel to the field, the flux is passing through zero and changing at its fastest rate.'},
  {k:'e2',num:true,q:'Use your own mean value of B. The same coil (NA = 0.40 m²) is turned at 3000 rotations per minute, which gives 50 Hz. What is its peak emf?'},
- {k:'e3',q:'Your values of B in Table 2 are close but not equal. The main reason is…',o:{a:'the magnet is stronger when the coil turns faster',b:'the number of turns changes with speed',c:'the oscilloscope takes a large current from the coil',d:'H and L can be read only to about 0.1 division, which is a noticeable part of a short height or length'},ans:'d',
-  why:'An error of 0.1 division is about 3% of a height of 3 divisions but only a little over 1% of 7 divisions. This is why the wave should fill most of the screen. B and N do not change with speed, and an oscilloscope takes almost no current.'},
+ {k:'e3',q:'Your values of B in Table 2 are close but not equal. The main reason is…',o:{a:'the magnet is stronger when the coil turns faster',b:'the number of turns changes with speed',c:'the oscilloscope takes a large current from the coil',d:'H and L can be read only to one small division (0.2 division), which is a noticeable part of a short height or length'},ans:'d',
+  why:'An error of 0.2 division is about 7% of a height of 3 divisions but only about 3% of 7 divisions. This is why the wave should fill most of the screen. B and N do not change with speed, and an oscilloscope takes almost no current.'},
  {k:'e4',inv:true,q:'Investigate: when the 10 Ω resistor was connected, the wave became shorter and one cycle became longer. Why did one cycle become longer?',o:{a:'the current in the coil feels forces in the magnetic field that oppose its rotation, so the drive slows down',b:'the resistor makes the magnet weaker',c:'the resistor stores the time taken by each cycle',d:'the oscilloscope changes its time per division when a current flows'},ans:'a',
   why:'With a closed circuit a current flows in the coil. By Lenz’s law it opposes the change that causes it, so the forces on the coil act against the rotation and the same motor setting now gives a lower speed. The wave is shorter for two reasons: the emf is smaller at the lower speed, and some voltage is lost across the 5 Ω resistance of the coil itself. The electrical energy given to the resistor comes from the extra work done by the motor.'}];
 function tq(){var u=uncert();return u?NA*u.m*100*Math.PI:0}
@@ -743,7 +743,7 @@ function right(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=num(a);retur
 function renderExplain(){var b=$('exBody'),g=good(),n=0,h='';
  if(g.length<5||good1().length<4){b.innerHTML='<p class="locked">🔒 This opens when Table 1 has all 4 positions correct (now '+good1().length+') and Table 2 has at least 5 correct readings (now '+g.length+'). Press “Check my tables” to see what needs fixing.</p>';$('exPill').textContent='0 / 4';return}
  var c=g.map(calc).sort(function(p,q){return p.w-q.w}),lo=c[0],hi=c[c.length-1];
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said that when the flux is greatest the emf is <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your Table 1 shows: at θ = 0° and 180° the flux is greatest and the emf is zero. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show zero emf there.')+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said that when the flux is greatest the emf is <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your Table 1 shows: at θ = 0° and 180° the flux is greatest in size and the emf is zero. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show zero emf there.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said that at double speed <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. In your Table 2, from the slowest to the fastest reading ω became '+rd(hi.w/lo.w,1)+' times, the peak emf became '+rd(hi.e/lo.e,1)+' times ('+rd(lo.e,2)+' V to '+rd(hi.e,2)+' V), and the time for one cycle fell from '+rd(lo.T,3)+' s to '+rd(hi.T,3)+' s. '+(S.l2.p2==='c'?'✓ Your prediction is right: ε₀ is proportional to ω, and T = 2π/ω.':'✗ The peak emf grows in the same ratio as the speed, and the time for one cycle falls in that ratio. At double speed ε₀ doubles and T is halved.')+'</div></div>';
  EX.forEach(function(x,i){var r=right(x),a=S.l2[x.k],lock=x.inv&&!S.l2.inv;if(r&&!lock)n++;h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(lock?'Investigate: what does a current in the coil do to the rotation?':x.q)+'</p>';
   if(lock)h+='<p class="locked">Try it first: in Step 2 tick “Investigate: connect a 10 Ω resistor across the brushes” and watch the height and the length of the wave for a few seconds.</p>';
@@ -759,7 +759,7 @@ var VIVA=[
  ['What is the principle of an AC generator?','It works on electromagnetic induction. When a coil is turned in a magnetic field, the flux linked with it keeps changing, so an emf is induced in it.'],
  ['What energy change takes place in a generator?','Mechanical energy is changed into electrical energy. In a power station the mechanical energy may come from falling water or from steam.'],
  ['Write the expression for the emf of an AC generator and name each symbol.','ε = NBAω sin ωt, where N is the number of turns, B the magnetic field, A the area of the coil, ω its angular speed and t the time, measured from the instant when the plane of the coil is perpendicular to the field.'],
- ['In which position of the coil is the emf zero, and in which is it greatest?','It is zero when the plane of the coil is perpendicular to the field, where the flux is greatest but is not changing at that instant. It is greatest when the plane is parallel to the field, where the flux is zero but is changing fastest.'],
+ ['In which position of the coil is the emf zero, and in which is it greatest?','It is zero when the plane of the coil is perpendicular to the field, where the flux is greatest in size but is not changing at that instant. It is greatest in size when the plane is parallel to the field, where the flux is zero but is changing fastest.'],
  ['What is the function of the slip rings and brushes?','The slip rings turn with the coil and the fixed brushes press against them. They join the rotating coil to the outside circuit without twisting the wires, and each brush always stays joined to the same end of the coil.'],
  ['How can the peak emf of a generator be increased?','By using more turns, a larger coil area, a stronger magnetic field or a higher speed of rotation, because the peak emf is NBAω.'],
  ['If the speed of the coil is doubled, what happens to the peak emf and to the frequency?','Both are doubled. The peak emf is proportional to ω, and the frequency is ω/2π.'],
@@ -780,16 +780,15 @@ function buildRecord(){var u=uncert(),g4=good1().length>=4,PC={t:'#111',m:'#444'
  '<h2>Observations</h2><p>Table 1: Flux and emf in one turn</p><table><tr><th>S. No.</th><th>θ between normal and B</th><th>Plane of the coil</th><th>Size of flux</th><th>Emf</th></tr>'+S.t1.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+POS[r.k].t+'</td><td>'+POS[r.k].p+'</td><td>'+FT[r.F]+'</td><td>'+ET[r.E]+'</td></tr>'}).join('')+'</table>'+
  '<p>Table 2: N = 100, A = 4.0 × 10⁻³ m², NA = 0.40 m²</p><table><tr><th>S. No.</th><th>Volts/div</th><th>Time/div</th><th>H (div)</th><th>L (div)</th><th>ε₀ (V)</th><th>T (s)</th><th>ω (rad s⁻¹)</th><th>B = ε₀/NAω (T)</th></tr>'+S.t2.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td>'+(c?c.H:'')+'</td><td>'+(c?c.L:'')+'</td>'+cells(r).map(function(v){return '<td>'+(c?v:'')+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+
  '<h2>Graphs</h2>'+(im||'<p>(Plot ε₀ against ω on graph paper.)</p>')+
- '<h2>Result</h2>'+(g4?'<p>1. The emf is zero when the plane of the coil is perpendicular to the field (flux greatest) and greatest when it is parallel to the field (flux zero). It changes sign every half turn.</p>':'<p>1. Flux and emf in one turn: ______________________________</p>')+'<p>2. '+(u?'The ε₀–ω graph is a straight line through the origin (within error), so the peak emf is proportional to the angular speed. ':'')+'B from the table (mean) = '+$('rT').textContent+'; from the slope = '+$('rG').textContent+'.</p><p><b>Result with uncertainty: B = '+$('rU').textContent+'</b> (least count: 1 small division = 0.2 div; reading error taken as half a small division, 0.1 div).</p>'+
- '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that when the flux is greatest the emf is '+(PT.p1[S.l2.p1]||'______')+', and that at double speed '+(PT.p2[S.l2.p2]||'______')+'. '+(u&&g4?'My observations show that the emf is zero when the flux is greatest, that the peak emf is proportional to the speed, and that the time for one cycle is inversely proportional to the speed.':'My observations show: ______________________________')+(S.l2.inv?' When a 10 Ω resistor was connected, the wave became shorter and one cycle became longer, because the current in the coil opposes its rotation (Lenz’s law).':'')+'</p>'+
+ '<h2>Result</h2>'+(g4?'<p>1. The emf is zero when the plane of the coil is perpendicular to the field (flux greatest in size) and greatest in size when it is parallel to the field (flux zero). It changes sign every half turn.</p>':'<p>1. Flux and emf in one turn: ______________________________</p>')+'<p>2. '+(u?'The ε₀–ω graph is a straight line through the origin (within error), so the peak emf is proportional to the angular speed. ':'')+'B from the table (mean) = '+$('rT').textContent+'; from the slope = '+$('rG').textContent+'.</p><p><b>Result with uncertainty: B = '+$('rU').textContent+'</b> (least count: 1 small division = 0.2 div; reading error taken as one small division, 0.2 div, in H and in L, averaged over the readings).</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that when the flux is greatest the emf is '+(PT.p1[S.l2.p1]||'______')+', and that at double speed '+(PT.p2[S.l2.p2]||'______')+'. '+(u&&g4?'My observations show that the emf is zero when the flux is greatest in size, that the peak emf is proportional to the speed, and that the time for one cycle is inversely proportional to the speed.':'My observations show: ______________________________')+(S.l2.inv?' When a 10 Ω resistor was connected, the wave became shorter and one cycle became longer, because the current in the coil opposes its rotation (Lenz’s law).':'')+'</p>'+
  '<h2>Precautions</h2><ol><li>Hold the trace only when the speed is steady.</li><li>Keep the whole wave on the screen.</li><li>Use settings that make the wave large.</li><li>Keep the resistor disconnected while taking readings.</li><li>The brushes should touch the rings lightly but without breaks.</li></ol>'+
- '<h2>Sources of error</h2><ol><li>H and L can be read only to about 0.1 division.</li><li>The speed of the motor and belt is not perfectly constant.</li><li>The field between the poles is not perfectly uniform.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+ '<h2>Sources of error</h2><ol><li>H and L can be read only to the least count, one small division (0.2 division).</li><li>The speed of the motor and belt is not perfectly constant.</li><li>The field between the poles is not perfectly uniform.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
 
 /* ───────── start ───────── */
 function after(){drawGraph();renderResult();renderExplain()}
 function renderAll(){renderT1();renderT2();quick();after()}
-if(/[?&]debug/.test(location.search))window.__lab={S:S,M:M,meas:meas,wave:wave,target:target,good:good,uncert:uncert,fit:function(){return FIT},rec:buildRecord};
 setMode(1);paintPick();paintB4();renderAll();requestAnimationFrame(frame);
 })();
 </script>
