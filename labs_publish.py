@@ -54,9 +54,9 @@ def publish():
     for lab in LR.labs():
         if not lab["draft"] or appr.get(lab["id"], {}).get("status") != "approved":
             continue
-        import lab_verify
-        if appr[lab["id"]].get("by") == "auto-sprint" and not lab_verify.is_verified(lab):
-            print(f"[labs] {lab['id']}: auto-approved but this version is not double-checked — held"); continue
+        import lab_verify                   # owner, 16 Dec 2026: no lab goes live without the double-check, whoever approved it
+        if not lab_verify.is_verified(lab):
+            print(f"[labs] {lab['id']}: approved, waiting for the double-check — held"); continue
         draft, target = ROOT / lab["draft"], ROOT / lab["file"]
         s = draft.read_text(encoding="utf-8")
         s = re.sub(r'\s*<meta name="robots" content="noindex[^"]*">', "", s, count=1)

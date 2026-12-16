@@ -8,7 +8,8 @@ students.
 ## Setup
 1. You are already in a clone of the repo with push access. Work on `main`; `git pull` first.
 2. Read `virtual-labs/LAB_STANDARD.md` in full (including §3a and §5a) and the docstring of `lab_verify.py`.
-3. You may change ONLY files in `labs_content/` and only through `python3 lab_verify.py …`. NEVER edit a draft or any
+3. You may change files ONLY through `python3 lab_verify.py …` (it writes `labs_content/` and, when a live lab fails,
+   puts the old page back in `virtual-labs/`). NEVER edit a draft or any
    lab page — a checker who fixes things is no longer independent. Never post to social media.
 
 ## Pick and claim
@@ -17,8 +18,12 @@ students.
    `git pull --no-rebase`, push (retry up to 4 times). After pulling run `next` again; if it now names another lab,
    claim that one instead.
 
+`next` gives `action: verify` (a draft) or `action: verify-live` (a lab that is already live but was published before
+any double-check). Check both in exactly the same way; for `verify-live` the file to check is the live page given as
+`draft`, and the lab-check command is the one given as `check`. Open it at its live address (not `_drafts/`).
+
 ## Check — all of it, yourself
-1. **Automatic gates.** `python3 lab_check.py <draft>` must print 0 problems. Start `python3 -m http.server 8765` and run
+1. **Automatic gates.** The `check` command from `next` must print 0 problems. Start `python3 -m http.server 8765` and run
    `node tools/lab_mobile_audit.js http://127.0.0.1:8765 /tmp/audit.json <draft>`: both widths clean.
 2. **Do the experiment as a student, twice** — Playwright (`require('playwright')`), at 1280 px and devices['Pixel 5'],
    no console errors, no page-level sideways scroll. Tick the safety checks, make the predictions, take every reading
@@ -48,9 +53,10 @@ students.
   The lab goes back to a builder run; you will not see it again unless it is revised.
 
 ## Commit and push
-`git add labs_content/ && git commit -m "lab: double-check PASSED <id>"` (or `lab: double-check FAILED <id>`), blank line,
+`git add labs_content/ virtual-labs/ && git commit -m "lab: double-check PASSED <id>"` (or `lab: double-check FAILED <id>`), blank line,
 `Co-Authored-By: Claude <noreply@anthropic.com>`. `git pull --no-rebase`, push (retry up to 4 times). The push starts
-the publish workflow; a passed lab goes live a minute later.
+the publish workflow; a passed draft goes live a minute later. A failed live lab is replaced by its old version at once
+and comes back as a revise job.
 
 If you cannot finish the whole check in this run, record no verdict — the claim expires and a later run checks it.
 

@@ -103,7 +103,7 @@ experiment; keep the ids and the behaviour.
 No rebuilt lab is published until a second, independent run has verified that exact version of the file
 (`lab_verify.py`, instructions in `virtual-labs/SPRINT_VERIFY.md`). The checker repeats the experiment, recomputes the
 result, reads every statement and either passes the lab or sends it back with a list of problems. Builders never
-verify their own lab.
+verify their own lab. This holds for every approval route, including the Approve button in the admin panel (owner, 16 Dec 2026).
 
 ## 7. Quality gates (checked before a lab can be approved)
 - `python3 lab_check.py <file>` prints 0 problems. It checks the structure in §1–§5.
