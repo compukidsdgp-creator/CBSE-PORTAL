@@ -267,7 +267,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <label class="tick"><input type="checkbox" data-s="0"><span>Acetone and liquid X catch fire easily and their vapours are harmful. I will use an electric heating mantle with no flame nearby, wear goggles and keep the room well ventilated.</span></label>
     <label class="tick"><input type="checkbox" data-s="1"><span>The receiver stays open to the air. A sealed apparatus would burst when the liquid boils.</span></label>
     <label class="tick"><input type="checkbox" data-s="2"><span>Cooling water runs before heating starts, porcelain chips go into the <b>cold</b> liquid, and the flask is never heated to dryness.</span></label>
-    <p class="reallab"><b>In the real lab:</b> one distillation takes 40–60 minutes. Here the lab clock runs 20 times faster and stops while you read the scales. Real apparatus loses more vapour at the joints, and the small shrinkage in volume when acetone and water mix is left out here.</p>
+    <p class="reallab"><b>In the real lab:</b> one distillation takes 40–60 minutes. Here the lab clock runs 20 times faster and stops while you read the scales. Real apparatus loses more vapour at the joints, and the small shrinkage in volume when acetone and water mix is left out here. This lab also assumes that a good part of the vapour condenses and boils again in the neck of the flask, which makes the changeover in Step 2 fairly sharp. In a real simple distillation the temperature climbs more gradually, and the volume read at 78 °C can be 5–10 mL less than the volume of acetone. There, this graph method gives only a rough volume.</p>
    </div>
    <div id="predict">
     <h3>Predict first — there are no marks for this</h3>
@@ -344,7 +344,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <p class="lead">Temperature of the vapour against volume distilled. Only correct readings are plotted.</p>
   <div class="graphs">
    <figure><canvas id="g1" width="560" height="420" role="img" aria-label="Graph of temperature against volume distilled for liquid X"></canvas><figcaption><b>Liquid X.</b> A flat line: a pure liquid distils at one temperature, its boiling point.</figcaption></figure>
-   <figure><canvas id="g2" width="560" height="420" role="img" aria-label="Graph of temperature against volume distilled for acetone and water"></canvas><figcaption><b>Acetone and water.</b> Circles: simple distillation. Triangles: with a fractionating column. The changeover is read at 78 °C, halfway between the two boiling points. The volume distilled up to there is close to the volume of acetone.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420" role="img" aria-label="Graph of temperature against volume distilled for acetone and water"></canvas><figcaption><b>Acetone and water.</b> Circles: simple distillation. Triangles: with a fractionating column. The changeover is read at 78 °C, halfway between the two boiling points. In this lab the volume distilled up to there is close to the volume of acetone; in a real simple distillation it is only a rough value.</figcaption></figure>
   </div>
  </section>
 
@@ -429,7 +429,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <ul>
      <li>A bulb above the side arm is not fully bathed in vapour and reads too low. A bulb in the boiling liquid reads too high.</li>
      <li>The first readings are low because the thermometer is still warming up.</li>
-     <li>A little water distils over with the acetone and a little acetone stays behind, so the volume read at 78 °C is only close to the true volume.</li>
+     <li>A little water distils over with the acetone and a little acetone stays behind, so the volume read at 78 °C is not exactly the volume of acetone. In a real simple distillation the changeover is less sharp and this value is only rough.</li>
      <li>About 1 mL of liquid stays on the walls of the condenser.</li>
      <li>The boiling point changes with air pressure. It is lower at a hill station.</li>
     </ul>
@@ -508,7 +508,7 @@ function probe(){                                     // what the bulb feels, fo
  if(R.vap<1)return 25+Math.min(22,(R.Tp-25)*.3)*R.vap*R.vap;
  var d=-H;if(d>surfH()-4)return R.Tp+1;                // dipped in the boiling liquid
  if(H>5)return R.Tv-.45*(H-5)-1;                       // too high: only partly bathed in vapour
- if(d>5)return R.Tv+Math.min(3,.05*(d-5)+.4);          // in the neck: hotter vapour that has not settled yet
+ if(d>5)return Math.min(Math.max(R.Tv,boilT()),R.Tv+Math.min(3,.05*(d-5)+.4)); // in the neck: hotter vapour, but never hotter than the boiling liquid
  return R.Tv}
 function step(dt){R.min+=dt;
  if(flame&&!R.dry){var Tb=boilT();
@@ -518,14 +518,14 @@ function step(dt){R.min+=dt;
    if(R.vap>=1){if(!R.chips&&!R.bump){R.bump=true;say('✗ Bumping! With no porcelain chips the liquid boiled up in a sudden burst and splashed over into the condenser. This run is spoilt: start a fresh flask.','bad')}
     var dv=RATE[flame]*dt,h;
     if(R.st===1){R.Tv=X()[1];R.v-=dv}
-    else{h=head(pot(),stages(R.col,flame));R.Tv=h.T+(flame===2?1:0);var mv=dv/(h.y*VA+(1-h.y)*VW);R.na=Math.max(1e-9,R.na-mv*h.y);R.nw=Math.max(1e-9,R.nw-mv*(1-h.y));R.v=R.na*VA+R.nw*VW}
+    else{h=head(pot(),stages(R.col,flame));R.Tv=h.T;var mv=dv/(h.y*VA+(1-h.y)*VW);R.na=Math.max(1e-9,R.na-mv*h.y);R.nw=Math.max(1e-9,R.nw-mv*(1-h.y));R.v=R.na*VA+R.nw*VW}
     R.d+=dv;var c=dv;if(WATER==='up'){c=dv*.75;R.lost+=dv*.25}
     if(R.hold<1.2)R.hold+=c;else{R[R.rec]+=c;if(R.rec==='A'&&h)R.acA+=c*h.y*VA/(h.y*VA+(1-h.y)*VW)}
     if(R.v<12&&!R.warned){R.warned=true;say('Only about 12 mL is left in the flask. Turn the heat off before it boils dry.','bad')}
     if(R.v<5){R.dry=true;flame=0;say('✗ The flask has almost boiled dry, so the heat was cut off. A dry flask can crack. Your earlier readings are still good.','bad')}}}}
  else{R.Tp=Math.max(25,R.Tp-6*dt);R.vap=Math.max(0,R.vap-dt/.5)}
  R.Tr+=(probe()-R.Tr)*(1-Math.exp(-dt/(R.vap>=1?.3:1.2)))}
-function shownT(){var t=R.min*2+R.ph;return R.Tr+(R.vap>=1&&!R.dry?.2*Math.sin(t*1.7)+.12*Math.sin(t*4.3+1):0)}
+function shownT(){var t=R.min*2+R.ph;return R.Tr-(R.vap>=1&&!R.dry?.15+.1*Math.sin(t*1.7)+.05*Math.sin(t*4.3+1):0)}  // draughts cool the bulb a little now and then; it never reads above the vapour
 function flowing(){return flame>0&&R.vap>=1&&!R.dry&&R.hold>=1.2}
 
 /* ───────── drawing ───────── */
@@ -592,7 +592,7 @@ function drawBench(){var t=now(),g=geo(),s='',run=WATER!=='';
  s+=txt(HX-16,467,'HEATING MANTLE',LB)+txt(604,176,'CONDENSER',LB)+'<path d="M578 182 L528 230" stroke="#e8cc6a" stroke-width="1" opacity=".7"/>'+(R.col?txt(112,250,'COLUMN',{f:'#e8cc6a',w:700,s:14,a:'start'})+'<path d="M180 246 H228" stroke="#e8cc6a" opacity=".7"/>':'');
  s+=txt(502,467,run?(WATER==='low'?'water in':'water out'):'lower hose',{s:14,f:'#9ccdf2'})+txt(412,467,run?(WATER==='low'?'water out':'water in'):'upper hose',{s:14,f:'#9ccdf2'});
  s+=txt(560,40,R.st===1?'Flask '+R.no+': 80 mL of liquid X-'+S.sess.no:'Flask '+R.no+': 100 mL of acetone + water, mixture M-'+S.sess.no,{s:15,f:'#d6e1ef',a:'start'});
- if(S.helper)s+=txt(560,64,'vapour '+shownT().toFixed(1)+' °C · receiver '+R[R.rec].toFixed(1)+' mL',{f:'#e8cc6a',m:1,s:14,a:'start'})+txt(560,86,'liquid left '+R.v.toFixed(0)+' mL · bulb '+(H>0?'+':'')+H+' mm',{f:'#e8cc6a',m:1,s:14,a:'start'});
+ if(S.helper)s+=txt(560,64,'thermometer '+shownT().toFixed(1)+' °C · receiver '+R[R.rec].toFixed(1)+' mL',{f:'#e8cc6a',m:1,s:14,a:'start'})+txt(560,86,'liquid left '+R.v.toFixed(0)+' mL · bulb '+(H>0?'+':'')+H+' mm',{f:'#e8cc6a',m:1,s:14,a:'start'});
  $('gD').innerHTML=s;var h=$('hTh');h.setAttribute('transform','translate('+HX+' '+by+')');h.setAttribute('aria-valuemin',hMin());h.setAttribute('aria-valuenow',H);h.setAttribute('aria-valuetext',H===0?'bulb level with the side arm':'bulb '+Math.abs(H)+' millimetres '+(H>0?'above':'below')+' the side arm')}
 
 /* ───────── zoomed view ───────── */
@@ -715,7 +715,7 @@ function faults(r){var f=[],q=r.q;
  if(q.bump)f.push('the liquid bumped because there were no porcelain chips, so some of it splashed over. Repeat with a fresh flask');
  if(q.h>5)f.push('the bulb was '+q.h+' mm above the side arm, so it was not fully bathed in vapour and read too low');
  else if(q.dip)f.push('the bulb was dipping in the boiling liquid. It measured the liquid, not the vapour, and read too high');
- else if(q.h<-5)f.push('the bulb was '+(-q.h)+' mm below the side arm, in hotter vapour that had not yet reached it, so it read too high');
+ else if(q.h<-5)f.push('the bulb was '+(-q.h)+' mm below the side arm, where the vapour can be hotter than the vapour that leaves for the condenser, so its reading can be too high');
  if(q.fast)f.push('the heating was too strong (about 4 drops a second). Distil gently, at about 1 drop a second');
  if(q.up)f.push('the cooling water went in at the upper end, so the jacket was not full and some vapour escaped. The volume is too small');
  if(q.lag&&!f.length)f.push('it was taken too early: the thermometer was still warming up');
@@ -774,12 +774,13 @@ function drawGraphs(){var a=canvas('g1'),g=good1(),M=meanT(),x,Q,q;
  if(!C){empty(b,p.length<8?'Needs 8 correct readings ('+p.length+' so far)':'Distil on until it is steady near 100 °C');return}
  Q=axes(b,100,10,40,110,10);x=b.x;var mu=css('--muted');
  seg(x,Q(0,56.1),Q(100,56.1),mu,1,[2,4]);seg(x,Q(0,100),Q(100,100),mu,1,[2,4]);
- x.fillStyle=css('--text');x.font='600 12px Inter, sans-serif';x.textAlign='left';q=Q(1,56.1);x.fillText('acetone 56 °C',q[0],q[1]+19);q=Q(1,100);x.fillText('water 100 °C',q[0],q[1]-6);
+ x.fillStyle=css('--text');x.font='600 12px Inter, sans-serif';x.textAlign='left';q=Q(1,100);x.fillText('water 100 °C',q[0],q[1]-6);x.textAlign='right';q=Q(100,56.1);x.fillText('acetone 56 °C',b.w-1,q[1]-6);
  if(c.length>=4)smooth(x,c.map(function(z){return Q(z.x,z.T)}),css('--green'),1.8,[7,4]);
  smooth(x,C.p.map(function(z){return Q(z.x,z.T)}),css('--line'),2.2);
  var rd=css('--red');seg(x,Q(0,MID),Q(C.v,MID),rd,1.3,[4,4]);seg(x,Q(C.v,MID),Q(C.v,40),rd,1.3,[4,4]);
  C.p.forEach(function(z){dot(x,Q(z.x,z.T))});if(c.length>=4)c.forEach(function(z){dot(x,Q(z.x,z.T),1)});
- x.fillStyle=rd;x.font='700 13px Inter, sans-serif';x.textAlign='left';q=Q(2,MID);x.fillText('78 °C at '+C.v.toFixed(1)+' mL',q[0],q[1]-7)}
+ // the reading is written below the 56 °C line, beside the foot of the dashed line, where no curve or point can be
+ var s78='78 °C at '+C.v.toFixed(1)+' mL',lt;x.fillStyle=rd;x.font='700 12px Inter, sans-serif';q=Q(C.v,40);lt=q[0]+5+x.measureText(s78).width>b.w-2;x.textAlign=lt?'right':'left';x.fillText(s78,q[0]+(lt?-5:5),q[1]-8)}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
 /* ───────── result ───────── */
@@ -866,7 +867,7 @@ function buildRecord(){var M=meanT(),C=curve(),A=frA(),c=bestRun(true),rej=0;
   '<h2>Result</h2><p><b>Boiling point of X = '+(M?$('rU').textContent:'________')+'</b> ('+(M?M.n:'__')+' readings; least count 1 °C). X is '+(M&&S.id?S.id:'________')+'.</p><p><b>Volume of acetone in 100 mL of mixture = '+(C?$('rV').textContent:'________')+'</b>, from the graph at 78 °C.'+(A?' Receiver A held '+A.v.toFixed(1)+' mL collected between '+A.lo+' and '+A.hi+' °C.':'')+'</p>'+
   '<h2>Prediction and conclusion</h2><p>I predicted that the thermometer in the vapour of a pure boiling liquid would '+(PTXT.p1[S.l2.p1]||'______')+', and that the first liquid from acetone and water would be '+(PTXT.p2[S.l2.p2]||'______')+'. '+(M?'My readings for X stayed close to '+M.m.toFixed(1)+' °C, so a pure liquid boils at a fixed temperature. ':'')+(C?'For the mixture the temperature climbed from '+C.p[0].T+' °C to '+C.p[C.p.length-1].T+' °C. The first reading was above 56.1 °C, so the first liquid was mostly acetone with a little water. ':'')+(C&&c.length>=4?'With a fractionating column the first reading was '+c[0].T+' °C and the changeover was sharper.':'')+'</p>'+
   '<h2>Precautions</h2><ol><li>Keep flames away; use a heating mantle.</li><li>Start the cooling water, in at the lower end, before heating.</li><li>Add porcelain chips to the cold liquid.</li><li>Keep the thermometer bulb level with the side arm.</li><li>Distil slowly, about one drop a second, and never to dryness.</li></ol>'+
-  '<h2>Sources of error</h2><ol><li>A wrong bulb position gives a wrong temperature.</li><li>The thermometer lags at the start.</li><li>A little water distils over with the acetone.</li><li>About 1 mL of liquid stays in the condenser.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+  '<h2>Sources of error</h2><ol><li>A wrong bulb position gives a wrong temperature.</li><li>The thermometer lags at the start.</li><li>A little water distils over with the acetone and a little acetone stays behind, so the volume read at 78 °C is only a rough value in a real simple distillation.</li><li>About 1 mL of liquid stays in the condenser.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
 
 /* ───────── start ───────── */
