@@ -1547,11 +1547,12 @@ async function renderStrategy() {
   if (D.length) h += '<h3 style="margin:18px 0 8px">Measured results</h3>' + D.slice().reverse().map(x => `<div class="em-card"><div class="em-who"><b>${pageLink(x.page)}</b><span>${x.status === 'kept' ? '✅ kept' : '↩ rolled back'} on ${esc(x.decided)} · clicks ${x.before.c}→${x.after.c} · position-adjusted CTR ×${x.lift}</span></div></div>`).join('');
   box.innerHTML = h;
 }
-const DM = {tab: 'today', ch: 'all', data: null};
+const DM = {tab: 'channel', ch: 'all', data: null};
 async function dmLoad() {
   const get = async (path, d) => { try { return JSON.parse(fromB64((await gh('/contents/' + path + '?ref=main&t=' + Date.now())).content)); } catch (e) { return d; } };
   const [lr, lb, msgs, st, ct] = await Promise.all([get('promote/launch/recipients.json', {recipients: []}), get('promote/labs/recipients.json', {recipients: []}),
     get('promote/whatsapp/messages.json', {templates: []}), get('promote/launch/status.json', {}), get('promote/whatsapp/contacts.json', {contacts: []})]);
+  DM.feed = await get('promote/whatsapp/channel_feed.json', {items: []});
   const R = [];
   const push = (r, camp, src) => { if (r.whatsapp) R.push({...r, ch: 'whatsapp', camp, src}); if (r.instagram) R.push({...r, ch: 'instagram', camp, src}); if (r.facebook) R.push({...r, ch: 'facebook', camp, src}); };
   (lr.recipients || []).forEach(r => push(r, 'Test Centre', 'launch'));
@@ -1595,7 +1596,8 @@ async function renderDMs(noReload) {
       <span class="em-addr">${esc(dest)}${r.dm_source ? ' · <a href="' + esc(r.dm_source) + '" target="_blank" rel="noopener">where it is published</a>' : ''}</span></div></div>
       ${mode === 'queue' ? '<pre class="ln-text">' + esc(txt) + '</pre>' : ''}<div class="em-act">${act}</div></div>`;
   };
-  const tabs = [['today', '📤 Today', queue.length], ['wait', '⏳ Waiting', waiting.length], ['sent', '✅ Sent', sent.length], ['add', '➕ Add a contact', ''], ['texts', '📝 Message texts', '']];
+  const F = (DM.feed.items || []).slice().reverse(), unposted = F.filter(i => !S['chan:' + i.id]);
+  const tabs = [['channel', '📢 Channel', unposted.length], ['today', '📤 Today', queue.length], ['wait', '⏳ Waiting', waiting.length], ['sent', '✅ Sent', sent.length], ['add', '➕ Add a contact', ''], ['texts', '📝 Message texts', '']];
   let h = `<div class="em-stats"><div><b>${usedToday}<small>/${limit}</small></b><span>messages today</span></div><div><b>${waiting.length}</b><span>waiting</span></div>
     <div><b>${sent.length}</b><span>sent</span></div><div><b>${sent.filter(r => S['dmreply:' + key(r)]).length}</b><span>replied</span></div></div>
     <div class="em-limit"><span>Daily limit</span>${[3, 5, 8].map(n => `<button type="button" data-dmlimit="${n}" class="${n === limit ? 'on' : ''}">${n}</button>`).join('')}
@@ -1603,7 +1605,16 @@ async function renderDMs(noReload) {
     <div class="pk-chips em-tabs">${[['all', 'All'], ['whatsapp', '💬 WhatsApp'], ['instagram', '📸 Instagram'], ['facebook', '💭 Messenger']].map(([k, l]) => `<button type="button" data-dmch="${k}" class="${k === DM.ch ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-dmtab="${k}" class="${k === DM.tab ? 'on' : ''}">${l}${c !== '' ? ' <small>' + c + '</small>' : ''}</button>`).join('')}</div>`;
   const t = DM.tab;
-  if (t === 'today') {
+  const CHURL = 'https://whatsapp.com/channel/0029Vb9ZtCe11ulGrCTN9t3i';
+  if (t === 'channel') {
+    h += `<p class="ln-note">Everything new on the site — live labs, released papers, published notes — appears here with a ready post (you also get it on Telegram). WhatsApp does not allow automatic posting to a Channel, so: <b>Copy</b> → open the channel → paste → send → tap <b>✓ Posted</b>. Several on one day? Tick them and make <b>one combined post</b>.</p>`;
+    if (!unposted.length) h += '<div class="em-empty">Nothing new to post. 👍 New labs, papers and notes appear here by themselves.</div>';
+    else h += `<div class="em-act" style="margin:6px 0 10px"><button class="btn sm" type="button" id="ch-combine">Combine ticked into one post</button><a class="btn ghost sm" href="${CHURL}" target="_blank" rel="noopener">Open the channel</a></div>` +
+      unposted.map(i => `<div class="em-card"><label style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" class="ch-pick" value="${esc(i.id)}" style="width:20px;height:20px"> <b>${i.kind === 'lab' ? '🔬 Lab' : i.kind === 'paper' ? '📝 Paper' : '📒 Notes'} · ${esc(i.title)}</b></label>
+        <pre class="ln-text">${esc(i.text)}</pre><div class="em-act"><button class="btn ghost sm" type="button" data-chcp="${esc(i.id)}">📋 Copy</button><a class="btn ghost sm" href="${CHURL}" target="_blank" rel="noopener">Open channel</a><button class="btn sm em-done" type="button" data-chdone="${esc(i.id)}">✓ Posted</button></div></div>`).join('');
+    const done = F.filter(i => S['chan:' + i.id]).slice(0, 10);
+    if (done.length) h += '<p class="ln-note" style="margin-top:14px">Posted recently: ' + done.map(i => esc(i.title) + ' (' + esc(S['chan:' + i.id]) + ')').join(' · ') + '</p>';
+  } else if (t === 'today') {
     if (!R.length) h += '<div class="em-empty">No published WhatsApp numbers or pages yet. The evening research runs add them when a school’s own website publishes one — or add people who replied to your emails under ➕ Add a contact.</div>';
     else if (!waiting.length) h += '<div class="em-empty">Everyone has been messaged. 👍</div>';
     else if (!queue.length) h += `<div class="em-empty">✅ Today's ${limit} messages are done. Come back tomorrow.</div>`;
@@ -1622,6 +1633,18 @@ async function renderDMs(noReload) {
     T.map(x => `<div class="em-card"><div class="em-who"><b>${ICON[x.channel]} · ${esc(x.campaign)}</b></div><pre class="ln-text">${esc(x.text)}</pre></div>`).join('');
   box.innerHTML = h;
   const byK = k => R.find(r => key(r) === k);
+  const cpText = async (txt, b, label) => { try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; } setTimeout(() => { b.textContent = label; }, 2000); };
+  box.querySelectorAll('[data-chcp]').forEach(b => b.onclick = () => cpText(F.find(i => i.id === b.dataset.chcp).text, b, '📋 Copy'));
+  box.querySelectorAll('[data-chdone]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Saving…'; await dmPatch({['chan:' + b.dataset.chdone]: md}); renderDMs(true); });
+  const comb = $('#ch-combine');
+  if (comb) comb.onclick = async () => {
+    const ids = [...box.querySelectorAll('.ch-pick:checked')].map(x => x.value);
+    if (ids.length < 2) { alert('Tick two or more posts first.'); return; }
+    const pick = F.filter(i => ids.includes(i.id));
+    const txt = '🆕 New on CBSEMock — free for every student:\n' + pick.map(i => '• ' + i.text.split('\n')[0].split(' — ').slice(1).join(' — ') + '\n  ' + i.url).join('\n');
+    try { await navigator.clipboard.writeText(txt); } catch (e) {}
+    if (confirm('Combined post copied:\n\n' + txt + '\n\nPaste it in the channel. Mark these ' + ids.length + ' as posted now?')) { const ch = {}; ids.forEach(id => ch['chan:' + id] = md); await dmPatch(ch); renderDMs(true); }
+  };
   box.querySelectorAll('[data-dmtab]').forEach(b => b.onclick = () => { DM.tab = b.dataset.dmtab; renderDMs(true); });
   box.querySelectorAll('[data-dmch]').forEach(b => b.onclick = () => { DM.ch = b.dataset.dmch; renderDMs(true); });
   box.querySelectorAll('[data-dmlimit]').forEach(b => b.onclick = () => dmPatch({'dm-limit': +b.dataset.dmlimit}).then(() => renderDMs(true)));

@@ -1,0 +1,39 @@
+name: WhatsApp Channel posts (ready to paste)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'virtual-labs/**'
+      - 'labs_content/**'
+      - 'test-centre/papers/**'
+      - 'notes_content/approvals.json'
+      - 'notes_content/**/*.py'
+  schedule:
+    - cron: '7 4,9,13 * * *'   # 09:37, 14:37, 18:37 IST (bot commits do not trigger 'push', so also on a timer)
+  workflow_dispatch:
+
+concurrency: { group: channel-feed, cancel-in-progress: false }
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Find what is new and send the owner a ready post
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: python3 channel_feed.py build --notify
+      - name: Save the feed
+        run: |
+          git config user.name  "cbsemock-bot"
+          git config user.email "bot@cbsemock.org.in"
+          git add promote/whatsapp/channel_feed.json
+          git diff --cached --quiet && exit 0
+          git commit -m "channel: new posts ready [skip ci]"
+          for i in 1 2 3 4; do git pull --no-rebase -q && git push -q && break; sleep 5; done
