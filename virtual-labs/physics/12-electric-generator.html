@@ -1,369 +1,809 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CBSEMOCK | Electric Generator Virtual Lab</title><style>
-:root{--navy:#101c2d;--panel:#17283c;--panel2:#20364d;--line:#35516b;--cyan:#42d5e8;--green:#75dc75;--amber:#ffc85b;--red:#ff7777;--muted:#9db1c5;--white:#edf5fb}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#294967 0,#101b2b 50%,#0b1421 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--white);min-height:100vh}
-header{padding:18px 24px;border-bottom:1px solid #31475e;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#0c1725cc}
-.brand{font-weight:800;letter-spacing:1.5px}.brand span{color:var(--cyan)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.tag{border:1px solid #3e617e;padding:7px 11px;border-radius:20px;color:#b9d9ee;font-size:12px}
-main{max-width:1440px;margin:auto;padding:20px}.topline{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;flex-wrap:wrap}h1{font-size:clamp(22px,3vw,32px);margin:0 0 5px}.intro{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:300px minmax(340px,1fr) 300px;gap:14px;align-items:stretch}
-.panel{background:linear-gradient(160deg,#1b2d42,#142235);border:1px solid #344e67;border-radius:15px;box-shadow:0 12px 30px #0004;overflow:hidden}.panelhead{padding:13px 15px;border-bottom:1px solid #314a63;font-size:12px;letter-spacing:1px;color:#bdd0e1;text-transform:uppercase;display:flex;justify-content:space-between}.panelbody{padding:15px}
-.formula{font-size:30px;text-align:center;font-weight:800;letter-spacing:2px;padding:12px 5px;color:#e8f5ff}.formula b:nth-child(1){color:#61b6ff}.formula b:nth-child(2){color:var(--green)}.formula b:nth-child(3){color:var(--amber)}
-.control{margin:15px 0 20px}.controltop{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:9px}.controltop strong{font-size:15px;color:var(--amber)}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}.limits{display:flex;justify-content:space-between;color:#8299ae;font-size:11px;margin-top:3px}
-.switchrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #31475d;font-size:13px}.toggle{width:48px;height:26px;border:0;border-radius:20px;background:#516276;position:relative;cursor:pointer}.toggle:after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.toggle.on{background:#229c77}.toggle.on:after{left:26px}
-.bench{padding:12px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;min-height:370px;position:relative;overflow:hidden;color:#18212a}
-.bench:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#8e938f 1px,transparent 1.5px);background-size:13px 13px;opacity:.55}
-.benchlabel{position:relative;z-index:1;font-size:11px;font-weight:800;color:#36434b;letter-spacing:1px}
-.circuit{position:relative;z-index:1;width:100%;height:320px;display:block}
-.readings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.meter{background:#0c1722;border:2px solid #41566b;border-radius:9px;padding:10px;text-align:center;box-shadow:inset 0 0 12px #0008}.meter small{display:block;color:#a9bfd2;font-size:11px;letter-spacing:1px}.meter strong{font:700 clamp(20px,2.4vw,28px)/1.5 ui-monospace,monospace;color:var(--green);text-shadow:0 0 10px #69d96a55}.meter.volt strong{color:#59b7ff}.meter em{font-style:normal;font-size:12px;color:#9eb1c2}
-.graphwrap{background:#0c1725;border:1px solid #324b64;border-radius:10px;padding:10px;margin-top:14px}.graphtitle{display:flex;justify-content:space-between;font-size:12px;color:#b9cede;margin-bottom:6px}.graph{width:100%;height:190px;display:block}
-.insight{background:#102b36;border:1px solid #236072;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5;color:#c7e8ef}.insight b{color:#71e1e8}
-.steps{padding-left:19px;margin:0;color:#c7d6e4;font-size:13px;line-height:1.7}.steps li{margin-bottom:8px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid #47647e;background:#243d55;color:#edf7ff;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:650;font-size:12px}.btn.primary{background:#087f88;border-color:#13a4ad}.btn:hover{filter:brightness(1.15)}
-.quiz{margin-top:14px;border-top:1px solid #31475d;padding-top:13px}.quiz p{font-size:13px;line-height:1.5}.quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405a73;background:#1b3046;color:#dcebf7;cursor:pointer}.feedback{font-size:12px;min-height:18px;color:var(--green);margin-top:7px}
-footer{text-align:center;color:#7f95aa;font-size:11px;padding:18px}
-
-.ad-slot{border:1px dashed #58718a;background:linear-gradient(135deg,#14263a,#1b3046);color:#9eb5c9;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
-.ad-slot:before{content:"ADVERTISEMENT";position:absolute;top:7px;left:10px;font-size:9px;letter-spacing:1.2px;color:#7892aa}
-.ad-slot .ad-copy{font-size:12px;line-height:1.5;padding:18px 10px;color:#b8cadd}
-.ad-slot strong{display:block;color:#d7e8f5;font-size:13px;margin-bottom:3px}
-.ad-top,.ad-bottom{max-width:970px;min-height:100px;margin:16px auto}
-.ad-rail{position:fixed;top:190px;width:150px;height:600px;z-index:5}
-.ad-left{left:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-right{right:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-rail .ad-copy{writing-mode:horizontal-tb}
-.ad-bottom{margin-top:18px;min-height:90px}
-@media(max-width:1650px){.ad-rail{width:120px;height:500px}.ad-left{left:8px}.ad-right{right:8px}}
-/* Reserve a dedicated gutter for the fixed side advertisements.
-   This keeps the experiment workspace fully visible instead of sitting underneath them. */
-@media(min-width:1251px){
-  main{width:calc(100% - 300px);max-width:1140px;margin-left:auto;margin-right:auto}
-  .ad-top,.ad-bottom{width:100%;max-width:970px}
-}
-@media(max-width:1250px){.ad-rail{display:none}main{width:auto;max-width:1440px}}
-@media(max-width:700px){.ad-top{min-height:76px;margin:10px 12px}.ad-bottom{min-height:76px;margin:14px 12px}.ad-top .ad-copy,.ad-bottom .ad-copy{font-size:11px}}
-@media print{.ad-slot{display:none!important}}
-
-
-.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
-.learning-card{background:linear-gradient(155deg,#1b3047,#142438);border:1px solid #38546e;border-radius:13px;overflow:hidden}
-.learning-head{padding:12px 15px;border-bottom:1px solid #38546e;color:#c7d9e8;font-size:12px;text-transform:uppercase;letter-spacing:1px}
-.learning-body{padding:14px}.progress-track{height:8px;background:#0b1724;border-radius:20px;overflow:hidden;margin:9px 0}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#32c5d5,#75df9a);transition:width .2s}
-.step-item{display:flex;gap:9px;background:#102238;border:1px solid #344f68;border-radius:8px;padding:9px;margin:6px 0;font-size:13px;color:#c8d8e6}
-.step-item.done{border-color:#3d987c;background:#102d2b}.hintbox{display:none;background:#3a2f19;border:1px solid #8c7136;color:#ffe6a6;border-radius:9px;padding:11px;font-size:13px;margin-top:10px}
-.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match-item,.match-target{border:1px solid #3c5a73;background:#102238;padding:10px;border-radius:8px;font-size:12px;text-align:center;color:#d8e8f4;cursor:pointer}
-.match-item.selected{outline:2px solid #4bd7df}.match-target{border-style:dashed;cursor:pointer}.match-target.correct{border-color:#65d99a;background:#12342c}
-.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;background:#1a3046;border:1px solid #405b73;color:#e8f2fa;padding:10px;border-radius:8px;cursor:pointer}
-.quiz-option.correct{border-color:#61d99a;background:#12392e}.quiz-option.wrong{border-color:#ff8888;background:#402626}
-.lab-notes{width:100%;min-height:90px;background:#0b1927;color:#eaf5ff;border:1px solid #405b73;border-radius:8px;padding:10px}
-@media(max-width:760px){.learning-grid{grid-template-columns:1fr}}@media print{.learning-card{break-inside:avoid}}
-
-@media(max-width:1050px){.grid{grid-template-columns:280px 1fr}.right{grid-column:1/-1}.right .panelbody{display:grid;grid-template-columns:1fr 1fr;gap:18px}.right .panelbody>div{min-width:0}}
-@media(max-width:700px){main{padding:12px}.grid{grid-template-columns:1fr}.right{grid-column:auto}.right .panelbody{display:block}.bench{min-height:300px}.circuit{height:260px}.panelbody{padding:13px}.formula{font-size:26px}}
-
-.lab-specific{min-height:300px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;padding:18px;color:#18212a;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.lab-specific svg{width:100%;height:300px;max-width:760px}
-.lab-readout{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
-.lab-readout .meter{min-width:0}
-.lab-control{margin:14px 0}.lab-control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.lab-control strong{color:#ffc85b}
-.lab-steps label{display:flex;gap:8px;margin:8px 0;color:#c7d6e4;font-size:13px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.lab-specific{min-height:260px}.lab-specific svg{height:250px}}
-
-.v4-studio{margin:18px 0;border:1px solid #41627b;border-radius:15px;background:#102237;overflow:hidden}
-.v4-head{padding:15px 18px;background:linear-gradient(100deg,#17364b,#1b2b45);border-bottom:1px solid #3b5a73}
-.v4-head h2{font-size:18px;margin:0 0 4px}.v4-head p{font-size:12px;color:#aec3d5;margin:0}
-.v4-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:15px}
-.v4-card{background:#0d1d2e;border:1px solid #36546c;border-radius:11px;padding:13px;min-width:0}
-.v4-card h3{font-size:14px;margin:0 0 8px;color:#e8f4fc}.v4-help{font-size:11px;color:#a9bfd0;line-height:1.55}
-.v4-field{width:100%;padding:9px;background:#091827;color:#eef7ff;border:1px solid #47647c;border-radius:7px;margin:5px 0 9px}
-.v4-btn{padding:8px 11px;border-radius:8px;border:1px solid #4b6c85;background:#203e58;color:#f1f8ff;font-size:11px;font-weight:700;cursor:pointer;margin:3px}
-.v4-btn.primary{background:#087f88;border-color:#16a7ad}
-.v4-feedback{font-size:11px;color:#91e5bd;min-height:20px;margin-top:8px;line-height:1.5}
-.v4-box{background:#091827;border:1px solid #304c63;border-radius:8px;padding:10px;font-size:11px;color:#c7e6ec;line-height:1.65;margin:8px 0}
-.v4-options button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405b73;background:#1a3046;color:#e8f2fa;cursor:pointer;font-size:11px}
-.v4-options button.correct{border-color:#61d99a;background:#12392e}.v4-options button.wrong{border-color:#ff8888;background:#402626}
-.v4-canvas{width:100%;height:auto;background:#091827;border:1px solid #2f4d64;border-radius:8px}
-.v4-table{width:100%;border-collapse:collapse;font-size:11px;color:#d8e9f5}.v4-table th,.v4-table td{padding:7px;border-bottom:1px solid #29445b;text-align:right}.v4-table th:first-child,.v4-table td:first-child{text-align:left}
-.v4-rubric{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:11px;color:#d2e4f0;padding:7px 0;border-bottom:1px solid #29445b}
-@media(max-width:760px){.v4-body{grid-template-columns:1fr}}
-@media print{.v4-studio{break-inside:avoid}.v4-btn{display:none}}
-
-
-/* ── SHARE BUTTONS FAB (injected) ── */
-.share-fab-wrap{
-  position:fixed;bottom:28px;right:16px;z-index:1000;
-  display:flex;flex-direction:column;gap:10px;
-  align-items:center;
-}
-.share-fab{
-  display:flex;align-items:center;justify-content:center;
-  width:48px;height:48px;border-radius:50%;border:none;
-  cursor:pointer;text-decoration:none;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-  transition:transform .18s,box-shadow .18s;
-  font-size:1.35rem;
-}
-.share-fab:hover{transform:scale(1.12);box-shadow:0 6px 20px rgba(0,0,0,.45);}
-.share-fab.wa{background:#25D366;}
-.share-fab.fb{background:#1877F2;}
-.share-fab .fab-tooltip{
-  position:absolute;right:58px;
-  background:rgba(20,20,40,.85);color:#fff;
-  font-size:.7rem;font-weight:600;white-space:nowrap;
-  padding:4px 9px;border-radius:6px;
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-}
-.share-fab:hover .fab-tooltip{opacity:1;}
-/* On desktop shift up so it doesn't overlap news FAB */
-@media(min-width:768px){
-  .share-fab-wrap{bottom:28px;right:20px;}
-}
-</style><link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/12-electric-generator.html">
-<meta name="description" content="Explore this interactive Electric Generator virtual lab for CBSE students. What happens to the peak emf when rotation speed increases?">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="author" content="CBSE Board Exam Hub">
-<meta name="keywords" content="CBSE, CBSE board exam preparation, CBSEMOCK, Electric, Generator, Virtual, Lab, mock tests, practice papers">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="CBSE Board Exam Hub">
-<meta property="og:url" content="https://cbsemock.org.in/virtual-labs/physics/12-electric-generator.html">
-<meta property="og:title" content="CBSEMOCK | Electric Generator Virtual Lab">
-<meta property="og:description" content="Explore this interactive Electric Generator virtual lab for CBSE students. What happens to the peak emf when rotation speed increases?">
-<meta property="og:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta property="og:image:alt" content="CBSE Board Exam Hub — CBSE study resources and mock tests">
-<meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CBSEMOCK | Electric Generator Virtual Lab">
-<meta name="twitter:description" content="Explore this interactive Electric Generator virtual lab for CBSE students. What happens to the peak emf when rotation speed increases?">
-<meta name="twitter:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta name="theme-color" content="#17345f">
-<!-- CBSEMOCK SEO STRUCTURED DATA -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LearningResource",
-  "name": "CBSEMOCK | Electric Generator Virtual Lab",
-  "description": "Explore this interactive Electric Generator virtual lab for CBSE students. What happens to the peak emf when rotation speed increases?",
-  "url": "https://cbsemock.org.in/virtual-labs/physics/12-electric-generator.html",
-  "inLanguage": "en-IN",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://cbsemock.org.in/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Virtual Labs",
-      "item": "https://cbsemock.org.in/virtual-labs/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Physics",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "CBSEMOCK | Electric Generator Virtual Lab",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/12-electric-generator.html"
-    }
-  ]
-}
-</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2810600896966939" crossorigin="anonymous"></script>
-<style>.pp-leader{display:flex;justify-content:center;padding:10px 0;}</style>
-
-<!-- Google tag (gtag.js) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>AC Generator: Emf of a Rotating Coil — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Turn a coil in a magnetic field, watch its emf on an oscilloscope, measure peak emf and time period at six speeds, and find B from an ε₀–ω graph.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/12-electric-generator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"AC generator: emf of a rotating coil — virtual lab","url":"https://cbsemock.org.in/virtual-labs/physics/12-electric-generator.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Working of an AC generator","Induced emf of a rotating coil, ε = NBAω sin ωt","Relation ε₀ = NBAω between peak emf and angular speed"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
-</head><body>
-<!-- Vendor: Top Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-top" style="width:100%;max-width:728px;"></div></div>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.hero-in{max-width:1180px;margin:0 auto;padding-top:20px}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.badge{display:inline-block;background:var(--gold);color:var(--navy2);border-radius:20px;padding:5px 14px;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+.hero h1{font-size:clamp(1.7rem,4vw,2.5rem);margin-bottom:8px}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
-<header><div><div class="brand">CBSE<span>MOCK</span> <span style="color:#dceaf5">| PHYSICS STUDIO</span></div><div class="sub">Realistic interactive virtual laboratory · CBSE Physics</div></div><div class="tag">EXPERIMENT 12 / 40</div></header>
-<div class="ad-slot ad-top"><div class="ad-copy"><strong>Top banner placement</strong>Reserved advertising space · responsive leaderboard</div></div>
-<aside class="ad-slot ad-rail ad-left"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside><aside class="ad-slot ad-rail ad-right"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside>
-<main><div class="topline"><div><h1>Electric Generator</h1><div class="intro">Explore how rotating a coil in a magnetic field produces alternating emf.</div></div><div class="tag">ε = NBAω sin(ωt)</div></div>
-<div class="grid"><section class="panel"><div class="panelhead">Experiment controls <span>12</span></div><div class="panelbody"><div class="formula">ε = NBAω sin(ωt)</div><div class="lab-control"><label for="speed"><span>Rotation speed</span><strong id="speedVal">5 relative units</strong></label><input id="speed" type="range" min="0" max="10" step="0.1" value="5" data-unit="relative units"></div><div class="lab-control"><label for="field"><span>Magnetic field</span><strong id="fieldVal">1 T</strong></label><input id="field" type="range" min="0.1" max="2" step="0.1" value="1" data-unit="T"></div><div class="lab-control"><label for="turns"><span>Coil turns</span><strong id="turnsVal">100 turns</strong></label><input id="turns" type="range" min="10" max="200" step="0.1" value="100" data-unit="turns"></div><div class="switchrow"><span>Simulation power / activity</span><button id="power" class="toggle on" aria-label="Toggle activity"></button></div><div class="btnrow"><button class="btn primary" id="record">Record observation</button><button class="btn" id="reset">Reset controls</button></div><div class="insight" id="insight"><b>Observation:</b> Adjust a variable and examine the model response.</div></div></section>
-<section class="panel"><div class="panelhead">Experimental workbench <span id="status">● ACTIVE</span></div><div class="panelbody"><div class="lab-specific"><svg viewBox="0 0 760 330"><g fill="none" stroke="#303b42" stroke-width="12" stroke-linejoin="round"><path d="M110 155H250L300 115H470L520 155H650V260H110Z"/></g><g fill="none" stroke="#d94e38" stroke-width="4"><path d="M110 155H250L300 115H470L520 155H650V260H110Z"/></g><rect x="60" y="110" width="70" height="100" rx="12" fill="#283b45" stroke="#65737a" stroke-width="4"/><text x="95" y="165" text-anchor="middle" fill="#fff" font-size="18">DC</text><rect x="300" y="95" width="170" height="42" rx="8" fill="#c18c50" stroke="#6a482b" stroke-width="4"/><path d="M320 96V136M350 96V136M380 96V136M410 96V136M440 96V136" stroke="#65402a" stroke-width="7"/><circle cx="575" cy="155" r="35" fill="#f4d67c" stroke="#6c6045" stroke-width="5"/><path d="M555 155l40 0m-20 -20v40" stroke="#6c6045" stroke-width="4"/><text x="380" y="75" text-anchor="middle" font-size="18" font-weight="bold" fill="#26343d">Electric Generator</text><text x="380" y="305" text-anchor="middle" fill="#26343d" font-size="15">Interactive electrical apparatus · schematic workbench</text></svg></div><div class="lab-readout"><div class="meter"><small>LIVE MODEL VALUE</small><strong id="liveA">—</strong><em>Calculated response</em></div><div class="meter volt"><small>CONTROL SUMMARY</small><strong id="liveB">—</strong><em>Current settings</em></div></div><div class="graphwrap"><div class="graphtitle"><span>LIVE RESPONSE PROFILE</span><span id="graphLabel">Model view</span></div><svg id="graph" class="graph" viewBox="0 0 320 190"></svg></div></div></section>
-<section class="panel right"><div class="panelhead">Live analysis <span>03</span></div><div class="panelbody"><div class="insight"><b>Governing relationship</b><br>ε = NBAω sin(ωt)</div><h3 style="font-size:14px">Guided procedure</h3><ol class="steps"><li>Identify the apparatus and the variables.</li><li>Start with the default settings and note the readings.</li><li>Change one variable at a time.</li><li>Record observations and compare the trend.</li><li>Explain the result using the governing relationship.</li></ol><div class="quiz"><b style="font-size:13px">Challenge</b><p>What happens to the peak emf when rotation speed increases?</p><button class="btn" id="showChallenge">Reveal a thinking prompt</button><div class="feedback" id="challengeOut"></div></div></div></section></div>
-<section class="panel" style="margin-top:14px"><div class="panelhead">Observation notebook <span id="count">0 readings recorded</span></div><div class="panelbody"><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:430px"><thead><tr style="text-align:left"><th>Trial</th><th>Settings</th><th>Model response</th></tr></thead><tbody id="records"><tr><td colspan="3">No observations recorded yet.</td></tr></tbody></table></div></div></section>
-<section class="learning-grid"><div class="learning-card"><div class="learning-head">Guided experiment · progress tracker</div><div class="learning-body"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div id="progressText">0 / 5 completed</div><div id="stages"><label class="step-item"><input class="stage-check" type="checkbox"> Read the aim and principle</label><label class="step-item"><input class="stage-check" type="checkbox"> Identify apparatus and variables</label><label class="step-item"><input class="stage-check" type="checkbox"> Change a control and observe</label><label class="step-item"><input class="stage-check" type="checkbox"> Record at least two readings</label><label class="step-item"><input class="stage-check" type="checkbox"> Complete the challenge</label></div><div class="btnrow"><button class="btn" id="showHint">Show hint</button><button class="btn" id="resetStages">Reset progress</button></div><div class="hintbox" id="hintText">Change one variable at a time. Compare readings while keeping other conditions constant.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical method · drag or tap matching</div><div class="learning-body"><div class="match-grid"><div class="match-item" draggable="true" data-match="0">Control variable</div><div class="match-target" data-target="0">Kept unchanged for a fair comparison</div><div class="match-item" draggable="true" data-match="1">Measured quantity</div><div class="match-target" data-target="1">Value read from an instrument or model</div><div class="match-item" draggable="true" data-match="2">Observation record</div><div class="match-target" data-target="2">A written record of what happened</div></div><div id="matchFeedback" class="feedback">0 / 3 matched</div></div></div>
-<div class="learning-card"><div class="learning-head">Knowledge check</div><div class="learning-body"><p style="font-size:13px">Why should only one independent variable be changed at a time?</p><button class="quiz-option" data-q="wrong">To make the experiment longer</button><button class="quiz-option" data-q="right">To identify which change caused the result</button><button class="quiz-option" data-q="wrong">To avoid recording observations</button><div id="quizFeedback" class="feedback">Choose an answer.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical notebook · export notes</div><div class="learning-body"><textarea id="labNotes" class="lab-notes" placeholder="Write your observations, calculations and conclusion..."></textarea><div class="btnrow"><button class="btn primary" id="downloadNotebook">Download practical record</button><button class="btn" onclick="window.print()">Print lab sheet</button></div></div></div></section>
-<section class="v4-studio" id="v4Studio">
- <div class="v4-head"><h2>Physics V4 · Electric Generator — Investigation & Assessment Studio</h2>
- <p>Electromagnetic induction · Experiment-specific investigation, evidence log, graph analysis and teacher review.</p></div>
- <div class="v4-body">
-  <div class="v4-card">
-   <h3>1 · Investigation mission</h3>
-   <p class="v4-help"><b>Objective:</b> Investigate how generator rotation produces an induced output.</p>
-   <div class="v4-box"><b>Prediction question</b><br>If a generator coil rotates faster in the same magnetic field, induced emf generally…</div>
-   <div class="v4-options" id="v4Options"><button type="button" data-choice="0">Increases</button><button type="button" data-choice="1">Decreases to zero</button><button type="button" data-choice="2">Remains unchanged</button></div>
-   <div class="v4-feedback" id="v4QuizFeedback">Choose an answer and submit your prediction.</div>
-   <button class="v4-btn primary" id="v4SubmitPrediction">Check prediction</button>
-   <div class="v4-box"><b>Scientific principle</b><br>A generator converts mechanical energy into electrical energy through electromagnetic induction.</div>
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:38px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:42px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:4px 0}
+.sw input{width:18px;height:18px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.rough{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:.88rem}
+.rough input,.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:.9rem;width:90px;padding:7px 8px;border-radius:8px;border:1.5px solid #3a5276;background:#0b1320;color:#fff}
+.row2{display:grid;gap:12px}
+.msg{font-size:.85rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{background:var(--card);color:var(--text);border-color:var(--border);width:84px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;padding:4px 8px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1.05rem}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+/* B — lab scene */
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+.sceneB .glowB{animation:pulse 1.6s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.7}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+ #record .lines{border-bottom:1px solid #aaa;height:18pt}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small{font-size:12px}.sw input{width:22px;height:22px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.lab .row2{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);margin-top:0}
+@media(max-width:820px){.lab .row2{grid-template-columns:minmax(0,1fr)}}
+.panel h4.gap{margin-top:14px}
+.lab .chip{min-height:42px;min-width:42px}
+.chip[disabled],.btn[disabled],.nudge button[disabled]{opacity:.45;cursor:not-allowed}
+.lblrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0;font-size:.85rem;color:#b9c8db}
+.lblrow>span{flex:0 1 auto;margin-right:4px}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mv button,.relb{cursor:pointer;font:inherit;font-weight:700;font-size:.88rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:6px 8px}
+.mv button:hover{background:#21385c}
+.relb{width:100%;background:var(--gold);color:var(--navy2);border:0;font-weight:800;margin-top:8px}
+.recbox{margin-top:12px;padding:10px 12px;border:1px dashed #3a5276;border-radius:12px;font-size:.88rem;color:#d6e1ef}
+.rough input{font-size:16px;min-height:42px}
+.sw{min-height:42px}.sw input{width:22px;height:22px;flex:none}
+.obs input,.obs select{font-size:16px!important;min-height:42px}
+.obs select{font-family:Inter,sans-serif;padding:6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);max-width:190px}
+.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}.obs select.good{border-color:var(--green)}
+.obs .del{min-width:42px;min-height:42px}
+.obs .acts{white-space:nowrap}.obs .shw{font-size:.86rem;font-weight:700;color:var(--text);border:1.5px solid var(--border);border-radius:8px;margin-right:6px}
+.obs.sm{min-width:640px}
+.enr{display:inline-block;font:700 12px Inter,sans-serif;color:var(--text);background:var(--soft);border:1px solid var(--gold);border-radius:99px;padding:2px 10px;vertical-align:middle}
+.hdr2{font-family:Inter,sans-serif!important;font-size:1rem!important;margin:20px 0 8px!important}
+.status{font-size:.86rem;color:#c9d6e6;margin-top:8px;line-height:1.5}.status b{color:#e8cc6a}
+@media(prefers-reduced-motion:reduce){.btn,.hv .go,.links a,.tab,.nb{transition:none}}
+@media(max-width:860px){.sceneB .tB{font-size:29px}}
+.qq .why{margin:10px 0 0}
+.swipe{display:none}@media(max-width:820px){.swipe{display:block;font-size:.8rem;color:var(--muted);margin:0 0 4px}}
+@media(prefers-color-scheme:dark){.card h3,.card h3.hdr2,.l2 h3{color:var(--gold2)}}
+/* ── generator lab ── */
+.benchbox{border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e;margin-bottom:12px}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#bench{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#bench text,.zoom text{font-family:Inter,sans-serif}
+#bench .hotg{cursor:pointer}#bench .dragx{cursor:grab;touch-action:none}
+#bench .hotg:focus-visible,#bench .dragx:focus-visible{outline:none}
+#bench .hot{fill:#fff;fill-opacity:0}#bench :focus-visible .hot{stroke:#e8cc6a;stroke-width:3;fill-opacity:.06}
+.swl{display:none}
+@media(max-width:820px){#bench{width:860px}.swl{display:block;font-size:.8rem;color:#e8cc6a;margin:0 0 6px}}
+.zoom{display:block;width:100%;height:auto;max-width:440px;margin:0 auto;border-radius:10px}
+.cap{font-size:.8rem;color:#b9c8db;margin:6px auto 12px;max-width:440px}
+.ctl{margin-top:12px}.ctl>b{display:block;font-size:.85rem;color:#d6e1ef;margin-bottom:6px;font-weight:700}
+.ctl.near{max-width:440px;margin:0 auto 16px}
+.nudge button{min-height:44px;padding:4px}
+.sw input{flex:none}
+.chip.act{background:#234063;border-color:#e8cc6a;color:#fff}
+.obs td .ck{font-weight:700;white-space:nowrap}.ck.ok{color:var(--green)}.ck.no{color:var(--red)}
+.graphs.one{grid-template-columns:minmax(0,720px);justify-content:center}
+.graphs.one canvas{aspect-ratio:3/2}
+@media(max-width:860px){.sceneB .tB{font-size:26px}}
+@media print{#record .g{width:70%!important}#record h2{break-after:avoid}#record ol{padding-left:18pt}#record tr,#record .g{break-inside:avoid}}
+.zoom.sc,.cap.sc{max-width:520px}
+.nudge.five{grid-template-columns:repeat(5,1fr)}#nFr{grid-template-columns:1fr 1fr 1.9fr 1fr 1fr}
+.lblrow.four{display:grid;grid-template-columns:repeat(4,1fr)}.lblrow.four>span{grid-column:1/-1}.lblrow.four .chip{padding:7px 4px}
+@media(max-width:820px){.row2.m2 .pS{order:2}}
+.rough label{display:inline-flex;align-items:center;gap:8px}.rough input{width:78px}
+.hintd{font-size:.8rem;color:#b9c8db;margin-top:6px}
+.obs.wide{min-width:980px}
+.rough input:disabled{opacity:.5}
+@media(max-width:860px){.sceneB .tB{font-size:27px}}
+</style>
+</head>
+<body>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../index.html">Home</a> › <a href="../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../virtual-labs/physics/index.html">Physics</a> › AC generator</nav>
+   <div class="eyebrow">Experiment · Coil, Slip Rings &amp; Oscilloscope</div>
+   <h1><span class="g1">AC Generator</span><span class="g2">the emf of a rotating coil</span></h1>
+   <p>Turn a coil between the poles of a magnet and watch its emf draw a sine wave. Then measure the wave at six speeds and work out how strong the hidden magnet is.</p>
+   <div class="chips"><span>Class 12 · Chapter 7: AC generator</span><span>ε = NBAω sin ωt</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Turn the coil ↓</a>
   </div>
-  <div class="v4-card">
-   <h3>2 · Fault-finding challenge</h3>
-   <p class="v4-help">A student performs this experiment but obtains an unexpected result. Identify the most likely issue.</p>
-   <div class="v4-box">The coil is not rotating relative to the magnetic field, so flux is not changing.</div>
-   <select id="v4FaultChoice" class="v4-field"><option value="">Select a possible cause…</option><option value="0">No rotation / no flux change</option><option value="1">Coil is rectangular</option><option value="2">Magnet has two poles</option></select>
-   <button class="v4-btn primary" id="v4CheckFault">Check diagnosis</button>
-   <div class="v4-feedback" id="v4FaultFeedback">Diagnose the experimental setup.</div>
-  </div>
-  <div class="v4-card">
-   <h3>3 · Observation notebook & graph</h3>
-   <p class="v4-help">Use the original simulation controls to perform a trial, then enter the observed values. This table records student-entered observations; it does not claim to read every legacy simulation's internal sensors.</p>
-   <label class="v4-help">Rotation speed (relative)<input id="v4X" type="number" step="any" class="v4-field" placeholder="Enter rotation speed (relative)"></label>
-   <label class="v4-help">Induced output (relative)<input id="v4Y" type="number" step="any" class="v4-field" placeholder="Enter induced output (relative)"></label>
-   <button class="v4-btn primary" id="v4AddReading">Record observation</button><button class="v4-btn" id="v4ClearReadings">Clear observations</button>
-   <canvas id="v4Graph" class="v4-canvas" width="560" height="280" aria-label="Induced output (relative) plotted against Rotation speed (relative)"></canvas>
-   <div class="v4-box" id="v4GraphAnalysis">Record at least two observations to analyse the trend.</div>
-   <table class="v4-table"><thead><tr><th>Trial</th><th>Rotation speed (relative)</th><th>Induced output (relative)</th></tr></thead><tbody id="v4Rows"></tbody></table>
-  </div>
-  <div class="v4-card">
-   <h3>4 · Practical reflection & report</h3>
-   <label class="v4-help">Student name<input id="v4Student" class="v4-field" placeholder="Student name"></label>
-   <label class="v4-help">Class / section<input id="v4Class" class="v4-field" placeholder="Class / section"></label>
-   <label class="v4-help">Observation and inference<textarea id="v4Inference" class="v4-field" rows="3" placeholder="Describe the pattern in your observations and explain it using the scientific principle."></textarea></label>
-   <label class="v4-help">Precautions / possible errors<textarea id="v4Precautions" class="v4-field" rows="3" placeholder="List precautions and possible sources of error."></textarea></label>
-   <label class="v4-help">Conclusion<textarea id="v4Conclusion" class="v4-field" rows="3" placeholder="Write your conclusion based on evidence."></textarea></label>
-   <button class="v4-btn primary" id="v4DownloadReport">Download practical report</button>
-   <div class="v4-feedback" id="v4ReportFeedback">Your report includes the objective, entered observations, analysis and reflection.</div>
-  </div>
-  <div class="v4-card">
-   <h3>5 · Teacher assessment rubric</h3>
-   <label class="v4-help">Teacher feedback<textarea id="v4Teacher" class="v4-field" rows="2" placeholder="Feedback and next steps"></textarea></label>
-   <div class="v4-rubric"><span>Conceptual prediction</span><b id="v4RubricConcept">0 / 20</b></div>
-   <div class="v4-rubric"><span>Fault diagnosis</span><b id="v4RubricFault">0 / 20</b></div>
-   <div class="v4-rubric"><span>Observation quality (2+ readings)</span><b id="v4RubricData">0 / 20</b></div>
-   <div class="v4-rubric"><span>Graph / trend analysis</span><b id="v4RubricGraph">0 / 20</b></div>
-   <div class="v4-rubric"><span>Inference and conclusion</span><b id="v4RubricReflect">0 / 20</b></div>
-   <div class="v4-box" id="v4Score">Assessment score: 0 / 100</div>
-   <button class="v4-btn" id="v4DownloadAssessment">Download assessment summary</button>
-  </div>
-  <div class="v4-card">
-   <h3>6 · Guided experimental procedure</h3>
-   <p class="v4-help">Follow the sequence below and use the original experiment controls above to change one variable at a time.</p>
-   <ol class="v4-help"><li>Read the objective and identify the independent and dependent variables.</li><li>Inspect the apparatus and reset the simulation to its initial state.</li><li>Change only the independent variable while keeping other conditions controlled.</li><li>Record at least three observations in the notebook.</li><li>Plot the dependent variable against the independent variable and describe the trend.</li><li>Answer the prediction and fault-finding questions, then write an evidence-based conclusion.</li></ol>
-   <div class="v4-box"><b>Experimental discipline</b><br>Use consistent units, avoid changing multiple variables at once, and distinguish measured observations from theoretical predictions.</div>
-  </div>
+  <div class="hB-scene"><svg class="sceneB" id="heroS" viewBox="0 0 760 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="g-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8483f"/><stop offset="1" stop-color="#8e1f1a"/></linearGradient>
+ <linearGradient id="g-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c78d0"/><stop offset="1" stop-color="#1a3f7e"/></linearGradient>
+ <linearGradient id="g-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a939f"/><stop offset="1" stop-color="#444c57"/></linearGradient>
+ <linearGradient id="cas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c5663"/><stop offset="1" stop-color="#262c35"/></linearGradient>
+ <radialGradient id="b-gl"><stop offset="0" stop-color="#7dffb0" stop-opacity=".28"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="100" fill="url(#b-wood)"/>
+<ellipse class="glowB" cx="620" cy="180" rx="170" ry="150" fill="url(#b-gl)"/>
+<g id="heroBack"></g><g id="heroCoil"></g><g id="heroFront"></g>
+<g id="heroScope"></g><g id="heroLab"></g>
+</svg></div>
  </div>
-</section>
+ <ol class="hsteps"><li><b>1</b>One slow turn</li><li><b>2</b>Measure the wave</li><li><b>3</b>ε₀–ω graph</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
 
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Safety and set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>Hair, loose sleeves, dupatta and fingers are kept away from the moving belt, pulley and coil.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>The strong magnet is kept away from bank cards, watches and the oscilloscope, and the phone films from at least half a metre away.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>Each brush touches its own slip ring lightly, and the two brushes are joined to the two input leads of the oscilloscope.</span></label>
+    <p class="reallab"><b>In the real lab:</b> a school model is often turned by hand, so its speed is never quite steady and the wave keeps changing. Here a small motor and belt keep the speed nearly steady. A real oscilloscope must also be focused and its line set to the centre first; this one is ready.</p>
+    <p class="reallab"><b>What is in your syllabus (2026–27):</b> the AC generator is in Class 12 Physics, Chapter 7 (Alternating Current); the NCERT book explains it at the end of Chapter 6. This lab supports that topic. It is a demonstration experiment, not one of the experiments in the board’s practical list.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> The coil is turning steadily. At the instant when the <b>most</b> magnetic flux passes through it, the emf in it is…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">the greatest</button><button class="opt2" type="button" data-v="b">zero</button><button class="opt2" type="button" data-v="c">half of the greatest</button></div></div>
+    <div class="qq"><p><b>P2.</b> The coil is now turned 2 times as fast. What happens to the wave on the screen?</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">Peak emf stays the same, one cycle takes half the time</button><button class="opt2" type="button" data-v="b">Peak emf doubles, one cycle takes the same time</button><button class="opt2" type="button" data-v="c">Peak emf doubles, one cycle takes half the time</button></div></div>
+    <p class="note">You will compare these with your own observations at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="AC generator bench">
+  <div class="tabs" role="group" aria-label="Steps of the experiment">
+   <button class="tab on" data-mode="1" type="button" aria-pressed="true"><b>Step 1 · One slow turn</b><small>Flux and emf at 4 positions</small></button>
+   <button class="tab" data-mode="2" type="button" aria-pressed="false"><b>Step 2 · Measure the wave</b><small>Peak emf and time period at 6 speeds</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <p class="swl">⟷ Swipe the bench sideways to see all of it</p>
+  <div class="benchbox"><div class="benchscroll" id="benchScroll"><svg id="bench" viewBox="0 0 1000 480" role="group" aria-label="Coil between magnet poles, turned by a belt from a small motor, with slip rings joined to an oscilloscope"></svg></div></div>
+  <div class="row2" id="r2">
+   <div class="panel pS">
+    <h4><span>Oscilloscope screen (zoomed)</span><span id="aTxt" class="mono" style="text-transform:none"></span></h4>
+    <svg id="scV" class="zoom sc" viewBox="0 0 400 366" role="img" aria-label="Oscilloscope screen, 10 divisions wide and 8 divisions high"></svg>
+    <div id="scCtl" hidden>
+     <div class="ctl"><b>Shift the trace (half a small division each time)</b><div class="nudge five" id="nSh"><button type="button" data-x="-0.1" aria-label="Shift the trace left">◀</button><button type="button" data-x="0.1" aria-label="Shift the trace right">▶</button><button type="button" data-y="0.1" aria-label="Shift the trace up">▲</button><button type="button" data-y="-0.1" aria-label="Shift the trace down">▼</button><button type="button" data-c="1">Centre</button></div></div>
+     <div class="sel" style="margin:10px 0 0"><button class="chip" id="bHold" type="button" aria-pressed="false">⏸ Hold the trace</button></div>
+    </div>
+    <div class="recbox" id="rec2" hidden>
+     <div class="tools" style="margin-top:0"><button class="btn gold" id="rec2b" type="button">＋ Hold and record in Table 2</button><button class="btn ghost" id="newMag" type="button">↺ New magnet</button></div>
+     <div style="margin-top:8px">Then read H and L from the held trace and type them here:</div>
+     <div class="rough" id="quick"><label>H <input id="qH" inputmode="decimal" aria-label="Height H from lowest to highest point, in divisions"> div</label><label>L <input id="qL" inputmode="decimal" aria-label="Length L of one cycle, in divisions"> div</label></div>
+     <div class="hintd" id="qNote"></div>
+    </div>
+    <p class="cap sc" id="scCap"></p>
+   </div>
+   <div class="panel">
+    <div id="endBox"><h4><span>Looking along the axle, from the slip-ring end</span></h4>
+     <svg id="endV" class="zoom" viewBox="0 0 360 330" role="img" aria-label="End view of the coil between the poles, with the normal to the coil and an angle scale"></svg>
+     <p class="cap">n is the normal to the coil; θ is the angle from the field B to n, read on the scale (anticlockwise, every 30° marked). ⊙ = emf acts towards you, ⊗ = emf acts away from you. The arm with the white tape is for following the turning.</p>
+     <div class="ctl near"><b>Phone video of the slow turn (30 frames a second)</b>
+      <div class="nudge five" id="nFr"><button type="button" data-d="-15" aria-label="Back 5 frames">−5</button><button type="button" data-d="-3" aria-label="Back 1 frame">−1</button><button type="button" id="bPause" class="wide">⏸ Pause</button><button type="button" data-d="3" aria-label="Forward 1 frame">+1</button><button type="button" data-d="15" aria-label="Forward 5 frames">+5</button></div>
+      <div class="hintd">Pause, then step by frames. One frame = 3° of turning.</div></div>
+    </div>
+    <div id="spBox" hidden><h4><span>Controls</span></h4>
+     <div class="ctl" style="margin-top:0"><b>Speed of the drive motor</b><div class="nudge" id="nSp"><button type="button" data-d="-0.1" aria-label="Much slower">− −</button><button type="button" data-d="-0.02" aria-label="Slightly slower">−</button><button type="button" data-d="0.02" aria-label="Slightly faster">+</button><button type="button" data-d="0.1" aria-label="Much faster">+ +</button></div></div>
+     <div class="lblrow four" id="cV"><span><b>Volts per division</b></span><button class="chip" type="button" data-v="0.1">0.1 V</button><button class="chip" type="button" data-v="0.2">0.2 V</button><button class="chip" type="button" data-v="0.5">0.5 V</button><button class="chip" type="button" data-v="1">1 V</button></div>
+     <div class="lblrow four" id="cT"><span><b>Time per division</b></span><button class="chip" type="button" data-v="10">10 ms</button><button class="chip" type="button" data-v="20">20 ms</button><button class="chip" type="button" data-v="50">50 ms</button><button class="chip" type="button" data-v="100">100 ms</button></div>
+    </div>
+    <div class="tools">
+     <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+     <label class="sw" id="loadL" hidden><input type="checkbox" id="load"> Investigate: connect a 10 Ω resistor across the brushes</label>
+    </div>
+    <div class="recbox" id="rec1">
+     <div><b>Record this position</b> (video paused)</div>
+     <div class="lblrow" id="cF"><span>Size of the flux through the coil:</span><button class="chip" type="button" data-v="1">greatest</button><button class="chip" type="button" data-v="-1">zero</button></div>
+     <div class="lblrow" id="cE"><span>Emf on the screen:</span><button class="chip" type="button" data-v="1">zero</button><button class="chip" type="button" data-v="2">greatest, +</button><button class="chip" type="button" data-v="3">greatest, −</button></div>
+     <div class="tools"><button class="btn gold" id="rec1b" type="button">＋ Record in Table 1</button></div>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation tables</h2>
+  <h3 class="hdr2">Table 1 · Flux and emf in one turn <span class="pill" id="n1">0 / 4</span></h3>
+  <p class="swipe">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs sm"><thead><tr><th>S. No.</th><th>θ between<br>normal and B</th><th>Plane of the coil</th><th>Size of flux<br>through the coil</th><th>Emf on<br>the screen</th><th>Check</th><th></th></tr></thead><tbody id="t1"></tbody></table></div>
+  <h3 class="hdr2">Table 2 · Peak emf and speed <span class="pill" id="n2">0 / 6</span></h3>
+  <p class="lead">Turns N = 100. Coil 8.0 cm × 5.0 cm, so area A = 40 cm² = 4.0 × 10⁻³ m² and NA = 0.40 m². Magnet: <b class="mono" id="magNo"></b></p>
+  <p class="swipe">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs wide"><thead><tr><th>S. No.</th><th>Volts<br>per div</th><th>Time<br>per div</th><th>Height H<br>(div)</th><th>One cycle L<br>(div)</th><th>ε₀ = ½H ×<br>volts/div (V)</th><th>T = L ×<br>time/div (s)</th><th>ω = 2π/T<br>(rad s⁻¹)</th><th>B = ε₀ / NAω<br>(T)</th><th>Check</th><th></th></tr></thead><tbody id="t2"></tbody></table></div>
+  <p class="note" style="margin-top:8px">H is measured from the lowest to the highest point of the wave, so half of it gives the peak emf ε₀. Each step uses the numbers as printed in the row, so you can check it with a calculator. B keeps one extra figure here; the mean is then rounded to 0.001 T. <b>Show</b> brings the held trace of that reading back to the screen. If you change its volts or time per division, the row changes too, and you read H or L again.</p>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="check" type="button">✓ Check my tables</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
+  <div aria-live="polite"><ul class="fb" id="fb"></ul></div>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <div class="graphs">
+   <figure><canvas id="g0" width="720" height="540" role="img" aria-label="Flux and emf against angle for one turn"></canvas><figcaption><b>One turn.</b> The curves are drawn from Φ = NBA cos θ and ε = NBAω sin θ. The dots are your four rows of Table 1. The emf is zero where the flux is greatest in size (θ = 0° and 180°), and greatest in size where the flux is zero (θ = 90° and 270°).</figcaption></figure>
+   <figure><canvas id="g1" width="720" height="540" role="img" aria-label="Graph of peak emf against angular speed with best-fit line"></canvas><figcaption><b>ε₀–ω graph.</b> A straight line through the origin (within error). Slope = NBA, so B = slope ÷ NA, with NA = 0.40 m².</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Mean of B from Table 2</small><b id="rT">—</b></div>
+   <div class="rbox"><small>B from slope of <span style="text-transform:none">ε₀–ω</span> graph</small><b id="rG">—</b></div>
+   <div class="rbox"><small>Your result with uncertainty</small><b id="rU">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual field of this magnet</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual field</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px"><b>Least count:</b> one small division of the screen = 0.2 div (for example 0.1 V at 0.5 V per division, or 10 ms at 50 ms per division). <b>Reading error used here:</b> one small division, 0.2 div, in both H and L; “Check my tables” accepts readings within the same 0.2 div. For one row this gives an error of (0.2/H + 0.2/L) × B. The uncertainty is half the spread of your values of B, but never less than the average of these reading errors. It is rounded up to 0.001 T.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your readings show. These questions use <b>your</b> tables.</p>
+  <div id="exBody" aria-live="polite"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>(a) To see how the magnetic flux through a rotating coil and the emf induced in it change during one turn. (b) To show that the peak emf of an AC generator is proportional to its angular speed, and to find the magnetic field of the magnet.</p>
+    <h3>Apparatus</h3>
+    <p>AC generator model (rectangular coil of 100 turns on an axle, two slip rings, two carbon brushes), strong magnet with flat pole pieces, small drive motor with belt and speed control, storage oscilloscope with leads, 10 Ω resistor with a switch, connecting wires, phone camera.</p>
+    <h3>Theory</h3>
+    <p>Let a coil of N turns, each of area A, turn with steady angular speed ω in a uniform magnetic field B. If θ = ωt is the angle between the normal to the coil and the field, the flux linked with the coil is</p>
+    <p class="eq">Φ = NBA cos θ = NBA cos ωt</p>
+    <p>By Faraday’s law the induced emf is</p>
+    <p class="eq">ε = −dΦ/dt = NBAω sin ωt</p>
+    <p>The emf changes as a sine function, so it is an <b>alternating</b> emf. Its greatest value is the peak emf:</p>
+    <p class="eq">ε₀ = NBAω &nbsp;⇒&nbsp; B = ε₀ / (NAω)</p>
+    <p>When the plane of the coil is perpendicular to the field (θ = 0° or 180°), the flux is greatest in size (+NBA at 0°, −NBA at 180°) but for an instant it is not changing, so ε = 0. When the plane is parallel to the field (θ = 90° or 270°), the flux is zero but is changing fastest, so the emf is greatest in size (+NBAω at 90°, −NBAω at 270°).</p>
+   </div>
+   <div>
+    <h3>Slip rings and brushes</h3>
+    <p>Each end of the coil is fixed to its own complete ring, which turns with the coil. A fixed brush rubs on each ring, so the same brush always stays joined to the same end of the coil. The voltage between the brushes therefore changes sign every half turn, just as the emf in the coil does.</p>
+    <p>An oscilloscope has a very high resistance and takes almost no current, so the voltage it shows is practically equal to the emf.</p>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Join the two brushes to the two input leads of the oscilloscope. Keep the 10 Ω resistor disconnected.</li>
+     <li>Turn the coil slowly and film the coil and the screen together, with the phone at least half a metre from the magnet. Pause the video where the plane of the coil is exactly perpendicular or exactly parallel to the field.</li>
+     <li>Note the size of the flux and the emf at θ = 0°, 90°, 180° and 270°.</li>
+     <li>Run the drive motor at a steady speed. Choose the volts per division and time per division so that the wave fills most of the screen and at least one full cycle is seen.</li>
+     <li>Hold the trace. Measure the height H from the lowest to the highest point, and the length L of one full cycle, in divisions.</li>
+     <li>Repeat for six different speeds, from the slowest to the fastest.</li>
+     <li>Calculate ε₀, T, ω and B for each reading. Plot ε₀ against ω and find B from the slope.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Wait for the speed to become steady before you hold the trace.</li>
+     <li>The whole wave must be on the screen; a trace that is cut off gives a wrong peak.</li>
+     <li>Use the settings that make the wave large, because the reading error is then a smaller part of H and L.</li>
+     <li>Shift the trace to a grid line before measuring, and look straight at the screen.</li>
+     <li>Keep the resistor disconnected while taking readings.</li>
+     <li>The brushes should touch the rings lightly but without breaks.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li>H and L can be read only to the least count, one small division (0.2 division).</li>
+     <li>The thickness of the trace hides its exact edge.</li>
+     <li>The speed of the motor and belt is not perfectly constant.</li>
+     <li>The field between the poles is not perfectly uniform, so the result is an average over the coil.</li>
+     <li>Dirty rings or loose brushes add small sudden changes to the trace.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../notes/class-12/physics/electromagnetic-induction.html#ac-generator">📘 Class 12 notes: AC generator</a></li>
+   <li><a href="../../notes/class-12/physics/alternating-current.html">📗 Class 12 notes: Alternating current</a></li>
+   <li><a href="../../virtual-labs/physics/10-electromagnetic-induction.html">🧪 Lab: Electromagnetic induction</a></li>
+   <li><a href="../../cbse-class-12-physics-mock-papers.html">📄 Class 12 Physics mock papers</a></li>
+  </ul>
+ </section>
 </main>
-<div class="ad-slot ad-bottom"><div class="ad-copy"><strong>Bottom banner placement</strong>Reserved advertising space · responsive banner</div></div><footer>CBSEMOCK Physics Studio · Interactive educational model. Refer to a supervised physical practical for real measurements.</footer>
-<script>
-const cfg={"id": 12, "title": "Electric Generator", "chapter": "Electromagnetism", "kind": "induction", "description": "Explore how rotating a coil in a magnetic field produces alternating emf.", "formula": "ε = NBAω sin(ωt)", "params": [{"key": "speed", "label": "Rotation speed", "min": 0, "max": 10, "value": 5, "unit": "relative units"}, {"key": "field", "label": "Magnetic field", "min": 0.1, "max": 2, "value": 1, "unit": "T"}, {"key": "turns", "label": "Coil turns", "min": 10, "max": 200, "value": 100, "unit": "turns"}], "challenge": "What happens to the peak emf when rotation speed increases?"};const $=id=>document.getElementById(id);let active=true,rows=[];
-const inputs=cfg.params.map(p=>$(p.key)).filter(Boolean);
-function values(){return inputs.map(i=>({label:i.previousElementSibling.querySelector('span').textContent,value:+i.value,unit:i.dataset.unit}))}
-function calc(v){let nums=v.map(x=>x.value),kind=cfg.kind.toLowerCase();let result;
-if(kind.includes('circuit')||kind.includes('electric')||kind.includes('magnet')){let V=nums[0]||0,R=nums[1]||1;result=active?V/Math.max(R,.01):0;return {value:result.toFixed(3)+' A',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-if(kind.includes('thermal')||kind.includes('heat')){result=nums.reduce((a,b)=>a*b,1);return {value:result.toFixed(2)+' (model units)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-result=nums.reduce((a,b)=>a+b,0)/(nums.length||1);return {value:result.toFixed(2)+' (model index)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-function draw(raw){let svg=$('graph'),s='<rect width="320" height="190" fill="#0c1725"/>';for(let n=0;n<5;n++){let y=18+n*35;s+=`<path d="M34 ${y}H306" stroke="#294158"/>`}let pts=[];for(let n=0;n<=10;n++){let y=155-Math.min(120,Math.abs(raw)*n/(10||1)*8);pts.push((35+n*26)+','+y)}s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#54d9a0" stroke-width="3"/>`;svg.innerHTML=s}
-function update(){let v=values(),r=calc(v);$('liveA').textContent=r.value;$('liveB').textContent=r.summary||'No controls';$('insight').innerHTML='<b>Observation:</b> '+(active?'The model response is updating as you adjust the controls.':'Activity paused. Switch it on to continue.');$('status').textContent=active?'● ACTIVE':'○ PAUSED';draw(r.raw)}
-inputs.forEach(i=>i.addEventListener('input',()=>{$(i.id+'Val').textContent=i.value+' '+i.dataset.unit;update()}));
-$('power').onclick=()=>{active=!active;$('power').classList.toggle('on',active);update()};$('reset').onclick=()=>{inputs.forEach(i=>{let p=cfg.params.find(x=>x.key===i.id);i.value=p.value;$(i.id+'Val').textContent=p.value+' '+p.unit});active=true;$('power').classList.add('on');update()};
-$('record').onclick=()=>{let v=values(),r=calc(v);rows.push({v,r});$('count').textContent=rows.length+' readings recorded';$('records').innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x.v.map(a=>a.label+': '+a.value+' '+a.unit).join('; ')}</td><td>${x.r.value}</td></tr>`).join('')};
-$('showChallenge').onclick=()=>$('challengeOut').textContent=cfg.challenge;
-$('showHint').onclick=()=>$('hintText').style.display=$('hintText').style.display==='block'?'none':'block';
-const checks=[...document.querySelectorAll('.stage-check')];function progress(){let n=checks.filter(c=>c.checked).length;$('progressText').textContent=n+' / 5 completed';$('progressFill').style.width=n*20+'%';checks.forEach(c=>c.closest('label').classList.toggle('done',c.checked))}checks.forEach(c=>c.onchange=progress);$('resetStages').onclick=()=>{checks.forEach(c=>c.checked=false);progress()};
-let chosen=null,matched=new Set();document.querySelectorAll('.match-item').forEach(i=>{i.ondragstart=()=>chosen=i;i.onclick=()=>{chosen=i;i.classList.add('selected')}});document.querySelectorAll('.match-target').forEach(t=>{t.ondragover=e=>e.preventDefault();t.ondrop=e=>{e.preventDefault();match(t)};t.onclick=()=>match(t)});function match(t){if(!chosen)return;if(chosen.dataset.match===t.dataset.target){matched.add(t.dataset.target);t.classList.add('correct');t.textContent='✓ '+t.textContent;chosen.style.opacity='.35';chosen.draggable=false;$('matchFeedback').textContent=matched.size+' / 3 matched'}else $('matchFeedback').textContent='Try another match.';chosen=null}
-document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{let ok=b.dataset.q==='right';$('quizFeedback').textContent=ok?'Correct. Changing one variable at a time helps isolate cause and effect.':'Try again. Think about a fair test.';if(ok){checks[4].checked=true;progress()}});
-$('downloadNotebook').onclick=()=>{let text='CBSEMOCK PHYSICS PRACTICAL RECORD\n'+cfg.title+'\nAim: '+cfg.description+'\nPrinciple: '+cfg.formula+'\n\nOBSERVATIONS\n'+rows.map((x,i)=>'Trial '+(i+1)+': '+x.v.map(a=>a.label+'='+a.value+a.unit).join(', ')+'; response='+x.r.value).join('\n')+'\n\nStudent notes\n'+$('labNotes').value;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download='Physics_Practical_12.txt';a.click();URL.revokeObjectURL(u)};
-update();
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../about.html">About Us</a> · <a href="../../privacy.html">Privacy Policy</a> · <a href="../../contact.html">Contact</a></footer>
 
-// Physics V4 experiment-specific assessment and practical notebook.
-(()=>{
- const $=id=>document.getElementById(id);
- const correct=0, faultCorrect=0;
- let selected=null,predictionDone=false,faultDone=false,readings=[],graphReviewed=false,reflectionDone=false;
- $('v4Options').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.choice);$('v4Options').querySelectorAll('button').forEach(x=>x.style.outline=x===b?'2px solid #42d5e8':'none');$('v4QuizFeedback').textContent='Prediction selected. Submit it to check your understanding.'});
- function updateScore(){
-  const a=predictionDone?20:0,b=faultDone?20:0,c=readings.length>=3?20:readings.length>=2?12:readings.length?5:0,d=graphReviewed&&readings.length>=2?20:0,e=reflectionDone?20:0,total=a+b+c+d+e;
-  $('v4RubricConcept').textContent=a+' / 20';$('v4RubricFault').textContent=b+' / 20';$('v4RubricData').textContent=c+' / 20';$('v4RubricGraph').textContent=d+' / 20';$('v4RubricReflect').textContent=e+' / 20';$('v4Score').textContent='Assessment score: '+total+' / 100';
- }
- $('v4SubmitPrediction').onclick=()=>{if(selected===null){$('v4QuizFeedback').textContent='Select an answer first.';return}if(selected===correct){predictionDone=true;$('v4QuizFeedback').textContent="Correct. A generator converts mechanical energy into electrical energy through electromagnetic induction.";}else $('v4QuizFeedback').textContent='Not quite. Revisit the scientific principle and try again.';updateScore()};
- $('v4CheckFault').onclick=()=>{let v=$('v4FaultChoice').value;if(v===''){$('v4FaultFeedback').textContent='Select a diagnosis first.';return}if(Number(v)===faultCorrect){faultDone=true;$('v4FaultFeedback').textContent="Correct diagnosis. A generator converts mechanical energy into electrical energy through electromagnetic induction.";}else $('v4FaultFeedback').textContent='That is not the most likely cause. Recheck the experimental conditions.';updateScore()};
- function draw(){
-  const c=$('v4Graph'),ctx=c.getContext('2d'),w=c.width,h=c.height,L=52,R=18,T=18,B=42,pw=w-L-R,ph=h-T-B;
-  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#29485f';ctx.lineWidth=1;
-  for(let i=0;i<=5;i++){let x=L+pw*i/5,y=T+ph*i/5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke()}
-  ctx.fillStyle='#c8dbea';ctx.font='12px sans-serif';ctx.fillText('Rotation speed (relative)',w/2-40,h-10);ctx.save();ctx.translate(14,h/2+25);ctx.rotate(-Math.PI/2);ctx.fillText('Induced output (relative)',0,0);ctx.restore();
-  if(readings.length){let xmin=Math.min(0,...readings.map(p=>p.x)),xmax=Math.max(...readings.map(p=>p.x)),ymin=Math.min(0,...readings.map(p=>p.y)),ymax=Math.max(...readings.map(p=>p.y));if(xmax===xmin)xmax=xmin+1;if(ymax===ymin)ymax=ymin+1;
-   ctx.fillStyle='#45d9df';readings.forEach(p=>{let x=L+(p.x-xmin)/(xmax-xmin)*pw,y=T+ph-(p.y-ymin)/(ymax-ymin)*ph;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()});
-   $('v4GraphAnalysis').textContent=readings.length>=2?'Recorded '+readings.length+' observations. Compare the plotted trend with the expected relationship: A generator converts mechanical energy into electrical energy through electromagnetic induction.':'Add at least one more observation to compare the trend.';
-  }else $('v4GraphAnalysis').textContent='Record at least two observations to analyse the trend.';
-  $('v4Rows').innerHTML=readings.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+p.x+'</td><td>'+p.y+'</td></tr>').join('');updateScore();
- }
- $('v4AddReading').onclick=()=>{let x=Number($('v4X').value),y=Number($('v4Y').value);if($('v4X').value===''||$('v4Y').value===''||!Number.isFinite(x)||!Number.isFinite(y)){$('v4GraphAnalysis').textContent='Enter valid numeric values for both variables.';return}readings.push({x,y});$('v4X').value='';$('v4Y').value='';graphReviewed=false;draw()};
- $('v4ClearReadings').onclick=()=>{readings=[];graphReviewed=false;draw()};
- $('v4Graph').addEventListener('click',()=>{if(readings.length>=2){graphReviewed=true;updateScore();$('v4GraphAnalysis').textContent+=' Graph reviewed — describe this pattern in your inference.'}});
- function val(id){return $(id).value||''}
- function reportText(){
-  let rows=readings.length?readings.map((p,i)=>(i+1)+'\t'+p.x+'\t'+p.y).join('\n'):'No readings recorded.';
-  let controls=[...document.querySelectorAll('input[type=range]')].map(x=>x.id+': '+x.value+(x.dataset.unit||'')).join('\n');
-  return `CBSEMOCK PHYSICS VIRTUAL LAB — Electric Generator\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n\nOBJECTIVE\nInvestigate how generator rotation produces an induced output.\n\nSCIENTIFIC PRINCIPLE\nA generator converts mechanical energy into electrical energy through electromagnetic induction.\n\nEXPERIMENT CONTROLS AT REPORT TIME\n${controls||'See simulation controls.'}\n\nOBSERVATIONS\nTrial\tRotation speed (relative)\tInduced output (relative)\n${rows}\n\nANALYSIS / INFERENCE\n${val('v4Inference')}\n\nPRECAUTIONS / ERRORS\n${val('v4Precautions')}\n\nCONCLUSION\n${val('v4Conclusion')}\n\nASSESSMENT\n${$('v4Score').textContent}\nPrediction: ${predictionDone?'Correct':'Not completed'}\nFault diagnosis: ${faultDone?'Correct':'Not completed'}\nTeacher feedback: ${val('v4Teacher')}\n`;
- }
- function download(name,txt){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- $('v4DownloadReport').onclick=()=>{reflectionDone=!!(val('v4Inference').trim()&&val('v4Conclusion').trim());updateScore();download('CBSEMOCK_12-electric-generator_Practical_Report.txt',reportText());$('v4ReportFeedback').textContent='Practical report downloaded.'};
- $('v4DownloadAssessment').onclick=()=>download('CBSEMOCK_12-electric-generator_Teacher_Assessment.txt',`Electric Generator\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n${$('v4Score').textContent}\n${$('v4RubricConcept').textContent} Concept\n${$('v4RubricFault').textContent} Fault diagnosis\n${$('v4RubricData').textContent} Data\n${$('v4RubricGraph').textContent} Graph\n${$('v4RubricReflect').textContent} Reflection\nTeacher feedback: ${val('v4Teacher')}`);
- draw();
-})();
-
-</script>
-<!-- Vendor: Bottom Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-bottom" style="width:100%;max-width:728px;"></div></div>
-
-<script src="../../ads.js"></script>
-<script src="../../portal-shell.js"></script>
-<!-- Google AdSense Auto Ads -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-2810600896966939"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<!-- end AdSense -->
-<!-- Share FABs -->
-<div class="share-fab-wrap">
-  <a class="share-fab wa" id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.5-1.75A13.94 13.94 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5a11.44 11.44 0 01-5.84-1.6l-.42-.25-4.45 1.04 1.06-4.33-.28-.45A11.46 11.46 0 014.5 16C4.5 9.6 9.6 4.5 16 4.5S27.5 9.6 27.5 16 22.4 27.5 16 27.5zm6.3-8.56c-.34-.17-2.02-1-2.33-1.11-.32-.11-.55-.17-.78.17-.23.34-.89 1.11-1.09 1.34-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.01-1.9-2.35-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.78-1.88-1.07-2.57-.28-.67-.57-.58-.78-.59h-.67c-.23 0-.6.09-.91.43-.32.34-1.2 1.17-1.2 2.86s1.23 3.32 1.4 3.55c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.31-1.62.28-.8.28-1.48.2-1.62-.09-.14-.32-.23-.66-.4z"/></svg>
-    <span class="fab-tooltip">Share on WhatsApp</span>
-  </a>
-  <a class="share-fab fb" id="shareFb" href="#" target="_blank" rel="noopener" aria-label="Share on Facebook">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M29 16C29 8.82 23.18 3 16 3S3 8.82 3 16c0 6.49 4.75 11.87 10.97 12.84V19.7H10.4V16h3.57v-3.1c0-3.52 2.1-5.47 5.31-5.47 1.54 0 3.14.28 3.14.28v3.46h-1.77c-1.74 0-2.28 1.08-2.28 2.19V16h3.89l-.62 3.7h-3.27v9.14C24.25 27.87 29 22.49 29 16z"/></svg>
-    <span class="fab-tooltip">Share on Facebook</span>
-  </a>
-</div>
+<div id="record"></div>
 <script>
 (function(){
-  var url = encodeURIComponent(window.location.href);
-  var title = encodeURIComponent(document.title);
-  var wa = document.getElementById('shareWa');
-  var fb = document.getElementById('shareFb');
-  if(wa) wa.href = 'https://wa.me/?text=' + title + '%20' + url;
-  if(fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+'use strict';
+/* ───────── constants of the model (SI) ───────── */
+var N=100,AREA=0.08*0.05,NA=N*AREA;                    // 0.40 m²
+var SLOW=0.25;                                         // Step 1: 1 turn in 4 s
+var NMIN=2,NMAX=10;                                    // Step 2: turns per second
+var RL=10,RC=5,DROOP=2e-4;                             // load 10 Ω, coil 5 Ω, drive: N m of drag per rad/s lost
+var LCD=0.2,TOL=LCD+1e-4;                              // reading error = least count = error accepted by the check, in divisions
+var $=function(i){return document.getElementById(i)};
+function rd(x,n){var p=Math.pow(10,n);return (Math.round((x+1e-9)*p)/p).toFixed(n)}
+function num(s){s=String(s).trim().replace(',','.');return /^\d*\.?\d+$|^\d+\.$/.test(s)?parseFloat(s):NaN}
+var STILL=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var KEY='cbse-lab-generator';
+var S={B:0,mag:0,t1:[],t2:[],chk:false,revealed:false,l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false}};
+var M={mode:1,th:-40,pause:STILL,sp:.3,n:4.4,w:0,tm:0,hold:null,vd:.5,td:50,sx:0,sy:0,load:false,lt:0,helper:false,cF:0,cE:0};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.B){S.B=sv.B;S.mag=sv.mag;S.t1=sv.t1||[];S.t2=(sv.t2||[]).filter(function(r){return r.t&&r.t.n});S.chk=!!sv.chk;S.revealed=!!sv.revealed;for(var k in sv.l2)S.l2[k]=sv.l2[k]}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function newMagnet(){S.B=Math.round((0.06+Math.random()*0.06)*1000)/1000;S.mag=Math.floor(100+Math.random()*900);S.t2=[];S.revealed=false;S.l2.e1=S.l2.e2=S.l2.e3='';save()}
+if(!S.B)newMagnet();
+function target(){var n=NMIN+(NMAX-NMIN)*M.sp,k=NA*S.B;return M.load?n/(1+k*k/(2*(RL+RC)*DROOP)):n}   // load torque (mean) = (NAB)²ω / 2(R+r) slows the drive
+function live(){return M.n*(1+M.w)}
+function wave(){var h=M.hold||{n:live(),f:M.load?RL/(RL+RC):1};return {n:h.n,A:NA*S.B*2*Math.PI*h.n*h.f}}  // turns per second, peak voltage at the brushes
+function meas(){var w=wave();return {H:2*w.A/M.vd,L:1000/w.n/M.td,n:w.n,top:M.sy+w.A/M.vd,bot:M.sy-w.A/M.vd}}
+function steady(){return Math.abs(target()-M.n)<.004*target()}
+
+/* ───────── pseudo-3D drawing shared by header and bench ───────── */
+var E=26*Math.PI/180,CE=Math.cos(E),SE=Math.sin(E),DC=34,RAD=Math.PI/180;
+function proj(cx,cy,s){var f=function(x,y,z){var Y=y*CE-z*SE,Z=z*CE+y*SE,q=DC/(DC-Z);return [cx+s*q*x,cy-s*q*Y]};f.q=function(z){return s*DC/(DC-z*CE)};return f}
+function pt(a){return a[0].toFixed(1)+' '+a[1].toFixed(1)}
+function poly(P,c,fill,ex){return '<path d="M'+c.map(function(v){return pt(P(v[0],v[1],v[2]))}).join('L')+'Z" fill="'+fill+'" '+(ex||'')+'/>'}
+function box(P,x1,x2,y1,y2,z1,z2,front,top,side){var xi=Math.abs(x1)<Math.abs(x2)?x1:x2,h='';
+ if(side)h+=poly(P,[[xi,y1,z2],[xi,y2,z2],[xi,y2,z1],[xi,y1,z1]],side);
+ return h+poly(P,[[x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2]],top)+poly(P,[[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]],front)}
+function magnetSvg(P,fs){var h=box(P,-7.4,7.4,-4.3,-3.5,-4.2,4.2,'url(#g-st)','#6b7480');
+ [-1,1].forEach(function(s){var n=s<0,x1=s<0?-7.4:3.5,x2=s<0?-3.5:7.4;
+  h+=box(P,x1,x2,-3.5,2.2,-4.2,4.2,n?'url(#g-n)':'url(#g-s)',n?'#e8776f':'#6f9fe6',n?'#6d1511':'#122d5c');
+  var c=P(s*5.45,-0.7,4.2);h+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]+fs*.36).toFixed(1)+'" fill="#fff" font-size="'+fs+'" font-weight="800" text-anchor="middle">'+(n?'N':'S')+'</text>'});
+ return h}
+// axle, coil and slip rings; phi = angle of the taped arm from the field direction
+function coilSvg(P,phi){var c=Math.cos(phi),s=Math.sin(phi),r=3,h='',w=P.q(0)/30;
+ function a(k,z){return P(k*r*c,k*r*s,z)}
+ var l1=P(0,0,-4);h+='<path d="M'+pt(P(0,0,-6.4))+'L'+pt(l1)+'" stroke="#c9d0d8" stroke-width="'+5*w+'" stroke-linecap="round"/>';
+ function wire(p,q){var d='M'+pt(p)+'L'+pt(q);return '<path d="'+d+'" stroke="#5c2b0e" stroke-width="'+12*w+'" stroke-linecap="round"/><path d="'+d+'" stroke="#d98a4c" stroke-width="'+8.5*w+'" stroke-linecap="round"/><path d="'+d+'" stroke="#8a4519" stroke-width="'+8.5*w+'" stroke-dasharray="1.3 3" opacity=".55"/>'}
+ h+=wire(a(1,-4),a(-1,-4))+'<path d="M'+pt(l1)+'L'+pt(P(0,0,4))+'" stroke="#aeb6c0" stroke-width="'+4*w+'"/>';
+ var lo=s>0?-1:1;[lo,-lo].forEach(function(k){h+=wire(a(k,-4),a(k,4));if(k===1)h+='<path d="M'+pt(a(1,-.5))+'L'+pt(a(1,1))+'" stroke="#fff" stroke-width="'+11*w+'"/>'});
+ var g1=P(.35*c,.35*s,4),g2=P(-.35*c,-.35*s,4);
+ h+=wire(a(1,4),g1)+wire(a(-1,4),g2)+'<path d="M'+pt(P(0,0,4))+'L'+pt(P(0,0,7.2))+'" stroke="#c9d0d8" stroke-width="'+5*w+'"/>';
+ function cyl(z1,z2,r0){var K=32,i,t,p1=[],p2=[];for(i=0;i<=K;i++){t=2*Math.PI*i/K;p1.push(P(r0*Math.cos(t),r0*Math.sin(t),z1));p2.push(P(r0*Math.cos(t),r0*Math.sin(t),z2))}
+  var c0=P(0,0,z2);return '<path d="M'+p1.map(pt).join('L')+'Z" fill="#8d5f22"/><path d="M'+pt(p1[0])+'L'+pt(p2[0])+'M'+pt(p1[K/2])+'L'+pt(p2[K/2])+'" stroke="#6b4413"/>'+poly(P,[[-r0,0,z1],[r0,0,z1],[r0,0,z2],[-r0,0,z2]],'#c98f3e')+'<path d="M'+p2.map(pt).join('L')+'Z" fill="#3a2b17" stroke="#ffd98c" stroke-width="'+4.5*w+'"/><circle cx="'+c0[0].toFixed(1)+'" cy="'+c0[1].toFixed(1)+'" r="'+(3*w)+'" fill="#c9d0d8"/>'}
+ function lead(p,q){return '<path d="M'+pt(p)+'L'+pt(q)+'" stroke="#e79a5a" stroke-width="'+3.5*w+'"/>'}
+ h+=lead(g1,P(.72*c,.72*s,4.55))+cyl(4.5,5.05,.85)+lead(P(-.5*c,-.5*s,5.05),P(-.72*c,-.72*s,5.7))+cyl(5.7,6.25,.85);       // taped arm → inner ring, other arm → outer ring
+ h+='<path d="M'+pt(P(0,0,6.25))+'L'+pt(P(0,0,7.3))+'" stroke="#c9d0d8" stroke-width="'+5*w+'" stroke-linecap="round"/>';return h}
+function brushSvg(P){var h='';[-1,1].forEach(function(s){var z1=s<0?4.5:5.7,z2=z1+.55;h+=box(P,s<0?-1.85:.88,s<0?-.88:1.85,-.3,.3,z1,z2,'#23272d','#4a515b');
+  var p=P(s*1.85,0,z2);h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="'+(s>0?'#e0473c':'#11151b')+'" stroke="#ddd" stroke-width="1"/>'});return h}
+
+/* header scene */
+(function(){var P=proj(262,172,28),hc=$('heroCoil');if(!hc)return;$('heroBack').innerHTML=magnetSvg(P,40);$('heroFront').innerHTML=brushSvg(P);
+ var u=24,X0=522,Y0=176,g='',i;for(i=1;i<8;i++)g+='M'+(X0+i*u)+' 92v168';for(i=1;i<7;i++)g+='M'+X0+' '+(92+i*u)+'h192';
+ var L=P(-1.85,0,5),R=P(1.85,0,6.2);
+ $('heroScope').innerHTML='<path d="M'+pt(L)+'C'+(L[0]-40)+' 330 400 372 560 318" stroke="#9fb0c4" stroke-width="4" fill="none"/><path d="M'+pt(R)+'C'+(R[0]+30)+' 320 420 340 540 318" stroke="#e0473c" stroke-width="4" fill="none"/><rect x="504" y="74" width="228" height="250" rx="14" fill="url(#cas)" stroke="#6a7583"/><rect x="'+X0+'" y="92" width="192" height="168" rx="5" fill="#04140d"/><path d="'+g+'" stroke="#2c6b4c" stroke-width="1"/><path id="heroTr" d="" stroke="#7dffb0" stroke-width="3.5" fill="none" stroke-linejoin="round"/><circle id="heroDot" r="6" fill="#d9ffe8"/><g fill="#c9d0d8" stroke="#222"><circle cx="560" cy="292" r="13"/><circle cx="618" cy="292" r="13"/><circle cx="676" cy="292" r="13"/></g>';
+ $('heroLab').innerHTML='<path d="M236 344L256 292" stroke="#e8cc6a" stroke-width="1.5"/><text x="216" y="370" class="tB" style="fill:#fff">slip rings</text><text x="92" y="60" class="tB" style="fill:#fff">magnet</text><text x="262" y="30" class="tB" style="fill:#fff">coil</text><text x="618" y="60" class="tB" style="fill:#fff">oscilloscope</text>';
+ function draw(th){hc.innerHTML=coilSvg(P,(th-90)*RAD);var t=((th%360)+360)%360,d='',k;for(k=0;k<=t;k+=6)d+=(k?'L':'M')+(X0+k/360*192).toFixed(1)+' '+(Y0-62*Math.sin(k*RAD)).toFixed(1);$('heroTr').setAttribute('d',d||'M0 0');$('heroDot').setAttribute('cx',X0+t/360*192);$('heroDot').setAttribute('cy',Y0-62*Math.sin(t*RAD))}
+ var th=STILL?300:200;draw(th);if(STILL)return;
+ var last=0,vis=true;if(window.IntersectionObserver)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe($('heroS'));
+ function f(t){if(vis&&t-last>40){th+=Math.min(7,(t-last)/1000*72);last=t;draw(th)}requestAnimationFrame(f)}requestAnimationFrame(f)})();
+
+/* ───────── bench ───────── */
+var CX=372,CY=152,P=proj(CX,CY,27),bench=$('bench');
+var SX0=60,SX1=226;                                    // speed slider travel (px)
+var SCX=664,SCY=112,SU=24;                             // small screen on the bench: origin and px per division
+function grid(x,y,u,tick){var p='',i;for(i=1;i<10;i++)p+='M'+(x+i*u)+' '+y+'v'+8*u;for(i=1;i<8;i++)p+='M'+x+' '+(y+i*u)+'h'+10*u;
+ var h='<path d="'+p+'" stroke="#2c6b4c" stroke-width="1" fill="none"/><path d="M'+(x+5*u)+' '+y+'v'+8*u+'M'+x+' '+(y+4*u)+'h'+10*u+'" stroke="#4fa37b" stroke-width="1.6" fill="none"/>';
+ if(tick){p='';for(i=0;i<=50;i++)p+='M'+(x+i*.2*u).toFixed(1)+' '+(y+4*u-(i%5?4:7))+'v'+(i%5?8:14);for(i=0;i<=40;i++)p+='M'+(x+5*u-(i%5?4:7))+' '+(y+i*.2*u).toFixed(1)+'h'+(i%5?8:14);h+='<path d="'+p+'" stroke="#8fd9b3" stroke-width="1" fill="none"/>'}return h}
+(function(){var big=P(0,0,-6.4),R=1.7*P.q(-6.4),mx=92,my=big[1]-6,r=13;
+ bench.innerHTML='<defs><linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1420"/><stop offset="1" stop-color="#1a2230"/></linearGradient>'+
+ '<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d58a"/><stop offset="1" stop-color="#9a6e22"/></linearGradient><clipPath id="clS"><rect x="'+SCX+'" y="'+SCY+'" width="'+10*SU+'" height="'+8*SU+'"/></clipPath></defs>'+
+ '<rect width="1000" height="480" fill="url(#room)"/><rect y="190" width="1000" height="290" fill="url(#b-wood)"/><path d="M0 240H1000M0 310H1000M0 400H1000" stroke="#000" opacity=".12"/>'+
+ // drive motor, belt and pulley (behind the magnet)
+ '<path d="M66 '+my+'V222H118V'+my+'" fill="#39424e" stroke="#59626e"/><circle cx="'+mx+'" cy="'+my+'" r="36" fill="url(#cas)" stroke="#6a7583" stroke-width="2"/><path d="M'+mx+' '+(my-r)+'L'+big[0]+' '+(big[1]-R)+'M'+mx+' '+(my+r)+'L'+big[0]+' '+(big[1]+R)+'" stroke="#1b1b1b" stroke-width="5"/><path d="M'+mx+' '+(my-r)+'L'+big[0]+' '+(big[1]-R)+'" stroke="#6b6b6b" stroke-width="1.5"/><circle cx="'+mx+'" cy="'+my+'" r="'+r+'" fill="url(#brass)" stroke="#1b1b1b" stroke-width="4"/><circle cx="'+big[0]+'" cy="'+big[1]+'" r="'+R+'" fill="#7c5a36" stroke="#1b1b1b" stroke-width="5"/><g id="spk"></g>'+
+ '<text x="'+mx+'" y="'+(my-46)+'" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">drive motor</text>'+
+ '<g>'+magnetSvg(P,36)+'</g><g id="gCoil"></g><g id="gBr">'+brushSvg(P)+'</g><g id="wires" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>'+
+ // speed control
+ '<rect x="30" y="372" width="226" height="76" rx="8" fill="url(#cas)" stroke="#6a7583"/><rect x="'+SX0+'" y="404" width="'+(SX1-SX0)+'" height="6" rx="3" fill="#0b0f15"/><text x="44" y="440" font-size="14" fill="#d6e1ef">slow</text><text x="242" y="440" font-size="14" fill="#d6e1ef" text-anchor="end">fast</text><text x="143" y="440" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">speed control</text>'+
+ '<g id="hSp" class="dragx" tabindex="0" role="slider" aria-label="Speed of the drive motor" aria-valuemin="0" aria-valuemax="100"><rect x="-10" y="390" width="20" height="34" rx="4" fill="url(#brass)" stroke="#5b4212"/><rect class="hot" x="-26" y="376" width="52" height="62" rx="8"/></g>'+
+ // load box
+ '<g id="hLd" class="hotg" tabindex="0" role="button" aria-label="Switch for the 10 ohm resistor"><rect x="326" y="372" width="192" height="76" rx="8" fill="#2b211a" stroke="#7d6448"/><g id="ldIn"></g><text x="422" y="440" font-size="15" font-weight="700" fill="#fff" text-anchor="middle" id="ldT"></text><rect class="hot" x="322" y="366" width="200" height="88" rx="8"/></g>'+
+ // oscilloscope
+ '<rect x="644" y="62" width="340" height="300" rx="14" fill="url(#cas)" stroke="#6a7583" stroke-width="2"/><rect x="660" y="362" width="36" height="10" fill="#15191f"/><rect x="930" y="362" width="36" height="10" fill="#15191f"/><text x="664" y="94" font-size="16" font-weight="800" fill="#fff">OSCILLOSCOPE</text><rect x="'+(SCX-5)+'" y="'+(SCY-5)+'" width="'+(10*SU+10)+'" height="'+(8*SU+10)+'" rx="6" fill="#111"/><rect x="'+SCX+'" y="'+SCY+'" width="'+10*SU+'" height="'+8*SU+'" fill="#04140d"/>'+grid(SCX,SCY,SU)+'<g clip-path="url(#clS)"><path id="trS" fill="none" stroke="#7dffb0" stroke-width="2.2" stroke-linejoin="round"/><circle id="dtS" r="4.5" fill="#d9ffe8"/></g>'+
+ '<g id="knV"></g><g id="knT"></g><circle cx="690" cy="336" r="7" fill="#e0473c" stroke="#ddd"/><circle cx="730" cy="336" r="7" fill="#11151b" stroke="#ddd"/><text x="750" y="341" font-size="14" fill="#d6e1ef">input</text>'+
+ '<text id="slowT" x="'+CX+'" y="22" font-size="15" font-weight="600" fill="#e8cc6a" text-anchor="middle"></text>';
+ var bl=P(-1.85,0,5.05),br=P(1.85,0,6.25);
+ $('wires').innerHTML='<path d="M'+pt(bl)+'C'+(bl[0]-30)+' 320 350 320 350 380" stroke="#9fb0c4"/><path d="M'+pt(br)+'C'+(br[0]+30)+' 320 494 320 494 380" stroke="#e0473c"/><path d="M350 380V462H730V343" stroke="#9fb0c4"/><path d="M494 380H590V404H690V343" stroke="#e0473c"/>'})();
+function knob(x,y,a,t){return '<circle cx="'+x+'" cy="'+y+'" r="19" fill="#c9d0d8" stroke="#1b1f26" stroke-width="3"/><path d="M'+x+' '+y+'l'+(15*Math.sin(a)).toFixed(1)+' '+(-15*Math.cos(a)).toFixed(1)+'" stroke="#1b1f26" stroke-width="4"/><text x="'+x+'" y="'+(y+38)+'" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">'+t+'</text>'}
+function vTx(){return M.mode===1?'20 mV':M.vd+' V'}function tTx(){return M.mode===1?'0.5 s':M.td+' ms'}
+function paintStatic(){
+ $('hSp').setAttribute('transform','translate('+(SX0+(SX1-SX0)*(M.mode===1?0:M.sp)).toFixed(1)+',0)');$('hSp').setAttribute('aria-valuenow',Math.round(M.sp*100));
+ $('ldIn').innerHTML='<path d="M350 392H376l5 -8 9 16 9 -16 9 16 9 -16 9 16 5 -8H440" fill="none" stroke="#f0c060" stroke-width="3.5"/><path d="M440 392L'+(M.load?'472 392':'468 376')+'M472 392H494" stroke="#d8dde4" stroke-width="5" stroke-linecap="round"/><circle cx="440" cy="392" r="4.5" fill="#d8dde4"/><circle cx="472" cy="392" r="4.5" fill="#d8dde4"/><circle cx="350" cy="384" r="5" fill="#11151b" stroke="#ddd"/><circle cx="494" cy="384" r="5" fill="#e0473c" stroke="#ddd"/>';
+ $('ldT').textContent='10 Ω · '+(M.load?'connected':'switch open');$('hLd').setAttribute('aria-pressed',M.load);
+ $('knV').innerHTML=knob(940,150,M.mode===1?-2.2:{0.1:-1.1,0.2:-.35,0.5:.35,1:1.1}[M.vd],vTx());$('knT').innerHTML=knob(940,246,M.mode===1?2.2:{10:-1.1,20:-.35,50:.35,100:1.1}[M.td],tTx());
+ $('slowT').textContent=M.mode===2?'coil picture slowed 10 times; the screen shows the real speed':(M.pause?'video paused':'');
+ $('bPause').textContent=M.pause?'▶ Play':'⏸ Pause';$('bHold').textContent=M.hold?'▶ Run again':'⏸ Hold the trace';$('bHold').classList.toggle('on',!!M.hold);$('bHold').setAttribute('aria-pressed',!!M.hold);
+ [['cV','vd'],['cT','td']].forEach(function(a){$(a[0]).querySelectorAll('button').forEach(function(b){var o=+b.dataset.v===M[a[1]];b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)})});
+ $('scV').innerHTML='<defs><clipPath id="clB"><rect x="20" y="14" width="360" height="288"/></clipPath></defs><rect width="400" height="366" rx="12" fill="#2a313b"/><rect x="14" y="8" width="372" height="300" rx="6" fill="#0a0d11"/><rect x="20" y="14" width="360" height="288" fill="#04140d"/>'+grid(20,14,36,true)+'<g clip-path="url(#clB)"><path id="trB" fill="none" stroke="#7dffb0" stroke-width="2.4" stroke-linejoin="round"/><circle id="dtB" r="5.5" fill="#d9ffe8"/></g><text x="24" y="342" font-size="18" font-weight="700" fill="#fff">↕ '+vTx()+' / div</text><text x="376" y="342" font-size="18" font-weight="700" fill="#fff" text-anchor="end">↔ '+tTx()+' / div</text>'+(M.hold?'<text x="200" y="342" font-size="18" font-weight="800" fill="#e8cc6a" text-anchor="middle">HOLD</text>':'');
+ quick()}
+/* scope trace, in divisions from the centre-left of the screen */
+function pts(){var a=[],x,w;if(M.mode===1){var t=((M.th%360)+360)%360,A=NA*S.B*2*Math.PI*SLOW/.02;                    // 20 mV/div, 0.5 s/div: one turn = 8 div, starting at 1 div
+  for(x=0;x<t;x+=4)a.push([1+x/45,A*Math.sin(x*RAD)+nz(x)]);a.push([1+t/45,A*Math.sin(t*RAD)]);return a}
+ w=wave();for(x=0;x<=10.001;x+=.04)a.push([x,M.sy+w.A/M.vd*Math.sin(2*Math.PI*(x-M.sx)*M.td/1000*w.n)+nz(x*9)]);return a}
+function nz(x){return .012*Math.sin(x*5.7)+.01*Math.sin(x*13.1+1)}                                                     // faint brush noise
+function paintDyn(){var a=pts(),l=a[a.length-1],q=M.mode===1;
+ [['trS','dtS',SCX,SCY,SU],['trB','dtB',20,14,36]].forEach(function(v){$(v[0]).setAttribute('d','M'+a.map(function(p){return (v[2]+p[0]*v[4]).toFixed(1)+' '+(v[3]+(4-Math.max(-5,Math.min(5,p[1])))*v[4]).toFixed(1)}).join('L'));
+  var d=$(v[1]);d.setAttribute('display',q?'':'none');d.setAttribute('cx',v[2]+l[0]*v[4]);d.setAttribute('cy',v[3]+(4-l[1])*v[4])});
+ $('gCoil').innerHTML=coilSvg(P,(M.th-90)*RAD);
+ var b=P(0,0,-6.4),R=1.7*P.q(-6.4),s='';for(var i=0;i<3;i++){var t=M.th*RAD+i*Math.PI/3;s+='M'+(b[0]+R*.85*Math.cos(t)).toFixed(1)+' '+(b[1]-R*.85*Math.sin(t)).toFixed(1)+'L'+(b[0]-R*.85*Math.cos(t)).toFixed(1)+' '+(b[1]+R*.85*Math.sin(t)).toFixed(1)}
+ $('spk').innerHTML='<path d="'+s+'" stroke="#4d3519" stroke-width="5"/>';
+ if(q)drawEnd();
+ var m=meas();$('aTxt').textContent=!M.helper?'':q?'θ = '+(Math.round(((M.th%360)+360)%360)%360)+'°, ε = '+(rd(1000*NA*S.B*2*Math.PI*SLOW*Math.sin(M.th*RAD),0).replace('-0','0').replace('-','−'))+' mV':'H = '+rd(m.H,1)+', L = '+rd(m.L,1)+' div'}
+function drawEnd(){var X=180,Y=158,R=78,ph=(M.th-90)*RAD,c=Math.cos(ph),s=Math.sin(ph),th=((M.th%360)+360)%360,v=Math.sin(M.th*RAD),h='<rect width="360" height="330" rx="10" fill="#0c1422"/>',i,a;
+ function pole(x,nn){return '<rect x="'+x+'" y="66" width="46" height="184" rx="4" fill="url(#'+(nn?'g-n':'g-s')+')"/><text x="'+(x+23)+'" y="170" font-size="32" font-weight="800" fill="#fff" text-anchor="middle">'+(nn?'N':'S')+'</text>'}
+ h+=pole(4,1)+pole(310,0)+'<path d="M54 98H306M54 128H306M54 188H306M54 218H306" stroke="#8ea2bd" stroke-width="1.2" stroke-dasharray="5 5" opacity=".6"/>';
+ [98,128,188,218].forEach(function(y){h+='<path d="M70 '+(y-5)+'l10 5l-10 5z" fill="#8ea2bd"/>'});h+='<text x="62" y="90" font-size="16" font-weight="800" fill="#b9c8db">B</text>';
+ var p='';for(i=0;i<360;i+=10){a=i*RAD;var r1=i%30?113:108;p+='M'+(X+r1*Math.cos(a)).toFixed(1)+' '+(Y-r1*Math.sin(a)).toFixed(1)+'L'+(X+118*Math.cos(a)).toFixed(1)+' '+(Y-118*Math.sin(a)).toFixed(1)}
+ h+='<path d="'+p+'" stroke="#e8cc6a" stroke-width="1.5"/>';
+ [[0,'0°',289,153],[90,'90°',X,32],[180,'180°',75,153],[270,'270°',X,295]].forEach(function(q){h+='<text x="'+q[2]+'" y="'+q[3]+'" font-size="15" font-weight="700" fill="#e8cc6a" text-anchor="middle">'+q[1]+'</text>'});
+ var nx=X+100*Math.cos(M.th*RAD),ny=Y-100*Math.sin(M.th*RAD),ux=Math.cos(M.th*RAD),uy=-Math.sin(M.th*RAD);
+ if(th>8){h+='<path d="M'+(X+34)+' '+Y+'A34 34 0 '+(th>180?1:0)+' 0 '+(X+34*Math.cos(th*RAD)).toFixed(1)+' '+(Y-34*Math.sin(th*RAD)).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+ h+='<path d="M'+X+' '+Y+'H'+(X+50)+'" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3"/>';
+ var a1=[X+R*c,Y-R*s],a2=[X-R*c,Y+R*s];
+ h+='<path d="M'+pt(a1)+'L'+pt(a2)+'" stroke="#5c2b0e" stroke-width="11"/><path d="M'+pt(a1)+'L'+pt(a2)+'" stroke="#d98a4c" stroke-width="7"/><circle cx="'+X+'" cy="'+Y+'" r="17" fill="#2a2016" stroke="#e9b65a" stroke-width="5"/><circle cx="'+X+'" cy="'+Y+'" r="5" fill="#c9d0d8"/>';
+ h+='<path d="M'+X+' '+Y+'L'+(nx-ux*10).toFixed(1)+' '+(ny-uy*10).toFixed(1)+'" stroke="#fff" stroke-width="3"/><path d="M'+nx.toFixed(1)+' '+ny.toFixed(1)+'L'+(nx-ux*14+uy*7).toFixed(1)+' '+(ny-uy*14-ux*7).toFixed(1)+'L'+(nx-ux*14-uy*7).toFixed(1)+' '+(ny-uy*14+ux*7).toFixed(1)+'Z" fill="#fff"/><text x="'+(X+72*ux+17*uy).toFixed(1)+'" y="'+(Y+72*uy-17*ux+6).toFixed(1)+'" font-size="18" font-weight="800" font-style="italic" fill="#fff" text-anchor="middle">n</text>';
+ [[a1,1],[a2,-1]].forEach(function(q){var p=q[0],k=q[1],o=Math.abs(v)<.03?0:-k*(v>0?1:-1);                    // taped arm: emf away from you while the normal is in 0°–180°
+  h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="14" fill="#f0a968" stroke="'+(k>0?'#fff':'#5c2b0e')+'" stroke-width="'+(k>0?5:3)+'"/>';
+  if(o>0)h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="#1b1b1b"/>';if(o<0)h+='<path d="M'+(p[0]-6.5).toFixed(1)+' '+(p[1]-6.5).toFixed(1)+'l13 13m0 -13l-13 13" stroke="#1b1b1b" stroke-width="3"/>'});
+ h+='<path d="M232 314A40 12 0 0 0 290 312" fill="none" stroke="#c9d6e6" stroke-width="2"/><path d="M296 304l-2 12l-11 -6z" fill="#c9d6e6"/><text x="222" y="318" font-size="14" font-weight="600" fill="#c9d6e6" text-anchor="end">coil turns anticlockwise</text>';
+ $('endV').innerHTML=h}
+
+/* ───────── dynamics ───────── */
+function step(dt){M.tm+=dt;
+ if(M.mode===1){if(!M.pause)M.th=(M.th+360*SLOW*dt)%360;return}
+ M.n+=(target()-M.n)*Math.min(1,dt/.45);M.w=.004*Math.sin(M.tm*1.3)+.003*Math.sin(M.tm*2.9);
+ M.th=(M.th+live()*36*dt)%360;                                                                       // picture only: 1/10 of the real speed
+ if(M.load&&steady()&&!M.hold){M.lt+=dt;if(M.lt>2&&!S.l2.inv){S.l2.inv=true;save();renderExplain();say('The current now drawn from the coil has changed both the height and the length of the wave. Untick and tick the box again to compare. Question 4 below is open.','ok')}}}
+var lastT=0,seen=true,sig='';if(window.IntersectionObserver)new IntersectionObserver(function(e){seen=e[0].isIntersecting},{rootMargin:'200px'}).observe($('lab'));
+function frame(t){var dt=Math.min(.1,(t-lastT)/1000);if(dt>=.03){lastT=t;for(var i=0;i<4;i++)step(dt/4);
+  if(seen){var w=wave(),g=[M.mode,M.th.toFixed(2),w.n.toFixed(4),w.A.toFixed(4),M.vd,M.td,M.sx,M.sy,M.helper,S.B].join();if(g!==sig){sig=g;paintDyn()}}}
+ requestAnimationFrame(frame)}
+
+/* ───────── controls ───────── */
+function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+function show(x){var b=$('benchScroll');if(b.scrollWidth>b.clientWidth+4){var p=x/1000*b.scrollWidth;b.scrollLeft=p-b.clientWidth/2}}
+function run(){if(M.hold){M.hold=null;return true}return false}
+function setSp(v){if(M.mode!==2){say('In Step 1 the coil is turned slowly at a fixed speed. Change the speed in Step 2.','bad');return}M.sp=Math.max(0,Math.min(1,Math.round(v*1000)/1000));if(run())say('Speed changed: the trace is running again.');paintStatic()}
+$('nSp').onclick=function(e){var b=e.target.closest('button');if(b)setSp(M.sp+parseFloat(b.dataset.d))};
+function setLoad(v){if(M.mode!==2){say('Use the resistor in Step 2.','bad');return}M.load=v;M.lt=0;run();$('load').checked=v;paintStatic();say(v?'The 10 Ω resistor is connected, so a current flows through the coil. Watch the height and the length of the wave.':'The resistor is disconnected: almost no current flows.','')}
+$('load').onchange=function(){setLoad(this.checked)};
+$('hLd').addEventListener('click',function(){setLoad(!M.load)});$('hLd').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setLoad(!M.load)}});
+$('bHold').onclick=function(){if(!run())M.hold={n:live(),f:M.load?RL/(RL+RC):1,s:steady()};paintStatic();say(M.hold?'The trace is held. Shift it to a grid line to read it.':'The trace is running.')};
+/* a recorded reading always has the scale of its held trace: rescaling the trace rescales the row, and the old H or L must be read again */
+function heldRow(){var r=M.hold&&M.hold.row;return r&&S.t2.indexOf(r)>=0?r:null}
+function isCut(m){return m.top>4.02||m.bot<-4.02}
+function scale(k,v){if(M[k]===v)return;M[k]=v;var r=heldRow();
+ if(r){var m=meas(),q=k==='vd'?'H':'L',had=r[q]!=='';r.t.H=m.H;r.t.L=m.L;r.t.vd=M.vd;r.t.td=M.td;r.t.cut=isCut(m);r[q]='';S.chk=false;$('fb').innerHTML='';save();renderAll();
+  say('Reading '+(S.t2.indexOf(r)+1)+' now uses '+(q==='H'?M.vd+' V':M.td+' ms')+' per division, as on the screen. '+(had?'The old '+q+' has been cleared: read '+q+' again.':'Read '+q+' on this scale.'),'ok')}
+ paintStatic()}
+function shifted(){var r=heldRow();if(r&&r.t.cut&&!isCut(meas())){r.t.cut=false;S.chk=false;$('fb').innerHTML='';save();renderAll()}}
+function recall(r){if(M.mode!==2)setMode(2);M.load=false;$('load').checked=false;M.lt=0;M.vd=r.t.vd;M.td=r.t.td;M.sx=M.sy=0;M.hold={n:r.t.n,f:1,s:true,row:r};shifted();paintStatic();
+ say('The held trace of reading '+(S.t2.indexOf(r)+1)+' is back on the screen. Read H and L again, or choose a better scale.','ok');$('scV').parentNode.scrollIntoView({behavior:STILL?'auto':'smooth',block:'start'});$('qH').focus({preventScroll:true})}
+$('cV').onclick=function(e){var b=e.target.closest('button');if(b)scale('vd',+b.dataset.v)};
+$('cT').onclick=function(e){var b=e.target.closest('button');if(b)scale('td',+b.dataset.v)};
+$('nSh').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.c)M.sx=M.sy=0;else{M.sx=Math.max(-5,Math.min(5,Math.round((M.sx+(+b.dataset.x||0))*10)/10));M.sy=Math.max(-4,Math.min(4,Math.round((M.sy+(+b.dataset.y||0))*10)/10))}shifted()};
+function pause(v){M.pause=v;if(v)M.th=Math.round(M.th/3)*3;paintStatic()}
+$('bPause').onclick=function(){pause(!M.pause);if($('msg').classList.contains('bad'))say('')};
+$('nFr').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.d)return;pause(true);M.th=(M.th+parseFloat(b.dataset.d)+360)%360;if($('msg').classList.contains('bad'))say('')};
+function sx(e){var p=bench.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(bench.getScreenCTM().inverse()).x}
+(function(g){var off=null;g.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});
+ g.addEventListener('pointerdown',function(e){off=sx(e)/(SX1-SX0)-M.sp;g.setPointerCapture(e.pointerId);e.preventDefault();g.focus({preventScroll:true})});
+ g.addEventListener('pointermove',function(e){if(off!==null)setSp(sx(e)/(SX1-SX0)-off)});
+ ['pointerup','pointercancel'].forEach(function(n){g.addEventListener(n,function(){off=null})});
+ g.addEventListener('keydown',function(e){var d=(e.key==='ArrowRight'||e.key==='ArrowUp')?1:(e.key==='ArrowLeft'||e.key==='ArrowDown')?-1:0;if(d){e.preventDefault();setSp(M.sp+d*(e.shiftKey?.1:.02))}})})($('hSp'));
+$('helper').onchange=function(){M.helper=this.checked;sig=''};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(+t.dataset.mode)}});
+function setMode(m){M.mode=m;M.hold=null;M.load=false;$('load').checked=false;M.lt=0;M.sx=M.sy=0;M.pause=m===1&&STILL;if(m===2)M.n=target();else M.th=STILL?30:-40;
+ document.querySelectorAll('.tab').forEach(function(t){var o=+t.dataset.mode===m;t.classList.toggle('on',o);t.setAttribute('aria-pressed',o)});
+ $('endBox').hidden=$('rec1').hidden=m===2;$('spBox').hidden=$('rec2').hidden=$('scCtl').hidden=$('loadL').hidden=m!==2;$('r2').classList.toggle('m2',m===2);$(m===2?'rec2':'rec1').after($('msg'));
+ $('scCap').innerHTML=m===1?'The spot moves to the right as the coil turns; one full turn takes 4 s. The middle line is zero emf.':'1 large division = 5 small divisions, so 1 small division = 0.2 div. <b>For H:</b> shift the wave until its lowest points touch a grid line and a highest point lies on the middle upright line, then count. <b>For L:</b> press Centre, then shift sideways until the wave crosses the middle line at a grid line, going up; count to the next place where it crosses going up.';
+ $('task').innerHTML=m===1?'<b>Step 1.</b> The coil is turning slowly, 1 turn in 4 s. <b>Pause</b> the video and step by frames until the plane of the coil is exactly <b>perpendicular</b> or exactly <b>parallel</b> to the field. Choose the flux and the emf at that instant and record. Do all <b>4 positions</b> of one turn: θ = 0°, 90°, 180°, 270°.'
+  :'<b>Step 2.</b> Set a speed and choose the volts and time per division so that the wave is large but complete. Press <b>Hold and record</b>, then read the full height <b>H</b> and the length <b>L</b> of one cycle in divisions. Take <b>6 speeds</b> from slow to fast.';
+ say('');paintStatic();sig='';show(m===2?820:CX)}
+function pick(id,k){$(id).onclick=function(e){var b=e.target.closest('button');if(!b)return;M[k]=+b.dataset.v;paintPick()}}
+function paintPick(){['cF','cE'].forEach(function(a){$(a).querySelectorAll('button').forEach(function(b){var o=+b.dataset.v===M[a];b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)})})}
+pick('cF','cF');pick('cE','cE');
+function gate(){if(b4count()>=5)return true;say('First finish “Before you start” above the bench: tick the three checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:STILL?'auto':'smooth',block:'start'});return false}
+$('rec1b').onclick=function(){if(!gate())return;
+ if(!M.pause){say('The coil is still turning. Pause the video first.','bad');return}
+ var t=((M.th%360)+360)%360,k=Math.round(t/90)%4,d=Math.abs(t-Math.round(t/90)*90);
+ if(d>1.6){say('The plane of the coil is neither exactly perpendicular nor exactly parallel to the field. Step by frames until the normal n points to 0°, 90°, 180° or 270°.','bad');return}
+ if(!M.cF||!M.cE){say('Choose the flux and the emf at this instant first.','bad');return}
+ if(S.t1.some(function(r){return r.k===k})){say('You already have this position in Table 1. Step to another position, or delete the old row.','bad');return}
+ S.t1.push({k:k,F:M.cF,E:M.cE});S.chk=false;M.cF=M.cE=0;paintPick();save();renderAll();say('Position '+S.t1.length+' recorded in Table 1.'+(S.t1.length<4?' Now step to the next position.':' Press “Check my tables”, then go to Step 2.'),'ok')};
+$('rec2b').onclick=function(){if(!gate())return;
+ if(M.load){say('The resistor is connected, so the screen does not show the full emf. Disconnect it (untick Investigate) before recording.','bad');return}
+ if(M.hold?!M.hold.s:!steady()){if(M.hold){run();paintStatic()}say('The speed is still changing. Wait a moment until the wave is steady, then record.','bad');return}
+ if(S.t2.length>=10){say('Ten readings is plenty. Delete one to add another.','bad');return}
+ var w=wave();if(S.t2.some(function(r){return Math.abs(r.t.n-w.n)<.05*w.n})){say('You already have a reading at almost this speed. Change the speed first, or delete the old row.','bad');return}
+ if(!M.hold)M.hold={n:live(),f:1,s:true};var m=meas();
+ S.t2.push({t:{n:m.n,H:m.H,L:m.L,vd:M.vd,td:M.td,cut:isCut(m)},H:'',L:''});M.hold.row=S.t2[S.t2.length-1];S.chk=false;save();paintStatic();renderAll();say('Reading '+S.t2.length+' recorded and the trace is held. Shift it if you like, then type H and L below the record button or in Table 2.','ok')};
+/* the quick boxes edit only the reading whose held trace is on the screen */
+function quick(){var r=heldRow(),on=!!r;$('qH').disabled=$('qL').disabled=!on;$('qH').value=on?r.H:'';$('qL').value=on?r.L:'';$('qNote').textContent=on?'For reading '+(S.t2.indexOf(r)+1)+' ('+r.t.vd+' V/div, '+r.t.td+' ms/div), now held on the screen.':S.t2.length?'No recorded trace is on the screen now. Record a new reading, or press “Show” in a row of Table 2 to bring its trace back.':'Record a reading first.'}
+[['qH','H'],['qL','L']].forEach(function(a){$(a[0]).oninput=function(){var r=heldRow();if(!r)return;r[a[1]]=this.value.trim();S.chk=false;save();renderT1();renderT2();after()}});
+$('newMag').onclick=function(){var b=this;if(S.t2.length&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to clear Table 2';setTimeout(function(){delete b.dataset.s;b.textContent='↺ New magnet'},3500);return}
+ delete b.dataset.s;b.textContent='↺ New magnet';newMagnet();run();$('fb').innerHTML='';paintStatic();renderAll();say('A new magnet of unknown strength is fitted. Table 2 is cleared.','ok')};
+
+/* ───────── tables ───────── */
+var POS=[{t:'0°',p:'perpendicular to field',F:1,E:1},{t:'90°',p:'parallel to field',F:-1,E:2},{t:'180°',p:'perpendicular to field',F:1,E:1},{t:'270°',p:'parallel to field',F:-1,E:3}],FT={1:'greatest','-1':'zero'},ET={1:'zero',2:'greatest, +',3:'greatest, −'};
+function ok1(r){return r.F===POS[r.k].F&&r.E===POS[r.k].E}
+/* every step uses the values exactly as they are printed in the table, so each printed number can be worked out again from the ones beside it */
+function calc(r){var H=num(r.H),L=num(r.L);if(!(H>0)||!(L>0))return null;var e=+rd(H*r.t.vd/2,4),T=+rd(L*r.t.td/1000,4),w=+rd(2*Math.PI/T,1);if(!(e>0)||!(T>0)||!(w>0))return null;return {H:H,L:L,e:e,T:T,w:w,B:+rd(e/(NA*w),4)}}
+function full(v,n){for(;n<4&&Math.abs(+rd(v,n)-v)>1e-7;)n++;return rd(v,n)}   // at least n decimal places, more if the value needs them (up to 4)
+function why2(r){var m=[],t=r.t,H=num(r.H),L=num(r.L);
+ if(t.cut)m.push(t.H>8?'the wave was too tall for the screen, so its peaks were cut off. Press “Show” in this row and choose more volts per division':'part of the wave was shifted off the screen. Press “Show” in this row to see the whole wave and read it again');
+ else if(t.H<3)m.push('the wave was less than 3 divisions high, so the reading error is too large. Press “Show” in this row and choose fewer volts per division');
+ if(t.L>10.02)m.push('less than one full cycle was on the screen. Press “Show” in this row and choose more time per division');
+ else if(t.L<3)m.push('one cycle was less than 3 divisions long, so the reading error is too large. Press “Show” in this row and choose less time per division');
+ if(m.length)return m;
+ if(isNaN(H))m.push('type H as a number of divisions');else if(Math.abs(H-t.H/2)<=TOL)m.push('H is only about half of the full height at '+t.vd+' V per division. Measure from the lowest to the highest point, not from the middle line, and use the scale written in this row');else if(Math.abs(H-t.H)>TOL)m.push('re-read H, the full height from the lowest to the highest point, at '+t.vd+' V per division (1 small division = 0.2 div)');
+ if(isNaN(L))m.push('type L as a number of divisions');else if(Math.abs(L-t.L/2)<=TOL)m.push('L is only about half of one cycle at '+t.td+' ms per division. One cycle has a full hump above and a full hump below the line. Use the scale written in this row');else if(Math.abs(L-t.L)>TOL)m.push('re-read L, the length of one complete cycle, at '+t.td+' ms per division (1 small division = 0.2 div)');return m}
+function div1(v){v=num(v);return Math.abs(v*10-Math.round(v*10))<1e-6?v.toFixed(1):String(v)}   // printed as read: at least one decimal place
+function good(){return S.t2.filter(function(r){return calc(r)&&!why2(r).length})}
+function good1(){return S.t1.filter(ok1)}
+function row(h){var t=document.createElement('tr');t.innerHTML=h;return t}
+function ck(o){return o?'<span class="ck ok">✓ correct</span>':'<span class="ck no">✗ see below</span>'}
+function renderT1(){var b=$('t1');$('n1').textContent=S.t1.length+' / 4';b.innerHTML='';if(!S.t1.length){b.innerHTML='<tr><td colspan="7" class="note" style="padding:16px">Nothing recorded yet. Pause the slow turn in Step 1.</td></tr>';return}
+ S.t1.forEach(function(r,i){var t=row('<td>'+(i+1)+'</td><td>'+POS[r.k].t+'</td><td>'+POS[r.k].p+'</td><td>'+FT[r.F]+'</td><td>'+ET[r.E]+'</td><td>'+(S.chk?ck(ok1(r)):'–')+'</td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+' of Table 1">✕</button></td>');
+  t.querySelector('.del').onclick=function(){S.t1.splice(i,1);save();renderAll()};b.appendChild(t)})}
+function cells(r){var c=calc(r);return c?[full(c.e,2),full(c.T,3),rd(c.w,1),rd(c.B,4)]:['–','–','–','–']}
+function renderT2(){var b=$('t2');$('n2').textContent=S.t2.length>6?S.t2.length+' readings':S.t2.length+' / 6';$('magNo').textContent='M‑'+S.mag+' (field unknown)';b.innerHTML='';if(!S.t2.length){b.innerHTML='<tr><td colspan="11" class="note" style="padding:16px">Nothing recorded yet. Hold the wave in Step 2.</td></tr>';return}
+ S.t2.forEach(function(r,i){var t=row('<td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td><input data-k="H" inputmode="decimal" aria-label="Height H in divisions, reading '+(i+1)+'"></td><td><input data-k="L" inputmode="decimal" aria-label="Length L of one cycle in divisions, reading '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="c"></td><td class="acts"><button class="del shw" type="button" aria-label="Show the held trace of reading '+(i+1)+' on the screen">Show</button><button class="del rm" type="button" aria-label="Delete reading '+(i+1)+' of Table 2">✕</button></td>');
+  function fill(){var c=cells(r),n=t.querySelectorAll('.n');c.forEach(function(x,j){n[j].textContent=x});t.querySelector('.c').innerHTML=S.chk?ck(!why2(r).length):'–'}
+  t.querySelectorAll('input').forEach(function(x){x.value=r[x.dataset.k];x.oninput=function(){r[x.dataset.k]=x.value.trim();S.chk=false;save();document.querySelectorAll('#t1 .ck,#t2 .ck').forEach(function(q){q.outerHTML='–'});fill();quick();after()}});
+  t.querySelector('.shw').onclick=function(){recall(r)};t.querySelector('.rm').onclick=function(){if(heldRow()===r)run();S.t2.splice(i,1);S.chk=false;save();paintStatic();renderAll()};fill();b.appendChild(t)})}
+function ratio(g){var a=g.map(function(r){return calc(r).w});return Math.max.apply(null,a)/Math.min.apply(null,a)}
+$('check').onclick=function(){var f=[];S.chk=true;save();
+ if(!S.t1.length&&!S.t2.length){$('fb').innerHTML='<li>Record some observations first.</li>';return}
+ S.t1.forEach(function(r,i){if(!ok1(r)){var q=POS[r.k],m=[];if(r.F!==q.F)m.push(q.F>0?'the normal lies along the field line, so the flux has its greatest size':'the field runs along the plane of the coil, so no field lines pass through it and the flux is zero');
+   if(r.E!==q.E)m.push(q.E===1?'the spot is on the middle line, so the emf is zero':'the spot is at its '+(q.E===2?'highest':'lowest')+' point, so the emf is greatest, '+(q.E===2?'+':'−'));f.push('✗ Table 1, row '+(i+1)+' (θ = '+q.t+'): '+m.join('; ')+'. Delete the row and record it again.')}});
+ if(good1().length<4)f.push('Table 1 needs all 4 positions correct (now '+good1().length+').');
+ S.t2.forEach(function(r,i){var m=why2(r);if(m.length)f.push('✗ Table 2, reading '+(i+1)+': '+m.join('; ')+'.')});
+ var g=good();if(g.length<6)f.push(g.length<5?'Table 2 needs at least 5 correct readings for the graph (now '+g.length+'); 6 is better.':'You have 5 correct readings in Table 2. One more will complete the set of 6.');
+ if(g.length>=5&&ratio(g)<2.5)f.push('Your speeds are too close together. Spread them from the slowest to the fastest so that the slope of the graph is reliable.');
+ if(!f.length)f.push('✓ Every row is correct. Well done: see your graphs and result below.');
+ $('fb').innerHTML=f.map(function(x){return '<li>'+x+'</li>'}).join('');renderT1();renderT2()};
+
+/* ───────── graphs ───────── */
+var FIT=null;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function drawGraph(){var dk=matchMedia('(prefers-color-scheme:dark)').matches,C={t:css('--text'),m:css('--muted'),b:css('--border'),l:dk?'#7fb0f0':'#2f62ab',r:dk?'#ff8a80':'#b3261e'};
+ [['g0',graph0],['g1',graph]].forEach(function(a){var c=$(a[0]),r=c.getBoundingClientRect(),q=window.devicePixelRatio||1,w=Math.max(260,r.width||520);c.width=w*q;c.height=w*q*3/4;var x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);a[1](x,w,w*3/4,C)})}
+function none(x,w,h,C,t){x.fillStyle=C.m;x.font='14px Inter,sans-serif';x.textAlign='center';x.fillText(t,w/2,h/2)}
+function graph0(x,w,h,C){x.clearRect(0,0,w,h);if(good1().length<4){none(x,w,h,C,'Needs 4 correct positions ('+good1().length+' so far)');return}
+ var L=48,R=14,T=40,B=44,W=w-L-R,H=h-T-B,k;function Q(t,v){return [L+t/360*W,T+H/2-v*H/2*.9]}
+ x.font='12px Inter,sans-serif';for(k=0;k<=360;k+=90){var p=Q(k,0);x.strokeStyle=C.b;x.lineWidth=1;x.beginPath();x.moveTo(p[0],T);x.lineTo(p[0],T+H);x.stroke();x.fillStyle=C.m;x.textAlign=k===360?'right':'center';x.fillText(k+'°',k===360?p[0]+8:p[0],T+H+16)}
+ x.strokeStyle=C.t;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.moveTo(L,T+H/2);x.lineTo(L+W,T+H/2);x.stroke();
+ x.textAlign='right';x.fillStyle=C.m;[[1,'+max'],[0,'0'],[-1,'−max']].forEach(function(a){x.fillText(a[1],L-9,Q(0,a[0])[1]+4)});
+ x.fillStyle=C.t;x.font='600 13px Inter,sans-serif';x.textAlign='center';x.fillText('Angle θ = ωt',L+W/2,h-8);
+ [[Math.cos,C.r,[6,5]],[Math.sin,C.l,[]]].forEach(function(a){x.strokeStyle=a[1];x.setLineDash(a[2]);x.lineWidth=2.2;x.beginPath();for(k=0;k<=360;k+=4){var p=Q(k,a[0](k*RAD));k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.stroke();x.setLineDash([])});
+ x.font='700 12px Inter,sans-serif';x.textAlign='left';x.fillStyle=C.l;x.fillText('— emf ε',L+6,18);x.fillStyle=C.r;x.fillText('- - flux Φ',L+84,18);x.fillStyle='#e0b52e';x.strokeStyle=C.t;x.lineWidth=1.2;x.beginPath();x.arc(L+169,14,5,0,7);x.fill();x.stroke();x.fillStyle=C.t;x.fillText('your emf',L+180,18);
+ S.t1.forEach(function(r){if(!ok1(r))return;var p=Q(r.k*90,{1:0,2:1,3:-1}[r.E]);x.fillStyle='#e0b52e';x.strokeStyle=C.t;x.lineWidth=1.2;x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill();x.stroke()})}
+function graph(x,w,h,C){var g=good().map(calc);FIT=null;x.clearRect(0,0,w,h);
+ if(g.length<5||ratio(good())<1.5){none(x,w,h,C,g.length<5?'Needs 5 correct readings ('+g.length+' so far)':'Spread your speeds over a wider range');return}
+ var L=50,B=46,R=14,T=14,W=w-L-R,H=h-T-B,mx=70,ym=Math.max.apply(null,g.map(function(p){return p.e})),st=ym>1.7?.5:.25,my=Math.ceil(ym*1.4/st)*st,v,p;
+ function Q(a,b){return [L+a/mx*W,T+H-b/my*H]}
+ x.font='12px Inter,sans-serif';x.lineWidth=1;
+ for(v=0;v<=mx;v+=10){p=Q(v,0);x.strokeStyle=C.b;x.beginPath();x.moveTo(p[0],T);x.lineTo(p[0],T+H);x.stroke();x.fillStyle=C.m;x.textAlign='center';x.fillText(v,p[0],T+H+16)}
+ for(v=0;v<=my+1e-9;v+=st){p=Q(0,v);x.strokeStyle=C.b;x.beginPath();x.moveTo(L,p[1]);x.lineTo(L+W,p[1]);x.stroke();x.fillStyle=C.m;x.textAlign='right';x.fillText(st<.5?v.toFixed(2):v.toFixed(1),L-7,p[1]+4)}
+ x.strokeStyle=C.t;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=C.t;x.font='600 13px Inter,sans-serif';x.textAlign='center';x.fillText('Angular speed ω (rad s⁻¹)',L+W/2,h-8);x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText('Peak emf ε₀ (V)',0,0);x.restore();
+ var n=g.length,a=0,b=0,sxy=0,sxx=0;g.forEach(function(p){a+=p.w/n;b+=p.e/n});g.forEach(function(p){sxy+=(p.w-a)*(p.e-b);sxx+=(p.w-a)*(p.w-a)});
+ var s=+rd(sxy/sxx,4),c0=b-s*a;FIT={s:s,c:c0,B:s/NA};
+ var x0=c0<0?-c0/s:0,p0=Q(x0,c0+s*x0),x1=Math.min(mx,(my-c0)/s),p1=Q(x1,c0+s*x1);x.strokeStyle=C.l;x.lineWidth=2.2;x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
+ var t1=Q(20,c0+20*s),t2=Q(60,c0+20*s),t3=Q(60,c0+60*s);x.strokeStyle=C.r;x.setLineDash([5,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(t1[0],t1[1]);x.lineTo(t2[0],t2[1]);x.lineTo(t3[0],t3[1]);x.stroke();x.setLineDash([]);
+ x.fillStyle=C.r;x.font='700 12px Inter,sans-serif';x.textAlign='center';x.fillText('40 rad s⁻¹',(t1[0]+t2[0])/2,t1[1]+16);x.textAlign='right';x.fillText(rd(40*s,3)+' V',t2[0]-6,(t2[1]+t3[1])/2+14);
+ g.forEach(function(p){var q=Q(p.w,p.e);x.fillStyle='#e0b52e';x.strokeStyle=C.t;x.lineWidth=1.2;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()});
+ x.fillStyle=C.t;x.textAlign='left';x.font='700 13px Inter,sans-serif';x.fillText('slope = '+rd(s,4)+' V s',L+8,T+18);x.fillText('B = slope ÷ 0.40 m² = '+rd(FIT.B,3)+' T',L+8,T+37)}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
+
+/* ───────── result ───────── */
+function uncert(){var g=good().map(calc);if(g.length<5)return null;var b=g.map(function(p){return p.B}),m=b.reduce(function(a,c){return a+c},0)/b.length,hs=(Math.max.apply(null,b)-Math.min.apply(null,b))/2,lc=g.reduce(function(a,p){return a+p.B*(LCD/p.H+LCD/p.L)},0)/g.length;   // average reading error of one value of B
+ return {m:+rd(m,3),d:Math.ceil(Math.max(hs,lc,.001)*1000-1e-6)/1000}}
+function renderResult(){var u=uncert();$('rT').textContent=u?rd(u.m,3)+' T':'—';$('rG').textContent=FIT?rd(FIT.B,3)+' T':'—';$('rU').textContent=u?rd(u.m,3)+' ± '+rd(u.d,3)+' T':'—';
+ var s=S.revealed&&!!u;$('trueBox').hidden=!s;$('rTrue').textContent=s?rd(S.B,3)+' T':'—';
+ $('err').textContent=s?'Error of your mean = '+rd(Math.abs(u.m-S.B)/S.B*100,1)+'%. '+(Math.abs(u.m-S.B)<=u.d+1e-9?'✓ The actual value lies inside your range ':'✗ The actual value lies outside your range ')+rd(u.m,3)+' ± '+rd(u.d,3)+' T.':''}
+$('reveal').onclick=function(){if(good().length<5){$('err').textContent='Get at least 5 correct readings in Table 2 first (press “Check my tables”).';return}S.revealed=true;save();renderResult()};
+
+/* ───────── Level 2 ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[o.dataset.q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PT={p1:{a:'the greatest',b:'zero',c:'half of the greatest'},p2:{a:'the peak emf stays the same and one cycle takes half the time',b:'the peak emf doubles and one cycle takes the same time',c:'the peak emf doubles and one cycle takes half the time'}};
+var EX=[
+ {k:'e1',q:'In your Table 1 the emf is greatest when the flux through the coil is zero. Why?',o:{a:'the magnetic field is stronger at that position',b:'the flux is changing fastest at that instant',c:'the coil moves faster at that position',d:'the area of the coil is largest at that position'},ans:'b',
+  why:'By Faraday’s law the emf depends on how fast the flux changes, not on how large it is. The field, the speed and the area of the coil are the same at every position. When the plane of the coil is parallel to the field, the flux is passing through zero and changing at its fastest rate.'},
+ {k:'e2',num:true,q:'Use your own mean value of B. The same coil (NA = 0.40 m²) is turned at 3000 rotations per minute, which gives 50 Hz. What is its peak emf?'},
+ {k:'e3',q:'Your values of B in Table 2 are close but not equal. The main reason is…',o:{a:'the magnet is stronger when the coil turns faster',b:'the number of turns changes with speed',c:'the oscilloscope takes a large current from the coil',d:'H and L can be read only to one small division (0.2 division), which is a noticeable part of a short height or length'},ans:'d',
+  why:'An error of 0.2 division is about 7% of a height of 3 divisions but only about 3% of 7 divisions. This is why the wave should fill most of the screen. B and N do not change with speed, and an oscilloscope takes almost no current.'},
+ {k:'e4',inv:true,q:'Investigate: when the 10 Ω resistor was connected, the height H of the wave became smaller and the length L of one cycle became larger. Why did L become larger?',o:{a:'the current in the coil feels forces in the magnetic field that oppose its rotation, so the drive slows down',b:'the resistor makes the magnet weaker',c:'the resistor stores the time taken by each cycle',d:'the oscilloscope changes its time per division when a current flows'},ans:'a',
+  why:'With a closed circuit a current flows in the coil. By Lenz’s law it opposes the change that causes it, so the forces on the coil act against the rotation and the same motor setting now gives a lower speed, and each cycle takes more time. The peak voltage is smaller for two reasons: the emf is smaller at the lower speed, and some voltage is lost across the 5 Ω resistance of the coil itself. The electrical energy given to the resistor comes from the extra work done by the motor.'}];
+function tq(){var u=uncert();return u?NA*u.m*314.2:0}                  // ω = 2π × 50 = 314.2 rad/s, as printed
+function right(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=num(a);return !isNaN(v)&&Math.abs(v-tq())<=.05*tq()}return a===x.ans}
+function renderExplain(){var b=$('exBody'),g=good(),n=0,h='';
+ if(g.length<5||good1().length<4){b.innerHTML='<p class="locked">🔒 This opens when Table 1 has all 4 positions correct (now '+good1().length+') and Table 2 has at least 5 correct readings (now '+g.length+'). Press “Check my tables” to see what needs fixing.</p>';$('exPill').textContent='0 / 4';return}
+ var c=g.map(calc).sort(function(p,q){return p.w-q.w}),lo=c[0],hi=c[c.length-1];
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said that when the flux is greatest the emf is <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your Table 1 shows: at θ = 0° and 180° the flux is greatest in size and the emf is zero. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show zero emf there.')+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said that at double speed <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. In your Table 2, from the slowest to the fastest reading ω became '+rd(hi.w/lo.w,1)+' times ('+rd(lo.w,1)+' to '+rd(hi.w,1)+' rad s⁻¹), the peak emf became '+rd(hi.e/lo.e,1)+' times ('+full(lo.e,2)+' V to '+full(hi.e,2)+' V), and the time for one cycle fell from '+full(lo.T,3)+' s to '+full(hi.T,3)+' s. '+(S.l2.p2==='c'?'✓ Your prediction is right: ε₀ is proportional to ω, and T = 2π/ω.':'✗ The peak emf grows in the same ratio as the speed, and the time for one cycle falls in that ratio. At double speed ε₀ doubles and T is halved.')+'</div></div>';
+ EX.forEach(function(x,i){var r=right(x),a=S.l2[x.k],lock=x.inv&&!S.l2.inv;if(r&&!lock)n++;h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(lock?'Investigate: what does a current in the coil do to the rotation?':x.q)+'</p>';
+  if(lock)h+='<p class="locked">Try it first: in Step 2 tick “Investigate: connect a 10 Ω resistor across the brushes” and watch the height and the length of the wave for a few seconds.</p>';
+  else if(x.num)h+='<div class="opts" style="align-items:center"><input class="numin" id="exN" inputmode="decimal" aria-label="Peak emf in volt"><span>V</span><button class="btn navy" type="button" id="exG">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var q=a===k;return '<button class="opt2'+(q?(k===x.ans?' ok':' no'):'')+'" type="button" data-v="'+k+'" aria-pressed="'+q+'">'+(q?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?'ω = 2π × 50 = 314.2 rad s⁻¹, so ε₀ = NBAω = 0.40 × '+rd(uncert().m,3)+' × 314.2 = '+rd(tq(),1)+' V.':'First find ω = 2π × 50 rad s⁻¹ (3000 rotations per minute = 50 per second). Then use ε₀ = NBAω with NA = 0.40 m² and your own mean B in tesla.'):x.why)+'</p>';
+  h+='</div>'});
+ b.innerHTML=h;$('exPill').textContent=n+' / 4';var N2=$('exN');if(N2){N2.value=S.l2.e2||'';$('exG').onclick=function(){S.l2.e2=N2.value.trim();save();renderExplain();$('exG').focus({preventScroll:true})}}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;var q=b.parentNode.dataset.q,v=b.dataset.v;S.l2[q]=v;save();renderExplain();var n=document.querySelector('#exBody [data-q="'+q+'"] [data-v="'+v+'"]');if(n)n.focus({preventScroll:true})});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is the principle of an AC generator?','It works on electromagnetic induction. When a coil is turned in a magnetic field, the flux linked with it keeps changing, so an emf is induced in it.'],
+ ['What energy change takes place in a generator?','Mechanical energy is changed into electrical energy. In a power station the mechanical energy may come from falling water or from steam.'],
+ ['Write the expression for the emf of an AC generator and name each symbol.','ε = NBAω sin ωt, where N is the number of turns, B the magnetic field, A the area of the coil, ω its angular speed and t the time, measured from the instant when the plane of the coil is perpendicular to the field.'],
+ ['In which position of the coil is the emf zero, and in which is it greatest?','It is zero when the plane of the coil is perpendicular to the field, where the flux is greatest in size but is not changing at that instant. It is greatest in size when the plane is parallel to the field, where the flux is zero but is changing fastest.'],
+ ['What is the function of the slip rings and brushes?','The slip rings turn with the coil and the fixed brushes press against them. They join the rotating coil to the outside circuit without twisting the wires, and each brush always stays joined to the same end of the coil.'],
+ ['How can the peak emf of a generator be increased?','By using more turns, a larger coil area, a stronger magnetic field or a higher speed of rotation, because the peak emf is NBAω.'],
+ ['If the speed of the coil is doubled, what happens to the peak emf and to the frequency?','Both are doubled. The peak emf is proportional to ω, and the frequency is ω/2π.'],
+ ['How many times does the emf change direction in one full rotation of the coil?','Twice, once every half rotation. So a 50 Hz supply changes direction 100 times in one second.'],
+ ['What is the shape of the graph of peak emf against angular speed, and what does its slope give?','It is a straight line through the origin. The slope is NBA, so dividing it by NA gives the magnetic field.'],
+ ['Why is it harder to turn a generator when it supplies a current?','By Lenz’s law the induced current opposes the change that produces it. The forces on the current-carrying coil act against the rotation, so more mechanical work must be done, and this work becomes electrical energy.'],
+ ['What is the frequency of the AC supply in India?','It is 50 Hz, so one cycle takes 0.02 s.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var u=uncert(),g4=good1().length>=4,PC={t:'#111',m:'#444',b:'#ccc',l:'#2f62ab',r:'#b3261e'};
+ function img(fn,alt){try{var c=document.createElement('canvas');c.width=1200;c.height=900;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,900);x.scale(2,2);x.clearRect=function(){};fn(x,600,450,PC);return '<img alt="'+alt+'" src="'+c.toDataURL()+'">'}catch(e){return ''}}
+ var im=(g4?img(graph0,'Flux and emf in one turn'):'')+(u?img(graph,'Graph of peak emf against angular speed'):'');
+ $('record').innerHTML='<h2 class="rh">Experiment: The AC generator</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Magnet: M-'+S.mag+'</p>'+
+ '<h2>Aim</h2><p>(a) To see how the magnetic flux through a rotating coil and the emf induced in it change during one turn. (b) To show that the peak emf of an AC generator is proportional to its angular speed, and to find the magnetic field of the magnet.</p>'+
+ '<h2>Apparatus</h2><p>AC generator model with a 100-turn coil (8.0 cm × 5.0 cm), slip rings and brushes, strong magnet, drive motor with belt and speed control, storage oscilloscope with leads, 10 Ω resistor with a switch, connecting wires, phone camera.</p>'+
+ '<h2>Theory</h2><p>Flux linked with the coil: Φ = NBA cos ωt. By Faraday’s law ε = −dΦ/dt = NBAω sin ωt. The peak emf is ε₀ = NBAω, so B = ε₀/(NAω).</p>'+
+ '<h2>Observations</h2><p>Table 1: Flux and emf in one turn</p><table><tr><th>S. No.</th><th>θ between normal and B</th><th>Plane of the coil</th><th>Size of flux</th><th>Emf</th></tr>'+S.t1.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+POS[r.k].t+'</td><td>'+POS[r.k].p+'</td><td>'+FT[r.F]+'</td><td>'+ET[r.E]+'</td></tr>'}).join('')+'</table>'+
+ '<p>Table 2: N = 100, A = 4.0 × 10⁻³ m², NA = 0.40 m²</p><table><tr><th>S. No.</th><th>Volts/div</th><th>Time/div</th><th>H (div)</th><th>L (div)</th><th>ε₀ (V)</th><th>T (s)</th><th>ω (rad s⁻¹)</th><th>B = ε₀/NAω (T)</th></tr>'+S.t2.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td>'+(c?div1(r.H):'')+'</td><td>'+(c?div1(r.L):'')+'</td>'+cells(r).map(function(v){return '<td>'+(c?v:'')+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+
+ '<h2>Graphs</h2>'+(im||'<p>(Plot ε₀ against ω on graph paper.)</p>')+
+ '<h2>Result</h2>'+(g4?'<p>1. The emf is zero when the plane of the coil is perpendicular to the field (flux greatest in size) and greatest in size when it is parallel to the field (flux zero). It changes sign every half turn.</p>':'<p>1. Flux and emf in one turn: ______________________________</p>')+'<p>2. '+(u?'The ε₀–ω graph is a straight line through the origin (within error), so the peak emf is proportional to the angular speed. ':'')+'B from the table (mean) = '+$('rT').textContent+'; from the slope = '+$('rG').textContent+'.</p><p><b>Result with uncertainty: B = '+$('rU').textContent+'</b> (least count: 1 small division = 0.2 div; reading error taken as one small division, 0.2 div, in H and in L, averaged over the readings).</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that when the flux is greatest the emf is '+(PT.p1[S.l2.p1]||'______')+', and that at double speed '+(PT.p2[S.l2.p2]||'______')+'. '+(u&&g4?'My observations show that the emf is zero when the flux is greatest in size, that the peak emf is proportional to the speed, and that the time for one cycle is inversely proportional to the speed.':'My observations show: ______________________________')+(S.l2.inv?' When a 10 Ω resistor was connected, the height H of the wave became smaller and the length L of one cycle became larger. The current in the coil opposes its rotation (Lenz’s law), so the coil turned more slowly and the peak voltage fell.':'')+'</p>'+
+ '<h2>Precautions</h2><ol><li>Hold the trace only when the speed is steady.</li><li>Keep the whole wave on the screen.</li><li>Use settings that make the wave large.</li><li>Keep the resistor disconnected while taking readings.</li><li>The brushes should touch the rings lightly but without breaks.</li></ol>'+
+ '<h2>Sources of error</h2><ol><li>H and L can be read only to the least count, one small division (0.2 division).</li><li>The speed of the motor and belt is not perfectly constant.</li><li>The field between the poles is not perfectly uniform.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function after(){drawGraph();renderResult();renderExplain()}
+function renderAll(){renderT1();renderT2();quick();after()}
+setMode(1);paintPick();paintB4();renderAll();requestAnimationFrame(frame);
 })();
 </script>
-</body></html>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
