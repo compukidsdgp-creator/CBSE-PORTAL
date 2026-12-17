@@ -108,6 +108,18 @@ def collect():
 
 E = html.escape
 
+WA = "917001186689"          # owner's WhatsApp for opt-in updates (promote/whatsapp/config.json)
+
+
+def wa_box(page):
+    import urllib.parse as U
+    st = f"https://wa.me/{WA}?text=" + U.quote("Hi CBSEMock! Please send me new virtual labs and practical tips on WhatsApp. I am in Class: ")
+    te = f"https://wa.me/{WA}?text=" + U.quote("Hi CBSEMock! I am a teacher. Please send me the new virtual labs for my students. School / city: ")
+    ev = lambda who: f"if(window.gtag)gtag('event','wa_optin',{{who:'{who}',page:'{page}'}})"
+    return (f'<div class="vlx-wa"><div><b>Get new labs on WhatsApp</b><span>New labs are added every week before the practicals. Send us one message and we will tell you when one is ready. Reply STOP any time.</span></div>'
+            f'<div class="vlx-wab"><a class="g" href="{st}" target="_blank" rel="noopener" onclick="{ev("student")}">I\'m a student</a>'
+            f'<a class="o" href="{te}" target="_blank" rel="noopener" onclick="{ev("teacher")}">I\'m a teacher</a></div></div>')
+
 # ── one apparatus drawing per subject (inline SVG, drawn to read at small sizes) ──
 SVG = {
 "physics": """<svg viewBox="0 0 420 220" role="img" aria-label="Optical bench with a candle, a convex lens and a screen showing a sharp inverted flame"><title>Optical bench</title>
@@ -221,6 +233,7 @@ body{margin:0;background:var(--paper);color:var(--text);font-family:Inter,system
 .vlx-lab:hover b{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
 .vlx a:focus-visible,.vlx button:focus-visible,.vlx input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .vlx-empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted)}
+.vlx-wa{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-left:5px solid #25d366;border-radius:14px;padding:16px;margin:0 0 30px}.vlx-wa>div:first-child{flex:1 1 260px}.vlx-wa b{display:block;font-size:1.05rem;margin:0 0 3px}.vlx-wa span{font-size:14px;color:var(--muted);line-height:1.5}.vlx-wab{display:flex;flex-wrap:wrap;gap:8px}.vlx-wab a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none}.vlx-wab .g{background:#1fa855;color:#fff}.vlx-wab .o{border:2px solid #1fa855;color:#12773c;background:#fff}
 .vlx-subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin:0 0 40px}
 .vlx-subj{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--text);border-top:5px solid var(--acc)}
 .vlx-subj:hover,.vlx-subj:focus-visible{box-shadow:0 10px 26px rgba(20,35,60,.12)}
@@ -292,6 +305,7 @@ def subject_page(key, labs):
 <label class="vlx-toggle"><input type="checkbox" id="vlx-new"> Rebuilt labs only</label><span class="vlx-count" id="vlx-count" aria-live="polite"></span>
 <div class="vlx-chips" role="group" aria-label="Topics">{chips}</div></div>
 {''.join(sections)}
+{wa_box(key)}
 <p class="vlx-empty" id="vlx-none" hidden>No lab matches. Try a shorter word, or choose All.</p>
 </div></div></div>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -323,6 +337,7 @@ def main_page(all_labs):
 <div class="vlx-results" id="vlx-res" hidden aria-live="polite"></div>
 <h2>Choose a subject</h2><p class="vlx-sub">Rebuilt labs follow the practical exactly as CBSE examines it. The rest are being rebuilt one by one.</p>
 <div class="vlx-subjects">{tiles}</div>
+{wa_box("virtual-labs")}
 <h2>How every rebuilt lab works</h2><p class="vlx-sub">The same four stages as your practical record.</p>
 <ol class="vlx-steps"><li><b>Set up</b><p>Arrange the apparatus on the bench, just as in the lab.</p></li><li><b>Measure</b><p>Read the scale, meter or screen yourself and type your readings.</p></li>
 <li><b>Check</b><p>“Check my readings” explains any mistake, then shows the result and the % error.</p></li><li><b>Record</b><p>Answer the viva questions and print the practical record for your file.</p></li></ol>
