@@ -335,7 +335,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <p class="lead">Turns N = 100. Coil 8.0 cm × 5.0 cm, so area A = 40 cm² = 4.0 × 10⁻³ m² and NA = 0.40 m². Magnet: <b class="mono" id="magNo"></b></p>
   <p class="swipe">⟷ swipe the table</p>
   <div class="tbl"><table class="obs wide"><thead><tr><th>S. No.</th><th>Volts<br>per div</th><th>Time<br>per div</th><th>Height H<br>(div)</th><th>One cycle L<br>(div)</th><th>ε₀ = ½H ×<br>volts/div (V)</th><th>T = L ×<br>time/div (s)</th><th>ω = 2π/T<br>(rad s⁻¹)</th><th>B = ε₀ / NAω<br>(T)</th><th>Check</th><th></th></tr></thead><tbody id="t2"></tbody></table></div>
-  <p class="note" style="margin-top:8px">H is measured from the lowest to the highest point of the wave, so half of it gives the peak emf ε₀. <b>Show</b> brings the held trace of that reading back to the screen. If you change its volts or time per division, the row changes too, and you read H or L again.</p>
+  <p class="note" style="margin-top:8px">H is measured from the lowest to the highest point of the wave, so half of it gives the peak emf ε₀. Each step uses the numbers as printed in the row, so you can check it with a calculator. B keeps one extra figure here; the mean is then rounded to 0.001 T. <b>Show</b> brings the held trace of that reading back to the screen. If you change its volts or time per division, the row changes too, and you read H or L again.</p>
   <div class="tools" style="margin-top:12px"><button class="btn navy" id="check" type="button">✓ Check my tables</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
   <div aria-live="polite"><ul class="fb" id="fb"></ul></div>
  </section>
@@ -615,8 +615,8 @@ $('cV').onclick=function(e){var b=e.target.closest('button');if(b)scale('vd',+b.
 $('cT').onclick=function(e){var b=e.target.closest('button');if(b)scale('td',+b.dataset.v)};
 $('nSh').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.c)M.sx=M.sy=0;else{M.sx=Math.max(-5,Math.min(5,Math.round((M.sx+(+b.dataset.x||0))*10)/10));M.sy=Math.max(-4,Math.min(4,Math.round((M.sy+(+b.dataset.y||0))*10)/10))}shifted()};
 function pause(v){M.pause=v;if(v)M.th=Math.round(M.th/3)*3;paintStatic()}
-$('bPause').onclick=function(){pause(!M.pause)};
-$('nFr').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.d)return;pause(true);M.th=(M.th+parseFloat(b.dataset.d)+360)%360};
+$('bPause').onclick=function(){pause(!M.pause);if($('msg').classList.contains('bad'))say('')};
+$('nFr').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.d)return;pause(true);M.th=(M.th+parseFloat(b.dataset.d)+360)%360;if($('msg').classList.contains('bad'))say('')};
 function sx(e){var p=bench.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(bench.getScreenCTM().inverse()).x}
 (function(g){var off=null;g.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});
  g.addEventListener('pointerdown',function(e){off=sx(e)/(SX1-SX0)-M.sp;g.setPointerCapture(e.pointerId);e.preventDefault();g.focus({preventScroll:true})});
@@ -659,7 +659,9 @@ $('newMag').onclick=function(){var b=this;if(S.t2.length&&!b.dataset.s){b.datase
 /* ───────── tables ───────── */
 var POS=[{t:'0°',p:'perpendicular to field',F:1,E:1},{t:'90°',p:'parallel to field',F:-1,E:2},{t:'180°',p:'perpendicular to field',F:1,E:1},{t:'270°',p:'parallel to field',F:-1,E:3}],FT={1:'greatest','-1':'zero'},ET={1:'zero',2:'greatest, +',3:'greatest, −'};
 function ok1(r){return r.F===POS[r.k].F&&r.E===POS[r.k].E}
-function calc(r){var H=num(r.H),L=num(r.L);if(!(H>0)||!(L>0))return null;var e=H*r.t.vd/2,T=L*r.t.td/1000,w=2*Math.PI/T;return {H:H,L:L,e:e,T:T,w:w,B:e/(NA*w)}}
+/* every step uses the values exactly as they are printed in the table, so each printed number can be worked out again from the ones beside it */
+function calc(r){var H=num(r.H),L=num(r.L);if(!(H>0)||!(L>0))return null;var e=+rd(H*r.t.vd/2,4),T=+rd(L*r.t.td/1000,4),w=+rd(2*Math.PI/T,1);if(!(e>0)||!(T>0)||!(w>0))return null;return {H:H,L:L,e:e,T:T,w:w,B:+rd(e/(NA*w),4)}}
+function full(v,n){for(;n<4&&Math.abs(+rd(v,n)-v)>1e-7;)n++;return rd(v,n)}   // at least n decimal places, more if the value needs them (up to 4)
 function why2(r){var m=[],t=r.t,H=num(r.H),L=num(r.L);
  if(t.cut)m.push(t.H>8?'the wave was too tall for the screen, so its peaks were cut off. Press “Show” in this row and choose more volts per division':'part of the wave was shifted off the screen. Press “Show” in this row to see the whole wave and read it again');
  else if(t.H<3)m.push('the wave was less than 3 divisions high, so the reading error is too large. Press “Show” in this row and choose fewer volts per division');
@@ -676,7 +678,7 @@ function ck(o){return o?'<span class="ck ok">✓ correct</span>':'<span class="c
 function renderT1(){var b=$('t1');$('n1').textContent=S.t1.length+' / 4';b.innerHTML='';if(!S.t1.length){b.innerHTML='<tr><td colspan="7" class="note" style="padding:16px">Nothing recorded yet. Pause the slow turn in Step 1.</td></tr>';return}
  S.t1.forEach(function(r,i){var t=row('<td>'+(i+1)+'</td><td>'+POS[r.k].t+'</td><td>'+POS[r.k].p+'</td><td>'+FT[r.F]+'</td><td>'+ET[r.E]+'</td><td>'+(S.chk?ck(ok1(r)):'–')+'</td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+' of Table 1">✕</button></td>');
   t.querySelector('.del').onclick=function(){S.t1.splice(i,1);save();renderAll()};b.appendChild(t)})}
-function cells(r){var c=calc(r);return c?[rd(c.e,2),rd(c.T,3),rd(c.w,1),rd(c.B,3)]:['–','–','–','–']}
+function cells(r){var c=calc(r);return c?[full(c.e,2),full(c.T,3),rd(c.w,1),rd(c.B,4)]:['–','–','–','–']}
 function renderT2(){var b=$('t2');$('n2').textContent=S.t2.length>6?S.t2.length+' readings':S.t2.length+' / 6';$('magNo').textContent='M‑'+S.mag+' (field unknown)';b.innerHTML='';if(!S.t2.length){b.innerHTML='<tr><td colspan="11" class="note" style="padding:16px">Nothing recorded yet. Hold the wave in Step 2.</td></tr>';return}
  S.t2.forEach(function(r,i){var t=row('<td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td><input data-k="H" inputmode="decimal" aria-label="Height H in divisions, reading '+(i+1)+'"></td><td><input data-k="L" inputmode="decimal" aria-label="Length L of one cycle in divisions, reading '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="c"></td><td class="acts"><button class="del shw" type="button" aria-label="Show the held trace of reading '+(i+1)+' on the screen">Show</button><button class="del rm" type="button" aria-label="Delete reading '+(i+1)+' of Table 2">✕</button></td>');
   function fill(){var c=cells(r),n=t.querySelectorAll('.n');c.forEach(function(x,j){n[j].textContent=x});t.querySelector('.c').innerHTML=S.chk?ck(!why2(r).length):'–'}
@@ -719,10 +721,10 @@ function graph(x,w,h,C){var g=good().map(calc);FIT=null;x.clearRect(0,0,w,h);
  x.strokeStyle=C.t;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
  x.fillStyle=C.t;x.font='600 13px Inter,sans-serif';x.textAlign='center';x.fillText('Angular speed ω (rad s⁻¹)',L+W/2,h-8);x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText('Peak emf ε₀ (V)',0,0);x.restore();
  var n=g.length,a=0,b=0,sxy=0,sxx=0;g.forEach(function(p){a+=p.w/n;b+=p.e/n});g.forEach(function(p){sxy+=(p.w-a)*(p.e-b);sxx+=(p.w-a)*(p.w-a)});
- var s=sxy/sxx,c0=b-s*a;FIT={s:s,c:c0,B:s/NA};
+ var s=+rd(sxy/sxx,4),c0=b-s*a;FIT={s:s,c:c0,B:s/NA};
  var x0=c0<0?-c0/s:0,p0=Q(x0,c0+s*x0),x1=Math.min(mx,(my-c0)/s),p1=Q(x1,c0+s*x1);x.strokeStyle=C.l;x.lineWidth=2.2;x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
  var t1=Q(20,c0+20*s),t2=Q(60,c0+20*s),t3=Q(60,c0+60*s);x.strokeStyle=C.r;x.setLineDash([5,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(t1[0],t1[1]);x.lineTo(t2[0],t2[1]);x.lineTo(t3[0],t3[1]);x.stroke();x.setLineDash([]);
- x.fillStyle=C.r;x.font='700 12px Inter,sans-serif';x.textAlign='center';x.fillText('40 rad s⁻¹',(t1[0]+t2[0])/2,t1[1]+16);x.textAlign='right';x.fillText(rd(40*s,2)+' V',t2[0]-6,(t2[1]+t3[1])/2+14);
+ x.fillStyle=C.r;x.font='700 12px Inter,sans-serif';x.textAlign='center';x.fillText('40 rad s⁻¹',(t1[0]+t2[0])/2,t1[1]+16);x.textAlign='right';x.fillText(rd(40*s,3)+' V',t2[0]-6,(t2[1]+t3[1])/2+14);
  g.forEach(function(p){var q=Q(p.w,p.e);x.fillStyle='#e0b52e';x.strokeStyle=C.t;x.lineWidth=1.2;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()});
  x.fillStyle=C.t;x.textAlign='left';x.font='700 13px Inter,sans-serif';x.fillText('slope = '+rd(s,4)+' V s',L+8,T+18);x.fillText('B = slope ÷ 0.40 m² = '+rd(FIT.B,3)+' T',L+8,T+37)}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
@@ -750,18 +752,18 @@ var EX=[
   why:'An error of 0.2 division is about 7% of a height of 3 divisions but only about 3% of 7 divisions. This is why the wave should fill most of the screen. B and N do not change with speed, and an oscilloscope takes almost no current.'},
  {k:'e4',inv:true,q:'Investigate: when the 10 Ω resistor was connected, the height H of the wave became smaller and the length L of one cycle became larger. Why did L become larger?',o:{a:'the current in the coil feels forces in the magnetic field that oppose its rotation, so the drive slows down',b:'the resistor makes the magnet weaker',c:'the resistor stores the time taken by each cycle',d:'the oscilloscope changes its time per division when a current flows'},ans:'a',
   why:'With a closed circuit a current flows in the coil. By Lenz’s law it opposes the change that causes it, so the forces on the coil act against the rotation and the same motor setting now gives a lower speed, and each cycle takes more time. The peak voltage is smaller for two reasons: the emf is smaller at the lower speed, and some voltage is lost across the 5 Ω resistance of the coil itself. The electrical energy given to the resistor comes from the extra work done by the motor.'}];
-function tq(){var u=uncert();return u?NA*u.m*100*Math.PI:0}
+function tq(){var u=uncert();return u?NA*u.m*314.2:0}                  // ω = 2π × 50 = 314.2 rad/s, as printed
 function right(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=num(a);return !isNaN(v)&&Math.abs(v-tq())<=.05*tq()}return a===x.ans}
 function renderExplain(){var b=$('exBody'),g=good(),n=0,h='';
  if(g.length<5||good1().length<4){b.innerHTML='<p class="locked">🔒 This opens when Table 1 has all 4 positions correct (now '+good1().length+') and Table 2 has at least 5 correct readings (now '+g.length+'). Press “Check my tables” to see what needs fixing.</p>';$('exPill').textContent='0 / 4';return}
  var c=g.map(calc).sort(function(p,q){return p.w-q.w}),lo=c[0],hi=c[c.length-1];
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said that when the flux is greatest the emf is <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your Table 1 shows: at θ = 0° and 180° the flux is greatest in size and the emf is zero. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show zero emf there.')+'</div>'+
-  '<div class="pv"><b>Prediction 2</b>You said that at double speed <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. In your Table 2, from the slowest to the fastest reading ω became '+rd(hi.w/lo.w,1)+' times, the peak emf became '+rd(hi.e/lo.e,1)+' times ('+rd(lo.e,2)+' V to '+rd(hi.e,2)+' V), and the time for one cycle fell from '+rd(lo.T,3)+' s to '+rd(hi.T,3)+' s. '+(S.l2.p2==='c'?'✓ Your prediction is right: ε₀ is proportional to ω, and T = 2π/ω.':'✗ The peak emf grows in the same ratio as the speed, and the time for one cycle falls in that ratio. At double speed ε₀ doubles and T is halved.')+'</div></div>';
+  '<div class="pv"><b>Prediction 2</b>You said that at double speed <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. In your Table 2, from the slowest to the fastest reading ω became '+rd(hi.w/lo.w,1)+' times ('+rd(lo.w,1)+' to '+rd(hi.w,1)+' rad s⁻¹), the peak emf became '+rd(hi.e/lo.e,1)+' times ('+full(lo.e,2)+' V to '+full(hi.e,2)+' V), and the time for one cycle fell from '+full(lo.T,3)+' s to '+full(hi.T,3)+' s. '+(S.l2.p2==='c'?'✓ Your prediction is right: ε₀ is proportional to ω, and T = 2π/ω.':'✗ The peak emf grows in the same ratio as the speed, and the time for one cycle falls in that ratio. At double speed ε₀ doubles and T is halved.')+'</div></div>';
  EX.forEach(function(x,i){var r=right(x),a=S.l2[x.k],lock=x.inv&&!S.l2.inv;if(r&&!lock)n++;h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(lock?'Investigate: what does a current in the coil do to the rotation?':x.q)+'</p>';
   if(lock)h+='<p class="locked">Try it first: in Step 2 tick “Investigate: connect a 10 Ω resistor across the brushes” and watch the height and the length of the wave for a few seconds.</p>';
   else if(x.num)h+='<div class="opts" style="align-items:center"><input class="numin" id="exN" inputmode="decimal" aria-label="Peak emf in volt"><span>V</span><button class="btn navy" type="button" id="exG">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var q=a===k;return '<button class="opt2'+(q?(k===x.ans?' ok':' no'):'')+'" type="button" data-v="'+k+'" aria-pressed="'+q+'">'+(q?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
-  if(a&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?'ω = 2π × 50 = 314 rad s⁻¹, so ε₀ = NBAω = 0.40 × '+rd(uncert().m,3)+' × 314 = '+rd(tq(),1)+' V.':'First find ω = 2π × 50 rad s⁻¹ (3000 rotations per minute = 50 per second). Then use ε₀ = NBAω with NA = 0.40 m² and your own mean B in tesla.'):x.why)+'</p>';
+  if(a&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?'ω = 2π × 50 = 314.2 rad s⁻¹, so ε₀ = NBAω = 0.40 × '+rd(uncert().m,3)+' × 314.2 = '+rd(tq(),1)+' V.':'First find ω = 2π × 50 rad s⁻¹ (3000 rotations per minute = 50 per second). Then use ε₀ = NBAω with NA = 0.40 m² and your own mean B in tesla.'):x.why)+'</p>';
   h+='</div>'});
  b.innerHTML=h;$('exPill').textContent=n+' / 4';var N2=$('exN');if(N2){N2.value=S.l2.e2||'';$('exG').onclick=function(){S.l2.e2=N2.value.trim();save();renderExplain();$('exG').focus({preventScroll:true})}}}
 $('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;var q=b.parentNode.dataset.q,v=b.dataset.v;S.l2[q]=v;save();renderExplain();var n=document.querySelector('#exBody [data-q="'+q+'"] [data-v="'+v+'"]');if(n)n.focus({preventScroll:true})});
