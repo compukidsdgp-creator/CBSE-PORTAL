@@ -1022,6 +1022,7 @@ async function loadLaunch(force) {
       const [plan, st, rc] = await Promise.all([get('promote/launch/test-centre.json', 'null'), get('promote/launch/status.json', '{}'), get('promote/launch/recipients.json', '{"recipients":[]}')]);
       if (!plan) throw new Error('campaign file not found');
       let view = LN && LN.view; if (!view) { try { view = localStorage.getItem('ln-view'); } catch (e) {} }
+      plan.phases.forEach(ph => ph.tasks.forEach(t => { if (t.text && /\{hook\}|\{org\}/.test(t.text + (t.subject || ''))) { t.tplText = t.text; t.tplSubj = t.subject || ''; t.text = lnFill(t.tplText, {}); t.subject = lnFill(t.tplSubj, {}); } }));
       LN = {plan, st, rc: rc.recipients || [], view};
     }
   } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
@@ -1037,22 +1038,29 @@ function lnShare(kind, text, subject) {
   if (kind === 'tg') { const m = text.match(/https?:\/\/\S+/); return 'https://t.me/share/url?url=' + encodeURIComponent(m ? m[0] : 'https://cbsemock.org.in/test-centre/') + '&text=' + encodeURIComponent(m ? text.replace(m[0], '').trim() : text); }
   return '';
 }
+function lnFill(txt, r) {
+  const org = (r.org || '').trim();
+  return txt.replace(/\{org\}/g, org || 'your students').replace(/\n\n\{hook\}(?=\n\n)/g, r.hook ? '\n\n' + r.hook : '').replace(/\{hook\}/g, r.hook || '');
+}
+const lnSubj = (t, r) => t.tplSubj ? lnFill(t.tplSubj, r) : t.subject;
 function lnMail(t, r) {
   const who = r.contact_name ? r.contact_name.replace(/\s*\(.*?\)\s*/g, '').trim() : (r.salutation || 'Sir / Madam');
-  const parts = t.text.split('\n\n');
+  const parts = (t.tplText ? lnFill(t.tplText, r) : t.text).split('\n\n');
   parts[0] = 'Respected ' + who + ',';
-  if (r.warm) parts.splice(1, 0, 'I wrote to you recently about CBSE Mock, our free practice portal for CBSE students. I am writing once more because we have added something new that may interest your Class 11–12 science students.');
+  if (r.warm) parts.splice(1, 0, 'I wrote to you recently about CBSEMock, our free practice website for CBSE students. I am writing once more because we have added something new for your Class 11–12 science students.');
   return parts.join('\n\n');
 }
+const lnToday = () => { const d = new Date(Date.now() + 5.5 * 36e5); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
+const LN_DAY_MAX = 10;
 function lnRecipients(t, S) {
   const L = LN.rc.filter(r => r.tpl === t.id);
   if (!L.length) return t.share === 'mail' ? '<div class="ln-n">No recipients listed for this email yet — new ones are researched and added daily.</div>' : '';
-  const sent = L.filter(r => S['mail:' + r.id]).length;
+  const sent = L.filter(r => S['mail:' + r.id]).length, full = Object.keys(S).filter(k => k.startsWith('mail:') && S[k] === lnToday()).length >= LN_DAY_MAX;
   return `<details class="ln-rc" ${sent < L.length ? 'open' : ''}><summary><b>Recipients</b> — ${sent} of ${L.length} sent</summary>` + L.map(r => {
     const ok = S['mail:' + r.id];
     return `<div class="ln-r${ok ? ' ok' : ''}"><div class="ln-rm"><b>${esc(r.org)}</b><span>${esc([r.type, r.city].filter(Boolean).join(' · '))}${r.contact_name ? ' · ' + esc(r.contact_name) : ''}</span>
       <span class="ln-re">${esc(r.contact)}${r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener">where it is published</a>' : ''}</span>${r.why ? '<span>' + esc(r.why) + '</span>' : ''}</div>
-      <div class="ln-ra"><a class="btn sm" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, t.subject, lnMail(t, r)))}">✉️ Gmail</a><a class="btn ghost sm" href="${esc(lnMailto(r.contact, t.subject, lnMail(t, r)))}">Mail app</a><button class="btn ghost sm" type="button" data-addr="${esc(r.contact)}">📋 Address</button><label><input type="checkbox" data-id="mail:${esc(r.id)}" ${ok ? 'checked' : ''}> sent${ok ? ' ' + esc(ok) : ''}</label></div></div>`;
+      <div class="ln-ra">${full && !ok ? '<span class="ln-n">Today\'s 10 are done — send this one tomorrow.</span>' : `<a class="btn sm" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, lnSubj(t, r), lnMail(t, r)))}">✉️ Gmail</a><a class="btn ghost sm" href="${esc(lnMailto(r.contact, lnSubj(t, r), lnMail(t, r)))}">Mail app</a>`}<button class="btn ghost sm" type="button" data-addr="${esc(r.contact)}">📋 Address</button><label><input type="checkbox" data-id="mail:${esc(r.id)}" ${ok ? 'checked' : ''}> sent${ok ? ' ' + esc(ok) : ''}</label></div></div>`;
   }).join('') + '</details>';
 }
 function renderLaunch() {
@@ -1081,7 +1089,7 @@ function renderLaunch() {
     });
   } else {
     const rows = P.phases.flatMap(ph => ph.tasks.filter(t => inView(t, V)).map(t => one(t, ph)));
-    if (V === 'Email') { const R = LN.rc, sent = R.filter(r => S['mail:' + r.id]).length; h += `<p class="ln-note"><b>${R.length}</b> recipients on the list · <b>${sent}</b> emailed · new ones are researched and added twice a day until launch. Tap <b>✉️ Gmail</b> on a recipient: the address, subject and message are filled in — you press Send, then tick “sent”.</p>`; }
+    if (V === 'Email') { const R = LN.rc, sent = R.filter(r => S['mail:' + r.id]).length, today = Object.keys(S).filter(k => k.startsWith('mail:') && S[k] === lnToday()).length; h += `<p class="ln-note"><b>Today: ${today} of ${LN_DAY_MAX} sent</b>${today >= LN_DAY_MAX ? ' — that is today\'s safe limit; the rest wait until tomorrow' : ''}. Gmail blocks accounts that send many similar emails at once, so keep to about 10 a day, a few minutes apart.</p><p class="ln-note"><b>${R.length}</b> recipients on the list · <b>${sent}</b> emailed · new ones are researched and added once a day. Tap <b>✉️ Gmail</b>: the address, subject and a message with that school's name and a personal line are filled in — read it once, press Send, then tick “sent”.</p>`; }
     h += '<div class="ln-ph ln-flat">' + (rows.join('') || '<p class="ln-why">Nothing here.</p>') + '</div>';
   }
   box.innerHTML = h;
