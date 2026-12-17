@@ -116,7 +116,7 @@ def wa_box(page):
     st = f"https://wa.me/{WA}?text=" + U.quote("Hi CBSEMock! Please send me new virtual labs and practical tips on WhatsApp. I am in Class: ")
     te = f"https://wa.me/{WA}?text=" + U.quote("Hi CBSEMock! I am a teacher. Please send me the new virtual labs for my students. School / city: ")
     ev = lambda who: f"if(window.gtag)gtag('event','wa_optin',{{who:'{who}',page:'{page}'}})"
-    return (f'<div class="vlx-wa"><div><b>Get new labs on WhatsApp</b><span>New labs are added every week before the practicals. Send us one message and we will tell you when one is ready. Reply STOP any time.</span></div>'
+    return (f'<div class="vlx-wa"><div><b>Get new labs on WhatsApp</b><span>New labs are added every week before the practicals. Send us one message and we will tell you when one is ready. Reply STOP any time. Or <a href="https://whatsapp.com/channel/0029Vb9ZtCe11ulGrCTN9t3i" target="_blank" rel="noopener" style="color:#12773c;font-weight:700">follow our WhatsApp Channel</a>.</span></div>'
             f'<div class="vlx-wab"><a class="g" href="{st}" target="_blank" rel="noopener" onclick="{ev("student")}">I\'m a student</a>'
             f'<a class="o" href="{te}" target="_blank" rel="noopener" onclick="{ev("teacher")}">I\'m a teacher</a></div></div>')
 

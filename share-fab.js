@@ -55,3 +55,38 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
+
+/* WhatsApp Channel invite — a small pill (bottom-left) after the reader has scrolled a third of the page or stayed
+   25 s; closable, then hidden for 14 days. Independent of the share buttons above (also runs on pages with their own). */
+(function () {
+  var CH = 'https://whatsapp.com/channel/0029Vb9ZtCe11ulGrCTN9t3i';
+  var robots = document.querySelector('meta[name="robots"]');
+  if (robots && /noindex/i.test(robots.content)) return;
+  if (/\/admin\//.test(location.pathname)) return;
+  try { var t = +localStorage.getItem('cbsemock_wach') || 0; if (Date.now() - t < 14 * 864e5) return; } catch (e) {}
+  var shown = false;
+  function show() {
+    if (shown || !document.body) return;
+    shown = true;
+    var st = document.createElement('style');
+    st.textContent = '.wach{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9998;display:flex;align-items:center;gap:4px;' +
+      'background:#fff;color:#0b5c2e;border:2px solid #25d366;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.18);font:700 14px/1.2 Inter,system-ui,Arial,sans-serif;' +
+      'max-width:calc(100vw - 90px);animation:wachIn .35s ease-out}.wach a{color:inherit;text-decoration:none;padding:10px 4px 10px 14px;display:flex;align-items:center;gap:8px;min-height:24px}' +
+      '.wach button{border:0;background:transparent;color:#5b6880;font:700 18px/1 Arial;width:40px;height:40px;border-radius:50%;cursor:pointer}' +
+      '@keyframes wachIn{from{transform:translateY(16px);opacity:0}}@media (prefers-reduced-motion:reduce){.wach{animation:none}}@media print{.wach{display:none!important}}';
+    document.head.appendChild(st);
+    var d = document.createElement('div');
+    d.className = 'wach';
+    d.innerHTML = '<a href="' + CH + '" target="_blank" rel="noopener"><span aria-hidden="true">📢</span>Free tests &amp; labs on our WhatsApp Channel</a>' +
+      '<button type="button" aria-label="Close">×</button>';
+    function remember() { try { localStorage.setItem('cbsemock_wach', String(Date.now())); } catch (e) {} d.remove(); }
+    d.querySelector('a').addEventListener('click', function () { try { if (window.gtag) gtag('event', 'wa_channel_click', { item_id: location.pathname }); } catch (x) {} remember(); });
+    d.querySelector('button').addEventListener('click', remember);
+    document.body.appendChild(d);
+  }
+  setTimeout(show, 25000);
+  window.addEventListener('scroll', function () {
+    var h = document.documentElement;
+    if ((h.scrollTop || document.body.scrollTop) > (h.scrollHeight - h.clientHeight) * 0.33) show();
+  }, {passive: true});
+})();
