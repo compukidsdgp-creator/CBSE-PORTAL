@@ -215,7 +215,7 @@ def page(ch):
 <section id="mistakes"><h2>Common mistakes</h2>{mistakes}</section>
 <section id="revision" class="rev"><h2>Quick revision</h2>{revision}</section>
 <section id="practise"><h2>Practise this chapter</h2><ul class="links">{links}</ul></section>
-<p class="pnote">Free CBSE notes, chapter tests, virtual labs and mock papers: cbsemock.org.in · This chapter online: {url}</p>
+<p class="pnote">Free CBSE notes, chapter tests, virtual labs and mock papers: cbsemock.org.in · This chapter online: {url} · New material on WhatsApp: whatsapp.com/channel/0029Vb9ZtCe11ulGrCTN9t3i</p>
 </main>
 </div>
 <footer>&copy; 2026 CBSEMock.org.in · <a href="{up}about.html">About Us</a> · <a href="{up}privacy.html">Privacy Policy</a> · <a href="{up}terms.html">Terms of Use</a> · <a href="{up}contact.html">Contact</a></footer>
