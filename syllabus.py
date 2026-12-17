@@ -51,9 +51,10 @@ SUBJECTS = [
   (20, "Economics: Money and Credit", None), (21, "Economics: Globalisation and the Indian Economy", None),
   (22, "Map Work", None)]},
 {"key": "class10/computer-applications", "class": "10", "name": "Computer Applications", "code": "165",
- "hubs": ["resources/comp-app-x.html"], "verified": False,
- "chapters": [(1, "Networking and the Internet", None), (2, "HTML", None), (3, "Cyber Ethics", None),
-              (4, "Python Basics", "python-basics-10")]},
+ "hubs": ["resources/comp-app-x.html"], "verified": True,
+ # 2026–27 syllabus (cbseacademic.nic.in, Computer_Applications_SecP1X_2026-27.pdf): Networking, HTML/CSS, Cyber ethics
+ # and HTML practicals only — no Python unit, so "Python Basics" was removed on 17 Dec 2026 (its quiz page stays).
+ "chapters": [(1, "Networking and the Internet", None), (2, "HTML", None), (3, "Cyber Ethics", None)]},
 {"key": "class10/english-ll", "class": "10", "name": "English Language and Literature", "code": "184",
  "hubs": ["resources/english-ll-x.html"], "verified": False,
  "chapters": [
