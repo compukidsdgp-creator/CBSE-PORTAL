@@ -24,6 +24,9 @@ Opportunity types (estimated extra clicks a month decide the order):
                 right channel (chapter notes, WHY reel, blog article, Quora answer)
   split         two pages compete for the same query → strengthen one, link the other to it
   season        an exam event is 2–6 weeks away → pages for it are refreshed and linked from the home page first
+  asks          what students type into Google about each chapter / lab (Google's own search suggestions), so a
+                page can answer those exact questions before it ranks for them — works even while Search Console
+                data is still thin for a young site
 """
 import json
 import os
@@ -122,6 +125,59 @@ def page_window(page, a, b):
     return {"c": r["clicks"], "i": r["impressions"], "pos": round(r["position"], 1)}
 
 
+# ── sense, part 2: what students ask about each chapter and lab (Google search suggestions) ──
+def _suggest(q):
+    import time
+    import urllib.request
+    url = "https://suggestqueries.google.com/complete/search?" + urllib.parse.urlencode({"client": "firefox", "hl": "en", "gl": "in", "q": q})
+    for _ in range(2):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=15) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+            time.sleep(0.6)
+            return [x for x in data[1] if x.lower() != q.lower()]
+        except Exception:
+            time.sleep(3)
+    return []
+
+
+def live_page(path):
+    f = ROOT / path
+    if not f.exists():
+        return False
+    head = f.read_text(encoding="utf-8", errors="ignore")[:6000]
+    return "noindex" not in head
+
+
+def suggest_all(limit=None):
+    import syllabus
+    import lab_registry as LR
+    seeds = []
+    for c in syllabus.chapters():
+        page = f"notes/class-{c['class']}/{c['subject'].split('/')[1]}/{c['slug']}.html"
+        if not live_page(page):
+            continue
+        t, n = c["title"], c["class"]
+        seeds.append((page, f"{t} chapter (Class {n} {c['subject_name']})", [f"{t} class {n}", f"{t} class {n} important questions", f"what is {t.lower()}"]))
+    for lab in LR.labs():
+        if lab["state"] == "live":
+            seeds.append((lab["file"], f"{lab['title']} lab", [f"{lab['title']} experiment", f"{lab['title']} practical"]))
+    seeds = seeds[:limit] if limit else seeds
+    out = {}
+    for page, label, qs in seeds:
+        got = []
+        for q in qs:
+            for x in _suggest(q):
+                if x not in got:
+                    got.append(x)
+        if got:
+            out[page] = {"label": label, "asks": got[:15]}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "suggest.json").write_text(json.dumps({"fetched": str(TODAY), "pages": out}, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"[strategy] search suggestions: {sum(len(v['asks']) for v in out.values())} student searches for {len(out)} chapter/lab pages")
+    return out
+
+
 # ── decide ─────────────────────────────────────────────────────────────────────────────────────────────────
 def channel_for(q):
     s = q.lower()
@@ -151,6 +207,7 @@ def analyse(d):
         prev_q[r["q"]][0] += r["c"]
         prev_q[r["q"]][1] += r["i"]
     ops = []
+    small = sum(r["i"] for r in rows) < 3000           # young site: act on smaller signals
     for q, rs in by_q.items():
         best = min(rs, key=lambda r: r["pos"])
         imp = sum(r["i"] for r in rs)
@@ -159,7 +216,7 @@ def analyse(d):
         if page in FROZEN_STRICT or page not in exists:
             continue
         trend = imp - prev_q[q][1]
-        if 4 <= best["pos"] <= 20 and best["i"] >= 10:
+        if 4 <= best["pos"] <= 20 and best["i"] >= (3 if small else 10):
             gain = best["i"] * (exp_ctr(3) - exp_ctr(best["pos"]))
             ops.append({"type": "near-top", "query": q, "page": page, "impressions": best["i"], "clicks": best["c"],
                         "position": best["pos"], "trend": trend, "gain": round(gain, 1),
@@ -199,6 +256,17 @@ def analyse(d):
         if -1 * (db - da).days <= lead <= 45:
             hot = sorted({r["p"] for r in rows if re.search(rx, r["p"])}, key=lambda p: -sum(x["i"] for x in rows if x["p"] == p))[:6]
             season.append({"event": name, "from": a, "to": b, "days_to_go": lead, "pages": hot})
+    sug = load(OUT / "suggest.json", {"pages": {}})["pages"]
+    gsc_pages = defaultdict(int)
+    for r in rows:
+        gsc_pages[r["p"]] += r["i"]
+    asks = []
+    for page, v in sug.items():
+        done = {a.get("q", "").lower() for a in ovr.get(page, {}).get("answers", [])}
+        asks.append({"type": "asks", "page": page, "label": v["label"], "asks": v["asks"], "answered": len(done),
+                     "impressions": gsc_pages.get(page, 0),
+                     "board": 1 if re.search(r"notes/class-(10|12)/(science|maths|physics|chemistry|biology|social-science)", page) else 0})
+    asks.sort(key=lambda a: (a["answered"] > 0, -a["board"], -a["impressions"], -len(a["asks"])))
     tot = lambda R: (sum(r["c"] for r in R), sum(r["i"] for r in R))
     c1, i1 = tot(rows)
     c0, i0 = tot(prev)
@@ -210,6 +278,7 @@ def analyse(d):
             "opportunities": [o for o in plan if o["type"] != "gap"][:60],
             "gaps": [o for o in plan if o["type"] == "gap"][:40],
             "season": season,
+            "asks": asks[:80],
             "rising": sorted([{"query": q, "impressions": sum(r["i"] for r in rs), "was": prev_q[q][1]} for q, rs in by_q.items()
                               if sum(r["i"] for r in rs) >= 20 and sum(r["i"] for r in rs) >= 2 * (prev_q[q][1] or 1)],
                              key=lambda x: -x["impressions"])[:15]}
@@ -269,10 +338,16 @@ def write_plan(plan, log):
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     if cmd == "run":
+        try:
+            suggest_all()
+        except Exception as e:
+            print(f"[strategy] search suggestions skipped: {e}")
         d = fetch()
         changed, log = evaluate(True)
         write_plan(analyse(d), log)
         print(f"[strategy] experiments decided this run: {'yes' if changed else 'none'}")
+    elif cmd == "suggest":
+        suggest_all(int(sys.argv[2]) if len(sys.argv) > 2 else None)
     elif cmd == "analyse":
         write_plan(analyse(load(OUT / "demand.json", {"rows": [], "prev": []})), load(OUT / "experiments.json", {"experiments": []}))
     else:
