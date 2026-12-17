@@ -320,6 +320,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         <h2>Promote <small>weekly kits · outreach emails, LinkedIn, WhatsApp · daily student doubts · Quora answers · Blogger posts by itself</small></h2>
         <div class="pk-chips" id="pk-chips">
           <button type="button" data-k="outreach" class="on">✉️ School outreach</button>
+          <button type="button" data-k="labs">🧪 Lab campaign</button>
           <button type="button" data-k="linkedin">💼 LinkedIn</button>
           <button type="button" data-k="whatsapp">💬 WhatsApp</button>
           <button type="button" data-k="doubts">🙋 Doubts</button>
@@ -805,6 +806,8 @@ const PK_TIPS = {
   outreach: ['Each week 5 new schools / e-libraries / teacher blogs are found for you. <b>📤 Today</b> shows only what to send today — the daily limit is shared with Launch → Email, because both go from <b>cbsemock@gmail.com</b>.',
              'Tap <b>Open in Gmail</b>, read it once, press Send, then tap <b>✓ Sent</b>. When a reply comes, mark <b>Replied</b>; when they add CBSEMock to their page, mark <b>Linked ✓</b> — that is a real backlink.',
              'No reply after 10 days? The <b>Follow-up due</b> list has one short, polite follow-up ready. Only one follow-up per school.'],
+  labs: ['A separate campaign for the <b>Virtual Labs</b>, timed for the CBSE practical exams (1 Jan – 13 Feb). New science / maths / CS teachers and schools are found for you every evening, each with a personal line — never anyone who already got the Test Centre or outreach email.',
+          '<b>📤 Today</b> follows the same daily limit as Launch and Outreach (all three send from cbsemock@gmail.com). <b>💬 Messages</b> has ready WhatsApp, Facebook-group, Messenger and Telegram posts — share each to as many groups as you like and tap <b>+1 shared</b>.'],
   linkedin: ['Post from your personal LinkedIn profile on the suggested day (morning works best).',
              'Copy the text, add the card image if one is shown, then Post. Reply to every comment in the first hour.'],
   whatsapp: ['Tap <b>Open WhatsApp</b> to forward it to a teacher, parent or student group, or copy it.',
@@ -828,7 +831,7 @@ async function pkStatus(force) {
 async function loadPromote(force) {
   const k = PK.kind, box = $('#pk-list');
   $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
-  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach') ? 'none' : '';
+  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs') ? 'none' : '';
   if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
   box.innerHTML = '<p class="empty">Loading…</p>';
   try {
@@ -836,6 +839,7 @@ async function loadPromote(force) {
     if (k === 'blogger') return renderBlogger();
     if (k === 'tracker') return renderProspects();
     if (k === 'outreach') return renderOutreachQ();
+    if (k === 'labs') return renderLabCampaign();
     if (!PK.files[k]) {
       const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
@@ -1031,11 +1035,11 @@ async function loadLaunch(force) {
   try {
     if (!LN || force) {
       const get = async (path, dflt) => { try { const r = await gh('/contents/' + path + '?ref=main&t=' + Date.now()); return JSON.parse(fromB64(r.content) || dflt); } catch (e) { return JSON.parse(dflt); } };
-      const [plan, st, rc] = await Promise.all([get('promote/launch/test-centre.json', 'null'), get('promote/launch/status.json', '{}'), get('promote/launch/recipients.json', '{"recipients":[]}')]);
+      const [plan, st, rc, ps] = await Promise.all([get('promote/launch/test-centre.json', 'null'), get('promote/launch/status.json', '{}'), get('promote/launch/recipients.json', '{"recipients":[]}'), get('promote/status.json', '{}')]);
       if (!plan) throw new Error('campaign file not found');
       let view = LN && LN.view; if (!view) { try { view = localStorage.getItem('ln-view'); } catch (e) {} }
       plan.phases.forEach(ph => ph.tasks.forEach(t => { if (t.text && /\{hook\}|\{org\}/.test(t.text + (t.subject || ''))) { t.tplText = t.text; t.tplSubj = t.subject || ''; t.text = lnFill(t.tplText, {}); t.subject = lnFill(t.tplSubj, {}); } }));
-      LN = {plan, st, rc: rc.recipients || [], view};
+      LN = {plan, st, rc: rc.recipients || [], view, ps};
     }
   } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
   renderLaunch();
@@ -1072,9 +1076,9 @@ function mailHtml(text) {
       return;
     }
     const urls = para.match(MH_URL) || [];
-    if (urls.length === 1 && para.trim().endsWith(urls[0]) && lines.length === 1 && /test-centre/.test(urls[0])) {
+    if (urls.length === 1 && para.trim().endsWith(urls[0]) && lines.length === 1 && /test-centre|virtual-labs/.test(urls[0])) {
       const lead = para.replace(urls[0], '').trim().replace(/:$/, '');
-      out.push(`<p style="${P}">${mhE(lead)}:</p><p style="margin:0 0 18px"><a href="${mhE(urls[0])}" style="display:inline-block;background:#ffd75a;color:#10244d;font-weight:700;font-size:15px;padding:12px 22px;border-radius:8px;text-decoration:none">Open the free Test Centre →</a></p>`);
+      out.push(`<p style="${P}">${mhE(lead)}:</p><p style="margin:0 0 18px"><a href="${mhE(urls[0])}" style="display:inline-block;background:#ffd75a;color:#10244d;font-weight:700;font-size:15px;padding:12px 22px;border-radius:8px;text-decoration:none">${/virtual-labs/.test(urls[0]) ? 'Open the free Virtual Labs' : 'Open the free Test Centre'} →</a></p>`);
       return;
     }
     out.push(`<p style="${P}">${lines.map(mhInline).join('<br>')}</p>`);
@@ -1140,7 +1144,7 @@ const LN_DAY_MAX = 10;
 function lnRecipients(t, S) {
   const L = LN.rc.filter(r => r.tpl === t.id);
   if (!L.length) return t.share === 'mail' ? '<div class="ln-n">No recipients listed for this email yet — new ones are researched and added daily.</div>' : '';
-  const sent = L.filter(r => S['mail:' + r.id]).length, full = Object.keys(S).filter(k => k.startsWith('mail:') && S[k] === lnToday()).length >= LN_DAY_MAX;
+  const sent = L.filter(r => S['mail:' + r.id]).length, full = false;
   return `<details class="ln-rc" ${sent < L.length ? 'open' : ''}><summary><b>Recipients</b> — ${sent} of ${L.length} sent</summary>` + L.map(r => {
     const ok = S['mail:' + r.id];
     return `<div class="ln-r${ok ? ' ok' : ''}"><div class="ln-rm"><b>${esc(r.org)}</b><span>${esc([r.type, r.city].filter(Boolean).join(' · '))}${r.contact_name ? ' · ' + esc(r.contact_name) : ''}</span>
@@ -1214,7 +1218,8 @@ const LN_TPL_LABEL = {'r-email-free': 'Free coaching', 'r-email-teacher': 'Teach
 function lnEmailState(S) {
   const today = lnToday(), R = LN.rc;
   const limit = +S['mail-limit'] || 5;
-  const sentToday = Object.keys(S).filter(k => k.startsWith('mail:') && S[k] === today).length;
+  const day = new Date(Date.now() + 19800000).toISOString().slice(0, 10), outToday = Object.entries(LN.ps || {}).filter(([k, v]) => k.startsWith('outreach/') && v && ((v.s === 'sent' && v.d === day) || v.f === day)).length;
+  const sentToday = Object.keys(S).filter(k => (k.startsWith('mail:') || k.startsWith('lab:')) && S[k] === today).length + outToday;
   const bounced = R.filter(r => S['bounce:' + r.id]);
   const sent = R.filter(r => S['mail:' + r.id] && !S['bounce:' + r.id]);
   const waiting = R.filter(r => !S['mail:' + r.id]).sort((a, b) => (S['later:' + a.id] ? 1 : 0) - (S['later:' + b.id] ? 1 : 0) || LN_TPL_RANK[a.tpl] - LN_TPL_RANK[b.tpl] || a.id.localeCompare(b.id));
@@ -1244,12 +1249,12 @@ function lnEmailView(all, S) {
   const st = lnEmailState(S), tab = LN.etab || 'today';
   const tabs = [['today', '📤 Today', st.queue.length], ['wait', '⏳ Waiting', st.waiting.length], ['sent', '✅ Sent', st.sent.length], ['bounced', '⚠️ Bounced', st.bounced.length], ['texts', '📝 Email texts', '']];
   let h = `<div class="em-stats">
-    <div><b>${st.sentToday}<small>/${st.limit}</small></b><span>sent today</span></div>
+    <div><b>${st.sentToday}<small>/${st.limit}</small></b><span>sent today (all emails)</span></div>
     <div><b>${st.waiting.length}</b><span>waiting</span></div>
     <div><b>${st.sent.length}</b><span>sent</span></div>
     <div class="${st.bounced.length ? 'warn' : ''}"><b>${st.bounced.length}</b><span>bounced</span></div></div>
     <div class="em-limit"><span>Daily limit</span>${[3, 5, 8, 10].map(n => `<button type="button" data-limit="${n}" class="${n === st.limit ? 'on' : ''}">${n}</button>`).join('')}
-    <span class="em-tip">Start with 3–5 a day; go up to 8–10 only when nothing bounces. Opens in <b>cbsemock@gmail.com</b>.</span></div>
+    <span class="em-tip">Start with 3–5 a day; go up to 8–10 only when nothing bounces. This one limit covers Launch, School outreach and the Lab campaign together — all send from <b>cbsemock@gmail.com</b>.</span></div>
     ${mhFmtBar()}
     <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-etab="${k}" class="${k === tab ? 'on' : ''}">${l}${c !== '' ? ' <small>' + c + '</small>' : ''}</button>`).join('')}</div>`;
   if (tab === 'today') {
@@ -1335,7 +1340,7 @@ async function oqPatch(sk, val) {
 async function oqLaunchToday() {
   try { const r = await gh('/contents/promote/launch/status.json?ref=main&t=' + Date.now()); const L = JSON.parse(fromB64(r.content) || '{}'), md = oqDay().slice(5);
     let lc = []; try { lc = JSON.parse(fromB64((await gh('/contents/promote/launch/recipients.json?ref=main&t=' + Date.now())).content)).recipients.map(r => r.contact.toLowerCase()); } catch (e) {}
-    return {n: Object.keys(L).filter(k => k.startsWith('mail:') && L[k] === md).length, limit: +L['mail-limit'] || 5, launch: new Set(lc)}; } catch (e) { return {n: 0, limit: 5, launch: new Set()}; }
+    return {n: Object.keys(L).filter(k => (k.startsWith('mail:') || k.startsWith('lab:')) && L[k] === md).length, ls: L, limit: +L['mail-limit'] || 5, launch: new Set(lc)}; } catch (e) { return {n: 0, limit: 5, launch: new Set()}; }
 }
 async function renderOutreachQ() {
   const box = $('#pk-list');
@@ -1382,7 +1387,7 @@ async function renderOutreachQ() {
     <div><b>${waiting.length}</b><span>to send</span></div>
     <div><b>${sent.length}</b><span>awaiting reply${due.length ? ' · ' + due.length + ' follow-up due' : ''}</span></div>
     <div><b>${rows.filter(r => r.s === 'linked').length}</b><span>linked ✓ (backlinks)</span></div></div>
-    <p class="ln-note">The daily limit (${lt.limit}) is shared with Launch → Email and is changed there. Today: ${lt.n} launch + ${mine} outreach.</p>
+    <p class="ln-note">The daily limit (${lt.limit}) is shared with Launch → Email and the Lab campaign, and is changed in Launch → Email. Today: ${lt.n} launch / lab + ${mine} outreach.</p>
     ${mhFmtBar()}
     <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-oqtab="${k}" class="${k === tab ? 'on' : ''}">${l} <small>${c}</small></button>`).join('')}</div>`;
   if (tab === 'today') {
@@ -1410,6 +1415,99 @@ async function renderOutreachQ() {
     else if (v === 'undo') oqPatch(sk, null);
     else if (v === 'back') oqPatch(sk, {...cur, s: 'sent'});
     else oqPatch(sk, {...cur, s: v, d: day});
+  });
+}
+const LC = {tab: 'today', camp: null, rc: null, ls: null};
+async function lcLoad(force) {
+  const get = async (path, d) => { try { return JSON.parse(fromB64((await gh('/contents/' + path + '?ref=main&t=' + Date.now())).content) || d); } catch (e) { return JSON.parse(d); } };
+  if (!LC.camp || force) [LC.camp, LC.rc] = await Promise.all([get('promote/labs/campaign.json', '{"emails":[],"messages":[]}'), get('promote/labs/recipients.json', '{"recipients":[]}').then(x => x.recipients || [])]);
+  LC.ls = await get('promote/launch/status.json', '{}');
+  await pkStatus(force);
+}
+function lcMail(e, r) {
+  const who = r.contact_name ? r.contact_name.replace(/\s*\(.*?\)\s*/g, '').trim() : (r.salutation || 'Sir / Madam');
+  const parts = lnFill(e.text, r).split('\n\n'); parts[0] = 'Respected ' + who + ','; return parts.join('\n\n');
+}
+async function lcPatch(file, ch) {
+  try {
+    const cur = await gh('/contents/' + file + '?ref=main&t=' + Date.now()).catch(() => null);
+    const R = cur ? JSON.parse(fromB64(cur.content) || '{}') : {};
+    Object.entries(ch).forEach(([k, v]) => { if (v === null || v === undefined) delete R[k]; else R[k] = v; });
+    await gh('/contents/' + file, {method: 'PUT', body: JSON.stringify({message: 'admin: lab campaign ' + Object.keys(ch).join(' ') + ' [skip ci]', content: toB64(JSON.stringify(R, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+    if (file.includes('launch')) LC.ls = R; else PK.status = R;
+  } catch (e) { alert('Could not save: ' + e.message); }
+  renderLabCampaign(true);
+}
+async function renderLabCampaign(noReload) {
+  const box = $('#pk-list');
+  if (!noReload || !LC.camp) await lcLoad();
+  const S = LC.ls, P = PK.status || {}, day = oqDay(), md = day.slice(5);
+  const limit = +S['mail-limit'] || 5;
+  const usedLaunch = Object.keys(S).filter(k => (k.startsWith('mail:') || k.startsWith('lab:')) && S[k] === md).length;
+  const usedOut = Object.entries(P).filter(([k, v]) => k.startsWith('outreach/') && v && ((v.s === 'sent' && v.d === day) || v.f === day)).length;
+  const used = usedLaunch + usedOut, left = Math.max(0, limit - used);
+  const R = LC.rc, E = {}; (LC.camp.emails || []).forEach(e => E[e.id] = e);
+  const bounced = R.filter(r => S['labbounce:' + r.id]), sent = R.filter(r => S['lab:' + r.id] && !S['labbounce:' + r.id]);
+  const waiting = R.filter(r => !S['lab:' + r.id]).sort((a, b) => (S['lablater:' + a.id] ? 1 : 0) - (S['lablater:' + b.id] ? 1 : 0) || a.id.localeCompare(b.id));
+  const queue = waiting.slice(0, left), M = LC.camp.messages || [];
+  const msgDone = M.filter(m => (P['labs/' + m.id] || {}).n).length;
+  const card = (r, mode, n) => {
+    const e = E[r.tpl]; if (!e) return '';
+    const subj = lnFill(e.subject, r), body = lcMail(e, r), mh = mhReg(body), later = S['lablater:' + r.id];
+    let act = '';
+    if (mode === 'queue' || mode === 'resend') act = `<a class="btn sm" data-gm="1" data-mh="${mh}" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, subj, body))}">✉️ Open in Gmail</a><button class="btn ghost sm" type="button" data-mhcp="${mh}">📋 Copy email</button>` +
+      (mode === 'queue' ? `<button class="btn sm em-done" type="button" data-lc="sent" data-id="${esc(r.id)}">✓ Sent</button><button class="btn ghost sm" type="button" data-lc="later" data-id="${esc(r.id)}">${later ? '↩ Back in queue' : 'Later'}</button>`
+        : `<button class="btn sm em-done" type="button" data-lc="resent" data-id="${esc(r.id)}">✓ Sent again</button>`);
+    else if (mode === 'wait') act = `<button class="btn ghost sm" type="button" data-lc="later" data-id="${esc(r.id)}">${later ? '↩ Back in queue' : 'Later'}</button>`;
+    else if (mode === 'sent') act = `<span class="em-date">sent ${esc(S['lab:' + r.id])}${S['labreply:' + r.id] ? ' · 💬 replied' : ''}</span>` + (S['labreply:' + r.id] ? '' : `<button class="btn ghost sm" type="button" data-lc="reply" data-id="${esc(r.id)}">💬 Replied</button>`) +
+      `<button class="btn ghost sm" type="button" data-lc="bounce" data-id="${esc(r.id)}">⚠️ Bounced</button><button class="btn ghost sm" type="button" data-lc="undo" data-id="${esc(r.id)}">Undo</button>`;
+    else act = `<span class="em-date">bounced ${esc(S['labbounce:' + r.id])}</span>`;
+    const full = mode === 'queue' || mode === 'resend';
+    return `<div class="em-card${full ? ' big' : ''}"><div class="em-hd">${n ? '<span class="em-n">' + n + '</span>' : ''}<div class="em-who"><b>${esc(r.org)}</b><span>${esc([e.title, [r.city, r.state].filter(Boolean).join(', ')].join(' · '))}${later && mode !== 'sent' ? ' · <i>moved to later</i>' : ''}</span>
+      <span class="em-addr">${esc(r.contact)}${r.contact_name ? ' · ' + esc(r.contact_name) : ''}${r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener">their page</a>' : ''}</span></div></div>
+      ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev" data-mhprev="${mh}"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>` : ''}<div class="em-act">${act}</div></div>`;
+  };
+  const CH = {whatsapp: ['💬 WhatsApp', t => 'https://wa.me/?text=' + encodeURIComponent(t), 'Open WhatsApp'], fbgroup: ['👥 Facebook group', () => 'https://www.facebook.com/groups/feed/', 'Open Facebook groups'],
+    messenger: ['💭 Messenger', () => 'https://www.messenger.com/', 'Open Messenger'], telegram: ['✈️ Telegram', t => 'https://t.me/share/url?url=' + encodeURIComponent((t.match(/https?:\/\/\S+/) || [''])[0]) + '&text=' + encodeURIComponent(t.replace(/https?:\/\/\S+/, '').trim()), 'Open Telegram']};
+  const tabs = [['today', '📤 Today', queue.length], ['msgs', '💬 Messages', M.length], ['wait', '⏳ Waiting', waiting.length], ['sent', '✅ Sent', sent.length], ['bounced', '⚠️ Bounced', bounced.length], ['texts', '📝 Email texts', '']];
+  let h = `<div class="em-stats"><div><b>${used}<small>/${limit}</small></b><span>emails sent today (all)</span></div><div><b>${waiting.length}</b><span>teachers / schools waiting</span></div>
+    <div><b>${sent.length}</b><span>lab emails sent${R.filter(r => S['labreply:' + r.id]).length ? ' · ' + R.filter(r => S['labreply:' + r.id]).length + ' replied' : ''}</span></div><div><b>${msgDone}<small>/${M.length}</small></b><span>messages shared</span></div></div>
+    <p class="ln-note">Practical exams run <b>1 Jan – 13 Feb</b>: the next three weeks are the best time for this campaign. The daily email limit (${limit}) is shared with Launch and Outreach — change it in Launch → Email.</p>
+    ${mhFmtBar()}<div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-lctab="${k}" class="${k === LC.tab ? 'on' : ''}">${l}${c !== '' ? ' <small>' + c + '</small>' : ''}</button>`).join('')}</div>`;
+  const tab = LC.tab;
+  if (tab === 'today') {
+    if (!R.length) h += '<div class="em-empty">The first teachers and schools are being researched — they appear here from this evening.</div>';
+    else if (!waiting.length) h += '<div class="em-empty">🎉 Everyone on the list has been emailed. New ones are added each evening.</div>';
+    else if (!queue.length) h += `<div class="em-empty">✅ Today's ${limit} emails are done (all campaigns together). Share a few 💬 Messages instead!</div>`;
+    else h += '<ol class="em-steps"><li>Tap <b>Open in Gmail</b>.</li><li>Formatted style: click in the message → <b>Ctrl+A</b> → <b>Ctrl+V</b>. Press <b>Send</b>.</li><li>Tap <b>✓ Sent</b>. Wait 3–5 minutes before the next one.</li></ol>' + queue.map((r, i) => card(r, 'queue', i + 1)).join('');
+  } else if (tab === 'msgs') {
+    h += '<p class="ln-note">Share each message to as many groups or people as suits it, then tap <b>+1 shared</b>. WhatsApp opens with the text filled in; for Facebook groups and Messenger, copy first, then paste.</p>' + M.map(m => {
+      const c = CH[m.channel] || ['•', () => '', 'Open'], st = P['labs/' + m.id] || {}, C = [];
+      return `<div class="em-card${st.n ? ' ok' : ''}"><div class="em-who"><b>${c[0]} · ${esc(m.audience)}</b><span>${st.n ? 'shared ' + st.n + '× · last ' + esc(dfmt(st.d)) : 'not shared yet'}</span></div>
+        <pre class="ln-text">${esc(m.text)}</pre><div class="em-act"><a class="btn sm" target="_blank" rel="noopener" href="${esc(c[1](m.text))}">${c[2]}</a><button class="btn ghost sm" type="button" data-lcmsgcp="${esc(m.id)}">📋 Copy</button><button class="btn sm em-done" type="button" data-lcmsg="${esc(m.id)}">+1 shared</button></div></div>`;
+    }).join('');
+  } else if (tab === 'wait') h += waiting.length ? waiting.map(r => card(r, 'wait')).join('') : '<div class="em-empty">Nothing waiting.</div>';
+  else if (tab === 'sent') h += sent.length ? '<p class="ln-note">“Message not delivered” from Gmail = <b>⚠️ Bounced</b>. Mark <b>💬 Replied</b> when a teacher writes back.</p>' + sent.sort((a, b) => S['lab:' + b.id].localeCompare(S['lab:' + a.id])).map(r => card(r, 'sent')).join('') : '<div class="em-empty">Nothing sent yet.</div>';
+  else if (tab === 'bounced') h += bounced.length ? bounced.map(r => card(r, left ? 'resend' : 'bounced')).join('') : '<div class="em-empty">No bounces. 👍</div>';
+  else h += '<p class="ln-note"><b>{hook}</b> becomes the personal line and <b>{org}</b> the school’s name.</p>' + (LC.camp.emails || []).map(e => `<div class="em-card"><div class="em-who"><b>${esc(e.title)}</b></div><div class="em-subj"><span>Subject</span>${esc(e.subject)}</div><pre class="ln-text">${esc(e.text)}</pre></div>`).join('');
+  box.innerHTML = h;
+  mhBind(box, () => renderLabCampaign(true));
+  box.querySelectorAll('[data-mhcp]').forEach(b => b.onclick = async () => { const ok = await mhCopy(+b.dataset.mhcp); b.textContent = ok ? 'Copied ✓' : 'Plain copied'; setTimeout(() => { b.textContent = '📋 Copy email'; }, 2000); });
+  box.querySelectorAll('[data-gm]').forEach(a => a.addEventListener('click', () => a.closest('.em-card').classList.add('opened')));
+  box.querySelectorAll('[data-lctab]').forEach(b => b.onclick = () => { LC.tab = b.dataset.lctab; renderLabCampaign(true); });
+  box.querySelectorAll('[data-lcmsgcp]').forEach(b => b.onclick = async () => { const m = M.find(x => x.id === b.dataset.lcmsgcp); try { await navigator.clipboard.writeText(m.text); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; } setTimeout(() => { b.textContent = '📋 Copy'; }, 2000); });
+  box.querySelectorAll('[data-lcmsg]').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = 'Saving…'; const k = 'labs/' + b.dataset.lcmsg, cur = P[k] || {}; lcPatch('promote/status.json', {[k]: {s: 'done', n: (cur.n || 0) + 1, d: day}}); });
+  box.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, v = b.dataset.lc;
+    if (v === 'undo' && !confirm('Move this back to Waiting?')) return;
+    b.disabled = true; b.textContent = 'Saving…';
+    const F = 'promote/launch/status.json';
+    if (v === 'sent') lcPatch(F, {['lab:' + id]: md, ['lablater:' + id]: null});
+    else if (v === 'resent') lcPatch(F, {['lab:' + id]: md, ['labbounce:' + id]: null});
+    else if (v === 'later') lcPatch(F, {['lablater:' + id]: S['lablater:' + id] ? null : md});
+    else if (v === 'bounce') lcPatch(F, {['labbounce:' + id]: md});
+    else if (v === 'reply') lcPatch(F, {['labreply:' + id]: md});
+    else if (v === 'undo') lcPatch(F, {['lab:' + id]: null});
   });
 }
 async function renderProspects() {
