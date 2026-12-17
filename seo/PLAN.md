@@ -57,5 +57,4 @@ Re-run the index count every Monday (seo/index_status.json). Target: subject pag
 - [x] First finding acted on (18 Dec): students search "<chapter> class N notes / important questions / pdf" → notes
       titles, "Important questions with answers" section and a Save-as-PDF button (site address on every PDF).
 - [x] First Quick answers: Class 10 Science chapters 1–3.
-- [ ] Weekly strategist run (writes the overrides from each Monday's plan) — needs the owner's go-ahead for the
-      scheduled task.
+- [x] Weekly strategist run (writes the overrides from each Monday's plan) — scheduled task, Mondays 10:23 IST (owner approved 17 Dec).
