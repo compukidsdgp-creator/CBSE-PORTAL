@@ -7,7 +7,8 @@
 A recipient: {"id": "r012", "org": "...", "type": "school|coaching|free-coaching|library|teacher-association",
  "city": "...", "state": "...", "contact": "office@school.edu.in", "contact_name": "", "salutation": "Sir|Madam|Sir / Madam",
  "source": "https://… the page where this address is published", "why": "one line: why this place suits a JEE/NEET tool",
- "tpl": "r-email-school|r-email-teacher|r-email-free", "added": "2026-12-10"}
+ "tpl": "r-email-school|r-email-teacher|r-email-free", "added": "2026-12-10",
+ "hook": "one sentence to them, from what their own site shows (goes in the email after the greeting)"}
 """
 import json
 import re
@@ -54,6 +55,11 @@ def check():
             probs.append(f"{w}: tpl must be one of {sorted(TPL)}")
         if r.get("type") not in TYPES:
             probs.append(f"{w}: type must be one of {sorted(TYPES)}")
+        h = str(r.get("hook", "")).strip()
+        if r.get("added", "") >= "2026-12-18" and not r.get("hook_skip") and not h:
+            probs.append(f"{w}: 'hook' is empty — one personal sentence addressed to them")
+        if h and (len(h.split()) > 40 or re.search(r"https?://|www\.|cbsemock", h, re.I)):
+            probs.append(f"{w}: hook must be one sentence (≤40 words) with no link and no mention of CBSEMock")
         if r.get("salutation") not in ("Sir", "Madam", "Sir / Madam"):
             probs.append(f"{w}: salutation must be Sir, Madam or 'Sir / Madam'")
         if FREE_MAIL.search(c) and not r.get("free_mail_ok"):
