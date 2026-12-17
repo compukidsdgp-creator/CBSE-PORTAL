@@ -184,6 +184,18 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .ln-rm{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}.ln-rm b{color:var(--text);font-size:14px}.ln-rm a{color:var(--accent)}.ln-re{word-break:break-all}
 .ln-ra{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}.ln-ra a{text-decoration:none}.ln-ra input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--accent)}
 .ln-act{display:flex;gap:8px;flex-wrap:wrap}.ln-act a{text-decoration:none}
+.em-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 12px}.em-stats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.em-stats b{font-size:24px;line-height:1.1}.em-stats small{font-size:14px;color:var(--muted);font-weight:500}.em-stats span{font-size:12px;color:var(--muted)}.em-stats .warn b{color:#ffb74d}
+.em-limit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin-bottom:12px}.em-limit button{min-width:40px;min-height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:700;cursor:pointer}.em-limit button.on{background:var(--accent);color:#10244d;border-color:var(--accent)}.em-tip{color:var(--muted);font-size:12.5px;flex-basis:100%}
+.em-steps{margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--muted);line-height:1.6}
+.em-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}.em-card.big{background:rgba(255,255,255,.03)}.em-card.opened{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,215,90,.25)}.em-card.opened .em-done{animation:emPulse 1.2s ease-in-out 3}
+@keyframes emPulse{50%{transform:scale(1.08)}}
+.em-hd{display:flex;gap:10px;align-items:flex-start}.em-n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#10244d;font-weight:800;display:grid;place-items:center;font-size:14px}
+.em-who{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted);min-width:0}.em-who b{color:var(--text);font-size:15px}.em-addr{word-break:break-all}.em-who a{color:var(--accent)}
+.em-subj{font-size:13px;background:rgba(0,0,0,.2);border-radius:8px;padding:7px 10px}.em-subj span{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:8px}
+.em-prev summary{cursor:pointer;font-size:13px;color:var(--accent)}.em-prev pre{margin-top:8px}
+.em-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.em-act a{text-decoration:none}.em-act .btn{min-height:36px}.em-date{font-size:12.5px;color:var(--muted)}
+.em-empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;font-size:15px;margin:10px 0}.em-empty small{display:block;margin-top:6px;color:var(--muted);font-size:12.5px}
+@media(max-width:600px){.em-stats{grid-template-columns:repeat(2,1fr)}.em-act .btn{flex:1 1 auto;text-align:center}}
 .ix-url{word-break:break-all}
 .tk-chart{height:220px;margin:4px 0 16px}
 .qtips{font-size:13px;color:var(--muted);margin:0 0 12px;padding-left:18px}.qtips li{margin:2px 0}
@@ -1080,7 +1092,7 @@ function renderLaunch() {
         <div class="ln-t">${esc(t.title)}</div>${t.note ? '<div class="ln-n">' + esc(t.note) + '</div>' : ''}
         ${t.subject ? '<div class="ln-n"><b>Subject:</b> ' + esc(t.subject) + ' <button class="btn ghost sm" type="button" data-subj="' + esc(t.id) + '">📋 Copy subject</button></div>' : ''}
         ${t.text ? '<pre class="ln-text">' + esc(t.text) + '</pre>' : ''}
-        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share === 'mail' ? '✉️ Open in Gmail, ready to send' : t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}${t.share === 'mail' ? '<a class="btn ghost sm" href="' + esc(lnMailto('', t.subject, t.text)) + '">Mail app</a>' : ''}</div>${V === 'Email' ? lnRecipients(t, S) : (t.share === 'mail' ? '<div class="ln-n">Recipients and one-tap sending are in the <b>✉️ Email</b> sub-tab. <button class="btn ghost sm" type="button" data-go="Email">Open it</button></div>' : '')}</div></div>`;; };
+        <div class="ln-act">${t.text ? '<button class="btn sm" type="button" data-copy="' + esc(t.id) + '">📋 Copy text</button>' : ''}${link ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + (t.share === 'mail' ? '✉️ Open in Gmail, ready to send' : t.share ? '↗ Open with text ready' : '↗ Open') + '</a>' : ''}${t.share === 'mail' ? '<a class="btn ghost sm" href="' + esc(lnMailto('', t.subject, t.text)) + '">Mail app</a>' : ''}</div>${V === 'Email' ? '' : (t.share === 'mail' ? '<div class="ln-n">Recipients and one-tap sending are in the <b>✉️ Email</b> sub-tab. <button class="btn ghost sm" type="button" data-go="Email">Open it</button></div>' : '')}</div></div>`;; };
   h += '<div class="pk-chips" id="ln-views">' + VIEWS.map(([k, lab]) => { const L = all.filter(t => inView(t, k)), left = L.filter(t => !(S[t.id] || t.auto)).length; return L.length ? `<button type="button" data-v="${k}" class="${k === V ? 'on' : ''}">${lab}${k !== 'plan' ? ' <small>' + (left ? left + ' to do' : '✓') + '</small>' : ''}</button>` : ''; }).join('') + '</div>';
   if (V === 'plan') {
     P.phases.forEach(ph => {
@@ -1089,10 +1101,13 @@ function renderLaunch() {
     });
   } else {
     const rows = P.phases.flatMap(ph => ph.tasks.filter(t => inView(t, V)).map(t => one(t, ph)));
-    if (V === 'Email') { const R = LN.rc, sent = R.filter(r => S['mail:' + r.id]).length, today = Object.keys(S).filter(k => k.startsWith('mail:') && S[k] === lnToday()).length; h += `<p class="ln-note"><b>Today: ${today} of ${LN_DAY_MAX} sent</b>${today >= LN_DAY_MAX ? ' — that is today\'s safe limit; the rest wait until tomorrow' : ''}. Gmail blocks accounts that send many similar emails at once, so keep to about 10 a day, a few minutes apart.</p><p class="ln-note"><b>${R.length}</b> recipients on the list · <b>${sent}</b> emailed · new ones are researched and added once a day. Tap <b>✉️ Gmail</b>: the address, subject and a message with that school's name and a personal line are filled in — read it once, press Send, then tick “sent”.</p>`; }
+    if (V === 'Email') { h += lnEmailView(all, S); box.innerHTML = h; lnBindCommon(box, all); lnEmailBind(box); return; }
     h += '<div class="ln-ph ln-flat">' + (rows.join('') || '<p class="ln-why">Nothing here.</p>') + '</div>';
   }
   box.innerHTML = h;
+  lnBindCommon(box, all);
+}
+function lnBindCommon(box, all) {
   $('#ln-reload').onclick = () => loadLaunch(true);
   box.querySelectorAll('#ln-views button, [data-go]').forEach(b => b.onclick = () => { LN.view = b.dataset.v || b.dataset.go; try { localStorage.setItem('ln-view', LN.view); } catch (e) {} renderLaunch(); });
   box.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
@@ -1108,18 +1123,89 @@ function renderLaunch() {
   });
   box.querySelectorAll('.ln-chk input, .ln-ra input').forEach(c => c.onchange = () => lnSave(c.dataset.id, c.checked));
 }
-function lnSave(id, on) {
+function lnSave(id, on) { lnPatch({[id]: on ? lnToday() : null}); }
+function lnPatch(ch) {
   lnBusy = lnBusy.then(async () => {
-    const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(5, 10);
     try {
       const cur = await gh('/contents/promote/launch/status.json?ref=main&t=' + Date.now()).catch(() => null);
       const R = cur ? JSON.parse(fromB64(cur.content) || '{}') : {};
-      if (on) R[id] = today; else delete R[id];
-      await gh('/contents/promote/launch/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: launch ' + (on ? 'done ' : 'undo ') + id + ' [skip ci]',
+      Object.entries(ch).forEach(([k, v]) => { if (v === null || v === undefined) delete R[k]; else R[k] = v; });
+      await gh('/contents/promote/launch/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: launch ' + Object.keys(ch).join(' ') + ' [skip ci]',
         content: toB64(JSON.stringify(R, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
       LN.st = R; renderLaunch();
     } catch (e) { alert('Not saved: ' + e.message); }
   });
+}
+const LN_TPL_RANK = {'r-email-free': 0, 'r-email-teacher': 1, 'r-email-school': 2};
+const LN_TPL_LABEL = {'r-email-free': 'Free coaching', 'r-email-teacher': 'Teacher / coaching', 'r-email-school': 'School'};
+function lnEmailState(S) {
+  const today = lnToday(), R = LN.rc;
+  const limit = +S['mail-limit'] || 5;
+  const sentToday = Object.keys(S).filter(k => k.startsWith('mail:') && S[k] === today).length;
+  const bounced = R.filter(r => S['bounce:' + r.id]);
+  const sent = R.filter(r => S['mail:' + r.id] && !S['bounce:' + r.id]);
+  const waiting = R.filter(r => !S['mail:' + r.id]).sort((a, b) => (S['later:' + a.id] ? 1 : 0) - (S['later:' + b.id] ? 1 : 0) || LN_TPL_RANK[a.tpl] - LN_TPL_RANK[b.tpl] || a.id.localeCompare(b.id));
+  const left = Math.max(0, limit - sentToday);
+  return {today, limit, sentToday, bounced, sent, waiting, left, queue: waiting.slice(0, left)};
+}
+function lnTplOf(r) { return LN.plan.phases.flatMap(p => p.tasks).find(t => t.id === r.tpl); }
+function lnCard(r, S, mode, n) {
+  const t = lnTplOf(r); if (!t) return '';
+  const subj = lnSubj(t, r), body = lnMail(t, r), sentOn = S['mail:' + r.id], bOn = S['bounce:' + r.id], later = S['later:' + r.id];
+  const meta = [LN_TPL_LABEL[r.tpl], [r.city, r.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  let act = '';
+  if (mode === 'queue' || mode === 'resend') act = `<a class="btn sm" data-gm="${esc(r.id)}" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, subj, body))}">✉️ Open in Gmail</a><button class="btn ghost sm" type="button" data-cp="${esc(r.id)}">📋 Copy email</button>` +
+    (mode === 'queue' ? `<button class="btn sm em-done" type="button" data-sent="${esc(r.id)}">✓ Sent</button><button class="btn ghost sm" type="button" data-later="${esc(r.id)}">${later ? '↩ Back in queue' : 'Later'}</button>` : `<button class="btn sm em-done" type="button" data-resent="${esc(r.id)}">✓ Sent again</button>`);
+  else if (mode === 'wait') act = `<button class="btn ghost sm" type="button" data-later="${esc(r.id)}">${later ? '↩ Back in queue' : 'Later'}</button>`;
+  else if (mode === 'sent') act = `<span class="em-date">sent ${esc(sentOn)}</span><button class="btn ghost sm" type="button" data-bounce="${esc(r.id)}">⚠️ Bounced</button><button class="btn ghost sm" type="button" data-unsent="${esc(r.id)}">Undo</button>`;
+  else if (mode === 'bounced') act = `<span class="em-date">bounced ${esc(bOn)}</span>`;
+  const full = mode === 'queue' || mode === 'resend';
+  return `<div class="em-card${full ? ' big' : ''}" data-rid="${esc(r.id)}">
+    <div class="em-hd">${n ? '<span class="em-n">' + n + '</span>' : ''}<div class="em-who"><b>${esc(r.org)}</b><span>${esc(meta)}${later && mode !== 'sent' ? ' · <i>moved to later</i>' : ''}</span>
+      <span class="em-addr">${esc(r.contact)}${r.contact_name ? ' · ' + esc(r.contact_name) : ''}${r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener">their page</a>' : ''}</span></div></div>
+    ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>` : ''}
+    <div class="em-act">${act}</div></div>`;
+}
+function lnEmailView(all, S) {
+  const st = lnEmailState(S), tab = LN.etab || 'today';
+  const tabs = [['today', '📤 Today', st.queue.length], ['wait', '⏳ Waiting', st.waiting.length], ['sent', '✅ Sent', st.sent.length], ['bounced', '⚠️ Bounced', st.bounced.length], ['texts', '📝 Email texts', '']];
+  let h = `<div class="em-stats">
+    <div><b>${st.sentToday}<small>/${st.limit}</small></b><span>sent today</span></div>
+    <div><b>${st.waiting.length}</b><span>waiting</span></div>
+    <div><b>${st.sent.length}</b><span>sent</span></div>
+    <div class="${st.bounced.length ? 'warn' : ''}"><b>${st.bounced.length}</b><span>bounced</span></div></div>
+    <div class="em-limit"><span>Daily limit</span>${[3, 5, 8, 10].map(n => `<button type="button" data-limit="${n}" class="${n === st.limit ? 'on' : ''}">${n}</button>`).join('')}
+    <span class="em-tip">Start with 3–5 a day; go up to 8–10 only when nothing bounces. Opens in <b>cbsemock@gmail.com</b>.</span></div>
+    <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-etab="${k}" class="${k === tab ? 'on' : ''}">${l}${c !== '' ? ' <small>' + c + '</small>' : ''}</button>`).join('')}</div>`;
+  if (tab === 'today') {
+    if (!st.waiting.length) h += '<div class="em-empty">🎉 Everyone on the list has been emailed. New institutions are added each evening.</div>';
+    else if (!st.queue.length) h += `<div class="em-empty">✅ Today's ${st.limit} are done — well paced. Come back tomorrow.<br><small>Next up: ${st.waiting.slice(0, 3).map(r => esc(r.org)).join(' · ')}</small></div>`;
+    else h += `<ol class="em-steps"><li>Tap <b>Open in Gmail</b> — address, subject and message are filled in.</li><li>Read it once, press <b>Send</b> in Gmail.</li><li>Come back and tap <b>✓ Sent</b>. Wait 3–5 minutes before the next one.</li></ol>` + st.queue.map((r, i) => lnCard(r, S, 'queue', i + 1)).join('');
+  } else if (tab === 'wait') h += st.waiting.length ? '<p class="ln-note">In sending order. “Later” moves one to the end of the queue.</p>' + st.waiting.map(r => lnCard(r, S, 'wait')).join('') : '<div class="em-empty">Nothing waiting.</div>';
+  else if (tab === 'sent') h += st.sent.length ? '<p class="ln-note">If Gmail sends you a “Message not delivered” notice for one of these, tap <b>⚠️ Bounced</b> — it moves to the Bounced tab to retry later.</p>' + st.sent.slice().sort((a, b) => (S['mail:' + b.id] || '').localeCompare(S['mail:' + a.id] || '')).map(r => lnCard(r, S, 'sent')).join('') : '<div class="em-empty">Nothing sent yet.</div>';
+  else if (tab === 'bounced') h += st.bounced.length ? '<p class="ln-note">Retry these only after a few good days of sending. If one bounces twice, the address is probably wrong — leave it.</p>' + st.bounced.map(r => lnCard(r, S, st.left ? 'resend' : 'bounced')).join('') : '<div class="em-empty">No bounces. 👍</div>';
+  else {
+    const T = all.filter(t => t.share === 'mail');
+    h += '<p class="ln-note">The three texts. <b>{hook}</b> becomes the personal line and <b>{org}</b> the institution’s name for each recipient.</p>' + T.map(t => `<div class="em-card"><div class="em-who"><b>${esc(t.title)}</b></div><div class="em-subj"><span>Subject</span>${esc(t.tplSubj || t.subject)}</div><pre class="ln-text">${esc(t.tplText || t.text)}</pre></div>`).join('');
+  }
+  return h;
+}
+function lnEmailBind(box) {
+  const S = LN.st, byId = id => LN.rc.find(r => r.id === id);
+  box.querySelectorAll('[data-etab]').forEach(b => b.onclick = () => { LN.etab = b.dataset.etab; renderLaunch(); });
+  box.querySelectorAll('[data-limit]').forEach(b => b.onclick = () => lnPatch({'mail-limit': +b.dataset.limit}));
+  box.querySelectorAll('[data-gm]').forEach(a => a.addEventListener('click', () => { const c = a.closest('.em-card'); c.classList.add('opened'); }));
+  box.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => {
+    const r = byId(b.dataset.cp), t = lnTplOf(r), txt = 'To: ' + r.contact + '\nSubject: ' + lnSubj(t, r) + '\n\n' + lnMail(t, r);
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => { b.textContent = '📋 Copy email'; }, 2000);
+  });
+  const busy = b => { b.disabled = true; b.textContent = 'Saving…'; };
+  box.querySelectorAll('[data-sent]').forEach(b => b.onclick = () => { busy(b); lnPatch({['mail:' + b.dataset.sent]: lnToday(), ['later:' + b.dataset.sent]: null}); });
+  box.querySelectorAll('[data-resent]').forEach(b => b.onclick = () => { busy(b); lnPatch({['mail:' + b.dataset.resent]: lnToday(), ['bounce:' + b.dataset.resent]: null}); });
+  box.querySelectorAll('[data-later]').forEach(b => b.onclick = () => { busy(b); lnPatch({['later:' + b.dataset.later]: S['later:' + b.dataset.later] ? null : lnToday()}); });
+  box.querySelectorAll('[data-bounce]').forEach(b => b.onclick = () => { busy(b); lnPatch({['bounce:' + b.dataset.bounce]: lnToday()}); });
+  box.querySelectorAll('[data-unsent]').forEach(b => b.onclick = () => { if (confirm('Move this back to Waiting?')) { busy(b); lnPatch({['mail:' + b.dataset.unsent]: null}); } });
 }
 let ixBusy = Promise.resolve();
 function ixSave(u, s) {
