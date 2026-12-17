@@ -45,3 +45,17 @@ Blogger (promote_kit.py; Tue & Fri, 3 posts out on 13 Dec; blog cbsemockpaperpor
 
 ## Measure
 Re-run the index count every Monday (seo/index_status.json). Target: subject pages indexed, 60% of sitemap by end of January.
+
+## Phase 4 — Strategy builder: a closed search loop (owner asked 17 Dec: "innovative, automated")
+- [x] `strategy_builder.py` + `strategy.yml` (Mondays 06:07 IST): Search Console query × page data + Google search
+      suggestions for every live chapter and lab → ranked plan in `seo/strategy/latest.json` (near-top, seen-not-clicked,
+      competing pages, unanswered searches, rising searches, exam-season calendar). Admin → Promote → 📈 SEO strategy.
+- [x] `seo_apply.py` at publish time: titles/descriptions, "Quick answers" (FAQ) blocks and "Students also look for"
+      links from `seo/overrides.json` — source files never edited, every change reversible.
+- [x] Learning: each title/description change is measured 3 weeks later against the 3 weeks before (position-adjusted
+      CTR) and kept or rolled back automatically.
+- [x] First finding acted on (18 Dec): students search "<chapter> class N notes / important questions / pdf" → notes
+      titles, "Important questions with answers" section and a Save-as-PDF button (site address on every PDF).
+- [x] First Quick answers: Class 10 Science chapters 1–3.
+- [ ] Weekly strategist run (writes the overrides from each Monday's plan) — needs the owner's go-ahead for the
+      scheduled task.
