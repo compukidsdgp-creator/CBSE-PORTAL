@@ -802,10 +802,9 @@ $('#qa-reload').addEventListener('click', () => loadQuora(true));
 // ── Promote kits ─────────────────────────────────────────────────────────────
 const PK = {kind: 'outreach', files: {}, cache: {}, status: null, blog: null};
 const PK_TIPS = {
-  outreach: ['Send from your own Gmail: tap <b>Open in Gmail</b> (subject and email filled in), read it once, then Send.',
-             'If the contact is a web page (not an email), open it and paste the email into their contact form or a comment.',
-             'Update the status as replies come in. <b>Linked ✓</b> = they added CBSEMock to their page: that is a real backlink.',
-             'Send 1 a day rather than all at once. If there is no reply in 10 days, one short polite follow-up is fine.'],
+  outreach: ['Each week 5 new schools / e-libraries / teacher blogs are found for you. <b>📤 Today</b> shows only what to send today — the daily limit is shared with Launch → Email, because both go from <b>cbsemock@gmail.com</b>.',
+             'Tap <b>Open in Gmail</b>, read it once, press Send, then tap <b>✓ Sent</b>. When a reply comes, mark <b>Replied</b>; when they add CBSEMock to their page, mark <b>Linked ✓</b> — that is a real backlink.',
+             'No reply after 10 days? The <b>Follow-up due</b> list has one short, polite follow-up ready. Only one follow-up per school.'],
   linkedin: ['Post from your personal LinkedIn profile on the suggested day (morning works best).',
              'Copy the text, add the card image if one is shown, then Post. Reply to every comment in the first hour.'],
   whatsapp: ['Tap <b>Open WhatsApp</b> to forward it to a teacher, parent or student group, or copy it.',
@@ -818,7 +817,7 @@ const PK_TIPS = {
             '<b>Linked ✓</b> = the organisation added CBSE Mock to its page: a real backlink. That is the number to grow.'],
   blogger: ['Articles post automatically on Tuesdays and Fridays (~10:15 AM IST) once the blog is connected.',
             'Each article is original (not copied from the site) and links 2–4 CBSEMock pages: real backlinks from Google\'s own blog platform.']};
-const PK_STATES = {outreach: [['', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['linked', 'Linked ✓'], ['no', 'No / no reply']],
+const PK_STATES = {outreach: [['', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['linked', 'Linked ✓'], ['no', 'No / no reply'], ['bounce', 'Bounced']],
                    linkedin: [['', 'To post'], ['done', 'Posted ✓']], doubts: [['', 'To reply'], ['done', 'Replied ✓'], ['gone', 'Skip / comment gone']], whatsapp: [['', 'To share'], ['done', 'Shared ✓']]};
 async function pkStatus(force) {
   if (PK.status && !force) return PK.status;
@@ -829,13 +828,14 @@ async function pkStatus(force) {
 async function loadPromote(force) {
   const k = PK.kind, box = $('#pk-list');
   $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
-  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker') ? 'none' : '';
+  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach') ? 'none' : '';
   if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
   box.innerHTML = '<p class="empty">Loading…</p>';
   try {
     await pkStatus();
     if (k === 'blogger') return renderBlogger();
     if (k === 'tracker') return renderProspects();
+    if (k === 'outreach') return renderOutreachQ();
     if (!PK.files[k]) {
       const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
@@ -919,8 +919,8 @@ function pkWire(box, C) {
     } catch (e) { sel.disabled = false; alert('Could not save: ' + e.message); }
   });
 }
-const TK_ORDER = {'': 0, sent: 1, replied: 2, linked: 3, no: 4};
-const TK_LABEL = {'': 'To send', sent: 'Sent', replied: 'Replied', linked: 'Linked ✓', no: 'No / no reply'};
+const TK_ORDER = {'': 0, sent: 1, replied: 2, linked: 3, no: 4, bounce: 5};
+const TK_LABEL = {'': 'To send', sent: 'Sent', replied: 'Replied', linked: 'Linked ✓', no: 'No / no reply', bounce: 'Bounced'};
 let tkChart = null;
 const IX = {data: null, filter: 'todo', q: '', sec: ''};
 const IX_SITE = 'https://cbsemock.org.in/';
@@ -1219,6 +1219,115 @@ function ixSave(u, s) {
         content: toB64(JSON.stringify(R, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
       IX.data.rq = R; renderIndexing();
     } catch (e) { alert('Not saved: ' + e.message); }
+  });
+}
+const OQ = {tab: 'today'};
+const oqDay = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+const oqDays = d => Math.floor((Date.parse(oqDay()) - Date.parse(d)) / 864e5);
+async function oqLoadRows() {
+  const S = PK.status || {};
+  if (!PK.files.outreach) {
+    const list = await gh('/contents/promote/outreach?ref=main&t=' + Date.now());
+    PK.files.outreach = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
+  }
+  const rows = [];
+  for (const f of PK.files.outreach) {
+    const key = 'outreach/' + f;
+    if (!PK.cache[key]) { const r = await gh('/contents/promote/outreach/' + f + '?ref=main'); PK.cache[key] = JSON.parse(fromB64(r.content)); }
+    const kit = PK.cache[key];
+    kit.items.forEach(a => { const sk = 'outreach/' + kit.week + '/' + a.id, st = S[sk] || {}; rows.push({...a, week: kit.week, sk, s: st.s || '', d: st.d || '', f: st.f || '', later: st.later || ''}); });
+  }
+  return rows;
+}
+function oqFollow(a) {
+  const link = (a.body.match(/https?:\/\/\S+/) || [a.link || 'https://cbsemock.org.in/'])[0].replace(/[.,)]+$/, '');
+  const who = a.salutation || 'Sir / Madam';
+  return {subject: 'Re: ' + a.subject,
+    body: `Respected ${who},\n\nI hope you are well. I am writing briefly to follow up on my email of ${dfmt(a.d)} about CBSEMock, a free practice website for CBSE students.\n\nIf you feel it would be useful for your students, you are most welcome to add it to your resources page:\n${link}\n\nThank you for your time.\n\nWith regards,\nBiswarup Mukherjee\nFounder, CBSEMock`};
+}
+async function oqPatch(sk, val) {
+  try {
+    const cur = await gh('/contents/promote/status.json?ref=main&t=' + Date.now()).catch(() => null);
+    const P = cur ? JSON.parse(fromB64(cur.content)) : {};
+    if (val === null) delete P[sk]; else P[sk] = val;
+    await gh('/contents/promote/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: outreach ' + sk + ' ' + (val ? val.s || 'update' : 'reset') + ' [skip ci]', content: toB64(JSON.stringify(P, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+    PK.status = P; renderOutreachQ();
+  } catch (e) { alert('Could not save: ' + e.message); renderOutreachQ(); }
+}
+async function oqLaunchToday() {
+  try { const r = await gh('/contents/promote/launch/status.json?ref=main&t=' + Date.now()); const L = JSON.parse(fromB64(r.content) || '{}'), md = oqDay().slice(5);
+    let lc = []; try { lc = JSON.parse(fromB64((await gh('/contents/promote/launch/recipients.json?ref=main&t=' + Date.now())).content)).recipients.map(r => r.contact.toLowerCase()); } catch (e) {}
+    return {n: Object.keys(L).filter(k => k.startsWith('mail:') && L[k] === md).length, limit: +L['mail-limit'] || 5, launch: new Set(lc)}; } catch (e) { return {n: 0, limit: 5, launch: new Set()}; }
+}
+async function renderOutreachQ() {
+  const box = $('#pk-list');
+  await pkStatus();
+  const [rows, lt] = await Promise.all([oqLoadRows(), oqLaunchToday()]);
+  const day = oqDay(), mine = rows.filter(r => (r.s === 'sent' && r.d === day) || r.f === day).length;
+  const used = mine + lt.n, left = Math.max(0, lt.limit - used);
+  const waiting = rows.filter(r => !r.s).sort((a, b) => (a.later ? 1 : 0) - (b.later ? 1 : 0) || a.week.localeCompare(b.week) || a.id.localeCompare(b.id));
+  const sent = rows.filter(r => r.s === 'sent').sort((a, b) => b.d.localeCompare(a.d));
+  const due = sent.filter(r => !r.f && oqDays(r.d) >= 10 && !lt.launch.has(r.contact.split(' ')[0].toLowerCase()));
+  const results = rows.filter(r => ['replied', 'linked', 'no'].includes(r.s));
+  const bounced = rows.filter(r => r.s === 'bounce');
+  const queue = waiting.slice(0, left), dueQ = due.slice(0, Math.max(0, left - queue.length));
+  const tab = OQ.tab, C = [];
+  const isMail = a => /^[^\s@]+@[^\s@]+$/.test(a.contact.split(' ')[0]);
+  const gm = (a, subj, body) => lnGmail(isMail(a) ? a.contact.split(' ')[0] : '', subj, body);
+  const card = (a, mode, n) => {
+    const meta = [a.type, a.city].filter(Boolean).join(' · '), fu = mode === 'follow' ? oqFollow(a) : null;
+    const subj = fu ? fu.subject : a.subject, body = fu ? fu.body : a.body;
+    let act = '';
+    if (mode === 'queue' || mode === 'follow' || mode === 'resend') {
+      act = (isMail(a) ? `<a class="btn sm" data-gm="1" target="_blank" rel="noopener" href="${esc(gm(a, subj, body))}">✉️ Open in Gmail</a>` : `<a class="btn sm" data-gm="1" target="_blank" rel="noopener" href="${esc(a.contact.split(' ')[0])}">Open contact page</a>`) +
+        pkCopyBtn(C, (isMail(a) ? 'To: ' + a.contact.split(' ')[0] + '\n' : '') + 'Subject: ' + subj + '\n\n' + body, '📋 Copy email') +
+        (mode === 'follow' ? `<button class="btn sm em-done" type="button" data-oq="follow" data-sk="${esc(a.sk)}">✓ Follow-up sent</button>`
+          : `<button class="btn sm em-done" type="button" data-oq="sent" data-sk="${esc(a.sk)}">✓ Sent</button>`) +
+        (mode === 'queue' ? `<button class="btn ghost sm" type="button" data-oq="later" data-sk="${esc(a.sk)}">${a.later ? '↩ Back in queue' : 'Later'}</button>` : '');
+    } else if (mode === 'wait') act = `<button class="btn ghost sm" type="button" data-oq="later" data-sk="${esc(a.sk)}">${a.later ? '↩ Back in queue' : 'Later'}</button>`;
+    else if (mode === 'sent') act = `<span class="em-date">sent ${esc(dfmt(a.d))}${a.f ? ' · followed up ' + esc(dfmt(a.f)) : ''}</span>` +
+      ['replied:💬 Replied', 'linked:🔗 Linked ✓', 'no:✖ No reply', 'bounce:⚠️ Bounced'].map(x => { const [v, l] = x.split(':'); return `<button class="btn ghost sm" type="button" data-oq="${v}" data-sk="${esc(a.sk)}">${l}</button>`; }).join('') +
+      `<button class="btn ghost sm" type="button" data-oq="undo" data-sk="${esc(a.sk)}">Undo</button>`;
+    else if (mode === 'result') act = `<span class="em-date">${esc(TK_LABEL[a.s])} · ${esc(dfmt(a.d))}</span><button class="btn ghost sm" type="button" data-oq="back" data-sk="${esc(a.sk)}">Change</button>`;
+    else if (mode === 'bounced') act = `<span class="em-date">bounced ${esc(dfmt(a.d))}</span>`;
+    const full = mode === 'queue' || mode === 'follow' || mode === 'resend';
+    return `<div class="em-card${full ? ' big' : ''}">
+      <div class="em-hd">${n ? '<span class="em-n">' + n + '</span>' : ''}<div class="em-who"><b>${esc(a.org)}</b><span>${esc(meta)}${mode === 'follow' ? ' · <i>follow-up — first email ' + esc(dfmt(a.d)) + '</i>' : ''}${a.later && mode !== 'sent' ? ' · <i>moved to later</i>' : ''}</span>
+        <span class="em-addr">${esc(a.contact)}${a.contact_name ? ' · ' + esc(a.contact_name) : ''}${a.their_page ? ' · <a href="' + esc(a.their_page) + '" target="_blank" rel="noopener">their page</a>' : ''}</span></div></div>
+      ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>${a.why && mode === 'queue' ? '<div class="ln-n">Why them: ' + esc(a.why) + '</div>' : ''}` : ''}
+      <div class="em-act">${act}</div></div>`;
+  };
+  const tabs = [['today', '📤 Today', queue.length + dueQ.length], ['wait', '⏳ Waiting', waiting.length], ['sent', '📨 Awaiting reply', sent.length], ['results', '🏁 Results', results.length], ['bounced', '⚠️ Bounced', bounced.length]];
+  let h = `<div class="em-stats">
+    <div><b>${used}<small>/${lt.limit}</small></b><span>sent today (all emails)</span></div>
+    <div><b>${waiting.length}</b><span>to send</span></div>
+    <div><b>${sent.length}</b><span>awaiting reply${due.length ? ' · ' + due.length + ' follow-up due' : ''}</span></div>
+    <div><b>${rows.filter(r => r.s === 'linked').length}</b><span>linked ✓ (backlinks)</span></div></div>
+    <p class="ln-note">The daily limit (${lt.limit}) is shared with Launch → Email and is changed there. Today: ${lt.n} launch + ${mine} outreach.</p>
+    <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-oqtab="${k}" class="${k === tab ? 'on' : ''}">${l} <small>${c}</small></button>`).join('')}</div>`;
+  if (tab === 'today') {
+    if (!queue.length && !dueQ.length) h += !waiting.length && !due.length ? '<div class="em-empty">🎉 Nothing to send. Next week’s schools arrive on Sunday evening.</div>'
+      : `<div class="em-empty">✅ Today's ${lt.limit} are done (Launch + Outreach together). Come back tomorrow.</div>`;
+    else h += '<ol class="em-steps"><li>Tap <b>Open in Gmail</b> — address, subject and message are filled in.</li><li>Read it once, press <b>Send</b>.</li><li>Come back and tap <b>✓ Sent</b>. Wait 3–5 minutes before the next one.</li></ol>' +
+      queue.map((a, i) => card(a, 'queue', i + 1)).join('') + dueQ.map((a, i) => card(a, 'follow', queue.length + i + 1)).join('');
+  } else if (tab === 'wait') h += waiting.length ? waiting.map(a => card(a, 'wait')).join('') : '<div class="em-empty">Nothing waiting.</div>';
+  else if (tab === 'sent') h += sent.length ? '<p class="ln-note">Mark each one as the answer comes in. A “Message not delivered” notice from Gmail = <b>⚠️ Bounced</b>.</p>' + sent.map(a => card(a, 'sent')).join('') : '<div class="em-empty">Nothing sent yet.</div>';
+  else if (tab === 'results') h += results.length ? results.sort((a, b) => TK_ORDER[a.s] - TK_ORDER[b.s]).map(a => card(a, 'result')).join('') : '<div class="em-empty">No replies yet — they usually take a week or two.</div>';
+  else h += bounced.length ? '<p class="ln-note">Retry only after a few good days. If one bounces twice, the address is probably wrong — leave it.</p>' + bounced.map(a => card(a, left ? 'resend' : 'bounced')).join('') : '<div class="em-empty">No bounces. 👍</div>';
+  box.innerHTML = h;
+  pkWire(box, C);
+  box.querySelectorAll('[data-oqtab]').forEach(b => b.onclick = () => { OQ.tab = b.dataset.oqtab; renderOutreachQ(); });
+  box.querySelectorAll('[data-gm]').forEach(a => a.addEventListener('click', () => a.closest('.em-card').classList.add('opened')));
+  box.querySelectorAll('[data-oq]').forEach(b => b.onclick = () => {
+    const sk = b.dataset.sk, cur = (PK.status || {})[sk] || {}, v = b.dataset.oq;
+    if (v === 'undo' && !confirm('Move this back to “to send”?')) return;
+    b.disabled = true; b.textContent = 'Saving…';
+    if (v === 'sent') oqPatch(sk, {s: 'sent', d: day});
+    else if (v === 'follow') oqPatch(sk, {...cur, f: day});
+    else if (v === 'later') oqPatch(sk, cur.later ? null : {later: day});
+    else if (v === 'undo') oqPatch(sk, null);
+    else if (v === 'back') oqPatch(sk, {...cur, s: 'sent'});
+    else oqPatch(sk, {...cur, s: v, d: day});
   });
 }
 async function renderProspects() {
