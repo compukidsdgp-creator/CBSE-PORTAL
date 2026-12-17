@@ -321,6 +321,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         <div class="pk-chips" id="pk-chips">
           <button type="button" data-k="outreach" class="on">✉️ School outreach</button>
           <button type="button" data-k="labs">🧪 Lab campaign</button>
+          <button type="button" data-k="strategy">📈 SEO strategy</button>
           <button type="button" data-k="linkedin">💼 LinkedIn</button>
           <button type="button" data-k="whatsapp">💬 WhatsApp</button>
           <button type="button" data-k="doubts">🙋 Doubts</button>
@@ -806,6 +807,9 @@ const PK_TIPS = {
   outreach: ['Each week 5 new schools / e-libraries / teacher blogs are found for you. <b>📤 Today</b> shows only what to send today — the daily limit is shared with Launch → Email, because both go from <b>cbsemock@gmail.com</b>.',
              'Tap <b>Open in Gmail</b>, read it once, press Send, then tap <b>✓ Sent</b>. When a reply comes, mark <b>Replied</b>; when they add CBSEMock to their page, mark <b>Linked ✓</b> — that is a real backlink.',
              'No reply after 10 days? The <b>Follow-up due</b> list has one short, polite follow-up ready. Only one follow-up per school.'],
+  strategy: ['Every Monday the strategy builder reads what students typed into Google (Search Console), finds where a page is close to page 1 or is shown but not clicked, and ranks the work by the extra clicks it could bring.',
+              'The strategist run then improves the top pages: a title and description in the students’ own words, a short “Quick answers” block for the exact question, and links from related pages. Nothing in your source files changes — it is applied when the site is published.',
+              'After three weeks each change is measured against the three weeks before it and is <b>kept</b> or <b>rolled back automatically</b>. You only watch the results here.'],
   labs: ['A separate campaign for the <b>Virtual Labs</b>, timed for the CBSE practical exams (1 Jan – 13 Feb). New science / maths / CS teachers and schools are found for you every evening, each with a personal line — never anyone who already got the Test Centre or outreach email.',
           '<b>📤 Today</b> follows the same daily limit as Launch and Outreach (all three send from cbsemock@gmail.com). <b>💬 Messages</b> has ready WhatsApp, Facebook-group, Messenger and Telegram posts — share each to as many groups as you like and tap <b>+1 shared</b>.'],
   linkedin: ['Post from your personal LinkedIn profile on the suggested day (morning works best).',
@@ -831,7 +835,7 @@ async function pkStatus(force) {
 async function loadPromote(force) {
   const k = PK.kind, box = $('#pk-list');
   $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
-  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs') ? 'none' : '';
+  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs' || k === 'strategy') ? 'none' : '';
   if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
   box.innerHTML = '<p class="empty">Loading…</p>';
   try {
@@ -840,6 +844,7 @@ async function loadPromote(force) {
     if (k === 'tracker') return renderProspects();
     if (k === 'outreach') return renderOutreachQ();
     if (k === 'labs') return renderLabCampaign();
+    if (k === 'strategy') return renderStrategy();
     if (!PK.files[k]) {
       const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
@@ -1509,6 +1514,32 @@ async function renderLabCampaign(noReload) {
     else if (v === 'reply') lcPatch(F, {['labreply:' + id]: md});
     else if (v === 'undo') lcPatch(F, {['lab:' + id]: null});
   });
+}
+async function renderStrategy() {
+  const box = $('#pk-list');
+  const get = async (path, d) => { try { return JSON.parse(fromB64((await gh('/contents/' + path + '?ref=main&t=' + Date.now())).content)); } catch (e) { return d; } };
+  const [P, O] = await Promise.all([get('seo/strategy/latest.json', null), get('seo/overrides.json', {pages: {}})]);
+  if (!P) { box.innerHTML = '<div class="em-empty">The first plan is built on Monday morning (or as soon as the strategy workflow is run). It appears here.</div>'; return; }
+  const S = P.summary, pct = (a, b) => b ? ((a - b) / b * 100).toFixed(0) + '%' : '—', sg = (a, b) => a >= b ? '▲ ' + pct(a, b) : '▼ ' + pct(a, b);
+  const TY = {'near-top': '🎯 Close to the top', 'low-ctr': '👀 Seen, not clicked', split: '🔀 Two pages compete', gap: '🕳️ Nobody answers this yet'};
+  const pageLink = p => `<a href="https://cbsemock.org.in/${esc(p.replace(/index\.html$/, ''))}" target="_blank" rel="noopener">${esc(p)}</a>`;
+  const live = Object.entries(O.pages || {});
+  let h = `<div class="em-stats"><div><b>${S.clicks}</b><span>clicks from Google, 28 days · ${sg(S.clicks, S.clicks_prev)}</span></div>
+    <div><b>${S.impressions}</b><span>times shown in Google · ${sg(S.impressions, S.impressions_prev)}</span></div>
+    <div><b>${S.queries}</b><span>different searches</span></div><div><b>~${S.est_gain}</b><span>extra clicks a month on the table</span></div></div>
+    <p class="ln-note">Plan built ${esc((P.built || '').replace('T', ' '))} from Search Console ${esc((P.range || []).join(' to '))}.</p>`;
+  if ((P.season || []).length) h += '<h3 style="margin:18px 0 8px">Coming up</h3>' + P.season.map(x => `<div class="em-card"><div class="em-who"><b>${esc(x.event)}</b><span>${x.days_to_go > 0 ? 'in ' + x.days_to_go + ' days' : 'on now'} · ${esc(x.from)}${x.to !== x.from ? ' to ' + esc(x.to) : ''}</span>${x.pages.length ? '<span class="em-addr">Pages students find for it: ' + x.pages.map(pageLink).join(', ') + '</span>' : ''}</div></div>`).join('');
+  h += `<h3 style="margin:18px 0 8px">Changes on the site (${live.length})</h3>` + (live.length ? live.map(([p, e]) => `<div class="em-card"><div class="em-who"><b>${pageLink(p)}</b>
+      <span>for “${esc(e.query || '')}” · ${e.status === 'rolled-back' ? '↩ rolled back' : e.status === 'kept' ? '✅ kept' : (e.title || e.description) ? '🧪 testing since ' + esc(e.since || '') : '✅ live'}</span>
+      ${e.title ? '<span class="em-addr">Title: ' + esc(e.title) + '</span>' : ''}${(e.answers || []).length ? '<span class="em-addr">Quick answers: ' + e.answers.map(a => esc(a.q)).join(' · ') + '</span>' : ''}${(e.inbound || []).length ? '<span class="em-addr">Linked from ' + e.inbound.length + ' page(s)</span>' : ''}${e.verdict ? '<span class="em-addr">' + esc(e.verdict) + '</span>' : ''}</div></div>`).join('') : '<div class="em-empty">None yet — the strategist starts on the first plan.</div>');
+  h += '<h3 style="margin:18px 0 8px">Biggest opportunities</h3>' + (P.opportunities || []).slice(0, 20).map(o => `<div class="em-card"><div class="em-who"><b>“${esc(o.query)}”</b>
+      <span>${TY[o.type] || o.type} · position ${o.position} · shown ${o.impressions}× · clicked ${o.clicks}× · ~+${o.gain} clicks/month${o.acted ? ' · ✅ worked on' : ''}${o.frozen ? ' · frozen page: answers and links only' : ''}</span>
+      <span class="em-addr">${pageLink(o.page)}${o.others ? ' vs ' + o.others.map(pageLink).join(', ') : ''}</span><span class="em-addr">${esc(o.do)}</span></div></div>`).join('');
+  if ((P.gaps || []).length) h += '<h3 style="margin:18px 0 8px">Searches nobody answers yet → new content</h3>' + P.gaps.slice(0, 15).map(o => `<div class="em-card"><div class="em-who"><b>“${esc(o.query)}”</b><span>shown ${o.impressions}× · best position ${o.position} · make: ${esc(o.channel)}</span></div></div>`).join('');
+  if ((P.rising || []).length) h += '<h3 style="margin:18px 0 8px">Rising searches</h3><div class="em-card"><div class="em-who">' + P.rising.map(r => `<span>“${esc(r.query)}” — ${r.was} → ${r.impressions}</span>`).join('') + '</div></div>';
+  const D = (P.experiments || {}).decided || [];
+  if (D.length) h += '<h3 style="margin:18px 0 8px">Measured results</h3>' + D.slice().reverse().map(x => `<div class="em-card"><div class="em-who"><b>${pageLink(x.page)}</b><span>${x.status === 'kept' ? '✅ kept' : '↩ rolled back'} on ${esc(x.decided)} · clicks ${x.before.c}→${x.after.c} · position-adjusted CTR ×${x.lift}</span></div></div>`).join('');
+  box.innerHTML = h;
 }
 async function renderProspects() {
   const box = $('#pk-list'), S = PK.status || {};

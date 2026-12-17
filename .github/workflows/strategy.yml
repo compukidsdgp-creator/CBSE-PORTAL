@@ -1,0 +1,33 @@
+name: SEO strategy builder (weekly)
+
+on:
+  schedule:
+    - cron: '37 0 * * 1'      # Monday 06:07 IST — before the strategist writing run and the 9:10 weekly report
+  workflow_dispatch:
+
+concurrency: { group: strategy, cancel-in-progress: false }
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install --quiet google-auth requests cryptography
+      - name: Sense, decide, learn
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_PROPERTY:             ${{ vars.GSC_PROPERTY }}
+        run: python3 strategy_builder.py run
+      - name: Commit the plan (a rolled-back change deploys straight away)
+        run: |
+          git config user.name  "cbsemock-bot"
+          git config user.email "bot@cbsemock.org.in"
+          git add seo/strategy/ seo/overrides.json
+          git diff --cached --quiet && exit 0
+          if git diff --cached --name-only | grep -q '^seo/overrides.json$'; then MSG="seo: strategy plan + experiment verdicts"; else MSG="seo: weekly strategy plan [skip ci]"; fi
+          git commit -m "$MSG"
+          for i in 1 2 3 4; do git pull --no-rebase -q && git push -q && break; sleep 5; done
