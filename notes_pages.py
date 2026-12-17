@@ -106,7 +106,8 @@ td.f{font-family:'Cambria Math',Georgia,serif;white-space:nowrap}
 footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
 footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
 @media(max-width:860px){.layout{grid-template-columns:1fr;gap:0}.toc{position:static;margin:0 0 18px}.byline{margin-top:-22px}section{padding:20px 18px}}
-@media print{.hero,.toc,footer,.links,.draft{display:none}body{background:#fff}section{box-shadow:none;break-inside:avoid}}
+.pdfbtn{font:inherit;color:inherit;cursor:pointer;background:#f0bf3a!important;color:#14233c!important;border-color:#f0bf3a!important;font-weight:700}.ptitle,.pnote{display:none}
+@media print{.hero,.toc,footer,.links,.draft,.byline,.seo-rel,.seo-ans{display:none}body{background:#fff}section{box-shadow:none;break-inside:auto;border:0;padding:0;margin:0 0 12pt}h2,h3{break-after:avoid}figure,tr,details{break-inside:avoid}details>*{display:block}.ptitle{display:block;font-size:22pt;margin:0 0 4pt}.pnote{display:block;margin-top:14pt;font-size:10pt;color:#444;border-top:1px solid #999;padding-top:6pt}}
 """
 
 
@@ -130,7 +131,7 @@ def page(ch):
     up = "../../../"
     draft = ch.get("status") != "live"
     secs = [("glance", "At a glance"), ("concepts", "Concepts, step by step"), ("diagrams", "Diagrams to learn"),
-            ("formulas", "Key equations and definitions"), ("worked", "Worked board questions"),
+            ("formulas", "Key equations and definitions"), ("worked", "Important questions"),
             ("mistakes", "Common mistakes"), ("revision", "Quick revision"), ("practise", "Practise this chapter")]
     toc = "".join(f'<a href="#{k}">{E(t)}</a>' for k, t in secs)
     concepts = "".join(f'<h3 id="{slugify(t)}">{E(t)}</h3>{b.strip()}' for t, b in ch["concepts"])
@@ -153,7 +154,12 @@ def page(ch):
         print(f"[notes] booster link skipped: {e}")
     links = "".join(f'<li><a href="{up}{h}">{E(l)}</a></li>' for h, l in practice)
     words = len(re.sub(r"<[^>]+>", " ", ch["glance"] + "".join(b for _, b in ch["concepts"])).split())
-    title = f"{ch['title']} Class {cls} Notes | CBSE {subj} Chapter {ch['number']}"
+    # Titles follow what students type into Google (strategy builder, Dec 2026: "<chapter> class N notes",
+    # "… important questions", "… pdf"): the longest form that fits 65 characters wins.
+    title = next((t for t in (f"{ch['title']} Class {cls} Notes & Important Questions | CBSE",
+                              f"{ch['title']} Class {cls} Notes & Important Questions",
+                              f"{ch['title']} Class {cls} Notes | CBSE {subj} Chapter {ch['number']}",
+                              f"{ch['title']} Class {cls} Notes") if len(t) <= 65), f"{ch['title']} Class {cls} Notes")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "@id": url + "#article", "headline": f"{ch['title']} — Class {cls} {subj} notes",
          "description": ch["description"], "url": url, "mainEntityOfPage": url, "inLanguage": "en-IN",
@@ -193,21 +199,23 @@ def page(ch):
 <div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}notes/">Notes</a> › <a href="./">Class {cls} {E(subj)} chapter notes</a></nav>
 <span class="badge">Chapter {ch['number']} · Class {cls} {E(subj)}</span>
 <h1>{E(ch['title'])}</h1>
-<div class="meta"><span class="chip">{E(ch.get('unit', ''))}</span><span class="chip">CBSE 2026–27 syllabus</span><span class="chip">~{max(5, words // 200)} min read</span></div></div>
+<div class="meta"><span class="chip">{E(ch.get('unit', ''))}</span><span class="chip">CBSE 2026–27 syllabus</span><span class="chip">~{max(5, words // 200)} min read</span><button type="button" class="chip pdfbtn" onclick="document.querySelectorAll('details').forEach(function(d){{d.open=true}});window.print()">⬇ Save as PDF</button></div></div>
 {draft_bar}
 </header>
 <div class="layout">
 <nav class="toc" aria-label="On this page"><b>On this page</b>{toc}</nav>
 <main>
+<h1 class="ptitle">{E(ch['title'])} — Class {cls} {E(subj)} notes</h1>
 <div class="byline"><div class="av" aria-hidden="true">BM</div><div><b>{E(ch.get('author', AUTHOR))}</b> · {E(AUTHOR_ROLE)}<small>Reviewed by subject teachers · Updated {E(ch['updated'])} · <a href="{up}about.html">About us</a></small></div></div>
 <section id="glance"><h2>At a glance</h2>{ch['glance'].strip()}</section>
 <section id="concepts"><h2>Concepts, step by step</h2>{concepts}</section>
 <section id="diagrams"><h2>Diagrams to learn</h2><p>These are the figures most often asked to be drawn or labelled. Practise drawing them neatly with labels.</p>{diagrams}</section>
 <section id="formulas"><h2>Key equations and definitions</h2>{formulas}</section>
-<section id="worked"><h2>Worked board questions</h2><p>Try each question first, then open it to check the model answer.</p>{worked}</section>
+<section id="worked"><h2>Important questions with answers</h2><p>Board-pattern questions for this chapter. Try each one first, then open it to check the model answer.</p>{worked}</section>
 <section id="mistakes"><h2>Common mistakes</h2>{mistakes}</section>
 <section id="revision" class="rev"><h2>Quick revision</h2>{revision}</section>
 <section id="practise"><h2>Practise this chapter</h2><ul class="links">{links}</ul></section>
+<p class="pnote">Free CBSE notes, chapter tests, virtual labs and mock papers: cbsemock.org.in · This chapter online: {url}</p>
 </main>
 </div>
 <footer>&copy; 2026 CBSEMock.org.in · <a href="{up}about.html">About Us</a> · <a href="{up}privacy.html">Privacy Policy</a> · <a href="{up}terms.html">Terms of Use</a> · <a href="{up}contact.html">Contact</a></footer>
