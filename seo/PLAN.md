@@ -12,7 +12,7 @@ done at publish time, never by editing the frozen source files.
       Mock Zone page at publish time; grows by itself as notes go live.
 
 ## Phase 2 — after the weekly usage reset (17 Dec onwards), in this order
-- [ ] Notes hub `notes/index.html` (all live chapter notes by class and subject) + link from the home page and Study Zone.
+- [x] Notes hub `notes/index.html` (all live chapter notes by class and subject) + link from the home page and Study Zone — live 17 Dec.
 - [ ] "Related for this chapter" block on chapter quiz, notes and lab pages (quiz ↔ notes ↔ lab ↔ formulas).
 - [ ] Per-chapter formula pages generated from the formula-board data (one indexable page per chapter).
 - [ ] Per-paper landing pages for Mock Zone papers and Test Centre papers (pattern, syllabus covered, start button).

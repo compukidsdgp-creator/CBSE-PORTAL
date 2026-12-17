@@ -190,7 +190,7 @@ def page(ch):
 <body>
 <header class="hero">
 <div class="topbar"><a class="brand" href="{up}index.html">CBSE<b>Mock</b></a><nav class="navbtns"><a class="nb" href="{up}{mock_page(cls, ch['subject_slug'])}">📝 Mock tests</a><a class="nb" href="{up}learn/">📘 Learn</a><a class="nb" href="{up}formula-board/">🧮 Formulas</a></nav></div>
-<div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}study-zone/index.html">Notes</a> › <a href="./">Class {cls} {E(subj)} chapter notes</a></nav>
+<div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}notes/">Notes</a> › <a href="./">Class {cls} {E(subj)} chapter notes</a></nav>
 <span class="badge">Chapter {ch['number']} · Class {cls} {E(subj)}</span>
 <h1>{E(ch['title'])}</h1>
 <div class="meta"><span class="chip">{E(ch.get('unit', ''))}</span><span class="chip">CBSE 2026–27 syllabus</span><span class="chip">~{max(5, words // 200)} min read</span></div></div>
@@ -276,7 +276,7 @@ a.chl.live:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,35,71,
 <body>
 <header class="hero">
 <div class="topbar"><a class="brand" href="{up}index.html">CBSE<b>Mock</b></a><nav class="navbtns"><a class="nb" href="{up}{hub}">📒 {E(s['name'])} notes page</a><a class="nb" href="{up}learn/">📘 Learn</a></nav></div>
-<div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}study-zone/index.html">Notes</a> › {E(name)}</nav>
+<div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › <a href="{up}notes/">Notes</a> › {E(name)}</nav>
 <span class="badge">CBSE 2026–27 syllabus</span>
 <h1>{E(name)} — chapter notes</h1>
 <div class="meta"><span class="chip">{len(live)} chapter{'s' if len(live) != 1 else ''} with full notes</span><span class="chip">New chapters added every week</span></div></div>
@@ -308,6 +308,81 @@ a.chl.live:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,35,71,
     return rel
 
 
+def notes_hub(chapters):
+    """notes/index.html: every subject with live chapter notes, by class (the hub students and Google land on)."""
+    import syllabus
+    url, up = f"{SITE}/notes/", "../"
+    live = [c for c in chapters if c.get("status") == "live"]
+    by = {}
+    for c in live:
+        by.setdefault(f"class{c['class']}/{c['subject_slug']}", []).append(c)
+    groups = []
+    for cls in ("12", "10"):
+        cards = []
+        for s in syllabus.SUBJECTS:
+            if s["class"] != cls or s["key"] not in by:
+                continue
+            subj = s["key"].split("/", 1)[1]
+            n = len(by[s["key"]])
+            first = sorted(by[s["key"]], key=lambda c: int(c.get("number") or 0))[:3]
+            names = ", ".join(E(c["title"]) for c in first)
+            cards.append(f'<li><a class="chl live" href="class-{cls}/{subj}/"><span class="no">{n}</span><span><b class="sn">{E(s["name"])}</b>'
+                         f'<em>{names}{" …" if n > 3 else ""}</em></span><b>Open →</b></a></li>')
+        if cards:
+            groups.append(f'<section><h2>Class {cls}</h2><ul class="chlist">{"".join(cards)}</ul></section>')
+    total = len(live)
+    desc = f"Free chapter-wise CBSE notes for Class 10 and Class 12, 2026–27 syllabus: {total} chapters with concepts, labelled diagrams, worked board questions, common mistakes and quick revision."
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": "CBSE chapter-wise notes — Class 10 and 12", "url": url, "description": desc,
+         "inLanguage": "en-IN", "isPartOf": {"@id": SITE + "/#website"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Chapter notes", "item": url}]}]}
+    extra = """
+.chlist{list-style:none;margin:0!important;display:grid;gap:10px}
+.chl{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1.5px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}
+.chl .no{flex:0 0 40px;height:40px;border-radius:50%;background:var(--grd);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:800}
+.chl span:nth-child(2){flex:1;min-width:0}.chl .sn{display:block;color:var(--navy)}.chl em{display:block;font-size:.82rem;font-style:normal;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chl>b{color:var(--navy);white-space:nowrap}a.chl{border-color:var(--gold);transition:transform .18s,box-shadow .18s}
+a.chl:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,35,71,.15),0 0 0 2px var(--gold2)}
+.wrap1{max-width:860px;margin:0 auto;padding:26px 20px 70px}
+"""
+    doc = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBSE Chapter-wise Notes Class 10 &amp; 12 (2026–27) | CBSEMock</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{url}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>{CSS}{extra}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+</head>
+<body>
+<header class="hero">
+<div class="topbar"><a class="brand" href="{up}index.html">CBSE<b>Mock</b></a><nav class="navbtns"><a class="nb" href="{up}mock-zone/">📝 Mock Zone</a><a class="nb" href="{up}test-centre/">🎯 JEE &amp; NEET Test Centre</a></nav></div>
+<div class="hero-in"><nav class="crumb"><a href="{up}index.html">Home</a> › Chapter notes</nav>
+<span class="badge">CBSE 2026–27 syllabus</span>
+<h1>Chapter-wise notes — Class 10 &amp; 12</h1>
+<div class="meta"><span class="chip">{total} chapters with full notes</span><span class="chip">Free · no login</span><span class="chip">New chapters every week</span></div></div>
+</header>
+<main class="wrap1">
+<section><p>Pick your subject. Every chapter has the concepts in NCERT order, labelled diagrams, worked board questions with model answers, common mistakes and a quick-revision box — written to the CBSE 2026–27 rationalised syllabus and checked against the NCERT textbook before it goes live.</p></section>
+{''.join(groups)}
+<section><h2>After the notes</h2><p>Test yourself while the chapter is fresh: full practice papers are in the <a href="{up}mock-zone/">Mock Zone</a>, and every science and maths chapter has a <a href="{up}virtual-labs/">virtual lab</a> and a page on the <a href="{up}formula-board/">formula board</a>.</p></section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="{up}about.html">About Us</a> · <a href="{up}privacy.html">Privacy Policy</a> · <a href="{up}contact.html">Contact</a></footer>
+</body>
+</html>
+"""
+    (ROOT / "notes/index.html").write_text(doc, encoding="utf-8")
+    return "notes/index.html"
+
+
 def main():
     n = 0
     chapters = load_chapters()
@@ -315,6 +390,7 @@ def main():
         rel = subject_index(key, [c for c in chapters if f"class{c['class']}/{c['subject_slug']}" == key])
         if rel:
             print(f"[notes] index {rel}")
+    print(f"[notes] hub {notes_hub(chapters)}")
     for ch in chapters:
         rel, doc = page(ch)
         out = ROOT / rel
