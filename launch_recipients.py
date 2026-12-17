@@ -8,7 +8,9 @@ A recipient: {"id": "r012", "org": "...", "type": "school|coaching|free-coaching
  "city": "...", "state": "...", "contact": "office@school.edu.in", "contact_name": "", "salutation": "Sir|Madam|Sir / Madam",
  "source": "https://… the page where this address is published", "why": "one line: why this place suits a JEE/NEET tool",
  "tpl": "r-email-school|r-email-teacher|r-email-free", "added": "2026-12-10",
- "hook": "one sentence to them, from what their own site shows (goes in the email after the greeting)"}
+ "hook": "one sentence to them, from what their own site shows (goes in the email after the greeting)",
+ "whatsapp": "+91XXXXXXXXXX (optional)", "instagram": "handle (optional)", "facebook": "https://www.facebook.com/… (optional)",
+ "dm_source": "official page where those are published (required with any of them)"}
 """
 import json
 import re
@@ -62,6 +64,19 @@ def check():
             probs.append(f"{w}: hook must be one sentence (≤40 words) with no link and no mention of CBSEMock")
         if r.get("salutation") not in ("Sir", "Madam", "Sir / Madam"):
             probs.append(f"{w}: salutation must be Sir, Madam or 'Sir / Madam'")
+        # optional direct-message channels — ONLY when the institution publishes them itself (its own site or its
+        # official profile linked from that site); the page goes in dm_source
+        wa = str(r.get("whatsapp", "")).strip()
+        if wa and not re.fullmatch(r"\+91[6-9]\d{9}", wa):
+            probs.append(f"{w}: whatsapp must be an Indian mobile number written +91XXXXXXXXXX")
+        ig = str(r.get("instagram", "")).strip()
+        if ig and not re.fullmatch(r"[A-Za-z0-9._]{2,30}", ig):
+            probs.append(f"{w}: instagram must be the handle only, without @ or a link")
+        fb = str(r.get("facebook", "")).strip()
+        if fb and not re.fullmatch(r"https://(www\.|m\.)?facebook\.com/[^\s?]+", fb):
+            probs.append(f"{w}: facebook must be the official page URL (https://www.facebook.com/…)")
+        if (wa or ig or fb) and not str(r.get("dm_source", "")).startswith("http"):
+            probs.append(f"{w}: dm_source must be the official page where the WhatsApp number / Instagram / Facebook link is published")
         if FREE_MAIL.search(c) and not r.get("free_mail_ok"):
             probs.append(f"{w}: {c} is a personal-style mailbox — only allowed when the institution itself publishes it as its official "
                          f"address on its own site; then add \"free_mail_ok\": true")

@@ -194,6 +194,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .em-subj{font-size:13px;background:rgba(0,0,0,.2);border-radius:8px;padding:7px 10px}.em-subj span{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:8px}
 .em-prev summary{cursor:pointer;font-size:13px;color:var(--accent)}.em-prev pre{margin-top:8px}
 .em-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.em-act a{text-decoration:none}.em-act .btn{min-height:36px}.em-date{font-size:12.5px;color:var(--muted)}
+.em-card label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.em-card .pk-in{min-height:40px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);padding:0 10px;font-size:16px}
 .em-empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;font-size:15px;margin:10px 0}.em-empty small{display:block;margin-top:6px;color:var(--muted);font-size:12.5px}
 @media(max-width:600px){.em-stats{grid-template-columns:repeat(2,1fr)}.em-act .btn{flex:1 1 auto;text-align:center}}
 .ix-url{word-break:break-all}
@@ -321,6 +322,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         <div class="pk-chips" id="pk-chips">
           <button type="button" data-k="outreach" class="on">✉️ School outreach</button>
           <button type="button" data-k="labs">🧪 Lab campaign</button>
+          <button type="button" data-k="dms">💬 WhatsApp &amp; DMs</button>
           <button type="button" data-k="strategy">📈 SEO strategy</button>
           <button type="button" data-k="linkedin">💼 LinkedIn</button>
           <button type="button" data-k="whatsapp">💬 WhatsApp</button>
@@ -807,6 +809,8 @@ const PK_TIPS = {
   outreach: ['Each week 5 new schools / e-libraries / teacher blogs are found for you. <b>📤 Today</b> shows only what to send today — the daily limit is shared with Launch → Email, because both go from <b>cbsemock@gmail.com</b>.',
              'Tap <b>Open in Gmail</b>, read it once, press Send, then tap <b>✓ Sent</b>. When a reply comes, mark <b>Replied</b>; when they add CBSEMock to their page, mark <b>Linked ✓</b> — that is a real backlink.',
              'No reply after 10 days? The <b>Follow-up due</b> list has one short, polite follow-up ready. Only one follow-up per school.'],
+  dms: ['Personal first messages to schools and coaching centres that publish their <b>own</b> WhatsApp number, Instagram or Facebook page — taken only from their official website. One at a time, from your phone or WhatsApp Web, never a bulk tool.',
+         'Keep to about 5 a day (WhatsApp restricts numbers that many strangers report). Every WhatsApp message ends with “reply STOP”; tap <b>🚫 Stop</b> if anyone asks and they are never shown again. People who reply to your emails with a number go in <b>➕ Add a contact</b>.'],
   strategy: ['Every Monday the strategy builder reads what students typed into Google (Search Console), finds where a page is close to page 1 or is shown but not clicked, and ranks the work by the extra clicks it could bring.',
               'The strategist run then improves the top pages: a title and description in the students’ own words, a short “Quick answers” block for the exact question, and links from related pages. Nothing in your source files changes — it is applied when the site is published.',
               'After three weeks each change is measured against the three weeks before it and is <b>kept</b> or <b>rolled back automatically</b>. You only watch the results here.'],
@@ -835,7 +839,7 @@ async function pkStatus(force) {
 async function loadPromote(force) {
   const k = PK.kind, box = $('#pk-list');
   $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
-  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs' || k === 'strategy') ? 'none' : '';
+  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs' || k === 'strategy' || k === 'dms') ? 'none' : '';
   if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
   box.innerHTML = '<p class="empty">Loading…</p>';
   try {
@@ -845,6 +849,7 @@ async function loadPromote(force) {
     if (k === 'outreach') return renderOutreachQ();
     if (k === 'labs') return renderLabCampaign();
     if (k === 'strategy') return renderStrategy();
+    if (k === 'dms') return renderDMs();
     if (!PK.files[k]) {
       const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
@@ -1541,6 +1546,111 @@ async function renderStrategy() {
   const D = (P.experiments || {}).decided || [];
   if (D.length) h += '<h3 style="margin:18px 0 8px">Measured results</h3>' + D.slice().reverse().map(x => `<div class="em-card"><div class="em-who"><b>${pageLink(x.page)}</b><span>${x.status === 'kept' ? '✅ kept' : '↩ rolled back'} on ${esc(x.decided)} · clicks ${x.before.c}→${x.after.c} · position-adjusted CTR ×${x.lift}</span></div></div>`).join('');
   box.innerHTML = h;
+}
+const DM = {tab: 'today', ch: 'all', data: null};
+async function dmLoad() {
+  const get = async (path, d) => { try { return JSON.parse(fromB64((await gh('/contents/' + path + '?ref=main&t=' + Date.now())).content)); } catch (e) { return d; } };
+  const [lr, lb, msgs, st, ct] = await Promise.all([get('promote/launch/recipients.json', {recipients: []}), get('promote/labs/recipients.json', {recipients: []}),
+    get('promote/whatsapp/messages.json', {templates: []}), get('promote/launch/status.json', {}), get('promote/whatsapp/contacts.json', {contacts: []})]);
+  const R = [];
+  const push = (r, camp, src) => { if (r.whatsapp) R.push({...r, ch: 'whatsapp', camp, src}); if (r.instagram) R.push({...r, ch: 'instagram', camp, src}); if (r.facebook) R.push({...r, ch: 'facebook', camp, src}); };
+  (lr.recipients || []).forEach(r => push(r, 'Test Centre', 'launch'));
+  (lb.recipients || []).forEach(r => push(r, 'Virtual Labs', 'labs'));
+  (ct.contacts || []).forEach(r => push({...r, optin: true}, r.campaign || 'Test Centre', 'contact'));
+  DM.data = {R, T: msgs.templates || [], S: st, C: ct};
+}
+function dmText(r, T) {
+  const t = T.find(x => x.channel === r.ch && x.campaign === r.camp) || T.find(x => x.channel === r.ch);
+  if (!t) return '';
+  const who = r.contact_name ? r.contact_name.replace(/\s*\(.*?\)\s*/g, '').replace(/,.*$/, '').trim() : (r.salutation || 'Sir / Madam');
+  return t.text.replace(/\{who\}/g, who).replace(/\{org\}/g, r.org || '').replace(/\s*\{hook\}/g, r.hook ? ' ' + r.hook : '');
+}
+async function dmPatch(ch) { await lcPatch('promote/launch/status.json', ch); }
+async function renderDMs(noReload) {
+  const box = $('#pk-list');
+  if (!noReload || !DM.data) await dmLoad();
+  const {R, T, S} = DM.data, md = oqDay().slice(5), limit = +S['dm-limit'] || 5;
+  const key = r => r.ch + ':' + r.id;
+  const usedToday = Object.keys(S).filter(k => k.startsWith('dm:') && S[k] === md).length, left = Math.max(0, limit - usedToday);
+  const stop = r => S['dmstop:' + r.id];
+  const vis = R.filter(r => DM.ch === 'all' || r.ch === DM.ch);
+  const waiting = vis.filter(r => !S['dm:' + key(r)] && !stop(r)).sort((a, b) => (b.optin ? 1 : 0) - (a.optin ? 1 : 0) || (S['dmlater:' + key(a)] ? 1 : 0) - (S['dmlater:' + key(b)] ? 1 : 0) || a.id.localeCompare(b.id));
+  const anySent = id => Object.keys(S).some(k => k.startsWith('dm:') && k.endsWith(':' + id));
+  const sent = vis.filter(r => S['dm:' + key(r)]), seenId = new Set();
+  const queue = waiting.filter(r => !anySent(r.id) && !seenId.has(r.id) && seenId.add(r.id)).slice(0, left);   // one channel per institution
+  const ICON = {whatsapp: '💬 WhatsApp', instagram: '📸 Instagram', facebook: '💭 Messenger'};
+  const open = (r, txt) => r.ch === 'whatsapp' ? 'https://wa.me/' + r.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(txt)
+    : r.ch === 'instagram' ? 'https://ig.me/m/' + encodeURIComponent(r.instagram) : 'https://m.me/' + r.facebook.replace(/^https:\/\/(www\.|m\.)?facebook\.com\//, '').replace(/\/$/, '');
+  const card = (r, mode, n) => {
+    const txt = dmText(r, T), k = key(r), dest = r.ch === 'whatsapp' ? r.whatsapp : r.ch === 'instagram' ? '@' + r.instagram : r.facebook;
+    let act = '';
+    if (mode === 'queue') act = `<a class="btn sm" data-dmopen="${esc(k)}" target="_blank" rel="noopener" href="${esc(open(r, txt))}">${r.ch === 'whatsapp' ? 'Open WhatsApp' : 'Copy & open ' + (r.ch === 'instagram' ? 'Instagram' : 'Messenger')}</a>
+      <button class="btn ghost sm" type="button" data-dmcp="${esc(k)}">📋 Copy</button><button class="btn sm em-done" type="button" data-dm="sent" data-k="${esc(k)}">✓ Sent</button>
+      <button class="btn ghost sm" type="button" data-dm="later" data-k="${esc(k)}">Later</button><button class="btn ghost sm" type="button" data-dm="stop" data-id="${esc(r.id)}">🚫 Stop</button>`;
+    else if (mode === 'wait') act = `<button class="btn ghost sm" type="button" data-dm="later" data-k="${esc(k)}">${S['dmlater:' + k] ? '↩ Back in queue' : 'Later'}</button><button class="btn ghost sm" type="button" data-dm="stop" data-id="${esc(r.id)}">🚫 Stop</button>`;
+    else act = `<span class="em-date">sent ${esc(S['dm:' + k])}${S['dmreply:' + k] ? ' · 💬 replied' : ''}${stop(r) ? ' · 🚫 stopped' : ''}</span>` + (S['dmreply:' + k] ? '' : `<button class="btn ghost sm" type="button" data-dm="reply" data-k="${esc(k)}">💬 Replied</button>`) +
+      (stop(r) ? '' : `<button class="btn ghost sm" type="button" data-dm="stop" data-id="${esc(r.id)}">🚫 Asked to stop</button>`) + `<button class="btn ghost sm" type="button" data-dm="undo" data-k="${esc(k)}">Undo</button>`;
+    return `<div class="em-card${mode === 'queue' ? ' big' : ''}"><div class="em-hd">${n ? '<span class="em-n">' + n + '</span>' : ''}<div class="em-who"><b>${esc(r.org)}</b>
+      <span>${ICON[r.ch]} · ${esc(r.camp)}${r.optin ? ' · ✅ asked for messages' : ''} · ${esc([r.city, r.state].filter(Boolean).join(', '))}</span>
+      <span class="em-addr">${esc(dest)}${r.dm_source ? ' · <a href="' + esc(r.dm_source) + '" target="_blank" rel="noopener">where it is published</a>' : ''}</span></div></div>
+      ${mode === 'queue' ? '<pre class="ln-text">' + esc(txt) + '</pre>' : ''}<div class="em-act">${act}</div></div>`;
+  };
+  const tabs = [['today', '📤 Today', queue.length], ['wait', '⏳ Waiting', waiting.length], ['sent', '✅ Sent', sent.length], ['add', '➕ Add a contact', ''], ['texts', '📝 Message texts', '']];
+  let h = `<div class="em-stats"><div><b>${usedToday}<small>/${limit}</small></b><span>messages today</span></div><div><b>${waiting.length}</b><span>waiting</span></div>
+    <div><b>${sent.length}</b><span>sent</span></div><div><b>${sent.filter(r => S['dmreply:' + key(r)]).length}</b><span>replied</span></div></div>
+    <div class="em-limit"><span>Daily limit</span>${[3, 5, 8].map(n => `<button type="button" data-dmlimit="${n}" class="${n === limit ? 'on' : ''}">${n}</button>`).join('')}
+    <span class="em-tip">All channels together. Send from cbsemock's own WhatsApp / Instagram / Facebook, a few minutes apart.</span></div>
+    <div class="pk-chips em-tabs">${[['all', 'All'], ['whatsapp', '💬 WhatsApp'], ['instagram', '📸 Instagram'], ['facebook', '💭 Messenger']].map(([k, l]) => `<button type="button" data-dmch="${k}" class="${k === DM.ch ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-dmtab="${k}" class="${k === DM.tab ? 'on' : ''}">${l}${c !== '' ? ' <small>' + c + '</small>' : ''}</button>`).join('')}</div>`;
+  const t = DM.tab;
+  if (t === 'today') {
+    if (!R.length) h += '<div class="em-empty">No published WhatsApp numbers or pages yet. The evening research runs add them when a school’s own website publishes one — or add people who replied to your emails under ➕ Add a contact.</div>';
+    else if (!waiting.length) h += '<div class="em-empty">Everyone has been messaged. 👍</div>';
+    else if (!queue.length) h += `<div class="em-empty">✅ Today's ${limit} messages are done. Come back tomorrow.</div>`;
+    else h += '<ol class="em-steps"><li>Tap <b>Open WhatsApp</b> — the chat opens with the message filled in. For Instagram / Messenger the message is copied: paste it.</li><li>Read it once and send.</li><li>Tap <b>✓ Sent</b>. If someone replies STOP, tap <b>🚫 Stop</b>.</li></ol>' + queue.map((r, i) => card(r, 'queue', i + 1)).join('');
+  } else if (t === 'wait') h += waiting.length ? waiting.map(r => card(r, 'wait')).join('') : '<div class="em-empty">Nothing waiting.</div>';
+  else if (t === 'sent') h += sent.length ? sent.map(r => card(r, 'sent')).join('') : '<div class="em-empty">Nothing sent yet.</div>';
+  else if (t === 'add') h += `<p class="ln-note">For people who <b>asked</b> for messages — e.g. replied to your email with their WhatsApp number. They go to the top of the queue.</p>
+    <div class="em-card"><label>Institution / name<input id="dm-org" class="pk-in" placeholder="e.g. KV No. 2 Durgapur — Mrs Sen, Physics"></label>
+    <label>WhatsApp number<input id="dm-wa" class="pk-in" placeholder="+91 98xxxxxxxx" inputmode="tel"></label>
+    <label>Greeting<select id="dm-sal" class="pk-in"><option>Sir / Madam</option><option>Sir</option><option>Madam</option></select></label>
+    <label>About<select id="dm-camp" class="pk-in"><option>Test Centre</option><option>Virtual Labs</option></select></label>
+    <label>Note (optional)<input id="dm-note" class="pk-in" placeholder="replied to the email on 20 Dec"></label>
+    <div class="em-act"><button class="btn sm" type="button" id="dm-add">Add to the queue</button></div></div>` +
+    ((DM.data.C.contacts || []).length ? '<p class="ln-note">Added so far: ' + DM.data.C.contacts.map(c => esc(c.org)).join(' · ') + '</p>' : '');
+  else h += '<p class="ln-note">{who}, {org} and {hook} are filled in for each recipient. WhatsApp messages always end with “reply STOP”. Instagram messages ask before sending a link (links in first messages from strangers are often hidden).</p>' +
+    T.map(x => `<div class="em-card"><div class="em-who"><b>${ICON[x.channel]} · ${esc(x.campaign)}</b></div><pre class="ln-text">${esc(x.text)}</pre></div>`).join('');
+  box.innerHTML = h;
+  const byK = k => R.find(r => key(r) === k);
+  box.querySelectorAll('[data-dmtab]').forEach(b => b.onclick = () => { DM.tab = b.dataset.dmtab; renderDMs(true); });
+  box.querySelectorAll('[data-dmch]').forEach(b => b.onclick = () => { DM.ch = b.dataset.dmch; renderDMs(true); });
+  box.querySelectorAll('[data-dmlimit]').forEach(b => b.onclick = () => dmPatch({'dm-limit': +b.dataset.dmlimit}).then(() => renderDMs(true)));
+  const copy = async r => { try { await navigator.clipboard.writeText(dmText(r, T)); return true; } catch (e) { return false; } };
+  box.querySelectorAll('[data-dmcp]').forEach(b => b.onclick = async () => { b.textContent = (await copy(byK(b.dataset.dmcp))) ? 'Copied ✓' : 'Select & copy'; setTimeout(() => { b.textContent = '📋 Copy'; }, 2000); });
+  box.querySelectorAll('[data-dmopen]').forEach(a => a.addEventListener('click', () => { const r = byK(a.dataset.dmopen); if (r.ch !== 'whatsapp') copy(r).then(ok => mhToast(ok ? 'Message copied — paste it in the chat (long-press → Paste), then send.' : 'Copy the message from the card first.')); a.closest('.em-card').classList.add('opened'); }));
+  box.querySelectorAll('[data-dm]').forEach(b => b.onclick = async () => {
+    const v = b.dataset.dm, k = b.dataset.k, id = b.dataset.id;
+    if (v === 'undo' && !confirm('Move this back to Waiting?')) return;
+    if (v === 'stop' && !confirm('Never message this institution again (all channels)?')) return;
+    b.disabled = true; b.textContent = 'Saving…';
+    const ch = v === 'sent' ? {['dm:' + k]: md, ['dmlater:' + k]: null} : v === 'later' ? {['dmlater:' + k]: S['dmlater:' + k] ? null : md}
+      : v === 'reply' ? {['dmreply:' + k]: md} : v === 'stop' ? {['dmstop:' + id]: md} : {['dm:' + k]: null};
+    await dmPatch(ch); renderDMs(true);
+  });
+  const add = $('#dm-add');
+  if (add) add.onclick = async () => {
+    const org = $('#dm-org').value.trim(), wa = $('#dm-wa').value.replace(/[^\d+]/g, '');
+    const num = wa.startsWith('+') ? wa : '+91' + wa.replace(/^0+/, '').slice(-10);
+    if (!org || !/^\+91[6-9]\d{9}$/.test(num)) { alert('Enter a name and a 10-digit Indian mobile number.'); return; }
+    add.disabled = true; add.textContent = 'Saving…';
+    try {
+      const cur = await gh('/contents/promote/whatsapp/contacts.json?ref=main&t=' + Date.now()).catch(() => null);
+      const C = cur ? JSON.parse(fromB64(cur.content)) : {contacts: []};
+      C.contacts.push({id: 'c' + String(C.contacts.length + 1).padStart(3, '0'), org, whatsapp: num, salutation: $('#dm-sal').value, campaign: $('#dm-camp').value, note: $('#dm-note').value.trim(), added: oqDay()});
+      await gh('/contents/promote/whatsapp/contacts.json', {method: 'PUT', body: JSON.stringify({message: 'admin: WhatsApp contact added [skip ci]', content: toB64(JSON.stringify(C, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+      DM.tab = 'today'; renderDMs();
+    } catch (e) { alert('Not saved: ' + e.message); add.disabled = false; add.textContent = 'Add to the queue'; }
+  };
 }
 async function renderProspects() {
   const box = $('#pk-list'), S = PK.status || {};
