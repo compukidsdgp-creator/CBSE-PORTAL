@@ -1097,13 +1097,13 @@ function mhToast(msg) {
 }
 function mhFmtBar() {
   return `<div class="em-limit mh-fmt"><span>Email style</span><button type="button" data-mfmt="html" class="${MAILFMT === 'html' ? 'on' : ''}">✨ Formatted</button><button type="button" data-mfmt="plain" class="${MAILFMT === 'plain' ? 'on' : ''}">Plain text</button>
-    <span class="em-tip">${MAILFMT === 'html' ? '<b>Formatted:</b> Open in Gmail fills the address and subject and copies the designed email — click in the message box and press <b>Ctrl+V</b> (on a phone: long-press → Paste). Best on a computer.' : '<b>Plain text:</b> the whole message is filled in for you. Use this on a phone.'}</span></div>`;
+    <span class="em-tip">${MAILFMT === 'html' ? '<b>Formatted:</b> Open in Gmail fills everything in as plain text <i>and</i> copies the designed version. In Gmail, click in the message, press <b>Ctrl+A</b> then <b>Ctrl+V</b> — the plain text is replaced by the designed email. Best on a computer.' : '<b>Plain text:</b> the whole message is filled in for you. Use this on a phone.'}</span></div>`;
 }
 function mhBind(box, rerender) {
   box.querySelectorAll('[data-mfmt]').forEach(b => b.onclick = () => { MAILFMT = b.dataset.mfmt; try { localStorage.setItem('mailfmt', MAILFMT); } catch (e) {} rerender(); });
   box.querySelectorAll('[data-mh]').forEach(a => a.addEventListener('click', () => {
     if (MAILFMT !== 'html') return;
-    mhCopy(+a.dataset.mh).then(ok => mhToast(ok ? '✨ Formatted email copied. In Gmail, click in the message box and press <b>Ctrl+V</b>, then Send.' : 'Could not copy the formatted version — the plain text was copied instead. Paste it with Ctrl+V.'));
+    mhCopy(+a.dataset.mh).then(ok => mhToast(ok ? '✨ Designed email copied. In Gmail: click in the message → <b>Ctrl+A</b> → <b>Ctrl+V</b>, then Send. (If you skip this, the plain version still goes — never a blank email.)' : 'Could not copy the formatted version — the plain text was copied instead. Paste it with Ctrl+V.'));
   }));
   box.querySelectorAll('[data-mhprev]').forEach(d => d.addEventListener('toggle', () => {
     if (!d.open || MAILFMT !== 'html' || d.querySelector('iframe')) return;
@@ -1113,7 +1113,7 @@ function mhBind(box, rerender) {
     const pre = d.querySelector('pre'); if (pre) pre.style.display = 'none'; d.appendChild(f);
   }));
 }
-const lnGmail = (to, subject, body) => 'https://mail.google.com/mail/?authuser=cbsemock%40gmail.com&view=cm&fs=1&tf=1&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(subject || '') + (MAILFMT === 'html' ? '' : '&body=' + encodeURIComponent(body));
+const lnGmail = (to, subject, body) => 'https://mail.google.com/mail/?authuser=cbsemock%40gmail.com&view=cm&fs=1&tf=1&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(subject || '') + '&body=' + encodeURIComponent(body);
 const lnMailto = (to, subject, body) => 'mailto:' + encodeURIComponent(to || '') + '?subject=' + encodeURIComponent(subject || '') + '&body=' + encodeURIComponent(body);
 function lnShare(kind, text, subject) {
   const t = encodeURIComponent(text);
