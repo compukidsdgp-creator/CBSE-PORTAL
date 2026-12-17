@@ -180,6 +180,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 .obs select{font-family:Inter,sans-serif;padding:6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);max-width:190px}
 .obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}.obs select.good{border-color:var(--green)}
 .obs .del{min-width:42px;min-height:42px}
+.obs .acts{white-space:nowrap}.obs .shw{font-size:.86rem;font-weight:700;color:var(--text);border:1.5px solid var(--border);border-radius:8px;margin-right:6px}
 .obs.sm{min-width:640px}
 .enr{display:inline-block;font:700 12px Inter,sans-serif;color:var(--text);background:var(--soft);border:1px solid var(--gold);border-radius:99px;padding:2px 10px;vertical-align:middle}
 .hdr2{font-family:Inter,sans-serif!important;font-size:1rem!important;margin:20px 0 8px!important}
@@ -259,7 +260,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div id="safety">
     <h3>Safety and set-up check</h3>
     <label class="tick"><input type="checkbox" data-s="0"><span>Hair, loose sleeves, dupatta and fingers are kept away from the moving belt, pulley and coil.</span></label>
-    <label class="tick"><input type="checkbox" data-s="1"><span>The strong magnet is kept away from phones, bank cards and the oscilloscope.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>The strong magnet is kept away from bank cards, watches and the oscilloscope, and the phone films from at least half a metre away.</span></label>
     <label class="tick"><input type="checkbox" data-s="2"><span>Each brush touches its own slip ring lightly, and the two brushes are joined to the two input leads of the oscilloscope.</span></label>
     <p class="reallab"><b>In the real lab:</b> a school model is often turned by hand, so its speed is never quite steady and the wave keeps changing. Here a small motor and belt keep the speed nearly steady. A real oscilloscope must also be focused and its line set to the centre first; this one is ready.</p>
     <p class="reallab"><b>What is in your syllabus (2026–27):</b> the AC generator is in Class 12 Physics, Chapter 7 (Alternating Current); the NCERT book explains it at the end of Chapter 6. This lab supports that topic. It is a demonstration experiment, not one of the experiments in the board’s practical list.</p>
@@ -334,7 +335,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <p class="lead">Turns N = 100. Coil 8.0 cm × 5.0 cm, so area A = 40 cm² = 4.0 × 10⁻³ m² and NA = 0.40 m². Magnet: <b class="mono" id="magNo"></b></p>
   <p class="swipe">⟷ swipe the table</p>
   <div class="tbl"><table class="obs wide"><thead><tr><th>S. No.</th><th>Volts<br>per div</th><th>Time<br>per div</th><th>Height H<br>(div)</th><th>One cycle L<br>(div)</th><th>ε₀ = ½H ×<br>volts/div (V)</th><th>T = L ×<br>time/div (s)</th><th>ω = 2π/T<br>(rad s⁻¹)</th><th>B = ε₀ / NAω<br>(T)</th><th>Check</th><th></th></tr></thead><tbody id="t2"></tbody></table></div>
-  <p class="note" style="margin-top:8px">H is measured from the lowest to the highest point of the wave, so half of it gives the peak emf ε₀.</p>
+  <p class="note" style="margin-top:8px">H is measured from the lowest to the highest point of the wave, so half of it gives the peak emf ε₀. <b>Show</b> brings the held trace of that reading back to the screen. If you change its volts or time per division, the row changes too, and you read H or L again.</p>
   <div class="tools" style="margin-top:12px"><button class="btn navy" id="check" type="button">✓ Check my tables</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
   <div aria-live="polite"><ul class="fb" id="fb"></ul></div>
  </section>
@@ -389,7 +390,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <h3>Procedure</h3>
     <ol>
      <li>Join the two brushes to the two input leads of the oscilloscope. Keep the 10 Ω resistor disconnected.</li>
-     <li>Turn the coil slowly and film the coil and the screen together. Pause the video where the plane of the coil is exactly perpendicular or exactly parallel to the field.</li>
+     <li>Turn the coil slowly and film the coil and the screen together, with the phone at least half a metre from the magnet. Pause the video where the plane of the coil is exactly perpendicular or exactly parallel to the field.</li>
      <li>Note the size of the flux and the emf at θ = 0°, 90°, 180° and 270°.</li>
      <li>Run the drive motor at a steady speed. Choose the volts per division and time per division so that the wave fills most of the screen and at least one full cycle is seen.</li>
      <li>Hold the trace. Measure the height H from the lowest to the highest point, and the length L of one full cycle, in divisions.</li>
@@ -600,9 +601,19 @@ function setLoad(v){if(M.mode!==2){say('Use the resistor in Step 2.','bad');retu
 $('load').onchange=function(){setLoad(this.checked)};
 $('hLd').addEventListener('click',function(){setLoad(!M.load)});$('hLd').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setLoad(!M.load)}});
 $('bHold').onclick=function(){if(!run())M.hold={n:live(),f:M.load?RL/(RL+RC):1,s:steady()};paintStatic();say(M.hold?'The trace is held. Shift it to a grid line to read it.':'The trace is running.')};
-$('cV').onclick=function(e){var b=e.target.closest('button');if(b){M.vd=+b.dataset.v;paintStatic()}};
-$('cT').onclick=function(e){var b=e.target.closest('button');if(b){M.td=+b.dataset.v;paintStatic()}};
-$('nSh').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.c)M.sx=M.sy=0;else{M.sx=Math.max(-5,Math.min(5,Math.round((M.sx+(+b.dataset.x||0))*10)/10));M.sy=Math.max(-4,Math.min(4,Math.round((M.sy+(+b.dataset.y||0))*10)/10))}};
+/* a recorded reading always has the scale of its held trace: rescaling the trace rescales the row, and the old H or L must be read again */
+function heldRow(){var r=M.hold&&M.hold.row;return r&&S.t2.indexOf(r)>=0?r:null}
+function isCut(m){return m.top>4.02||m.bot<-4.02}
+function scale(k,v){if(M[k]===v)return;M[k]=v;var r=heldRow();
+ if(r){var m=meas(),q=k==='vd'?'H':'L',had=r[q]!=='';r.t.H=m.H;r.t.L=m.L;r.t.vd=M.vd;r.t.td=M.td;r.t.cut=isCut(m);r[q]='';S.chk=false;$('fb').innerHTML='';save();renderAll();
+  say('Reading '+(S.t2.indexOf(r)+1)+' now uses '+(q==='H'?M.vd+' V':M.td+' ms')+' per division, as on the screen. '+(had?'The old '+q+' has been cleared: read '+q+' again.':'Read '+q+' on this scale.'),'ok')}
+ paintStatic()}
+function shifted(){var r=heldRow();if(r&&r.t.cut&&!isCut(meas())){r.t.cut=false;S.chk=false;$('fb').innerHTML='';save();renderAll()}}
+function recall(r){if(M.mode!==2)setMode(2);M.load=false;$('load').checked=false;M.lt=0;M.vd=r.t.vd;M.td=r.t.td;M.sx=M.sy=0;M.hold={n:r.t.n,f:1,s:true,row:r};shifted();paintStatic();
+ say('The held trace of reading '+(S.t2.indexOf(r)+1)+' is back on the screen. Read H and L again, or choose a better scale.','ok');$('scV').parentNode.scrollIntoView({behavior:STILL?'auto':'smooth',block:'start'});$('qH').focus({preventScroll:true})}
+$('cV').onclick=function(e){var b=e.target.closest('button');if(b)scale('vd',+b.dataset.v)};
+$('cT').onclick=function(e){var b=e.target.closest('button');if(b)scale('td',+b.dataset.v)};
+$('nSh').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.c)M.sx=M.sy=0;else{M.sx=Math.max(-5,Math.min(5,Math.round((M.sx+(+b.dataset.x||0))*10)/10));M.sy=Math.max(-4,Math.min(4,Math.round((M.sy+(+b.dataset.y||0))*10)/10))}shifted()};
 function pause(v){M.pause=v;if(v)M.th=Math.round(M.th/3)*3;paintStatic()}
 $('bPause').onclick=function(){pause(!M.pause)};
 $('nFr').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.d)return;pause(true);M.th=(M.th+parseFloat(b.dataset.d)+360)%360};
@@ -638,10 +649,10 @@ $('rec2b').onclick=function(){if(!gate())return;
  if(S.t2.length>=10){say('Ten readings is plenty. Delete one to add another.','bad');return}
  var w=wave();if(S.t2.some(function(r){return Math.abs(r.t.n-w.n)<.05*w.n})){say('You already have a reading at almost this speed. Change the speed first, or delete the old row.','bad');return}
  if(!M.hold)M.hold={n:live(),f:1,s:true};var m=meas();
- S.t2.push({t:{n:m.n,H:m.H,L:m.L,vd:M.vd,td:M.td,cut:m.top>4.02||m.bot<-4.02},H:'',L:''});S.chk=false;save();paintStatic();renderAll();say('Reading '+S.t2.length+' recorded and the trace is held. Shift it if you like, then type H and L below the record button or in Table 2.','ok')};
-/* quick boxes always edit the newest row, so the student need not scroll to the table */
-function quick(){var r=S.t2[S.t2.length-1],on=!!r;$('qH').disabled=$('qL').disabled=!on;$('qH').value=on?r.H:'';$('qL').value=on?r.L:'';$('qNote').textContent=on?'For reading '+S.t2.length+' ('+r.t.vd+' V/div, '+r.t.td+' ms/div).':'Record a reading first.'}
-[['qH','H'],['qL','L']].forEach(function(a){$(a[0]).oninput=function(){var r=S.t2[S.t2.length-1];if(!r)return;r[a[1]]=this.value.trim();S.chk=false;save();renderT1();renderT2();after()}});
+ S.t2.push({t:{n:m.n,H:m.H,L:m.L,vd:M.vd,td:M.td,cut:isCut(m)},H:'',L:''});M.hold.row=S.t2[S.t2.length-1];S.chk=false;save();paintStatic();renderAll();say('Reading '+S.t2.length+' recorded and the trace is held. Shift it if you like, then type H and L below the record button or in Table 2.','ok')};
+/* the quick boxes edit only the reading whose held trace is on the screen */
+function quick(){var r=heldRow(),on=!!r;$('qH').disabled=$('qL').disabled=!on;$('qH').value=on?r.H:'';$('qL').value=on?r.L:'';$('qNote').textContent=on?'For reading '+(S.t2.indexOf(r)+1)+' ('+r.t.vd+' V/div, '+r.t.td+' ms/div), now held on the screen.':S.t2.length?'No recorded trace is on the screen now. Record a new reading, or press “Show” in a row of Table 2 to bring its trace back.':'Record a reading first.'}
+[['qH','H'],['qL','L']].forEach(function(a){$(a[0]).oninput=function(){var r=heldRow();if(!r)return;r[a[1]]=this.value.trim();S.chk=false;save();renderT1();renderT2();after()}});
 $('newMag').onclick=function(){var b=this;if(S.t2.length&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to clear Table 2';setTimeout(function(){delete b.dataset.s;b.textContent='↺ New magnet'},3500);return}
  delete b.dataset.s;b.textContent='↺ New magnet';newMagnet();run();$('fb').innerHTML='';paintStatic();renderAll();say('A new magnet of unknown strength is fitted. Table 2 is cleared.','ok')};
 
@@ -650,13 +661,14 @@ var POS=[{t:'0°',p:'perpendicular to field',F:1,E:1},{t:'90°',p:'parallel to f
 function ok1(r){return r.F===POS[r.k].F&&r.E===POS[r.k].E}
 function calc(r){var H=num(r.H),L=num(r.L);if(!(H>0)||!(L>0))return null;var e=H*r.t.vd/2,T=L*r.t.td/1000,w=2*Math.PI/T;return {H:H,L:L,e:e,T:T,w:w,B:e/(NA*w)}}
 function why2(r){var m=[],t=r.t,H=num(r.H),L=num(r.L);
- if(t.cut)m.push(t.H>8?'the wave was too tall for the screen, so its peaks were cut off. Delete this row and use more volts per division':'part of the wave was shifted off the screen. Delete this row, press Centre and record again');
- else if(t.H<3)m.push('the wave was less than 3 divisions high, so the reading error is too large. Delete this row and use fewer volts per division');
- if(t.L>10.02)m.push('less than one full cycle was on the screen. Delete this row and use more time per division');
- else if(t.L<3)m.push('one cycle was less than 3 divisions long, so the reading error is too large. Delete this row and use less time per division');
+ if(t.cut)m.push(t.H>8?'the wave was too tall for the screen, so its peaks were cut off. Press “Show” in this row and choose more volts per division':'part of the wave was shifted off the screen. Press “Show” in this row to see the whole wave and read it again');
+ else if(t.H<3)m.push('the wave was less than 3 divisions high, so the reading error is too large. Press “Show” in this row and choose fewer volts per division');
+ if(t.L>10.02)m.push('less than one full cycle was on the screen. Press “Show” in this row and choose more time per division');
+ else if(t.L<3)m.push('one cycle was less than 3 divisions long, so the reading error is too large. Press “Show” in this row and choose less time per division');
  if(m.length)return m;
- if(isNaN(H))m.push('type H as a number of divisions');else if(Math.abs(H-t.H/2)<=TOL)m.push('H seems to be measured from the middle line to the top. Measure from the lowest to the highest point');else if(Math.abs(H-t.H)>TOL)m.push('re-read H, the full height from the lowest to the highest point (1 small division = 0.2 div)');
- if(isNaN(L))m.push('type L as a number of divisions');else if(Math.abs(L-t.L/2)<=TOL)m.push('L seems to be only half a cycle. One cycle has a full hump above and a full hump below the line');else if(Math.abs(L-t.L)>TOL)m.push('re-read L, the length of one complete cycle (1 small division = 0.2 div)');return m}
+ if(isNaN(H))m.push('type H as a number of divisions');else if(Math.abs(H-t.H/2)<=TOL)m.push('H is only about half of the full height at '+t.vd+' V per division. Measure from the lowest to the highest point, not from the middle line, and use the scale written in this row');else if(Math.abs(H-t.H)>TOL)m.push('re-read H, the full height from the lowest to the highest point, at '+t.vd+' V per division (1 small division = 0.2 div)');
+ if(isNaN(L))m.push('type L as a number of divisions');else if(Math.abs(L-t.L/2)<=TOL)m.push('L is only about half of one cycle at '+t.td+' ms per division. One cycle has a full hump above and a full hump below the line. Use the scale written in this row');else if(Math.abs(L-t.L)>TOL)m.push('re-read L, the length of one complete cycle, at '+t.td+' ms per division (1 small division = 0.2 div)');return m}
+function div1(v){v=num(v);return Math.abs(v*10-Math.round(v*10))<1e-6?v.toFixed(1):String(v)}   // printed as read: at least one decimal place
 function good(){return S.t2.filter(function(r){return calc(r)&&!why2(r).length})}
 function good1(){return S.t1.filter(ok1)}
 function row(h){var t=document.createElement('tr');t.innerHTML=h;return t}
@@ -666,10 +678,10 @@ function renderT1(){var b=$('t1');$('n1').textContent=S.t1.length+' / 4';b.inner
   t.querySelector('.del').onclick=function(){S.t1.splice(i,1);save();renderAll()};b.appendChild(t)})}
 function cells(r){var c=calc(r);return c?[rd(c.e,2),rd(c.T,3),rd(c.w,1),rd(c.B,3)]:['–','–','–','–']}
 function renderT2(){var b=$('t2');$('n2').textContent=S.t2.length>6?S.t2.length+' readings':S.t2.length+' / 6';$('magNo').textContent='M‑'+S.mag+' (field unknown)';b.innerHTML='';if(!S.t2.length){b.innerHTML='<tr><td colspan="11" class="note" style="padding:16px">Nothing recorded yet. Hold the wave in Step 2.</td></tr>';return}
- S.t2.forEach(function(r,i){var t=row('<td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td><input data-k="H" inputmode="decimal" aria-label="Height H in divisions, reading '+(i+1)+'"></td><td><input data-k="L" inputmode="decimal" aria-label="Length L of one cycle in divisions, reading '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="c"></td><td><button class="del" type="button" aria-label="Delete reading '+(i+1)+' of Table 2">✕</button></td>');
+ S.t2.forEach(function(r,i){var t=row('<td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td><input data-k="H" inputmode="decimal" aria-label="Height H in divisions, reading '+(i+1)+'"></td><td><input data-k="L" inputmode="decimal" aria-label="Length L of one cycle in divisions, reading '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="c"></td><td class="acts"><button class="del shw" type="button" aria-label="Show the held trace of reading '+(i+1)+' on the screen">Show</button><button class="del rm" type="button" aria-label="Delete reading '+(i+1)+' of Table 2">✕</button></td>');
   function fill(){var c=cells(r),n=t.querySelectorAll('.n');c.forEach(function(x,j){n[j].textContent=x});t.querySelector('.c').innerHTML=S.chk?ck(!why2(r).length):'–'}
   t.querySelectorAll('input').forEach(function(x){x.value=r[x.dataset.k];x.oninput=function(){r[x.dataset.k]=x.value.trim();S.chk=false;save();document.querySelectorAll('#t1 .ck,#t2 .ck').forEach(function(q){q.outerHTML='–'});fill();quick();after()}});
-  t.querySelector('.del').onclick=function(){S.t2.splice(i,1);save();renderAll()};fill();b.appendChild(t)})}
+  t.querySelector('.shw').onclick=function(){recall(r)};t.querySelector('.rm').onclick=function(){if(heldRow()===r)run();S.t2.splice(i,1);S.chk=false;save();paintStatic();renderAll()};fill();b.appendChild(t)})}
 function ratio(g){var a=g.map(function(r){return calc(r).w});return Math.max.apply(null,a)/Math.min.apply(null,a)}
 $('check').onclick=function(){var f=[];S.chk=true;save();
  if(!S.t1.length&&!S.t2.length){$('fb').innerHTML='<li>Record some observations first.</li>';return}
@@ -736,8 +748,8 @@ var EX=[
  {k:'e2',num:true,q:'Use your own mean value of B. The same coil (NA = 0.40 m²) is turned at 3000 rotations per minute, which gives 50 Hz. What is its peak emf?'},
  {k:'e3',q:'Your values of B in Table 2 are close but not equal. The main reason is…',o:{a:'the magnet is stronger when the coil turns faster',b:'the number of turns changes with speed',c:'the oscilloscope takes a large current from the coil',d:'H and L can be read only to one small division (0.2 division), which is a noticeable part of a short height or length'},ans:'d',
   why:'An error of 0.2 division is about 7% of a height of 3 divisions but only about 3% of 7 divisions. This is why the wave should fill most of the screen. B and N do not change with speed, and an oscilloscope takes almost no current.'},
- {k:'e4',inv:true,q:'Investigate: when the 10 Ω resistor was connected, the wave became shorter and one cycle became longer. Why did one cycle become longer?',o:{a:'the current in the coil feels forces in the magnetic field that oppose its rotation, so the drive slows down',b:'the resistor makes the magnet weaker',c:'the resistor stores the time taken by each cycle',d:'the oscilloscope changes its time per division when a current flows'},ans:'a',
-  why:'With a closed circuit a current flows in the coil. By Lenz’s law it opposes the change that causes it, so the forces on the coil act against the rotation and the same motor setting now gives a lower speed. The wave is shorter for two reasons: the emf is smaller at the lower speed, and some voltage is lost across the 5 Ω resistance of the coil itself. The electrical energy given to the resistor comes from the extra work done by the motor.'}];
+ {k:'e4',inv:true,q:'Investigate: when the 10 Ω resistor was connected, the height H of the wave became smaller and the length L of one cycle became larger. Why did L become larger?',o:{a:'the current in the coil feels forces in the magnetic field that oppose its rotation, so the drive slows down',b:'the resistor makes the magnet weaker',c:'the resistor stores the time taken by each cycle',d:'the oscilloscope changes its time per division when a current flows'},ans:'a',
+  why:'With a closed circuit a current flows in the coil. By Lenz’s law it opposes the change that causes it, so the forces on the coil act against the rotation and the same motor setting now gives a lower speed, and each cycle takes more time. The peak voltage is smaller for two reasons: the emf is smaller at the lower speed, and some voltage is lost across the 5 Ω resistance of the coil itself. The electrical energy given to the resistor comes from the extra work done by the motor.'}];
 function tq(){var u=uncert();return u?NA*u.m*100*Math.PI:0}
 function right(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=num(a);return !isNaN(v)&&Math.abs(v-tq())<=.05*tq()}return a===x.ans}
 function renderExplain(){var b=$('exBody'),g=good(),n=0,h='';
@@ -778,10 +790,10 @@ function buildRecord(){var u=uncert(),g4=good1().length>=4,PC={t:'#111',m:'#444'
  '<h2>Apparatus</h2><p>AC generator model with a 100-turn coil (8.0 cm × 5.0 cm), slip rings and brushes, strong magnet, drive motor with belt and speed control, storage oscilloscope with leads, 10 Ω resistor with a switch, connecting wires, phone camera.</p>'+
  '<h2>Theory</h2><p>Flux linked with the coil: Φ = NBA cos ωt. By Faraday’s law ε = −dΦ/dt = NBAω sin ωt. The peak emf is ε₀ = NBAω, so B = ε₀/(NAω).</p>'+
  '<h2>Observations</h2><p>Table 1: Flux and emf in one turn</p><table><tr><th>S. No.</th><th>θ between normal and B</th><th>Plane of the coil</th><th>Size of flux</th><th>Emf</th></tr>'+S.t1.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+POS[r.k].t+'</td><td>'+POS[r.k].p+'</td><td>'+FT[r.F]+'</td><td>'+ET[r.E]+'</td></tr>'}).join('')+'</table>'+
- '<p>Table 2: N = 100, A = 4.0 × 10⁻³ m², NA = 0.40 m²</p><table><tr><th>S. No.</th><th>Volts/div</th><th>Time/div</th><th>H (div)</th><th>L (div)</th><th>ε₀ (V)</th><th>T (s)</th><th>ω (rad s⁻¹)</th><th>B = ε₀/NAω (T)</th></tr>'+S.t2.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td>'+(c?c.H:'')+'</td><td>'+(c?c.L:'')+'</td>'+cells(r).map(function(v){return '<td>'+(c?v:'')+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+
+ '<p>Table 2: N = 100, A = 4.0 × 10⁻³ m², NA = 0.40 m²</p><table><tr><th>S. No.</th><th>Volts/div</th><th>Time/div</th><th>H (div)</th><th>L (div)</th><th>ε₀ (V)</th><th>T (s)</th><th>ω (rad s⁻¹)</th><th>B = ε₀/NAω (T)</th></tr>'+S.t2.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+r.t.vd+' V</td><td>'+r.t.td+' ms</td><td>'+(c?div1(r.H):'')+'</td><td>'+(c?div1(r.L):'')+'</td>'+cells(r).map(function(v){return '<td>'+(c?v:'')+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+
  '<h2>Graphs</h2>'+(im||'<p>(Plot ε₀ against ω on graph paper.)</p>')+
  '<h2>Result</h2>'+(g4?'<p>1. The emf is zero when the plane of the coil is perpendicular to the field (flux greatest in size) and greatest in size when it is parallel to the field (flux zero). It changes sign every half turn.</p>':'<p>1. Flux and emf in one turn: ______________________________</p>')+'<p>2. '+(u?'The ε₀–ω graph is a straight line through the origin (within error), so the peak emf is proportional to the angular speed. ':'')+'B from the table (mean) = '+$('rT').textContent+'; from the slope = '+$('rG').textContent+'.</p><p><b>Result with uncertainty: B = '+$('rU').textContent+'</b> (least count: 1 small division = 0.2 div; reading error taken as one small division, 0.2 div, in H and in L, averaged over the readings).</p>'+
- '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that when the flux is greatest the emf is '+(PT.p1[S.l2.p1]||'______')+', and that at double speed '+(PT.p2[S.l2.p2]||'______')+'. '+(u&&g4?'My observations show that the emf is zero when the flux is greatest in size, that the peak emf is proportional to the speed, and that the time for one cycle is inversely proportional to the speed.':'My observations show: ______________________________')+(S.l2.inv?' When a 10 Ω resistor was connected, the wave became shorter and one cycle became longer, because the current in the coil opposes its rotation (Lenz’s law).':'')+'</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that when the flux is greatest the emf is '+(PT.p1[S.l2.p1]||'______')+', and that at double speed '+(PT.p2[S.l2.p2]||'______')+'. '+(u&&g4?'My observations show that the emf is zero when the flux is greatest in size, that the peak emf is proportional to the speed, and that the time for one cycle is inversely proportional to the speed.':'My observations show: ______________________________')+(S.l2.inv?' When a 10 Ω resistor was connected, the height H of the wave became smaller and the length L of one cycle became larger. The current in the coil opposes its rotation (Lenz’s law), so the coil turned more slowly and the peak voltage fell.':'')+'</p>'+
  '<h2>Precautions</h2><ol><li>Hold the trace only when the speed is steady.</li><li>Keep the whole wave on the screen.</li><li>Use settings that make the wave large.</li><li>Keep the resistor disconnected while taking readings.</li><li>The brushes should touch the rings lightly but without breaks.</li></ol>'+
  '<h2>Sources of error</h2><ol><li>H and L can be read only to the least count, one small division (0.2 division).</li><li>The speed of the motor and belt is not perfectly constant.</li><li>The field between the poles is not perfectly uniform.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
