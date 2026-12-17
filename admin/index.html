@@ -1040,7 +1040,80 @@ async function loadLaunch(force) {
   } catch (e) { box.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return; }
   renderLaunch();
 }
-const lnGmail = (to, subject, body) => 'https://mail.google.com/mail/?authuser=cbsemock%40gmail.com&view=cm&fs=1&tf=1&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(subject || '') + '&body=' + encodeURIComponent(body);
+// ── Formatted (HTML) emails ──
+let MAILFMT = 'html'; try { MAILFMT = localStorage.getItem('mailfmt') || 'html'; } catch (e) {}
+const MAILH = [];
+const mhE = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const MH_URL = /https?:\/\/[^\s)]+[^\s).,;:]/g;
+function mhInline(t) {
+  return mhE(t).replace(MH_URL, u => `<a href="${u}" style="color:#1d4fb8;text-decoration:underline">${u.replace(/^https?:\/\//, '').replace(/\/(index\.html)?(\?.*)?$/, '').replace(/\/$/, '')}</a>`);
+}
+function mailHtml(text) {
+  const paras = text.trim().split(/\n\s*\n/), out = [];
+  const P = 'margin:0 0 14px;font-size:15px;line-height:1.6;color:#1f2a44';
+  const iconRow = (ic, head, rest, url) => `<tr><td style="width:34px;vertical-align:top;padding:7px 0;font-size:18px;line-height:1.3">${ic}</td><td style="padding:7px 0;font-size:14.5px;line-height:1.5;color:#1f2a44">` +
+    (url ? `<a href="${mhE(url)}" style="color:#1d4fb8;font-weight:700;text-decoration:none">${mhE(head)} →</a>` : (head ? `<b style="color:#10244d">${mhE(head)}</b>${rest ? '<br><span style="color:#55607a">' + mhInline(rest) + '</span>' : ''}` : mhInline(rest))) + '</td></tr>';
+  const box = rows => `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 16px;background:#f6f8fc;border:1px solid #e3e8f2;border-radius:10px"><tr><td style="padding:8px 16px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%">${rows}</table></td></tr></table>`;
+  paras.forEach((para, i) => {
+    const lines = para.split('\n').map(l => l.trim()).filter(Boolean);
+    const isList = lines.length >= 2 && lines.every(l => /^(•|[-*]|\p{Extended_Pictographic})/u.test(l));
+    if (isList) {
+      out.push(box(lines.map(l => {
+        const m = l.match(/^(•|[-*]|\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u), ic = /^[•\-*]$/.test(m[1]) ? '<span style="color:#d49b00;font-weight:700">✓</span>' : m[1], body = m[2];
+        const kv = body.match(/^([^:]{2,60}):\s*(.*)$/);
+        if (kv) { const urls = kv[2].match(MH_URL); if (urls && kv[2].trim() === urls[0]) return iconRow(ic, kv[1], '', urls[0]); return iconRow(ic, kv[1], kv[2]); }
+        return iconRow(ic, '', body);
+      }).join('')));
+      return;
+    }
+    if (/^(with (sincere |warm |kind )?regards|regards|warm regards|thank you),?$/i.test(lines[0]) && i === paras.length - 1) {
+      const [sal, name, ...rest] = lines;
+      out.push(`<p style="${P};margin-top:22px">${mhE(sal)}<br><b style="font-size:16px;color:#10244d">${mhE(name || '')}</b>${rest.map(r => '<br><span style="color:#55607a;font-size:13.5px">' + mhInline(r) + '</span>').join('')}</p>`);
+      return;
+    }
+    const urls = para.match(MH_URL) || [];
+    if (urls.length === 1 && para.trim().endsWith(urls[0]) && lines.length === 1 && /test-centre/.test(urls[0])) {
+      const lead = para.replace(urls[0], '').trim().replace(/:$/, '');
+      out.push(`<p style="${P}">${mhE(lead)}:</p><p style="margin:0 0 18px"><a href="${mhE(urls[0])}" style="display:inline-block;background:#ffd75a;color:#10244d;font-weight:700;font-size:15px;padding:12px 22px;border-radius:8px;text-decoration:none">Open the free Test Centre →</a></p>`);
+      return;
+    }
+    out.push(`<p style="${P}">${lines.map(mhInline).join('<br>')}</p>`);
+  });
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:620px;border:1px solid #e3e8f2;border-radius:12px;border-collapse:separate;font-family:Arial,Helvetica,sans-serif">
+<tr><td style="background:#10244d;padding:16px 26px;border-radius:12px 12px 0 0;border-bottom:4px solid #ffd75a"><span style="font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;color:#ffffff">CBSE<span style="color:#ffd75a">Mock</span></span><br><span style="font-size:11.5px;letter-spacing:1px;color:#c9d6f2">FREE PRACTICE FOR CBSE · JEE · NEET</span></td></tr>
+<tr><td style="padding:24px 26px 8px">${out.join('\n')}</td></tr>
+<tr><td style="padding:12px 26px 16px;border-top:1px solid #eef1f6;font-size:11.5px;line-height:1.5;color:#8a93a8">CBSEMock is free for every student — no login, no fee. If you would prefer not to hear from us again, simply reply “no thanks”.</td></tr></table>`;
+}
+function mhReg(text) { MAILH.push(text); return MAILH.length - 1; }
+async function mhCopy(i) {
+  const text = MAILH[i], html = mailHtml(text);
+  try { await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([text], {type: 'text/plain'})})]); return true; }
+  catch (e) { try { await navigator.clipboard.writeText(text); } catch (_) {} return false; }
+}
+function mhToast(msg) {
+  let t = document.getElementById('mh-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'mh-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);background:#ffd75a;color:#10244d;font-weight:700;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.4'; document.body.appendChild(t); }
+  t.innerHTML = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 9000);
+}
+function mhFmtBar() {
+  return `<div class="em-limit mh-fmt"><span>Email style</span><button type="button" data-mfmt="html" class="${MAILFMT === 'html' ? 'on' : ''}">✨ Formatted</button><button type="button" data-mfmt="plain" class="${MAILFMT === 'plain' ? 'on' : ''}">Plain text</button>
+    <span class="em-tip">${MAILFMT === 'html' ? '<b>Formatted:</b> Open in Gmail fills the address and subject and copies the designed email — click in the message box and press <b>Ctrl+V</b> (on a phone: long-press → Paste). Best on a computer.' : '<b>Plain text:</b> the whole message is filled in for you. Use this on a phone.'}</span></div>`;
+}
+function mhBind(box, rerender) {
+  box.querySelectorAll('[data-mfmt]').forEach(b => b.onclick = () => { MAILFMT = b.dataset.mfmt; try { localStorage.setItem('mailfmt', MAILFMT); } catch (e) {} rerender(); });
+  box.querySelectorAll('[data-mh]').forEach(a => a.addEventListener('click', () => {
+    if (MAILFMT !== 'html') return;
+    mhCopy(+a.dataset.mh).then(ok => mhToast(ok ? '✨ Formatted email copied. In Gmail, click in the message box and press <b>Ctrl+V</b>, then Send.' : 'Could not copy the formatted version — the plain text was copied instead. Paste it with Ctrl+V.'));
+  }));
+  box.querySelectorAll('[data-mhprev]').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open || MAILFMT !== 'html' || d.querySelector('iframe')) return;
+    const f = document.createElement('iframe'); f.style.cssText = 'width:100%;border:0;background:#fff;border-radius:10px;margin-top:8px;min-height:420px';
+    f.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:0;padding:12px;background:#fff">' + mailHtml(MAILH[+d.dataset.mhprev]) + '</body>';
+    f.onload = () => { try { f.style.height = (f.contentDocument.body.scrollHeight + 30) + 'px'; } catch (e) {} };
+    const pre = d.querySelector('pre'); if (pre) pre.style.display = 'none'; d.appendChild(f);
+  }));
+}
+const lnGmail = (to, subject, body) => 'https://mail.google.com/mail/?authuser=cbsemock%40gmail.com&view=cm&fs=1&tf=1&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(subject || '') + (MAILFMT === 'html' ? '' : '&body=' + encodeURIComponent(body));
 const lnMailto = (to, subject, body) => 'mailto:' + encodeURIComponent(to || '') + '?subject=' + encodeURIComponent(subject || '') + '&body=' + encodeURIComponent(body);
 function lnShare(kind, text, subject) {
   const t = encodeURIComponent(text);
@@ -1154,7 +1227,8 @@ function lnCard(r, S, mode, n) {
   const subj = lnSubj(t, r), body = lnMail(t, r), sentOn = S['mail:' + r.id], bOn = S['bounce:' + r.id], later = S['later:' + r.id];
   const meta = [LN_TPL_LABEL[r.tpl], [r.city, r.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   let act = '';
-  if (mode === 'queue' || mode === 'resend') act = `<a class="btn sm" data-gm="${esc(r.id)}" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, subj, body))}">✉️ Open in Gmail</a><button class="btn ghost sm" type="button" data-cp="${esc(r.id)}">📋 Copy email</button>` +
+  const mh = mhReg(body);
+  if (mode === 'queue' || mode === 'resend') act = `<a class="btn sm" data-gm="${esc(r.id)}" data-mh="${mh}" target="_blank" rel="noopener" href="${esc(lnGmail(r.contact, subj, body))}">✉️ Open in Gmail</a><button class="btn ghost sm" type="button" data-cp="${esc(r.id)}">📋 Copy email</button>` +
     (mode === 'queue' ? `<button class="btn sm em-done" type="button" data-sent="${esc(r.id)}">✓ Sent</button><button class="btn ghost sm" type="button" data-later="${esc(r.id)}">${later ? '↩ Back in queue' : 'Later'}</button>` : `<button class="btn sm em-done" type="button" data-resent="${esc(r.id)}">✓ Sent again</button>`);
   else if (mode === 'wait') act = `<button class="btn ghost sm" type="button" data-later="${esc(r.id)}">${later ? '↩ Back in queue' : 'Later'}</button>`;
   else if (mode === 'sent') act = `<span class="em-date">sent ${esc(sentOn)}</span><button class="btn ghost sm" type="button" data-bounce="${esc(r.id)}">⚠️ Bounced</button><button class="btn ghost sm" type="button" data-unsent="${esc(r.id)}">Undo</button>`;
@@ -1163,7 +1237,7 @@ function lnCard(r, S, mode, n) {
   return `<div class="em-card${full ? ' big' : ''}" data-rid="${esc(r.id)}">
     <div class="em-hd">${n ? '<span class="em-n">' + n + '</span>' : ''}<div class="em-who"><b>${esc(r.org)}</b><span>${esc(meta)}${later && mode !== 'sent' ? ' · <i>moved to later</i>' : ''}</span>
       <span class="em-addr">${esc(r.contact)}${r.contact_name ? ' · ' + esc(r.contact_name) : ''}${r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener">their page</a>' : ''}</span></div></div>
-    ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>` : ''}
+    ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev" data-mhprev="${mh}"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>` : ''}
     <div class="em-act">${act}</div></div>`;
 }
 function lnEmailView(all, S) {
@@ -1176,6 +1250,7 @@ function lnEmailView(all, S) {
     <div class="${st.bounced.length ? 'warn' : ''}"><b>${st.bounced.length}</b><span>bounced</span></div></div>
     <div class="em-limit"><span>Daily limit</span>${[3, 5, 8, 10].map(n => `<button type="button" data-limit="${n}" class="${n === st.limit ? 'on' : ''}">${n}</button>`).join('')}
     <span class="em-tip">Start with 3–5 a day; go up to 8–10 only when nothing bounces. Opens in <b>cbsemock@gmail.com</b>.</span></div>
+    ${mhFmtBar()}
     <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-etab="${k}" class="${k === tab ? 'on' : ''}">${l}${c !== '' ? ' <small>' + c + '</small>' : ''}</button>`).join('')}</div>`;
   if (tab === 'today') {
     if (!st.waiting.length) h += '<div class="em-empty">🎉 Everyone on the list has been emailed. New institutions are added each evening.</div>';
@@ -1195,8 +1270,11 @@ function lnEmailBind(box) {
   box.querySelectorAll('[data-etab]').forEach(b => b.onclick = () => { LN.etab = b.dataset.etab; renderLaunch(); });
   box.querySelectorAll('[data-limit]').forEach(b => b.onclick = () => lnPatch({'mail-limit': +b.dataset.limit}));
   box.querySelectorAll('[data-gm]').forEach(a => a.addEventListener('click', () => { const c = a.closest('.em-card'); c.classList.add('opened'); }));
+  mhBind(box, renderLaunch);
   box.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => {
-    const r = byId(b.dataset.cp), t = lnTplOf(r), txt = 'To: ' + r.contact + '\nSubject: ' + lnSubj(t, r) + '\n\n' + lnMail(t, r);
+    const r = byId(b.dataset.cp), t = lnTplOf(r), body = lnMail(t, r);
+    if (MAILFMT === 'html') { MAILH.push(body); const ok = await mhCopy(MAILH.length - 1); b.textContent = ok ? 'Copied ✓' : 'Plain copied'; setTimeout(() => { b.textContent = '📋 Copy email'; }, 2000); return; }
+    const txt = 'To: ' + r.contact + '\nSubject: ' + lnSubj(t, r) + '\n\n' + body;
     try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
     setTimeout(() => { b.textContent = '📋 Copy email'; }, 2000);
   });
@@ -1277,10 +1355,11 @@ async function renderOutreachQ() {
   const card = (a, mode, n) => {
     const meta = [a.type, a.city].filter(Boolean).join(' · '), fu = mode === 'follow' ? oqFollow(a) : null;
     const subj = fu ? fu.subject : a.subject, body = fu ? fu.body : a.body;
+    const mh = mhReg(body);
     let act = '';
     if (mode === 'queue' || mode === 'follow' || mode === 'resend') {
-      act = (isMail(a) ? `<a class="btn sm" data-gm="1" target="_blank" rel="noopener" href="${esc(gm(a, subj, body))}">✉️ Open in Gmail</a>` : `<a class="btn sm" data-gm="1" target="_blank" rel="noopener" href="${esc(a.contact.split(' ')[0])}">Open contact page</a>`) +
-        pkCopyBtn(C, (isMail(a) ? 'To: ' + a.contact.split(' ')[0] + '\n' : '') + 'Subject: ' + subj + '\n\n' + body, '📋 Copy email') +
+      act = (isMail(a) ? `<a class="btn sm" data-gm="1" data-mh="${mh}" target="_blank" rel="noopener" href="${esc(gm(a, subj, body))}">✉️ Open in Gmail</a>` : `<a class="btn sm" data-gm="1" target="_blank" rel="noopener" href="${esc(a.contact.split(' ')[0])}">Open contact page</a>`) +
+        (MAILFMT === 'html' ? `<button class="btn ghost sm" type="button" data-mhcp="${mh}">📋 Copy email</button>` : pkCopyBtn(C, (isMail(a) ? 'To: ' + a.contact.split(' ')[0] + '\n' : '') + 'Subject: ' + subj + '\n\n' + body, '📋 Copy email')) +
         (mode === 'follow' ? `<button class="btn sm em-done" type="button" data-oq="follow" data-sk="${esc(a.sk)}">✓ Follow-up sent</button>`
           : `<button class="btn sm em-done" type="button" data-oq="sent" data-sk="${esc(a.sk)}">✓ Sent</button>`) +
         (mode === 'queue' ? `<button class="btn ghost sm" type="button" data-oq="later" data-sk="${esc(a.sk)}">${a.later ? '↩ Back in queue' : 'Later'}</button>` : '');
@@ -1294,7 +1373,7 @@ async function renderOutreachQ() {
     return `<div class="em-card${full ? ' big' : ''}">
       <div class="em-hd">${n ? '<span class="em-n">' + n + '</span>' : ''}<div class="em-who"><b>${esc(a.org)}</b><span>${esc(meta)}${mode === 'follow' ? ' · <i>follow-up — first email ' + esc(dfmt(a.d)) + '</i>' : ''}${a.later && mode !== 'sent' ? ' · <i>moved to later</i>' : ''}</span>
         <span class="em-addr">${esc(a.contact)}${a.contact_name ? ' · ' + esc(a.contact_name) : ''}${a.their_page ? ' · <a href="' + esc(a.their_page) + '" target="_blank" rel="noopener">their page</a>' : ''}</span></div></div>
-      ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>${a.why && mode === 'queue' ? '<div class="ln-n">Why them: ' + esc(a.why) + '</div>' : ''}` : ''}
+      ${full ? `<div class="em-subj"><span>Subject</span>${esc(subj)}</div><details class="em-prev" data-mhprev="${mh}"><summary>Read the email</summary><pre class="ln-text">${esc(body)}</pre></details>${a.why && mode === 'queue' ? '<div class="ln-n">Why them: ' + esc(a.why) + '</div>' : ''}` : ''}
       <div class="em-act">${act}</div></div>`;
   };
   const tabs = [['today', '📤 Today', queue.length + dueQ.length], ['wait', '⏳ Waiting', waiting.length], ['sent', '📨 Awaiting reply', sent.length], ['results', '🏁 Results', results.length], ['bounced', '⚠️ Bounced', bounced.length]];
@@ -1304,6 +1383,7 @@ async function renderOutreachQ() {
     <div><b>${sent.length}</b><span>awaiting reply${due.length ? ' · ' + due.length + ' follow-up due' : ''}</span></div>
     <div><b>${rows.filter(r => r.s === 'linked').length}</b><span>linked ✓ (backlinks)</span></div></div>
     <p class="ln-note">The daily limit (${lt.limit}) is shared with Launch → Email and is changed there. Today: ${lt.n} launch + ${mine} outreach.</p>
+    ${mhFmtBar()}
     <div class="pk-chips em-tabs">${tabs.map(([k, l, c]) => `<button type="button" data-oqtab="${k}" class="${k === tab ? 'on' : ''}">${l} <small>${c}</small></button>`).join('')}</div>`;
   if (tab === 'today') {
     if (!queue.length && !dueQ.length) h += !waiting.length && !due.length ? '<div class="em-empty">🎉 Nothing to send. Next week’s schools arrive on Sunday evening.</div>'
@@ -1316,6 +1396,8 @@ async function renderOutreachQ() {
   else h += bounced.length ? '<p class="ln-note">Retry only after a few good days. If one bounces twice, the address is probably wrong — leave it.</p>' + bounced.map(a => card(a, left ? 'resend' : 'bounced')).join('') : '<div class="em-empty">No bounces. 👍</div>';
   box.innerHTML = h;
   pkWire(box, C);
+  mhBind(box, renderOutreachQ);
+  box.querySelectorAll('[data-mhcp]').forEach(b => b.onclick = async () => { const ok = await mhCopy(+b.dataset.mhcp); b.textContent = ok ? 'Copied ✓' : 'Plain copied'; setTimeout(() => { b.textContent = '📋 Copy email'; }, 2000); });
   box.querySelectorAll('[data-oqtab]').forEach(b => b.onclick = () => { OQ.tab = b.dataset.oqtab; renderOutreachQ(); });
   box.querySelectorAll('[data-gm]').forEach(a => a.addEventListener('click', () => a.closest('.em-card').classList.add('opened')));
   box.querySelectorAll('[data-oq]').forEach(b => b.onclick = () => {
