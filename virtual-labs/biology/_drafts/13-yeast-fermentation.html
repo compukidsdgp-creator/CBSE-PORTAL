@@ -638,11 +638,12 @@ function drawTherm(svg,T){var U=15,X=function(t){return 160+(t-c)*U},c=T,h='<rec
  var p='';for(var t=Math.ceil(T-12);t<=T+12;t++){var x=X(t).toFixed(1);p+='M'+x+' 60v-'+(t%10===0?22:t%5===0?17:10);if(t%5===0&&Math.abs(x-160)<136)h+='<text x="'+x+'" y="34" font-size="20" font-weight="800" text-anchor="middle" fill="#111" font-family="Inter,sans-serif">'+t+'</text>'}
  h+='<path d="'+p+'" stroke="#111" stroke-width="1.8"/><text x="312" y="93" font-size="16" text-anchor="end" fill="#111" font-weight="700" font-family="Inter,sans-serif" dy="-1">°C</text>';svg.innerHTML=h}
 function zooms(){drawTube($('zTube'),L.V,L.eye);drawTherm($('zTh'),L.T);
- var d=L.eye-L.V,e=$('eyeLine'),ok=Math.abs(d)<=.6,t=ok?'✓ Your eye is level with the water surface':d<0?'Your eye is above the water surface: lower it':'Your eye is below the water surface: raise it';
+ var d=L.eye-L.V,e=$('eyeLine'),ok=Math.abs(d)<=.3,t=ok?'✓ Your eye is level with the water surface':d<0?'Your eye is above the water surface: lower it':'Your eye is below the water surface: raise it';
  if(e.textContent!==t){e.textContent=t;e.className='eyeline'+(ok?' ok':'')}
  $('vRead').textContent=L.help?L.V.toFixed(2)+' mL':'';$('tRead').textContent=L.help?L.T.toFixed(0)+' °C':'';
  $('clk2').textContent=clock(L.t);$('face2').classList.toggle('run',L.phase==='run');
  var st=Math.abs(L.T-L.set)<.05,bl=st?'✓ The thermometer is steady. A fresh portion of the yeast mixture is warmed or cooled to the bath temperature.':L.T<L.set?'The bath is warming up. Wait for the thermometer to stop rising.':'The bath is cooling down. Wait for the thermometer to stop falling.';
+ if(lockBath())bl='This run was collected at '+Math.round(L.run.T)+' °C. The bath stays at that setting until you record the run or refill the tube.';
  if($('bathLine').textContent!==bl)$('bathLine').textContent=bl}
 
 /* ───────── eye: drag, keys, buttons ───────── */
@@ -653,7 +654,7 @@ eyeG.addEventListener('pointermove',function(e){if(drag)setEye((svgY(e)-drag.d-7
 ['pointerup','pointercancel'].forEach(function(n){eyeG.addEventListener(n,function(){drag=null;eyeG.classList.remove('drag')})});
 eyeG.addEventListener('keydown',function(e){var s=e.shiftKey?1:.25;if(e.key==='ArrowUp'){setEye(L.eye-s);e.preventDefault()}if(e.key==='ArrowDown'){setEye(L.eye+s);e.preventDefault()}});
 $('eyeN').onclick=function(e){var b=e.target.closest('button');if(b)setEye(L.eye+ +b.dataset.d)};
-$('heat').onclick=function(e){var b=e.target.closest('button');if(!b)return;L.set=Math.max(10,Math.min(65,L.set+ +b.dataset.d));scrollB(210);paint()};
+$('heat').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled||busy()||lockBath())return;L.set=Math.max(10,Math.min(65,L.set+ +b.dataset.d));scrollB(210);paint()};
 function scrollB(x){var b=$('benchScroll');if(b.scrollWidth>b.clientWidth+4)b.scrollLeft=x/1000*b.scrollWidth-b.clientWidth/2}
 
 /* ───────── step 1 ───────── */
@@ -686,12 +687,13 @@ function paintTbT(){var f=document.activeElement&&document.activeElement.dataset
 function modeBtns(){var two=L.mode===2,b=$('go2');$('tcBox').hidden=!two;$('mixBox').hidden=two;$('runBox').hidden=two;$('rec').hidden=two||L.phase!=='done';
  b.hidden=L.phase==='done';b.disabled=L.phase==='run';b.textContent=L.phase==='hold'?'▶ Continue to the next minute':L.phase==='run'?'… collecting gas':two?'▶ Start the stopwatch':'▶ Start collecting for 5 minutes';
  $('refill').textContent=two?'↺ Refill and start this run again':'↺ Refill the tube (discard run)';
- [].forEach.call($('heat').children,function(x){x.disabled=busy()});[].forEach.call($('mix').children,function(x){x.disabled=busy();x.setAttribute('aria-pressed',x.dataset.m===L.mix?'true':'false')});
+ [].forEach.call($('heat').children,function(x){x.disabled=busy()||lockBath()});[].forEach.call($('mix').children,function(x){x.disabled=busy();x.setAttribute('aria-pressed',x.dataset.m===L.mix?'true':'false')});
  $('iT').disabled=$('iA').disabled=$('iB').disabled=false;$('iB').disabled=L.phase!=='done';$('iA').disabled=L.phase==='run';lockTC()}
 $('mix').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;L.mix=b.dataset.m;refillV();clearIn();modeBtns();paint();
  say(L.mix==='n'?'Back to the normal mixture: 1 g of yeast in 50 mL of 10% glucose solution.':L.mix==='hy'?'This flask holds half the yeast in the same sugar solution. Do a 5-minute run at 35 °C and record it.':'This flask holds the usual yeast but half the sugar. Do a 5-minute run at 35 °C and record it.','')};
 function clearIn(){['iT','iA','iB'].forEach(function(i){$(i).value=''})}
 function steady(){return Math.abs(L.T-L.set)<.05}
+function lockBath(){return L.mode===3&&L.phase==='done'}   // a finished run keeps the temperature it was collected at until it is recorded or discarded
 $('go2').onclick=function(){
  if(L.phase==='hold'){var m=Math.round(L.t/60);if(isNaN(num(S.tc.v[m]))){say('Type the reading at '+m+' min first.','bad');return}L.phase='run';modeBtns();say('');return}
  if(L.phase!=='ready'||!gate())return;
@@ -712,7 +714,7 @@ $('go2').onclick=function(){
 $('refill').onclick=function(){if(L.phase==='run')return;if(L.mode===2){S.tc={v:['','','','','',''],t:[],done:false,ok:false};save();paintTC();renderAll()}refillV();clearIn();modeBtns();paint();say('The gas tube is full of water again and a fresh portion of yeast mixture is in the bath.','')};
 $('rec').onclick=function(){if(L.phase!=='done')return;var a=$('iT').value.trim(),b=$('iA').value.trim(),c=$('iB').value.trim();
  if([a,b,c].some(function(x){return isNaN(num(x))})){say('Type the temperature, the start reading and the final reading first.','bad');return}
- S.rows.push({m:L.mix,T:a,a:b,b:c,t:{T:Math.round(L.T),a:L.V0,b:L.V,drift:L.run.drift}});save();refillV();clearIn();modeBtns();renderTable();paint();
+ S.rows.push({m:L.mix,T:a,a:b,b:c,t:{T:Math.round(L.run.T),a:L.V0,b:L.V,drift:L.run.drift}});save();refillV();clearIn();modeBtns();renderTable();paint();
  say('Run '+S.rows.length+' recorded. The gas tube has been refilled and a fresh portion of yeast mixture is ready. Set the next temperature.','ok')};
 $('helper').onchange=function(){L.help=this.checked;paint()};
 $('newY').onclick=function(){if(busy())return;var b=this;if(!b.dataset.sure&&(S.rows.length||S.tc.v[0])){b.dataset.sure=1;b.textContent='Tap again to clear all readings';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New yeast sample'},3500);return}
