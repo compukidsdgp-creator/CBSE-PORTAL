@@ -382,11 +382,20 @@ def collect(days=21):
     found = {}
     page, ptok = os.environ.get("FB_PAGE_ID", ""), os.environ.get("FB_PAGE_ACCESS_TOKEN", "")
     if page and ptok:
+        cf = "comments.limit(50).filter(toplevel){id,message,from{id,name},created_time,comments.limit(20){from{id}}}"
+        posts = []
+        for edge, fields in (("published_posts", "id,message,permalink_url,created_time," + cf),       # image / link posts
+                             ("video_reels", "id,description,permalink_url,created_time," + cf)):      # reels (most of our comments)
+            try:
+                for p_ in _get(FB + page + "/" + edge, {"fields": fields, "limit": 25, "access_token": ptok}).get("data", []):
+                    p_.setdefault("message", p_.get("description") or "")
+                    if not str(p_.get("permalink_url", "")).startswith("http"):
+                        p_["permalink_url"] = "https://www.facebook.com" + str(p_.get("permalink_url") or ("/reel/" + p_["id"]))
+                    posts.append(p_)
+            except Exception as e:
+                print(f"[collect] facebook {edge}:", _err(e) if isinstance(e, urllib.error.HTTPError) else e)
         try:
-            r = _get(FB + page + "/published_posts", {"fields": "id,message,permalink_url,created_time,"
-                     "comments.limit(50).filter(toplevel){id,message,from{id,name},created_time,comments.limit(20){from{id}}}",
-                     "limit": 25, "access_token": ptok})
-            for post in r.get("data", []):
+            for post in posts:
                 for c in post.get("comments", {}).get("data", []):
                     if (c.get("from") or {}).get("id") == page:
                         continue
