@@ -452,6 +452,8 @@ var SAMPLES={spinach:{name:'Spinach leaves',pig:{car:.45,xan:.55,cha:1,chb:.7},t
 var D=3.2;            // capillary rise: h² = D·t (cm² per minute) with the jar covered
 var EVAP=0.25;        // cm per minute lost from the wet paper when the lid is open
 var BASE=2.0;         // baseline height above the lower edge of the paper (cm)
+var LID_GRACE=8;      // REAL seconds the lid may be off in total (to close it after lowering the strip), at any clock speed
+var MIN_F=6.5;        // a strip stopped with the front lower than this (cm above the baseline) has crowded bands and does not count
 var PAPER=16.0;       // length of the strip (cm)
 var TOP=13.0;         // front distance (from baseline) at which it reaches the clip at the top
 var TOL_F=0.15,TOL_B=0.2,LC=0.1;
@@ -461,7 +463,7 @@ function r1(x){return Math.round(x*10)/10}function r2(x){return Math.round(x*100
 // Rf in the 7:3 solvent from the same partition model: Rf = 1/(1+K); a more polar mobile phase lowers K for every pigment.
 function rfPolar(rf){var K=(1-rf)/rf;return 1/(1+K*0.45)}
 function freshStrip(){return {sample:S&&S.cur?S.cur.sample:'spinach',ext:false,base:null,apps:0,spotR:0.1,lastApp:0,depth:0,polar:false,
- phase:'prep',lid:false,t:0,h:0,F:null,removedAt:0,marked:false,rf:null,ink:false,lidOpenEver:false,washed:false}}
+ phase:'prep',lid:false,t:0,h:0,F:null,removedAt:0,marked:false,rf:null,ink:false,lidOpenEver:false,openReal:0,lidWarned:false,u:0,washed:false}}
 var S={rf:null,batch:0,cur:null,runs:[],revealed:false,labels:false,hair:0,mode:'prep',speed:1,
  l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false}};
 S.cur=freshStrip();
@@ -530,7 +532,7 @@ var solvRect=el('rect',{x:423,y:PB,width:154,height:0,rx:4,fill:'url(#solv)'},gJ
 var solvTint=el('rect',{x:423,y:PB,width:154,height:0,rx:4,fill:'#1e6b3c',opacity:0},gJar);
 // jar scale marks (cm above the bottom) etched on the glass
 (function(){var p='';for(var c=0;c<=4;c+=0.5){p+='M423 '+Y(c)+'h'+(c%1===0?10:6)}el('path',{d:p,stroke:'#cfe9ff','stroke-opacity':.7},gJar);
- for(var c2=1;c2<=4;c2++){var t=el('text',{x:437,y:Y(c2)+4,'font-size':11,'font-family':'Inter',fill:'#cfe9ff'},gJar);t.textContent=c2}})();
+ for(var c2=2;c2<=4;c2+=2){var t=el('text',{x:437,y:Y(c2)+6,'font-size':16,'font-weight':700,'font-family':'Inter',fill:'#cfe9ff'},gJar);t.textContent=c2}})();
 var t0=el('text',{x:500,y:348,'font-size':13,'font-family':'Inter','font-weight':700,fill:'#c9d6e6','text-anchor':'middle'},bench);t0.textContent='CHROMATOGRAPHY JAR';
 var rod=el('rect',{x:410,y:Y(PAPER)-10,width:180,height:8,rx:4,fill:'url(#rod)'},bench);
 var lid=el('rect',{x:412,y:62,width:176,height:10,rx:4,fill:'#cfe9ff',opacity:.5},bench);
@@ -541,9 +543,9 @@ gStand.innerHTML='<rect x="760" y="'+(Y(PAPER)-14)+'" width="6" height="'+(PB-Y(
  '<text x="830" y="348" fill="#c9d6e6" font-size="13" font-family="Inter" font-weight="700" text-anchor="middle">DRYING &amp; MEASURING</text>';
 // ruler: zero on the baseline, placed beside the dried strip
 var gRuler=el('g',{},bench);
-(function(){var x0=870;el('rect',{x:x0,y:Y(BASE+14.3),width:30,height:(14.8)*PXc,fill:'#f2ead2',stroke:'#8b8574'},gRuler);
+(function(){var x0=870;el('rect',{x:x0,y:Y(BASE+14.3),width:44,height:(14.8)*PXc,fill:'#f2ead2',stroke:'#8b8574'},gRuler);
  var p='';for(var mm=0;mm<=140;mm++){var yy=Y(BASE+mm/10),h=mm%10===0?12:mm%5===0?8:4;p+='M'+x0+' '+yy.toFixed(2)+'h'+h;
-  if(mm%10===0&&mm%20===0){var t=el('text',{x:x0+26,y:yy+4,'font-size':10,'font-family':'Inter','text-anchor':'end',fill:'#222'},gRuler);t.textContent=mm/10}}
+  if(mm%10===0&&mm%20===0){var t=el('text',{x:x0+42,y:yy+6,'font-size':16,'font-weight':700,'font-family':'Inter','text-anchor':'end',fill:'#222'},gRuler);t.textContent=mm/10}}
  el('path',{d:p,stroke:'#222','stroke-width':.7},gRuler)})();
 // the strip itself (moves between the jar and the stand)
 var gStrip=el('g',{},bench);
@@ -682,17 +684,21 @@ document.getElementById('bLower').onclick=function(){var c=S.cur;
  var miss=[];if(!c.ext)miss.push('make the extract');if(!c.base)miss.push('draw the baseline');if(!c.apps)miss.push('spot the extract');if(!c.depth)miss.push('pour the solvent');
  if(miss.length){say('Go back to Step 1 and '+miss.join(', ')+'.','bad');return}
  c.phase='dev';c.rf={};Object.keys(SAMPLES[c.sample].pig).forEach(function(p){c.rf[p]=Math.min(0.95,Math.max(0.005,rfOf(p,c.polar)+gauss()*0.006))});
- c.washed=c.depth>=BASE;c.h=0.05;c.t=0;c.openT=0;
- say(c.washed?'The spot is under the solvent surface. Watch the jar: the colour is leaking into the solvent.':'Strip lowered: its end dips into the solvent and the solvent starts to climb. '+(c.lid?'':'Close the lid now!'),c.washed||!c.lid?'bad':'ok');
+ c.washed=c.depth>=BASE;c.h=0;c.u=0;c.t=0;c.openReal=0;c.lidWarned=false;c.lidOpenEver=false;
+ say(c.washed?'The spot is under the solvent surface. Watch the jar: the colour is leaking into the solvent.':'Strip lowered: its end dips into the solvent and the solvent starts to climb. '+(c.lid?'':'Now close the lid — you have about '+LID_GRACE+' seconds before too much solvent evaporates.'),c.washed||!c.lid?'bad':'ok');
  if(c.polar&&c.sample==='spinach'&&!c.washed){S.l2.inv=true;save()}
  paint()};
 document.getElementById('bLid').onclick=function(){var c=S.cur;c.lid=!c.lid;
- say(c.lid?'Lid closed: the air in the jar becomes saturated with solvent vapour.':'Lid open: solvent will evaporate from the paper.',c.lid?'ok':'bad');paint()};
+ if(c.lid&&c.lidOpenEver&&c.phase==='dev')say('Lid closed, but too late: this strip was already spoiled because the lid was off for more than '+LID_GRACE+' seconds. Take it out and prepare a new strip.','bad');
+ else if(c.lid)say('Lid closed: the air in the jar becomes saturated with solvent vapour.','ok');
+ else say(c.phase==='dev'?'Lid open: solvent is evaporating from the paper. Close it again within a few seconds, or the strip is spoiled.':'Lid open.','bad');paint()};
 document.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=function(){S.speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(function(x){x.classList.toggle('on',x===b)})}});
 document.getElementById('bRemove').onclick=function(){var c=S.cur;if(c.phase!=='dev'){say('Lower the strip into the jar first.','bad');return}
  c.F=frontDist(c);c.phase='out';c.removedAt=Date.now();
  if(c.F<=0)say('The solvent had not yet reached the baseline, so nothing has moved. Prepare a new strip and leave it in longer.','bad');
  else if(c.F>TOP)say('The solvent front has reached the clip at the top, so its true position is lost. Rf cannot be found from this strip: prepare a new one.','bad');
+ else if(c.lidOpenEver)say('Strip out. Remember: this strip was spoiled because the lid was left off, so it will not count. Prepare a new strip.','bad');
+ else if(c.F<MIN_F)say('Strip out, but the front is still low (less than about 7 cm above the baseline): the bands are crowded together and partly overlap, so this strip will not count. Look at it, then prepare a new strip and leave it in longer.','bad');
  else say('Strip out. Mark the solvent front now — it disappears as the solvent dries.','ok');paint()};
 document.getElementById('bMark').onclick=function(){var c=S.cur;if(c.phase!=='out'){say(c.phase==='dev'?'Take the strip out of the jar first.':'There is no strip to mark yet.','bad');return}
  if(c.marked){say('The front is already marked.','ok');return}
@@ -705,8 +711,9 @@ document.getElementById('bRecord').onclick=function(){var c=S.cur;
  if(c.phase!=='out'||!c.marked){say('Develop a strip, take it out and mark its solvent front first.','bad');return}
  if(c.recorded){say('This strip is already in the table. Prepare a new strip for the next reading.','bad');return}
  var all=bands(c),vis=all.filter(function(b){return b.vis}),faint=all.filter(function(b){return b.draw&&!b.vis});
- if(!c.washed&&vis.length&&faint.length){say('Not every band on this strip is strong enough to measure: '+faint.map(function(b){return 'the '+PIG[b.p].cname+' band'}).join(' and ')+(faint.length>1?' are':' is')+' too faint to find its centre. A strip must show every pigment of the extract clearly to count. Prepare a new strip and build up the spot with at least 4 touches, drying between them.','bad');return}
+ if(!c.washed&&vis.length&&faint.length){say('Not every band on this strip is strong enough to measure: '+andList(faint.map(function(b){return 'the '+PIG[b.p].cname+' band'}))+(faint.length>1?' are too faint to find their centres.':' is too faint to find its centre.')+' A strip must show every pigment of the extract clearly to count. Prepare a new strip and build up the spot with at least 4 touches, drying between them.','bad');return}
  if(c.washed||!vis.length){say(c.washed?'No bands to measure: the spot dissolved into the solvent because it was below the solvent surface. Prepare a new strip.':'The bands are too faint to see. Put more touches of extract on the spot next time (dry between touches).','bad');return}
+ if(c.F<MIN_F){say('This strip does not count: the solvent front stopped less than about 7 cm above the baseline, so the bands are still crowded and partly overlap and their centres cannot be read well. Step 2 asks for 7–12 cm. Prepare a new strip and leave it in longer.','bad');return}
  if(S.runs.length>=12){say('Twelve strips is plenty. Delete one to add another.','bad');return}
  vis.sort(function(a,b){return b.d-a.d});
  S.runs.push({n:(S.runs.length?S.runs[S.runs.length-1].n:0)+1,sample:c.sample,polar:c.polar,ink:c.ink,lidOpen:c.lidOpenEver,wide:c.spotR>0.25,F:r2(c.F),
@@ -714,6 +721,7 @@ document.getElementById('bRecord').onclick=function(){var c=S.cur;
  c.recorded=true;save();renderTable();
  say('Strip '+S.runs[S.runs.length-1].n+' recorded with '+vis.length+' band'+(vis.length>1?'s':'')+'. Type your ruler readings into the table, then prepare a new strip.','ok')};
 function p_(p){return p}
+function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 document.getElementById('bNew').onclick=function(){var keep=S.cur.sample;S.cur=freshStrip();S.cur.sample=keep;document.getElementById('polar').checked=false;setMode('prep');say('A fresh paper strip is ready. Start again from step 1.','ok')};
 document.getElementById('labels').onchange=function(){S.labels=this.checked;paint()};
 document.getElementById('newBatch').onclick=function(){if(S.runs.length&&!confirmInline(this))return;newBatch()};
@@ -743,7 +751,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(
  var bs=document.getElementById('benchScroll');if(bs.scrollWidth>bs.clientWidth+4){var px=(m==='meas'?840:m==='dev'?500:260)/1000*bs.scrollWidth;bs.scrollLeft=px-bs.clientWidth/2}}
 function taskText(){var c=S.cur;
  if(S.mode==='prep')return '<b>Step 1.</b> Choose the sample, make the extract, draw a <b>pencil</b> baseline 2 cm above the bottom, build a small concentrated spot (let it dry between touches) and pour solvent to about 1 cm — below the baseline.';
- if(S.mode==='dev')return '<b>Step 2.</b> Lower the strip into the jar and <b>close the lid</b>. Watch the solvent climb and the spot separate. Take the strip out when the front is well up the paper (about 7–12 cm above the baseline) — not at the top — and <b>mark the front at once</b>.';
+ if(S.mode==='dev')return '<b>Step 2.</b> Lower the strip into the jar and <b>close the lid straight away</b> (within a few seconds). Watch the solvent climb and the spot separate. Take the strip out when the front is well up the paper (about 7–12 cm above the baseline) — not at the top — and <b>mark the front at once</b>.';
  return '<b>Step 3.</b> Put the red hairline on the pencil front line and on the centre of each band, read the ruler (zero is on the baseline), then press “Record this strip” and type the readings into the table. Do at least 3 spinach strips, each stopped at a different height.'}
 function paint(){var c=S.cur;
  document.getElementById('task').innerHTML=taskText();
@@ -765,9 +773,16 @@ function paint(){var c=S.cur;
 // development clock
 setInterval(function(){var c=S.cur;
  if(c.phase==='dev'){var dt=0.1*S.speed;          // virtual minutes per tick (1 s ≈ 1 min at ×1)
-  for(var i=0;i<4;i++){var step=dt/4;c.h=Math.max(0.05,c.h+step*(D/(2*c.h)-(c.lid?0:EVAP)))}
-  c.t+=dt;if(!c.lid){c.openT+=dt;if(c.openT>2)c.lidOpenEver=true}
-  if(frontDist(c)>PAPER-BASE-0.2)c.h=PAPER-0.2-c.depth;
+  // integrate u = h² (du/dt = D − 2h·EVAP), so with the lid on h² = D·t exactly at every clock speed;
+  // the few seconds allowed to close the lid (LID_GRACE) carry no evaporation penalty
+  var evap=!c.lid&&c.lidOpenEver;
+  for(var i=0;i<10;i++){var step=dt/10;c.u=Math.max(0,c.u+step*(D-(evap?2*EVAP*Math.sqrt(c.u):0)))}
+  c.h=Math.sqrt(c.u);c.t+=dt;
+  if(frontDist(c)>PAPER-BASE-0.2){c.h=PAPER-0.2-c.depth;c.u=c.h*c.h}
+  // lid: counted in real seconds, so the time allowed to close it does not depend on the clock speed
+  if(!c.lid&&!c.lidOpenEver){c.openReal+=0.1;
+   if(c.openReal>LID_GRACE){c.lidOpenEver=true;say('This strip is spoiled: the lid was off for more than '+LID_GRACE+' seconds, so solvent evaporated from the paper and the front rose unevenly. Its Rf values would not be reliable. Take it out and prepare a new strip — and close the lid straight after lowering it.','bad')}
+   else if(c.openReal>LID_GRACE/2&&!c.lidWarned){c.lidWarned=true;say('The lid is still open — close it now, or solvent evaporating from the paper will spoil this strip.','bad')}}
   paint()}
  else if(c.phase==='out'&&Date.now()-c.removedAt<8600&&!c.marked){paint()}
  else if(c.phase==='prep'&&Date.now()-c.lastApp<2700){drawStrip();drawMag()}
@@ -803,7 +818,7 @@ function refresh(){fillRf();drawGraphs();renderResult();var n=goodRuns().filter(
 function runIssues(run){var m=[];
  if(run.sample==='spinach'&&run.b.length<4)m.push('only '+run.b.length+' of the 4 leaf pigments were measured on this strip — the spot was too weak. Delete it and run a new strip with a stronger spot (at least 4 touches)');
  if(run.ink)m.push('the baseline was drawn in ink — the ink dissolved and ran up the paper with the solvent, smearing over the bands. Use a pencil and run a new strip');
- if(run.lidOpen)m.push('the jar was left uncovered — solvent evaporated from the paper, so the front rose unevenly and the Rf values are not reliable. Keep the lid on and run a new strip');
+ if(run.lidOpen)m.push('the lid was left off the jar for more than '+LID_GRACE+' seconds — solvent evaporated from the paper, so the front rose unevenly and the Rf values are not reliable. Keep the lid on and run a new strip');
  return m}
 function bandOk(run,b){var x=parseFloat(b.x);return !isNaN(x)&&Math.abs(x-b.d)<=TOL_B&&b.pick===b.p}
 function frontOk(run){var y=parseFloat(run.y);return !isNaN(y)&&Math.abs(y-run.F)<=TOL_F}
