@@ -681,6 +681,16 @@ if __name__ == "__main__":
         research(int(a[a.index("--limit") + 1]) if "--limit" in a else 12)
         if v or m:
             owner("📺 YouTube keyword engine — weekly\n\n" + "\n".join(v + m))
+    elif cmd == "auth-check":                 # read-only: which permissions the manage token has
+        tok = manage_token()
+        if not tok:
+            sys.exit("no manage token (YT_MANAGE_REFRESH_TOKEN missing or refused)")
+        info = http("https://oauth2.googleapis.com/tokeninfo", {"access_token": tok})
+        print("scopes:", info.get("scope"))
+        ch = http(YT + "channels", {"part": "snippet", "mine": "true"}, token=tok).get("items", [])
+        print("channel:", ch[0]["snippet"]["title"] if ch else "none")
+        st = search_terms(tok)
+        print("analytics search terms (28 days):", "not allowed" if st is None else len(st), (st or [])[:10])
     elif cmd == "longform":
         longform()
     elif cmd == "next":
