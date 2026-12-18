@@ -63,6 +63,7 @@
   var robots = document.querySelector('meta[name="robots"]');
   if (robots && /noindex/i.test(robots.content)) return;
   if (/\/admin\//.test(location.pathname)) return;
+  if (document.querySelector('script[src*="social-follow"]')) return;   // the follow card there already lists WhatsApp
   try { var t = +localStorage.getItem('cbsemock_wach') || 0; if (Date.now() - t < 14 * 864e5) return; } catch (e) {}
   var shown = false;
   function show() {
