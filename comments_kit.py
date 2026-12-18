@@ -394,6 +394,7 @@ def collect(days=21):
                     posts.append(p_)
             except Exception as e:
                 print(f"[collect] facebook {edge}:", _err(e) if isinstance(e, urllib.error.HTTPError) else e)
+        print(f"[collect] facebook: {len(posts)} posts/reels read, {sum(len(p_.get('comments', {}).get('data', [])) for p_ in posts)} top-level comments visible")
         try:
             for post in posts:
                 for c in post.get("comments", {}).get("data", []):
