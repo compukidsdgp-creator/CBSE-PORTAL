@@ -405,8 +405,8 @@ table.obs{min-width:900px}.msg{min-height:1.6em;margin:8px 2px 0}
   <h2>Graphs</h2>
   <p class="lead">Each graph appears when you have correct readings at all the values it needs.</p>
   <div class="graphs">
-   <figure><canvas id="g1" width="560" height="420" role="img" aria-label="Graph of starch digested per minute against pH"></canvas><figcaption><b>Effect of pH (at 37 °C).</b> The rate is greatest near pH 6.8 and falls on both sides.</figcaption></figure>
-   <figure><canvas id="g2" width="560" height="420" role="img" aria-label="Graph of starch digested per minute against temperature"></canvas><figcaption><b>Effect of temperature (at pH 6.8).</b> The rate rises up to the optimum and then drops sharply.</figcaption></figure>
+   <figure><canvas id="g1" width="560" height="420" role="img" aria-label="Graph of starch digested per minute against pH"></canvas><figcaption><b>Effect of pH (at 37 °C).</b> <span id="c1" aria-live="polite">The rate should be greatest at one pH and fall on both sides.</span></figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420" role="img" aria-label="Graph of starch digested per minute against temperature"></canvas><figcaption><b>Effect of temperature (at pH 6.8).</b> <span id="c2" aria-live="polite">The rate should rise up to an optimum and then drop sharply.</span></figcaption></figure>
   </div>
   <p class="note" style="margin-top:8px">An open triangle ▽ marks a tube that had not reached the achromic point at 20 min. Its rate is somewhere below the triangle, so the line to it is dashed. The shaded band shows where your data say the optimum lies.</p>
  </section>
@@ -587,9 +587,10 @@ function paint(){
   // tile, iodine bottle, stopwatch
   h+=bottle(560,30,'IODINE',1)+'<circle cx="890" cy="78" r="52" fill="#d9dee4" stroke="#6b7683" stroke-width="5"/><rect x="882" y="10" width="16" height="16" rx="3" fill="#6b7683"/><circle cx="890" cy="78" r="42" fill="#0b1320"/>'+txt(890,86,mmss(t),{s:24,w:800,f:'#ffd36b'})+txt(740,84,'clean droppers',{s:16})+
    '<g transform="translate(700 98) rotate(90)">'+dropper(0,0)+'</g>';
-  h+='<rect x="486" y="160" width="502" height="150" rx="10" fill="url(#tl)" stroke="#98a3ad"/><rect x="486" y="304" width="502" height="10" rx="4" fill="#9fa8b0"/>'+txt(737,342,'white tile, a drop of iodine in every well',{s:16});
+  var nx=R?R.smp.length-(L.wait?0:1):0,pg=Math.floor(Math.max(0,nx)/NW);
+  h+='<rect x="486" y="160" width="502" height="150" rx="10" fill="url(#tl)" stroke="#98a3ad"/><rect x="486" y="304" width="502" height="10" rx="4" fill="#9fa8b0"/>'+txt(737,342,(pg?'second white tile':'white tile')+', a drop of iodine in every well',{s:16});
   for(i=0;i<3;i++){h+='<text x="506" y="'+(203+i*42)+'" font-size="19" font-weight="800" fill="#26323f" text-anchor="middle">'+'ABC'[i]+'</text>';
-   for(var j=0;j<NW;j++){var q=R&&R.smp[j];h+='<circle cx="'+wellX(j).toFixed(1)+'" cy="'+(196+i*42)+'" r="8" fill="'+(q?colour(q.s[i]):BLANK)+'" stroke="#b3bbc2" stroke-width="1.6"/>'}}
+   for(var j=0;j<NW;j++){var q=R&&R.smp[pg*NW+j];h+='<circle cx="'+wellX(j).toFixed(1)+'" cy="'+(196+i*42)+'" r="8" fill="'+(q?colour(q.s[i]):BLANK)+'" stroke="#b3bbc2" stroke-width="1.6"/>'}}
  }
  gD.innerHTML=h}
 function bottle(x,y,t,k){k=k||1;return '<g transform="translate('+x+' '+y+') scale('+k+')"><rect x="-13" y="-4" width="26" height="18" rx="3" fill="#20262f"/><path d="M-18 14 h36 q12 4 12 16 v44 q0 8 -8 8 h-44 q-8 0 -8 -8 v-44 q0 -12 12 -16z" fill="url(#am)" stroke="#d99a5c" stroke-width="1.4"/><rect x="-28" y="34" width="56" height="26" fill="#f6efdc"/><text x="0" y="52" font-size="13" font-weight="800" text-anchor="middle" fill="#3b2c00">'+t+'</text></g>'}
@@ -685,7 +686,6 @@ $('start').onclick=function(){if(L.run||!gate())return;
  L.run={c:c,t:0,smp:[],mode:L.mode};sample();refresh();scrollB(740);if(window.innerWidth<=820)$('face2').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});say('The stopwatch is running, and the 0 min drops are on the tile. Choose how long to wait before the next test.')};
 function sample(){var R=L.run;R.smp.push({t:R.t,s:R.c.map(function(c){return Math.round(sAt(c,R.t)*1e4)/1e4})})}
 $('waits').onclick=function(e){var b=e.target.closest('button'),R=L.run;if(!b||b.disabled||!R||L.wait)return;var d=+b.dataset.d,to=Math.min(TMAX,R.t+d);
- if((NW-R.smp.length-1)*2<TMAX-to-1e-9){say('Only '+(NW-R.smp.length)+' clean wells are left. Use longer waits so that they last until 20 min.','bad');return}
  L.wait={from:R.t,to:to,p:0,dur:still?.05:.45+.35*d};paintRun()};
 function runMsg(){var R=L.run,q=R.smp[R.smp.length-1];
  if(R.t>=TMAX-1e-9)say('20 minutes are over, so stop testing. Type your readings and record the three tubes.','ok');
@@ -718,7 +718,7 @@ var last=performance.now();
 setInterval(function(){var n=performance.now(),dt=Math.min(.25,(n-last)/1000);last=n;
  if(L.w1){L.w1.t=Math.min(20,L.w1.t+dt*(still?400:6));var done=L.w1.t>=20;if(done){L.w1=null;S.setn=3;save();paintSetup();say('20 minutes are over. Now test for starch.','ok')}paintCol();paint()}
  if(L.wait){var w=L.wait;w.p=Math.min(1,w.p+dt/w.dur);L.run.t=w.from+(w.to-w.from)*Math.min(1,w.p/.6);
-  if(w.p>.6&&!still){var f=(w.p-.6)/.4,x1=wellX(L.run.smp.length),k='';for(var i=0;i<3;i++){var x=CX[i]+(x1-CX[i])*f,y=150+(190+i*42-150)*f-60*Math.sin(Math.PI*f);k+=dropper(x,y)}gP.innerHTML=k}
+  if(w.p>.6&&!still){var f=(w.p-.6)/.4,x1=wellX(L.run.smp.length%NW),k='';for(var i=0;i<3;i++){var x=CX[i]+(x1-CX[i])*f,y=150+(190+i*42-150)*f-60*Math.sin(Math.PI*f);k+=dropper(x,y)}gP.innerHTML=k}
   if(w.p>=1){L.run.t=w.to;L.wait=null;gP.innerHTML='';sample();paint();paintTubes();paintRun();runMsg()}else{$('clk2').textContent=('0'+mmss(L.run.t)).slice(-5);paint()}}
 },60);
 
@@ -745,8 +745,8 @@ function renderTable(){
 $('check').onclick=function(){var fb=[];if(!S.colOk)fb.push('✗ Table A: complete Step 1 and check your colours.');
  S.rows.forEach(function(r,i){var bad=rowBad(r),ms=[],tr=tb.rows[i];tr.querySelectorAll('input').forEach(function(x){var b=bad.indexOf(x.dataset.k)>=0;x.classList.toggle('bad',b);x.classList.toggle('good',!b)});
   if(bad.indexOf('T')>=0)ms.push('re-read the thermometer (each small division is 1 °C)');
-  if(bad.indexOf('L')>=0||bad.indexOf('F')>=0){var half=['L','F'].some(function(k){var v=num(r[k]),t=r.t[k];return t!==null&&t%1===.5&&Math.abs(v-(Math.floor(t)+.3))<.01});
-   if(half)ms.push('30 s is 0.5 min, so 4:30 is written as 4.5, not 4.30');
+  if(bad.indexOf('L')>=0||bad.indexOf('F')>=0){var half=null;['L','F'].forEach(function(k){var v=num(r[k]),t=r.t[k];if(half===null&&t!==null&&t%1===.5&&Math.abs(v-(Math.floor(t)+.3))<.01)half=t});
+   if(half!==null)ms.push('30 s is 0.5 min, so '+mmss(half)+' is written as '+half.toFixed(1)+', not '+(Math.floor(half)+.3).toFixed(2));
    else if(r.t.F===null&&bad.indexOf('F')>=0)ms.push('the drop at 20 min still shows colour, so this tube did not reach the achromic point: leave the last box empty');
    else if(r.t.F!==null&&num(r.F)>r.t.F+.06)ms.push('an earlier drop already matches the “iodine only” well');
    else if(r.t.F!==null&&num(r.F)<r.t.F-.06)ms.push('the drop you chose still shows some colour: it is darker or redder than the “iodine only” well');
@@ -760,11 +760,12 @@ $('check').onclick=function(){var fb=[];if(!S.colOk)fb.push('✗ Table A: comple
  save();renderAll();$('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('')};
 function series(by){var o={};good('n').forEach(function(c){if(by==='pH'?c.T!==37:c.pH!==6.8)return;var k=by==='pH'?c.pH:c.T;(o[k]=o[k]||[]).push(c)});
  return Object.keys(o).map(Number).sort(function(a,b){return a-b}).map(function(k){var a=o[k].filter(function(c){return !c.no});if(!a.length)return {x:k,no:true,r:Math.min.apply(null,o[k].map(function(c){return c.r})),n:o[k].length};
-  var t=a.reduce(function(s,c){return s+c.t},0)/a.length;return {x:k,r:MG/t,t:t,n:a.length}})}
+  var t=a.reduce(function(s,c){return s+c.t},0)/a.length;return {x:k,r:MG/t,t:t,n:a.length,g:Math.max.apply(null,a.map(function(c){return c.gap}))}})}
 function reps(){return good('n').filter(function(c){return c.pH===6.8&&c.T===37&&!c.no})}
 function missPH(){var s=series('pH').map(function(p){return p.x}),m=[];[4,6.8,9].forEach(function(p){if(s.indexOf(p)<0)m.push('pH '+p.toFixed(1)+' at 37 °C')});var ex=s.filter(function(p){return p!==4&&p!==6.8&&p!==9}).length;if(ex<2)m.push((2-ex)+' more pH value'+(ex?'':'s')+' (6.0 and 8.0 are good choices)');return m}
 function missT(){var b=good('n').filter(function(c){return c.pH===6.8}).map(function(c){return c.bath}),m=[];[['ice','the ice bath'],['room','room water'],['b37','the 37 °C bath'],['warm','the warm bath'],['hot','the hot bath']].forEach(function(x){if(b.indexOf(x[0])<0)m.push(x[1])});return m}
-function missing(){var m=missPH().concat(missT()),n=reps().length;if(n<3)m.push((3-n)+' more correct tube'+(n===2?'':'s')+' at 37 °C and pH 6.8');return m}
+function missing(){var m=missPH().concat(missT()),n=reps().length;if(n<3)m.push((3-n)+' more correct tube'+(n===2?'':'s')+' at 37 °C and pH 6.8');
+ ['pH','T'].forEach(function(by){var o=optimum(by);if(o&&o.und)m.push('a clear optimum '+(by==='pH'?'pH':'temperature')+': '+o.und)});return m}
 function ready(){return S.colOk&&!missing().length}
 
 /* ───────── graphs ───────── */
@@ -775,14 +776,23 @@ function axes(q,x0,x1,xs,y1,ys,xl,yl){var x=q.x,A=50,B=44,R=16,T=18,W=q.w-A-R,H=
  for(v=0;v<=y1+1e-9;v+=ys){p=P(x0,v);x.strokeStyle=css('--border');x.beginPath();x.moveTo(A,p[1]);x.lineTo(A+W,p[1]);x.stroke();x.fillStyle=css('--muted');x.textAlign='right';x.fillText(v,A-6,p[1]+4)}
  x.strokeStyle=css('--text');x.lineWidth=1.5;x.beginPath();x.moveTo(A,T);x.lineTo(A,T+H);x.lineTo(A+W,T+H);x.stroke();x.fillStyle=css('--text');x.font='600 13px Inter, sans-serif';x.textAlign='center';x.fillText(xl,A+W/2,q.h-8);x.save();x.translate(14,T+H/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();return P}
 function empty(q,t){q.x.clearRect(0,0,q.w,q.h);q.x.fillStyle=css('--muted');q.x.font='14px Inter, sans-serif';q.x.textAlign='center';t.forEach(function(s,i){q.x.fillText(s,q.w/2,q.h/2+i*20)})}
-function optimum(by){if((by==='pH'?missPH():missT()).length)return null;var s=series(by),k=-1;s.forEach(function(p,i){if(!p.no&&(k<0||p.r>s[k].r))k=i});if(k<0)return null;return {x:s[k].x,lo:k?s[k-1].x:s[k].x,hi:k<s.length-1?s[k+1].x:s[k].x,s:s,k:k}}
-function plot(id,by){var q=canvas(id),o=optimum(by),m=by==='pH'?missPH():missT();if(!o){empty(q,['Needs correct readings at '+(by==='pH'?'five pH values':'five temperatures'),'('+m.length+' still missing)']);return}
+function optimum(by){if((by==='pH'?missPH():missT()).length)return null;var s=series(by),k=-1;s.forEach(function(p,i){if(!p.no&&(k<0||p.r>s[k].r))k=i});if(k<0)return null;
+ var b=s[k],ti=[],und=null,nm=function(x){return by==='pH'?'pH '+x.toFixed(1):x+' °C'};
+ s.forEach(function(p,i){if(i!==k&&!p.no&&Math.abs(p.t-b.t)<(p.g+b.g)/2-1e-9)ti.push(i)}); /* the two bracket ranges overlap: the tubes cannot be told apart */
+ if(ti.length){var all=[k].concat(ti).sort(function(a,c){return a-c});
+  und='your times at '+all.map(function(i){return nm(s[i].x)}).join(' and ')+' ('+all.map(function(i){return f2(s[i].t)+' min'}).join(', ')+') overlap within the gaps between drops, so they cannot be told apart. Repeat them with drops every 30 s and delete the old rows';
+  return {tie:all,und:und,s:s,k:k,lo:s[all[0]].x,hi:s[all[all.length-1]].x}}
+ if(b.g>1)return {tie:[k],und:'the gap between drops at '+nm(b.x)+' is '+b.g+' min. Repeat it with drops every 30 s or 1 min and delete the old rows',s:s,k:k,lo:b.x,hi:b.x};
+ return {x:b.x,lo:k?s[k-1].x:b.x,hi:k<s.length-1?s[k+1].x:b.x,s:s,k:k}}
+function plot(id,by){var q=canvas(id),o=optimum(by),m=by==='pH'?missPH():missT();if(!o){capt(by,null);empty(q,['Needs correct readings at '+(by==='pH'?'five pH values':'five temperatures'),'('+m.length+' still missing)']);return}
  var mx=Math.ceil(o.s[o.k].r*1.2/2)*2,P=by==='pH'?axes(q,3,10,1,mx,mx>12?4:2,'pH','Starch digested (mg/min)'):axes(q,0,70,10,mx,mx>12?4:2,'Temperature (°C)','Starch digested (mg/min)'),x=q.x;
- var a=P(o.lo,mx),b=P(o.hi,0);x.fillStyle='rgba(43,154,128,.16)';x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ var a=P(o.lo,mx),b=P(o.hi,0);if(o.und&&o.lo===o.hi){a=P(o.lo-(by==='pH'?.15:1.5),mx);b=P(o.hi+(by==='pH'?.15:1.5),0)}x.fillStyle=o.und?'rgba(200,120,20,.16)':'rgba(43,154,128,.16)';x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
  x.strokeStyle=LIGHT?'#2f66ad':'#4a8de0';x.lineWidth=2.2;for(var i=1;i<o.s.length;i++){var u=o.s[i-1],v=o.s[i],p=P(u.x,u.r),r=P(v.x,v.r);x.setLineDash(u.no||v.no?[6,5]:[]);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(r[0],r[1]);x.stroke()}x.setLineDash([]);
- var k=P(o.x,o.s[o.k].r),z=P(o.x,0);x.strokeStyle=css('--red');x.setLineDash([5,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(k[0],k[1]);x.lineTo(z[0],z[1]);x.stroke();x.setLineDash([]);
+ if(!o.und){var k=P(o.x,o.s[o.k].r),z=P(o.x,0);x.strokeStyle=css('--red');x.setLineDash([5,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(k[0],k[1]);x.lineTo(z[0],z[1]);x.stroke();x.setLineDash([])}
  o.s.forEach(function(d){var p=P(d.x,d.r);x.strokeStyle=d.no?css('--text'):'#5c4600';x.lineWidth=d.no?2:1;x.beginPath();if(d.no){x.moveTo(p[0]-6,p[1]-5);x.lineTo(p[0]+6,p[1]-5);x.lineTo(p[0],p[1]+6);x.closePath();x.fillStyle=css('--card');x.fill()}else{x.arc(p[0],p[1],5,0,7);x.fillStyle='#d9ae2b';x.fill()}x.stroke()});
- x.fillStyle=css('--text');x.font='700 13px Inter, sans-serif';x.textAlign='left';x.fillText('optimum '+(by==='pH'?'pH '+o.x.toFixed(1):o.x+' °C'),P(by==='pH'?3:0,0)[0]+8,34)}
+ x.fillStyle=css('--text');x.font='700 13px Inter, sans-serif';x.textAlign='left';x.fillText(o.und?(o.tie.length>1?'top rates tie: no single optimum yet':'gap too wide: optimum not decided'):'optimum '+(by==='pH'?'pH '+o.x.toFixed(1):o.x+' °C'),P(by==='pH'?3:0,0)[0]+8,34);capt(by,o)}
+function capt(by,o){var c=$(by==='pH'?'c1':'c2');if(!c)return;
+ c.textContent=!o?(by==='pH'?'The rate should be greatest at one pH and fall on both sides.':'The rate should rise up to an optimum and then drop sharply.'):o.und?'✗ No single optimum yet: '+o.und+'.':(by==='pH'?'Your rate is greatest at pH '+o.x.toFixed(1)+' and falls on both sides.':'Your rate rises up to '+o.x+' °C and then drops sharply.')}
 function drawGraphs(){plot('g1','pH');plot('g2','T')}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
@@ -790,7 +800,7 @@ window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=
 function uncert(){var a=reps();if(a.length<3)return null;var t=a.map(function(c){return c.t}),m=t.reduce(function(x,y){return x+y},0)/t.length,h=(Math.max.apply(null,t)-Math.min.apply(null,t))/2,g=Math.max.apply(null,a.map(function(c){return c.gap}));
  return {m:m,d:Math.max(h,g),n:t.length}} /* not rounded: round only when showing */
 function rateU(u){return {r:MG/u.m,d:Math.ceil(MG*u.d/u.m/u.m*10-1e-6)/10}}
-function optTxt(o,by){return by==='pH'?o.x.toFixed(1)+' ('+o.lo.toFixed(1)+' to '+o.hi.toFixed(1)+')':o.x+' °C ('+o.lo+' to '+o.hi+')'}
+function optTxt(o,by){if(o.und)return 'not decided yet ('+(o.tie.length>1?'top rates tie':'gap between drops too wide')+')';return by==='pH'?o.x.toFixed(1)+' ('+o.lo.toFixed(1)+' to '+o.hi.toFixed(1)+')':o.x+' °C ('+o.lo+' to '+o.hi+')'}
 function renderResult(){var u=uncert(),p=optimum('pH'),o=optimum('T'),e=$('err');
  $('rU').textContent=u?f1(u.m)+' ± '+f1(u.d)+' min':'—';if(u){var q=rateU(u);$('rR').textContent=f1(q.r)+' ± '+q.d.toFixed(1)+' mg/min'}else $('rR').textContent='—';
  $('rP').textContent=p?optTxt(p,'pH'):'—';$('rO').textContent=o?optTxt(o,'T'):'—';
@@ -828,7 +838,7 @@ function renderExplain(){var B=$('exBody');
  EX.forEach(function(x,i){var r=right(x),a=S.l2[x.k],lock=x.inv&&(ie===null||is===null),q=x.q;if(r&&!lock)n++;
   if(x.k==='e1')q='In your table there was '+tt(ic)+' at '+ic.T+' °C and '+tt(ho)+' at '+ho.T+' °C. Both tubes are now moved to the 37 °C bath. In which one will the starch soon be digested?';
   if(x.num)q='Use your own readings. Your mean achromic time is '+f2(u.m)+' min at 37 °C and '+(ro.no?'—':f2(ro.t)+' min')+' in room water ('+ro.T+' °C). How many times faster did the enzyme work at 37 °C?';
-  if(x.inv&&!lock)q='Investigate: at 37 °C and pH 6.8 you measured '+f1(u.m)+' min with the normal mixture, '+f1(ie)+' min with half the saliva and '+f1(is)+' min with half the starch. Why did half the saliva take about twice as long?';
+  if(x.inv&&!lock)q='Investigate: at 37 °C and pH 6.8 you measured '+f2(u.m)+' min with the normal mixture, '+f2(ie)+' min with half the saliva and '+f2(is)+' min with half the starch. Half the saliva took '+f1(ie/u.m)+' times as long as the normal mixture. Why did it take longer?';
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(lock?'Investigate: what happens with half the saliva, or half the starch?':q)+'</p>';
   if(lock)h+='<p class="locked">🔒 Try it on the bench first. Open the “Investigate” tab, run the normal, “½ saliva” and “½ starch” tubes side by side and record them correctly.</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="times" aria-label="How many times faster"><button class="btn navy" type="button" id="exGo">Check</button></div>';
@@ -869,7 +879,7 @@ function buildRecord(){var u=uncert(),p=optimum('pH'),o=optimum('T'),w=function(
  '<h2>Graphs</h2>'+(img||'<p>(Plot the rate against pH and against temperature on graph paper.)</p>')+
  '<h2>Result</h2><p>Saliva digests starch; boiled saliva does not. <b>Achromic time at 37 °C and pH 6.8 = '+(u?f1(u.m)+' ± '+f1(u.d):'______')+' min.</b> Optimum pH = '+(p?optTxt(p,'pH'):'______')+'. Optimum temperature = '+(o?optTxt(o,'T'):'______')+'. Least counts: gap between drops'+(u?' up to '+Math.max.apply(null,reps().map(function(c){return c.gap}))+' min':' ____ min')+', stopwatch 1 s, thermometer 1 °C.</p>'+
  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that with boiled and cooled saliva '+(PT.p1[S.l2.p1]||'______')+', and that at about 60 °C starch would be digested '+(PT.p2[S.l2.p2]||'______')+'. '+
- (ready()?'My observations show that boiled saliva does not digest starch. The enzyme works best near pH '+p.x.toFixed(1)+' and '+o.x+' °C. It is very slow in the cold and is denatured by heat.':'My observations show: ______________________________')+(ready()&&ie!==null&&is!==null?' With half the saliva the achromic time was '+f1(ie)+' min, about twice as long, so the rate depends on the amount of enzyme. With half the starch it was '+f1(is)+' min, because there was less starch to digest.':'')+'</p>'+
+ (ready()?'My observations show that boiled saliva does not digest starch. The enzyme works best near pH '+p.x.toFixed(1)+' and '+o.x+' °C. It is very slow in the cold and is denatured by heat.':'My observations show: ______________________________')+(ready()&&ie!==null&&is!==null?' With half the saliva the achromic time was '+f1(ie)+' min, '+f1(ie/u.m)+' times as long as with the normal mixture'+(ie/u.m>=1.8&&ie/u.m<=2.2?' (about twice as long)':'')+', so the rate depends on the amount of enzyme. With half the starch it was '+f1(is)+' min, because there was less starch to digest.':'')+'</p>'+
  '<h2>Precautions</h2><ol><li>Use a separate clean dropper for each tube.</li><li>Bring the starch mixture and the saliva to the bath temperature before mixing.</li><li>Use equal volumes in every tube.</li><li>Compare each drop with iodine alone on a white tile.</li><li>Disinfect everything that touched saliva.</li></ol>'+
  '<h2>Sources of error</h2><ol><li>The colour is tested only at intervals.</li><li>The last faint colour is judged by eye.</li><li>Small differences in the volume of saliva and in the temperature of the tubes.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
