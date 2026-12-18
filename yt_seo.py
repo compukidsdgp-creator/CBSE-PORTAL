@@ -273,15 +273,30 @@ def compete(q, key, lang):
                 vpd_median=round(statistics.median(vpd), 1) if vpd else 0, top=top[:5], checked=str(TODAY))
 
 
+_CH = {}
+
+
+def channel_ids(token):
+    """Brand channels can fail with channel==MINE in Analytics (HTTP 500): name the channel explicitly."""
+    if "id" not in _CH:
+        try:
+            it = http(YT + "channels", {"part": "id", "mine": "true"}, token=token).get("items", [])
+            _CH["id"] = f"channel=={it[0]['id']}" if it else "channel==MINE"
+        except Exception:
+            _CH["id"] = "channel==MINE"
+    return _CH["id"]
+
+
 def search_terms(token):
     """Real YouTube search terms that brought viewers to the channel in the last 28 days (Analytics)."""
     try:
-        r = http(YTA, {"ids": "channel==MINE", "startDate": str(TODAY - timedelta(days=28)), "endDate": str(TODAY - timedelta(days=1)),
+        r = http(YTA, {"ids": channel_ids(token), "startDate": str(TODAY - timedelta(days=28)), "endDate": str(TODAY - timedelta(days=1)),
                        "metrics": "views", "dimensions": "insightTrafficSourceDetail", "filters": "insightTrafficSourceType==YT_SEARCH",
                        "maxResults": 200, "sort": "-views"}, token=token)
         return [[row[0], row[1]] for row in r.get("rows", [])]
     except Exception as e:
-        print("[yt-seo] analytics not allowed yet:", str(e)[:120])
+        body = e.read().decode()[:200] if isinstance(e, urllib.error.HTTPError) else ""
+        print("[yt-seo] analytics not allowed yet:", str(e)[:120], body)
         return None
 
 
@@ -384,7 +399,7 @@ def vpd(S, vid, a, b):
 # ── evaluate (GitHub) ────────────────────────────────────────────────────────
 def search_views(token, vid, a, b):
     try:
-        r = http(YTA, {"ids": "channel==MINE", "startDate": str(a), "endDate": str(b), "metrics": "views",
+        r = http(YTA, {"ids": channel_ids(token), "startDate": str(a), "endDate": str(b), "metrics": "views",
                        "dimensions": "insightTrafficSourceType", "filters": f"video=={vid}"}, token=token)
         return sum(row[1] for row in r.get("rows", []) if row[0] == "YT_SEARCH")
     except Exception:
