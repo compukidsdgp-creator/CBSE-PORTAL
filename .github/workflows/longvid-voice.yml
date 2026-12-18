@@ -1,0 +1,44 @@
+name: Long video samples — Hindi voice (Rohit)
+
+# Owner's request (19 Dec 2026): two sample long videos with an Indian Hindi voice. Makes the narration clips for
+# longvid/specs/<id>.json with Indic Parler-TTS and uploads them as a workflow artifact (nothing is committed).
+on:
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: "spec ids, space separated"
+        default: "coord12 excel_dash"
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        spec: [coord12, excel_dash]
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            longvid
+            tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --quiet git+https://github.com/huggingface/parler-tts.git soundfile
+          pip install --quiet --force-reinstall --no-deps torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet -U "protobuf>=5.28" sentencepiece
+      - name: Voice
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 tools/longvid_voice.py ${{ matrix.spec }} ${{ matrix.shard }} 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ matrix.spec }}-${{ matrix.shard }}
+          path: out/
+          retention-days: 7
