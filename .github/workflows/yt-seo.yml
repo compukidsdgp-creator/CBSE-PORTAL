@@ -6,6 +6,7 @@ name: YouTube keyword engine
 on:
   schedule:
     - cron: "7 13 * * 0"       # Sunday 18:37 IST — weekly: evaluate + apply + research
+    - cron: "7 13 * * 3"       # Wednesday 18:37 IST — research the next batch
     - cron: "17 5 * * *"       # daily 10:47 IST — apply verified titles
   push:
     branches: [main]
@@ -48,7 +49,8 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then
-            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "7 13 * * 0" ]; then MODE=weekly; else MODE=apply; fi
+            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "7 13 * * 0" ]; then MODE=weekly;
+            elif [ "${{ github.event.schedule }}" = "7 13 * * 3" ]; then MODE=research; else MODE=apply; fi
           fi
           LIMIT="${{ github.event.inputs.limit || '12' }}"
           if [ "$MODE" = "weekly" ] || [ "$MODE" = "research" ]; then python3 yt_seo.py "$MODE" --limit "$LIMIT"; else python3 yt_seo.py "$MODE"; fi

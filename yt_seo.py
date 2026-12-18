@@ -58,6 +58,8 @@ YTA = "https://youtubeanalytics.googleapis.com/v2/reports"
 WEEK_CAP, COOLDOWN, EVAL_DAYS = 15, 28, 21
 STATUSES = ("proposed", "verified", "rejected", "queued", "live", "uploaded", "kept", "rollback", "rolled-back", "failed")
 BANNED = re.compile(r"guarantee|100\s*%|leak|viral|shocking|secret|must watch|full marks|topper'?s? secret", re.I)
+UNFIT = re.compile(r"one ?shot|pdf|notes|lecture|full chapter|marathon|engineering|\bisc\b|\bicse\b|\bssc\b|cgl|police|"
+                   r"\bbsc\b|\bmsc\b|class (6|7|8|9)\b|[^\x00-\x7Fऀ-ॿ²³θ°½–—’]", re.I)   # a Short can't deliver these
 BRANDS = re.compile(r"\b(pw|physics ?wallah|vedantu|unacademy|byju|allen|aakash|magnet ?brains|neet ?adda|motion|"
                     r"study ?iq|toppr|doubtnut|khan ?academy|dear ?sir|vidyakul|educart|one ?roof|teachoo|learn ?cbse)\b", re.I)
 
@@ -161,6 +163,7 @@ def reels_raw():
     return out
 
 
+STOP = set("how does do is are the a an why what across under into for of to and in on with".split())
 STRIP = [r"#shorts", r"\(हिंदी\)", r"\bpart \d+\b", r"formula revision", r"board exam mistake:?", r"\bpyq\b", r"\bflash\b",
          r"\bjee main\b|\bneet\b|\bjee\b", r"\bclass \d+\b", r"\bcbse\b", r"\bwhy is\b|\bwhy does\b|\bwhy do\b|\bwhy\b|क्यों",
          r"swapped|confused|mixed up", r"·|–|—|\?|!|:"]
@@ -294,10 +297,17 @@ def research(limit=12):
             sug += suggest(q, "hi" if r["hindi"] else "en")
         sug = [s for s in dict.fromkeys(sug) if not BRANDS.search(s)]
         words = [w for w in norm(topic(r)).split() if len(w) > 2]
-        rel = [s for s in sug if any(w in norm(s) for w in words)][:25]
+        if len([x for x in sug if any(w in norm(x) for w in words)]) < 3:      # a long question topic: try its core words
+            core = " ".join(w for w in norm(spoken(topic(r))).split() if w not in STOP)[:40].strip()
+            for q in [core, " ".join(core.split()[:3])]:
+                if len(q) > 3:
+                    sug += suggest(q, "hi" if r["hindi"] else "en")
+            sug = [x for x in dict.fromkeys(sug) if not BRANDS.search(x)]
+        rel = [x for x in sug if any(w in norm(x) for w in words)][:25]
+        fit = [x for x in rel if not UNFIT.search(x)]
         comp = {}
         if key:
-            for q in (rel[:3] or sd[:2]):
+            for q in (fit[:3] or sd[:2]):
                 try:
                     comp[q] = compete(q, key, "hi" if r["hindi"] else "en")
                 except urllib.error.HTTPError as e:
