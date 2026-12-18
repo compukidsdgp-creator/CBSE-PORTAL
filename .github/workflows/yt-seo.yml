@@ -1,0 +1,68 @@
+name: YouTube keyword engine
+
+# Sunday evening: measure last month's title changes (keep or roll back), then research what students search for the
+# next batch of reels. On every push of checked titles (seo/youtube/changes.json) and once a day: put verified titles
+# on live reels. Reels not uploaded yet get their title at upload time (youtube-upload.yml). See yt_seo.py.
+on:
+  schedule:
+    - cron: "7 13 * * 0"       # Sunday 18:37 IST — weekly: evaluate + apply + research
+    - cron: "7 13 * * 3"       # Wednesday 18:37 IST — research the next batch
+    - cron: "17 5 * * *"       # daily 10:47 IST — apply verified titles
+  push:
+    branches: [main]
+    paths: ["seo/youtube/changes.json"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "weekly = evaluate + apply + research · research · apply · evaluate"
+        default: research
+        type: choice
+        options: [research, apply, evaluate, weekly, longform, auth-check]
+      limit:
+        description: "reels to research"
+        default: "12"
+permissions:
+  contents: write
+concurrency:
+  group: yt-seo
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_MANAGE_REFRESH_TOKEN: ${{ secrets.YT_MANAGE_REFRESH_TOKEN }}
+          YT_MANAGE_CLIENT_ID: ${{ secrets.YT_MANAGE_CLIENT_ID }}
+          YT_MANAGE_CLIENT_SECRET: ${{ secrets.YT_MANAGE_CLIENT_SECRET }}
+          YT_COMMENTS_REFRESH_TOKEN: ${{ secrets.YT_COMMENTS_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "7 13 * * 0" ]; then MODE=weekly;
+            elif [ "${{ github.event.schedule }}" = "7 13 * * 3" ]; then MODE=research; else MODE=apply; fi
+          fi
+          LIMIT="${{ github.event.inputs.limit || '12' }}"
+          if [ "$MODE" = "weekly" ] || [ "$MODE" = "research" ]; then python3 yt_seo.py "$MODE" --limit "$LIMIT"; else python3 yt_seo.py "$MODE"; fi
+          python3 yt_seo.py status
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seo/youtube/
+          git diff --cached --quiet && exit 0
+          git commit -q -m "yt-seo: research / applied titles [skip ci]"
+          for i in 1 2 3 4; do git pull -q --no-rebase origin main && git push -q && break; sleep $((i*5)); done
