@@ -116,6 +116,11 @@ def manage_token():
         return None
     try:
         return _token(rt)
+    except urllib.error.HTTPError as e:
+        print("[yt-seo] manage token refused:", e.code, e.read().decode()[:200],
+              "| separate client set:", bool(os.environ.get("YT_MANAGE_CLIENT_ID")), bool(os.environ.get("YT_MANAGE_CLIENT_SECRET")),
+              "| token looks like 1//:", rt.startswith("1//"), "length", len(rt))
+        return None
     except Exception as e:
         print("[yt-seo] manage token refused:", str(e)[:160])
         return None
