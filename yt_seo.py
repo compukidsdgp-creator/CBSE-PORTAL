@@ -122,7 +122,9 @@ def manage_token():
 
 
 def _token(rt):
-    data = urllib.parse.urlencode({"client_id": os.environ["YT_CLIENT_ID"].strip(), "client_secret": os.environ["YT_CLIENT_SECRET"].strip(),
+    cid = (os.environ.get("YT_MANAGE_CLIENT_ID") or os.environ["YT_CLIENT_ID"]).strip()          # a separate Web client is allowed
+    sec = (os.environ.get("YT_MANAGE_CLIENT_SECRET") or os.environ["YT_CLIENT_SECRET"]).strip()
+    data = urllib.parse.urlencode({"client_id": cid, "client_secret": sec,
                                    "refresh_token": rt, "grant_type": "refresh_token"}).encode()
     with urllib.request.urlopen("https://oauth2.googleapis.com/token", data=data, timeout=30) as r:
         return json.load(r)["access_token"]
