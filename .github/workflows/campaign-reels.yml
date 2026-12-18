@@ -1,0 +1,78 @@
+name: Campaign reels — render (60-day 90+ Score Hack)
+
+# Makes missing Hindi narration (Indic Parler-TTS, voice Rohit), renders every campaign reel video (English + Hindi) that is missing, saves it, and sends the owner a private
+# Telegram preview. Posting happens on the reel's date via campaign-post.yml.
+on:
+  push:
+    branches: [main]
+    paths: ["campaign_reels/specs/**", "generate_hack_reel.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: campaign-reels
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/kokoro
+          key: kokoro-v1.0
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet git+https://github.com/huggingface/parler-tts.git soundfile
+          pip install --quiet --force-reinstall --no-deps torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu   # pinned: the Dec 2026 torch release breaks torch.jit for Parler
+          pip install --quiet -U "protobuf>=5.28" sentencepiece numpy kokoro-onnx pillow playwright
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: Hindi narration (missing clips only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 tools/parler_voice.py
+      - name: Render missing videos
+        run: |
+          ls campaign_reels/video/*.mp4 2>/dev/null | sort > /tmp/before.txt || true
+          python3 generate_hack_reel.py --missing
+          ls campaign_reels/video/*.mp4 2>/dev/null | sort > /tmp/after.txt || true
+          comm -13 /tmp/before.txt /tmp/after.txt > /tmp/new.txt; cat /tmp/new.txt
+      - name: Originals to Google Drive, light copy in the repo
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: |
+          [ -n "$RCLONE_DRIVE_TOKEN$DRIVE_REFRESH_TOKEN" ] || { echo "no Drive token — the nightly backup will do it"; exit 0; }
+          which rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          pip install --quiet matplotlib numpy pillow >/dev/null 2>&1 || true
+          python3 media_backup.py current && python3 media_lite.py run || echo "::warning::offload to Drive failed — the nightly backup will retry"
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          python3 campaign_page.py || true
+          python3 share_tags.py board-plan/index.html || true
+          git add archive campaign_reels/video campaign_reels/thumb campaign_reels/voice index.html board-plan
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "campaign reels: rendered [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
+      - name: Private preview to the owner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: '[ -s /tmp/new.txt ] && python3 campaign_post.py notify $(cat /tmp/new.txt) || true'
+      - name: Refresh the admin dashboard numbers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run admin-dashboard.yml || true
