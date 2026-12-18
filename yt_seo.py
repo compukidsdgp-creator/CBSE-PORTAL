@@ -292,7 +292,7 @@ def search_terms(token):
     try:
         r = http(YTA, {"ids": channel_ids(token), "startDate": str(TODAY - timedelta(days=28)), "endDate": str(TODAY - timedelta(days=1)),
                        "metrics": "views", "dimensions": "insightTrafficSourceDetail", "filters": "insightTrafficSourceType==YT_SEARCH",
-                       "maxResults": 200, "sort": "-views"}, token=token)
+                       "maxResults": 25, "sort": "-views"}, token=token)
         return [[row[0], row[1]] for row in r.get("rows", [])]
     except Exception as e:
         body = e.read().decode()[:200] if isinstance(e, urllib.error.HTTPError) else ""
@@ -714,6 +714,12 @@ if __name__ == "__main__":
             it = http(YT + "videos", {"part": "snippet", "id": vid}, token=tok).get("items", [])
             print("reels channel:", it[0]["snippet"]["channelTitle"], it[0]["snippet"]["channelId"] if it else "?",
                   "| same channel:", bool(it and ch and it[0]["snippet"]["channelId"] == ch[0]["id"]))
+        try:
+            b = http(YTA, {"ids": channel_ids(tok), "startDate": str(TODAY - timedelta(days=28)), "endDate": str(TODAY - timedelta(days=1)),
+                           "metrics": "views", "dimensions": "insightTrafficSourceType"}, token=tok)
+            print("analytics traffic sources (28 days):", b.get("rows"))
+        except urllib.error.HTTPError as e:
+            print("analytics basic query refused:", e.code, e.read().decode()[:300])
         st = search_terms(tok)
         print("analytics search terms (28 days):", "not allowed" if st is None else len(st), (st or [])[:10])
     elif cmd == "longform":
