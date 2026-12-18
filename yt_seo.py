@@ -693,7 +693,12 @@ if __name__ == "__main__":
         info = http("https://oauth2.googleapis.com/tokeninfo", {"access_token": tok})
         print("scopes:", info.get("scope"))
         ch = http(YT + "channels", {"part": "snippet", "mine": "true"}, token=tok).get("items", [])
-        print("channel:", ch[0]["snippet"]["title"] if ch else "none")
+        print("channel:", ch[0]["snippet"]["title"] if ch else "none", ch[0]["id"] if ch else "")
+        vid = next((v["id"] for v in jload(UPLOADED, {}).values() if v.get("id")), None)
+        if vid:
+            it = http(YT + "videos", {"part": "snippet", "id": vid}, token=tok).get("items", [])
+            print("reels channel:", it[0]["snippet"]["channelTitle"], it[0]["snippet"]["channelId"] if it else "?",
+                  "| same channel:", bool(it and ch and it[0]["snippet"]["channelId"] == ch[0]["id"]))
         st = search_terms(tok)
         print("analytics search terms (28 days):", "not allowed" if st is None else len(st), (st or [])[:10])
     elif cmd == "longform":
