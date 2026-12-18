@@ -1,7 +1,7 @@
 name: Reel stats (views, likes, saves — read only)
 on:
   schedule:
-    - cron: "17 2 * * 1"      # Mondays ~07:47 IST
+    - cron: "17 2 * * *"      # daily ~07:47 IST (engagement plan phase 1: daily history)
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
         run: |
           git config user.name  "reel-stats-bot"
           git config user.email "bot@cbsemock.org.in"
-          git add stats/reel_stats.json
+          git add stats/reel_stats.json stats/history/
           git diff --cached --quiet && exit 0
           git commit -m "stats: reel performance [skip ci]"
           for i in 1 2 3 4; do git pull --rebase --autostash -q origin main && git push -q origin main && exit 0; sleep 10; done

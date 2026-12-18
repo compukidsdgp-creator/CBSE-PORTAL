@@ -322,6 +322,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
         <div class="pk-chips" id="pk-chips">
           <button type="button" data-k="outreach" class="on">✉️ School outreach</button>
           <button type="button" data-k="labs">🧪 Lab campaign</button>
+          <button type="button" data-k="engage">📊 Engagement</button>
           <button type="button" data-k="dms">💬 WhatsApp &amp; DMs</button>
           <button type="button" data-k="strategy">📈 SEO strategy</button>
           <button type="button" data-k="linkedin">💼 LinkedIn</button>
@@ -809,6 +810,8 @@ const PK_TIPS = {
   outreach: ['Each week 5 new schools / e-libraries / teacher blogs are found for you. <b>📤 Today</b> shows only what to send today — the daily limit is shared with Launch → Email, because both go from <b>cbsemock@gmail.com</b>.',
              'Tap <b>Open in Gmail</b>, read it once, press Send, then tap <b>✓ Sent</b>. When a reply comes, mark <b>Replied</b>; when they add CBSEMock to their page, mark <b>Linked ✓</b> — that is a real backlink.',
              'No reply after 10 days? The <b>Follow-up due</b> list has one short, polite follow-up ready. Only one follow-up per school.'],
+  engage: ['How people respond to our reels on YouTube, Instagram and Facebook, refreshed every morning. The number that matters most is <b>comments per 1,000 views</b> — the goal is 3 by the end of January.',
+            'The 7-day columns compare with the snapshot a week ago (they fill in once a week of daily history exists, from 25 Dec).'],
   dms: ['Personal first messages to schools and coaching centres that publish their <b>own</b> WhatsApp number, Instagram or Facebook page — taken only from their official website. One at a time, from your phone or WhatsApp Web, never a bulk tool.',
          'Keep to about 5 a day (WhatsApp restricts numbers that many strangers report). Every WhatsApp message ends with “reply STOP”; tap <b>🚫 Stop</b> if anyone asks and they are never shown again. People who reply to your emails with a number go in <b>➕ Add a contact</b>.'],
   strategy: ['Every Monday the strategy builder reads what students typed into Google (Search Console), finds where a page is close to page 1 or is shown but not clicked, and ranks the work by the extra clicks it could bring.',
@@ -839,7 +842,7 @@ async function pkStatus(force) {
 async function loadPromote(force) {
   const k = PK.kind, box = $('#pk-list');
   $('#pk-tips').innerHTML = PK_TIPS[k].map(t => `<li>${t}</li>`).join('');
-  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs' || k === 'strategy' || k === 'dms') ? 'none' : '';
+  $('#pk-weekbar').style.display = (k === 'blogger' || k === 'tracker' || k === 'outreach' || k === 'labs' || k === 'strategy' || k === 'dms' || k === 'engage') ? 'none' : '';
   if (force) { PK.files = {}; PK.cache = {}; PK.status = null; PK.blog = null; }
   box.innerHTML = '<p class="empty">Loading…</p>';
   try {
@@ -850,6 +853,7 @@ async function loadPromote(force) {
     if (k === 'labs') return renderLabCampaign();
     if (k === 'strategy') return renderStrategy();
     if (k === 'dms') return renderDMs();
+    if (k === 'engage') return renderEngage();
     if (!PK.files[k]) {
       const list = await gh('/contents/promote/' + k + '?ref=main&t=' + Date.now());
       PK.files[k] = list.filter(f => /\.json$/.test(f.name)).map(f => f.name).sort().reverse();
@@ -1674,6 +1678,45 @@ async function renderDMs(noReload) {
       DM.tab = 'today'; renderDMs();
     } catch (e) { alert('Not saved: ' + e.message); add.disabled = false; add.textContent = 'Add to the queue'; }
   };
+}
+async function renderEngage() {
+  const box = $('#pk-list');
+  const get = async (path, d) => { try { return JSON.parse(fromB64((await gh('/contents/' + path + '?ref=main&t=' + Date.now())).content)); } catch (e) { return d; } };
+  const [R, Q, D, hist] = await Promise.all([get('stats/reel_stats.json', null), get('promote/own_comments/queue.json', {}), get('promote/own_comments/done.json', {}),
+    gh('/contents/stats/history?ref=main&t=' + Date.now()).catch(() => [])]);
+  if (!R) { box.innerHTML = '<div class="em-empty">No stats yet — the collector runs every morning at 7:47.</div>'; return; }
+  const H = (hist || []).filter(f => /\.json$/.test(f.name)).map(f => f.name).sort();
+  let wk = null, now = null;
+  if (H.length >= 2) { const last = H[H.length - 1], target = new Date(new Date(last.slice(0, 10)) - 7 * 864e5).toISOString().slice(0, 10);
+    const old = H.filter(n => n.slice(0, 10) <= target).pop(); if (old) [now, wk] = await Promise.all([get('stats/history/' + last, null), get('stats/history/' + old, null)]); }
+  const n = x => +x || 0, fmt = x => x >= 1000 ? (x / 1000).toFixed(1) + 'k' : String(Math.round(x));
+  const P = {
+    youtube: (R.youtube || []).map(v => ({pl: 'YouTube', id: v.id, series: v.series, title: v.title || v.file, date: (v.published || '').slice(0, 10), views: n(v.views), likes: n(v.likes), comments: n(v.comments), shares: 0, saves: 0, url: 'https://youtube.com/shorts/' + v.id})),
+    instagram: (R.meta || []).filter(r => r.ig_url || r.ig_views != null).map(r => ({pl: 'Instagram', id: r.ig_id, series: r.series, title: r.file, date: r.date, time: r.time, views: n(r.ig_views), likes: n(r.ig_likes), comments: n(r.ig_comments), shares: n(r.ig_shares), saves: n(r.ig_saved), url: r.ig_url})),
+    facebook: (R.meta || []).filter(r => r.fb_views != null || r.fb_likes != null).map(r => ({pl: 'Facebook', id: r.fb_id, series: r.series, title: r.file, date: r.date, time: r.time, views: n(r.fb_views), likes: n(r.fb_likes), comments: n(r.fb_comments), shares: 0, saves: 0}))};
+  const sum = L => L.reduce((a, x) => ({views: a.views + x.views, likes: a.likes + x.likes, comments: a.comments + x.comments, shares: a.shares + x.shares, saves: a.saves + x.saves}), {views: 0, likes: 0, comments: 0, shares: 0, saves: 0});
+  const er = t => t.views ? ((t.likes + t.comments + t.shares + t.saves) / t.views * 100).toFixed(1) + '%' : '—';
+  const cpk = t => t.views ? (t.comments / t.views * 1000).toFixed(2) : '—';
+  const KEY = {youtube: 'yt', instagram: 'ig', facebook: 'fb'};
+  const delta = (k, i) => { if (!now || !wk) return '—'; const a = Object.values(now[KEY[k]] || {}).reduce((s, v) => s + (v[i] || 0), 0), b = Object.values(wk[KEY[k]] || {}).reduce((s, v) => s + (v[i] || 0), 0); return (a - b >= 0 ? '+' : '') + fmt(a - b); };
+  let h = `<p class="ln-note">Collected ${esc((R.generated || '').replace('T', ' ').slice(0, 16))} UTC · ${H.length} day(s) of history · comments waiting for a reply: <b>${Object.keys(Q).filter(k => k !== 'updated').reduce((a, k) => a + (Array.isArray(Q[k]) ? Q[k].length : (typeof Q[k] === 'object' ? Object.keys(Q[k]).length : 0)), 0)}</b> · answered so far: <b>${Object.keys(D).length}</b></p>
+    <div style="overflow-x:auto"><table class="ix-table" style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left">Platform</th><th>Posts</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th><th>Engagement</th><th>Comments / 1k views</th><th>Views, last 7 days</th><th>Comments, last 7 days</th></tr></thead><tbody>` +
+    Object.entries(P).map(([k, L]) => { const t = sum(L); return `<tr><td style="text-align:left"><b>${k[0].toUpperCase() + k.slice(1)}</b></td><td>${L.length}</td><td>${fmt(t.views)}</td><td>${fmt(t.likes)}</td><td>${fmt(t.comments)}</td><td>${k === 'instagram' ? fmt(t.shares) : '—'}</td><td>${k === 'instagram' ? fmt(t.saves) : '—'}</td><td>${er(t)}</td><td><b>${cpk(t)}</b></td><td>${delta(k, 0)}</td><td>${delta(k, 2)}</td></tr>`; }).join('') + '</tbody></table></div>';
+  const all = [...P.youtube, ...P.instagram];
+  const bySeries = {};
+  all.forEach(x => { const s = (x.series || '').replace(/^\d+\s*/, '') || 'other'; (bySeries[s] = bySeries[s] || []).push(x); });
+  h += '<h3 style="margin:18px 0 8px">By format (YouTube + Instagram)</h3><div style="overflow-x:auto"><table class="ix-table" style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left">Format</th><th>Posts</th><th>Avg views</th><th>Engagement</th><th>Comments / 1k views</th></tr></thead><tbody>' +
+    Object.entries(bySeries).sort((a, b) => sum(b[1]).views / b[1].length - sum(a[1]).views / a[1].length).map(([s, L]) => { const t = sum(L); return `<tr><td style="text-align:left">${esc(s)}</td><td>${L.length}</td><td>${fmt(t.views / L.length)}</td><td>${er(t)}</td><td>${cpk(t)}</td></tr>`; }).join('') + '</tbody></table></div>';
+  const hours = {};
+  P.instagram.filter(x => x.time).forEach(x => { const hh = x.time.slice(0, 2); (hours[hh] = hours[hh] || []).push(x); });
+  if (Object.keys(hours).length) h += '<h3 style="margin:18px 0 8px">Instagram: average views by posting hour (IST)</h3><div class="em-card"><div class="em-who">' + Object.keys(hours).sort().map(hh => `<span>${hh}:00 — ${fmt(sum(hours[hh]).views / hours[hh].length)} views (${hours[hh].length} posts)</span>`).join('') + '</div></div>';
+  const rated = all.filter(x => x.views >= 100).map(x => ({...x, r: (x.likes + x.comments + x.shares + x.saves) / x.views}));
+  const row = x => `<div class="em-card"><div class="em-who"><b>${x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc((x.title || '').slice(0, 70)) + '</a>' : esc((x.title || '').slice(0, 70))}</b><span>${x.pl} · ${esc(x.date || '')} · ${fmt(x.views)} views · ${x.likes} likes · ${x.comments} comments${x.pl === 'Instagram' ? ' · ' + x.shares + ' shares · ' + x.saves + ' saves' : ''} · engagement ${(x.r * 100).toFixed(1)}%</span></div></div>`;
+  h += '<h3 style="margin:18px 0 8px">Best 5 (engagement, at least 100 views)</h3>' + rated.slice().sort((a, b) => b.r - a.r).slice(0, 5).map(row).join('');
+  h += '<h3 style="margin:18px 0 8px">Weakest 5</h3>' + rated.slice().sort((a, b) => a.r - b.r).slice(0, 5).map(row).join('');
+  h += '<h3 style="margin:18px 0 8px">Most viewed</h3>' + all.slice().sort((a, b) => b.views - a.views).slice(0, 5).map(x => row({...x, r: x.views ? (x.likes + x.comments + x.shares + x.saves) / x.views : 0})).join('');
+  if ((R.notes || []).length) h += '<p class="ln-note" style="margin-top:14px">Collector notes: ' + R.notes.map(esc).join(' · ') + '</p>';
+  box.innerHTML = h;
 }
 async function renderProspects() {
   const box = $('#pk-list'), S = PK.status || {};

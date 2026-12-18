@@ -7,12 +7,12 @@ Owner's rule: replies fully automatic, but double-checked by Fable before postin
 (`comments_kit.py to-verify / verify`, scheduled task "CBSEMock comment replies CHECKER (Fable)" 08:37 IST).
 
 ## Phase 0 — access (owner, ~20 min; give him the exact steps)
-- [ ] Meta app token: add `instagram_manage_insights`, `read_insights`, `pages_read_engagement`
+- [x] (16 Dec — Instagram views/reach/saves/shares now readable; Facebook gives views/likes/comments, not reel insights) Meta app token: add `instagram_manage_insights`, `read_insights`, `pages_read_engagement`
       (and confirm `pages_manage_engagement`, `instagram_manage_comments` via `comments_kit.py probe`).
 
 ## Phase 1 — tracking (17–19 Dec)
-- [ ] `reel_stats.py` daily, all post types (reels + image posts), all three platforms; keep a dated history.
-- [ ] Admin → "Engagement" tab: engagement rate, comments per 1,000 views, by platform / format / hour,
+- [x] (18 Dec) `reel_stats.py` daily at 07:47 IST with a dated history in stats/history/ (120 days) — (reels + image posts), all three platforms; keep a dated history.
+- [x] (18 Dec) Admin → Promote → 📊 Engagement tab: engagement rate, comments per 1,000 views, by platform / format / hour,
       top and bottom posts, comments waiting / answered, median reply time.
 
 ## Phase 2 — content changes (20–24 Dec)

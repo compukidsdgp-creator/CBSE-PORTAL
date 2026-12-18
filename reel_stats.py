@@ -52,7 +52,7 @@ def meta():
         for r in csv.DictReader(f.open(encoding="utf-8")):
             if str(r.get("dry_run")).lower() == "true":
                 continue
-            row = dict(series=series, date=r.get("date_ist"), file=r.get("filename") or r.get("topic_id"))
+            row = dict(series=series, date=r.get("date_ist"), time=r.get("time_ist"), file=r.get("filename") or r.get("topic_id"), ig_id=r.get("ig_media_id"), fb_id=r.get("fb_video_id"))
             ig, fb = (r.get("ig_media_id") or "").strip(), (r.get("fb_video_id") or "").strip()
             if ig.isdigit() and ig_tok:
                 try:
@@ -91,6 +91,22 @@ def meta():
     return out
 
 
+def history(res):
+    """Compact daily snapshot (stats/history/YYYY-MM-DD.json, 120 days kept) so the Admin Engagement tab can show
+    what changed in the last 7 days: per post id → [views, likes, comments, shares, saves]."""
+    day = datetime.now(timezone.utc).astimezone(__import__("datetime").timezone(__import__("datetime").timedelta(hours=5, minutes=30))).date().isoformat()
+    snap = {"yt": {v["id"]: [v.get("views", 0), v.get("likes", 0), v.get("comments", 0), 0, 0] for v in res.get("youtube", [])},
+            "ig": {r["ig_id"]: [r.get("ig_views") or 0, r.get("ig_likes") or 0, r.get("ig_comments") or 0, r.get("ig_shares") or 0, r.get("ig_saved") or 0]
+                   for r in res.get("meta", []) if r.get("ig_id")},
+            "fb": {r["fb_id"]: [r.get("fb_views") or 0, r.get("fb_likes") or 0, r.get("fb_comments") or 0, 0, 0]
+                   for r in res.get("meta", []) if r.get("fb_id")}}
+    h = ROOT / "stats" / "history"
+    h.mkdir(parents=True, exist_ok=True)
+    (h / f"{day}.json").write_text(json.dumps(snap, separators=(",", ":")) + "\n", encoding="utf-8")
+    for old in sorted(h.glob("*.json"))[:-120]:
+        old.unlink()
+
+
 def main():
     res = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     for name, fn in (("youtube", youtube), ("meta", meta)):
@@ -101,6 +117,7 @@ def main():
     res["notes"] = notes
     (ROOT / "stats").mkdir(exist_ok=True)
     (ROOT / "stats/reel_stats.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    history(res)
     print(f"youtube {len(res['youtube'])} · meta {len(res['meta'])} · notes {notes}")
 
 
