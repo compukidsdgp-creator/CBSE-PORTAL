@@ -89,6 +89,8 @@ def build(pages=None):
 def text_of(item):
     if isinstance(item, str):
         return item
+    if isinstance(item, list):                  # an item that is itself a list (e.g. a set of essay topics or short questions)
+        return " ".join(text_of(x) for x in item)
     parts = [str(item.get(k, "")) for k in ("q", "question", "text", "passage", "stem", "title", "orq")]
     t = " ".join(p for p in parts if p)
     if not any(item.get(k) for k in ("q", "question", "text", "passage", "stem", "orq")):
