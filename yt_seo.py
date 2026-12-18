@@ -329,6 +329,29 @@ def research(limit=12):
     print(f"[yt-seo] researched {done} reels · search {'on' if key else 'off (no YT_API_KEY / quota)'} · analytics {'on' if tok else 'off'}")
 
 
+def longform():
+    """Demand for long-video topics: seeds in seo/youtube/longform_seeds.json → suggestions + competition per seed
+    and its best suggestion → seo/youtube/longform.json (for planning long videos; nothing is published)."""
+    key = os.environ.get("YT_API_KEY", "").strip()
+    S = jload(OUT / "longform_seeds.json", {"seeds": []})["seeds"]
+    out = {"updated": str(TODAY), "topics": []}
+    for sd in S:
+        q, lang = sd["q"], sd.get("lang", "en")
+        sug = [x for x in dict.fromkeys(suggest(q, lang)) if not BRANDS.search(x)][:15]
+        comp = {}
+        for qq in [q] + [x for x in sug if x != q][:1]:
+            if not key:
+                break
+            try:
+                comp[qq] = compete(qq, key, lang)
+            except urllib.error.HTTPError as e:
+                print("[yt-seo] search refused:", e.code)
+                key = ""
+        out["topics"].append(dict(sd, suggestions=sug, competition=comp))
+    jsave(OUT / "longform.json", out)
+    print(f"[yt-seo] long-video demand for {len(S)} seeds")
+
+
 # ── views from the daily snapshots (reel-stats.yml) ──────────────────────────
 def snapshots():
     out = {}
@@ -658,6 +681,8 @@ if __name__ == "__main__":
         research(int(a[a.index("--limit") + 1]) if "--limit" in a else 12)
         if v or m:
             owner("📺 YouTube keyword engine — weekly\n\n" + "\n".join(v + m))
+    elif cmd == "longform":
+        longform()
     elif cmd == "next":
         print(json.dumps(next_work(int(a[1]) if len(a) > 1 else 15), ensure_ascii=False, indent=1))
     elif cmd == "to-verify":
