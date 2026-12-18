@@ -1570,7 +1570,18 @@ function dmText(r, T) {
   const who = r.contact_name ? r.contact_name.replace(/\s*\(.*?\)\s*/g, '').replace(/,.*$/, '').trim() : (r.salutation || 'Sir / Madam');
   return t.text.replace(/\{who\}/g, who).replace(/\{org\}/g, r.org || '').replace(/\s*\{hook\}/g, r.hook ? ' ' + r.hook : '');
 }
-async function dmPatch(ch) { await lcPatch('promote/launch/status.json', ch); }
+async function dmPatch(ch) {
+  // own save (lcPatch re-draws the Lab campaign view and leaves this view's copy of the status stale)
+  try {
+    const cur = await gh('/contents/promote/launch/status.json?ref=main&t=' + Date.now()).catch(() => null);
+    const R = cur ? JSON.parse(fromB64(cur.content) || '{}') : {};
+    Object.entries(ch).forEach(([k, v]) => { if (v === null || v === undefined) delete R[k]; else R[k] = v; });
+    await gh('/contents/promote/launch/status.json', {method: 'PUT', body: JSON.stringify({message: 'admin: ' + Object.keys(ch).join(' ').slice(0, 80) + ' [skip ci]',
+      content: toB64(JSON.stringify(R, null, 1) + '\n'), sha: cur ? cur.sha : undefined})});
+    if (DM.data) DM.data.S = R;
+    if (LC) LC.ls = R;
+  } catch (e) { alert('Not saved: ' + e.message); }
+}
 async function renderDMs(noReload) {
   const box = $('#pk-list');
   if (!noReload || !DM.data) await dmLoad();
