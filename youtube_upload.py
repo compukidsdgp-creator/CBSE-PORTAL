@@ -104,14 +104,14 @@ def access_token():
         sys.exit(f"token exchange failed: {body}")
 
 
-def upload(token, video, title, desc, publish_at=None):
+def upload(token, video, title, desc, publish_at=None, tags=None):
     """Resumable upload. publish_at (UTC datetime) → private until then, then public. None → private test."""
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "embeddable": True,
               "publicStatsViewable": True, "license": "youtube"}
     if publish_at:
         status["publishAt"] = publish_at.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     title, desc = yt_safe(title), yt_safe(desc)     # YouTube rejects "<" and ">" in titles and descriptions
-    meta = {"snippet": {"title": title[:100], "description": desc, "tags": TAGS, "categoryId": "27",
+    meta = {"snippet": {"title": title[:100], "description": desc, "tags": (list(tags) + [t for t in TAGS if t not in tags])[:15] if tags else TAGS, "categoryId": "27",
                         "defaultLanguage": "hi" if re.search(r"[ऀ-ॿ]", title) else "en"},
             "status": status}
     size = video.stat().st_size
@@ -299,11 +299,17 @@ def schedule(hours=54, dry=False):
         if dry:
             continue
         try:
+            try:                                   # a checked keyword title from the YouTube keyword engine, if any
+                import yt_seo
+                e_title, e_desc, e_tags = yt_seo.upload_meta(e["drive_path"], e["title"], description(e["drive_path"]))
+            except Exception as ex:
+                print("[yt] keyword engine skipped:", str(ex)[:120])
+                e_title, e_desc, e_tags = e["title"], description(e["drive_path"]), None
             with tempfile.TemporaryDirectory() as tmp:
                 v = fetch(e["drive_path"], Path(tmp) / Path(e["drive_path"]).name)
                 if pub is None:
                     pub_utc = None
-                    res = upload(token, v, e["title"], description(e["drive_path"]), None)
+                    res = upload(token, v, e_title, e_desc, None, e_tags)
                     # make a missed one public straight away
                     upd = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status", method="PUT",
                                                  data=json.dumps({"id": res["id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
@@ -313,14 +319,14 @@ def schedule(hours=54, dry=False):
                     urllib.request.urlopen(upd, timeout=30)
                 else:
                     pub_utc = pub.astimezone(timezone.utc)
-                    res = upload(token, v, e["title"], description(e["drive_path"]), pub_utc)
+                    res = upload(token, v, e_title, e_desc, pub_utc, e_tags)
             vid = res["id"]
-            done[e["drive_path"]] = {"id": vid, "url": f"https://youtube.com/shorts/{vid}", "title": e["title"],
+            done[e["drive_path"]] = {"id": vid, "url": f"https://youtube.com/shorts/{vid}", "title": e_title,
                                      "publish_at": (pub or datetime.now(IST)).isoformat(timespec="minutes"),
                                      "uploaded_at": datetime.now(IST).isoformat(timespec="seconds")}
             jsave(DONE, done)
             ok += 1
-            lines.append(f"• {(pub or now):%a %d %b %I:%M %p} — {e['title']}\n  https://youtube.com/shorts/{vid}")
+            lines.append(f"• {(pub or now):%a %d %b %I:%M %p} — {e_title}\n  https://youtube.com/shorts/{vid}")
         except urllib.error.HTTPError as err:
             bad += 1
             body = err.read().decode()[:300]
