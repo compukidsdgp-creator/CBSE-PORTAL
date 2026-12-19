@@ -383,7 +383,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
      <li>Cut a strip of Whatman No. 1 paper. With a <b>pencil</b>, draw a line 2 cm above the lower end. This is the baseline.</li>
      <li>With a fine capillary, put a small spot of extract at the middle of the baseline. Let it dry and spot again on the same place. Repeat many times to get a small, concentrated spot.</li>
      <li>Pour the solvent into the jar to a depth of about 1 cm, so that its surface is <b>below</b> the baseline. Cover the jar and let the air inside become saturated with vapour.</li>
-     <li>Hang the strip from a glass rod so that its lower end dips in the solvent and it does not touch the walls. Cover the jar and do not disturb it.</li>
+     <li>Lift the lid and hang the strip from a glass rod so that its lower end dips in the solvent and it does not touch the walls. Cover the jar again at once and do not disturb it.</li>
      <li>When the solvent front has risen most of the way up the paper, take the strip out and at once mark the solvent front with a pencil, before it dries.</li>
      <li>Let the strip dry. Measure the distance from the baseline to the centre of each band and to the solvent front. Calculate Rf for each pigment.</li>
      <li>Repeat with fresh strips, stopping each at a different height of the solvent front.</li>
@@ -453,7 +453,8 @@ var SAMPLES={spinach:{name:'Spinach leaves',pig:{car:.45,xan:.55,cha:1,chb:.7},t
 var D=3.2;            // capillary rise: h² = D·t (cm² per minute) with the jar covered
 var EVAP=0.25;        // cm per minute lost from the wet paper when the lid is open
 var BASE=2.0;         // baseline height above the lower edge of the paper (cm)
-var LID_GRACE=8;      // REAL seconds the lid may be off in total (to close it after lowering the strip), at any clock speed
+var LID_GRACE=8;      // REAL seconds the lid may be off (to lower the strip and close it again), at any clock speed
+var SAT_MIN=5;        // virtual minutes the covered jar needs (with solvent in it) for its air to be saturated with vapour
 var MIN_F=7;        // a strip stopped with the front lower than this (cm above the baseline) has crowded bands and does not count
 var PAPER=16.0;       // length of the strip (cm)
 var TOP=13.0;         // front distance (from baseline) at which it reaches the clip at the top
@@ -465,7 +466,7 @@ function r1(x){return Math.round(x*10)/10}function r2(x){return Math.round(x*100
 // Rf in the 7:3 solvent from the same partition model: Rf = 1/(1+K); a more polar mobile phase lowers K for every pigment.
 function rfPolar(rf){var K=(1-rf)/rf;return 1/(1+K*0.45)}
 function freshStrip(){return {sample:S&&S.cur?S.cur.sample:'spinach',ext:false,base:null,apps:0,spotR:0.1,lastApp:0,depth:0,polar:false,
- phase:'prep',lid:false,t:0,h:0,F:null,removedAt:0,marked:false,rf:null,ink:false,lidOpenEver:false,openReal:0,lidWarned:false,u:0,washed:false}}
+ phase:'prep',lid:false,t:0,h:0,F:null,removedAt:0,marked:false,rf:null,ink:false,lidOpenEver:false,openReal:0,lidWarned:false,u:0,washed:false,sat:0,openPrep:0}}
 var S={rf:null,batch:0,cur:null,runs:[],revealed:false,labels:false,hair:0,mode:'prep',speed:1,
  l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false}};
 S.cur=freshStrip();
@@ -537,6 +538,7 @@ var solvTint=el('rect',{x:423,y:PB,width:154,height:0,rx:4,fill:'#1e6b3c',opacit
  for(var c2=2;c2<=4;c2+=2){var t=el('text',{x:437,y:Y(c2)+6,'font-size':16,'font-weight':700,'font-family':'Inter',fill:'#cfe9ff'},gJar);t.textContent=c2}})();
 var t0=el('text',{x:500,y:348,'font-size':13,'font-family':'Inter','font-weight':700,fill:'#c9d6e6','text-anchor':'middle'},bench);t0.textContent='CHROMATOGRAPHY JAR';
 var rod=el('rect',{x:410,y:Y(PAPER)-10,width:180,height:8,rx:4,fill:'url(#rod)'},bench);
+var haze=el('rect',{x:414,y:72,width:172,height:PB-72,fill:'#bfe3ff',opacity:0,'pointer-events':'none'},bench); // solvent vapour in the covered jar
 var lid=el('rect',{x:412,y:62,width:176,height:10,rx:4,fill:'#cfe9ff',opacity:.5},bench);
 // drying stand on the right with a ruler
 var gStand=el('g',{},bench);
@@ -592,6 +594,7 @@ function drawJar(){var c=S.cur,depth=c.depth;
  solvRect.setAttribute('y',Y(depth));solvRect.setAttribute('height',depth*PXc);
  solvTint.setAttribute('y',Y(depth));solvTint.setAttribute('height',depth*PXc);solvTint.setAttribute('fill',SAMPLES[c.sample].tube);
  solvTint.setAttribute('opacity',c.washed&&c.h>0?.25:0);
+ haze.setAttribute('opacity',(0.14*(c.phase==='prep'?Math.min(1,c.sat/SAT_MIN):(c.phase==='dev'&&!c.lidOpenEver?1:0))).toFixed(3));
  lid.setAttribute('x',c.lid?412:520);lid.setAttribute('y',c.lid?62:56);lid.setAttribute('transform',c.lid?'':'rotate(8 600 60)');
  rod.setAttribute('opacity',c.phase==='dev'?1:.55);
  document.getElementById('tubeLiq').setAttribute('opacity',c.ext?.9:0);document.getElementById('tubeLiq').setAttribute('fill',SAMPLES[c.sample].tube);
@@ -674,7 +677,9 @@ document.getElementById('bSpot').onclick=function(){var c=S.cur;if(c.phase!=='pr
  c.apps++;c.spotR=Math.min(0.5,c.spotR+(wet?0.09:0.012));c.lastApp=now;
  say(wet?'Touch '+c.apps+': the spot was still wet, so it spread wider. Wait for it to dry (about 2 s here) before the next touch.':'Touch '+c.apps+': spot is '+(2*c.spotR*10).toFixed(0)+' mm across. '+(c.apps<4?'Build it up with a few more touches, drying in between.':'A good, concentrated spot.'),wet?'bad':'ok');
  paint();setTimeout(paint,2600)};
-function setDepth(dv){var c=S.cur;if(c.phase!=='prep')return;c.depth=Math.max(0,Math.min(3,r1(c.depth+dv)));
+function setDepth(dv){var c=S.cur;if(c.phase!=='prep')return;
+ if(c.lid){say('Open the lid of the jar before you change the solvent.','bad');return}
+ c.sat=0;c.depth=Math.max(0,Math.min(3,r1(c.depth+dv)));
  say('Solvent depth '+c.depth.toFixed(1)+' cm'+(c.depth>BASE?' — that is above the baseline (2.0 cm)! The spot would dissolve into the solvent.':c.depth===BASE?' — that reaches the baseline! The spot would dissolve into the solvent.':'.'),c.depth>=BASE?'bad':'ok');paint()}
 document.getElementById('dMinus').onclick=function(){setDepth(-0.5)};
 document.getElementById('dPlus').onclick=function(){setDepth(0.5)};
@@ -683,19 +688,26 @@ document.getElementById('polar').onchange=function(){var c=S.cur;if(c.phase!=='p
 document.getElementById('bLower').onclick=function(){var c=S.cur;
  if(c.phase!=='prep'){say('The strip is already in the jar.','bad');return}
  if(needB4())return;
- if(c.lid){say('Open the lid first: the strip cannot be lowered into the jar through a closed lid.','bad');return}
  var miss=[];if(!c.ext)miss.push('make the extract');if(!c.base)miss.push('draw the baseline');if(!c.apps)miss.push('spot the extract');if(!c.depth)miss.push('pour the solvent');
  if(miss.length){say('Go back to Step 1 and '+miss.join(', ')+'.','bad');return}
+ if(c.lid){say('Open the lid first: the strip cannot be lowered into the jar through a closed lid.','bad');return}
+ if(c.sat<SAT_MIN){say('The air in the jar is not saturated with solvent vapour yet. Close the lid and wait about '+SAT_MIN+' min on the clock first (Procedure step 4): in an unsaturated jar solvent evaporates from the wet paper, so the front rises unevenly and the Rf values change.','bad');return}
  c.phase='dev';c.rf={};Object.keys(SAMPLES[c.sample].pig).forEach(function(p){c.rf[p]=Math.min(0.95,Math.max(0.005,rfOf(p,c.polar)+gauss()*0.006))});
  c.washed=c.depth>=BASE;c.h=0;c.u=0;c.t=0;c.openReal=0;c.lidWarned=false;c.lidOpenEver=false;
  say(c.washed?'The spot is under the solvent surface. Watch the jar: the colour is leaking into the solvent.':'Strip lowered: its end dips into the solvent and the solvent starts to climb. '+(c.lid?'':'Now close the lid — you have about '+LID_GRACE+' seconds before too much solvent evaporates.'),c.washed||!c.lid?'bad':'ok');
  if(c.polar&&c.sample==='spinach'&&!c.washed){S.l2.inv=true;save()}
  paint()};
 document.getElementById('bLid').onclick=function(){var c=S.cur;
- if(!c.lid&&c.phase==='prep'){say('Lower the strip first: it hangs from the glass rod across the mouth of the jar, so the lid goes on only after the strip is in.','bad');return}
+ if(c.phase==='prep'){
+  if(!c.lid){if(!c.depth){say('Pour the solvent into the jar first (Step 1). The jar is then covered so that its air becomes saturated with solvent vapour before the strip goes in.','bad');return}
+   c.lid=true;c.openPrep=0;say(c.sat>=SAT_MIN?'Lid closed: the air in the jar is saturated with solvent vapour. Open the lid only to lower the strip.':'Lid closed: the solvent vapour is now filling the air in the jar. Wait about '+SAT_MIN+' min on the clock, then open the lid, lower the strip and close the lid again straight away.','ok')}
+  else{c.lid=false;c.openPrep=0;
+   if(c.sat>=SAT_MIN)say('Lid open: the jar is saturated. Lower the strip now and close the lid again straight away, before the vapour escapes.','ok');
+   else{say('Lid open, but the air in the jar was not saturated yet (only '+Math.floor(c.sat)+' min). Close the lid again and wait about '+SAT_MIN+' min.','bad');c.sat=0}}
+  paint();return}
  c.lid=!c.lid;
  if(c.lid&&c.lidOpenEver&&c.phase==='dev')say('Lid closed, but too late: this strip was already spoiled because the lid was off for more than '+LID_GRACE+' seconds. Take it out and prepare a new strip.','bad');
- else if(c.lid)say('Lid closed: the air in the jar becomes saturated with solvent vapour.','ok');
+ else if(c.lid)say('Lid closed: the air in the jar stays saturated with solvent vapour, so the solvent climbs the paper evenly.','ok');
  else say(c.phase==='dev'?'Lid open: solvent is evaporating from the paper. Close it again within a few seconds, or the strip is spoiled.':'Lid open.','bad');paint()};
 document.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=function(){S.speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(function(x){x.classList.toggle('on',x===b)})}});
 document.getElementById('bRemove').onclick=function(){var c=S.cur;if(c.phase!=='dev'){say('Lower the strip into the jar first.','bad');return}
@@ -758,7 +770,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(
  var bs=document.getElementById('benchScroll');if(bs.scrollWidth>bs.clientWidth+4){var px=(m==='meas'?840:m==='dev'?500:260)/1000*bs.scrollWidth;bs.scrollLeft=px-bs.clientWidth/2}}
 function taskText(){var c=S.cur;
  if(S.mode==='prep')return '<b>Step 1.</b> Choose the sample, make the extract, draw a <b>pencil</b> baseline 2 cm above the bottom, build a small concentrated spot (let it dry between touches) and pour solvent to about 1 cm — below the baseline.';
- if(S.mode==='dev')return '<b>Step 2.</b> Lower the strip into the jar and <b>close the lid straight away</b> (within a few seconds). Watch the solvent climb and the spot separate. Take the strip out when the front is well up the paper — at least 7 cm above the baseline, but before it reaches the clip at the top (13 cm) — and <b>mark the front at once</b>.';
+ if(S.mode==='dev')return '<b>Step 2.</b> First <b>close the lid</b> and let the air in the jar saturate with solvent vapour (about '+SAT_MIN+' min on the clock). Then open the lid, lower the strip and <b>close the lid again straight away</b> (within a few seconds). Watch the solvent climb and the spot separate. Take the strip out when the front is well up the paper — at least 7 cm above the baseline, but before it reaches the clip at the top (13 cm) — and <b>mark the front at once</b>.';
  return '<b>Step 3.</b> Put the red hairline on the pencil front line and on the centre of each band, read the ruler (zero is on the baseline), then press “Record this strip” and type the readings into the table. Do at least 3 spinach strips, each stopped at a different height.'}
 function paint(){var c=S.cur;
  document.getElementById('task').innerHTML=taskText();
@@ -769,7 +781,7 @@ function paint(){var c=S.cur;
  document.getElementById('nApp').textContent=c.apps;document.getElementById('depthOut').textContent=c.depth.toFixed(1)+' cm';
  document.getElementById('polar').checked=c.polar;
  document.getElementById('bLid').textContent=c.lid?'Open the lid':'Close the lid';
- document.getElementById('clock').textContent=Math.floor(c.t)+' min'+(c.phase!=='prep'&&c.h>0&&S.labels?' · front '+Math.max(0,(c.F!=null?c.F:frontDist(c))).toFixed(1)+' cm':'');
+ document.getElementById('clock').textContent=c.phase==='prep'?(c.sat>0?(c.sat>=SAT_MIN?'Saturated ✓ ':'Jar covered ')+Math.floor(Math.min(c.sat,99))+' min':'0 min'):Math.floor(c.t)+' min'+(c.phase!=='prep'&&c.h>0&&S.labels?' · front '+Math.max(0,(c.F!=null?c.F:frontDist(c))).toFixed(1)+' cm':'');
  var ro=document.getElementById('readout');
  if(S.mode==='meas'&&c.phase==='out'&&c.marked){document.getElementById('zoomTitle').textContent='Ruler under the hairline (zoomed)';ro.textContent=S.labels?S.hair.toFixed(1)+' cm':'';
   document.getElementById('zoomCap').textContent='The ruler’s zero is on the pencil baseline. Read to the nearest 1 mm (0.1 cm). Judge the centre of each band — the darkest part.'}
@@ -790,6 +802,10 @@ setInterval(function(){var c=S.cur;
   if(!c.lid&&!c.lidOpenEver){c.openReal+=0.1;
    if(c.openReal>LID_GRACE){c.lidOpenEver=true;say('This strip is spoiled: the lid was off for more than '+LID_GRACE+' seconds, so solvent evaporated from the paper and the front rose unevenly. Its Rf values would not be reliable. Take it out and prepare a new strip — and close the lid straight after lowering it.','bad')}
    else if(c.openReal>LID_GRACE/2&&!c.lidWarned){c.lidWarned=true;say('The lid is still open — close it now, or solvent evaporating from the paper will spoil this strip.','bad')}}
+  paint()}
+ else if(c.phase==='prep'&&c.depth>0&&(c.lid||c.sat>0)){
+  if(c.lid){var was=c.sat;c.sat+=0.1*S.speed;if(was<SAT_MIN&&c.sat>=SAT_MIN)say('The air in the jar is now saturated with solvent vapour. Open the lid, lower the strip and close the lid again straight away.','ok')}
+  else{c.openPrep+=0.1;if(c.openPrep>LID_GRACE){c.sat=0;c.openPrep=0;say('The lid has been off too long: the solvent vapour escaped from the jar. Close the lid and let the jar saturate again (about '+SAT_MIN+' min).','bad')}}
   paint()}
  else if(c.phase==='out'&&Date.now()-c.removedAt<8600&&!c.marked){paint()}
  else if(c.phase==='prep'&&Date.now()-c.lastApp<2700){drawStrip();drawMag()}
@@ -916,8 +932,8 @@ function renderResult(){var box=document.getElementById('resBoxes'),e=document.g
  ORDER.forEach(function(p){if(!ST[p])return;var o=ST[p];
   if(o.rep)h+='<div class="rbox"><small>'+PIG[p].name+' ('+PIG[p].cname+')</small><b>'+o.m.toFixed(2)+' ± '+o.d.toFixed(2)+'</b><span>mean of '+o.n+' strips · graph slope '+o.slope.toFixed(2)+'</span>';
   else h+='<div class="rbox"><small>'+PIG[p].name+' ('+PIG[p].cname+')</small><b>'+o.m.toFixed(2)+'</b><span>'+(o.n===1?'single reading':(o.n===2?'mean of 2 strips':''))+' — run at least 3 '+(p==='ant'?'rose petal ':'')+'strips for a mean ± uncertainty</span>';
-  if(S.revealed){var act=S.rf[p],pe=Math.abs(o.m-act)/act*100,inside=Math.abs(o.m-act)<=o.d+0.005;
-   h+='<span>Actual: <b style="font-size:1rem">'+act.toFixed(2)+'</b> · '+(act<0.1?'difference '+Math.abs(o.m-act).toFixed(2)+' (a % error is not useful for a spot that barely moves)':'error '+pe.toFixed(1)+'%')+(o.rep?' · '+(inside?'✓ inside your range':'✗ outside your range'):'')+'</span>'}
+  if(S.revealed){var act=S.rf[p],mD=+o.m.toFixed(2),aD=+act.toFixed(2),pe=Math.abs(mD-aD)/aD*100,inside=Math.abs(mD-aD)<=+o.d.toFixed(2)+1e-9; // % error and verdict from the values shown on screen (2 d.p.)
+   h+='<span>Actual: <b style="font-size:1rem">'+act.toFixed(2)+'</b> · '+(act<0.1?'difference '+Math.abs(mD-aD).toFixed(2)+' (a % error is not useful for a spot that barely moves)':'error '+pe.toFixed(1)+'%')+(o.rep?' · '+(inside?'✓ inside your range':'✗ outside your range'):'')+'</span>'}
   h+='</div>'});
  box.innerHTML=h;
  e.textContent=S.revealed?'Actual values are this batch’s Rf values in the 9 : 1 solvent (they depend on the solvent mixture, paper and temperature).':'';
@@ -934,7 +950,7 @@ document.getElementById('safety').addEventListener('change',function(e){var i=e.
 document.getElementById('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
 var PTXT={p1:{a:'green chlorophyll',b:'orange-yellow carotene',c:'all the same distance'},p2:{a:'increase',b:'stay the same',c:'decrease'}};
 var EX=[
- {k:'e1',num:true,q:'Use your own Rf value for chlorophyll a. If the solvent front had travelled 15.0 cm from the baseline, how far from the baseline would the centre of the chlorophyll a band be?',
+ {k:'e1',num:true,q:'Use your own Rf value for chlorophyll a. On a strip like yours, if the solvent front had travelled 12.0 cm from the baseline (it stays below the clip at 13 cm), how far from the baseline would the centre of the chlorophyll a band be?',
   why:'Rf is fixed for a given solvent, paper and temperature, so x = Rf × y.'},
  {k:'e2',q:'Your Rf values for the same pigment differ a little from strip to strip. The main reason is…',o:{a:'Rf increases as the solvent travels farther',b:'the bands spread into broad patches, so their centres have to be judged by eye',c:'the least count of the ruler is 1 cm',d:'the pigments change colour as they move'},ans:'b',
   why:'Each band widens as it moves, so finding its centre is a judgement of about ±1–2 mm. Rf itself does not depend on how far the front travels, and the ruler reads to 0.1 cm.'},
@@ -942,7 +958,7 @@ var EX=[
   why:'In partition chromatography a substance moves according to how it divides itself between the moving solvent and the stationary water in the paper. Carotene is a hydrocarbon with no polar groups, so it divides almost entirely into the non-polar solvent. Chlorophyll is the most abundant pigment, but amount does not decide how far a pigment moves.'},
  {k:'e4',inv:true,q:'Investigate: develop a spinach strip in the 7 : 3 solvent (more acetone). Compared with the 9 : 1 solvent, the chlorophyll bands…',o:{a:'move farther up (larger Rf)',b:'move less (smaller Rf)',c:'have the same Rf',d:'stay on the baseline'},ans:'a',
   why:'More acetone makes the moving solvent more polar, so the polar chlorophylls dissolve in it more and are carried farther: their Rf increases. Carotene was already moving almost with the front, so it changes very little. Rf depends on the solvent.'}];
-function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){if(!ST||!ST.cha)return null;return Math.abs(parseFloat(a)-15*ST.cha.m)<=0.3}return a===x.ans}
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){if(!ST||!ST.cha)return null;return Math.abs(parseFloat(a)-12*ST.cha.m)<=0.25}return a===x.ans}
 function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var h='',n=0;
  if(!mainReady()||!ST){var k=goodRuns().filter(function(r){return r.sample==='spinach'}).length;body.innerHTML='<p class="locked">🔒 This opens after 3 correct spinach strips. Record your readings and press “Check my table”. You have '+k+' so far.</p>';document.getElementById('exPill').textContent='0 / 4';return}
  var top=ORDER.filter(function(p){return ST[p]})[0];
@@ -957,7 +973,7 @@ function renderExplain(){var body=document.getElementById('exBody');if(!body)ret
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="cm" aria-label="Distance in centimetres" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
   if(a&&r!==null&&!(x.inv&&!S.l2.inv)){
-   var extra='';if(x.num){var rr=r2(cha.m);extra=' With your Rf = '+rr.toFixed(2)+': x = '+rr.toFixed(2)+' × 15.0 = '+(Math.round(rr*1500)/100).toFixed(2)+' cm.'}
+   var extra='';if(x.num){var rr=r2(cha.m);extra=' With your Rf = '+rr.toFixed(2)+': x = '+rr.toFixed(2)+' × 12.0 = '+(Math.round(rr*1200)/100).toFixed(2)+' cm.'}
    if(x.inv&&STP&&STP.cha)extra=' Your own strips: chlorophyll a Rf '+cha.m.toFixed(2)+' (9 : 1) and '+STP.cha.m.toFixed(2)+' (7 : 3).';
    h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+x.why+extra+'</p>'}
   h+='</div>'});
