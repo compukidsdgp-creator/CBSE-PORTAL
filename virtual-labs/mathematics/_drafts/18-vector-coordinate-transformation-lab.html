@@ -136,6 +136,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
  #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
  #record img{width:48%;margin:1%;border:1px solid #bbb}
+ #record .gr{display:flex;gap:2%;align-items:flex-start}#record .gr figure{width:49%;margin:0}#record .gr figure img{width:100%;margin:0}#record .gr figcaption{font-size:9pt;margin-top:3pt;text-align:center}
  #record .lines{border-bottom:1px solid #aaa;height:18pt}
 }
 @media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small{font-size:12px}.sw input{width:22px;height:22px}}
@@ -454,7 +455,9 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 'use strict';
 /* ───────── model + state ───────── */
 var NS='http://www.w3.org/2000/svg',KEY='cbse-lab-vector-move';
-var LC=0.1,TOL=0.111,ATOL=1.05,U=20,LIM=9.35;      // least count (cm), allowed reading error (cm), protractor tolerance (°), drawing units per cm, edge of the usable sheet (cm)
+var LC=0.1,TOL=0.111,TOL0=0.06,ATOL=1.05,U=20,LIM=9.35;      // least count (cm), allowed reading error for pricked points that carry a ±0.03 cm offset (cm), allowed error for points that lie exactly on 0.1 cm lines (cm), protractor tolerance (°), drawing units per cm, edge of the usable sheet (cm)
+var EXACT={A0:1,B0:1,C0:1,O3:1};                     // the card's corners and the mark O′ sit exactly on 0.1 cm lines
+function tl(k){return EXACT[k]?TOL0:TOL}
 var QUIET=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 var CO=['A','B','C'],SD=[['A','B'],['B','C'],['C','A']];
 function $(i){return document.getElementById(i)}
@@ -682,7 +685,7 @@ $('fresh').onclick=function(){var b=this;if(V.busy)return;if(!b.dataset.sure){b.
 
 /* ───────── what the student's readings give ───────── */
 function val(k){var q=S.r[k];if(!q||q.g!=null)return null;var a=[num(q.x),num(q.y)];return isNaN(a[0])||isNaN(a[1])?null:a}
-function okP(k){var v=val(k),q=S.r[k];return !!v&&Math.abs(v[0]-q.t[0])<=TOL&&Math.abs(v[1]-q.t[1])<=TOL}
+function okP(k){var v=val(k),q=S.r[k],e=tl(k);return !!v&&Math.abs(v[0]-q.t[0])<=e&&Math.abs(v[1]-q.t[1])<=e}
 function okG(k){var q=S.r[k];return !!q&&Math.abs(Math.abs(num(q.g))-Math.abs(q.t))<=ATOL}
 function mvOk(n){return okP('A'+n)&&okP('B'+n)&&(n!=='3'||okG('g1'))}
 function t1all(){return ['A0','B0','A1','B1','A2','B2','A3','B3','g1'].every(function(k){return S.r[k]})}
@@ -723,13 +726,14 @@ function nums(){
 ['tb1','tb2','tb3','tb4'].forEach(function(b){$(b).addEventListener('input',function(e){var i=e.target,k=i.dataset.k,c=clean(i.value);i.classList.remove('good','bad');if(i.dataset.d)S.d[+i.dataset.d]=c;else if(S.r[k])S.r[k][i.dataset.c]=c;
   if(k)document.querySelectorAll('.obs input[data-k="'+k+'"][data-c="'+i.dataset.c+'"]').forEach(function(q){if(q!==i){q.value=c;q.classList.remove('good','bad')}});save();nums()})});
 $('dir').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!ready())return;S.dir=b.dataset.v;save();nums()});
-function whyC(v,t,n,o){if(isNaN(v))return n+' is not a number';if(Math.abs(v-t)<=TOL)return '';
- if(Math.abs(v+t)<=TOL)return n+' has the wrong sign';
- if(t<0&&Math.abs(v-(2*Math.ceil(t)-t))<=TOL)return n+' was counted the wrong way: on the negative side, count the small squares away from zero';
- if(Math.abs(Math.abs(v-t)-1)<=TOL)return n+' is about 1 cm out: check which thick line is next to the dot';
+function whyC(v,t,n,e){if(isNaN(v))return n+' is not a number';if(Math.abs(v-t)<=e)return '';
+ if(Math.abs(v+t)<=e)return n+' has the wrong sign';
+ if(t<0&&Math.abs(v-(2*Math.ceil(t)-t))<=e)return n+' was counted the wrong way: on the negative side, count the small squares away from zero';
+ if(Math.abs(Math.abs(v-t)-1)<=e)return n+' is about 1 cm out: check which thick line is next to the dot';
+ if(e<TOL&&Math.abs(v-t)<=TOL)return n+' is one small square out: this point lies exactly on a 0.1 cm line, so read the line it sits on';
  return n+' does not match the graph paper: find the thick line nearest to zero, then count the small squares'}
-function whyP(k){var q=S.r[k];if(!q)return 'not read yet';var x=num(q.x),y=num(q.y);if(Math.abs(x-q.t[1])<=TOL&&Math.abs(y-q.t[0])<=TOL&&Math.abs(q.t[0]-q.t[1])>.25)return 'x and y are interchanged';
- return [whyC(x,q.t[0],'x'),whyC(y,q.t[1],'y')].filter(Boolean).join('; ')}
+function whyP(k){var q=S.r[k],e=tl(k);if(!q)return 'not read yet';var x=num(q.x),y=num(q.y);if(Math.abs(x-q.t[1])<=e&&Math.abs(y-q.t[0])<=e&&Math.abs(q.t[0]-q.t[1])>.25)return 'x and y are interchanged';
+ return [whyC(x,q.t[0],'x',e),whyC(y,q.t[1],'y',e)].filter(Boolean).join('; ')}
 function whyD(i){var a=side(i,'0'),b=side(i,'m'),d=num(S.d[i]);if(!a||!b)return 'needs the corners '+SD[i].join(' and ')+' before and after';if(S.d[i]==='')return 'type a · a′ = a₁b₁ + a₂b₂';if(isNaN(d))return 'a · a′ is not a number';
  var v=dot(a,b);if(Math.abs(d-(a[0]*b[0]-a[1]*b[1]))<=.15)return 'you subtracted the products. a · a′ = a₁b₁ + a₂b₂';
  if(Math.abs(d+v)<=.15)return 'the sign of a · a′ is wrong';
@@ -737,7 +741,7 @@ function whyD(i){var a=side(i,'0'),b=side(i,'m'),d=num(S.d[i]);if(!a||!b)return 
  if(Math.abs(d-len(a)*len(b))<=.3)return 'that is |a||a′|. The scalar product is a₁b₁ + a₂b₂';
  return 'work out a · a′ again: ('+f1(a[0])+')('+f1(b[0])+') + ('+f1(a[1])+')('+f1(b[1])+')'}
 $('check').onclick=function(){var fb=[],nmv={'0':'Card','1':'Slide','2':'Fold','3':'Turn'};
- document.querySelectorAll('.obs input').forEach(function(i){var k=i.dataset.k,ok;if(i.dataset.d){if(S.d[+i.dataset.d]==='')return;ok=okD(+i.dataset.d)}else if(i.dataset.c==='g')ok=okG(k);else{var v=num(S.r[k][i.dataset.c]),t=S.r[k].t[i.dataset.c==='x'?0:1];ok=Math.abs(v-t)<=TOL}i.classList.toggle('good',ok);i.classList.toggle('bad',!ok)});
+ document.querySelectorAll('.obs input').forEach(function(i){var k=i.dataset.k,ok;if(i.dataset.d){if(S.d[+i.dataset.d]==='')return;ok=okD(+i.dataset.d)}else if(i.dataset.c==='g')ok=okG(k);else{var v=num(S.r[k][i.dataset.c]),t=S.r[k].t[i.dataset.c==='x'?0:1];ok=Math.abs(v-t)<=tl(k)}i.classList.toggle('good',ok);i.classList.toggle('bad',!ok)});
  ['0','1','2','3'].forEach(function(n){['A','B'].forEach(function(c){if(!okP(c+n))fb.push((S.r[c+n]?'✗ ':'')+'Table 1, '+nmv[n]+', corner '+c+': '+whyP(c+n)+'.')})});
  if(!okG('g1'))fb.push(S.r.g1?'✗ Table 1, Turn: the protractor reading is not right. Use the numbers counted from 0 on the positive x-axis, and count 1° for each small division.':'Table 1, Turn: the protractor is not read yet.');
  if(t1ok()||S.r.Am){if(S.r.C0&&!okP('C0')||!S.r.C0)fb.push((S.r.C0?'✗ ':'')+'Table 2, corner C before: '+whyP('C0')+'.');
@@ -754,28 +758,60 @@ function css(v){return PAPER?LIGHT[v]:getComputedStyle(document.documentElement)
 function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=Math.max(PAPER?2:1,window.devicePixelRatio||1),w=Math.max(250,r.width||480);c.width=c.height=w*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,w);if(PAPER){x.fillStyle='#fff';x.fillRect(0,0,w,w)}return {x:x,w:w}}
 function grid(g){var x=g.x,w=g.w,m=10,s=(w-8)/(2*m),i;x.lineWidth=1;function P(a){return [w/2+a[0]*s,w/2-a[1]*s]}
  for(i=-m;i<=m;i++){x.strokeStyle=i?css('--border'):css('--text');x.lineWidth=i?(i%5?.6:1.1):1.4;x.beginPath();x.moveTo(P([i,0])[0],4);x.lineTo(P([i,0])[0],w-4);x.moveTo(4,P([0,i])[1]);x.lineTo(w-4,P([0,i])[1]);x.stroke()}
- x.fillStyle=css('--muted');x.font='12px Inter, sans-serif';[-5,5].forEach(function(v){x.textAlign='center';x.fillText(mi(v),P([v,0])[0],P([0,0])[1]+14);x.textAlign='right';x.fillText(mi(v),P([0,0])[0]-4,P([0,v])[1]+4)});
- x.font='italic 700 13px Inter, sans-serif';x.textAlign='right';x.fillText('x (cm)',w-6,w/2-6);x.textAlign='left';x.fillText('y (cm)',w/2+6,15);P.s=s;return P}
-function halo(x,t,p,c,al){x.font='700 13px Inter, sans-serif';x.textAlign=al||'center';x.lineWidth=4;x.lineJoin='round';x.strokeStyle=PAPER?'#fff':css('--card')||'#fff';x.strokeText(t,p[0],p[1]);x.fillStyle=c;x.fillText(t,p[0],p[1])}
+ P.s=s;return P}
+/* labels: each one takes the free spot nearest its first choice, clear of other labels, tick numbers, axis titles and drawn lines */
+function tbox(x,t,c,f){x.font=f;var w=x.measureText(t).width,h=parseFloat(/(\d+(\.\d+)?)px/.exec(f)[1]),al=c[2]||'center',l=al==='center'?c[0]-w/2:al==='right'?c[0]-w:c[0];return [l-3,c[1]-h*.82-2,l+w+3,c[1]+h*.24+2]}
+function ovl(a,b){var w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return w>0&&h>0?w*h:0}
+function segIn(r,q){var n=Math.max(2,Math.ceil(Math.hypot(q[2]-q[0],q[3]-q[1])/2)),k=0,i,u,px,py;for(i=0;i<=n;i++){u=i/n;px=q[0]+(q[2]-q[0])*u;py=q[1]+(q[3]-q[1])*u;if(px>r[0]&&px<r[2]&&py>r[1]&&py<r[3])k++}return k}
+function pick(g,L,boxes,segs){var best=null;L.cands.forEach(function(c,i){var r=tbox(g.x,L.t,c,L.f),cost=i*.5;
+  if(r[0]<1||r[1]<1||r[2]>g.w-1||r[3]>g.w-1)cost+=1e6;
+  var rp=[r[0]-5,r[1]-4,r[2]+5,r[3]+4];boxes.forEach(function(b){cost+=ovl(r,b)*20+ovl(rp,b)*2});segs.forEach(function(q){cost+=segIn(r,q)*30});
+  if(!best||cost<best.cost)best={cost:cost,c:c,r:r}});
+ boxes.push(best.r);L.at=best.c;L.box=best.r;return L}
+function put(g,L){var x=g.x,c=L.at;x.font=L.f;x.textAlign=c[2]||'center';x.lineWidth=4;x.lineJoin='round';x.strokeStyle=PAPER?'#fff':css('--card')||'#fff';x.strokeText(L.t,c[0],c[1]);x.fillStyle=L.c;x.fillText(L.t,c[0],c[1])}
+function axisL(g,P){var w=g.w,o=P([0,0]),m=css('--muted'),tx=css('--text'),F='12px Inter, sans-serif',A='italic 700 13px Inter, sans-serif',L=[];
+ [-5,5].forEach(function(v){var p=P([v,0]),q=P([0,v]);
+  L.push({t:mi(v),f:F,c:m,cands:[[p[0],o[1]+15],[p[0],o[1]-6],[p[0]+13,o[1]+15],[p[0]-13,o[1]+15],[p[0]+13,o[1]-6],[p[0]-13,o[1]-6]]});
+  L.push({t:mi(v),f:F,c:m,cands:[[o[0]-5,q[1]+4,'right'],[o[0]+5,q[1]+4,'left'],[o[0]-5,q[1]+17,'right'],[o[0]-5,q[1]-9,'right'],[o[0]+5,q[1]+17,'left'],[o[0]+5,q[1]-9,'left']]})});
+ L.push({t:'x (cm)',f:A,c:tx,cands:[[w-6,o[1]-6,'right'],[w-6,o[1]+17,'right'],[w-60,o[1]-6,'right'],[w-60,o[1]+17,'right']]});
+ L.push({t:'y (cm)',f:A,c:tx,cands:[[o[0]+6,16,'left'],[o[0]-6,16,'right'],[o[0]+6,46,'left'],[o[0]-6,46,'right']]});
+ return L}
+/* content labels avoid the first-choice spots of the axis labels; the axis labels then avoid the content and the lines, and are drawn last with a halo */
+function labelAll(g,P,C,segs,extra){var AX=axisL(g,P),boxes=AX.map(function(l){return tbox(g.x,l.t,l.cands[0],l.f)}).concat(extra||[]),own=(extra||[]).slice();
+ C.forEach(function(l){pick(g,l,boxes,segs);own.push(l.box)});
+ AX.forEach(function(l){pick(g,l,own,segs)});
+ C.forEach(function(l){put(g,l)});AX.forEach(function(l){put(g,l)});return C.concat(AX)}
 function arrow(x,a,b,c){var t=Math.atan2(b[1]-a[1],b[0]-a[0]);x.strokeStyle=x.fillStyle=c;x.lineWidth=2.6;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0]-7*Math.cos(t),b[1]-7*Math.sin(t));x.stroke();x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b[0]-12*Math.cos(t-.4),b[1]-12*Math.sin(t-.4));x.lineTo(b[0]-12*Math.cos(t+.4),b[1]-12*Math.sin(t+.4));x.fill()}
 function empty(g,t){g.x.fillStyle=css('--muted');g.x.font='14px Inter, sans-serif';g.x.textAlign='center';t.split('|').forEach(function(s,i){g.x.fillText(s,g.w/2,g.w/2+i*20-8)})}
+function cols(){var lt=css('--text')==='#1a1a1a';return {bl:lt?'#1f5596':'#7fb0ee',or:lt?'#a8431a':'#f4a56c',gr:lt?'#14604c':'#4cc2a4'}}
+function vlab(t,c,o,T){var d=[T[0]-o[0],T[1]-o[1]],l=Math.hypot(d[0],d[1])||1,u=[d[0]/l,d[1]/l],n=[-u[1],u[0]],out=[];
+ [[14,0],[14,16],[14,-16],[-22,17],[-22,-17],[14,30],[14,-30],[-50,17],[-50,-17],[-80,17],[-80,-17]].forEach(function(k){out.push([T[0]+u[0]*k[0]+n[0]*k[1],T[1]+u[1]*k[0]+n[1]*k[1]+5])});
+ return {t:t,f:'700 14px Inter, sans-serif',c:c,cands:out}}
+function drawG1(g,a,q,h){var x=g.x,P=grid(g),C=cols(),o=P([0,0]),r=2.2*P.s,s=Math.atan2(a[1],a[0]),cw=crs(a,q)>0,e=s+(cw?1:-1)*h.t*Math.PI/180,A=P(a),B=P(q);
+ x.globalAlpha=.25;x.fillStyle=css('--gold');x.beginPath();x.moveTo(o[0],o[1]);x.arc(o[0],o[1],r,-s,-e,cw);x.closePath();x.fill();x.globalAlpha=1;
+ arrow(x,o,A,C.bl);arrow(x,o,B,C.or);
+ var md=(s+e)/2,tc=[];[0,.22,-.22,.42,-.42].forEach(function(dm){[r+24,r+44,r+68].forEach(function(R){tc.push([o[0]+Math.cos(md+dm)*R,o[1]-Math.sin(md+dm)*R+5,'center',R*10+Math.abs(dm)])})});
+ tc.sort(function(p,q){return p[3]-q[3]});tc=tc.map(function(c){return c.slice(0,3)});
+ return labelAll(g,P,[vlab('a',C.bl,o,A),vlab('a′',C.or,o,B),{t:'θ = '+f1(h.t)+'°',f:'700 13px Inter, sans-serif',c:css('--text'),cands:tc}],[[o[0],o[1],A[0],A[1]],[o[0],o[1],B[0],B[1]]])}
+function drawG2(g,T0,T1,T2,RD){var x=g.x,P=grid(g),C=cols(),segs=[],boxes=[],L=[],tc=css('--text');
+ [[T0,C.bl,[]],[T1,C.gr,[6,5]],[T2,C.or,[]]].forEach(function(z){x.setLineDash(z[2]);x.strokeStyle=z[1];x.lineWidth=2;x.beginPath();z[0].forEach(function(p,j){var w=P(p);j?x.lineTo(w[0],w[1]):x.moveTo(w[0],w[1]);var v=P(z[0][(j+1)%3]);segs.push([w[0],w[1],v[0],v[1]])});x.closePath();x.stroke();x.setLineDash([])});
+ RD.forEach(function(p){var w=P(p);x.strokeStyle=tc;x.lineWidth=1.8;x.beginPath();x.moveTo(w[0]-6,w[1]-6);x.lineTo(w[0]+6,w[1]+6);x.moveTo(w[0]+6,w[1]-6);x.lineTo(w[0]-6,w[1]+6);x.stroke();boxes.push([w[0]-7,w[1]-7,w[0]+7,w[1]+7])});
+ [[T0,C.bl,''],[T1,C.gr,'₁'],[T2,C.or,'′']].forEach(function(z){var c=cen(z[0]);z[0].forEach(function(p,j){var d=minus(p,c),l=len(d)||1,u=[d[0]/l,d[1]/l],cs=[];
+   [[.75,0],[.75,35],[.75,-35],[1.1,0],[.75,70],[.75,-70],[1.1,35],[1.1,-35],[.75,110],[.75,-110],[1.1,70],[1.1,-70],[.75,180]].forEach(function(k){var v=rot(u,k[1]),w=P([p[0]+v[0]*k[0],p[1]+v[1]*k[0]]);cs.push([w[0],w[1]+5])});
+   L.push({t:CO[j]+z[2],f:'700 13px Inter, sans-serif',c:z[1],cands:cs})})});
+ labelAll(g,P,L,segs,boxes);
+ return Math.max.apply(null,RD.map(function(p,j){return len(minus(p,T2[j]))}))}
 function graphs(){
- var g1=canvas('g1'),g2=canvas('g2'),lt=css('--text')==='#1a1a1a',bl=lt?'#1f5596':'#7fb0ee',or=lt?'#a8431a':'#f4a56c',gr=lt?'#14604c':'#4cc2a4',x,P,b=$('gsel'),i=V.gs;
+ var g1=canvas('g1'),g2=canvas('g2'),b=$('gsel'),i=V.gs;
  b.innerHTML='';SD.forEach(function(s,j){var e=document.createElement('button');e.type='button';e.textContent='Side '+s.join('');e.className=j===i?'on':'';e.setAttribute('aria-pressed',j===i);e.onclick=function(){V.gs=j;graphs();b.querySelector('.on').focus({preventScroll:true})};b.appendChild(e)});
  var a=side(i,'0'),q=side(i,'m'),h=th(i);
  if(!okS(i))empty(g1,'Needs correct readings and the scalar|product for side '+SD[i].join(''));
- else{x=g1.x;P=grid(g1);var o=P([0,0]),r=2.2*P.s,s=Math.atan2(a[1],a[0]),e=s+(crs(a,q)>0?1:-1)*h.t*Math.PI/180;
-  x.globalAlpha=.25;x.fillStyle=css('--gold');x.beginPath();x.moveTo(o[0],o[1]);x.arc(o[0],o[1],r,-s,-e,crs(a,q)>0);x.closePath();x.fill();x.globalAlpha=1;
-  arrow(x,o,P(a),bl);arrow(x,o,P(q),or);var A=P([a[0]*1.12,a[1]*1.12]),B=P([q[0]*1.12,q[1]*1.12]);var cl=function(w){return [Math.max(16,Math.min(g1.w-16,w[0])),Math.max(18,Math.min(g1.w-10,w[1]+5))]};halo(x,'a',cl(A),bl);halo(x,'a′',cl(B),or);
-  var md=(s+e)/2;halo(x,'θ = '+f1(h.t)+'°',[o[0]+Math.cos(md)*(r+30),o[1]-Math.sin(md)*(r+16)+5],css('--text'));
+ else{drawG1(g1,a,q,h);
   $('g1cap').innerHTML='<b>Side '+SD[i].join('')+', before and after.</b> a = '+vec(a)+' and a′ = '+vec(q)+', drawn from the same point. cos θ = '+mi(S.d[i])+' / ('+f2(len(a))+' × '+f2(len(q))+') = '+f3(h.c)+'.'}
  var m=tMean(),t=thMean();
  if(!t3ok()||!m)empty(g2,'Needs all three sides and the|direction from Step 2');
- else{x=g2.x;P=grid(g2);var T0=CO.map(function(c){return val(c+'0')}),T1=T0.map(function(p){return rot(p,t.s)}),T2=T1.map(function(p){return plus(p,[m.x,m.y])}),RD=CO.map(function(c){return val(c+'m')});
-  [[T0,bl,[]],[T1,gr,[6,5]],[T2,or,[]]].forEach(function(z){x.setLineDash(z[2]);x.strokeStyle=z[1];x.lineWidth=2;x.beginPath();z[0].forEach(function(p,j){var w=P(p);j?x.lineTo(w[0],w[1]):x.moveTo(w[0],w[1])});x.closePath();x.stroke();x.setLineDash([])});
-  var tc=css('--text');RD.forEach(function(p){var w=P(p);x.strokeStyle=tc;x.lineWidth=1.8;x.beginPath();x.moveTo(w[0]-6,w[1]-6);x.lineTo(w[0]+6,w[1]+6);x.moveTo(w[0]+6,w[1]-6);x.lineTo(w[0]-6,w[1]+6);x.stroke()});
-  [[T0,bl,''],[T1,gr,'₁'],[T2,or,'′']].forEach(function(z){var c=cen(z[0]);z[0].forEach(function(p,j){var d=minus(p,c),l=len(d),w=P([p[0]+d[0]/l*.8,p[1]+d[1]/l*.8]);halo(x,CO[j]+z[2],[Math.max(14,Math.min(g2.w-14,w[0])),Math.max(16,Math.min(g2.w-8,w[1]+5))],z[1])})});
-  var gap=Math.max.apply(null,RD.map(function(p,j){return len(minus(p,T2[j]))}));
+ else{var T0=CO.map(function(c){return val(c+'0')}),T1=T0.map(function(p){return rot(p,t.s)}),T2=T1.map(function(p){return plus(p,[m.x,m.y])}),RD=CO.map(function(c){return val(c+'m')});
+  var gap=drawG2(g2,T0,T1,T2,RD);
   $('g2cap').innerHTML='<b>Testing your θ and t.</b> ABC is the card before the move. A₁B₁C₁ (dashes) is ABC after your turn. A′B′C′ is that triangle after your shift. The crosses are the points you read. The largest gap between a cross and its corner is '+f2(gap)+' cm.'}}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(graphs,150)});
 if(DARK&&DARK.addEventListener)DARK.addEventListener('change',function(){graphs()});
@@ -808,8 +844,11 @@ var EX=[
  {k:'e2',q:'The three sides may give slightly different values of θ. The main reason is…',o:{a:'the three sides were turned through different angles',b:'the shift changed the angle a little for each side',c:'every coordinate is read only to 0.1 cm, so the ends of each side may be slightly out',d:'the scalar product gives only an approximate angle'},ans:'c',why:'The card is stiff, so all its sides turn together, and the shift does not change any side vector. The formula is exact. Only the readings carry errors, and they tilt each side by a different small amount.'},
  {k:'e3',q:'You folded the tracing along the x-axis. Could you put the tracing in that position with only turns and slides, without lifting it off the sheet?',o:{a:'yes, a turn of 180° does the same thing',b:'no, because the fold changes the order A → B → C from anticlockwise to clockwise',c:'no, because the fold changes the lengths of the sides',d:'yes, a slide downwards does the same thing'},ans:'b',why:'Turns and slides keep the letters running the same way round the card. A fold turns the paper over and reverses them. The side lengths stay the same in all three moves, as your column for the length of AB shows.'},
  {k:'e4',inv:true,q:'Investigate: the same slide and the same turn were used, but the slide came first. Why did the tracing miss the second card?',o:{a:'the angle of the turn became different',b:'the sides became longer during the slide',c:'the order of two moves never matters, so it was only a reading error',d:'the slide happened before the turn, so the shift vector was turned through θ as well'},ans:'d',why:'Turn first: p′ = Rp + t. Slide first: p′ = R(p + t) = Rp + Rt, where R is the matrix of the turn. The shift becomes Rt. It has the same length as t but a different direction.'}];
-function e1state(){if(!S.l2.e1)return null;var v=num(S.l2.e1),a=thMean(),m=tMean(),r=a.s*Math.PI/180,w=4*Math.cos(r)+m.x,ok=Math.abs(v-w)<=.15,z=function(q){return Math.abs(v-q)<=.15};
- return {ok:ok,why:ok?'x = 4 cos θ − 0 × sin θ + t₁ = 4 × '+mi(f3(Math.cos(r)))+' '+(m.x<0?'− ':'+ ')+f1(Math.abs(m.x))+' = '+f1(w)+' cm.':z(4*Math.cos(r))?'That is the x-coordinate after the turn only. Now add the î component of t.':z(4*Math.sin(r)+m.y)?'That is the y-coordinate. For x use x cos θ − y sin θ, then add the î component of t.':z(4*Math.sin(r)+m.x)||z(-4*Math.sin(r)+m.x)?'You used sin θ in place of cos θ. Here x = 4 and y = 0, so x cos θ − y sin θ = 4 cos θ.':z(4+m.x)?'That is the slide only. Turn D about O first, then add t.':z(4*Math.cos(a.s)+m.x)?'Your calculator is in radian mode. Change it to degrees.':'First turn D: x₁ = 4 cos θ − 0 × sin θ. Then add the î component of your t.'}}
+function br(v,f){return v<0?'('+f(v)+')':f(v)}
+function e1state(){if(!S.l2.e1)return null;var v=num(S.l2.e1),a=thMean(),m=tMean(),r=a.s*Math.PI/180,
+  hd=rd(a.s,1),c=rd(Math.cos(hd*Math.PI/180),3),t1=rd(m.x,1),pr=rd(4*c,3),sm=rd(pr+t1,3),w=rd(sm,1),   // built only from the rounded values the student sees
+  ok=Math.abs(v-w)<=.15||Math.abs(v-(4*Math.cos(r)+m.x))<=.15,z=function(q){return Math.abs(v-q)<=.15};
+ return {ok:ok,why:ok?'Your turn is '+f1(Math.abs(hd))+'° '+dirW(hd)+', so θ = '+f1(hd)+'° and cos θ = '+f3(c)+'. With t₁ = '+f1(t1)+': x = 4 cos θ − 0 × sin θ + t₁ = 4 × '+br(c,f3)+' + '+br(t1,f1)+' = '+f3(pr)+' '+(t1<0?'− ':'+ ')+f1(Math.abs(t1))+' = '+f3(sm)+' ≈ '+f1(w)+' cm.':z(4*Math.cos(r))?'That is the x-coordinate after the turn only. Now add the î component of t.':z(4*Math.sin(r)+m.y)?'That is the y-coordinate. For x use x cos θ − y sin θ, then add the î component of t.':z(4*Math.sin(r)+m.x)||z(-4*Math.sin(r)+m.x)?'You used sin θ in place of cos θ. Here x = 4 and y = 0, so x cos θ − y sin θ = 4 cos θ.':z(4+m.x)?'That is the slide only. Turn D about O first, then add t.':z(4*Math.cos(a.s)+m.x)?'Your calculator is in radian mode. Change it to degrees.':'First turn D: x₁ = 4 cos θ − 0 × sin θ. Then add the î component of your t.'}}
 function explain(){var b=$('exBody'),n=0,h='';
  if(!complete()){b.innerHTML='<p class="locked">🔒 This opens when your tables are complete and correct. So far: '+['0','1','2','3'].filter(mvOk).length+' / 4 rows of Table 1, '+[0,1,2].filter(okS).length+' / 3 sides in Table 3, '+(s3ok()?'tracing check done.':'tracing check not done.')+'</p>';$('exPill').textContent='0 / 4';return}
  var s0=side(0,'0'),s1=side(0,'1'),v=thMean().v;
@@ -844,7 +883,7 @@ var VIVA=[
 $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
 
 /* ───────── printable record ───────── */
-function buildRecord(){PAPER=true;var img='';graphs();if(t3ok())try{img='<img src="'+$('g1').toDataURL()+'" alt="A side vector before and after the move"><img src="'+$('g2').toDataURL()+'" alt="The card before the move, after the turn and after the shift">'}catch(e){}PAPER=false;graphs();
+function buildRecord(){PAPER=true;var img='';graphs();if(t3ok())try{var gi=V.gs,ga=side(gi,'0'),gq=side(gi,'m'),gh=th(gi);img='<figure><img src="'+$('g1').toDataURL()+'" alt="Side '+SD[gi].join('')+' before and after the move"><figcaption>Graph 1. Side '+SD[gi].join('')+', before and after the move, drawn from one point: a = '+vec(ga)+', a′ = '+vec(gq)+', θ = '+f1(gh.t)+'°.</figcaption></figure><figure><img src="'+$('g2').toDataURL()+'" alt="The card before the move, after the turn and after the shift"><figcaption>Graph 2. ABC before the move, A₁B₁C₁ after the turn θ, A′B′C′ after the shift t. Crosses: the corners read after the move.</figcaption></figure>'}catch(e){}PAPER=false;graphs();
  var G=function(i){var t=$(i).textContent;return t==='—'?'________':t},R=function(k){var q=S.r[k];return q?'('+mi(clean(q.x))+', '+mi(clean(q.y))+')':''},cell=function(b,i){return [].map.call(row(b,i),function(t){return t.textContent==='–'?'':t.textContent})};
  var r1=['Card (start)','Slide','Fold','Turn'].map(function(n,i){var c=cell('tb1',i);return '<tr><td>'+n+(n==='Turn'&&S.r.g1?' (protractor '+mi(clean(S.r.g1.g))+'°)':'')+'</td><td>'+R('A'+i)+'</td><td>'+R('B'+i)+'</td><td>'+c.join('</td><td>')+'</td></tr>'}).join('');
  var r2=CO.map(function(c,i){return '<tr><td>'+c+'</td><td>'+R(c+'0')+'</td><td>'+R(c+'m')+'</td><td>'+cell('tb2',i).join('</td><td>')+'</td></tr>'}).join('');
@@ -865,7 +904,7 @@ $('print').onclick=function(){buildRecord();window.print()};
 window.addEventListener('beforeprint',buildRecord);
 
 /* ───────── start ───────── */
-if(/[?&]debug/.test(location.search))window.__lab={get S(){return S},V:V,truth:truth,complete:complete,fresh:fresh,rot:rot,thMean:thMean,tMean:tMean,draw:draw};
+if(/[?&]debug/.test(location.search))window.__lab={get S(){return S},V:V,drawG1:drawG1,drawG2:drawG2,canvas:canvas,ang:ang,dot:dot,len:len,buildRecord:buildRecord,truth:truth,complete:complete,fresh:fresh,rot:rot,thMean:thMean,tMean:tMean,draw:draw};
 nudges();save();setMode(1);tables();paintB4();
 })();
 </script>
