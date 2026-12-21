@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#000}
+body{width:1920px;height:1080px;overflow:hidden;background:#07172b;font-family:'Inter Display',Inter,sans-serif}
+#bg{position:absolute;inset:0;background:radial-gradient(1100px 700px at 50% 52%,#123a66 0%,#07172b 62%)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(#f2b5441a 2px,transparent 2px),linear-gradient(90deg,#f2b5441a 2px,transparent 2px);background-size:96px 96px;background-position:center}
+#sweep{position:absolute;top:0;bottom:0;width:340px;background:linear-gradient(90deg,transparent,#f2b5443a,transparent);filter:blur(6px)}
+#mark{position:absolute;left:50%;top:360px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 28px #f2b54466)}
+#word{position:absolute;left:0;right:0;top:640px;text-align:center;font:900 132px 'Inter Display';letter-spacing:-3px;color:#fff}
+#word i{font-style:normal;color:#f2b544}
+#tag{position:absolute;left:0;right:0;top:812px;text-align:center;font:700 40px 'Inter Display';letter-spacing:6px;color:#bcd0ea}
+#tag b{color:#f2b544;font-weight:700}
+#url{position:absolute;left:0;right:0;top:890px;text-align:center;font:600 30px Inter;color:#7f98ba;letter-spacing:1px}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+<div id="bg"></div><div id="grid"></div><div id="sweep"></div>
+<svg id="mark" width="440" height="440" viewBox="0 0 360 360">
+ <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e09a1a"/></linearGradient></defs>
+ <circle id="ring" cx="180" cy="180" r="150" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="943" stroke-dashoffset="943" transform="rotate(-90 180 180)"/>
+ <g id="opts" font-family="Inter Display" font-weight="900" font-size="34">
+  <g class="o"><rect x="78" y="86" width="204" height="44" rx="22" fill="#163d6b"/><circle cx="104" cy="108" r="12" fill="none" stroke="#7f98ba" stroke-width="4"/><rect x="128" y="102" width="120" height="12" rx="6" fill="#2b5687"/></g>
+  <g class="o"><rect x="78" y="146" width="204" height="44" rx="22" fill="#163d6b"/><circle cx="104" cy="168" r="12" fill="none" stroke="#7f98ba" stroke-width="4"/><rect x="128" y="162" width="96" height="12" rx="6" fill="#2b5687"/></g>
+  <g class="o" id="right"><rect id="rbox" x="78" y="206" width="204" height="44" rx="22" fill="#163d6b"/><circle id="rdot" cx="104" cy="228" r="12" fill="none" stroke="#7f98ba" stroke-width="4"/><rect x="128" y="222" width="136" height="12" rx="6" fill="#2b5687"/></g>
+ </g>
+ <path id="tick" d="M190 300 L222 330 L292 250" fill="none" stroke="#f2b544" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="160" stroke-dashoffset="160"/>
+</svg>
+<div id="word">cbse<i>mock</i></div>
+<div id="tag">FREE <b>CBSE</b> · <b>JEE</b> · <b>NEET</b> PRACTICE</div>
+<div id="url">cbsemock.org.in</div>
+<script>
+const $=s=>document.querySelector(s), cl=x=>Math.max(0,Math.min(1,x)), e=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const D=4.6; window.__D=D;
+window.seek=function(t){
+  const p=(a,b)=>cl((t-a)/(b-a));
+  $('#grid').style.opacity=0.2+0.8*e(p(0,1.2)); $('#grid').style.transform=`scale(${1.15-0.15*e(p(0,1.6))})`;
+  $('#sweep').style.left=(-400+2700*e(p(0.1,1.5)))+'px'; $('#sweep').style.opacity=1-p(1.3,1.6);
+  $('#ring').style.strokeDashoffset=943*(1-e(p(0.15,1.25)));
+  document.querySelectorAll('.o').forEach((o,i)=>{const q=e(p(0.45+i*0.12,0.85+i*0.12));o.style.opacity=q;o.style.transform=`translateX(${(1-q)*-40}px)`});
+  const r=p(1.35,1.6); $('#rbox').setAttribute('fill', r>0?'#1f7a52':'#163d6b'); $('#rdot').setAttribute('fill', r>0?'#f2b544':'none'); $('#rdot').setAttribute('stroke', r>0?'#f2b544':'#7f98ba');
+  $('#tick').style.strokeDashoffset=160*(1-e(p(1.45,1.85)));
+  const m=eb(p(0,0.7)); $('#mark').style.transform=`translate(-50%,-50%) scale(${0.6+0.4*m})`; $('#mark').style.opacity=p(0,0.25);
+  const w=e(p(1.8,2.35)); $('#word').style.opacity=w; $('#word').style.transform=`translateY(${(1-w)*30}px)`; $('#word').style.letterSpacing=(-3+10*(1-w))+'px';
+  const g=e(p(2.25,2.7)); $('#tag').style.opacity=g; $('#tag').style.transform=`translateY(${(1-g)*20}px)`;
+  $('#url').style.opacity=e(p(2.6,3.0));
+  document.body.style.opacity=1-e(p(4.15,4.6));
+};
+seek(0);
+</script>
+<script src="/share-fab.js" defer></script>
+</body></html>
