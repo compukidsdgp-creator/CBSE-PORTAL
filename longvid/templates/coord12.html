@@ -1,0 +1,252 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">7</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from this one chapter</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">chloro, cyano</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">chlorido, cyanido ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">tetraamine</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">tetraammine ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">CN of [Co(en)₃]³⁺ = 3</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">CN = 6 ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="वर्नर">Werner</span><span data-s="1" data-w="वी-बी-टी">VBT</span><span data-s="1" data-w="सी-एफ़-टी">CFT</span><span data-s="1" data-w="मैग्नेटिक">Magnetic moment</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Chemistry · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Coordination<br>Compounds</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g stroke="#f2b544" stroke-width="5" fill="none" opacity=".9">
+   <line x1="260" y1="260" x2="260" y2="60"/><line x1="260" y1="260" x2="260" y2="460"/>
+   <line x1="260" y1="260" x2="80" y2="200"/><line x1="260" y1="260" x2="440" y2="320"/>
+   <line x1="260" y1="260" x2="150" y2="380"/><line x1="260" y1="260" x2="370" y2="140"/>
+  </g>
+  <circle cx="260" cy="260" r="62" fill="#f2b544"/><text x="260" y="276" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="46" fill="#14213a">Co</text>
+  <g fill="#6aa8ff"><circle cx="260" cy="60" r="34"/><circle cx="260" cy="460" r="34"/><circle cx="80" cy="200" r="34"/><circle cx="440" cy="320" r="34"/><circle cx="150" cy="380" r="34"/><circle cx="370" cy="140" r="34"/></g>
+  <g font-family="Poppins" font-weight="700" font-size="22" fill="#0c1d33" text-anchor="middle"><text x="260" y="68">NH₃</text><text x="260" y="468">NH₃</text><text x="80" y="208">NH₃</text><text x="440" y="328">NH₃</text><text x="150" y="388">NH₃</text><text x="370" y="148">NH₃</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Coordination Compounds · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Werner</span>One mole each of <span class="mk" data-s="0" data-fx="mark" data-w="छह, पाँच">CoCl₃·6NH₃, CoCl₃·5NH₃ and CoCl₃·4NH₃</span> gives <b class="mk" data-s="0" data-fx="mark" data-w="तीन, दो और एक">3, 2 and 1 mole of AgCl</b> with excess AgNO₃. Write their structural formulas and the number of ions each gives in solution.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write the three structural formulas yourself</div>
+ <div class="sol">
+  <div class="key" data-s="2"><span class="mk" data-s="2" data-fx="mark" data-w="सिल्वर नाइट्रेट">AgNO₃</span> precipitates <b class="mk" data-s="2" data-fx="mark" data-w="बाहर हैं">only the Cl⁻ outside</b> the <span class="mk" data-s="2" data-fx="mark" data-w="कोऑर्डिनेशन स्फ़ीयर">coordination sphere [ ]</span>. Cl⁻ <span class="mk" data-s="2" data-fx="mark" data-w="अंदर वाले">inside the bracket stays bound</span>.</div>
+  <table>
+   <tr data-s="3"><th>Compound</th><th>Structural formula</th><th>Ions in solution</th><th>AgCl</th></tr>
+   <tr data-s="3" data-d=".4"><td>CoCl₃·6NH₃</td><td>[Co(NH₃)₆]Cl₃ → [Co(NH₃)₆]³⁺ + 3Cl⁻</td><td class="big" data-s="3" data-w="चार आयन" data-fx="pop">4</td><td class="big" data-s="3" data-w="तीन मोल" data-fx="pop">3 mol</td></tr>
+   <tr data-s="4"><td>CoCl₃·5NH₃</td><td>[CoCl(NH₃)₅]Cl₂ → [CoCl(NH₃)₅]²⁺ + 2Cl⁻</td><td class="big" data-s="4" data-w="तीन आयन" data-fx="pop">3</td><td class="big" data-s="4" data-w="दो मोल" data-fx="pop">2 mol</td></tr>
+   <tr data-s="5"><td>CoCl₃·4NH₃</td><td>[CoCl₂(NH₃)₄]Cl → [CoCl₂(NH₃)₄]⁺ + Cl⁻</td><td class="big" data-s="5" data-w="दो आयन" data-fx="pop">2</td><td class="big" data-s="5" data-w="एक मोल" data-fx="pop">1 mol</td></tr>
+  </table>
+  <div class="res" data-s="6">Coordination number of Co³⁺ stays <span class="mk" data-s="6" data-fx="mark" data-w="छह ही">6</span> in all three.</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Coordination Compounds · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">VBT</span>Using valence bond theory, compare <b class="mk" data-s="0" data-fx="mark" data-w="हेक्साऐम्मीन">[Co(NH₃)₆]³⁺</b> and <b class="mk" data-s="0" data-fx="mark" data-w="हेक्साफ़्लोरिडो">[CoF₆]³⁻</b> for hybridisation, shape, magnetic behaviour and type of complex. Calculate μ for [CoF₆]³⁻. (Co, Z = 27)</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: Co is <span class="mk" data-s="1" data-fx="mark" data-w="थ्री प्लस">+3 in both</span> — so why is [CoF₆]³⁻ <span class="mk" data-s="1" data-fx="mark" data-w="पैरामैग्नेटिक क्यों">paramagnetic</span>?</div>
+ <div class="line" data-s="2" style="margin-top:30px;font-size:35px">Co³⁺ = [Ar] <span class="mk" data-s="2" data-fx="mark" data-w="छह इलेक्ट्रॉन">3d⁶</span> &nbsp;·&nbsp; free ion: <b style="color:var(--gold)" data-s="2" data-w="चार अयुग्मित" data-fx="pop">4 unpaired electrons</b></div>
+ <div class="cols">
+  <div class="col" data-s="3"><h3>[Co(NH₃)₆]³⁺ <span class="flab s" data-s="3" data-w="स्ट्रॉन्ग फ़ील्ड" data-fx="pop">STRONG FIELD</span></h3>
+   <div class="orbs"><span class="lab">3d</span><div class="o" data-s="3" data-w="छहों" data-fx="pop">⇅</div><div class="o" data-s="3" data-w="छहों" data-d=".4" data-fx="pop">⇅</div><div class="o" data-s="3" data-w="तीन ऑर्बिटल" data-fx="pop">⇅</div><div class="o h" data-s="3" data-w="खाली" data-fx="pulse">×</div><div class="o h" data-s="3" data-w="खाली" data-d=".3" data-fx="pulse">×</div><div class="gapx"></div><span class="lab">4s</span><div class="o h">×</div><div class="gapx"></div><span class="lab">4p</span><div class="o h">×</div><div class="o h">×</div><div class="o h">×</div></div>
+   <div data-s="4"><span class="chip y" data-s="4" data-w="डी-टू" data-fx="pop">d²sp³</span><span class="chip" data-s="4" data-w="अष्टफलकीय" data-fx="pop">octahedral</span><span class="chip" data-s="4" data-w="इनर" data-fx="pop">inner orbital · low spin</span><span class="chip g glw" data-s="4" data-w="डायामैग्नेटिक" data-fx="glow">diamagnetic · μ = 0</span></div>
+  </div>
+  <div class="col" data-s="5" style="flex:1.32"><h3>[CoF₆]³⁻ <span class="flab w" data-s="5" data-w="कमज़ोर" data-fx="pop">WEAK FIELD</span></h3>
+   <div class="orbs"><span class="lab">3d</span><div class="o">⇅</div><div class="o">↑</div><div class="o">↑</div><div class="o">↑</div><div class="o">↑</div><div class="gapx"></div><span class="lab">4s</span><div class="o h">×</div><span class="lab" style="margin-left:10px">4p</span><div class="o h">×</div><div class="o h">×</div><div class="o h">×</div><span class="lab" style="margin-left:10px">4d</span><div class="o h" data-s="5" data-w="फ़ोर-डी" data-fx="pulse">×</div><div class="o h" data-s="5" data-w="फ़ोर-डी" data-fx="pulse">×</div></div>
+   <div><span class="chip y" data-s="5" data-w="एस-पी-थ्री डी-टू" data-fx="pop">sp³d²</span><span class="chip">octahedral</span><span class="chip" data-s="5" data-w="आउटर" data-fx="pop">outer orbital · high spin</span><span class="chip r" data-s="6" data-fx="pop">paramagnetic</span></div>
+  </div>
+ </div>
+ <div class="res math" data-s="6" data-w="रूट ऑफ़">μ = √n(n+2) = √(4 × 6) = √24 ≈ <span class="mk" data-s="6" data-fx="mark" data-w="चार दशमलव">4.90 BM</span></div>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Chemistry mock papers — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Coordination Compounds · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">CFT</span><b class="mk" data-s="0" data-fx="mark" data-w="हेक्साऐक्वा">[Fe(H₂O)₆]³⁺</b> is <span class="mk" data-s="0" data-fx="mark" data-w="तीव्र">strongly paramagnetic</span> whereas <b class="mk" data-s="0" data-fx="mark" data-w="हेक्सासायनिडो">[Fe(CN)₆]³⁻</b> is <span class="mk" data-s="0" data-fx="mark" data-w="कमज़ोर पैरामैग्नेटिक">weakly paramagnetic</span>. Explain with crystal field theory and calculate the spin-only magnetic moment of each. (Fe, Z = 26)</div>
+ <div class="line" data-s="1" style="margin-top:30px;font-size:35px">Fe³⁺ = [Ar] <span class="mk" data-s="1" data-fx="mark" data-w="पाँच इलेक्ट्रॉन">3d⁵</span> &nbsp;·&nbsp; both octahedral — <span data-s="1" data-w="फ़र्क़" data-fx="pop" style="color:var(--gold);display:inline-block">only the ligand differs</span></div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>[Fe(CN)₆]³⁻ <span class="flab s" data-s="2" data-w="स्ट्रॉन्ग फ़ील्ड" data-fx="pop">STRONG FIELD</span> <span class="chip glw" data-s="2" data-w="ज़्यादा है" data-fx="glow">Δₒ &gt; P</span></h3>
+   <div class="split"><div class="lvl"><span class="n">e<sub>g</sub></span><div class="o e"></div><div class="o e"></div></div>
+    <div style="height:70px;border-left:3px dashed #6f86a8;margin:2px 0"></div>
+    <div class="lvl"><span class="n">t<sub>2g</sub></span><div class="o" data-s="2" data-w="पाँचों इलेक्ट्रॉन" data-fx="pop">⇅</div><div class="o" data-s="2" data-w="पाँचों इलेक्ट्रॉन" data-d=".35" data-fx="pop">⇅</div><div class="o" data-s="2" data-w="पाँचों इलेक्ट्रॉन" data-d=".7" data-fx="pop">↑</div></div></div>
+   <div><span class="chip">t₂g⁵ eg⁰</span><span class="chip">low spin</span><span class="chip y" data-s="2" data-w="सिर्फ़ एक" data-fx="pop">1 unpaired</span></div>
+  </div>
+  <div class="col" data-s="3"><h3>[Fe(H₂O)₆]³⁺ <span class="flab w" data-s="3" data-w="कमज़ोर" data-fx="pop">WEAK FIELD</span> <span class="chip glw" data-s="3" data-w="स्प्लिटिंग छोटी" data-fx="glow">Δₒ &lt; P</span></h3>
+   <div class="split"><div class="lvl"><span class="n">e<sub>g</sub></span><div class="o" data-s="3" data-w="फैल जाते" data-d=".9" data-fx="pop">↑</div><div class="o" data-s="3" data-w="फैल जाते" data-d="1.2" data-fx="pop">↑</div></div>
+    <div style="height:30px;border-left:3px dashed #6f86a8;margin:2px 0"></div>
+    <div class="lvl"><span class="n">t<sub>2g</sub></span><div class="o" data-s="3" data-w="फैल जाते" data-fx="pop">↑</div><div class="o" data-s="3" data-w="फैल जाते" data-d=".3" data-fx="pop">↑</div><div class="o" data-s="3" data-w="फैल जाते" data-d=".6" data-fx="pop">↑</div></div></div>
+   <div><span class="chip">t₂g³ eg²</span><span class="chip">high spin</span><span class="chip y" data-s="3" data-w="पाँच अयुग्मित" data-fx="pop">5 unpaired</span></div>
+  </div>
+ </div>
+ <div class="res math" data-s="4">μ(CN⁻) = √(1 × 3) = <span class="mk" data-s="4" data-fx="mark" data-w="एक दशमलव">1.73 BM</span> &nbsp;&nbsp;·&nbsp;&nbsp; μ(H₂O) = √(5 × 7) = <span class="mk" data-s="4" data-fx="mark" data-w="पाँच दशमलव">5.92 BM</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Coordination Compounds · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Numerical</span><b class="mk" data-s="0" data-fx="mark" data-w="टाइटेनियम">[Ti(H₂O)₆]³⁺</b> absorbs light of maximum wavelength <b class="mk" data-s="0" data-fx="mark" data-w="चार सौ">498 nm</b>. Calculate the crystal field splitting energy Δₒ in <span class="mk" data-s="0" data-fx="mark" data-w="किलोजूल प्रति मोल">kJ mol⁻¹</span> and explain why the solution is violet. (h = 6.626 × 10⁻³⁴ J s, c = 3.0 × 10⁸ m s⁻¹, Nₐ = 6.022 × 10²³ mol⁻¹)</div>
+ <div class="ans" data-s="1" data-w="दो सौ चालीस" data-fx="pop">Answer: Δₒ ≈ 240 kJ mol⁻¹</div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line math" data-s="2">E = <span class="mk" data-s="2" data-fx="mark" data-w="एच-सी बटा">hc / λ</span> = (6.626 × 10⁻³⁴ × 3.0 × 10⁸) / (498 × 10⁻⁹) = <span class="mk" data-s="2" data-fx="mark" data-w="तीन दशमलव">3.99 × 10⁻¹⁹ J</span></div>
+  <div class="line math" data-s="3">Δₒ = 3.99 × 10⁻¹⁹ × 6.022 × 10²³ = 2.40 × 10⁵ J mol⁻¹ = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="दो सौ चालीस">240 kJ mol⁻¹</b></div>
+  <div class="callout" data-s="4" data-fx="pop">⚠ nm → m (× 10⁻⁹) first · J → kJ at the end</div>
+  <div data-s="5" style="margin-top:20px"><div style="font-size:33px">Ti³⁺ = <span class="mk" data-s="5" data-fx="mark" data-w="एक डी इलेक्ट्रॉन">3d¹ (t₂g¹)</span> → absorbs <span class="mk" data-s="5" data-fx="mark" data-w="नीली-हरी">blue-green (498 nm)</span>, d–d transition to eg → we see the complementary colour: <b style="color:#c99bff;display:inline-block" data-s="5" data-w="बैंगनी, दिखता" data-fx="pop">violet</b></div>
+   <div class="spectrum" data-s="5" data-w="सोखकर" data-fx="pop"><div class="mark"></div></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Coordination Compounds · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">VBT</span><b class="mk" data-s="0" data-fx="mark" data-w="टेट्राक्लोरिडो">[NiCl₄]²⁻</b> is paramagnetic while <b class="mk" data-s="0" data-fx="mark" data-w="टेट्रासायनिडो">[Ni(CN)₄]²⁻</b> is diamagnetic, though both are four-coordinate. Explain, giving the shape of each. (Ni, Z = 28)</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Guess first: which one is tetrahedral, which is square planar?</div>
+ <div class="line" data-s="2" style="margin-top:30px;font-size:35px">Ni²⁺ = [Ar] <span class="mk" data-s="2" data-fx="mark" data-w="आठ इलेक्ट्रॉन">3d⁸</span> &nbsp;·&nbsp; <b style="color:var(--gold)" data-s="2" data-w="दो अयुग्मित" data-fx="pop">2 unpaired electrons</b></div>
+ <div class="cols">
+  <div class="col" data-s="3"><h3>[NiCl₄]²⁻ <span class="flab w" data-s="3" data-w="कमज़ोर" data-fx="pop">WEAK FIELD</span></h3>
+   <div class="orbs"><span class="lab">3d</span><div class="o">⇅</div><div class="o">⇅</div><div class="o">⇅</div><div class="o">↑</div><div class="o">↑</div><div class="gapx"></div><span class="lab">4s</span><div class="o h">×</div><span class="lab" style="margin-left:10px">4p</span><div class="o h">×</div><div class="o h">×</div><div class="o h">×</div></div>
+   <div><span class="chip y" data-s="3" data-w="एस-पी-थ्री" data-fx="pop">sp³</span><span class="chip glw" data-s="3" data-w="चतुष्फलकीय" data-fx="glow">tetrahedral</span><span class="chip r" data-s="3" data-w="पैरामैग्नेटिक" data-fx="pop">paramagnetic · 2.83 BM</span></div>
+  </div>
+  <div class="col" data-s="4"><h3>[Ni(CN)₄]²⁻ <span class="flab s" data-s="4" data-w="मज़बूत" data-fx="pop">STRONG FIELD</span></h3>
+   <div class="orbs"><span class="lab">3d</span><div class="o">⇅</div><div class="o">⇅</div><div class="o">⇅</div><div class="o" data-s="4" data-w="जोड़ देता" data-fx="pop">⇅</div><div class="o h" data-s="4" data-w="खाली" data-fx="pulse">×</div><div class="gapx"></div><span class="lab">4s</span><div class="o h">×</div><span class="lab" style="margin-left:10px">4p</span><div class="o h">×</div><div class="o h">×</div><div class="o e"></div></div>
+   <div><span class="chip y" data-s="4" data-w="डी-एस-पी-टू" data-fx="pop">dsp²</span><span class="chip glw" data-s="4" data-w="वर्ग समतलीय" data-fx="glow">square planar</span><span class="chip g" data-s="4" data-w="डायामैग्नेटिक" data-fx="pop">diamagnetic</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Coordination Compounds · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Old ligand names</h4><div class="w" data-s="1" data-w="क्लोरो और">chloro, cyano, hydroxo</div><div class="c" data-s="1" data-w="क्लोरिडो और" data-fx="pop">chlorido, cyanido, hydroxido (as in NCERT)</div></div>
+  <div class="m" data-s="2"><h4>Ammine vs amine</h4><div class="w">tetraamine (for 4 NH₃)</div><div class="c" data-s="2" data-w="डबल एम" data-fx="pop">tetra<u>ammine</u> — double m for the NH₃ ligand</div></div>
+  <div class="m" data-s="3"><h4>CN = number of ligands</h4><div class="w" data-s="3" data-w="गिनती नहीं" data-fx="pop">CN of <span class="mk" data-s="3" data-fx="mark" data-w="एथिलीनडाइऐमीन दो">[Co(en)₃]³⁺</span> = 3</div><div class="c" data-s="3" data-w="दो जगह" data-fx="pop">en is didentate → <span class="mk" data-s="3" data-fx="mark" data-w="छह है">CN = 6</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> name ligands in <span class="mk" data-s="2" data-fx="mark" data-w="वर्णमाला">alphabetical order</span>, then the metal with its <span class="mk" data-s="2" data-fx="mark" data-w="ऑक्सीकरण">oxidation state</span> — e.g. tetraammineaquachloridocobalt(III)</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Chemistry playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
