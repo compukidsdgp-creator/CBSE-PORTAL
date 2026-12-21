@@ -1,0 +1,48 @@
+name: Own-voice test (IndicF5)
+
+# Owner's request (21 Dec 2026): test AI4Bharat IndicF5 on the owner's own voice. Reference recordings are stored
+# encrypted (longvid/myvoice/*.enc) and the results are encrypted before commit, because the repository is public.
+# Needs the secret LONGVID_VOICE_KEY.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Decrypt references
+        env:
+          KEY: ${{ secrets.LONGVID_VOICE_KEY }}
+        run: |
+          test -n "$KEY" || { echo "secret LONGVID_VOICE_KEY is missing"; exit 1; }
+          mkdir -p ref && printf '%s' "$KEY" > /tmp/k
+          for f in longvid/myvoice/ref*.wav.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -in $f -out ref/$(basename ${f%.enc}) -pass file:/tmp/k; done
+          ls -la ref
+      - name: Install
+        run: |
+          pip install --quiet git+https://github.com/ai4bharat/IndicF5.git soundfile
+          pip install --quiet --force-reinstall --no-deps torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "pyarrow==17.0.0" "datasets==2.21.0" "transformers==4.49.0" "triton==3.2.0"   # IndicF5 pins NumPy 1.26: keep pyarrow/datasets at versions built for it
+          python3 -c "import numpy, pyarrow, torch, datasets; print(numpy.__version__, pyarrow.__version__, torch.__version__, datasets.__version__)"
+      - name: Generate
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 tools/myvoice_test.py
+      - name: Encrypt and save
+        run: |
+          mkdir -p longvid/myvoice/out
+          for f in out/*.wav; do openssl enc -aes-256-cbc -pbkdf2 -salt -in $f -out longvid/myvoice/out/$(basename $f).enc -pass file:/tmp/k; done
+          rm -f /tmp/k
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add longvid/myvoice/out
+          git commit -q -m "myvoice: IndicF5 test output (encrypted) [skip ci]"
+          for i in 1 2 3 4; do git pull -q --no-rebase origin main && git push -q && break; sleep 5; done
