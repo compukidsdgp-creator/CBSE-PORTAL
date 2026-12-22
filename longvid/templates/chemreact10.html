@@ -1,0 +1,281 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.rt{flex:1;display:flex;flex-direction:column;gap:18px;min-width:0}
+.eq{font-family:'Latin Modern Roman','Lora',serif;font-size:40px;margin:10px 0}
+.eq b{color:var(--gold)}
+.sw{display:inline-block;width:40px;height:40px;border-radius:8px;vertical-align:-8px;margin:0 8px;border:2px solid #ffffff55}
+.vis svg text{font-family:Poppins;font-weight:600}
+.rule{flex:1;background:var(--bg2);border:2px solid #23446f;border-radius:14px;padding:14px 24px;font-size:31px}
+.rule b{font:700 31px Poppins}
+td.ok{color:#8fe3b8;font-weight:700}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">25</span><span class="t" data-s="0" data-d=".4">marks: the Chemistry unit<br><span style="color:#c9d6ea;font-size:50px">Chemical Reactions is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".8"><div class="w">H₂ + O₂ → H₂O₂</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">2H₂ + O₂ → 2H₂O ✓</div></div>
+  <div data-s="0" data-d="1.1"><div class="w">Electrolysis: H₂ : O₂ = 1 : 1</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">H₂ : O₂ = 2 : 1 ✓</div></div>
+  <div data-s="0" data-d="1.4"><div class="w">Fe + CuSO₄: double displacement</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">displacement ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="बैलेंसिंग" data-fx="pop">Balancing</span><span data-s="1" data-w="डिकम्पोज़िशन" data-fx="pop">Decomposition</span><span data-s="1" data-w="डिस्प्लेसमेंट" data-fx="pop">Displacement</span><span data-s="1" data-w="रेडॉक्स" data-fx="pop">Redox</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Chemical Reactions<br>&amp; Equations</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 300 380" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="width:430px;height:545px;right:110px;top:250px">
+  <rect x="56" y="130" width="188" height="204" rx="14" fill="#7fd1b0" fill-opacity=".55"/>
+  <path d="M50,40 L50,318 Q50,340 72,340 L228,340 Q250,340 250,318 L250,40" fill="none" stroke="#c9d6ea" stroke-width="6" stroke-linecap="round"/>
+  <rect x="122" y="10" width="56" height="14" rx="4" fill="#b8c2cf"/><rect x="141" y="22" width="18" height="270" fill="#b8c2cf"/><path d="M141,292 L150,312 L159,292Z" fill="#b8c2cf"/>
+  <rect x="141" y="132" width="18" height="160" fill="#b5652b"/><path d="M141,292 L150,312 L159,292Z" fill="#b5652b"/>
+  <text x="150" y="372" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="26" fill="#f2b544">Fe + CuSO₄</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Chemical Reactions &amp; Equations · <b>Class 10 Science</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Balancing</span>Balance the equation for the reaction of <span class="mk" data-s="0" data-fx="mark" data-w="आयरन और भाप">iron with steam</span> and <span class="mk" data-s="0" data-fx="mark" data-w="अवस्थाएँ भी">write the physical states</span>: <b class="mk" data-s="0" data-fx="mark" data-w="एफ़-ई प्लस एच-टू-ओ">Fe + H₂O → Fe₃O₄ + H₂</b></div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — balance it yourself first</div>
+ <div class="cols" style="align-items:flex-start;margin-top:30px">
+  <div style="flex:1">
+  <table style="margin-top:0">
+   <tr data-s="2"><th>Element</th><th>Left</th><th>Right</th></tr>
+   <tr data-s="2" data-w="बाईं ओर"><td>Fe</td><td class="big" data-s="2" data-w="आयरन एक" data-fx="pop">1</td><td class="big" data-s="2" data-w="आयरन तीन" data-fx="pop">3</td></tr>
+   <tr data-s="2" data-w="बाईं ओर" data-d=".3"><td>H</td><td class="big" data-s="2" data-w="हाइड्रोजन दो" data-fx="pop">2</td><td class="big" data-s="2" data-w="आयरन तीन" data-d=".6" data-fx="pop">2</td></tr>
+   <tr data-s="2" data-w="बाईं ओर" data-d=".6"><td>O</td><td class="big" data-s="2" data-w="ऑक्सीजन एक" data-fx="pop">1</td><td class="big" data-s="2" data-w="ऑक्सीजन चार" data-fx="pop">4</td></tr>
+  </table>
+  <div class="ans" data-s="6" data-fx="pop" style="font-size:36px">Fe 3 = 3 · H 8 = 8 · O 4 = 4 ✓</div>
+  </div>
+  <div class="rt" style="flex:1.25">
+   <div class="key" data-s="3"><b>Step 1</b> · <span class="mk" data-s="3" data-fx="mark" data-w="ऑक्सीजन चार चाहिए">need O = 4</span> · start with the biggest formula <span class="mk" data-s="3" data-fx="mark" data-w="सबसे बड़े">Fe₃O₄</span><div class="eq">Fe + <b class="mk" data-s="3" data-fx="mark" data-w="चार लिखिए">4</b>H₂O → Fe₃O₄ + H₂</div></div>
+   <div class="key" data-s="4"><b>Step 2</b> · H = <span class="mk" data-s="4" data-fx="mark" data-w="हाइड्रोजन आठ">8</span> on the left<div class="eq">Fe + 4H₂O → Fe₃O₄ + <b class="mk" data-s="4" data-fx="mark" data-w="भी चार">4</b>H₂</div></div>
+   <div class="key" data-s="5"><b>Step 3</b> · Fe = <span class="mk" data-s="5" data-fx="mark" data-w="तीन हैं">3</span> on the right<div class="eq"><b class="mk" data-s="5" data-fx="mark" data-w="आगे तीन">3</b>Fe + 4H₂O → Fe₃O₄ + 4H₂</div></div>
+  </div>
+ </div>
+ <div class="res math" data-s="6" style="margin-top:22px"><span class="mk" data-s="6" data-fx="mark" data-w="तीन एफ़-ई">3Fe(s)</span> + 4H₂O(<span class="mk" data-s="6" data-fx="mark" data-w="अवस्था गैस">g</span>) → <span class="mk" data-s="6" data-fx="mark" data-w="देता है एफ़-ई-थ्री">Fe₃O₄(s)</span> + <span class="mk" data-s="6" data-fx="mark" data-w="चार एच-टू। पानी">4H₂(g)</span> <span data-s="6" data-w="भाप है" data-fx="pop" style="display:inline-block;font:600 28px Poppins;color:#ffd27a">steam → (g)</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Chemical Reactions &amp; Equations · <b>Class 10 Science</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Decomposition</span><span class="mk" data-s="0" data-fx="mark" data-w="हरे क्रिस्टल">Green crystals of ferrous sulphate</span> are heated in a dry boiling tube. State <span class="mk" data-s="0" data-fx="mark" data-w="दो प्रेक्षण">two observations</span>, write the <span class="mk" data-s="0" data-fx="mark" data-w="संतुलित समीकरण">balanced equation</span> and name the <span class="mk" data-s="0" data-fx="mark" data-w="प्रकार">type of reaction</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: <span class="mk" data-s="1" data-fx="mark" data-w="एक ही पदार्थ">one substance</span> → <span class="mk" data-s="1" data-fx="mark" data-w="कई पदार्थ">many products</span> — which type?</div>
+ <div class="cols" style="align-items:flex-start;margin-top:30px">
+  <div class="col" data-s="2"><h3>Observations</h3>
+   <div class="line" style="font-size:33px">1 · Colour: <span class="sw" style="background:#7fd18a"></span>green → <span class="sw" style="background:#f4f1e8" data-s="2" data-w="पहले सफ़ेद" data-fx="pop"></span>white → <span class="sw" style="background:#9a3b1c" data-s="2" data-w="लाल-भूरा हो" data-fx="pop"></span><b style="color:#ff9b7a;display:inline-block" data-s="2" data-w="लाल-भूरा हो" data-fx="pop">reddish-brown</b></div>
+   <div class="line" style="font-size:31px;color:var(--mute)" data-s="2" data-w="फ़ेरिक ऑक्साइड">the solid is <span class="mk" data-s="2" data-fx="mark" data-w="फ़ेरिक ऑक्साइड">ferric oxide, Fe₂O₃</span></div>
+   <div class="line" style="font-size:33px" data-s="3">2 · Smell of <span class="mk" data-s="3" data-fx="mark" data-w="जलती हुई सल्फ़र">burning sulphur</span></div>
+   <div data-s="3"><span class="chip y" data-s="3" data-w="डाइऑक्साइड" data-fx="pop">SO₂ (g)</span><span class="chip y" data-s="3" data-w="ट्राइऑक्साइड" data-fx="pop">SO₃ (g)</span></div>
+  </div>
+  <svg viewBox="0 0 260 380" style="width:280px;height:409px;flex:none" data-s="2">
+   <rect x="96" y="20" width="68" height="250" rx="34" fill="none" stroke="#c9d6ea" stroke-width="5"/>
+   <rect x="102" y="198" width="56" height="66" rx="26" fill="#7fd18a"/>
+   <rect x="102" y="198" width="56" height="66" rx="26" fill="#9a3b1c" opacity="0" data-s="2" data-w="लाल-भूरा हो" data-fx="pop"/>
+   <g data-s="3" data-w="गैसें निकलती" data-fx="pop" fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M118,170 q-10,-30 0,-60 q10,-30 0,-60"/><path d="M142,170 q10,-30 0,-60 q-10,-30 0,-60"/></g>
+   <path d="M130,300 q-26,30 0,70 q26,-40 0,-70Z" fill="#f2914a"/><path d="M130,322 q-12,18 0,44 q12,-24 0,-44Z" fill="#ffe08a"/>
+  </svg>
+ </div>
+ <div class="eq" data-s="4" style="margin-top:22px;font-size:44px"><span class="mk" data-s="4" data-fx="mark" data-w="दो एफ़-ई-एस-ओ-फ़ोर">2FeSO₄(s)</span> <span style="font-size:30px;color:var(--mute)">heat</span>→ <span class="mk" data-s="4" data-fx="mark" data-w="एफ़-ई-टू-ओ-थ्री">Fe₂O₃(s)</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस एस-ओ-टू">SO₂(g)</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस एस-ओ-थ्री">SO₃(g)</span></div>
+ <div data-s="5" data-until="6"><span class="chip g glw" data-s="5" data-w="थर्मल डिकम्पोज़िशन" data-fx="glow" style="font-size:32px">thermal decomposition</span><span class="chip r" data-s="5" data-w="एंडोथर्मिक" data-fx="pop" style="font-size:32px">endothermic (heat absorbed)</span></div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Science mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Chemical Reactions &amp; Equations · <b>Class 10 Science</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Displacement</span>An <span class="mk" data-s="0" data-fx="mark" data-w="लोहे की कील">iron nail</span> is dipped in <span class="mk" data-s="0" data-fx="mark" data-w="कॉपर सल्फ़ेट">copper sulphate solution</span> for about <b class="mk" data-s="0" data-fx="mark" data-w="बीस मिनट">20 minutes</b>. <span class="mk" data-s="1" data-fx="mark" data-w="क्या बदलाव">What changes do you see</span> in the nail and the solution? <span class="mk" data-s="1" data-fx="mark" data-w="समीकरण लिखिए">Write the equation</span> and <span class="mk" data-s="1" data-fx="mark" data-w="नाम बताइए">name the reaction</span>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Guess first: the blue solution turns … which colour?</div>
+ <div class="cols" style="align-items:center;margin-top:24px">
+  <svg viewBox="0 0 640 380" style="width:740px;height:440px;flex:none" data-s="3">
+   <g><rect x="56" y="130" width="188" height="204" rx="14" fill="#2f7fe0" fill-opacity=".8"/><path d="M50,40 L50,318 Q50,340 72,340 L228,340 Q250,340 250,318 L250,40" fill="none" stroke="#c9d6ea" stroke-width="6" stroke-linecap="round"/><rect x="122" y="10" width="56" height="14" rx="4" fill="#b8c2cf"/><rect x="141" y="22" width="18" height="270" fill="#b8c2cf"/><path d="M141,292 L150,312 L159,292Z" fill="#b8c2cf"/><text x="150" y="374" text-anchor="middle" font-size="26" fill="#9fb0c8" font-family="Poppins">at the start</text></g>
+   <g transform="translate(340,0)"><rect x="56" y="130" width="188" height="204" rx="14" fill="#2f7fe0" fill-opacity=".8"/><rect x="56" y="130" width="188" height="204" rx="14" fill="#8fd49a" opacity="0" data-s="4" data-w="हल्का हरा" data-fx="pop"/><path d="M50,40 L50,318 Q50,340 72,340 L228,340 Q250,340 250,318 L250,40" fill="none" stroke="#c9d6ea" stroke-width="6" stroke-linecap="round"/><rect x="122" y="10" width="56" height="14" rx="4" fill="#b8c2cf"/><rect x="141" y="22" width="18" height="270" fill="#b8c2cf"/><path d="M141,292 L150,312 L159,292Z" fill="#b8c2cf"/><g data-s="3" data-w="भूरे रंग" data-fx="pop"><rect x="141" y="132" width="18" height="160" fill="#b5652b"/><path d="M141,292 L150,312 L159,292Z" fill="#b5652b"/></g><text x="150" y="374" text-anchor="middle" font-size="26" fill="#9fb0c8" font-family="Poppins">after 20 min</text></g>
+  </svg>
+  <div class="rt">
+   <div class="key" data-s="3"><b>Nail:</b> <span class="mk" data-s="3" data-fx="mark" data-w="भूरे रंग की परत">brown coating</span> of <span class="mk" data-s="3" data-fx="mark" data-w="यह कॉपर">copper</span></div>
+   <div class="key" data-s="4"><b>Solution:</b> blue → <span class="mk" data-s="4" data-fx="mark" data-w="हल्का हरा">pale green</span> (<span class="mk" data-s="4" data-fx="mark" data-w="फ़ेरस सल्फ़ेट">FeSO₄</span> forms)</div>
+   <div data-s="6"><span class="chip y" data-s="6" data-w="ज़्यादा क्रियाशील" data-fx="pop" style="font-size:32px">reactivity: Fe &gt; Cu</span><span class="chip g glw" data-s="6" data-w="डिस्प्लेसमेंट" data-fx="glow" style="font-size:32px">displacement reaction</span></div>
+  </div>
+ </div>
+ <div class="res math" data-s="5" style="margin-top:20px"><span class="mk" data-s="5" data-fx="mark" data-w="एफ़-ई प्लस">Fe(s) + CuSO₄(aq)</span> → <span class="mk" data-s="5" data-fx="mark" data-w="देता है">FeSO₄(aq) + Cu(s)</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Chemical Reactions &amp; Equations · <b>Class 10 Science</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Redox</span>Hydrogen is passed over <span class="mk" data-s="0" data-fx="mark" data-w="गरम कॉपर ऑक्साइड">heated copper oxide</span>: <b class="mk" data-s="0" data-fx="mark" data-w="सी-यू-ओ प्लस एच-टू">CuO + H₂ → Cu + H₂O</b>. Identify the substance <span class="mk" data-s="1" data-fx="mark" data-w="ऑक्सीडाइज़ हुआ">oxidised</span>, the substance <span class="mk" data-s="1" data-fx="mark" data-w="रिड्यूस हुआ">reduced</span>, the oxidising agent and the reducing agent.</div>
+ <div class="cols" style="margin-top:26px;gap:26px">
+  <div class="rule" data-s="2"><b style="color:#ffaaa4">Oxidation</b> = <span class="mk" data-s="2" data-fx="mark" data-w="ऑक्सीजन जुड़ना">gain of O</span> or <span class="mk" data-s="2" data-fx="mark" data-w="हाइड्रोजन हटना">loss of H</span></div>
+  <div class="rule" data-s="2" data-w="रिडक्शन है"><b style="color:#8fe3b8">Reduction</b> = <span class="mk" data-s="2" data-fx="mark" data-w="ऑक्सीजन हटना">loss of O</span> or <span class="mk" data-s="2" data-fx="mark" data-w="हाइड्रोजन जुड़ना">gain of H</span></div>
+ </div>
+ <div class="cols" style="align-items:center;margin-top:26px">
+  <svg viewBox="0 0 720 300" style="width:700px;height:292px;flex:none" data-s="3">
+   <g font-family="Latin Modern Roman,Lora,serif" font-size="58" fill="#f4f1e8" text-anchor="middle"><text x="90" y="170">CuO</text><text x="215" y="170">+</text><text x="300" y="170">H₂</text><text x="390" y="170">→</text><text x="480" y="170">Cu</text><text x="555" y="170">+</text><text x="645" y="170">H₂O</text></g>
+   <g data-s="3" data-w="ऑक्सीजन खो दी" data-fx="pop"><path d="M90,190 Q285,300 480,190" fill="none" stroke="#4fbf8a" stroke-width="5"/><text x="285" y="290" text-anchor="middle" font-family="Poppins" font-size="28" font-weight="700" fill="#8fe3b8">loses O → reduced</text></g>
+   <g data-s="3" data-w="ऑक्सीजन मिली" data-fx="pop"><path d="M300,120 Q470,10 640,120" fill="none" stroke="#e0645c" stroke-width="5"/><text x="470" y="40" text-anchor="middle" font-family="Poppins" font-size="28" font-weight="700" fill="#ffaaa4">gains O → oxidised</text></g>
+  </svg>
+  <div class="rt">
+   <table style="margin-top:0;font-size:31px">
+    <tr data-s="3"><td>Oxidised</td><td class="big" data-s="3" data-w="ऑक्सीडाइज़ हुई" data-fx="pop">H₂</td></tr>
+    <tr data-s="3"><td>Reduced</td><td class="big" data-s="3" data-w="रिड्यूस हुआ" data-fx="pop">CuO</td></tr>
+    <tr data-s="4"><td>Oxidising agent</td><td class="big" data-s="4" data-w="यानी कॉपर ऑक्साइड" data-fx="pop">CuO</td></tr>
+    <tr data-s="4" data-w="जो ऑक्सीजन लेता"><td>Reducing agent</td><td class="big" data-s="4" data-w="यानी हाइड्रोजन" data-fx="pop">H₂</td></tr>
+   </table>
+  </div>
+ </div>
+ <div data-s="5" style="margin-top:10px"><span class="chip g glw" data-s="5" data-w="रेडॉक्स" data-fx="glow" style="font-size:32px">oxidation + reduction together = redox</span></div>
+ <div class="callout" data-s="6" data-fx="pop">⚠ The oxidising agent is itself <span class="mk" data-s="6" data-fx="mark" data-w="ख़ुद रिड्यूस">reduced</span>; the reducing agent is itself <span class="mk" data-s="6" data-fx="mark" data-w="ख़ुद ऑक्सीडाइज़">oxidised</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Chemical Reactions &amp; Equations · <b>Class 10 Science</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Double displacement</span><span class="mk" data-s="0" data-fx="mark" data-w="सोडियम सल्फ़ेट">Sodium sulphate solution</span> is mixed with <span class="mk" data-s="0" data-fx="mark" data-w="बेरियम क्लोराइड">barium chloride solution</span>. What do you observe? Write the balanced equation <span class="mk" data-s="0" data-fx="mark" data-w="अवस्थाओं के साथ">with states</span> and name the type of reaction.</div>
+ <div class="cols" style="align-items:center;margin-top:26px">
+  <svg viewBox="0 0 300 380" style="width:330px;height:418px;flex:none" data-s="1">
+   <rect x="56" y="130" width="188" height="204" rx="14" fill="#cfe6ff" fill-opacity=".22"/>
+   <g data-s="1" data-w="सफ़ेद अवक्षेप" data-fx="pop" fill="#ffffff"><rect x="58" y="290" width="184" height="44" rx="12" opacity=".95"/><circle cx="90" cy="250" r="7"/><circle cx="130" cy="220" r="6"/><circle cx="175" cy="262" r="7"/><circle cx="210" cy="232" r="6"/><circle cx="150" cy="275" r="6"/><circle cx="110" cy="185" r="5"/><circle cx="195" cy="195" r="5"/></g>
+   <path d="M50,40 L50,318 Q50,340 72,340 L228,340 Q250,340 250,318 L250,40" fill="none" stroke="#c9d6ea" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <div class="rt">
+   <div class="ans" data-s="1" data-w="सफ़ेद अवक्षेप" data-fx="pop" style="margin-top:0;align-self:flex-start">White precipitate of BaSO₄</div>
+   <div class="line" data-s="1" style="font-size:32px;color:var(--mute)"><span class="mk" data-s="1" data-fx="mark" data-w="अघुलनशील">insoluble in water</span></div>
+   <div class="key" data-s="3" style="font-size:33px">Ions swap: <span class="chip y" data-s="3" data-w="बेरियम, सल्फ़ेट" data-fx="pop">Ba²⁺ + SO₄²⁻ → BaSO₄</span><span class="chip y" data-s="3" data-w="सोडियम, क्लोराइड" data-fx="pop">Na⁺ + Cl⁻ → NaCl</span></div>
+  </div>
+ </div>
+ <div class="res math" data-s="2" style="margin-top:20px;font-size:40px"><span class="mk" data-s="2" data-fx="mark" data-w="एन-ए-टू-एस-ओ-फ़ोर">Na₂SO₄(aq)</span> + <span class="mk" data-s="2" data-fx="mark" data-w="बी-ए-सी-एल-टू">BaCl₂(aq)</span> → <span class="mk" data-s="2" data-fx="mark" data-w="बी-ए-एस-ओ-फ़ोर एस">BaSO₄(s)</span> + <span class="mk" data-s="2" data-fx="mark" data-w="दो एन-ए-सी-एल">2NaCl(aq)</span></div>
+ <div data-s="4" style="margin-top:18px"><span class="chip g glw" data-s="4" data-w="डबल डिस्प्लेसमेंट" data-fx="glow" style="font-size:32px">double displacement</span><span class="chip" data-s="4" data-w="प्रेसिपिटेशन" data-fx="pop" style="font-size:32px">also: precipitation reaction</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Chemical Reactions &amp; Equations · <b>Class 10 Science</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Changing subscripts</h4><div class="w" data-s="1" data-w="एच-टू-ओ-टू">H₂ + O₂ → H₂O₂</div><div class="c" data-s="1" data-w="सिर्फ़ आगे के गुणांक" data-fx="pop">2H₂ + O₂ → 2H₂O — change only the coefficients</div></div>
+  <div class="m" data-s="2"><h4>Electrolysis of water</h4><div class="w" data-s="2" data-w="बराबर नहीं">H₂ : O₂ = 1 : 1</div><div class="c" data-s="2" data-w="दो और एक" data-fx="pop">H₂ (cathode) : O₂ (anode) = <span class="mk" data-s="2" data-fx="mark" data-w="दोगुनी">2 : 1</span> by volume</div></div>
+  <div class="m" data-s="3"><h4>Displacement vs double</h4><div class="w" data-s="3" data-w="उलझन">Fe + CuSO₄ = double displacement</div><div class="c" data-s="3" data-w="एक तत्व" data-fx="pop">one element displaces another → displacement</div><div class="c" data-s="3" data-w="दो यौगिक" data-fx="pop" style="margin-top:10px">two compounds swap ions → double displacement</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> after balancing, <span class="mk" data-s="2" data-fx="mark" data-w="दोबारा गिनिए">re-count every element</span> on both sides, and write the <span class="mk" data-s="2" data-fx="mark" data-w="अवस्थाएँ">states</span> — (s), (l), (g), (aq)</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
