@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Regression: Predict a Flat’s Rent from its Area — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Fit a line by eye, then train a real regression model in your browser on 40 flats, predict rents, measure the error and find the hidden rent per sq ft.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ai-regression.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Regression: predict a flat’s rent from its area — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ai-regression.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 10"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Regression as a supervised learning task","Feature and target","Line of best fit: slope and intercept","Training and testing a model","Prediction error and RMSE","Effect of outliers"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa5b1;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#a9bad0}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.dbox{position:relative;border-radius:14px;border:1px solid #1f2d42;background:#f7f5ee;overflow:hidden}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#1d2a3e;color:#d6e1ef;padding:6px 12px;font-size:.8rem}
+.dhead .mono{color:#e8cc6a}
+.dscroll{overflow:auto;overflow-x:auto;max-height:330px;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:separate;border-spacing:0;font-size:13px;color:#1b1b1b;min-width:420px;width:100%}
+.data th{position:sticky;top:0;z-index:2;background:#e6e1d2;border-bottom:2px solid #b9b19b;padding:0;text-align:left}
+.data td{padding:4px 8px;border-bottom:1px solid #e2ddcf;border-right:1px solid #ece8dc;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#a9bad0;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stat{font-size:.85rem;color:#cfe0f2;margin-top:8px;min-height:1.4em}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:40px;min-width:40px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+table.cm{border-collapse:collapse;width:100%;font-size:.85rem;text-align:center}
+.cm th,.cm td{border:1px solid #2c3e58;padding:8px 6px}
+.cm th{background:#13213a;color:#c9d6e6;font-weight:700}
+.cm td{font:700 1.4rem 'JetBrains Mono',monospace;color:#fff}
+.cm td small{display:block;font:600 12px Inter,sans-serif;color:#a9bad0}
+.cm td.d{background:rgba(76,194,164,.14)}.cm td.o{background:rgba(255,138,128,.1)}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.8rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.cn{font-family:'JetBrains Mono',monospace;text-align:left;font-weight:700}
+.obs input{font-family:'JetBrains Mono',monospace;font-size:16px;width:110px;padding:8px 8px;min-height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text)}
+.obs select{font-family:inherit;font-size:16px;padding:8px 10px;min-height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-width:190px}
+.obs input.bad,.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good,.obs select.good{border-color:var(--green)}
+.obs input:disabled,.obs select:disabled{opacity:.55}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;padding:4px 8px;min-width:40px;min-height:40px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .mark{font-weight:800}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:820px){.graphs{grid-template-columns:minmax(0,1fr)}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.25rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+.ttbl{overflow-x:auto;margin:8px 0}
+.ttbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
+.ttbl th,.ttbl td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.ttbl th{background:var(--soft)}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}.links li:nth-child(4) a{background:linear-gradient(135deg,#b0702a,#4a2b0c)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.75);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.82)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.66);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes pulse{to{opacity:.2}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:70%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.obs th,.tab small,.hv .chips span{font-size:12px}.wrap{padding:0 12px 70px}.card{padding:16px 14px}.lab{padding:10px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ── this lab: neural network bench ── */
+.row2.r1a{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+@media(max-width:820px){.row2.r1a{grid-template-columns:minmax(0,1fr)}}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:#c9d6e6;margin-bottom:8px;min-width:0}
+.fld select,.fld input,.rd1 input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;width:100%;min-width:0}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.rd1{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rd1 .fld{flex:1 1 130px;margin:0}
+.cap{font-size:.82rem;color:#a9bad0;margin-top:8px}
+.dd{border:1px solid #2b4163;border-radius:12px;margin-top:10px;background:#101a2b}
+.dd>summary{cursor:pointer;min-height:44px;padding:10px 14px;font-weight:700;font-size:.9rem;color:#e8cc6a}
+.dd>div{padding:0 12px 12px}
+pre.code{background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:12px;font:13px/1.55 'JetBrains Mono',monospace;color:#d7e3f0;overflow-x:auto;white-space:pre}
+.swp{display:none;font-size:12px;color:var(--muted);margin:0 0 6px}@media(max-width:820px){.swp{display:block}}
+.obs td.l{text-align:left}
+.qq p.why{margin-top:8px}.crumb a{padding:9px 2px;min-width:40px}details.q summary{min-height:40px;padding:6px 0}footer a{padding:10px 6px}
+@media(prefers-color-scheme:dark){.card h3{color:var(--gold2)}}
+@media print{#record img{width:47%}#record ol{padding-left:18pt}#record h2{break-after:avoid}#record tr,#record img{break-inside:avoid}}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two>div,.l2grid>div{min-width:0}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:820px){.l2grid{grid-template-columns:minmax(0,1fr)}}
+.data th{padding:6px 8px;font:700 13px Inter,sans-serif;color:#22324a}
+.sn{display:block;width:100%;height:auto;border-radius:10px}
+
+/* ── this lab: regression bench ── */
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:#c9d6e6;margin-bottom:8px;min-width:0}
+.fld select,.fld input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;width:100%;min-width:0}
+.rd1{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rd1 .fld{flex:1 1 130px;margin:0}
+.cap{font-size:.82rem;color:#a9bad0;margin-top:8px}
+.dd{border:1px solid #2b4163;border-radius:12px;margin-top:10px;background:#101a2b}
+.dd>summary{cursor:pointer;min-height:44px;padding:10px 14px;font-weight:700;font-size:.9rem;color:#e8cc6a}
+.dd>div{padding:0 12px 12px}
+pre.code{background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:12px;font:13px/1.55 'JetBrains Mono',monospace;color:#d7e3f0;overflow-x:auto;white-space:pre}
+.swp{display:none;font-size:12px;color:var(--muted);margin:0 0 6px}@media(max-width:820px){.swp{display:block}}
+.qq p.why{margin-top:8px}.crumb a{padding:9px 2px;min-width:40px}details.q summary{min-height:40px;padding:6px 0}footer a{padding:10px 6px}
+@media(prefers-color-scheme:dark){.card h3{color:var(--gold2)}}
+@media print{#record img{width:47%}#record ol{padding-left:18pt}#record h2{break-after:avoid}#record tr,#record img{break-inside:avoid}}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two>div,.l2grid>div{min-width:0}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:820px){.l2grid{grid-template-columns:minmax(0,1fr)}}
+.data th{padding:6px 8px;font:700 13px Inter,sans-serif;color:#22324a}
+.sn{display:block;width:100%;height:auto;border-radius:10px;background:#0b1420;font-family:Inter,sans-serif}
+#eye{max-width:560px;margin:0 auto;touch-action:pan-y}
+#eye .hd{cursor:grab;touch-action:none;outline:none}#eye .hd:focus-visible .ring{stroke:#fff;stroke-width:3}
+#eye .hd:active{cursor:grabbing}
+.adj{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.adjrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#13213a;border:1px solid #2b4163;border-radius:12px;padding:6px 8px}
+.adjrow .lb{flex:1 1 150px;font-size:.84rem;color:#c9d6e6}.adjrow .lb b{font-family:'JetBrains Mono',monospace;color:#e8cc6a;font-size:.95rem}
+.sb{cursor:pointer;min-width:44px;min-height:40px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;font:700 13px 'JetBrains Mono',monospace;padding:0 6px}
+.sb:hover{border-color:#e8cc6a}
+.gauge{margin-top:10px;background:#13213a;border:1px solid #2b4163;border-radius:12px;padding:10px 12px}
+.gauge .gl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.86rem;color:#c9d6e6}.gauge .gl b{font-family:'JetBrains Mono',monospace;color:#fff;font-size:1.05rem}
+.gbar{height:12px;border-radius:99px;background:#0b1320;border:1px solid #2b4163;margin-top:8px;overflow:hidden}.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4cc2a4,#e8cc6a 55%,#ff8a6b);transition:width .15s}
+#map{display:block;width:100%;border-radius:10px;background:#fbfaf5}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:#c9d6e6;margin-top:8px}.key span{display:inline-flex;align-items:center;gap:6px}
+.trun{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.trun .stat{margin:0;flex:1 1 170px}
+.mcard{background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:10px 12px;font:13.5px/1.7 'JetBrains Mono',monospace;color:#d7e3f0;margin-top:10px;overflow-x:auto;white-space:pre}
+.mcard .k{color:#7fb7ff}.mcard .v{color:#e8cc6a;font-weight:700}.mcard .c{color:#8a9bb2}
+table.wt{border-collapse:collapse;width:100%;font-size:.86rem;color:#d7e3f0}.wt th,.wt td{border:1px solid #2c3e58;padding:6px 8px;text-align:center;font-family:'JetBrains Mono',monospace}.wt th{font-family:Inter,sans-serif;background:#13213a;color:#c9d6e6}
+.wtw{overflow-x:auto}
+.flat{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:420px){.flat{grid-template-columns:84px minmax(0,1fr)}}
+.flat .fi{font-size:.9rem;color:#d6e1ef;line-height:1.5}.flat .fi b{font-family:'JetBrains Mono',monospace;color:#e8cc6a}
+.eqn{font:700 15px 'JetBrains Mono',monospace;color:#fff;background:#13213a;border:1px solid #2b4163;border-radius:10px;padding:8px 12px;margin-top:10px;overflow-x:auto}
+.obs .x{font-family:'JetBrains Mono',monospace}
+table.t1{min-width:820px}table.t2{min-width:900px}table.t3{min-width:760px}
+.opt2.ok[aria-pressed="true"]{border-color:var(--green);background:rgba(35,125,105,.14)}.opt2.no[aria-pressed="true"]{border-color:var(--red);background:rgba(179,38,30,.1)}
+.opt2[disabled]{cursor:not-allowed}
+.syl{font-size:.88rem;background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0}
+.sceneB .pB{fill:#e8cc6a;animation:run 3.2s linear infinite}.sceneB .pB.d1{animation-delay:-1.1s}.sceneB .pB.d2{animation-delay:-2.1s}
+@keyframes run{from{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}to{offset-distance:100%;opacity:0}}
+.sceneB .lnB{transform-box:view-box;transform-origin:505px 164px;animation:settle 6s ease-in-out infinite}
+@keyframes settle{0%{transform:rotate(-15deg)}35%{transform:rotate(4deg)}55%{transform:rotate(-1deg)}70%,100%{transform:rotate(0)}}
+.sceneB .stB{animation:stk 6s ease-in-out infinite}@keyframes stk{0%,60%{opacity:0}75%,100%{opacity:.9}}
+.sceneB .win{animation:pulse2 2.4s ease-in-out infinite alternate}.sceneB .win.d1{animation-delay:-1.2s}@keyframes pulse2{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sceneB .pB,.sceneB .lnB,.sceneB .stB,.sceneB .win{animation:none}.sceneB .stB{opacity:.9}}
+.hint{font-size:.84rem;color:#e8cc6a;margin-top:6px}
+@media(max-width:520px){.adjrow .lb{flex:1 1 100%}.adjrow .sb{flex:1 1 0}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/ai-ml/index.html">AI / ML</a> › Regression</nav>
+   <div class="eyebrow">Experiment · 40 flats, a tape measure &amp; a model you train</div>
+   <h1><span class="g1">Regression</span><span class="g2">Predict a Flat’s Rent from its Area</span></h1>
+   <p>Draw a line through 40 rent listings by eye. Then train a real regression model in your browser, predict the rent of flats it has never seen, and find the hidden rent per square foot of this locality.</p>
+   <div class="chips"><span>Class 10 · AI (417) · Unit 2</span><span>Supervised learning: regression</span><span>⏱ about 30 min</span></div>
+   <a class="go" href="#lab">Open the listings ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#9aa3ae"/><stop offset="1" stop-color="#4a525d"/></linearGradient>
+ <linearGradient id="b-bld" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a4658"/><stop offset=".6" stop-color="#2a3442"/><stop offset="1" stop-color="#1b222c"/></linearGradient>
+ <linearGradient id="b-tape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#c79a12"/></linearGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<!-- apartment block -->
+<path d="M34 300V86l88-26 88 26v214z" fill="url(#b-bld)" stroke="#59626e"/>
+<path d="M30 88l92-30 92 30" fill="none" stroke="#8a95a5" stroke-width="4"/>
+<g fill="#ffd98a"><rect class="win" x="52" y="104" width="26" height="30" rx="2"/><rect x="108" y="104" width="26" height="30" rx="2" fill="#253041"/><rect class="win d1" x="164" y="104" width="26" height="30" rx="2"/>
+<rect x="52" y="152" width="26" height="30" rx="2" fill="#253041"/><rect class="win d1" x="108" y="152" width="26" height="30" rx="2"/><rect class="win" x="164" y="152" width="26" height="30" rx="2"/>
+<rect class="win" x="52" y="200" width="26" height="30" rx="2"/><rect class="win d1" x="108" y="200" width="26" height="30" rx="2"/><rect x="164" y="200" width="26" height="30" rx="2" fill="#253041"/></g>
+<g stroke="#8a95a5" stroke-width="2.5"><path d="M46 138h40M102 186h40M158 138h40M46 234h40"/></g>
+<rect x="104" y="252" width="36" height="48" rx="3" fill="#5a3b22" stroke="#8a6a48"/>
+<!-- to-let board -->
+<path d="M222 300v-74" stroke="#9aa3ae" stroke-width="4"/>
+<rect x="190" y="196" width="66" height="34" rx="4" fill="#fff6e0" stroke="#b3261e" stroke-width="3"/><text x="223" y="219" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="#b3261e">TO-LET</text>
+<!-- tape measure -->
+<path d="M272 318h92" stroke="url(#b-tape)" stroke-width="9"/><g stroke="#3a2a00" stroke-width="1.5"><path d="M282 314v5M292 314v8M302 314v5M312 314v8M322 314v5M332 314v8M342 314v5M352 314v8"/></g>
+<circle cx="262" cy="314" r="20" fill="url(#b-tape)" stroke="#6b5200" stroke-width="2"/><circle cx="262" cy="314" r="7" fill="#3b2b00"/>
+<!-- data flowing to the monitor -->
+<path id="b-c1" d="M210 120C260 90 280 110 312 120" fill="none" stroke="#58708f" stroke-width="2" stroke-dasharray="5 6"/>
+<circle class="pB" r="5" style="offset-path:path('M206 122C258 90 282 108 318 122')"/><circle class="pB d1" r="5" style="offset-path:path('M206 172C258 150 282 160 318 168')"/><circle class="pB d2" r="5" style="offset-path:path('M206 220C258 208 282 214 318 214')"/>
+<!-- monitor -->
+<circle cx="505" cy="160" r="185" fill="url(#b-glow)"/>
+<rect x="318" y="44" width="374" height="226" rx="12" fill="#2a3140"/><rect x="330" y="56" width="350" height="202" rx="4" fill="#0a1320"/>
+<path d="M480 270h50l8 28h-66z" fill="url(#b-metal)"/><rect x="446" y="296" width="118" height="9" rx="4" fill="#8a939f"/>
+<path d="M342 236H670M342 236V66" stroke="#4d6380" stroke-width="2"/>
+<g class="stB" stroke="#ff9a6b" stroke-width="2" stroke-dasharray="3 3"><path d="M372 205v13M420 196v-10M470 184v-7M520 170v-10M570 152v-1M620 138v8M645 118v-1M395 214v-9"/></g>
+<g class="lnB"><path d="M338 220L672 107" stroke="#5b9bea" stroke-width="4" stroke-linecap="round"/></g>
+<g fill="#e8cc6a" stroke="#0a1320" stroke-width="1.5"><circle cx="350" cy="222" r="5"/><circle cx="372" cy="205" r="5"/><circle cx="395" cy="214" r="5"/><circle cx="420" cy="196" r="5"/><circle cx="446" cy="190" r="5"/><circle cx="470" cy="184" r="5"/><circle cx="494" cy="166" r="5"/><circle cx="520" cy="170" r="5"/><circle cx="546" cy="150" r="5"/><circle cx="570" cy="152" r="5"/><circle cx="596" cy="132" r="5"/><circle cx="620" cy="138" r="5"/><circle cx="645" cy="118" r="5"/><circle cx="662" cy="112" r="5"/></g>
+<text x="352" y="86" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" fill="#e8cc6a">rent = m × area + c</text>
+<text x="660" y="252" text-anchor="end" font-family="Inter,sans-serif" font-size="12" fill="#a9bad0">area (sq ft) →</text>
+<text x="122" y="44" class="tB">FLATS FOR RENT</text><text x="505" y="30" class="tB">MODEL BEING TRAINED</text><text x="312" y="346" class="tB">TAPE · SQ FT</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Fit a line by eye</li><li><b>2</b>Train the model</li><li><b>3</b>Predict test flats</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I know my variables: the <b>feature</b> (input) is the flat’s area in square feet, and the <b>target</b> (output) is its monthly rent in rupees. The target is a number, so this is <b>regression</b>.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I will keep the same units everywhere: area in <b>sq ft</b>, rent in <b>₹ per month</b>, slope in <b>₹ per sq ft</b>.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will judge the model only on the 10 <b>test flats</b> it never saw, and train it on at least <b>three different random splits</b>, writing down every result.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would collect real listings, for example from a newspaper or a property website, and run the model in Python. Here the 40 flats are simulated from a hidden rent per sq ft, with realistic scatter (furnishing and other things the model cannot see, rents rounded to ₹500). The model is not simulated: it really trains, by gradient descent, in your browser each time you press Train.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> The best-fit line through the 30 training flats will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">pass through every flat’s point</button><button class="opt2" type="button" data-v="b">pass close to the points overall, but exactly through few or none of them</button><button class="opt2" type="button" data-v="c">always pass through the smallest and the largest flat</button></div></div>
+    <div class="qq"><p><b>P2.</b> You train the same model again on a <b>different random 30</b> of the 40 flats. The slope m (₹ per sq ft) will be…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">exactly the same, because the flats are from the same locality</button><button class="opt2" type="button" data-v="b">a little different each time</button><button class="opt2" type="button" data-v="c">completely different, and it may even become negative</button></div></div>
+    <p class="note" id="plock">You will compare these with your own results at the end. They are fixed once you record your first reading.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Regression bench">
+  <div class="tabs" role="group" aria-label="Steps of the experiment">
+   <button class="tab on" type="button" data-step="1"><b>Step 1 · Fit a line by eye</b><small>Drag the line through the flats</small></button>
+   <button class="tab" type="button" data-step="2"><b>Step 2 · Train the model</b><small>Three random train/test splits</small></button>
+   <button class="tab" type="button" data-step="3"><b>Step 3 · Predict test flats</b><small>Use your line on unseen flats</small></button>
+  </div>
+  <div class="task" id="task" aria-live="polite"></div>
+
+  <div id="st1">
+   <div class="row2" style="margin-top:0">
+    <div class="panel">
+     <h4><span>Rent against area · all 40 flats</span><span class="mono" id="eyeTag"></span></h4>
+     <svg id="eye" class="sn" viewBox="0 0 340 300" role="img" aria-label="Scatter graph of rent against area with a line you can move"></svg>
+     <p class="cap">Drag the two gold handles up or down (or use the buttons, or the arrow keys on a selected handle). Dashed orange lines are the errors: how far each flat is from your line.</p>
+    </div>
+    <div class="panel">
+     <h4><span>Your line</span><span id="fitTag"></span></h4>
+     <div class="adj" id="adj"></div>
+     <div class="gauge"><div class="gl"><span>Root-mean-square error of your line</span><b id="eyeR">–</b></div><div class="gbar"><i id="eyeBar"></i></div><p class="cap" style="margin-top:6px">The smaller this is, the closer your line is to the flats overall.</p></div>
+     <div class="rd1"><label class="fld"><span>Slope m (₹ per sq ft)</span><input id="m1" inputmode="decimal" autocomplete="off" placeholder="e.g. 18.5"></label><label class="fld"><span>Intercept c (₹)</span><input id="c1" inputmode="decimal" autocomplete="off" placeholder="e.g. 1600"></label><button class="btn gold" type="button" id="rec1">＋ Record in table</button></div>
+     <p class="cap" id="h1" hidden></p>
+     <div class="msg" id="msg1" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <div id="st2" hidden>
+   <div class="row2" style="margin-top:0">
+    <div class="panel">
+     <h4><span>Train the model</span><span class="mono" id="splitTag"></span></h4>
+     <div class="trun"><button class="btn ghost" type="button" id="newSplit">🎲 New random split</button><button class="btn gold" type="button" id="train">▶ Train</button></div>
+     <p class="stat mono" id="tstat"></p>
+     <canvas id="map" role="img"></canvas>
+     <div class="key"><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#c9971c" stroke="#5a4206"/></svg> training flat (30)</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#1a5fb4" stroke-width="2.5"/></svg> test flat (10)</span><span><svg width="22" height="10" aria-hidden="true"><path d="M1 5h20" stroke="#1a5fb4" stroke-width="3"/></svg> the model’s line</span></div>
+     <label class="sw"><input type="checkbox" id="outl"><span><b>Investigate:</b> include flat F-41, whose rent was mistyped with an extra zero</span></label>
+    </div>
+    <div class="panel">
+     <h4><span>Model output</span><span id="mTag"></span></h4>
+     <div class="mcard" id="mcard" tabindex="0" role="region" aria-label="Model output"></div>
+     <div id="readbox" hidden>
+      <div class="rd1"><label class="fld"><span>Slope m (₹ per sq ft)</span><input id="m2" inputmode="decimal" autocomplete="off"></label><label class="fld"><span>Intercept c (₹)</span><input id="c2" inputmode="decimal" autocomplete="off"></label></div>
+      <div class="rd1"><label class="fld"><span>Rent it predicts for a 1,000 sq ft flat (₹) = 1000 × m + c</span><input id="p2" inputmode="decimal" autocomplete="off"></label><button class="btn gold" type="button" id="rec2">＋ Record this run</button></div>
+      <p class="cap" id="h2" hidden></p>
+     </div>
+     <div class="msg" id="msg2" aria-live="polite"></div>
+     <details class="dd"><summary>📄 Open flats_rent.csv · 40 flats</summary><div>
+      <p class="cap" style="margin:0 0 8px">Area is measured to 5 sq ft. Rents are as listed, rounded to ₹500. The “Set” column shows the current split.</p>
+      <div class="dbox"><div class="dhead"><span>flats_rent.csv</span><span class="mono" id="lotTag"></span></div><div class="dscroll" tabindex="0" role="region" aria-label="Table of flats"><table class="data" id="dtab"></table></div></div>
+      <div class="tools"><button class="btn ghost" type="button" id="csv">⬇ Download the CSV</button></div></div></details>
+    </div>
+   </div>
+   <details class="dd"><summary>🐍 The same experiment in Python (scikit-learn)</summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Download the CSV above, save it beside your program and run it in Jupyter, Colab or IDLE (with pandas and scikit-learn installed). Its splits are chosen differently from yours, so its slopes will be close to yours but not identical.</p><pre class="code" id="py" tabindex="0"></pre></div></details>
+  </div>
+
+  <div id="st3" hidden>
+   <div class="row2" style="margin-top:0">
+    <div class="panel">
+     <h4><span>A test flat the model never saw</span><span class="mono" id="potTag"></span></h4>
+     <div id="flatBox"></div>
+     <div class="tools"><button class="btn ghost" type="button" id="nextPot">Next test flat →</button></div>
+    </div>
+    <div class="panel">
+     <h4><span>Predict its rent with your trained line</span></h4>
+     <div class="eqn" id="eqn"></div>
+     <div class="rd1"><label class="fld"><span>Predicted rent (₹), to the nearest rupee</span><input id="pt" inputmode="decimal" autocomplete="off"></label><label class="fld"><span>Error = actual − predicted (₹)</span><input id="et" inputmode="decimal" autocomplete="off"></label><button class="btn gold" type="button" id="rec3">＋ Record in table</button></div>
+     <p class="cap" id="h3" hidden></p>
+     <div class="msg" id="msg3" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+  <div class="tools" style="border-top:1px solid #22324a;padding-top:8px">
+   <label class="sw"><input type="checkbox" id="help"> Show readings (helper)</label><span style="flex:1"></span>
+   <button class="btn ghost" id="newD" type="button">↺ New set of flats</button>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · Line by eye <span class="pill" id="n1">0 / 1</span></h2>
+  <p class="lead">Read the rent at your two handles and work out the slope and intercept of your own line.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t1"><thead><tr><th>S. No.</th><th>Rent at 400 sq ft<br>y₁ (₹)</th><th>Rent at 1,400 sq ft<br>y₂ (₹)</th><th>Slope m = (y₂ − y₁) ÷ 1000<br>(₹ per sq ft)</th><th>Intercept c = y₁ − 400m<br>(₹)</th><th>RMSE of this line<br>(₹)</th><th>Status</th><th></th></tr></thead><tbody id="tb1"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk1" type="button">✓ Check my line</button></div>
+  <ul class="fb" id="fb1" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 2 · Training runs <span class="pill" id="n2">0 / 3</span></h2>
+  <p class="lead">At least three runs, each on a different random split (30 training flats, 10 test flats). The model prints m to 0.01 ₹ per sq ft and c to ₹1: these are the least counts. The two error columns are worked out by the page.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t2"><thead><tr><th>Run</th><th>Split</th><th>Training data</th><th>Slope m<br>(₹ per sq ft)</th><th>Intercept c<br>(₹)</th><th>Predicted rent,<br>1,000 sq ft (₹)</th><th>Training<br>RMSE (₹)</th><th>Test<br>RMSE (₹)</th><th>Status</th><th></th></tr></thead><tbody id="tb2"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk2" type="button">✓ Check my runs</button></div>
+  <ul class="fb" id="fb2" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 3 · Predictions for test flats <span class="pill" id="n3">0 / 3</span></h2>
+  <p class="lead">Three test flats, each worked out by hand with your latest trained line. <span id="lline" class="mono"></span></p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t3"><thead><tr><th>Flat</th><th>Area x<br>(sq ft)</th><th>Actual rent<br>(₹)</th><th>Predicted<br>m × x + c (₹)</th><th>Error<br>actual − predicted (₹)</th><th>Status</th><th>Error as %<br>of actual</th><th></th></tr></thead><tbody id="tb3"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk3" type="button">✓ Check my predictions</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
+  <ul class="fb" id="fb3" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">Both graphs are drawn from the correct runs in Table 2.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" role="img" aria-label="Graph of rent against area with the best-fit line"></canvas><figcaption id="g1cap"><b>Rent against area.</b> The blue line uses your mean m and c. The triangle shows the slope; the gold mark on the rent axis is the intercept; the dashed lines read the rent for a 1,000 sq ft flat.</figcaption></figure>
+   <figure><canvas id="g2" role="img" aria-label="Graph of training error against epochs"></canvas><figcaption><b>Learning curves.</b> The training RMSE after each epoch (one pass of gradient descent through the 30 training flats). It falls fast, then levels off at the best line for that split.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result" id="resG"></div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual value</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">Least count of m = 0.01 ₹ per sq ft and of c = ₹1. The uncertainty is half the spread of your runs on different splits, and never less than the least count. A model’s answer is a range over repeated runs, not one lucky number.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your results show. These questions use <b>your</b> tables.</p>
+  <div id="exBody" aria-live="polite"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <p class="syl"><b>Where this fits in your syllabus (2026–27):</b> Class 10 Artificial Intelligence (417), Unit 2, Advanced Concepts of Modeling in AI, where supervised learning is divided into <b>classification</b> (the answer is a category) and <b>regression</b> (the answer is a number). The straight-line equation is from your Class 9–10 Mathematics. The words <i>RMSE</i> and <i>gradient descent</i> are extra here; the Class 10 syllabus does not ask you to calculate them, but they show how the model learns and how good it is.</p>
+  <div class="two"><div>
+  <h3>Aim</h3>
+  <p>To fit a straight line to rent and area data by eye, to train a linear regression model on random train/test splits, to use the trained line to predict the rent of unseen flats and measure the error, and to find the rent per square foot of the locality.</p>
+  <h3>Apparatus / requirements</h3>
+  <p>A computer or phone with a browser; the dataset flats_rent.csv (40 flats: area in sq ft, furnished or not, monthly rent in ₹); a calculator; the practical file. To repeat it in Python: Python 3 with pandas and scikit-learn.</p>
+  </div><div>
+  <h3>Classification or regression?</h3>
+  <div class="ttbl"><table style="min-width:300px"><tr><th>Task</th><th>Answer is…</th><th>Type</th></tr><tr><td>Rent of a flat</td><td>a number (₹18,500)</td><td><b>Regression</b></td></tr><tr><td>Tomorrow’s maximum temperature</td><td>a number (34.2 °C)</td><td><b>Regression</b></td></tr><tr><td>Is this e-mail spam?</td><td>a category (yes / no)</td><td>Classification</td></tr><tr><td>Which fruit is in the photo?</td><td>a category</td><td>Classification</td></tr></table></div>
+  </div></div>
+  <h3>Theory</h3>
+  <p><b>Regression</b> is a kind of supervised learning in which the model learns from labelled examples to predict a <b>continuous</b> number. Here each example is a flat: the <b>feature</b> is its area x and the <b>label</b> (target) is its monthly rent y. Linear regression assumes that the rent changes in a straight line with area:</p>
+  <p class="eq">predicted rent  ŷ = m × x + c</p>
+  <p>The <b>slope</b> m is the extra rent for each extra square foot (₹ per sq ft). The <b>intercept</b> c is where the line meets the rent axis (x = 0). No flat has zero area, so c is only a starting value that makes the line fit; it has no meaning on its own.</p>
+  <p><b>Error.</b> For each flat, error = actual rent − predicted rent. A positive error means the model guessed too low. The best-fit line is the one that makes the <b>mean of the squared errors</b> as small as possible, so no single flat decides where it goes, but a very large error counts heavily because it is squared. The <b>root-mean-square error (RMSE)</b> turns this back into rupees:</p>
+  <p class="eq">RMSE = √[ (e₁² + e₂² + … + eₙ²) ÷ n ]</p>
+  <p><b>Training.</b> The model starts with m = 0 and c = 0 and predicts badly. In every <b>epoch</b> it works out how the error changes if m and c are nudged, and moves them a little in the direction that reduces the error. This is <b>gradient descent</b>. After 200 epochs the line no longer moves: it has reached the best line for those 30 training flats. The 10 <b>test flats</b> are kept apart, so the test RMSE tells you how well the model works on flats it has never seen.</p>
+  <div class="two"><div>
+  <h3>Procedure</h3>
+  <ol>
+   <li>Open the scatter graph of the 40 flats. Drag the two handles until the line passes through the middle of the points and the RMSE is as small as you can make it.</li>
+   <li>Read the rent at 400 sq ft and at 1,400 sq ft. Work out m = (y₂ − y₁) ÷ 1000 and c = y₁ − 400m, and record them in Table 1.</li>
+   <li>In Step 2, press Train. Watch the line settle and the error fall. Read m and c from the model output, work out the rent it predicts for 1,000 sq ft, and record the run.</li>
+   <li>Press “New random split”, train and record again. Do at least three runs.</li>
+   <li>Investigate: tick “include flat F-41”, train, and compare the line and the errors.</li>
+   <li>In Step 3, take three test flats. For each, work out the predicted rent and the error by hand.</li>
+   <li>Check each table, study the graphs, and write the slope as mean ± uncertainty.</li>
+  </ol></div><div>
+  <h3>Precautions</h3>
+  <ul>
+   <li>Keep the units the same throughout: sq ft, ₹ per month, ₹ per sq ft.</li>
+   <li>Never judge the model on the flats used to train it.</li>
+   <li>Check the data for typing mistakes before training; one wrong rent can move the whole line.</li>
+   <li>Round only at the end of a calculation.</li>
+   <li>Repeat the training on different splits and report every run, not only the best one.</li>
+  </ul>
+  <h3>Sources of error / limitations</h3>
+  <ul>
+   <li>The model sees only the area. Rent also depends on furnishing, floor, age, and distance from a metro station or market, so the points scatter about the line.</li>
+   <li>Only 40 flats are used, so the slope changes a little with each random split.</li>
+   <li>Listed rents are rounded to ₹500.</li>
+   <li>The model learned only flats of about 380–1,500 sq ft. Its answers far outside this range (extrapolation) cannot be trusted.</li>
+   <li>A straight line is an assumption; for very large or luxury flats the real pattern may bend.</li>
+  </ul></div></div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask in this practical. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../chapters/ml-concepts-10.html">📝 Notes: Machine learning concepts</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-classification.html">🔬 Classification lab</a></li>
+   <li><a href="../../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ml-linear-regression.html">🚕 Linear regression: cab fares</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+/* ───────── the dataset and a real linear regression trained by gradient descent ───────── */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){var u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+var NALL=40,NTR=30,NTE=10,EP=200,LR=0.05,XA=400,XB=1400,OUTX=1450;
+function ols(P){var n=P.length,mx=0,my=0,sxx=0,sxy=0;P.forEach(function(p){mx+=p[0];my+=p[1]});mx/=n;my/=n;P.forEach(function(p){sxx+=(p[0]-mx)*(p[0]-mx);sxy+=(p[0]-mx)*(p[1]-my)});var m=sxy/sxx;return {m:m,c:my-m*mx}}
+function rmse(P,m,c){var s=0;P.forEach(function(p){var e=p[1]-(m*p[0]+c);s+=e*e});return Math.sqrt(s/P.length)}
+function make(seed){var r=rng(seed),b,a,D,k=0,best;
+ for(;;){k++;b=Math.round(140+120*r())/10;a=500*Math.round(1+5*r());D=[];
+  for(var i=0;i<NALL;i++){var x=5*Math.round((380+1120*r())/5),f=r()<.4,y=500*Math.round((a+b*x+(f?2000:0)+900*gauss(r))/500);D.push({id:'F-'+(i<9?'0':'')+(i+1),x:x,f:f,y:y})}
+  best=ols(D.map(function(d){return [d.x,d.y]}));if(Math.abs(best.m-b)<=0.15||k>300)break}
+ var oy=500*Math.round((a+b*OUTX)/500);
+ return {seed:seed,b:b,a:a,D:D,best:best,bestR:rmse(D.map(function(d){return [d.x,d.y]}),best.m,best.c),out:{id:'F-41',x:OUTX,f:false,y:10*oy,real:oy}}}
+function split(seed){var r=rng(seed),I=[],i,j,t;for(i=0;i<NALL;i++)I.push(i);for(i=NALL-1;i>0;i--){j=Math.floor(r()*(i+1));t=I[i];I[i]=I[j];I[j]=t}return {tr:I.slice(0,NTR).sort(function(p,q){return p-q}),te:I.slice(NTR).sort(function(p,q){return p-q})}}
+/* gradient descent on standardised area, rent in thousands of rupees */
+function trainer(ds,sp,out){var s=split(sp),P=s.tr.map(function(i){return [ds.D[i].x,ds.D[i].y]});if(out)P.push([ds.out.x,ds.out.y]);
+ var n=P.length,mu=0,sd=0;P.forEach(function(p){mu+=p[0]});mu/=n;P.forEach(function(p){sd+=(p[0]-mu)*(p[0]-mu)});sd=Math.sqrt(sd/n);
+ var w=0,b0=0,o={ep:0,loss:[],s:s,P:P};
+ function mc(){return {m:1000*w/sd,c:1000*(b0-w*mu/sd)}}
+ function L(){var q=mc();return rmse(P,q.m,q.c)}
+ o.step=function(){var gw=0,gb=0;o.loss.push(L());P.forEach(function(p){var z=(p[0]-mu)/sd,e=(w*z+b0)-p[1]/1000;gw+=2*e*z;gb+=2*e});w-=LR*gw/n;b0-=LR*gb/n;o.ep++;if(o.ep===EP)o.loss.push(L())};
+ o.mc=mc;return o}
+function run(ds,sp,out){var t=trainer(ds,sp,out);for(var i=0;i<EP;i++)t.step();var q=t.mc(),md=Math.round(q.m*100)/100,cd=Math.round(q.c),te=t.s.te.map(function(i){return [ds.D[i].x,ds.D[i].y]});
+ return {m:q.m,c:q.c,md:md,cd:cd,loss:t.loss,trR:rmse(t.P,q.m,q.c),teR:rmse(te,q.m,q.c),s:t.s}}
+
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+function grp(n){var s=String(Math.round(Math.abs(n)));if(s.length<=3)return s;return s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+s.slice(-3)}
+function inr(v){return (Math.round(v)<0?'−':'')+'₹'+grp(v)}
+function fx(v,d){return (v<0&&+v.toFixed(d)!==0?'−':'')+Math.abs(v).toFixed(d)}
+function num(s){s=String(s).trim().replace(/[−–]/g,'-').replace(/[₹,\s]/g,'');return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rs(){return 1+Math.floor(Math.random()*8e8)}
+
+/* ───────── state ───────── */
+var KEY='cbse-lab-regression-l2';
+function fresh(){return {seed:rs(),step:1,ya:0,yb:0,t1:[],t2:[],t3:[],cur:null,out:false,tr:null,pot:0,chk:[0,0,0],rv:null,l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',tried:false,lc:null}}}
+var S=null;
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.t3&&sv.l2)S=sv}catch(e){}
+if(!S)S=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var DS=make(S.seed),helper=false,busy=false,live=null,LASTX=null;
+function startEye(){var my=mean(DS.D.map(function(d){return d.y}));S.ya=S.yb=100*Math.round(my/100)}
+if(!S.ya)startEye();
+if(!S.cur)S.cur={sp:rs(),done:false,out:false};
+function say(n,t,c){var m=$('msg'+n);m.textContent=t;m.className='msg '+(c||'')}
+function started(){return S.t1.length+S.t2.length+S.t3.length>0}
+function gate(n){if(b4count()>=5)return true;say(n,'First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return false}
+
+/* ───────── steps ───────── */
+var TASK={1:'<b>Step 1.</b> Each point is one flat. Move the line until it runs through the middle of the points and the <b>RMSE</b> is as small as you can get it. Then read the rent at the two handles and work out <b>m = (y₂ − y₁) ÷ 1000</b> and <b>c = y₁ − 400 × m</b>. Record your line.',
+ 2:'<b>Step 2.</b> Press <b>Train</b> and watch gradient descent move the line. Read <b>m</b> and <b>c</b> from the model output, work out the rent it predicts for a 1,000 sq ft flat, and record the run. Then press <b>New random split</b> and repeat: <b>three runs</b> at least.',
+ 3:'<b>Step 3.</b> Use your latest trained line on a test flat. Work out the <b>predicted rent = m × area + c</b> to the nearest rupee, then the <b>error = actual − predicted</b>. Record <b>three test flats</b>.'};
+function setStep(n){S.step=n;save();document.querySelectorAll('.tab').forEach(function(t){var on=+t.dataset.step===n;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
+ [1,2,3].forEach(function(i){$('st'+i).hidden=i!==n});$('task').innerHTML=TASK[n];if(n===1)draw1();if(n===2)draw2();if(n===3)draw3()}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(+t.dataset.step)}});
+
+/* ───────── step 1: line by eye ───────── */
+var EV={L:62,R:12,T:14,B:46,W:266,H:240,x0:300,x1:1600,y1:50000};
+function EX(x){return EV.L+(x-EV.x0)/(EV.x1-EV.x0)*EV.W}
+function EY(y){return EV.T+EV.H-y/EV.y1*EV.H}
+function eyeMC(ya,yb){var m=(yb-ya)/(XB-XA);return {m:m,c:ya-XA*m}}
+function eyeR(ya,yb){var q=eyeMC(ya,yb);return rmse(DS.D.map(function(d){return [d.x,d.y]}),q.m,q.c)}
+function fitOk(r){return r<=1.25*DS.bestR}
+function eyeStatic(){var h='',v;
+ for(v=0;v<=50000;v+=10000)h+='<path d="M'+EV.L+' '+EY(v)+'H'+(EV.L+EV.W)+'" stroke="#22344d" stroke-width="1"/><text x="'+(EV.L-6)+'" y="'+(EY(v)+5)+'" text-anchor="end" font-size="14" fill="#c9d6e6">'+(v/1000)+'k</text>';
+ for(v=400;v<=1600;v+=400)h+='<path d="M'+EX(v)+' '+EV.T+'V'+(EV.T+EV.H)+'" stroke="#22344d" stroke-width="1"/><text x="'+EX(v)+'" y="'+(EV.T+EV.H+18)+'" text-anchor="'+(v===1600?'end':'middle')+'" font-size="14" fill="#c9d6e6">'+grp(v)+'</text>';
+ h+='<path d="M'+EV.L+' '+EV.T+'V'+(EV.T+EV.H)+'H'+(EV.L+EV.W)+'" stroke="#8aa0bd" stroke-width="1.6" fill="none"/>';
+ h+='<text x="'+(EV.L+EV.W/2)+'" y="'+(EV.T+EV.H+40)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#e8cc6a">Area (sq ft)</text><text transform="translate(16 '+(EV.T+EV.H/2)+') rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="#e8cc6a">Rent (₹ per month)</text>';
+ h+='<path id="sticks" stroke="#ff9a6b" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>';
+ DS.D.forEach(function(d){h+='<circle cx="'+EX(d.x).toFixed(1)+'" cy="'+EY(d.y).toFixed(1)+'" r="4.6" fill="#e8cc6a" stroke="#0b1420" stroke-width="1.2"/>'});
+ h+='<path id="eline" stroke="#5b9bea" stroke-width="3" stroke-linecap="round"/>';
+ ['A','B'].forEach(function(k){h+='<g class="hd" id="h'+k+'" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="50000" aria-label="Handle at '+(k==='A'?'400':'1,400')+' square feet. Use up and down arrow keys; hold Shift for bigger steps."><circle r="24" fill="transparent"/><circle class="ring" r="10" fill="#e8cc6a" stroke="#0b1420" stroke-width="2.5"/><text class="hl" y="-16" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:#0b1420;stroke-width:4px">'+(k==='A'?'y₁':'y₂')+'</text></g>'});
+ $('eye').innerHTML=h;
+ ['A','B'].forEach(function(k){var g=$('h'+k),drag=false;
+  g.addEventListener('pointerdown',function(e){drag=true;try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();g.focus({preventScroll:true});mv(e)});
+  g.addEventListener('pointermove',function(e){if(drag)mv(e)});
+  g.addEventListener('pointerup',function(){drag=false});g.addEventListener('pointercancel',function(){drag=false});
+  g.addEventListener('keydown',function(e){var d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();nudge(k,d*(e.shiftKey?1000:100))});
+  function mv(e){var svg=$('eye'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var p=pt.matrixTransform(svg.getScreenCTM().inverse()),y=(EV.T+EV.H-p.y)/EV.H*EV.y1;setH(k,100*Math.round(y/100))}})}
+function setH(k,y){y=Math.max(0,Math.min(50000,y));if(k==='A')S.ya=y;else S.yb=y;save();eyeUpd()}
+function nudge(k,d){setH(k,(k==='A'?S.ya:S.yb)+d)}
+function eyeUpd(){var q=eyeMC(S.ya,S.yb),st='';
+ $('eline').setAttribute('d','M'+EX(EV.x0)+' '+EY(q.m*EV.x0+q.c).toFixed(1)+'L'+EX(EV.x1)+' '+EY(q.m*EV.x1+q.c).toFixed(1));
+ DS.D.forEach(function(d){st+='M'+EX(d.x).toFixed(1)+' '+EY(d.y).toFixed(1)+'V'+EY(q.m*d.x+q.c).toFixed(1)});$('sticks').setAttribute('d',st);
+ [['A',XA,S.ya],['B',XB,S.yb]].forEach(function(h){var g=$('h'+h[0]);g.setAttribute('transform','translate('+EX(h[1])+' '+EY(h[2]).toFixed(1)+')');g.setAttribute('aria-valuenow',h[2]);g.setAttribute('aria-valuetext','₹'+grp(h[2]))});
+ var r=eyeR(S.ya,S.yb);$('eyeR').textContent=inr(r);$('eyeBar').style.width=Math.min(100,r/(6*DS.bestR)*100).toFixed(1)+'%';
+ $('fitTag').textContent=fitOk(r)?'✓ close to the points':'move it closer';
+ var a=$('adj').querySelectorAll('.lb b');if(a.length){a[0].textContent='₹'+grp(S.ya);a[1].textContent='₹'+grp(S.yb)}
+ $('eye').setAttribute('aria-label','Scatter graph of rent against area for 40 flats. Your line: rent ₹'+grp(S.ya)+' at 400 square feet and ₹'+grp(S.yb)+' at 1,400 square feet.');
+ $('h1').hidden=!helper;$('h1').textContent='Helper: m = ('+grp(S.yb)+' − '+grp(S.ya)+') ÷ 1000 = '+fx(q.m,2)+' ₹ per sq ft; c = '+grp(S.ya)+' − 400 × '+fx(q.m,2)+' = '+fx(q.c,0)+' ₹'}
+function draw1(){if(!$('eline'))eyeStatic();
+ if(!$('adj').children.length)$('adj').innerHTML=[['A','Rent at 400 sq ft, y₁'],['B','Rent at 1,400 sq ft, y₂']].map(function(h){return '<div class="adjrow" data-k="'+h[0]+'"><span class="lb">'+h[1]+': <b></b></span><button class="sb" type="button" data-d="-1000" aria-label="'+h[1]+' down 1000">−1000</button><button class="sb" type="button" data-d="-100" aria-label="'+h[1]+' down 100">−100</button><button class="sb" type="button" data-d="100" aria-label="'+h[1]+' up 100">+100</button><button class="sb" type="button" data-d="1000" aria-label="'+h[1]+' up 1000">+1000</button></div>'}).join('');
+ $('eyeTag').textContent='Locality L-'+(100+S.seed%900);eyeUpd()}
+$('adj').addEventListener('click',function(e){var b=e.target.closest('.sb');if(!b)return;nudge(b.closest('.adjrow').dataset.k,+b.dataset.d)});
+function exp1(r){var q=eyeMC(r.ya,r.yb);return q}
+function ok1(r){var q=exp1(r),m=num(r.m),c=num(r.c);return Math.abs(m-q.m)<=0.011&&Math.abs(c-(r.ya-XA*m))<=1.01&&Math.abs(c-q.c)<=6}
+function good1(r){return ok1(r)&&fitOk(eyeR(r.ya,r.yb))}
+function why1(r){var q=exp1(r),m=num(r.m),c=num(r.c),a=[];if(isNaN(m)||isNaN(c))return 'type both m and c as numbers.';
+ if(Math.abs(m-q.m)>0.011)a.push(Math.abs(m-q.m*1000)<0.6||Math.abs(m*1000-q.m)<0.6?'divide the rise in rent by 1000, the change in area (1,400 − 400 sq ft).':Math.abs(m+q.m)<=0.011?'take y₂ − y₁, not y₁ − y₂.':'slope = (y₂ − y₁) ÷ (1,400 − 400).');
+ else if(Math.abs(c-(r.ya-XA*m))>1.01)a.push(Math.abs(c-(r.ya+XA*m))<=1.01?'c = y₁ − 400 × m (subtract, do not add).':'c = y₁ − 400 × m, using y₁ = ₹'+grp(r.ya)+'.');
+ return a.join(' ')}
+$('rec1').onclick=function(){if(!gate(1))return;var m=$('m1').value.trim(),c=$('c1').value.trim();
+ if(isNaN(num(m))||isNaN(num(c))){say(1,'Type your slope m and intercept c as numbers.','bad');return}
+ if(S.t1.length>=3){say(1,'Three lines are enough. Delete one in Table 1 to add another.','bad');return}
+ var r={ya:S.ya,yb:S.yb,m:m,c:c};S.t1.push(r);S.chk[0]=0;fb('fb1',[]);$('m1').value='';$('c1').value='';save();paintB4();tab1();results();
+ var ok=ok1(r),fit=fitOk(eyeR(r.ya,r.yb));
+ say(1,ok&&fit?'✓ Recorded: your m and c are worked out correctly and your line is close to the points. Go to Step 2 when you are ready.':ok?'✗ Recorded. Your arithmetic is right, but the line is still far from the points (RMSE '+inr(eyeR(r.ya,r.yb))+'). Move it closer and record it again.':'✗ Recorded, but not right yet: '+why1(r)+' Correct it in Table 1.',ok&&fit?'ok':'bad')};
+function mark(ok,chk){return chk?(ok?'✓ right':'✗ check'):'not checked'}
+function tab1(){$('n1').textContent=Math.min(1,S.t1.filter(good1).length)+' / 1';
+ $('tb1').innerHTML=S.t1.length?S.t1.map(function(r,i){var ok=ok1(r),g=good1(r),R=eyeR(r.ya,r.yb),c=S.chk[0]?(ok?' class="good"':' class="bad"'):'';return '<tr data-i="'+i+'"><td>'+(i+1)+'</td><td class="n">'+grp(r.ya)+'</td><td class="n">'+grp(r.yb)+'</td><td><input data-k="m"'+c+' inputmode="decimal" value="'+esc(r.m)+'" aria-label="Slope, line '+(i+1)+'"></td><td><input data-k="c"'+c+' inputmode="decimal" value="'+esc(r.c)+'" aria-label="Intercept, line '+(i+1)+'"></td><td class="n">'+grp(R)+(fitOk(R)?'':' ✗ far')+'</td><td class="mark">'+(S.chk[0]?(g?'✓ right':ok?'✗ line far from points':'✗ check'):'not checked')+'</td><td><button class="del" type="button" aria-label="Delete line '+(i+1)+'">✕</button></td></tr>'}).join(''):'<tr><td colspan="8" class="note" style="padding:16px">No line yet. Fit a line in Step 1, work out m and c, and press “Record in table”.</td></tr>'}
+function bind(tb,key,idx,redo){$(tb).addEventListener('change',function(e){var k=e.target.dataset.k,tr=e.target.closest('tr');if(!k)return;S[key][+tr.dataset.i][k]=e.target.value.trim();S.chk[idx]=0;fb('fb'+(idx+1),[]);save();redo()});
+ $(tb).addEventListener('click',function(e){if(!e.target.closest('.del'))return;S[key].splice(+e.target.closest('tr').dataset.i,1);S.chk[idx]=0;fb('fb'+(idx+1),[]);save();paintB4();redo()})}
+bind('tb1','t1',0,function(){tab1();results()});
+function fb(id,a){$(id).innerHTML=a.map(function(t){return '<li>'+t+'</li>'}).join('')}
+$('chk1').onclick=function(){if(!S.t1.length)return fb('fb1',['Record a line first.']);S.chk[0]=1;save();var a=[];
+ S.t1.forEach(function(r,i){var R=eyeR(r.ya,r.yb);if(!ok1(r))a.push('✗ Line '+(i+1)+': '+why1(r));else if(!fitOk(R))a.push('✗ Line '+(i+1)+': the arithmetic is right, but this line is far from the points (RMSE '+inr(R)+'). A line that runs through the middle of the flats can get well below '+inr(1.25*DS.bestR)+'. Move it closer and record it again.')});
+ if(!S.t1.some(good1)&&!a.length)a.push('You need one correct line that is close to the points.');tab1();fb('fb1',a.length?a:['✓ Your line is worked out correctly and fits the flats well. Now see whether the model can beat it.'])};
+
+/* ───────── step 2: train ───────── */
+var cache={};
+function truth(sp,out){var k=S.seed+'|'+sp+'|'+(out?1:0);if(!cache[k])cache[k]=run(DS,sp,out);return cache[k]}
+function curRun(){return S.cur.done?truth(S.cur.sp,S.cur.out):null}
+function fit(c,ratio,mn,mx){var w=c.getBoundingClientRect().width||320,h=Math.min(mx,Math.max(mn,Math.round(w*ratio))),d=window.devicePixelRatio||1;c.style.height=h+'px';c.width=Math.round(w*d);c.height=Math.round(h*d);var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x:x,w:w,h:h}}
+function drawMap(){var f=fit($('map'),.78,260,400),x=f.x,L=56,B=42,R=12,T=14,W=f.w-L-R,H=f.h-T-B,X=function(a){return L+(a-300)/1300*W},Y=function(y){return T+H-y/50000*H},s=split(S.cur.sp),v;
+ x.fillStyle='#fbfaf5';x.fillRect(0,0,f.w,f.h);x.font='12px Inter, sans-serif';
+ for(v=0;v<=50000;v+=10000){x.strokeStyle='#e2ddcf';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillStyle='#333';x.textAlign='right';x.fillText(v/1000+'k',L-6,Y(v)+4)}
+ [400,800,1200,1600].forEach(function(a){x.textAlign=a===1600?'right':'center';x.fillStyle='#333';x.fillText(grp(a),X(a),T+H+15)});x.textAlign='center';
+ x.strokeStyle='#222';x.lineWidth=1.4;x.strokeRect(L,T,W,H);x.font='600 12px Inter, sans-serif';x.fillText('Area (sq ft)',L+W/2,f.h-6);x.save();x.translate(12,T+H/2);x.rotate(-Math.PI/2);x.fillText('Rent (₹ per month)',0,0);x.restore();
+ var mc=live?live.mc():(S.cur.done?curRun():null);
+ if(mc){x.save();x.beginPath();x.rect(L,T,W,H);x.clip();x.strokeStyle='#1a5fb4';x.lineWidth=3;x.beginPath();x.moveTo(X(300),Y(mc.m*300+mc.c));x.lineTo(X(1600),Y(mc.m*1600+mc.c));x.stroke();x.restore()}
+ s.te.forEach(function(i){var d=DS.D[i];x.beginPath();x.arc(X(d.x),Y(d.y),5.2,0,7);x.fillStyle='#fff';x.fill();x.strokeStyle='#1a5fb4';x.lineWidth=2.4;x.stroke()});
+ s.tr.forEach(function(i){var d=DS.D[i];x.beginPath();x.arc(X(d.x),Y(d.y),4.6,0,7);x.fillStyle='#c9971c';x.fill();x.strokeStyle='#5a4206';x.lineWidth=1.2;x.stroke()});
+ var out=live?live.out:S.out;if(out){var a=X(DS.out.x);x.fillStyle='#b3261e';x.strokeStyle='#b3261e';x.lineWidth=2.4;x.beginPath();x.moveTo(a,T+26);x.lineTo(a,T+4);x.stroke();x.beginPath();x.moveTo(a-6,T+11);x.lineTo(a,T+2);x.lineTo(a+6,T+11);x.fill();x.font='700 12px Inter, sans-serif';x.textAlign='right';x.fillText('F-41 at ₹'+grp(DS.out.y)+' (off the graph) ↑',a-10,T+16)}
+ $('map').setAttribute('aria-label','Scatter of rent against area: 30 training flats and 10 test flats'+(mc?', with the model’s line':', not trained yet')+'.')}
+function card(){var r=live?live.mc():curRun(),h;
+ if(!r&&!live)return '<span class="c"># not trained yet: press ▶ Train</span>';
+ if(live)return '<span class="c"># training… epoch '+live.ep+' / '+EP+'</span>\n<span class="k">slope m</span>     = '+fx(r.m,2)+'\n<span class="k">intercept c</span> = '+fx(r.c,0);
+ h='<span class="c"># LinearRegression · '+EP+' epochs · '+(S.cur.out?'31':'30')+' training flats</span>\n<span class="k">slope m</span>     = <span class="v">'+fx(r.md,2)+'</span>  <span class="c">₹ per sq ft</span>\n<span class="k">intercept c</span> = <span class="v">'+fx(r.cd,0)+'</span>  <span class="c">₹</span>\n<span class="k">training RMSE</span> = '+grp(r.trR)+'  <span class="c">₹</span>\n<span class="k">test RMSE</span>     = '+grp(r.teR)+'  <span class="c">₹ (10 unseen flats)</span>';return h}
+function stat(){var r=live?live:(S.cur.done?{ep:EP,loss:curRun().loss}:null);$('tstat').textContent=r?'Epoch '+r.ep+' / '+EP+' · training RMSE '+(r.loss.length?inr(r.loss[r.loss.length-1]):'–'):'Epoch 0 · m = 0, c = 0 (the model knows nothing yet)'}
+function draw2(){$('splitTag').textContent='Split S-'+(S.cur.sp%1000);$('outl').checked=S.out;$('outl').disabled=busy;$('train').disabled=busy;$('newSplit').disabled=busy;
+ $('mTag').textContent=live?'training…':S.cur.done?'trained':'not trained';$('mcard').innerHTML=card();drawMap();stat();
+ var show=S.cur.done&&!live;$('readbox').hidden=!show;
+ if(show){var r=curRun(),rec=S.t2.some(function(q){return q.sp===S.cur.sp&&!!q.out===!!S.cur.out});$('rec2').disabled=rec;$('h2').hidden=!helper;$('h2').textContent='Helper: m = '+fx(r.md,2)+', c = '+fx(r.cd,0)+', 1000 × '+fx(r.md,2)+' + ('+fx(r.cd,0)+') = '+fx(1000*r.md+r.cd,0)+' ₹'}
+ tabD()}
+$('newSplit').onclick=function(){if(busy)return;S.cur={sp:rs(),done:false,out:S.out};save();say(2,'A new random split: a different 30 flats for training and 10 for testing. Press Train.','ok');['m2','c2','p2'].forEach(function(k){$(k).value=''});draw2()};
+$('outl').onchange=function(){if(busy)return;S.out=this.checked;S.cur={sp:S.cur.sp,done:false,out:S.out};save();draw2();say(2,S.out?'Flat F-41 (1,450 sq ft) is now in the training data, with its rent mistyped as ₹'+grp(DS.out.y)+' instead of ₹'+grp(DS.out.real)+'. Press Train and watch the line.':'F-41 is removed again. The training data are clean.','ok')};
+$('train').onclick=function(){if(busy||!gate(2))return;busy=true;var sp=S.cur.sp,out=S.out,t=trainer(DS,sp,out);t.out=out;live=t;say(2,'');['m2','c2','p2'].forEach(function(k){$(k).value=''});draw2();
+ var slow=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function fin(){live=null;busy=false;S.cur={sp:sp,done:true,out:out};if(!out){S.tr={sp:sp};S.pot=0}else{var q=truth(sp,true),n=truth(sp,false);S.l2.tried=true;S.l2.lc={m:q.md,te:Math.round(q.teR),m0:n.md,te0:Math.round(n.teR)}}save();draw2();explain();graphs();
+  say(2,out?'Trained with F-41’s mistake included. Compare this line and its errors with your clean runs, then answer Question 4 below.':'Training finished. Read m and c from the model output and work out the rent for 1,000 sq ft.','ok')}
+ function go(){if(live!==t)return;for(var i=0;i<(slow?EP:2)&&t.ep<EP;i++)t.step();if(t.ep>=EP)return fin();$('mcard').innerHTML=card();drawMap();stat();requestAnimationFrame(go)}
+ requestAnimationFrame(go)};
+function ok2(r){var t=truth(r.sp,r.out),m=num(r.m),c=num(r.c),p=num(r.p);return Math.abs(m-t.md)<=0.0051&&Math.abs(c-t.cd)<=0.51&&Math.abs(p-(1000*t.md+t.cd))<=1.01}
+function why2(r){var t=truth(r.sp,r.out),m=num(r.m),c=num(r.c),p=num(r.p),a=[];if(isNaN(m)||isNaN(c)||isNaN(p))return 'fill in m, c and the predicted rent as numbers.';
+ if(Math.abs(m-t.md)>0.0051)a.push('m does not match the model output; copy all its digits.');if(Math.abs(c-t.cd)>0.51)a.push(Math.abs(c+t.cd)<=0.51?'c is negative here: keep its sign.':'c does not match the model output.');
+ if(Math.abs(p-(1000*t.md+t.cd))>1.01)a.push(Math.abs(p-1000*t.md)<=1.01?'you left out c: rent = 1000 × m + c.':Math.abs(p-(100*t.md+t.cd))<=1.01||Math.abs(p-(10000*t.md+t.cd))<=1.01?'multiply m by 1,000, not by 10 or 10,000.':'the rent for 1,000 sq ft is 1000 × m + c.');return a.join(' ')}
+$('rec2').onclick=function(){if(!gate(2)||!S.cur.done)return;var m=$('m2').value.trim(),c=$('c2').value.trim(),p=$('p2').value.trim();
+ if(isNaN(num(m))||isNaN(num(c))||isNaN(num(p))){say(2,'Type m, c and the predicted rent as numbers.','bad');return}
+ if(S.t2.length>=12){say(2,'Twelve runs is plenty. Delete one to add another.','bad');return}
+ var r={sp:S.cur.sp,out:S.cur.out,m:m,c:c,p:p};S.t2.push(r);S.chk[1]=0;fb('fb2',[]);save();paintB4();tab2();draw2();results();
+ var good=ok2(r),k=good2().length;say(2,good?'✓ Run '+S.t2.length+' recorded.'+(r.out?' This run is marked as the Investigate run and is left out of your result.':k<3?' Press “New random split” and train again ('+k+' of 3 done).':' You have '+k+' runs. Go on to Step 3.'):'✗ Recorded, but not right yet: '+why2(r)+' Correct it in Table 2.',good?'ok':'bad')};
+function good2(){var seen={};return S.t2.filter(function(r){if(r.out||!ok2(r)||seen[r.sp])return false;seen[r.sp]=1;return true})}
+function tab2(){$('n2').textContent=Math.min(3,good2().length)+' / 3';
+ $('tb2').innerHTML=S.t2.length?S.t2.map(function(r,i){var t=truth(r.sp,r.out),ok=ok2(r),c=S.chk[1]?(ok?' class="good"':' class="bad"'):'';return '<tr data-i="'+i+'"'+(r.out?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">S-'+(r.sp%1000)+'</td><td>'+(r.out?'30 + F-41 (Investigate)':'30 flats')+'</td><td><input data-k="m"'+c+' inputmode="decimal" value="'+esc(r.m)+'" aria-label="Slope, run '+(i+1)+'"></td><td><input data-k="c"'+c+' inputmode="decimal" value="'+esc(r.c)+'" aria-label="Intercept, run '+(i+1)+'"></td><td><input data-k="p"'+c+' inputmode="decimal" value="'+esc(r.p)+'" aria-label="Predicted rent for 1000 square feet, run '+(i+1)+'"></td><td class="n">'+grp(t.trR)+'</td><td class="n">'+grp(t.teR)+'</td><td class="mark">'+mark(ok,S.chk[1])+'</td><td><button class="del" type="button" aria-label="Delete run '+(i+1)+'">✕</button></td></tr>'}).join(''):'<tr><td colspan="10" class="note" style="padding:16px">No runs yet. Train the model in Step 2, read m and c and press “Record this run”.</td></tr>'}
+bind('tb2','t2',1,function(){tab2();results();if(S.step===2)draw2()});
+$('chk2').onclick=function(){if(!S.t2.length)return fb('fb2',['Record a run first.']);S.chk[1]=1;save();var a=[],seen={};
+ S.t2.forEach(function(r,i){if(!ok2(r))a.push('✗ Run '+(i+1)+': '+why2(r));else if(!r.out){if(seen[r.sp])a.push('✗ Run '+(i+1)+': the same split as run '+seen[r.sp]+'. A repeat must use a new random split, so it is counted once.');else seen[r.sp]=i+1}});
+ var k=good2().length;if(k<3)a.push('Still needed: '+(3-k)+' more correct run'+(k===2?'':'s')+' on new random splits (without F-41).');tab2();fb('fb2',a.length?a:['✓ All your runs are read and worked out correctly. See the graphs and the result below.'])};
+/* data table and code */
+function tabD(){var s=split(S.cur.sp),te={};s.te.forEach(function(i){te[i]=1});$('lotTag').textContent='Locality L-'+(100+S.seed%900);
+ $('dtab').innerHTML='<thead><tr><th>Flat</th><th>Area_sqft</th><th>Furnished</th><th>Rent_Rs</th><th>Set</th></tr></thead><tbody>'+DS.D.map(function(d,i){return '<tr><td>'+d.id+'</td><td>'+d.x+'</td><td>'+(d.f?'Yes':'No')+'</td><td>'+d.y+'</td><td>'+(te[i]?'test':'train')+'</td></tr>'}).join('')+(S.out?'<tr><td>F-41</td><td>'+DS.out.x+'</td><td>No</td><td style="color:#b3261e">'+DS.out.y+'</td><td>train (typing error)</td></tr>':'')+'</tbody>'}
+$('csv').onclick=function(){var t='Flat,Area_sqft,Furnished,Rent_Rs\n'+DS.D.map(function(d){return [d.id,d.x,d.f?'Yes':'No',d.y].join(',')}).join('\n')+'\n',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='flats_rent.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)};
+$('py').textContent=['import pandas as pd','from sklearn.model_selection import train_test_split','from sklearn.linear_model import LinearRegression','from sklearn.metrics import mean_squared_error','','data = pd.read_csv("flats_rent.csv")','X = data[["Area_sqft"]]      # feature','y = data["Rent_Rs"]          # target (a number, so: regression)','','for split in [1, 2, 3]:','    X_train, X_test, y_train, y_test = train_test_split(','        X, y, test_size=10, random_state=split)','    model = LinearRegression().fit(X_train, y_train)','    m = model.coef_[0]','    c = model.intercept_','    rmse = mean_squared_error(y_test, model.predict(X_test)) ** 0.5','    print(f"split {split}: m = {m:.2f} Rs per sq ft, c = Rs {c:.0f}, test RMSE = Rs {rmse:.0f}")','','new_flat = pd.DataFrame({"Area_sqft": [1000]})','print("Rent for 1000 sq ft:", round(model.predict(new_flat)[0]))'].join('\n');
+
+/* ───────── step 3: predict test flats ───────── */
+function trLine(){if(!S.tr)return null;return truth(S.tr.sp,false)}
+function draw3(){var t=trLine(),off=!t;['nextPot','rec3','pt','et'].forEach(function(k){$(k).disabled=off});
+ if(off){$('flatBox').innerHTML='<p class="cap" style="margin:0">No trained line yet. Go to Step 2, press Train (with F-41 left out), then come back.</p>';$('eqn').textContent='rent = m × area + c';$('potTag').textContent='';$('h3').hidden=true;return}
+ var te=t.s.te,i=te[S.pot%te.length],d=DS.D[i],p=Math.round(t.md*d.x+t.cd);$('potTag').textContent=d.id;
+ $('flatBox').innerHTML='<div class="flat"><svg viewBox="0 0 110 110" class="sn" aria-hidden="true" style="background:#13213a"><path d="M14 98V46l41-28 41 28v52z" fill="#3a4658" stroke="#8a95a5" stroke-width="2"/><rect x="26" y="56" width="18" height="16" fill="#ffd98a"/><rect x="66" y="56" width="18" height="16" fill="'+(d.f?'#ffd98a':'#253041')+'"/><rect x="46" y="76" width="18" height="22" fill="#5a3b22"/><rect x="30" y="30" width="50" height="14" rx="2" fill="#fff6e0" stroke="#b3261e"/><text x="55" y="41" text-anchor="middle" font-size="10" font-weight="800" fill="#b3261e">TO-LET</text></svg><div class="fi">Flat <b>'+d.id+'</b><br>Area: <b>'+grp(d.x)+' sq ft</b><br>Actual rent: <b>₹'+grp(d.y)+'</b> per month<br>Furnished: '+(d.f?'yes':'no')+'</div></div>';
+ $('eqn').innerHTML='rent = '+fx(t.md,2)+' × area '+(t.cd<0?'− '+grp(-t.cd):'+ '+grp(t.cd));
+ $('h3').hidden=!helper;$('h3').textContent='Helper: '+fx(t.md,2)+' × '+d.x+' '+(t.cd<0?'− ':'+ ')+grp(Math.abs(t.cd))+' = ₹'+grp(p)+'; error = '+grp(d.y)+' − '+grp(p)+' = '+fx(d.y-p,0)}
+$('nextPot').onclick=function(){S.pot++;save();say(3,'');$('pt').value='';$('et').value='';draw3()};
+function exp3(r){return r.md*DS.D[r.i].x+r.cd}
+function ok3(r){var p=num(r.p),e=num(r.e),y=DS.D[r.i].y,P=exp3(r);return Math.abs(p-P)<=1.01&&Math.abs(e-(y-p))<=1.01}
+function why3(r){var p=num(r.p),e=num(r.e),d=DS.D[r.i],P=exp3(r),a=[];if(isNaN(p)||isNaN(e))return 'type both numbers.';
+ if(Math.abs(p-P)>1.01)a.push(Math.abs(p-r.md*d.x)<=1.01?'you left out c: predicted = m × area + c.':Math.abs(p-(r.md*d.x-r.cd))<=1.01?'check the sign of c.':'predicted = '+fx(r.md,2)+' × '+d.x+(r.cd<0?' − '+grp(-r.cd):' + '+grp(r.cd))+'.');
+ if(Math.abs(e-(d.y-p))>1.01)a.push(Math.abs(e+(d.y-p))<=1.01?'error = actual − predicted, not predicted − actual.':'error = actual rent − your predicted rent.');return a.join(' Also, ')}
+$('rec3').onclick=function(){if(!gate(3)||!S.tr)return;var t=trLine(),i=t.s.te[S.pot%t.s.te.length],p=$('pt').value.trim(),e=$('et').value.trim();
+ if(isNaN(num(p))||isNaN(num(e))){say(3,'Type the predicted rent and the error as numbers.','bad');return}
+ if(S.t3.some(function(r){return r.i===i&&r.sp===S.tr.sp})){say(3,'This flat is already in Table 3. Press “Next test flat”.','bad');return}
+ var r={i:i,sp:S.tr.sp,md:t.md,cd:t.cd,p:p,e:e};S.t3.push(r);S.chk[2]=0;fb('fb3',[]);$('pt').value='';$('et').value='';save();paintB4();tab3();results();
+ say(3,ok3(r)?'✓ Right. '+(num(r.e)>0?'The error is positive: the model guessed too low.':num(r.e)<0?'The error is negative: the model guessed too high.':'A perfect guess this time.')+(S.t3.filter(ok3).length<3?' Press “Next test flat” for another.':' Table 3 is complete.'):'✗ Recorded, but not right yet: '+why3(r)+' Correct it in Table 3.',ok3(r)?'ok':'bad')};
+function tab3(){$('n3').textContent=Math.min(3,S.t3.filter(ok3).length)+' / 3';var t=trLine();$('lline').textContent=t?'Latest line: rent = '+fx(t.md,2)+' × area '+(t.cd<0?'− '+grp(-t.cd):'+ '+grp(t.cd)):'';
+ $('tb3').innerHTML=S.t3.length?S.t3.map(function(r,i){var d=DS.D[r.i],ok=ok3(r),c=S.chk[2]?(ok?' class="good"':' class="bad"'):'',e=num(r.e);return '<tr data-i="'+i+'"><td>'+d.id+'</td><td class="n">'+grp(d.x)+'</td><td class="n">'+grp(d.y)+'</td><td><input data-k="p"'+c+' inputmode="decimal" value="'+esc(r.p)+'" aria-label="Predicted rent, flat '+d.id+'"></td><td><input data-k="e"'+c+' inputmode="decimal" value="'+esc(r.e)+'" aria-label="Error, flat '+d.id+'"></td><td class="mark">'+mark(ok,S.chk[2])+'</td><td class="n">'+(ok?fx(e/d.y*100,1)+'%':'–')+'</td><td><button class="del" type="button" aria-label="Delete flat '+d.id+'">✕</button></td></tr>'}).join(''):'<tr><td colspan="8" class="note" style="padding:16px">No predictions yet. Use Step 3 after you have trained the model.</td></tr>'}
+bind('tb3','t3',2,function(){tab3();results()});
+$('chk3').onclick=function(){if(!S.t3.length)return fb('fb3',['Record a test flat first.']);S.chk[2]=1;save();var a=[];S.t3.forEach(function(r){if(!ok3(r))a.push('✗ '+DS.D[r.i].id+': '+why3(r))});var g=S.t3.filter(ok3).length;if(g<3)a.push('You need three correct predictions (now '+g+').');tab3();var sg=S.t3.filter(ok3).map(function(r){return num(r.e)}),mix=sg.some(function(v){return v>0})&&sg.some(function(v){return v<0});fb('fb3',a.length?a:['✓ All your predictions and errors are right.'+(mix?' Notice that some errors are positive and some negative: the best-fit line runs through the middle of the flats.':' All your errors have the same sign this time; try a few more test flats and you will find some on the other side of the line.')])};
+
+/* ───────── graphs ───────── */
+function frame(id,x0,x1,xst,xl,xf,y1,yst,yl,yf){var f=fit($(id),.75,250,380),x=f.x,L=58,B=44,T=16,R=18,W=f.w-L-R,H=f.h-T-B,X=function(v){return L+(v-x0)/(x1-x0)*W},Y=function(v){return T+H-v/y1*H},v;
+ x.fillStyle='#fbfaf5';x.fillRect(0,0,f.w,f.h);x.font='12px Inter, sans-serif';
+ for(v=0;v<=y1+1e-9;v+=yst){x.strokeStyle='#ddd8c8';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillStyle='#333';x.textAlign='right';x.fillText(yf(v),L-7,Y(v)+4)}
+ x.textAlign='center';for(v=x0;v<=x1+1e-9;v+=xst){x.fillText(xf(v),X(v),T+H+16)}
+ x.strokeStyle='#222';x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();x.fillStyle='#222';x.font='600 12px Inter, sans-serif';x.fillText(xl,L+W/2,f.h-8);x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+ return {x:x,L:L,T:T,W:W,H:H,X:X,Y:Y,w:f.w,h:f.h}}
+function blank(id,t){var f=fit($(id),.75,250,380);f.x.fillStyle='#fbfaf5';f.x.fillRect(0,0,f.w,f.h);f.x.fillStyle='#555';f.x.font='14px Inter, sans-serif';f.x.textAlign='center';f.x.fillText(t,f.w/2,f.h/2,f.w-20)}
+var DRAWN=false;
+function mean2(){var g=good2();if(!g.length)return null;return {m:mean(g.map(function(r){return num(r.m)})),c:mean(g.map(function(r){return num(r.c)})),k:g.length}}
+function graphs(){var M=mean2();DRAWN=!!M;
+ if(!M){blank('g1','Record a correct run to start this graph');blank('g2','Record a correct run to start this graph');return}
+ var g=frame('g1',0,1600,400,'Area x (sq ft)',function(v){return grp(v)},50000,10000,'Rent (₹ per month)',function(v){return v/1000+'k'}),x=g.x;
+ DS.D.forEach(function(d){x.beginPath();x.arc(g.X(d.x),g.Y(d.y),3.6,0,7);x.fillStyle='#c9971c';x.fill();x.strokeStyle='#5a4206';x.lineWidth=1;x.stroke()});
+ var o=S.t2.filter(function(r){return r.out&&ok2(r)});if(o.length){var q=truth(o[o.length-1].sp,true);x.save();x.beginPath();x.rect(g.L,g.T,g.W,g.H);x.clip();x.setLineDash([7,5]);x.strokeStyle='#b3261e';x.lineWidth=2.2;x.beginPath();x.moveTo(g.X(0),g.Y(q.c));x.lineTo(g.X(1600),g.Y(q.m*1600+q.c));x.stroke();x.setLineDash([]);x.restore();x.fillStyle='#b3261e';x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('with F-41’s typing error',g.L+8,g.T+14)}
+ x.strokeStyle='#1a5fb4';x.lineWidth=2.6;x.beginPath();x.moveTo(g.X(0),g.Y(M.c));x.lineTo(g.X(1600),g.Y(M.m*1600+M.c));x.stroke();
+ var xa=600,xb=1100,ya=M.m*xa+M.c,yb=M.m*xb+M.c;x.strokeStyle='#2b7a5e';x.lineWidth=2;x.beginPath();x.moveTo(g.X(xa),g.Y(ya));x.lineTo(g.X(xb),g.Y(ya));x.lineTo(g.X(xb),g.Y(yb));x.stroke();
+ x.fillStyle='#2b7a5e';x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText('Δx = 500',g.X((xa+xb)/2),g.Y(ya)+15);x.textAlign='left';x.fillText('Δy = ₹'+grp(yb-ya),g.X(xb)+5,g.Y((ya+yb)/2)+4);
+ var p=1000*M.m+M.c;x.setLineDash([5,4]);x.strokeStyle='#7a1fa2';x.lineWidth=1.6;x.beginPath();x.moveTo(g.X(1000),g.Y(0));x.lineTo(g.X(1000),g.Y(p));x.lineTo(g.X(0),g.Y(p));x.stroke();x.setLineDash([]);x.fillStyle='#7a1fa2';x.textAlign='left';x.fillText('₹'+grp(p),g.X(0)+5,g.Y(p)-6);
+ x.beginPath();x.arc(g.X(0),g.Y(M.c),5.5,0,7);x.fillStyle='#e0b52c';x.fill();x.strokeStyle='#4a3a08';x.lineWidth=1.4;x.stroke();x.fillStyle='#4a3a08';x.fillText('c = ₹'+grp(M.c),g.X(0)+9,g.Y(M.c)-9);
+ $('g1cap').innerHTML='<b>Rent against area.</b> The blue line uses your mean m and c (from '+M.k+' runs). Green triangle: slope = Δy ÷ Δx = '+grp(yb-ya)+' ÷ 500 = '+fx(M.m,2)+' ₹ per sq ft. Gold mark: intercept c = '+inr(M.c)+'. Dashed purple: a 1,000 sq ft flat → '+inr(p)+'.'+(o.length?' Dashed red: the line with F-41’s typing error.':'');
+ var cs=good2().slice(-3).map(function(r){return {l:truth(r.sp,false).loss,c:'#1a5fb4',t:'S-'+(r.sp%1000)}});if(o.length)cs.push({l:truth(o[o.length-1].sp,true).loss,c:'#b3261e',t:'with F-41'});
+ var mx=Math.max.apply(null,cs.map(function(c){return c.l[0]})),st=mx>60000?20000:mx>30000?10000:5000;mx=Math.ceil(mx/st)*st;
+ g=frame('g2',0,EP,50,'Epochs',function(v){return v},mx,st,'Training RMSE (₹)',function(v){return v/1000+'k'});x=g.x;var dash=[[],[7,4],[3,3]];
+ cs.forEach(function(c,i){x.strokeStyle=c.c;x.lineWidth=2.2;x.setLineDash(c.t==='with F-41'?[8,4]:dash[i%3]);x.beginPath();c.l.forEach(function(v,e){x[e?'lineTo':'moveTo'](g.X(e),g.Y(v))});x.stroke();x.setLineDash([])});
+ x.font='700 12px Inter, sans-serif';x.textAlign='right';var ly=g.T+Math.round(g.H*.42),lw=Math.max.apply(null,cs.map(function(c){return x.measureText(c.t+': ends at ₹'+grp(c.l[c.l.length-1])).width}))+10;x.fillStyle='rgba(251,250,245,.94)';x.fillRect(g.L+g.W-lw,ly-13,lw,cs.length*16+6);cs.forEach(function(c,i){x.fillStyle=c.c;x.fillText(c.t+': ends at ₹'+grp(c.l[c.l.length-1]),g.L+g.W-4,ly+i*16)})}
+window.addEventListener('resize',function(){if(window.innerWidth===LASTX)return;LASTX=window.innerWidth;clearTimeout(window._rz);window._rz=setTimeout(function(){graphs();if(S.step===2&&!busy)drawMap()},150)});LASTX=window.innerWidth;
+
+/* ───────── result ───────── */
+function st(v,lc){return {m:mean(v),d:Math.max(lc,(Math.max.apply(null,v)-Math.min.apply(null,v))/2),lo:Math.min.apply(null,v),hi:Math.max.apply(null,v),k:v.length}}
+function stats(){var g=good2();if(g.length<3)return null;var M=g.map(function(r){return num(r.m)}),C=g.map(function(r){return num(r.c)}),P=g.map(function(r){return num(r.p)}),T=g.map(function(r){return truth(r.sp,false).teR});return {m:st(M,0.01),c:st(C,1),p:st(P,1),te:st(T,1)}}
+function need1(){return S.t1.some(good1)?[]:['Table 1 (one correct line close to the points)']}
+function allOk(){return !need1().length&&good2().length>=3&&S.t3.filter(ok3).length>=3}
+function left(){var a=need1();if(good2().length<3)a.push('Table 2 ('+(3-good2().length)+' more correct run'+(good2().length===2?'':'s')+' on new splits)');if(S.t3.filter(ok3).length<3)a.push('Table 3 (three correct predictions)');return a.join(', ')}
+function box(t,v,c,s){return '<div class="rbox'+(c||'')+'"><small>'+t+'</small><b>'+v+'</b>'+(s?'<span class="note" style="display:block">'+s+'</span>':'')+'</div>'}
+function eyeBest(){var g=S.t1.filter(good1);if(!g.length)return null;return Math.min.apply(null,g.map(function(r){return eyeR(r.ya,r.yb)}))}
+function results(){var s=stats(),h='',eb=eyeBest();
+ h+=box('Slope m (rent per sq ft)',s?fx(s.m.m,2)+' ± '+fx(s.m.d,2):'—','',s?'₹ per sq ft · range '+fx(s.m.lo,2)+' to '+fx(s.m.hi,2)+', '+s.m.k+' runs':'needs 3 correct runs');
+ h+=box('Intercept c',s?inr(s.c.m)+' ± '+grp(s.c.d):'—','',s?'range '+inr(s.c.lo)+' to '+inr(s.c.hi):'');
+ h+=box('Rent for a 1,000 sq ft flat',s?inr(s.p.m)+' ± '+grp(s.p.d):'—','',s?'from your own calculations':'');
+ h+=box('Test RMSE (unseen flats)',s?inr(s.te.lo)+' – '+inr(s.te.hi):'—','',s?'range over your splits':'');
+ h+=box('Your line by eye',eb!=null?'RMSE '+inr(eb):'—','',eb!=null&&s?'trained model on all 40 flats: '+inr(DS.bestR):'');
+ if(S.rv)h+=box('Actual rent per sq ft (hidden)','₹'+DS.b.toFixed(2),' true','best line through all 40 flats: '+fx(DS.best.m,2));
+ $('resG').innerHTML=h;var e='';
+ if(S.rv&&s){var df=Math.abs(s.m.m-DS.b),inn=df<=s.m.d+1e-9;e=(inn?'✓ ':'✗ ')+'The actual rate ₹'+DS.b.toFixed(2)+' per sq ft lies '+(inn?'inside':'outside')+' your range '+fx(s.m.m,2)+' ± '+fx(s.m.d,2)+' (difference '+df.toFixed(2)+(inn?' ≤ ':' > ')+fx(s.m.d,2)+'). Percentage error = '+df.toFixed(2)+' ÷ '+DS.b.toFixed(2)+' × 100 = '+(df/DS.b*100).toFixed(1)+'%.'+(inn?'':' Your splits share most of their 40 flats, so the spread of three runs is smaller than the real uncertainty; more runs widen the range. The best line through all 40 flats gives '+fx(DS.best.m,2)+'.')}
+ if(!S.rv&&$('err').dataset.k!=='w')$('err').textContent='';if(S.rv)$('err').textContent=e;graphs();explain()}
+$('reveal').onclick=function(){if(!allOk()){$('err').dataset.k='w';$('err').textContent='Finish these first: '+left()+'.';return}$('err').dataset.k='';S.rv={at:Date.now()};save();results()};
+
+/* ───────── Level 2: before you start, explain ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ var lk=started();document.querySelectorAll('#predict .opts').forEach(function(o){[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[o.dataset.q]===b.dataset.v);b.disabled=lk})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b||started())return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4()});
+var PT={p1:{a:'pass through every flat’s point',b:'pass close to the points overall, but exactly through few or none of them',c:'always pass through the smallest and the largest flat'},p2:{a:'exactly the same',b:'a little different each time',c:'completely different, maybe negative'}};
+var EQ=[
+ {k:'e1',num:true,q:function(){return 'Use your own <b>mean slope m</b>. A family adds a 150 sq ft room to their flat. By how many rupees per month should the rent go up, according to your model?'}},
+ {k:'e2',q:function(){var s=stats();return 'Your trained lines still missed the test flats by about '+(s?inr(s.te.lo)+'–'+inr(s.te.hi):'₹1,000 or more')+' (test RMSE), even though training had levelled off. The main reason is that…'},o:{a:'the model was not trained for enough epochs',b:'rent depends on more than area (furnishing, floor, age, location), and the model sees only the area',c:'the computer rounds numbers when it multiplies',d:'a good model should pass through every point exactly'},ans:'b',
+  why:{a:'Look at your learning curves: they are flat long before epoch 200. More epochs would not move the line.',b:'The flats scatter about the line because things the model never sees also change the rent. For example, furnished flats in this list cost more for the same area. Adding such features is how a real model improves.',c:'The arithmetic is accurate to many decimal places. The errors come from the flats themselves, not from rounding.',d:'A line through every point is impossible here, and a curve made to do so would fit noise and predict new flats worse.'}},
+ {k:'e3',q:function(){return 'Would you use your model to predict the rent of a 4,000 sq ft bungalow in the same locality?'},o:{a:'Yes, a straight line can be extended as far as we like',b:'No: the model learned only flats of about 380–1,500 sq ft, and the pattern may be different far outside that range',c:'Yes, but only if we add c twice',d:'No, because regression can only predict whole numbers'},ans:'b',
+  why:{a:'The line is only checked inside the range of the training data. Using it far outside is extrapolation, and the real pattern may bend there.',b:'Predicting inside the range of the data is interpolation and is fairly safe. Far outside it (extrapolation), nothing in the data tells the model what happens.',c:'Adding c twice is simply wrong arithmetic. The real problem is that 4,000 sq ft is far outside the flats the model learned from.',d:'Regression predicts any number, including decimals. The real problem is that 4,000 sq ft is far outside the flats the model learned from.'}},
+ {k:'e4',inv:true,q:function(){return 'Investigate: you trained with flat F-41, whose rent was typed with an extra zero. What happened?'},o:{a:'Nothing much: one flat out of 31 cannot change the line',b:'The line tilted steeply towards F-41, the slope rose a lot and the test error became much larger',c:'The model refused to train',d:'The slope became smaller, because F-41 is a large flat'},ans:'b',
+  why:{a:'Compare the numbers: it changed a great deal. Each error is squared, so one huge error outweighs the other 30 flats together.',b:'The best line makes the mean squared error smallest. One error of over ₹2 lakh, once squared, dominates, so the line swings towards it and becomes worse for every normal flat. Always clean the data before training.',c:'It did train: the error fell and the line settled. It simply settled in the wrong place.',d:'Look at the dashed red line: it is steeper, not flatter. F-41’s typed rent is far above the line, so the line is pulled up at the large-area end.'}}];
+function right(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var s=stats();return s?Math.abs(num(a)-150*s.m.m)<=Math.max(5,0.01*150*s.m.m):null}return a===x.ans}
+function lastNormal(){if(!S.tr)return null;return truth(S.tr.sp,false)}
+function explain(){var B=$('exBody');if(!allOk()){B.innerHTML='<p class="locked">🔒 This opens when your three tables are complete. Still needed: '+left()+'.</p>';$('exPill').textContent='0 / 4';return}
+ var s=stats(),g=good2(),ln=lastNormal(),near=0,n=0;if(ln){ln.s.tr.forEach(function(i){var d=DS.D[i];if(Math.abs(d.y-(ln.m*d.x+ln.c))<100)near++})}
+ var h='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the best-fit line would <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your latest trained line passes within ₹100 of only '+near+' of its 30 training flats, yet it is the best possible line for them. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show a best-fit line passes close to the points overall, not through each one.')+'</div><div class="pv"><b>Prediction 2</b>You said a new random split would give a slope that is <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Your slopes: '+g.map(function(r){return fx(num(r.m),2)}).join(', ')+' ₹ per sq ft. '+(S.l2.p2==='b'?'✓ Your prediction matches your data.':'✗ Your data show the slope changes a little with each split, because each split trains on a different 30 flats.')+'</div></div>';
+ EQ.forEach(function(x,i){var r=right(x),a=S.l2[x.k],lock=x.inv&&!S.l2.tried;if(r&&!lock)n++;h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q()+'</p>';
+  if(lock)h+='<p class="locked">🔒 Try it first: in Step 2 tick “Investigate: include flat F-41”, press Train, then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" autocomplete="off" aria-label="Rise in rent in rupees" placeholder="₹" value="'+esc(a||'')+'"><button class="btn navy" type="button" id="exGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var m=a===k;return '<button class="opt2'+(m?(k===x.ans?' ok':' no'):'')+'" type="button" data-v="'+k+'" aria-pressed="'+m+'">'+(m?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!lock){var t;if(x.num)t=r?'The slope is the extra rent for each extra sq ft, so 150 × '+fx(s.m.m,2)+' = '+inr(150*s.m.m)+' a month. The intercept c does not come into it.':'The slope m is the rise in rent for one extra sq ft. Multiply your mean m by 150. Do not add c: c is the same before and after.';else{t=x.why[a];if(x.inv&&r&&S.l2.lc)t+=' Your run: m = '+fx(S.l2.lc.m,2)+' with F-41 against '+fx(S.l2.lc.m0,2)+' without it on the same split; test RMSE '+inr(S.l2.lc.te)+' against '+inr(S.l2.lc.te0)+'.'}
+   h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+t+'</p>'}
+  h+='</div>'});
+ B.innerHTML=h;$('exPill').textContent=n+' / 4'}
+$('exBody').addEventListener('click',function(e){if(e.target.id==='exGo'){S.l2.e1=$('exNum').value.trim();save();explain();return}var b=e.target.closest('.opt2');if(!b)return;var q=b.parentNode.dataset.q,v=b.dataset.v;S.l2[q]=v;save();explain();var f=$('exBody').querySelector('[data-q="'+q+'"] [data-v="'+v+'"]');if(f)f.focus({preventScroll:true})});
+
+/* ───────── helper, new flats, viva ───────── */
+$('help').onchange=function(){helper=this.checked;setStep(S.step)};
+$('newD').onclick=function(){var b=this;if(started()&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear all tables';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New set of flats'},3500);return}
+ delete b.dataset.sure;b.textContent='↺ New set of flats';var l=S.l2;S=fresh();S.l2.safe=l.safe;S.l2.p1=l.p1;S.l2.p2=l.p2;live=null;busy=false;cache={};DS=make(S.seed);startEye();S.cur={sp:rs(),done:false,out:false};save();
+ $('eye').innerHTML='';['fb1','fb2','fb3'].forEach(function(i){$(i).innerHTML=''});[1,2,3].forEach(function(i){say(i,'')});$('err').textContent='';all();setStep(1);say(1,'A new locality with 40 new flats is ready. Its rent per sq ft is hidden: start again from Step 1.','ok')};
+var VIVA=[
+ ['What is regression in machine learning?','A supervised learning task in which the model predicts a continuous number, such as a rent, a price or a temperature, from one or more features.'],
+ ['How is regression different from classification?','Regression predicts a number. Classification predicts a category or class, such as spam or not spam.'],
+ ['Name the feature and the target in this experiment.','The feature is the area of the flat in square feet. The target (label) is its monthly rent in rupees.'],
+ ['What does the slope m of the regression line tell you here?','The extra rent for each extra square foot of area, in rupees per square foot.'],
+ ['What is the intercept c, and why should we not read too much into it?','It is the rent the line gives when the area is zero. No flat has zero area, so c only helps the line fit the data; it has no meaning on its own.'],
+ ['What is meant by the error of a prediction?','Error = actual value − predicted value. A positive error means the model predicted too low; a negative error means it predicted too high.'],
+ ['Which line is called the line of best fit?','The line that makes the mean of the squared errors over all the training points as small as possible.'],
+ ['Why do we keep some flats aside as test data?','To see how the model works on flats it has never seen. A model can look very good on its own training data and still predict new data badly.'],
+ ['What does RMSE measure?','The root-mean-square error: a typical size of the prediction error, in the same unit as the target (here, rupees). Smaller is better.'],
+ ['Why did one mistyped rent change the line so much?','Each error is squared, so one very large error counts far more than many small ones and pulls the line towards it. Data must be cleaned before training.'],
+ ['Can the model be used for a flat of 4,000 sq ft?','Not safely. It learned only flats of about 380 to 1,500 sq ft. Going far outside the range of the data is extrapolation, and the pattern may change there.'],
+ ['Give two everyday examples of regression.','Predicting the price of a used scooter from its age, or predicting a crop’s yield from rainfall. Both answers are numbers.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var U='______',s=stats(),img='';if(DRAWN){try{img='<img alt="" src="'+$('g1').toDataURL()+'"><img alt="" src="'+$('g2').toDataURL()+'">'}catch(e){}}
+ function T(h,r){return '<table><tr>'+h.map(function(t){return '<th>'+t+'</th>'}).join('')+'</tr>'+(r.length?r.map(function(q){return '<tr>'+q.map(function(t){return '<td>'+t+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+h.length+'">&nbsp;</td></tr>')+'</table>'}
+ $('record').innerHTML='<h2 class="rh">Experiment: Regression — predict a flat’s rent from its area</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Locality: L-'+(100+S.seed%900)+'</p>'+
+ '<h2>Aim</h2><p>To fit a straight line to rent and area data by eye, to train a linear regression model on random train/test splits, to predict the rent of unseen flats and to find the rent per square foot.</p>'+
+ '<h2>Apparatus</h2><p>Computer or phone with a browser, the dataset flats_rent.csv (40 flats), calculator.</p>'+
+ '<h2>Theory</h2><p>Regression is supervised learning that predicts a number. Linear regression fits ŷ = m x + c, where m is the rent per sq ft and c the intercept. Error = actual − predicted. The best-fit line makes the mean of the squared errors smallest; RMSE = √(mean of squared errors). The model is trained by gradient descent and judged on test data it has not seen.</p>'+
+ '<h2>Observations</h2><p><b>Table 1: Line by eye</b></p>'+T(['S. No.','y₁ at 400 sq ft (₹)','y₂ at 1,400 sq ft (₹)','m (₹/sq ft)','c (₹)','RMSE (₹)'],S.t1.map(function(r,i){return [i+1,grp(r.ya),grp(r.yb),esc(r.m),esc(r.c),grp(eyeR(r.ya,r.yb))]}))+
+ '<p><b>Table 2: Training runs</b> (200 epochs each, 10 test flats)</p>'+T(['Run','Split','Data','m (₹/sq ft)','c (₹)','Rent, 1,000 sq ft (₹)','Training RMSE (₹)','Test RMSE (₹)'],S.t2.map(function(r,i){var t=truth(r.sp,r.out);return [i+1,'S-'+(r.sp%1000),r.out?'with F-41':'30 flats',esc(r.m),esc(r.c),esc(r.p),grp(t.trR),grp(t.teR)]}))+
+ '<p><b>Table 3: Predictions for test flats</b></p>'+T(['Flat','Area (sq ft)','Actual rent (₹)','Predicted (₹)','Error (₹)'],S.t3.map(function(r){var d=DS.D[r.i];return [d.id,grp(d.x),grp(d.y),esc(r.p),esc(r.e)]}))+
+ '<h2>Graphs</h2>'+(img||'<p>(Plot rent against area with the best-fit line, and training RMSE against epochs.)</p>')+
+ '<h2>Result</h2><p>Rent per square foot (slope) m = <b>'+(s?fx(s.m.m,2)+' ± '+fx(s.m.d,2):U)+' ₹ per sq ft</b> (least count 0.01; uncertainty = half the spread of the runs). Intercept c = '+(s?inr(s.c.m)+' ± '+grp(s.c.d):U)+'. Predicted rent of a 1,000 sq ft flat = '+(s?inr(s.p.m)+' ± '+grp(s.p.d):U)+'. Test RMSE: '+(s?inr(s.te.lo)+' to '+inr(s.te.hi):U)+'.'+(S.rv&&s?' Actual rate (revealed): ₹'+DS.b.toFixed(2)+' per sq ft; percentage error '+(Math.abs(s.m.m-DS.b)/DS.b*100).toFixed(1)+'%.':'')+'</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the best-fit line would '+(PT.p1[S.l2.p1]||U)+', and that the slope on a new random split would be '+(PT.p2[S.l2.p2]||U)+'. '+(s?'My trained slopes were '+good2().map(function(r){return fx(num(r.m),2)}).join(', ')+' ₹ per sq ft, a little different on each split, and the line passed close to the flats without going through each one. ':'')+(S.l2.tried&&S.l2.lc?'When the mistyped flat F-41 was included, the slope changed from '+fx(S.l2.lc.m0,2)+' to '+fx(S.l2.lc.m,2)+' and the test RMSE rose from '+inr(S.l2.lc.te0)+' to '+inr(S.l2.lc.te)+'. ':'')+'A regression model predicts a number; its answer should be given as a range over repeated runs, and the data must be cleaned before training.</p>'+
+ '<h2>Precautions</h2><ol><li>Same units throughout.</li><li>Never test on the training flats.</li><li>Check the data for typing mistakes before training.</li><li>Round only at the end; repeat on different splits and report every run.</li></ol>'+
+ '<h2>Sources of error</h2><ol><li>The model uses only area; furnishing, floor and location also change the rent.</li><li>Only 40 flats, so the slope changes with the split.</li><li>Rents are rounded to ₹500.</li><li>Not valid far outside 380–1,500 sq ft.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function all(){paintB4();tab1();tab2();tab3();tabD();results()}
+all();setStep(S.step||1);
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
