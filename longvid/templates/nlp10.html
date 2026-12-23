@@ -1,0 +1,248 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.cm th{font-size:26px}.cm td{font-size:40px;text-align:center}
+.tok{display:inline-block;margin:6px 8px 0 0;padding:6px 16px;border-radius:10px;font:700 30px 'DejaVu Sans Mono',monospace;background:#1d3a62;color:#dbe6f5;border:2px solid #2f5585}
+.tok.g{background:rgba(79,191,138,.18);color:#8fe3b8;border-color:#2f9e6a}
+.pipe{display:flex;gap:12px;flex-wrap:wrap}.pipe span{font:600 26px Inter;padding:10px 18px;border-radius:12px;background:#16345c;border:2px solid #2b4d7b;color:#dbe6f5}
+.q .tt{font-family:'DejaVu Sans Mono',monospace;font-size:31px}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">3</span><span class="t" data-s="0" data-d=".4">mistakes that often<br>cost marks in NLP</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">stem of studies = study</div><div class="c" data-s="0" data-w="स्टेम" data-fx="pop">stem = studi · lemma = study ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">BoW: cricket ×2 → write 1</div><div class="c" data-s="0" data-w="गिनती" data-fx="pop">write the count: 2 ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">IDF = DF / N</div><div class="c" data-s="0" data-w="आई-डी-एफ़" data-fx="pop">IDF = N / DF ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="चैटबॉट">Chatbots</span><span data-s="1" data-w="नॉर्मलाइज़ेशन">Text normalisation</span><span data-s="1" data-w="बैग ऑफ़">Bag of Words</span><span data-s="1" data-w="टी-एफ़-आई-डी-एफ़">TF-IDF</span><span data-s="1" data-w="चरण">Stages of NLP</span></div>
+ <div class="score" data-s="1" data-w="स्कोर बताइए" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Artificial Intelligence · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Natural Language<br>Processing</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:300px">
+  <path d="M40 40 h440 a30 30 0 0 1 30 30 v170 a30 30 0 0 1 -30 30 h-300 l-70 60 v-60 h-70 a30 30 0 0 1 -30 -30 v-170 a30 30 0 0 1 30 -30z" fill="#16345c" stroke="#f2b544" stroke-width="5"/>
+  <g font-family="DejaVu Sans Mono" font-weight="700" font-size="30" text-anchor="middle">
+   <rect x="62" y="80" width="120" height="56" rx="12" fill="#f2b544"/><text x="122" y="118" fill="#14213a">riya</text>
+   <rect x="196" y="80" width="140" height="56" rx="12" fill="#6aa8ff"/><text x="266" y="118" fill="#0c1d33">loves</text>
+   <rect x="350" y="80" width="130" height="56" rx="12" fill="#4fbf8a"/><text x="415" y="118" fill="#0c1d33">books</text>
+   <text x="270" y="210" fill="#f4f1e8" font-size="34">[1, 1, 1, 0]</text>
+  </g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Natural Language Processing · <b>Class 10 AI</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Chatbots</span>A <b class="mk" data-s="0" data-fx="mark" data-w="बैंक की वेबसाइट">bank's website chatbot</b> shows only fixed buttons — <span class="mk" data-s="0" data-fx="mark" data-w="बैलेंस देखिए">“Check balance”</span>, <span class="mk" data-s="0" data-fx="mark" data-w="कार्ड ब्लॉक">“Block card”</span>. <b class="mk" data-s="0" data-fx="mark" data-w="एलेक्सा">Alexa</b> understands almost any question. (a) <span class="mk" data-s="1" data-fx="mark" data-w="किस तरह">Identify the type of each chatbot.</span> (b) <span class="mk" data-s="1" data-fx="mark" data-w="दो अंतर">Give two differences between them.</span></div>
+ <div class="count" data-s="2" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — name both types and write two differences</div>
+ <div class="cols" style="margin-top:34px">
+  <div class="col" data-s="3"><h3>🏦 Bank bot → <span class="flab w" data-s="3" data-w="स्क्रिप्ट-बॉट है" data-fx="pop">SCRIPT-BOT</span></h3>
+   <div style="font-size:31px;line-height:1.5"><div data-s="3" data-w="स्क्रिप्ट पर चलता" data-fx="pop">• works around a fixed, pre-written script</div><div data-s="3" data-w="समझता ही नहीं" data-fx="pop">• little or no language processing</div></div>
+  </div>
+  <div class="col" data-s="4"><h3>🔊 Alexa → <span class="flab s" data-s="4" data-w="स्मार्ट-बॉट है" data-fx="pop">SMART-BOT</span></h3>
+   <div style="font-size:31px;line-height:1.5"><div data-s="4" data-w="बड़े डेटाबेस" data-fx="pop">• works on bigger databases</div><div data-s="4" data-w="सीखती रहती" data-fx="pop">• learns with more data</div></div>
+  </div>
+ </div>
+ <table style="margin-top:22px;font-size:31px">
+  <tr data-s="5"><th>Difference</th><th>Script-bot</th><th>Smart-bot</th></tr>
+  <tr data-s="5" data-d=".3"><td>1. Making it</td><td><span class="chip g" data-s="5" data-w="बनाना आसान" data-fx="pop">easy to make</span></td><td><span class="chip y" data-s="5" data-w="पावरफ़ुल" data-fx="pop">flexible, powerful</span> <span class="chip y" data-s="5" data-w="कोडिंग चाहिए" data-fx="pop">coding required</span></td></tr>
+  <tr data-s="6"><td>2. Functionality</td><td><span class="chip r" data-s="6" data-w="सीमित" data-fx="pop">limited</span></td><td><span class="chip g glw" data-s="6" data-w="बहुत बड़ा" data-fx="glow">wide</span> <span data-s="6" data-w="गूगल असिस्टेंट" data-fx="pop" style="display:inline-block;color:var(--mute)">e.g. Google Assistant, Siri</span></td></tr>
+ </table>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Natural Language Processing · <b>Class 10 AI</b></span><span>Question <b>2</b> / 5 · 4 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Text normalisation</span>For the sentence <b class="mk tt" data-s="0" data-fx="mark" data-w="रिया स्टडीज़">“Riya studies and loves studying!”</b> (a) <span class="mk" data-s="1" data-fx="mark" data-w="टोकन में तोड़िए">tokenise it</span>, (b) <span class="mk" data-s="1" data-fx="mark" data-w="स्टॉपवर्ड और खास">remove stopwords and special characters</span>, (c) <span class="mk" data-s="1" data-fx="mark" data-w="स्टेम और लेमा">give the stem and the lemma of “studies”</span>.</div>
+ <div class="pipe" data-s="2" data-until="3" style="margin-top:30px"><span data-s="2" data-w="सेंटेंस सेगमेंटेशन" data-fx="pop">1 Sentence segmentation</span><span data-s="2" data-w="टोकनाइज़ेशन" data-fx="pop">2 Tokenisation</span><span data-s="2" data-w="स्टॉपवर्ड, खास" data-fx="pop">3 Remove stopwords, special characters, numbers</span><span data-s="2" data-w="एक केस" data-fx="pop">4 Common case</span><span data-s="2" data-w="फिर स्टेमिंग" data-fx="pop">5 Stemming / Lemmatization</span></div>
+ <div class="sol" style="margin-top:26px">
+  <div class="line" data-s="3"><span style="color:var(--mute);font-size:28px">Tokens&nbsp;</span><span class="tok">Riya</span><span class="tok">studies</span><span class="tok">and<b data-s="4" data-w="'एंड'" data-fx="pop" style="display:inline-block;color:var(--red);margin-left:8px">✕</b></span><span class="tok">loves</span><span class="tok">studying</span><span class="tok">!<b data-s="4" data-w="खास चिह्न" data-fx="pop" style="display:inline-block;color:var(--red);margin-left:8px">✕</b></span> <b style="color:var(--gold)" data-s="3" data-w="छह टोकन" data-fx="pop">= 6 tokens</b></div>
+  <div class="line" data-s="4" data-d=".3"><span style="color:var(--mute);font-size:28px">Cleaned&nbsp;</span><span class="tok">Riya</span><span class="tok">studies</span><span class="tok">loves</span><span class="tok">studying</span> <b style="color:var(--gold)" data-s="4" data-w="चार टोकन" data-fx="pop">= 4 tokens</b></div>
+  <div class="line" data-s="5"><span style="color:var(--mute);font-size:28px">Lower case&nbsp;</span><span class="tok g" data-s="5" data-w="छोटे अक्षरों" data-fx="pop">riya</span><span class="tok g" data-s="5" data-w="छोटे अक्षरों" data-d=".2" data-fx="pop">studies</span><span class="tok g" data-s="5" data-w="छोटे अक्षरों" data-d=".4" data-fx="pop">loves</span><span class="tok g" data-s="5" data-w="छोटे अक्षरों" data-d=".6" data-fx="pop">studying</span> <span class="chip" data-s="5" data-w="दो अलग शब्द" data-fx="pop" style="font-size:24px">Riya, riya → same word</span></div>
+  <div class="cols" style="margin-top:18px">
+   <div class="col" data-s="6"><h3>Stemming <span class="flab w" data-s="6" data-w="असली शब्द नहीं" data-fx="pop">NOT A WORD</span></h3><div style="font-size:36px">studi<span data-s="6" data-w="'ई-एस' हटा" data-fx="pop" style="display:inline-block;color:#ffaaa4;text-decoration:line-through">es</span> → <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="एस-टी-यू-डी-आई">studi</b></div><div style="font-size:28px;color:var(--mute);margin-top:6px" data-s="6" data-w="अफ़िक्स">only cuts the affix</div></div>
+   <div class="col" data-s="7"><h3>Lemmatization <span class="flab s" data-s="7" data-w="अर्थपूर्ण" data-fx="pop">MEANINGFUL</span></h3><div style="font-size:36px">studies → <b class="chip g glw" data-s="7" data-w="'स्टडी'" data-fx="glow" style="font-size:34px;margin:0">study</b></div><div style="font-size:28px;color:var(--mute);margin-top:6px" data-s="7" data-w="धीमा है" data-fx="pop">slower than stemming, but more accurate</div></div>
+  </div>
+ </div>
+ <div class="cta" data-s="8" data-fx="pop"><span>More questions + full AI mock papers — <span class="mk" data-s="8" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="8" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="8" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Natural Language Processing · <b>Class 10 AI</b></span><span>Question <b>3</b> / 5 · 4 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Bag of Words</span>Doc 1: <b class="mk" data-s="0" data-fx="mark" data-w="रिया लाइक्स">“Riya likes cricket.”</b> &nbsp;Doc 2: <b class="mk" data-s="0" data-fx="mark" data-w="अमन लाइक्स">“Aman likes football.”</b> &nbsp;Doc 3: <b class="mk" data-s="0" data-fx="mark" data-w="रिया लव्स">“Riya loves cricket, Aman loves cricket.”</b><br>Using the Bag of Words algorithm, <span class="mk" data-s="1" data-fx="mark" data-w="डिक्शनरी बनाइए">create the dictionary</span> and <span class="mk" data-s="1" data-fx="mark" data-w="डॉक्यूमेंट वेक्टर">write the document vector of each document</span>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause — write the dictionary and count every word</div>
+ <div class="line" data-s="3" style="margin-top:30px;font-size:32px"><span class="chip y">Step 1</span> Normalise: <span class="mk" data-s="3" data-fx="mark" data-w="छोटे अक्षरों">lower case</span>, <span class="mk" data-s="3" data-fx="mark" data-w="कॉमा और फ़ुल स्टॉप">remove , and .</span></div>
+ <div class="line" data-s="4" style="font-size:32px"><span class="chip y">Step 2</span> Dictionary <span style="color:var(--mute)" data-s="4" data-w="सिर्फ़ एक बार" data-fx="pop">(each word once)</span>: <b data-s="4" data-w="कुल छह शब्द" data-fx="pop" style="color:var(--gold);display:inline-block">6 words</b></div>
+ <div class="line" data-s="5" style="font-size:32px;margin:6px 0 0"><span class="chip y">Step 3</span> <span class="mk" data-s="5" data-fx="mark" data-w="तीसरा कदम">Document vectors</span> — count each word</div>
+ <table class="cm" style="margin-top:4px">
+  <tr data-s="4" data-d=".3"><th></th><th data-s="4" data-w="रिया, लाइक्स" data-fx="pop">riya</th><th data-s="4" data-w="लाइक्स, क्रिकेट" data-fx="pop">likes</th><th data-s="4" data-w="क्रिकेट, अमन" data-fx="pop">cricket</th><th data-s="4" data-w="अमन, फ़ुटबॉल" data-fx="pop">aman</th><th data-s="4" data-w="फ़ुटबॉल, लव्स" data-fx="pop">football</th><th data-s="4" data-w="लव्स —" data-fx="pop">loves</th></tr>
+  <tr data-s="5" data-w="पहला डॉक्यूमेंट"><th>Doc 1</th><td data-s="5" data-w="पहला डॉक्यूमेंट" data-d="0.60" data-fx="pop">1</td><td data-s="5" data-w="पहला डॉक्यूमेंट" data-d="1.15" data-fx="pop">1</td><td data-s="5" data-w="पहला डॉक्यूमेंट" data-d="1.70" data-fx="pop">1</td><td data-s="5" data-w="पहला डॉक्यूमेंट" data-d="2.25" data-fx="pop">0</td><td data-s="5" data-w="पहला डॉक्यूमेंट" data-d="2.80" data-fx="pop">0</td><td data-s="5" data-w="पहला डॉक्यूमेंट" data-d="3.35" data-fx="pop">0</td></tr>
+  <tr data-s="6"><th>Doc 2</th><td data-s="6" data-d="0.90" data-fx="pop">0</td><td data-s="6" data-d="1.40" data-fx="pop">1</td><td data-s="6" data-d="1.90" data-fx="pop">0</td><td data-s="6" data-d="2.40" data-fx="pop">1</td><td data-s="6" data-d="2.90" data-fx="pop">1</td><td data-s="6" data-d="3.40" data-fx="pop">0</td></tr>
+  <tr data-s="7"><th>Doc 3</th><td data-s="7" data-w="रिया एक बार" data-fx="pop">1</td><td data-s="7" data-w="वेक्टर है" data-fx="pop">0</td><td class="big glw" data-s="7" data-w="क्रिकेट दो बार" data-fx="glow"><span data-s="7" data-w="क्रिकेट दो बार" data-fx="pop" style="display:inline-block">2</span></td><td data-s="7" data-w="अमन एक बार" data-fx="pop">1</td><td data-s="7" data-w="वेक्टर है" data-fx="pop">0</td><td class="big glw" data-s="7" data-w="लव्स दो बार" data-fx="glow"><span data-s="7" data-w="लव्स दो बार" data-fx="pop" style="display:inline-block">2</span></td></tr>
+ </table>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Natural Language Processing · <b>Class 10 AI</b></span><span>Question <b>4</b> / 5 · 4 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Numerical</span>For the <span class="mk" data-s="0" data-fx="mark" data-w="उन्हीं तीन">same three documents</span>, find the <span class="mk" data-s="0" data-fx="mark" data-w="डॉक्यूमेंट फ़्रीक्वेंसी">document frequency (DF)</span> of “cricket” and “football”, and the <b class="mk" data-s="0" data-fx="mark" data-w="टी-एफ़-आई-डी-एफ़ मान">TF-IDF value of “cricket” in Doc 3</b>. (Take log₁₀ 1.5 ≈ 0.176, log₁₀ 3 ≈ 0.477)</div>
+ <div class="ans" data-s="1" data-w="तीन पाँच" data-fx="pop">Answer: TF-IDF(cricket, Doc 3) ≈ 0.35</div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line" data-s="2" style="font-size:33px"><span class="chip y">TF</span> <span class="mk" data-s="2" data-fx="mark" data-w="कितनी बार">times the word occurs</span> <span class="mk" data-s="2" data-fx="mark" data-w="एक डॉक्यूमेंट में">in one document</span> → cricket in Doc 3: <b data-s="2" data-w="टी-एफ़ दो" data-fx="pop" style="color:var(--gold);display:inline-block">TF = 2</b></div>
+  <div class="line" data-s="3" style="font-size:33px"><span class="chip y">DF</span> number of <span class="mk" data-s="3" data-fx="mark" data-w="कितने डॉक्यूमेंट में">documents containing it</span> → cricket (Doc 1, 3): <b data-s="3" data-w="डी-एफ़ दो" data-fx="pop" style="color:var(--gold);display:inline-block">DF = 2</b> · football (Doc 2): <b data-s="3" data-w="डी-एफ़ एक" data-fx="pop" style="color:var(--gold);display:inline-block">DF = 1</b></div>
+  <div class="line math" data-s="4" style="font-size:38px"><span class="mk" data-s="4" data-fx="mark" data-w="कुल डॉक्यूमेंट बटा डी-एफ़">IDF(W) = N / DF(W)</span> · TF-IDF(W) = <span class="mk" data-s="4" data-fx="mark" data-w="टी-एफ़ गुणा लॉग">TF(W) × log₁₀( IDF(W) )</span>, <span class="mk" data-s="4" data-fx="mark" data-w="कुल डॉक्यूमेंट तीन">N = 3</span></div>
+  <div class="line math" data-s="5">cricket, Doc 3 = <span class="mk" data-s="5" data-fx="mark" data-w="लॉग तीन बटा दो">2 × log₁₀(3/2)</span> = 2 × <span class="mk" data-s="5" data-fx="mark" data-w="एक सात छह">0.176</span> = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="जवाब लगभग">0.352 ≈ 0.35</b></div>
+  <div class="line math" data-s="6" style="font-size:38px">football, Doc 2 = 1 × log₁₀(3/1) = <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="चार सात सात">0.477</b> <span class="chip g" data-s="6" data-w="वज़न ज़्यादा" data-fx="pop" style="font-family:Inter">rarer word → higher weight</span></div>
+  <div class="callout" data-s="7" data-fx="pop">⚠ Word in every document → <span data-s="7" data-w="लॉग एक" data-fx="pop" style="display:inline-block">&nbsp;log₁₀(3/3) = 0 → TF-IDF = 0</span>&nbsp;<span data-s="7" data-w="स्टॉपवर्ड" data-fx="pop" style="display:inline-block">&nbsp;(like stopwords)</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Natural Language Processing · <b>Class 10 AI</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Stages of NLP</span>Name the <span class="mk" data-s="0" data-fx="mark" data-w="किस चरण">stage of NLP</span> that handles each: (a) “Goes school Riya to.” (b) “The moon drinks tea.” (c) “Riya went home. She was tired.” — who is “she”? (d) “Can you open the door?” — a request, not a yes/no question.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: <span class="mk" data-s="1" data-fx="mark" data-w="व्याकरण">grammar</span>, <span class="mk" data-s="1" data-fx="mark" data-w="अर्थ">meaning</span>, <span class="mk" data-s="1" data-fx="mark" data-w="पिछला वाक्य">previous sentence</span> or <span class="mk" data-s="1" data-fx="mark" data-w="असली मकसद">real intention</span>?</div>
+ <table style="margin-top:30px;font-size:31px">
+  <tr data-s="2"><th>Sentence</th><th>Problem</th><th>Stage</th></tr>
+  <tr data-s="2" data-d=".3"><td>(a) Goes school Riya to.</td><td data-s="2" data-w="क्रम गलत" data-fx="pop">word order / grammar wrong</td><td class="big"><span class="chip y glw" data-s="2" data-w="सिंटैक्टिक" data-fx="glow" style="font-size:30px">Syntactic analysis (parsing)</span></td></tr>
+  <tr data-s="3"><td>(b) The moon drinks tea.</td><td data-s="3" data-w="अर्थ नहीं बनता" data-fx="pop">grammar right, no meaning</td><td class="big"><span class="chip y glw" data-s="3" data-w="सिमैंटिक" data-fx="glow" style="font-size:30px">Semantic analysis</span></td></tr>
+  <tr data-s="4"><td>(c) … She was tired.</td><td data-s="4" data-w="पिछले वाक्य" data-fx="pop">“she” = Riya, from the previous sentence</td><td class="big"><span class="chip y glw" data-s="4" data-w="डिस्कोर्स" data-fx="glow" style="font-size:30px">Discourse integration</span></td></tr>
+  <tr data-s="5"><td>(d) Can you open the door?</td><td data-s="5" data-w="गुज़ारिश" data-fx="pop">real intention: a request</td><td class="big"><span class="chip y glw" data-s="5" data-w="प्रैग्मैटिक" data-fx="glow" style="font-size:30px">Pragmatic analysis</span></td></tr>
+ </table>
+ <div class="key" data-s="6" style="margin-top:26px"><b>Stage 1 · <span class="mk" data-s="6" data-fx="mark" data-w="लेक्सिकल एनालिसिस">Lexical analysis</span></b> — breaks the text into paragraphs, <span class="mk" data-s="6" data-fx="mark" data-w="वाक्यों और शब्दों">sentences and words</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Natural Language Processing · <b>Class 10 AI</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Stem = a real word</h4><div class="w" data-s="1" data-w="असली शब्द मान">stem of “studies” = study</div><div class="c" data-s="1" data-w="स्टेम एस-टी-यू-डी-आई" data-fx="pop">stem = <span class="mk" data-s="1" data-fx="mark" data-w="एस-टी-यू-डी-आई है">studi</span> (not a word)</div><div class="c" data-s="1" data-w="उसका लेमा" data-fx="pop" style="margin-top:10px">lemma = study ✓</div></div>
+  <div class="m" data-s="2"><h4>BoW as 1 / 0 only</h4><div class="w" data-s="2" data-w="एक या शून्य">Doc 3: cricket = 1</div><div class="c" data-s="2" data-w="गिनती लिखिए" data-fx="pop">write the count, not presence</div><div class="c" data-s="2" data-w="दो है, एक नहीं" data-fx="pop" style="margin-top:10px">Doc 3: cricket = <span class="mk" data-s="2" data-fx="mark" data-w="दो है">2</span> ✓</div></div>
+  <div class="m" data-s="3"><h4>IDF upside down</h4><div class="w" data-s="3" data-w="उल्टा लगाना">IDF = DF / N</div><div class="c" data-s="3" data-w="कुल डॉक्यूमेंट ऊपर" data-fx="pop">IDF = <span class="mk" data-s="3" data-fx="mark" data-w="ऊपर आते">N</span> / <span class="mk" data-s="3" data-fx="mark" data-w="डी-एफ़ नीचे">DF</span> → TF × log₁₀(N/DF) ✓</div><div class="c" data-s="3" data-w="बटा कुल डॉक्यूमेंट नहीं" data-fx="pop" style="margin-top:10px;font-size:30px">N = total documents on top</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in a TF-IDF question, first <span class="mk" data-s="2" data-fx="mark" data-w="वेक्टर टेबल">build the full document-vector table</span>, then <span class="mk" data-s="2" data-fx="mark" data-w="डी-एफ़ गिनिए">count DF for every word</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 AI playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
