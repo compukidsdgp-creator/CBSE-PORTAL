@@ -1,0 +1,251 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">8</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from this one unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">HCHO + dil. NaOH → aldol</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">no α-H → Cannizzaro ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">C₆H₅CHO + Fehling's → red ppt</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">no Fehling's → use Tollens' ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">CH₃COONa + soda lime → C₂H₆</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">CH₄ (one C fewer) ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="रिऐक्टिविटी">Reactivity</span><span data-s="1" data-w="टेस्ट">Tests</span><span data-s="1" data-w="नेम रिऐक्शन">Name reactions</span><span data-s="1" data-w="एसिडिटी">Acidity</span><span data-s="1" data-w="पहचान">Identify</span></div>
+ <div class="score" data-s="1" data-w="पाँच में से" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Chemistry · Board Exam</div>
+  <h1 data-s="0" data-d=".2" style="font-size:88px">Aldehydes, Ketones<br>and Carboxylic Acids</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="right:80px;top:560px;width:380px;height:380px">
+  <g stroke="#f2b544" stroke-width="7" stroke-linecap="round"><line x1="246" y1="250" x2="246" y2="110"/><line x1="274" y1="250" x2="274" y2="110"/><line x1="260" y1="270" x2="120" y2="400"/><line x1="260" y1="270" x2="400" y2="400"/></g>
+  <circle cx="260" cy="90" r="58" fill="#e0645c"/><text x="260" y="106" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="46" fill="#fff">O</text>
+  <circle cx="260" cy="270" r="62" fill="#f2b544"/><text x="260" y="286" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="46" fill="#14213a">C</text>
+  <circle cx="110" cy="410" r="44" fill="#6aa8ff"/><text x="110" y="424" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="38" fill="#0c1d33">R</text>
+  <circle cx="410" cy="410" r="44" fill="#6aa8ff"/><text x="410" y="424" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#0c1d33">H/R′</text>
+  <text x="340" y="170" font-family="Poppins" font-weight="700" font-size="34" fill="#ffd27a">δ−</text><text x="340" y="290" font-family="Poppins" font-weight="700" font-size="34" fill="#ffd27a">δ+</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Aldehydes, Ketones &amp; Acids · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Reactivity</span>Arrange <span class="mk" data-s="0" data-fx="mark" data-w="एथेनैल, प्रोपेनैल">ethanal, propanal, propanone and butanone</span> in <b class="mk" data-s="0" data-fx="mark" data-w="बढ़ते क्रम">increasing order of reactivity</b> towards nucleophilic addition of <b class="mk" data-s="0" data-fx="mark" data-w="एच-सी-एन">HCN</b>. Justify your answer.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write the order yourself first</div>
+ <div class="ans" data-s="2" style="font-size:40px"><span data-s="2" data-w="ब्यूटेनोन" data-fx="pop" style="display:inline-block">Butanone</span> &lt; <span data-s="2" data-w="फिर प्रोपेनोन" data-fx="pop" style="display:inline-block">Propanone</span> &lt; <span data-s="2" data-w="फिर प्रोपेनैल" data-fx="pop" style="display:inline-block">Propanal</span> &lt; <span class="glw" data-s="2" data-w="क्रियाशील एथेनैल" data-fx="glow" style="display:inline-block;border-radius:8px;padding:0 8px">Ethanal</span></div>
+ <div class="cols">
+  <div class="col" data-s="3"><h3>① Steric <span class="flab w" data-s="3" data-w="स्टेरिक" data-fx="pop">CROWDING</span></h3>
+   <div style="font-size:32px;line-height:1.45">Ketone: <span class="mk" data-s="3" data-fx="mark" data-w="दो ऐल्किल">two alkyl groups</span> on the C=O carbon <span data-s="3" data-w="रास्ता रोकते" data-fx="pop" style="display:inline-block;color:var(--gold)">block the CN⁻ attack</span></div>
+   <div class="math" style="font-size:36px;margin-top:12px" data-s="3" data-d="1">R–CHO (one R) &nbsp;vs&nbsp; R–CO–R′ (two R)</div>
+  </div>
+  <div class="col" data-s="4"><h3>② Electronic <span class="flab s" data-s="4" data-w="प्लस-आई" data-fx="pop">+I EFFECT</span></h3>
+   <div style="font-size:32px;line-height:1.45">Alkyl groups <span class="mk" data-s="4" data-fx="mark" data-w="इलेक्ट्रॉन देते">push electrons</span> → <span class="mk" data-s="4" data-fx="mark" data-w="धनात्मक आवेश घट">less δ+ on carbon</span></div>
+   <div data-s="5"><span class="chip" data-s="5" data-w="एथिल समूह" data-fx="pop">–C₂H₅ &gt; –CH₃ (bulk, +I)</span><span class="chip y" data-s="5" data-w="एथेनैल से कम" data-fx="pop">propanal &lt; ethanal</span><span class="chip y" data-s="5" data-w="प्रोपेनोन से कम" data-fx="pop">butanone &lt; propanone</span></div>
+  </div>
+ </div>
+ <div class="callout" data-s="6" data-w="दोनों कारण" data-fx="pop">⚠ Write both reasons — steric + electronic <span data-s="6" data-w="सिर्फ़ स्टेरिक" data-fx="pop" style="display:inline-block;color:#ffaaa4">· steric alone ✗</span> <span data-s="6" data-w="पूरे नंबर" data-fx="pop" style="display:inline-block;color:#ffaaa4">→ marks lost</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Aldehydes, Ketones &amp; Acids · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Tests</span>Give one chemical test to distinguish between: (i) <b class="mk" data-s="0" data-fx="mark" data-w="प्रोपेनैल और">propanal and propanone</b> (ii) <b class="mk" data-s="0" data-fx="mark" data-w="ऐसीटोफ़ीनोन और">acetophenone and benzophenone</b> (iii) <b class="mk" data-s="0" data-fx="mark" data-w="बेंज़ोइक एसिड और">benzoic acid and phenol</b></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: which group does <span class="mk" data-s="1" data-fx="mark" data-w="एक में है">one compound have</span> that the other <span class="mk" data-s="1" data-fx="mark" data-w="दूसरे में नहीं">does not</span>?</div>
+ <table style="margin-top:30px;font-size:31px">
+  <tr data-s="2"><th>Pair</th><th>Test</th><th>Positive</th><th>Negative</th></tr>
+  <tr data-s="2" data-d=".3"><td>propanal / propanone</td><td><span class="mk" data-s="2" data-fx="mark" data-w="टॉलेन्स टेस्ट" style="white-space:nowrap">Tollens', warm</span></td><td class="big" data-s="2" data-w="सिल्वर मिरर" data-fx="pop">propanal: silver mirror</td><td data-s="2" data-w="कोई मिरर नहीं" data-fx="pop">propanone: none</td></tr>
+  <tr data-s="3"><td>acetophenone / benzophenone</td><td><span class="mk" data-s="3" data-fx="mark" data-w="आयोडोफ़ॉर्म टेस्ट">NaOH + I₂ (iodoform)</span></td><td class="big" data-s="3" data-w="पीला अवक्षेप" data-fx="pop">C₆H₅COCH₃: yellow CHI₃↓</td><td data-s="4" data-w="नहीं बनता" data-fx="pop">C₆H₅COC₆H₅: none</td></tr>
+  <tr data-s="5"><td>benzoic acid / phenol</td><td><span class="mk" data-s="5" data-fx="mark" data-w="सोडियम बाइकार्बोनेट">NaHCO₃ (aq)</span></td><td class="big" data-s="5" data-w="तेज़ बुदबुदाहट" data-fx="pop">C₆H₅COOH: brisk CO₂ effervescence</td><td data-s="5" data-w="कोई बुदबुदाहट" data-fx="pop">phenol: no effervescence</td></tr>
+ </table>
+ <div style="margin-top:22px;font-size:32px;color:#c9d6ea" data-s="3" data-w="मेथिल कीटोन">Iodoform needs <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="मेथिल कीटोन">CH₃CO–</b> &nbsp;·&nbsp; benzophenone has <span class="mk" data-s="4" data-fx="mark" data-w="दोनों तरफ़ फ़िनाइल">C₆H₅ on both sides</span></div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Chemistry mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Aldehydes, Ketones &amp; Acids · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Name reactions</span>Write the chemical equations for: (a) <b class="mk" data-s="0" data-fx="mark" data-w="रोज़ेनमुंड">Rosenmund reduction</b> (b) <b class="mk" data-s="0" data-fx="mark" data-w="कैनिज़ारो">Cannizzaro reaction</b> (c) <b class="mk" data-s="0" data-fx="mark" data-w="वुल्फ़-किश्नर">Wolff–Kishner reduction</b></div>
+ <div class="sol" style="margin-top:26px">
+  <div class="col" data-s="1" style="padding:18px 30px"><div style="font:600 30px Poppins;color:var(--gold)">(a) Rosenmund</div>
+   <div class="math" style="font-size:38px"><span class="mk" data-s="1" data-fx="mark" data-w="बेंज़ॉयल क्लोराइड">C₆H₅COCl</span> + <span class="mk" data-s="1" data-fx="mark" data-w="हाइड्रोजन से">H₂</span> <span class="mk" data-s="1" data-fx="mark" data-w="बेरियम सल्फ़ेट पर">—(Pd–BaSO₄)→</span> <b class="mk" data-s="1" data-fx="mark" data-w="बेंज़ैल्डिहाइड बनता">C₆H₅CHO</b> + HCl</div>
+   <div style="font-size:29px;color:#c9d6ea" data-s="2" data-w="आंशिक रूप" data-fx="pop">BaSO₄ <span class="mk" data-s="2" data-fx="mark" data-w="विषाक्त">poisons Pd</span> → aldehyde is <span class="mk" data-s="2" data-fx="mark" data-w="ऐल्कोहॉल न">not reduced to alcohol</span></div></div>
+  <div class="col" data-s="3" style="padding:18px 30px;margin-top:18px"><div style="font:600 30px Poppins;color:var(--gold)">(b) Cannizzaro <span class="chip y" data-s="3" data-w="अल्फ़ा हाइड्रोजन नहीं" data-fx="pop" style="margin:0 0 0 10px">no α-H + conc. alkali</span> <span data-s="3" data-w="आधा ऐल्कोहॉल" data-fx="pop" style="display:inline-block;font:600 28px Inter;color:#8fe3b8;margin-left:10px">½ → alcohol</span> <span data-s="3" data-w="अम्ल का लवण" data-fx="pop" style="display:inline-block;font:600 28px Inter;color:#ffaaa4;margin-left:6px">½ → salt</span></div>
+   <div class="math" style="font-size:38px" data-s="4">2C₆H₅CHO + <span class="mk" data-s="4" data-fx="mark" data-w="गाढ़े सोडियम">conc. NaOH</span> → <span class="mk" data-s="4" data-fx="mark" data-w="बेंज़िल ऐल्कोहॉल">C₆H₅CH₂OH</span> + <span class="mk" data-s="4" data-fx="mark" data-w="सोडियम बेंज़ोएट">C₆H₅COONa</span></div>
+   <div data-s="4"><span class="chip g" data-s="4" data-w="रिड्यूस हुआ" data-fx="pop">one reduced</span><span class="chip r" data-s="4" data-w="दूसरा ऑक्सीडाइज़" data-fx="pop">one oxidised</span><span class="chip y" data-s="4" data-w="डिसप्रोपोर्शनेशन" data-fx="pop">disproportionation</span></div></div>
+  <div class="col" data-s="5" style="padding:18px 30px;margin-top:18px"><div style="font:600 30px Poppins;color:var(--gold)">(c) Wolff–Kishner <span class="chip y" data-s="5" data-w="सी-एच-टू बन" data-fx="pop" style="margin:0 0 0 10px">&gt;C=O → &gt;CH₂</span></div>
+   <div class="math" style="font-size:36px" data-s="5" data-w="हाइड्राज़ीन से">(CH₃)₂C=O + NH₂NH₂ → <span class="mk" data-s="5" data-fx="mark" data-w="हाइड्राज़ोन बनता">(CH₃)₂C=NNH₂</span> + H₂O</div>
+   <div class="math" style="font-size:36px" data-s="6">(CH₃)₂C=NNH₂ <span class="mk" data-s="6" data-fx="mark" data-w="पोटैशियम हाइड्रॉक्साइड">—(KOH, ethylene glycol, Δ)→</span> <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="प्रोपेन।">CH₃CH₂CH₃</b> + <span data-s="6" data-w="नाइट्रोजन निकल" data-fx="pop" style="display:inline-block">N₂↑</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Aldehydes, Ketones &amp; Acids · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Acidity</span>pKₐ of benzoic acid is <b class="mk" data-s="0" data-fx="mark" data-w="एक नौ">4.19</b> and of ethanoic acid <b class="mk" data-s="0" data-fx="mark" data-w="सात छह">4.76</b>. (a) Which is the <span class="mk" data-s="0" data-fx="mark" data-w="कितने गुना">stronger acid, and by what factor?</span> (b) Arrange <span class="mk" data-s="4" data-fx="mark" data-w="बढ़ते क्रम">CH₃COOH, HCOOH, ClCH₂COOH, Cl₂CHCOOH</span> in increasing order of acidity.</div>
+ <div class="ans" data-s="1">Answer (a): <span data-s="1" data-w="बेंज़ोइक एसिड" data-fx="pop" style="display:inline-block">benzoic acid</span>, <span class="mk" data-s="1" data-fx="mark" data-w="तीन दशमलव सात">≈ 3.7 times stronger</span></div>
+ <div class="line math" data-s="2" style="margin-top:22px;font-size:38px"><span class="mk" data-s="2" data-fx="mark" data-w="कम पी-के-ए">lower pKₐ = stronger</span> &nbsp;·&nbsp; Kₐ ratio = <span class="mk" data-s="2" data-fx="mark" data-w="पी-के-ए का अंतर">10<sup>(4.76 − 4.19)</sup></span> = <span class="mk" data-s="2" data-fx="mark" data-w="शून्य दशमलव">10<sup>0.57</sup></span> ≈ <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="लगभग तीन">3.7</b></div>
+ <div class="line" data-s="3" style="font-size:32px;color:#c9d6ea">Phenyl's <span class="mk" data-s="3" data-fx="mark" data-w="एस-पी-टू">sp² carbon</span> is more electronegative → <span class="mk" data-s="3" data-fx="mark" data-w="बेंज़ोएट आयन">stabilises C₆H₅COO⁻</span></div>
+ <table data-s="4" style="margin-top:18px">
+  <tr data-s="4" data-d=".5"><th>Acid</th><th data-s="4" data-w="एथेनॉइक," data-fx="pop">CH₃COOH</th><th data-s="4" data-w="मेथेनॉइक," data-fx="pop">HCOOH</th><th data-s="4" data-w="क्लोरोएथेनॉइक और" data-fx="pop">ClCH₂COOH</th><th data-s="4" data-w="डाइक्लोरोएथेनॉइक" data-fx="pop">Cl₂CHCOOH</th></tr>
+  <tr data-s="5"><td>pKₐ</td><td class="big" data-s="5" data-w="सबसे कमज़ोर" data-fx="pop">4.76</td><td class="big" data-s="5" data-w="मेथेनॉइक उससे" data-fx="pop">3.75</td><td class="big" data-s="6" data-w="स्थिर करती" data-fx="pop">2.86</td><td class="big glw" data-s="6" data-w="सबसे प्रबल" data-fx="glow">1.26</td></tr>
+  <tr data-s="5" data-d=".6"><td>Effect</td><td><span class="chip r" data-s="5" data-w="प्लस-आई" data-fx="pop">+I of CH₃</span></td><td><span class="chip">no alkyl</span></td><td><span class="chip g" data-s="6" data-w="माइनस-आई" data-fx="pop">−I of 1 Cl</span></td><td><span class="chip g" data-s="6" data-w="दो क्लोरीन" data-fx="pop">−I of 2 Cl</span></td></tr>
+ </table>
+ <div class="res" data-s="6" data-w="तो डाइक्लोरो" style="font-size:36px">Acidity: CH₃COOH &lt; HCOOH &lt; ClCH₂COOH &lt; Cl₂CHCOOH</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Aldehydes, Ketones &amp; Acids · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0;font-size:31px"><span class="tag">Identify</span>An organic compound has <b class="mk" data-s="0" data-fx="mark" data-w="उनहत्तर">69.77% C</b>, <b class="mk" data-s="0" data-fx="mark" data-w="ग्यारह">11.63% H</b>, rest O; <span class="mk" data-s="0" data-fx="mark" data-w="छियासी">M = 86 g mol⁻¹</span>. It <span class="mk" data-s="1" data-fx="mark" data-w="रिड्यूस नहीं">does not reduce Tollens'</span>, <span class="mk" data-s="1" data-fx="mark" data-w="बाइसल्फ़ाइट से">forms a NaHSO₃ adduct</span>, <span class="mk" data-s="1" data-fx="mark" data-w="आयोडोफ़ॉर्म टेस्ट देता">gives the iodoform test</span>, and on vigorous oxidation gives <span class="mk" data-s="1" data-fx="mark" data-w="एथेनॉइक और प्रोपेनॉइक">ethanoic and propanoic acids</span>. Identify it. (C = 12, H = 1, O = 16)</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Find the formula first — then name the compound</div>
+ <div class="cols" style="margin-top:22px">
+  <div class="col" data-s="3"><h3>Formula</h3>
+   <table style="margin-top:0;font-size:30px">
+    <tr data-s="3" data-w="परमाणु द्रव्यमान"><td>C</td><td>69.77 ÷ 12 = 5.81 → ÷ 1.16</td><td class="big" data-s="3" data-w="पाँच, दस" data-fx="pop">5</td></tr>
+    <tr data-s="3" data-w="भाग दीजिए"><td>H</td><td>11.63 ÷ 1 = 11.63 → ÷ 1.16</td><td class="big" data-s="3" data-w="दस, एक" data-fx="pop">10</td></tr>
+    <tr data-s="3" data-w="अठारह"><td>O</td><td><span class="mk" data-s="3" data-fx="mark" data-w="अठारह">18.60</span> ÷ 16 = 1.16 → ÷ 1.16</td><td class="big" data-s="3" data-w="एक।" data-fx="pop">1</td></tr>
+   </table>
+   <div class="res math" data-s="4" style="margin-top:16px;font-size:38px">C₅H₁₀O = 60 + 10 + 16 = <span class="mk" data-s="4" data-fx="mark" data-w="छियासी ही">86 ✓</span></div>
+  </div>
+  <div class="col" data-s="5"><h3>Clues</h3>
+   <div style="font-size:30px;line-height:1.6">
+    <div data-s="5" data-w="बाइसल्फ़ाइट एडिशन" data-fx="pop">NaHSO₃ adduct → <b style="color:var(--gold)">carbonyl</b></div>
+    <div data-s="5" data-w="तो कीटोन" data-fx="pop">No Tollens' → <b style="color:var(--gold)">ketone</b></div>
+    <div data-s="5" data-w="मेथिल कीटोन" data-fx="pop">Iodoform + → <b style="color:var(--gold)">CH₃CO–</b></div>
+    <div data-s="6" data-w="बंध टूटता" data-fx="pop">CH₃CO<span style="color:var(--red)">┊</span>CH₂CH₂CH₃ —[O]→ CH₃COOH + CH₃CH₂COOH</div>
+   </div>
+   <span class="chip g glw" data-s="6" data-w="पेंटेन-टू-ओन" data-fx="glow" style="font-size:32px">pentan-2-one, CH₃COCH₂CH₂CH₃</span>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Aldehydes, Ketones &amp; Acids · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Aldol vs Cannizzaro</h4><div class="w" data-s="1" data-w="ऐल्डोल लिखना">HCHO / C₆H₅CHO + dil. NaOH → aldol</div><div class="c" data-s="1" data-w="अल्फ़ा हाइड्रोजन चाहिए" data-fx="pop">Aldol needs <span class="mk" data-s="1" data-fx="mark" data-w="अल्फ़ा हाइड्रोजन चाहिए">α-H</span>. None here → <span class="mk" data-s="1" data-fx="mark" data-w="कैनिज़ारो देते">Cannizzaro</span> (conc. alkali)</div></div>
+  <div class="m" data-s="2"><h4>Fehling's with benzaldehyde</h4><div class="w" data-s="2" data-w="फ़ेलिंग टेस्ट लिखना">C₆H₅CHO + Fehling's → red ppt</div><div class="c" data-s="2" data-w="ऐरोमैटिक ऐल्डिहाइड" data-fx="pop">Aromatic aldehydes: no Fehling's — use <span class="mk" data-s="2" data-fx="mark" data-w="टॉलेन्स टेस्ट">Tollens' test</span></div></div>
+  <div class="m" data-s="3"><h4>Counting carbons</h4><div class="w" data-s="3" data-w="एथेन नहीं">CH₃COONa + soda lime → C₂H₆</div><div class="c" data-s="3" data-w="मीथेन बनती" data-fx="pop">→ <span class="mk" data-s="3" data-fx="mark" data-w="एक कार्बन कम">CH₄ (one C fewer)</span>; C₂H₆ comes from <span class="mk" data-s="3" data-fx="mark" data-w="कोल्बे">Kolbe electrolysis</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in identify-the-compound questions, write <span class="mk" data-s="2" data-fx="mark" data-w="नतीजा">each test → its conclusion</span>, then the <span class="mk" data-s="2" data-fx="mark" data-w="स्ट्रक्चर और समीकरण">structure and the equations</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Chemistry playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>

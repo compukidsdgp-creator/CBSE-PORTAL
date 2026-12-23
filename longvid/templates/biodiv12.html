@@ -1,0 +1,292 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.brow{display:flex;align-items:center;gap:14px;margin:12px 0}
+.brow .bl{width:250px;flex:none;font:600 27px Inter}.brow .bl i{display:block;font:500 20px Inter;color:var(--mute);font-style:normal}
+.bbw{flex:1;background:#0c1d33;border-radius:8px;border:2px solid #23446f;padding:3px;height:38px}
+.bb{height:28px;border-radius:6px;background:linear-gradient(90deg,#239a3d,#4fd36b)}
+.brow .bv{width:130px;flex:none;font:700 30px Inter;color:var(--gold)}
+.rs{font-size:29px;line-height:1.4;margin:10px 0 16px}.rs b{color:var(--gold)}
+.eq{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.qc{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:18px 26px;border-left:8px solid var(--red)}
+.qc h4{font:600 32px Poppins;margin-bottom:8px;display:flex;align-items:center}
+.qc .nn{display:inline-flex;width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font:700 28px Poppins;margin-right:14px;flex:none}
+.qc p{font-size:28px;line-height:1.4;color:#dbe6f5}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">10</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from the Ecology unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">Z = 0.6–1.2 within a region</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">Z = 0.1–0.2 ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">Zoo = in situ</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">Zoo = ex situ ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">endemic = endangered</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">endemic = found only there ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="ग्राफ़">Species–area graph</span><span data-s="1" data-w="ईविल क्वार्टेट">Evil Quartet</span><span data-s="1" data-w="कंज़र्वेशन">In situ vs ex situ</span></div>
+ <div class="score" data-s="1" data-w="कितने सही" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Biology · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Biodiversity and<br>Conservation</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर जवाब" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then check the answer</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <circle cx="260" cy="260" r="200" fill="#12294a" stroke="#4fbf8a" stroke-width="6"/>
+  <path d="M120 170 C170 130 230 150 250 190 C270 230 220 260 180 250 C140 240 100 210 120 170 Z" fill="#2f9e6a"/>
+  <path d="M290 140 C340 120 400 160 390 210 C380 250 330 240 300 220 C270 200 260 160 290 140 Z" fill="#2f9e6a"/>
+  <path d="M220 300 C260 280 330 300 340 350 C350 400 290 420 250 400 C210 380 190 330 220 300 Z" fill="#2f9e6a"/>
+  <g transform="translate(380 380) rotate(-35)"><path d="M0 -80 C60 -45 60 45 0 80 C-60 45 -60 -45 0 -80 Z" fill="#f2b544"/><line x1="0" y1="-72" x2="0" y2="76" stroke="#8a5a00" stroke-width="6"/></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Biodiversity and Conservation · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Latitudinal gradient</span>Species diversity <span class="mk" data-s="0" data-fx="mark" data-w="ध्रुवों की ओर">decreases from the equator towards the poles</span>. Give <b class="mk" data-s="0" data-fx="mark" data-w="तीन कारण">three reasons</b> why the <span class="mk" data-s="0" data-fx="mark" data-w="ट्रॉपिक्स में ज़्यादा">tropics have greater species diversity</span>.</div>
+ <div class="cols">
+  <div class="col" data-s="1"><h3>Bird species</h3>
+   <div class="brow"><span class="bl">Colombia <i>near equator</i></span><div class="bbw"><div class="bb" data-s="1" data-w="चौदह सौ" data-fx="grow" style="width:calc(var(--p,0)*100%)"></div></div><b class="bv" data-s="1" data-w="चौदह सौ" data-fx="pop">≈ 1,400</b></div>
+   <div class="brow"><span class="bl">India <i>8°–37° N</i></span><div class="bbw"><div class="bb" data-s="1" data-w="बारह सौ" data-fx="grow" style="width:calc(var(--p,0)*86%)"></div></div><b class="bv" data-s="1" data-w="बारह सौ" data-fx="pop">&gt; 1,200</b></div>
+   <div class="brow"><span class="bl">New York <i>41° N</i></span><div class="bbw"><div class="bb" data-s="2" data-w="एक सौ पाँच" data-fx="grow" style="width:calc(var(--p,0)*7.5%)"></div></div><b class="bv" data-s="2" data-w="एक सौ पाँच" data-fx="pop">105</b></div>
+   <div class="brow"><span class="bl">Greenland <i>71° N</i></span><div class="bbw"><div class="bb" data-s="2" data-w="छप्पन" data-fx="grow" style="width:calc(var(--p,0)*4%)"></div></div><b class="bv" data-s="2" data-w="छप्पन" data-fx="pop">56</b></div>
+   <div class="chip r" data-s="2" data-w="घटती जाती" data-fx="pop" style="margin-top:14px">equator → poles: species fall ↓</div>
+  </div>
+  <div class="col" data-s="4"><h3>Why the tropics?</h3>
+   <div class="rs" data-s="4"><b>1 · Time</b> — temperate areas had <span class="mk" data-s="4" data-fx="mark" data-w="ग्लेसिएशन">frequent glaciations</span>; tropics <span class="mk" data-s="4" data-fx="mark" data-w="लाखों साल">undisturbed for millions of years</span> → long time for speciation</div>
+   <div class="rs" data-s="5"><b>2 · Constant environment</b> — <span class="mk" data-s="5" data-fx="mark" data-w="मौसम कम">less seasonal</span>, predictable → <span class="mk" data-s="5" data-fx="mark" data-w="नीश स्पेशलाइज़ेशन">niche specialisation</span></div>
+   <div class="rs" data-s="6"><b>3 · More solar energy</b> — <span class="mk" data-s="6" data-fx="mark" data-w="प्रोडक्टिविटी">higher productivity</span> → <span class="mk" data-s="6" data-fx="mark" data-w="परोक्ष रूप">indirectly</span> more diversity</div>
+  </div>
+ </div>
+ <div class="count" data-s="3" data-d=".6" data-fx="count"><b>3</b><i>Think first</i></div>
+ <div class="prompt" data-s="3" data-until="4"><span class="ic">🤔</span>Think: what do the tropics have that cold regions don't? <span class="mk" data-s="3" data-fx="mark" data-w="तीन कारण सोचिए">Find 3 reasons.</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Biodiversity and Conservation · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Species–area</span>Draw the graph of <span class="mk" data-s="0" data-fx="mark" data-w="स्पीशीज़-एरिया रिलेशनशिप">species richness against area</span>. Write its equation on a <b class="mk" data-s="0" data-fx="mark" data-w="लॉग स्केल">logarithmic scale</b>, name the terms, and state what <b class="mk" data-s="0" data-fx="mark" data-w="ज़ेड क्या">Z</b> tells us.</div>
+ <div class="line" data-s="1" style="margin-top:22px;font-size:31px"><span class="mk" data-s="1" data-fx="mark" data-w="अलेक्ज़ेंडर वॉन हम्बोल्ट">Alexander von Humboldt</span>: <span class="mk" data-s="1" data-fx="mark" data-w="बड़ा इलाका">richness rises with explored area</span> — <span data-s="1" data-w="एक सीमा तक" data-fx="pop" style="display:inline-block;color:var(--gold)">but only up to a limit</span></div>
+ <div class="cols" style="margin-top:14px">
+  <div class="col" style="flex:1.05;padding:18px 22px" data-s="2">
+   <div style="display:flex;gap:18px">
+    <svg viewBox="0 0 400 320" width="400" height="320">
+     <g stroke="#9fb0c8" stroke-width="3" fill="none"><line x1="50" y1="280" x2="390" y2="280"/><line x1="50" y1="280" x2="50" y2="20"/></g>
+     <path d="M52 278 C70 150 120 95 200 75 C270 60 330 55 385 52" fill="none" stroke="#4fbf8a" stroke-width="6" stroke-linecap="round" style="stroke-dasharray:420" data-s="2" data-w="रेक्टैंगुलर हाइपरबोला" data-fx="draw" data-len="420" data-dur="1.2"/>
+     <text x="16" y="40" fill="#f4f1e8" font-family="Poppins" font-weight="600" font-size="26">S</text><text x="370" y="312" fill="#f4f1e8" font-family="Poppins" font-weight="600" font-size="26">A</text>
+     <text x="230" y="130" fill="#8fe3b8" font-family="Inter" font-weight="700" font-size="26" data-s="2" data-w="एस बराबर" data-fx="pop">S = CA<tspan baseline-shift="super" font-size="18">Z</tspan></text>
+     <text x="70" y="310" fill="#9fb0c8" font-family="Inter" font-size="20">ordinary axes</text>
+    </svg>
+    <svg viewBox="0 0 400 320" width="400" height="320" data-s="3">
+     <g stroke="#9fb0c8" stroke-width="3" fill="none"><line x1="50" y1="280" x2="390" y2="280"/><line x1="50" y1="280" x2="50" y2="20"/></g>
+     <line x1="50" y1="230" x2="380" y2="70" stroke="#f2b544" stroke-width="6" stroke-linecap="round" style="stroke-dasharray:370" data-s="3" data-w="सीधी रेखा" data-fx="draw" data-len="370" data-dur="1"/>
+     <line x1="50" y1="230" x2="210" y2="30" stroke="#e0645c" stroke-width="5" stroke-linecap="round" style="stroke-dasharray:300" data-s="6" data-w="ढलान तेज़" data-fx="draw" data-len="300" data-dur="1"/><text x="218" y="48" fill="#ffaaa4" font-family="Inter" font-weight="700" font-size="22" data-s="6" data-w="ढलान तेज़" data-fx="pop">steeper Z</text>
+     <g data-s="4" data-w="ढलान" data-fx="pop"><path d="M230 143 L330 143 L330 95" fill="none" stroke="#ffd27a" stroke-width="3" stroke-dasharray="8 6"/><text x="245" y="175" fill="#ffd27a" font-family="Inter" font-weight="700" font-size="22">slope Z</text></g>
+     <g data-s="4" data-w="वाई-इंटरसेप्ट" data-fx="pop"><circle cx="50" cy="230" r="9" fill="#ffd27a"/><text x="62" y="262" fill="#ffd27a" font-family="Inter" font-weight="700" font-size="22">log C</text></g>
+     <text x="60" y="18" fill="#f4f1e8" font-family="Poppins" font-weight="600" font-size="22">log S</text><text x="330" y="312" fill="#f4f1e8" font-family="Poppins" font-weight="600" font-size="22">log A</text>
+     <text x="70" y="310" fill="#9fb0c8" font-family="Inter" font-size="20">log–log axes</text>
+    </svg>
+   </div>
+  </div>
+  <div class="col" style="padding:20px 26px" data-s="3">
+   <div class="math" style="font-size:40px;color:var(--gold)"><span class="mk" data-s="3" data-fx="mark" data-w="लॉग एस बराबर">log S = log C + Z log A</span></div>
+   <div data-s="4" style="font-size:28px;line-height:1.45;margin-top:8px">S = species richness · A = area<br>C = <span class="mk" data-s="4" data-fx="mark" data-w="वाई-इंटरसेप्ट">Y-intercept</span> · Z = <span class="mk" data-s="4" data-fx="mark" data-w="रिग्रेशन कोएफ़िशिएंट">slope (regression coefficient)</span></div>
+   <div style="margin-top:10px"><span class="chip g glw" data-s="5" data-w="शून्य दशमलव एक से" data-fx="glow">within a region: Z = 0.1 – 0.2 <span data-s="5" data-w="कोई भी हो" data-fx="pop" style="display:inline-block;font-weight:500">(any taxon)</span></span><span class="chip y" data-s="6" data-w="महाद्वीप" data-fx="pop">continents: <span class="mk" data-s="6" data-fx="mark" data-w="शून्य दशमलव छह">Z = 0.6 – 1.2</span></span><span class="chip" data-s="7" data-w="फल खाने" data-fx="pop">frugivorous birds &amp; mammals, tropical forests: <span class="mk" data-s="7" data-fx="mark" data-w="एक दशमलव एक पाँच">Z = 1.15</span></span></div>
+  </div>
+ </div>
+ <div class="cta" data-s="8" data-fx="pop"><span>More questions + full Biology mock papers — <span class="mk" data-s="8" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="8" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="8" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Biodiversity and Conservation · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Loss of biodiversity</span>What is the <b class="mk" data-s="0" data-fx="mark" data-w="ईविल क्वार्टेट">‘Evil Quartet’</b>? Explain its <span class="mk" data-s="0" data-fx="mark" data-w="चारों कारण">four components</span> with one example each.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write all four causes yourself</div>
+ <div class="key" data-s="2" style="margin-top:24px">Evil Quartet = the <b class="mk" data-s="2" data-fx="mark" data-w="चार बड़े कारणों">4 major causes</b> of the <span class="mk" data-s="2" data-fx="mark" data-w="तेज़ी से घटने">accelerated loss</span> of biodiversity</div>
+ <div class="eq">
+  <div class="qc" data-s="3"><h4><span class="nn">1</span>Habitat loss &amp; fragmentation <span class="chip y" data-s="3" data-w="सबसे बड़ा" data-fx="pop" style="margin:0 0 0 8px;font-size:22px">most important</span></h4><p>Tropical rain forests: <span class="mk" data-s="3" data-fx="mark" data-w="आधे से भी कम">over 14% → no more than 6%</span> of Earth's land surface · <span data-s="4" data-fx="pop" style="display:inline-block"><span class="mk" data-s="4" data-fx="mark" data-w="अमेज़न">Amazon</span> cleared for <span class="mk" data-s="4" data-fx="mark" data-w="सोयाबीन">soya</span> and <span class="mk" data-s="4" data-fx="mark" data-w="मवेशियों">cattle</span></span></p></div>
+  <div class="qc" data-s="5"><h4><span class="nn">2</span>Over-exploitation</h4><p><span class="mk" data-s="5" data-fx="mark" data-w="लालच">need → greed</span> · extinct: <span class="mk" data-s="5" data-fx="mark" data-w="स्टेलर्स सी काउ">Steller's sea cow</span>, <span class="mk" data-s="5" data-fx="mark" data-w="पैसेंजर पिजन">passenger pigeon</span></p></div>
+  <div class="qc" data-s="6"><h4><span class="nn">3</span>Alien species invasions</h4><p><span class="mk" data-s="6" data-fx="mark" data-w="नाइल पर्च">Nile perch</span> in Lake Victoria → <span class="mk" data-s="6" data-fx="mark" data-w="दो सौ से ज़्यादा">200+ cichlid species</span> extinct<br><span data-s="7" data-fx="pop" style="display:inline-block;color:#ffd27a">India: <span class="mk" data-s="7" data-fx="mark" data-w="पार्थेनियम">Parthenium (carrot grass)</span>, <span class="mk" data-s="7" data-fx="mark" data-w="लैंटाना">Lantana</span>, <span class="mk" data-s="7" data-fx="mark" data-w="जलकुंभी">Eichhornia (water hyacinth)</span>, <span class="mk" data-s="7" data-fx="mark" data-w="कैटफ़िश">African catfish <i>Clarias gariepinus</i></span></span></p></div>
+  <div class="qc" data-s="8"><h4><span class="nn">4</span>Co-extinctions</h4><p><span class="mk" data-s="8" data-fx="mark" data-w="मेज़बान मछली">host fish species</span> dies out → its <span class="mk" data-s="8" data-fx="mark" data-w="परजीवी">parasites</span> too <br><span class="mk" data-s="9" data-fx="mark" data-w="परागणकर्ता">plant ⇄ coevolved pollinator</span> <span data-s="9" data-w="दूसरा भी" data-fx="pop" style="display:inline-block;color:#ffaaa4">— lose one, lose both</span></p></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Biodiversity and Conservation · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Ecosystem stability</span>Explain the <b class="mk" data-s="0" data-fx="mark" data-w="रिवेट पॉपर">rivet popper hypothesis</b>. Who proposed it?</div>
+ <div class="line" data-s="1" style="margin-top:26px;font-size:35px">Proposed by <b class="mk" style="color:var(--gold)" data-s="1" data-fx="mark" data-w="पॉल एर्लिक">Paul Ehrlich</b>, Stanford ecologist</div>
+ <div class="cols" style="align-items:center">
+  <div class="col" style="flex:1.1;padding:14px 20px" data-s="2">
+   <svg viewBox="0 0 760 360" width="100%">
+    <path d="M60 180 C60 150 120 140 200 140 L600 140 C680 140 720 165 720 180 C720 195 680 220 600 220 L200 220 C120 220 60 210 60 180 Z" fill="#1d3a62" stroke="#8fb2e0" stroke-width="5"/>
+    <path d="M330 140 L470 30 L520 30 L440 140 Z" fill="#23446f" stroke="#8fb2e0" stroke-width="5"/>
+    <path d="M330 220 L470 330 L520 330 L440 220 Z" fill="#23446f" stroke="#8fb2e0" stroke-width="5"/>
+    <path d="M80 180 L40 100 L90 100 L140 150 Z" fill="#23446f" stroke="#8fb2e0" stroke-width="5"/>
+    <g fill="#9fb0c8"><circle cx="230" cy="165" r="6"/><circle cx="270" cy="165" r="6"/><circle cx="310" cy="165" r="6"/><circle cx="550" cy="165" r="6"/><circle cx="590" cy="165" r="6"/><circle cx="230" cy="195" r="6"/><circle cx="270" cy="195" r="6"/><circle cx="550" cy="195" r="6"/><circle cx="590" cy="195" r="6"/></g>
+    <g fill="#f2b544"><circle cx="420" cy="110" r="8"/><circle cx="455" cy="80" r="8"/><circle cx="490" cy="52" r="8"/><circle cx="420" cy="250" r="8"/><circle cx="455" cy="280" r="8"/><circle cx="490" cy="308" r="8"/></g>
+    <g data-s="3" data-w="एक रिवेट निकाल" data-fx="pop"><circle cx="310" cy="195" r="16" fill="none" stroke="#e0645c" stroke-width="5"/><text x="250" y="262" fill="#ffaaa4" font-family="Poppins" font-weight="700" font-size="26">pop!</text></g>
+    <g data-s="5" data-w="पंखों के रिवेट" data-fx="pulse"><circle cx="455" cy="80" r="20" fill="none" stroke="#e0645c" stroke-width="6"/><circle cx="455" cy="280" r="20" fill="none" stroke="#e0645c" stroke-width="6"/></g>
+    <text x="40" y="345" fill="#ffd27a" font-family="Inter" font-weight="700" font-size="24" data-s="5" data-w="की-स्पीशीज़" data-fx="pop">wing rivets = key species</text><text x="230" y="60" text-anchor="middle" fill="#ffaaa4" font-family="Poppins" font-weight="700" font-size="28" data-s="4" data-w="ख़तरनाक" data-fx="pop">⚠ dangerously weak</text>
+   </svg>
+  </div>
+  <div class="col">
+   <table style="margin-top:0;font-size:31px">
+    <tr data-s="2" data-w="हवाई जहाज़"><td>✈ Aeroplane</td><td class="big" data-s="2" data-w="इकोसिस्टम" data-fx="pop">= ecosystem</td></tr>
+    <tr data-s="2" data-w="हज़ारों रिवेट"><td>Rivets</td><td class="big" data-s="2" data-w="प्रजातियाँ" data-fx="pop">= species</td></tr>
+    <tr data-s="3" data-w="एक रिवेट निकाल"><td style="white-space:nowrap">Popping a rivet</td><td class="big" data-s="3" data-w="विलुप्त हो" data-fx="pop">= extinction</td></tr>
+    <tr data-s="4" data-w="धीरे-धीरे"><td>Flight safety</td><td data-s="4" data-w="कामकाज" data-fx="pop" style="color:#ffaaa4;font-weight:700">= ecosystem functioning: <span class="mk" data-s="4" data-fx="mark" data-w="कमज़ोर">weakens as more rivets go</span></td></tr>
+    <tr data-s="5" data-w="पंखों के रिवेट"><td>Wing rivets</td><td class="big glw" data-s="5" data-w="कहीं ज़्यादा" data-fx="glow">= key species: far more serious</td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Biodiversity and Conservation · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Conservation</span>Distinguish between <b class="mk" data-s="0" data-fx="mark" data-w="इन-सीटू">in situ</b> and <b class="mk" data-s="0" data-fx="mark" data-w="एक्स-सीटू">ex situ</b> conservation, giving <span class="mk" data-s="0" data-fx="mark" data-w="दो-दो उदाहरण">two examples of each</span>.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Sort them: <span class="mk" data-s="1" data-fx="mark" data-w="सेक्रेड ग्रोव">sacred grove</span> · <span class="mk" data-s="1" data-fx="mark" data-w="ज़ू">zoo</span> · <span class="mk" data-s="1" data-fx="mark" data-w="सीड बैंक">seed bank</span> · <span class="mk" data-s="1" data-fx="mark" data-w="नेशनल पार्क">national park</span></div>
+ <div class="cols">
+  <div class="col" data-s="2" style="border-color:#2f9e6a"><h3 style="color:#8fe3b8">In situ <span style="font:500 26px Inter;color:var(--mute)">(on-site)</span></h3>
+   <div style="font-size:30px;line-height:1.4">Protected in its <span class="mk" data-s="2" data-fx="mark" data-w="प्राकृतिक आवास">natural habitat</span></div>
+   <div><span class="chip g glw" data-s="2" data-w="नेशनल पार्क" data-fx="pop">national parks</span><span class="chip" data-s="2" data-w="सैंक्चुअरी" data-fx="pop">wildlife sanctuaries</span><span class="chip" data-s="2" data-w="बायोस्फ़ीयर" data-fx="pop">biosphere reserves</span><span class="chip g glw" data-s="2" data-w="सेक्रेड ग्रोव" data-fx="pop">sacred groves</span></div>
+   <div class="callout" data-s="3" data-fx="pop" style="display:block;background:#0f3b2a;border-color:#2f9e6a;color:#c9f5df;font-size:28px">🐅 <span class="mk" data-s="3" data-fx="mark" data-w="पूरा जंगल">save the entire forest to save the tiger</span></div>
+   <div><span class="chip g" data-s="3" data-w="हर स्तर" data-fx="pop">all levels saved: genetic · species · ecological</span></div>
+  </div>
+  <div class="col" data-s="4" style="border-color:#7a5a12"><h3 style="color:#ffd27a">Ex situ <span style="font:500 26px Inter;color:var(--mute)">(off-site)</span></h3>
+   <div style="font-size:30px;line-height:1.4">Taken <span class="mk" data-s="4" data-fx="mark" data-w="आवास से निकालकर">out of the habitat</span>, given special care</div>
+   <div><span class="chip y glw" data-s="4" data-w="ज़ूलॉजिकल पार्क" data-fx="pop">zoological parks</span><span class="chip" data-s="4" data-w="बोटैनिकल" data-fx="pop">botanical gardens</span><span class="chip y glw" data-s="4" data-w="सीड बैंक" data-fx="pop">seed banks</span></div>
+   <div class="callout" data-s="5" data-fx="pop" style="display:block;background:#12294a;border-color:#6aa8ff;color:#cfe2ff;font-size:28px">❄ <span class="mk" data-s="5" data-fx="mark" data-w="क्रायोप्रिज़र्वेशन">cryopreservation of gametes</span> · liquid N₂, <span class="mk" data-s="5" data-fx="mark" data-w="माइनस एक सौ">−196 °C</span></div>
+  </div>
+ </div>
+ <div class="ans" data-s="6" data-fx="pop" style="font-size:36px">✓ Sacred grove, national park → <span class="mk" data-s="6" data-fx="mark" data-w="नेशनल पार्क इन-सीटू">in situ</span> &nbsp;·&nbsp; zoo, seed bank → <span class="mk" data-s="6" data-fx="mark" data-w="सीड बैंक एक्स-सीटू">ex situ</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Biodiversity and Conservation · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Swapping the Z ranges</h4><div class="w" data-s="1" data-w="उलट देना">within a region: Z = 0.6–1.2</div><div class="c" data-s="1" data-w="एक इलाके" data-fx="pop">within a region: <span class="mk" data-s="1" data-fx="mark" data-w="शून्य दशमलव एक से">Z = 0.1–0.2</span><br>continents: <span class="mk" data-s="1" data-fx="mark" data-w="महाद्वीपों">Z = 0.6–1.2</span></div></div>
+  <div class="m" data-s="2"><h4>Zoo as in situ</h4><div class="w" data-s="2" data-w="इन-सीटू लिखना">zoo, botanical garden, seed bank = in situ</div><div class="c" data-s="2" data-w="एक्स-सीटू हैं" data-fx="pop">all ex situ — the species is <span class="mk" data-s="2" data-fx="mark" data-w="आवास से बाहर">outside its habitat</span></div></div>
+  <div class="m" data-s="3"><h4>Endemic vs endangered</h4><div class="w" data-s="3" data-w="एक मान लेना">endemic = endangered</div><div class="c" data-s="3" data-w="एंडेमिक मतलब" data-fx="pop">endemic: <span class="mk" data-s="3" data-fx="mark" data-w="सिर्फ़ उसी इलाके">found only in that region</span><br><span data-s="3" data-w="एंडेंजर्ड मतलब" data-fx="pop" style="display:inline-block">endangered: very high risk of extinction</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in the species–area answer, <span class="mk" data-s="2" data-fx="mark" data-w="ग्राफ़ ज़रूर">always draw the graph</span>, <span class="mk" data-s="2" data-fx="mark" data-w="अक्षों के नाम">label both axes (species richness, area)</span>, and call <span class="mk" data-s="2" data-fx="mark" data-w="ढलान">Z the slope</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Biology playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
