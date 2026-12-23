@@ -1,0 +1,324 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.code{background:#08111f;border:2px solid #2b4d7b;border-radius:14px;padding:16px 24px;font:600 28px/1.5 'DejaVu Sans Mono';color:#e6edf7;white-space:pre}
+.code .kw{color:#7fd8ff}.code .fn{color:#ffd27a}.code .st{color:#8fe3b8}.code .cm{color:#7d8fa8}
+.outl{font:700 21px Poppins;color:var(--mute);margin:14px 0 6px;letter-spacing:.5px}
+.box{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:16px 24px;font-size:32px}
+.box b{color:var(--gold)}
+.xo{font:700 26px Poppins;color:#ffaaa4;white-space:nowrap}
+.mono{font-family:'DejaVu Sans Mono'}
+.oc{display:inline-block;padding:6px 16px;border-radius:10px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 26px 'DejaVu Sans Mono';color:#b8f5d6;margin:4px 6px 0 0}
+.fil{background:#f7f3e6;color:#1d2a40;border-radius:12px;padding:12px 22px;font:600 26px/1.55 'DejaVu Sans Mono';white-space:pre;border-top:34px solid #c9b98a;position:relative}
+.fil::before{content:attr(data-name);position:absolute;top:-30px;left:18px;font:700 20px Poppins;color:#3a2f10}
+.fil .hl{background:rgba(79,191,138,.35);border-radius:4px}
+.fil .x{color:#9a8f7a}
+.db{width:auto;font:600 26px 'DejaVu Sans Mono';margin-top:0}
+.db th{font:700 21px Poppins;color:#7fd8ff;padding:8px 16px;border-bottom:2px solid #2c4a75}
+.db td{padding:9px 16px;border-bottom:1px solid #22406a}
+.db td.hi{color:var(--gold);font-weight:700}
+.cells{display:flex;gap:6px;margin-top:10px}
+.cell{width:62px;text-align:center}
+.cell .ch{height:62px;border:3px solid #8fb2e0;border-radius:8px;background:#163257;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans Mono';color:#fff}
+.cell .ix{font:600 20px Inter;color:var(--mute);margin-top:6px}
+.cell.r .ch{border-color:var(--gold);background:#3b3217}
+.cell.f .ch{border-color:var(--green);background:#123c2a}
+.ptr{font:700 26px Poppins;color:var(--gold);margin-top:4px}
+.hook .wr .w,.hook .wr .c{font-family:'DejaVu Sans Mono';font-size:25px}
+.m .w,.m .c{font-family:'DejaVu Sans Mono'}
+.m .w{font-size:28px}.m .c{font-size:28px}
+.m .why{font-size:27px;color:#c9d6ea;margin-top:16px;line-height:1.35}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">40</span><span class="t" data-s="0" data-d=".4">marks in the Board from Unit 1,<br>which includes File Handling</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">open("data.txt", "w")  # to add</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">open("data.txt", "a") ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">open("stu.dat", "r")  # pickle</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">open("stu.dat", "rb") ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">open("a.csv", "w")</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">open("a.csv", "w", newline="") ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="फ़ाइल मोड">File modes</span><span data-s="1" data-w="टेक्स्ट">Text files</span><span data-s="1" data-w="बाइनरी">Binary · pickle</span><span data-s="1" data-w="सी-एस-वी">CSV files</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Computer Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">File<br>Handling</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g transform="rotate(-6 200 230)"><path d="M90 40 h200 l70 70 v300 h-270 z" fill="#f7f3e6" stroke="#c9b98a" stroke-width="4"/><path d="M290 40 v70 h70" fill="#e2d6b0"/>
+   <g font-family="DejaVu Sans Mono" font-weight="700" font-size="38"><text x="120" y="190" fill="#1565c0">.txt</text><text x="120" y="260" fill="#2e7d32">.dat</text><text x="120" y="330" fill="#c62828">.csv</text></g></g>
+  <rect x="220" y="330" width="280" height="140" rx="18" fill="#08111f" stroke="#6aa8ff" stroke-width="4"/>
+  <text x="360" y="392" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="700" font-size="34" fill="#7fd8ff">open()</text>
+  <text x="360" y="440" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="700" font-size="26" fill="#ffd27a">"r"  "w"  "a"</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>File Handling · <b>Class 12 CS</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">File modes</span>Differentiate between the file modes <b class="mk mono" data-s="0" data-fx="mark" data-w="आर-प्लस">r+</b> and <b class="mk mono" data-s="0" data-fx="mark" data-w="डब्ल्यू-प्लस">w+</b>. Both allow <span class="mk" data-s="0" data-fx="mark" data-w="पढ़ना और लिखना">reading and writing</span>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write two differences yourself</div>
+ <table style="margin-top:34px">
+  <tr data-s="2"><th>Mode</th><th>File does not exist</th><th>File already exists</th><th>Pointer starts at</th></tr>
+  <tr data-s="2" data-d=".3"><td class="big mono">r+</td><td><span class="chip r" data-s="2" data-w="फ़ाइल-नॉट-फ़ाउंड" data-fx="pop" style="margin:0">FileNotFoundError</span></td><td data-s="4" data-w="नहीं मिटाता" data-fx="pop"><span class="chip g" style="margin:0">data kept</span></td><td data-s="4" data-w="शुरुआत में" data-fx="pop">beginning</td></tr>
+  <tr data-s="3"><td class="big mono">w+</td><td><span class="chip g" data-s="3" data-w="नई बन जाती" data-fx="pop" style="margin:0">new file created</span></td><td><span class="chip r" data-s="3" data-w="मिट जाता" data-fx="pop" style="margin:0">old data erased</span></td><td data-s="3" data-w="पुराना डेटा" data-fx="pop">beginning (empty file)</td></tr>
+  <tr data-s="5"><td class="big mono">a / a+</td><td><span class="chip g" data-s="5" data-w="ए या ए-प्लस" data-fx="pop" style="margin:0">new file created</span></td><td><span class="chip g" data-s="5" data-w="इनमें पॉइंटर" data-fx="pop" style="margin:0">data kept</span></td><td><b class="mk" data-s="5" data-fx="mark" data-w="अंत में" style="color:var(--gold)">end of file</b></td></tr>
+ </table>
+ <div class="callout" data-s="3" data-w="पूरा पुराना" data-fx="pop">⚠ w / w+ on an existing file → old contents are lost</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>File Handling · <b>Class 12 CS</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="1" style="transform-origin:50% 0;padding:22px 36px;font-size:31px"><span class="tag">Text file</span>Write a function <b class="mk mono" data-s="0" data-fx="mark" data-w="काउंट-ए">countA()</b> that reads <span class="mono">STORY.TXT</span> and displays the lines that <span class="mk" data-s="0" data-fx="mark" data-w="बड़े या छोटे ए">begin with 'A' or 'a'</span>, and their <span class="mk" data-s="0" data-fx="mark" data-w="गिनती">count</span>.</div>
+ <div class="cols" style="align-items:flex-start;gap:36px;margin-top:26px">
+  <div style="flex:1.1;min-width:0">
+   <div class="code" data-s="1"><span class="kw">def</span> <span class="fn">countA</span>():
+    count = 0
+    <span class="kw mk" data-s="1" data-fx="mark" data-w="विद ओपन">with</span> <span class="fn">open</span>(<span class="st">"STORY.TXT"</span>, <span class="st mk" data-s="1" data-fx="mark" data-w="आर मोड">"r"</span>) <span class="kw">as</span> f:
+<span data-s="2" data-w="फ़ॉर लूप" data-fx="pop" style="display:inline-block">        <span class="kw">for</span> line <span class="kw">in</span> f:</span>
+<span data-s="2" data-w="ब्रैकेट ज़ीरो" data-fx="pop" style="display:inline-block">            <span class="kw">if</span> <span class="mk" data-s="2" data-fx="mark" data-w="पहला अक्षर">line[0]</span> <span class="kw">in</span> <span class="st">"Aa"</span>:</span>
+<span data-s="2" data-w="लाइन छापिए" data-fx="pop" style="display:inline-block">                <span class="fn">print</span>(line.<span class="mk" data-s="3" data-fx="mark" data-w="स्ट्रिप">strip()</span>)</span>
+<span data-s="2" data-w="एक जोड़िए" data-fx="pop" style="display:inline-block">                count += 1</span>
+<span data-s="5" data-w="टोटल" data-fx="pop" style="display:inline-block">    <span class="fn">print</span>(<span class="st">"Total:"</span>, count)</span></div>
+   <div style="font-size:26px;color:var(--mute);margin-top:10px" data-s="1" data-w="विद का फ़ायदा" data-fx="pop">with → file <span class="mk" data-s="1" data-fx="mark" data-w="अपने आप बंद">closes automatically</span></div>
+  </div>
+  <div style="flex:1;min-width:0">
+   <div class="fil" data-name="STORY.TXT" data-s="0" data-d=".5"><span class="mk" data-s="4" data-w="पहली और चौथी" data-fx="mark">A quick revision helps.</span>
+Practice old papers daily. <b style="color:#c62828;display:inline-block" data-s="4" data-w="छूट जाती" data-fx="pop">✗</b>
+<span class="mk" data-s="4" data-w="तीसरी छोटे ए" data-fx="mark">always read the question twice.</span>
+<span class="mk" data-s="4" data-w="चौथी लाइन" data-fx="mark">Answer neatly.</span></div>
+   <div class="callout" data-s="3" data-w="ख़ाली लाइन" data-fx="pop" style="font-size:27px">strip() removes '\n' → no blank line between outputs</div>
+   <div class="outl" data-s="5">OUTPUT</div>
+   <div class="code" data-s="5" style="font-size:25px;color:#b8f5d6">A quick revision helps.
+always read the question twice.
+Answer neatly.
+<span class="mk" data-s="5" data-fx="mark" data-w="टोटल तीन">Total: 3</span></div>
+  </div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full CS mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>File Handling · <b>Class 12 CS</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="1" style="transform-origin:50% 0;padding:22px 36px;font-size:31px"><span class="tag">Binary file</span><span style="font:600 22px Poppins;color:#8a5a00;margin-right:10px">(a) 1 · (b) 2</span><span class="mk" data-s="0" data-fx="mark" data-w="बाइनरी फ़ाइल पर">A binary file</span> <span class="mono mk" data-s="0" data-fx="mark" data-w="स्टूडेंट डॉट डैट">STUDENT.DAT</span> stores each record as a list <span class="mk mono" data-s="0" data-fx="mark" data-w="रोल नंबर">[roll, name, marks]</span>. (a) Write <b class="mono">addrec(rec)</b> to add a record. (b) Write <b class="mono">search()</b> to display records with <span class="mk" data-s="2" data-fx="mark" data-w="पचहत्तर से ज़्यादा">marks above 75</span>.</div>
+ <div class="cols" style="align-items:flex-start;gap:36px;margin-top:24px">
+  <div style="flex:1.2;min-width:0">
+   <div class="code" data-s="1" style="font-size:26px"><span class="kw">import</span> pickle
+<span class="kw">def</span> <span class="fn">addrec</span>(rec):
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"STUDENT.DAT"</span>, <span class="st mk" data-s="1" data-fx="mark" data-w="ए-बी मोड">"ab"</span>) <span class="kw">as</span> f:
+        <span class="fn mk" data-s="1" data-fx="mark" data-w="पिकल डॉट डंप">pickle.dump(rec, f)</span></div>
+   <div class="code" data-s="2" style="font-size:26px;margin-top:16px"><span class="kw">def</span> <span class="fn">search</span>():
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"STUDENT.DAT"</span>, <span class="st mk" data-s="2" data-fx="mark" data-w="आर-बी मोड">"rb"</span>) <span class="kw">as</span> f:
+<span data-s="4" data-w="ट्राई के अंदर" data-fx="pop" style="display:inline-block">        <span class="kw">try</span>:</span>
+<span data-s="4" data-w="व्हाइल ट्रू" data-fx="pop" style="display:inline-block">            <span class="kw">while</span> <span class="kw">True</span>:</span>
+                rec = <span class="fn mk" data-s="2" data-fx="mark" data-w="एक बार में एक">pickle.load(f)</span>
+                <span class="kw">if</span> rec[2] &gt; 75:
+                    <span class="fn">print</span>(rec)
+<span data-s="4" data-w="एक्सेप्ट चलता" data-fx="pop" style="display:inline-block">        <span class="kw">except</span> <span class="mk" data-s="4" data-fx="mark" data-w="ई-ओ-एफ़ एरर आते">EOFError</span>:
+            <span class="kw">pass</span></span></div>
+  </div>
+  <div style="flex:1;min-width:0">
+   <div class="prompt" data-s="3" data-until="4" style="position:static;margin:0 0 18px"><span class="ic">🤔</span>Think: what does pickle.load() do at the end of the file?</div>
+   <div class="box" data-s="4" style="font-size:29px"><b>End of file</b> → pickle.load() raises <span class="mk" data-s="4" data-fx="mark" data-w="वह ई-ओ-एफ़">EOFError</span> → except stops the loop</div>
+   <div class="outl" data-s="5" style="margin-top:22px">STUDENT.DAT · 3 records</div>
+   <table class="db" data-s="5"><tr><th>roll</th><th>name</th><th>marks</th></tr><tr data-s="5" data-w="अमन बयासी"><td>1</td><td>Aman</td><td class="hi">82</td></tr><tr data-s="5" data-w="रिया अड़सठ"><td>2</td><td>Riya</td><td>68</td></tr><tr data-s="5" data-w="कबीर इक्यानवे"><td>3</td><td>Kabir</td><td class="hi">91</td></tr></table>
+   <div class="outl" data-s="5" data-w="आउटपुट में">OUTPUT</div>
+   <div><span class="oc" data-s="5" data-w="अमन और" data-fx="pop">[1, 'Aman', 82]</span><span class="oc" data-s="5" data-w="कबीर आएँगे" data-fx="pop">[3, 'Kabir', 91]</span><span class="xo" data-s="5" data-w="रिया नहीं" data-fx="pop" style="margin-left:8px">✗ Riya (68)</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>File Handling · <b>Class 12 CS</b></span><span>Question <b>4</b> / 5 · 4 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="1" style="transform-origin:50% 0;padding:22px 36px;font-size:30px"><span class="tag">CSV file</span><span style="font:600 22px Poppins;color:#8a5a00;margin-right:10px">(a) 2 · (b) 2</span><span class="mono">ITEMS.CSV</span> stores <span class="mk mono" data-s="0" data-fx="mark" data-w="कोड, आइटम">[code, item, price]</span> (no header row). (a) Write <b class="mono">ADD(rec)</b> to add a record. (b) Write <b class="mono">COUNTR()</b> to display and count items with <span class="mk" data-s="3" data-fx="mark" data-w="पचास से ज़्यादा">price above 50</span>.</div>
+ <div class="cols" style="align-items:flex-start;gap:34px;margin-top:22px">
+  <div style="flex:1.25;min-width:0">
+   <div class="code" data-s="1" style="font-size:25px"><span class="kw mk" data-s="1" data-fx="mark" data-w="मॉड्यूल इम्पोर्ट">import</span> csv
+<span class="kw">def</span> <span class="fn">ADD</span>(rec):
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"ITEMS.CSV"</span>, <span class="st mk" data-s="1" data-fx="mark" data-w="ए मोड में">"a"</span>, <span class="mk" data-s="1" data-fx="mark" data-w="न्यूलाइन बराबर">newline=<span class="st">""</span></span>) <span class="kw">as</span> f:
+<span data-s="2" data-w="राइटर ऑब्जेक्ट" data-fx="pop" style="display:inline-block">        w = <span class="fn">csv.writer</span>(f)</span>
+<span data-s="2" data-w="राइट-रो" data-fx="pop" style="display:inline-block">        w.<span class="fn">writerow</span>(rec)</span></div>
+   <div class="code" data-s="3" style="font-size:25px;margin-top:14px"><span class="kw">def</span> <span class="fn mk" data-s="3" data-fx="mark" data-w="काउंट-आर">COUNTR</span>():
+    n = 0
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"ITEMS.CSV"</span>, <span class="st">"r"</span>) <span class="kw">as</span> f:
+        <span class="kw">for</span> row <span class="kw">in</span> <span class="fn mk" data-s="3" data-fx="mark" data-w="सी-एस-वी डॉट रीडर">csv.reader(f)</span>:
+            <span class="kw">if</span> <span class="mk" data-s="4" data-fx="mark" data-w="इंट ऑफ़">int(row[2])</span> &gt; 50:
+                <span class="fn mk" data-s="3" data-fx="mark" data-w="लिस्ट की तरह">print(row)</span>
+                n += 1
+    <span class="fn">print</span>(<span class="st">"Total:"</span>, n)</div>
+  </div>
+  <div style="flex:1;min-width:0">
+   <div class="fil" data-name="ITEMS.CSV" data-s="0" data-d=".5" style="font-size:25px"><span class="mk" data-s="5" data-w="नोटबुक साठ" data-fx="mark">101,Notebook,60</span>
+102,Pencil,10 <b style="color:#c62828;display:inline-block" data-s="6" data-w="पेंसिल" data-fx="pop">✗</b>
+<span class="mk" data-s="5" data-w="ज्योमेट्री बॉक्स" data-fx="mark">103,Geometry Box,120</span>
+<span data-s="2" data-w="एक पंक्ति में" data-fx="pop" style="display:inline-block;color:#1565c0"><span class="mk" data-s="5" data-w="वॉटर बॉटल एक सौ" data-fx="mark">104,Water Bottle,150</span> ← new</span></div>
+   <div class="mono" style="font-size:22px;color:var(--mute);margin-top:6px" data-s="2" data-w="पूरी लिस्ट">ADD([104, "Water Bottle", 150]) <span class="chip y" data-s="5" data-w="चार आइटम" data-fx="pop" style="font-size:22px">4 records</span></div>
+   <div class="callout" data-s="4" data-w="हर मान स्ट्रिंग" data-fx="pop" style="font-size:26px">⚠ reader gives strings: '60' → int('60')</div>
+   <div class="outl" data-s="6">OUTPUT</div>
+   <div class="code" data-s="6" style="font-size:23px;color:#b8f5d6">['101', 'Notebook', '60']
+['103', 'Geometry Box', '120']
+['104', 'Water Bottle', '150']
+<span class="mk" data-s="6" data-fx="mark" data-w="टोटल तीन">Total: 3</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>File Handling · <b>Class 12 CS</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Output</span><span class="mono">DATA.TXT</span> contains one line: <b class="mk mono" data-s="0" data-fx="mark" data-w="बड़े अक्षरों में">PYTHON FILES</b>. Write the output of the code.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your answer?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Write all three output lines first, then check</div>
+ <div class="cols" style="align-items:flex-start;gap:40px;margin-top:28px">
+  <div class="code" data-s="0" data-d=".6" style="flex:none">f = <span class="fn">open</span>(<span class="st">"DATA.TXT"</span>)
+<span class="fn">print</span>(<span class="mk" data-s="2" data-fx="mark" data-w="रीड छह">f.read(6)</span>)
+<span class="fn">print</span>(<span class="mk" data-s="3" data-fx="mark" data-w="टेल छह">f.tell()</span>)
+<span class="mk" data-s="4" data-fx="mark" data-w="सीक सात">f.seek(7)</span>
+<span class="fn">print</span>(<span class="mk" data-s="4" data-fx="mark" data-w="बाकी सब">f.read()</span>)
+f.<span class="fn">close</span>()</div>
+  <div style="flex:1;min-width:0">
+   <div class="cells">
+    <div class="cell" data-s="2" data-w="छह अक्षर" data-fx="pop"><div class="ch">P</div><div class="ix">0</div></div><div class="cell" data-s="2" data-w="छह अक्षर" data-d=".1" data-fx="pop"><div class="ch">Y</div><div class="ix">1</div></div><div class="cell" data-s="2" data-w="छह अक्षर" data-d=".2" data-fx="pop"><div class="ch">T</div><div class="ix">2</div></div><div class="cell" data-s="2" data-w="छह अक्षर" data-d=".3" data-fx="pop"><div class="ch">H</div><div class="ix">3</div></div><div class="cell" data-s="2" data-w="छह अक्षर" data-d=".4" data-fx="pop"><div class="ch">O</div><div class="ix">4</div></div><div class="cell" data-s="2" data-w="छह अक्षर" data-d=".5" data-fx="pop"><div class="ch">N</div><div class="ix">5</div></div><div class="cell" data-s="3" data-w="पॉइंटर अब छह" data-fx="pop"><div class="ch">␣</div><div class="ix">6</div></div><div class="cell" data-s="4" data-w="फ़ाइल्स" data-fx="pop"><div class="ch">F</div><div class="ix">7</div></div><div class="cell" data-s="4" data-w="फ़ाइल्स" data-d=".1" data-fx="pop"><div class="ch">I</div><div class="ix">8</div></div><div class="cell" data-s="4" data-w="फ़ाइल्स" data-d=".2" data-fx="pop"><div class="ch">L</div><div class="ix">9</div></div><div class="cell" data-s="4" data-w="फ़ाइल्स" data-d=".3" data-fx="pop"><div class="ch">E</div><div class="ix">10</div></div><div class="cell" data-s="4" data-w="फ़ाइल्स" data-d=".4" data-fx="pop"><div class="ch">S</div><div class="ix">11</div></div>
+   </div>
+   <div class="ptr" data-s="3" data-w="पॉइंटर अब छह" data-fx="pop">▲ after read(6): pointer at 6 · <span class="mk" data-s="3" data-fx="mark" data-w="शून्य से">positions count from 0</span></div>
+   <div class="ptr" data-s="4" data-w="सात पर" data-fx="pop" style="color:#8fe3b8">▲ seek(7): pointer jumps to 7 — just after the space</div>
+   <div class="outl" data-s="2" style="margin-top:22px">OUTPUT</div>
+   <div class="code" style="font-size:30px;color:#b8f5d6;display:inline-block;min-width:360px"><span data-s="2" data-w="यानी पाइथन" data-fx="pop" style="display:inline-block">PYTHON</span>
+<span data-s="3" data-w="छह छापता" data-fx="pop" style="display:inline-block">6</span>
+<span data-s="4" data-w="यानी फ़ाइल्स" data-fx="pop" style="display:inline-block">FILES</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>File Handling · <b>Class 12 CS</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>"w" to add data</h4><div class="w" data-s="1" data-w="डब्ल्यू मोड में">open(f, "w")</div><div class="c" data-s="1" data-w="ए मोड लिखिए" data-fx="pop">open(f, "a")</div><div class="why" data-s="1" data-w="सारा डेटा मिटा" data-fx="pop">"w" erases the old contents first</div></div>
+  <div class="m" data-s="2"><h4>Binary file in text mode</h4><div class="w" data-s="2" data-w="आर या डब्ल्यू">open("s.dat", "r")</div><div class="c" data-s="2" data-w="हमेशा आर-बी" data-fx="pop">"rb" · "wb" · "ab"</div><div class="why" data-s="2" data-w="बाइट्स में" data-fx="pop">pickle works in bytes → error in text mode</div></div>
+  <div class="m" data-s="3"><h4>CSV without newline=""</h4><div class="w" data-s="3" data-w="भूल जाना">open(f, "w")</div><div class="c" data-s="3" data-w="न्यूलाइन बराबर" data-fx="pop">open(f, "w", newline="")</div><div class="why" data-s="3" data-w="ख़ाली पंक्ति" data-fx="pop">else on Windows: a blank row after every record</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> use <span class="mk mono" data-s="2" data-fx="mark" data-w="विद ओपन">with open(...) as f:</span> in every file program — the file <span class="mk" data-s="2" data-fx="mark" data-w="अपने आप बंद">closes by itself</span>, so you never forget close()</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Computer Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
