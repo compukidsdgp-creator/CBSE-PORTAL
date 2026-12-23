@@ -1,0 +1,241 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fc{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:40px}
+.fbox{background:var(--card);color:var(--cardink);border-radius:14px;padding:14px 22px;font:700 34px Poppins;text-align:center}
+.fbox small{display:block;font:600 21px Inter;color:#5a6b85;margin-top:4px}
+.farr{font:600 34px Poppins;color:var(--gold);flex:none}
+.step{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:14px 22px;margin:14px 0;font-size:30px}
+.step b{font:600 31px Poppins;color:var(--gold)}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">16</span><span class="t" data-s="0" data-d=".4">marks from the<br>Reproduction unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">Lactational amenorrhoea works as long as you breast-feed</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">only up to 6 months ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">Vasectomy is easily reversed</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">reversibility very poor ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">MTP is equally safe at any time</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">relatively safe only up to 12 weeks ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="आई-यू-डी">IUDs</span><span data-s="1" data-w="पिल्स">Pills</span><span data-s="1" data-w="ऐम्नियोसेंटेसिस">Amniocentesis</span><span data-s="1" data-w="एस-टी-आई">STIs</span><span data-s="1" data-w="ए-आर-टी">ART</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Biology · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Reproductive<br>Health</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <path d="M60 130 Q60 100 92 100 L428 100 Q460 100 460 130 Q460 150 440 156 L290 156 L290 420 Q290 440 260 440 Q230 440 230 420 L230 156 L80 156 Q60 150 60 130 Z" fill="#fbfaf6" stroke="#9fb0c8" stroke-width="4"/>
+  <g fill="none" stroke="#f2b544" stroke-width="8"><ellipse cx="260" cy="195" rx="28" ry="8"/><ellipse cx="260" cy="213" rx="28" ry="8"/><ellipse cx="260" cy="231" rx="28" ry="8"/><ellipse cx="260" cy="249" rx="28" ry="8"/><ellipse cx="260" cy="267" rx="28" ry="8"/><ellipse cx="260" cy="285" rx="28" ry="8"/><ellipse cx="260" cy="303" rx="28" ry="8"/><ellipse cx="260" cy="321" rx="28" ry="8"/><ellipse cx="260" cy="339" rx="28" ry="8"/><ellipse cx="260" cy="357" rx="28" ry="8"/><ellipse cx="260" cy="375" rx="28" ry="8"/><ellipse cx="260" cy="393" rx="28" ry="8"/></g>
+  <g stroke="#9fb0c8" stroke-width="5" fill="none" stroke-linecap="round"><path d="M250 438 C244 470 236 490 228 512"/><path d="M270 438 C276 470 284 490 292 512"/></g>
+  <text x="260" y="140" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="38" fill="#14213a">CuT</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Reproductive Health · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Contraception</span>What are <b class="mk" data-s="0" data-fx="mark" data-w="आई-यू-डी क्या">IUDs</b>? Give <span class="mk" data-s="0" data-fx="mark" data-w="एक-एक उदाहरण">one example each</span> of a non-medicated, a copper-releasing and a hormone-releasing IUD, and state <span class="mk" data-s="0" data-fx="mark" data-w="कैसे रोकता">how each prevents conception</span>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write one example of each type yourself</div>
+ <div class="sol" style="margin-top:26px">
+  <div class="key" data-s="2"><b class="mk" data-s="2" data-fx="mark" data-w="इंट्रा-यूटेराइन डिवाइस">Intra-uterine device</b> — inserted by a <span class="mk" data-s="2" data-fx="mark" data-w="प्रशिक्षित नर्स">doctor or expert nurse</span> into the <span class="mk" data-s="2" data-fx="mark" data-w="गर्भाशय में लगाते">uterus through the vagina</span></div>
+  <table>
+   <tr data-s="3"><th>Type</th><th>Example</th><th>How it works</th></tr>
+   <tr data-s="3" data-d=".4"><td>Non-medicated</td><td class="big" data-s="3" data-w="लिप्पीज़ लूप" data-fx="pop">Lippes loop</td><td><span class="mk" data-s="3" data-fx="mark" data-w="फ़ैगोसाइटोसिस">↑ phagocytosis of sperms</span> (all IUDs)</td></tr>
+   <tr data-s="4"><td>Copper-releasing</td><td class="big" data-s="4" data-w="कॉपर-टी" data-fx="pop">CuT, Cu7, Multiload 375</td><td>Cu²⁺ ions <span class="mk" data-s="4" data-fx="mark" data-w="गतिशीलता">↓ sperm motility</span> and <span class="mk" data-s="4" data-fx="mark" data-w="निषेचन की क्षमता">fertilising capacity</span></td></tr>
+   <tr data-s="5"><td>Hormone-releasing</td><td class="big" data-s="5" data-w="प्रोजेस्टासर्ट" data-fx="pop">Progestasert, LNG-20</td><td>uterus <span class="mk" data-s="5" data-fx="mark" data-w="इम्प्लांटेशन के लायक">unsuitable for implantation</span>; cervix <span class="mk" data-s="5" data-fx="mark" data-w="प्रतिकूल">hostile to sperms</span></td></tr>
+  </table>
+  <div class="res" data-s="6">Ideal for <span class="mk" data-s="6" data-fx="mark" data-w="टालना चाहती">delaying pregnancy</span> or <span class="mk" data-s="6" data-fx="mark" data-w="अंतर रखना">spacing children</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Reproductive Health · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Oral pills</span>How do <b class="mk" data-s="0" data-fx="mark" data-w="ओरल कॉन्ट्रासेप्टिव पिल्स">oral contraceptive pills</b> prevent pregnancy? Name the <span class="mk" data-s="0" data-fx="mark" data-w="हफ़्ते में एक बार">once-a-week pill</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="संस्थान">institute</span> that developed it.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: take the pill for <span class="mk" data-s="1" data-fx="mark" data-w="कितने दिन लेनी">how many days</span> — then <span class="mk" data-s="1" data-fx="mark" data-w="कितने दिन का गैप">how long a gap?</span></div>
+ <div class="line" data-s="2" style="margin-top:30px;font-size:35px">Contain <span class="mk" data-s="2" data-fx="mark" data-w="सिर्फ़ प्रोजेस्टोजन">progestogens alone</span> or a <span class="mk" data-s="2" data-fx="mark" data-w="एस्ट्रोजन का मेल">progestogen–oestrogen combination</span></div>
+ <div class="fc" data-s="3" style="margin-top:22px">
+  <div class="fbox" data-s="3" data-w="इक्कीस दिन" data-fx="pop">21 days<small>daily, one pill</small></div><div class="farr">·</div>
+  <div class="fbox" data-s="3" data-w="पहले पाँच दिनों" data-fx="pop">start in days 1–5<small>of the cycle</small></div><div class="farr">→</div>
+  <div class="fbox" data-s="3" data-w="सात दिन का गैप" data-fx="pop">7-day gap<small>menstruation occurs</small></div><div class="farr">→</div>
+  <div class="fbox" data-s="3" data-w="दोहराया" data-fx="pop">repeat<small>as long as needed</small></div>
+ </div>
+ <div data-s="4" style="margin-top:26px"><span class="chip y" data-s="4" data-w="ओव्यूलेशन रोकती" data-fx="pop">① inhibit ovulation</span><span class="chip y" data-s="4" data-w="इम्प्लांटेशन रोकती" data-fx="pop">② inhibit implantation</span><span class="chip y" data-s="4" data-w="म्यूकस को बदल" data-fx="pop">③ alter cervical mucus → sperm entry blocked / slowed</span></div>
+ <div class="res" data-s="5" style="margin-top:26px"><span class="glw chip" data-s="5" data-w="सहेली" data-fx="glow" style="font-size:38px">Saheli</span> &nbsp;<span style="font-size:34px;color:var(--ink)">once a week · <span class="mk" data-s="5" data-fx="mark" data-w="नॉन-स्टेरॉयडल">non-steroidal</span> · <span class="mk" data-s="5" data-fx="mark" data-w="सी-डी-आर-आई">CDRI, Lucknow</span></span></div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Biology mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Reproductive Health · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">RCH</span>What is <b class="mk" data-s="0" data-fx="mark" data-w="ऐम्नियोसेंटेसिस क्या">amniocentesis</b>? Why is there a <span class="mk" data-s="0" data-fx="mark" data-w="क़ानूनी रोक">statutory ban</span> on its use for <span class="mk" data-s="0" data-fx="mark" data-w="सेक्स डिटरमिनेशन">sex determination</span>?</div>
+ <div class="fc" style="margin-top:44px">
+  <div class="fbox" data-s="1" data-w="जन्म से पहले" data-fx="pop">Pre-natal test<small>during pregnancy</small></div><div class="farr" data-s="1" data-d=".8">→</div>
+  <div class="fbox" data-s="1" data-w="थोड़ी मात्रा निकाली" data-fx="pop">Amniotic fluid drawn<small><span class="mk" data-s="1" data-fx="mark" data-w="चारों ओर">around the foetus</span></small></div><div class="farr" data-s="2">→</div>
+  <div class="fbox" data-s="2" data-w="भ्रूण की कोशिकाएँ" data-fx="pop">Foetal cells<small>in the fluid</small></div><div class="farr" data-s="2" data-d=".6">→</div>
+  <div class="fbox" data-s="2" data-w="क्रोमोसोम पैटर्न" data-fx="pop">Chromosomal pattern<small>studied</small></div>
+ </div>
+ <div class="cols" style="margin-top:34px">
+  <div class="col" data-s="3"><h3>Real purpose <span class="flab s" data-s="3" data-w="असली मकसद" data-fx="pop">✓ LEGAL</span></h3><div style="font-size:33px">Detect <span class="mk" data-s="3" data-fx="mark" data-w="जेनेटिक डिसऑर्डर">genetic disorders</span> in the foetus — e.g. <b class="mk" data-s="3" data-fx="mark" data-w="डाउन सिंड्रोम">Down's syndrome</b></div></div>
+  <div class="col" data-s="4"><h3>Misuse <span class="flab w" data-s="4" data-w="दुरुपयोग" data-fx="pop">✗ BANNED</span></h3><div style="font-size:33px"><span class="mk" data-s="4" data-fx="mark" data-w="लिंग भी पता">Sex of the foetus revealed</span> → <span class="mk" data-s="4" data-fx="mark" data-w="फ़ीमेल फ़ीटिसाइड">female foeticide</span> <span class="chip r" data-s="5" data-w="क़ानूनी रोक है" data-fx="pop">statutory ban</span></div></div>
+ </div>
+ <div class="callout" data-s="5" data-w="ध्यान रहे" data-fx="pop">⚠ The ban is on sex determination — <span class="mk" data-s="5" data-fx="mark" data-w="जेनेटिक डिसऑर्डर की जाँच">not on testing for genetic disorders</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Reproductive Health · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">STIs</span>Name <b class="mk" data-s="0" data-fx="mark" data-w="पूरी तरह ठीक नहीं">two STIs that are not completely curable</b>. Give <span class="mk" data-s="0" data-fx="mark" data-w="दो जटिलताएँ">two complications</span> of untreated STIs and <span class="mk" data-s="0" data-fx="mark" data-w="बचाव के तीन">three ways to prevent them</span>.</div>
+ <div style="margin-top:28px" data-s="1"><span class="chip" data-s="1" data-w="गोनोरिया" data-fx="pop">gonorrhoea</span><span class="chip" data-s="1" data-w="सिफ़िलिस" data-fx="pop">syphilis</span><span class="chip" data-s="1" data-w="जेनिटल हर्पीज़" data-fx="pop">genital herpes</span><span class="chip" data-s="1" data-w="क्लैमाइडियासिस" data-fx="pop">chlamydiasis</span><span class="chip" data-s="1" data-w="वार्ट्स" data-fx="pop">genital warts</span><span class="chip" data-s="1" data-w="ट्राइकोमोनियासिस" data-fx="pop">trichomoniasis</span><span class="chip" data-s="1" data-w="हेपेटाइटिस-बी" data-fx="pop">hepatitis-B</span><span class="chip" data-s="1" data-w="और एच-आई-वी" data-fx="pop">HIV</span></div>
+ <div class="cols" style="margin-top:24px">
+  <div class="col" data-s="2"><h3>Not fully curable</h3><span class="chip r" data-s="2" data-w="तीन पूरी तरह" data-fx="pop">hepatitis-B</span><span class="chip r" data-s="2" data-w="जेनिटल हर्पीज़ और" data-fx="pop">genital herpes</span><span class="chip r" data-s="2" data-w="और एच-आई-वी" data-fx="pop">HIV</span><div style="font-size:28px;margin-top:14px;color:#8fe3b8" data-s="2" data-w="बाकी सब" data-fx="pop">All others: curable if detected early &amp; treated properly ✓</div>
+   <div style="font-size:28px;margin-top:12px;color:var(--mute)" data-s="3">Early signs mild · <span class="mk" data-s="3" data-fx="mark" data-w="कोई लक्षण नहीं">females often asymptomatic</span></div></div>
+  <div class="col" data-s="4"><h3>Complications</h3><span class="chip y" data-s="4" data-w="पी-आई-डी" data-fx="pop">PID</span><span class="chip y" data-s="4" data-w="गर्भपात" data-fx="pop">abortions</span><span class="chip y" data-s="4" data-w="मृत शिशु" data-fx="pop">still births</span><span class="chip y" data-s="4" data-w="एक्टोपिक" data-fx="pop">ectopic pregnancy</span><span class="chip y" data-s="4" data-w="बाँझपन" data-fx="pop">infertility</span><span class="chip y" data-s="4" data-w="कैंसर" data-fx="pop">cancer of reproductive tract</span></div>
+  <div class="col" data-s="5"><h3>Prevention</h3><div class="step" data-s="5" data-w="कई पार्टनर" data-fx="pop"><b>①</b> avoid unknown / multiple partners</div><div class="step" data-s="5" data-w="हमेशा कंडोम" data-fx="pop"><b>②</b> always use condoms</div><div class="step" data-s="5" data-w="योग्य डॉक्टर" data-fx="pop"><b>③</b> doubt? see a qualified doctor early</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Reproductive Health · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="5" style="transform-origin:50% 0;font-size:31px"><span class="tag">ART · case-based</span>Suggest the <b class="mk" data-s="0" data-fx="mark" data-w="सही ए-आर-टी">assisted reproductive technology</b>: (a) <span class="mk" data-s="1" data-fx="mark" data-w="ओवम नहीं बना पाती">a woman cannot produce ova</span> but <span class="mk" data-s="1" data-fx="mark" data-w="सही माहौल">can support fertilisation and development</span>; (b) the husband has a <span class="mk" data-s="2" data-fx="mark" data-w="स्पर्म काउंट बहुत कम">very low sperm count</span>; (c) after IVF, where is an embryo with <span class="mk" data-s="3" data-fx="mark" data-w="आठ ब्लास्टोमियर तक">up to 8 blastomeres</span> transferred?</div>
+ <div class="count" data-s="4" data-d=".5" data-fx="count"><b>3</b><i>Your pick?</i></div>
+ <div class="prompt" data-s="4" data-until="5"><span class="ic">❚❚</span>Pick the technique for each case first</div>
+ <table style="margin-top:30px">
+  <tr data-s="5"><th>Case</th><th>Technique</th><th>What goes where</th></tr>
+  <tr data-s="5" data-d=".3"><td>(a) no ova</td><td class="big" data-s="5" data-w="गिफ़्ट" data-fx="pop">GIFT</td><td><span class="mk" data-s="5" data-fx="mark" data-w="डोनर का ओवम">donor ovum</span> → <span class="mk" data-s="5" data-fx="mark" data-w="फ़ैलोपियन ट्यूब में रखा">fallopian tube</span></td></tr>
+  <tr data-s="6"><td>(b) low sperm count</td><td class="big" data-s="6" data-w="आर्टिफ़िशियल इनसेमिनेशन" data-fx="pop">AI / IUI</td><td>semen of <span class="mk" data-s="6" data-fx="mark" data-w="पति या डोनर">husband or donor</span> → <span class="mk" data-s="6" data-fx="mark" data-w="योनि में">vagina</span>, or <span class="mk" data-s="6" data-fx="mark" data-w="आई-यू-आई">uterus (IUI)</span></td></tr>
+  <tr data-s="7"><td>(c) ≤ 8 blastomeres</td><td class="big"><span class="chip g glw" data-s="7" data-w="ज़िफ़्ट" data-fx="glow" style="margin:0;font-size:32px">ZIFT</span></td><td><span class="mk" data-s="7" data-fx="mark" data-w="ज़ाइगोट या आठ">zygote / early embryo</span> → <span class="mk" data-s="7" data-fx="mark" data-w="फ़ैलोपियन ट्यूब में रखा">fallopian tube</span></td></tr>
+  <tr data-s="8"><td>&gt; 8 blastomeres</td><td class="big" data-s="8" data-w="आई-यू-टी" data-fx="pop">IUT</td><td>embryo → <span class="mk" data-s="8" data-fx="mark" data-w="गर्भाशय में रखते">uterus</span></td></tr>
+ </table>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Reproductive Health · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Lactational amenorrhoea</h4><div class="w" data-s="1" data-w="हमेशा काम नहीं" data-fx="pop">works as long as you breast-feed</div><div class="c" data-s="1" data-w="पूरी तरह स्तनपान" data-fx="pop"><span class="mk" data-s="1" data-fx="mark" data-w="तभी असरदार">only</span> with <span class="mk" data-s="1" data-fx="mark" data-w="करा रही हो">full breast-feeding</span>, <span class="mk" data-s="1" data-fx="mark" data-w="छह महीने">up to 6 months</span> after birth</div></div>
+  <div class="m" data-s="2"><h4>Sterilisation</h4><div class="w" data-s="2" data-w="वैसेक्टॉमी" data-fx="pop">vasectomy / tubectomy are <span class="mk" data-s="2" data-fx="mark" data-w="आसानी से रिवर्स">easily reversed</span></div><div class="c" data-s="2" data-w="बहुत कम" data-fx="pop">reversibility very poor → <span class="mk" data-s="2" data-fx="mark" data-w="टर्मिनल">terminal method</span></div></div>
+  <div class="m" data-s="3"><h4>MTP timing</h4><div class="w" data-s="3" data-w="बराबर सुरक्षित" data-fx="pop">equally safe at any stage</div><div class="c" data-s="3" data-w="अपेक्षाकृत सुरक्षित" data-fx="pop">relatively safe in the <span class="mk" data-s="3" data-fx="mark" data-w="बारह हफ़्ते">1st trimester (≤ 12 weeks)</span>; <span class="mk" data-s="3" data-fx="mark" data-w="दूसरी तिमाही में">2nd trimester risky</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in ART answers, first write the <span class="mk" data-s="2" data-fx="mark" data-w="पूरा नाम">full form</span> (ZIFT = zygote intra-fallopian transfer), then <span class="mk" data-s="2" data-fx="mark" data-w="कहाँ रखा">what is placed where</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Biology playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
