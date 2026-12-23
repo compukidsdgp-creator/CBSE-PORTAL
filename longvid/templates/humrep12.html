@@ -1,0 +1,263 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fc{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:40px}
+.fbox{background:var(--card);color:var(--cardink);border-radius:14px;padding:14px 22px;font:700 36px Poppins;text-align:center}
+.fbox small{display:block;font:600 21px Inter;color:#5a6b85;margin-top:4px}
+.farr{font:600 34px Poppins;color:var(--gold);flex:none}
+.hrow{display:flex;gap:30px;align-items:center;margin-top:20px}
+.hside{flex:1;min-width:0}
+.step{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:14px 22px;margin:14px 0;font-size:28px}
+.step b{font:600 31px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">16</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from the Reproduction unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">mature ovum released at ovulation</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">secondary oocyte ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">fertilisation in the uterus</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">ampullary region of oviduct ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">spermiogenesis = release</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">spermiation = release ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="सर्टोली">Sertoli &amp; Leydig</span><span data-s="1" data-w="गैमेटोजेनेसिस">Gametogenesis</span><span data-s="1" data-w="मेंस्ट्रुअल">Menstrual cycle</span><span data-s="1" data-w="फ़र्टिलाइज़ेशन">Fertilisation</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Biology · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Human<br>Reproduction</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <circle cx="300" cy="270" r="200" fill="none" stroke="#f2b544" stroke-width="10" opacity=".45"/>
+  <circle cx="300" cy="270" r="176" fill="#f2b544" opacity=".9"/>
+  <circle cx="320" cy="285" r="58" fill="#e0645c"/>
+  <g fill="none" stroke="#6aa8ff" stroke-width="6" stroke-linecap="round"><path d="M78 96 C52 66 34 114 12 88"/><path d="M96 200 C60 204 70 250 22 248"/><path d="M64 330 C36 320 26 378 4 358"/></g>
+  <g fill="#6aa8ff"><ellipse cx="110" cy="118" rx="30" ry="19" transform="rotate(38 110 118)"/><ellipse cx="128" cy="206" rx="30" ry="19" transform="rotate(8 128 206)"/><ellipse cx="98" cy="338" rx="30" ry="19" transform="rotate(-14 98 338)"/></g>
+  <text x="320" y="420" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="38" fill="#14213a">n + n → 2n</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Human Reproduction · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Testis</span>Draw a labelled diagram of the <b class="mk" data-s="0" data-fx="mark" data-w="सेमिनिफ़ेरस ट्यूब्यूल">sectional view of a seminiferous tubule</b>. Give the functions of <span class="mk" data-s="0" data-fx="mark" data-w="सर्टोली सेल्स">Sertoli cells</span> and <span class="mk" data-s="0" data-fx="mark" data-w="लेडिग सेल्स">Leydig cells</span>.</div>
+ <div class="hrow">
+  <svg viewBox="0 0 700 540" style="width:640px;flex:none">
+   <circle cx="250" cy="270" r="210" fill="#12294a" stroke="#6aa8ff" stroke-width="6" data-s="1" data-fx="pop"/>
+   <circle cx="250" cy="270" r="62" fill="#0c1d33" data-s="1"/>
+   <g data-s="1" data-w="सर्टोली सेल्स" data-fx="pop"><line x1="426" y1="355" x2="324" y2="306" stroke="#4fd36b" stroke-width="18" stroke-linecap="round" opacity=".85"/><line x1="264" y1="465" x2="256" y2="352" stroke="#4fd36b" stroke-width="18" stroke-linecap="round" opacity=".85"/><line x1="88" y1="380" x2="182" y2="316" stroke="#4fd36b" stroke-width="18" stroke-linecap="round" opacity=".85"/><line x1="74" y1="185" x2="176" y2="234" stroke="#4fd36b" stroke-width="18" stroke-linecap="round" opacity=".85"/><line x1="236" y1="75" x2="244" y2="188" stroke="#4fd36b" stroke-width="18" stroke-linecap="round" opacity=".85"/><line x1="412" y1="160" x2="318" y2="224" stroke="#4fd36b" stroke-width="18" stroke-linecap="round" opacity=".85"/></g>
+   <g data-s="1" data-w="स्पर्मेटोगोनिया" data-fx="pop" data-d="0"><circle cx="441" cy="293" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="426" cy="346" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="398" cy="392" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="357" cy="429" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="308" cy="453" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="254" cy="462" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="200" cy="455" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="150" cy="434" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="108" cy="399" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="77" cy="354" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="61" cy="302" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="59" cy="247" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="74" cy="194" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="102" cy="148" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="143" cy="111" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="192" cy="87" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="246" cy="78" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="300" cy="85" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="350" cy="106" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="392" cy="141" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="423" cy="186" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/><circle cx="439" cy="238" r="13" fill="#6aa8ff" stroke="#0c1d33" stroke-width="2"/></g>
+   <g data-s="2" data-w="प्राइमरी" data-fx="pop" data-d="0"><circle cx="411" cy="289" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="395" cy="343" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="361" cy="388" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="314" cy="419" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="259" cy="432" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="203" cy="425" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="153" cy="400" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="114" cy="359" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="92" cy="307" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="89" cy="251" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="105" cy="197" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="139" cy="152" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="186" cy="121" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="241" cy="108" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="297" cy="115" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="347" cy="140" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="386" cy="181" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/><circle cx="408" cy="233" r="14" fill="#f2b544" stroke="#0c1d33" stroke-width="2"/></g>
+   <g data-s="2" data-w="सेकेंडरी" data-fx="pop" data-d="0"><circle cx="383" cy="286" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="367" cy="336" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="333" cy="375" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="286" cy="399" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="234" cy="403" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="184" cy="387" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="145" cy="353" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="121" cy="306" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="117" cy="254" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="133" cy="204" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="167" cy="165" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="214" cy="141" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="266" cy="137" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="316" cy="153" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="355" cy="187" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/><circle cx="379" cy="234" r="11" fill="#ffd27a" stroke="#0c1d33" stroke-width="2"/></g>
+   <g data-s="2" data-w="स्पर्मेटिड" data-fx="pop" data-d="0"><circle cx="359" cy="283" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="346" cy="324" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="318" cy="357" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="280" cy="376" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="237" cy="379" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="196" cy="366" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="163" cy="338" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="144" cy="300" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="141" cy="257" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="154" cy="216" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="182" cy="183" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="220" cy="164" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="263" cy="161" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="304" cy="174" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="337" cy="202" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/><circle cx="356" cy="240" r="8" fill="#c99bff" stroke="#0c1d33" stroke-width="2"/></g>
+   <g data-s="2" data-w="तरफ़ स्पर्म" data-fx="pop"><path d="M342 270 Q312 293 287 286" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="342" cy="270" r="6" fill="#fff"/><path d="M324 324 Q287 325 271 304" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="324" cy="324" r="6" fill="#fff"/><path d="M278 357 Q248 336 247 310" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="278" cy="357" r="6" fill="#fff"/><path d="M222 357 Q209 322 224 300" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="222" cy="357" r="6" fill="#fff"/><path d="M176 324 Q187 288 211 279" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="176" cy="324" r="6" fill="#fff"/><path d="M158 270 Q188 247 213 254" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="158" cy="270" r="6" fill="#fff"/><path d="M176 216 Q213 215 229 236" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="176" cy="216" r="6" fill="#fff"/><path d="M222 183 Q252 204 253 230" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="222" cy="183" r="6" fill="#fff"/><path d="M278 183 Q291 218 276 240" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="278" cy="183" r="6" fill="#fff"/><path d="M324 216 Q313 252 289 261" stroke="#dbe6f5" stroke-width="3" fill="none"/><circle cx="324" cy="216" r="6" fill="#fff"/></g>
+   <g data-s="4" data-w="इंटरस्टिशियल" data-fx="pop"><g transform="translate(30,40)"><circle r="15" fill="#e0645c"/><circle cx="20" cy="10" r="13" fill="#e0645c"/><circle cx="4" cy="24" r="13" fill="#e0645c"/></g><g transform="translate(28,480)"><circle r="15" fill="#e0645c"/><circle cx="20" cy="10" r="13" fill="#e0645c"/><circle cx="4" cy="24" r="13" fill="#e0645c"/></g><g transform="translate(470,500)"><circle r="15" fill="#e0645c"/><circle cx="20" cy="10" r="13" fill="#e0645c"/><circle cx="4" cy="24" r="13" fill="#e0645c"/></g></g>
+   <g data-s="1" data-w="स्पर्मेटोगोनिया" data-fx="pop"><line x1="369" y1="119" x2="478" y2="62" stroke="#6f86a8" stroke-width="2"/><text x="486" y="70" font-family="Inter" font-weight="600" font-size="23" fill="#9cc4ff">Spermatogonia</text></g>
+   <g data-s="1" data-w="सर्टोली सेल्स" data-fx="pop"><line x1="373" y1="185" x2="478" y2="122" stroke="#6f86a8" stroke-width="2"/><text x="486" y="130" font-family="Inter" font-weight="600" font-size="23" fill="#8fe3b8">Sertoli cell</text></g>
+   <g data-s="2" data-w="प्राइमरी" data-fx="pop"><line x1="408" y1="237" x2="478" y2="197" stroke="#6f86a8" stroke-width="2"/><text x="486" y="205" font-family="Inter" font-weight="600" font-size="23" fill="#ffd27a">1° spermatocyte</text></g>
+   <g data-s="2" data-w="सेकेंडरी" data-fx="pop"><line x1="383" y1="276" x2="478" y2="257" stroke="#6f86a8" stroke-width="2"/><text x="486" y="265" font-family="Inter" font-weight="600" font-size="23" fill="#ffe2a0">2° spermatocyte</text></g>
+   <g data-s="2" data-w="स्पर्मेटिड" data-fx="pop"><line x1="351" y1="312" x2="478" y2="317" stroke="#6f86a8" stroke-width="2"/><text x="486" y="325" font-family="Inter" font-weight="600" font-size="23" fill="#d9bfff">Spermatids</text></g>
+   <g data-s="2" data-w="तरफ़ स्पर्म" data-fx="pop"><line x1="280" y1="290" x2="478" y2="377" stroke="#6f86a8" stroke-width="2"/><text x="486" y="385" font-family="Inter" font-weight="600" font-size="23" fill="#ffffff">Sperms → lumen</text></g>
+   <g data-s="4" data-w="इंटरस्टिशियल" data-fx="pop"><line x1="492" y1="500" x2="492" y2="482" stroke="#6f86a8" stroke-width="2"/><text x="486" y="470" font-family="Inter" font-weight="600" font-size="23" fill="#ffaaa4">Leydig cells</text></g>
+  </svg>
+  <div class="hside">
+   <div class="line" data-s="1" style="font-size:31px">Inner wall: <span class="mk" data-s="1" data-fx="mark" data-w="नर जर्म सेल्स">spermatogonia (male germ cells)</span> + <span class="mk" data-s="1" data-fx="mark" data-w="और सर्टोली">Sertoli cells</span></div>
+   <div class="line" data-s="2" style="font-size:28px;color:var(--mute)">wall → lumen: spermatogonia → 1° spermatocyte → 2° spermatocyte → spermatid → <b style="color:var(--ink)">sperm</b></div>
+   <div class="step" data-s="3"><b>Sertoli cells</b> <span class="flab s" data-s="3" data-w="एफ़-एस-एच" data-fx="pop">FSH</span><div><span class="mk" data-s="3" data-fx="mark" data-w="पोषण">nourish the germ cells</span> · secrete factors that help <span class="mk" data-s="3" data-fx="mark" data-w="स्पर्मियोजेनेसिस">spermiogenesis</span></div></div>
+   <div class="step" data-s="4"><b>Leydig (interstitial) cells</b> <span class="flab w" data-s="4" data-w="एल-एच" data-fx="pop">LH</span><div>outside the tubules · secrete <span class="mk" data-s="4" data-fx="mark" data-w="एंड्रोजन">androgens (testosterone)</span></div></div>
+   <div class="key" data-s="5">Hypothalamus <b class="mk" data-s="5" data-fx="mark" data-w="जी-एन-आर-एच">GnRH</b> → pituitary → <b data-s="5" data-w="एल-एच लेडिग" data-fx="pop" style="display:inline-block">LH → Leydig</b> · <b data-s="5" data-w="एफ़-एस-एच सर्टोली" data-fx="pop" style="display:inline-block">FSH → Sertoli</b></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Human Reproduction · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Gametogenesis</span>Human cells have <b class="mk" data-s="0" data-fx="mark" data-w="छियालीस क्रोमोसोम">46 chromosomes</b>. State the number of chromosomes in <span class="mk" data-s="0" data-fx="mark" data-w="हर स्टेज">each stage</span>: (i) spermatogonium (ii) primary spermatocyte (iii) secondary spermatocyte (iv) spermatid (v) secondary oocyte (vi) first polar body (vii) ovum (viii) zygote.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — fill all eight yourself</div>
+ <div class="key" data-s="2" style="margin-top:28px">Number halves at <b class="mk" data-s="2" data-fx="mark" data-w="मियोसिस-वन">meiosis I</b> · every cell before it is <span class="mk" data-s="2" data-fx="mark" data-w="डिप्लॉइड">diploid: 2n = 46</span></div>
+ <div class="cols" style="margin-top:20px">
+  <div class="col" data-s="2" data-d=".4"><h3>Male · testis</h3><table style="margin-top:4px">
+   <tr data-s="3" data-w="स्पर्मेटोगोनियम" data-fx="pop"><td>Spermatogonium</td><td class="big">46 (2n)</td></tr>
+   <tr data-s="3" data-w="प्राइमरी स्पर्मेटोसाइट भी" data-fx="pop"><td>Primary spermatocyte <span class="chip y" data-s="3" data-w="हुआ ही नहीं" data-fx="pop" style="font-size:22px;margin:0 0 0 8px">meiosis I not yet</span></td><td class="big">46 (2n)</td></tr>
+   <tr data-s="4" data-w="सेकेंडरी स्पर्मेटोसाइट" data-fx="pop"><td>Secondary spermatocyte</td><td class="big">23 (n)</td></tr>
+   <tr data-s="4" data-w="स्पर्मेटिड भी" data-fx="pop"><td>Spermatid</td><td class="big">23 (n)</td></tr>
+  </table></div>
+  <div class="col" data-s="2" data-d=".6"><h3>Female</h3><table style="margin-top:4px">
+   <tr data-s="5" data-w="सेकेंडरी ऊसाइट" data-fx="pop"><td>Secondary oocyte</td><td class="big">23 (n)</td></tr>
+   <tr data-s="5" data-w="फ़र्स्ट पोलर बॉडी" data-fx="pop"><td>First polar body</td><td class="big">23 (n)</td></tr>
+   <tr data-s="5" data-w="ओवम तेईस" data-fx="pop"><td>Ovum</td><td class="big">23 (n)</td></tr>
+   <tr data-s="6" data-w="ज़ाइगोट" data-fx="pop"><td>Zygote</td><td class="big"><span class="chip g glw" data-s="6" data-w="फिर से" data-fx="glow" style="margin:0;font-size:32px">46 (2n)</span></td></tr>
+  </table></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Human Reproduction · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Gametogenesis</span>Give three differences between <b class="mk" data-s="0" data-fx="mark" data-w="स्पर्मेटोजेनेसिस और ऊजेनेसिस">spermatogenesis and oogenesis</b>. How many functional gametes are formed from <span class="mk" data-s="0" data-fx="mark" data-w="पच्चीस प्राइमरी स्पर्मेटोसाइट्स">25 primary spermatocytes</span> and from <span class="mk" data-s="0" data-fx="mark" data-w="पच्चीस प्राइमरी ऊसाइट्स">25 primary oocytes</span>?</div>
+ <div class="ans" style="align-self:flex-start" data-s="1" data-w="सौ स्पर्म" data-fx="pop">Answer: 100 sperms · <span data-s="1" data-w="पच्चीस ओवा" data-fx="pop" style="display:inline-block">25 ova</span></div>
+ <table style="font-size:29px;margin-top:20px">
+  <tr data-s="2"><th>Feature</th><th>Spermatogenesis</th><th>Oogenesis</th></tr>
+  <tr data-s="2" data-d=".3"><td>Begins</td><td data-s="2" data-w="प्यूबर्टी" data-fx="pop">at puberty, in the testis</td><td data-s="2" data-w="जन्म से पहले" data-fx="pop"><span class="mk" data-s="2" data-fx="mark" data-w="भ्रूण की ओवरी">before birth, in the foetal ovary</span></td></tr>
+  <tr data-s="3"><td>Cytoplasm</td><td data-s="3" data-w="बराबर" data-fx="pop">equal divisions</td><td data-s="3" data-w="असमान" data-fx="pop"><span class="mk" data-s="3" data-fx="mark" data-w="छोटी पोलर बॉडी">unequal: large oocyte + small polar body</span></td></tr>
+  <tr data-s="4"><td>Completion</td><td data-s="4" data-w="टेस्टिस में ही" data-fx="pop">meiosis completed in the testis</td><td data-s="4" data-w="तभी पूरा" data-fx="pop"><span class="mk" data-s="4" data-fx="mark" data-w="प्रवेश करता">meiosis II only after sperm entry</span></td></tr>
+ </table>
+ <div class="res math" data-s="5" style="font-size:38px;margin-top:24px">25 × <span class="mk" data-s="5" data-fx="mark" data-w="चार स्पर्म">4 sperms</span> = <b data-s="5" data-w="गुणा चार, सौ" data-fx="pop" style="display:inline-block">100</b> &nbsp;·&nbsp; 25 × <span class="mk" data-s="5" data-fx="mark" data-w="सिर्फ़ एक ओवम">1 ovum</span> = <b data-s="5" data-w="यानी पच्चीस" data-fx="pop" style="display:inline-block">25</b></div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Biology mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Human Reproduction · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Menstrual cycle</span>Describe the events of the <b class="mk" data-s="0" data-fx="mark" data-w="मेंस्ट्रुअल साइकिल">menstrual cycle</b>, giving the changes in the <span class="mk" data-s="0" data-fx="mark" data-w="ओवरी और यूटरस">ovary and the uterus</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="हॉर्मोन">hormones</span> that control each phase.</div>
+ <table style="font-size:28px;margin-top:22px">
+  <tr data-s="1"><th>Phase <span data-s="1" data-w="अट्ठाईस दिन" data-fx="pop" style="display:inline-block;color:var(--gold)">(~28 days)</span></th><th>Days</th><th>Ovary</th><th>Uterus</th><th>Hormone</th></tr>
+  <tr data-s="2"><td><b>Menstrual</b></td><td data-s="2" data-w="तीन से पाँच" data-fx="pop">1–5 (3–5 days)</td><td data-s="2" data-w="फ़र्टिलाइज़ नहीं" data-fx="pop">corpus luteum degenerates</td><td data-s="2" data-w="टूटकर" data-fx="pop"><span class="mk" data-s="2" data-fx="mark" data-w="टूटकर">endometrium sheds</span></td><td data-s="2" data-w="रक्त वाहिकाएँ" data-fx="pop">progesterone low</td></tr>
+  <tr data-s="3"><td><b>Follicular</b></td><td>≈ 6–13</td><td data-s="3" data-w="ग्राफ़ियन" data-fx="pop">primary follicle → <span class="mk" data-s="3" data-fx="mark" data-w="ग्राफ़ियन">Graafian follicle</span></td><td data-s="3" data-w="फिर से बनता" data-fx="pop">endometrium regenerates</td><td data-s="3" data-w="एफ़-एस-एच और एल-एच" data-fx="pop">FSH, LH ↑ · <span class="mk" data-s="3" data-fx="mark" data-w="एस्ट्रोजन">oestrogen</span></td></tr>
+  <tr data-s="4"><td><b>Ovulatory</b></td><td data-s="4" data-w="चौदहवें" data-fx="pop">≈ 14</td><td data-s="4" data-w="फटता" data-fx="pop">follicle ruptures → <span class="mk" data-s="4" data-fx="mark" data-w="ऊसाइट बाहर">secondary oocyte</span></td><td>—</td><td data-s="4" data-w="सर्ज" data-fx="pop"><b class="mk" data-s="4" data-fx="mark" data-w="सर्ज">LH surge</b></td></tr>
+  <tr data-s="5"><td><b>Luteal</b></td><td>≈ 15–28</td><td data-s="5" data-w="कॉर्पस ल्यूटियम" data-fx="pop">corpus luteum</td><td data-s="5" data-w="बनाए रखता" data-fx="pop">endometrium maintained</td><td data-s="5" data-w="प्रोजेस्टेरोन" data-fx="pop"><b class="mk" data-s="5" data-fx="mark" data-w="बड़ी मात्रा">progesterone</b></td></tr>
+ </table>
+ <div class="prompt" data-s="6" data-until="7"><span class="ic">🤔</span>Think: period began on <span class="mk" data-s="6" data-fx="mark" data-w="पहली मार्च">1 March</span> (28-day cycle) — ovulation? next period?</div>
+ <div class="cta" data-s="7" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffe2a0"><span>Ovulation ≈ <b class="mk" data-s="7" data-fx="mark" data-w="चौदह मार्च">14 March</b> (day 14)</span><span><span data-s="7" data-w="फ़र्टिलाइज़ेशन न हो" data-fx="pop" style="display:inline-block">no fertilisation</span> → <span class="mk" data-s="7" data-fx="mark" data-w="प्रोजेस्टेरोन गिरता">progesterone falls</span> → next period ≈ <b class="mk" data-s="7" data-fx="mark" data-w="उनतीस मार्च">29 March</b></span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Human Reproduction · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Fertilisation</span>Trace the events from <b class="mk" data-s="0" data-fx="mark" data-w="फ़र्टिलाइज़ेशन से इम्प्लांटेशन">fertilisation to implantation</b> in humans. How is <span class="mk" data-s="0" data-fx="mark" data-w="पॉलीस्पर्मी">polyspermy</span> prevented?</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Guess first: where in the body does fertilisation happen?</div>
+ <div class="fc" style="flex-wrap:nowrap;gap:12px;margin-top:34px">
+ <div class="fbox" data-s="2" data-w="फ़ैलोपियन ट्यूब" data-fx="pop" style="font-size:28px;flex:1;min-width:0">Ampullary region<small>of the fallopian tube · <span class="mk" data-s="2" data-fx="mark" data-w="एक ही समय">sperm + ovum together</span></small></div><div class="farr" data-s="3" data-w="ज़ोना पेल्यूसिडा">→</div><div class="fbox" data-s="3" data-w="ज़ोना पेल्यूसिडा" data-fx="pop" style="font-size:28px;flex:1;min-width:0">Zona pellucida<small>sperm contact → <span class="mk" data-s="3" data-fx="mark" data-w="मेम्ब्रेन">membrane changes</span></small></div><div class="farr" data-s="4" data-w="एक्रोसोम">→</div><div class="fbox" data-s="4" data-w="एक्रोसोम" data-fx="pop" style="font-size:28px;flex:1;min-width:0"><span class="mk" data-s="4" data-fx="mark" data-w="मियोसिस-टू">Meiosis II completed</span><small><span class="mk" data-s="4" data-fx="mark" data-w="मदद करते">acrosome helps entry</span> · <span class="mk" data-s="4" data-fx="mark" data-w="सेकेंड पोलर बॉडी">ovum + 2nd polar body</span></small></div><div class="farr" data-s="5" data-w="हैप्लॉइड">→</div><div class="fbox" data-s="5" data-w="हैप्लॉइड" data-fx="pop" style="font-size:28px;flex:1;min-width:0">Zygote <span class="mk" data-s="5" data-fx="mark" data-w="डिप्लॉइड ज़ाइगोट">2n</span><small>haploid nuclei fuse</small></div>
+ </div>
+ <div class="callout" data-s="3" data-w="बाकी स्पर्म" data-fx="pop">⚠ Sperm contacts zona pellucida → changes in the membrane block other sperms <b data-s="3" data-w="पॉलीस्पर्मी रुकती" data-fx="pop" style="display:inline-block;color:#fff">(no polyspermy)</b></div>
+ <div class="fc" style="flex-wrap:nowrap;gap:12px;margin-top:26px">
+ <div class="fbox" data-s="6" data-w="इस्थमस" data-fx="pop" style="font-size:28px;flex:1;min-width:0">Cleavage<small><span class="mk" data-s="6" data-fx="mark" data-w="माइटोसिस">mitosis</span> while moving through the isthmus</small></div><div class="farr" data-s="6" data-w="आठ से सोलह">→</div><div class="fbox" data-s="6" data-w="आठ से सोलह" data-fx="pop" style="font-size:28px;flex:1;min-width:0">Morula<small><span class="mk" data-s="6" data-fx="mark" data-w="मोरुला">8–16 blastomeres</span></small></div><div class="farr" data-s="7" data-w="ब्लास्टोसिस्ट">→</div><div class="fbox" data-s="7" data-w="ब्लास्टोसिस्ट" data-fx="pop" style="font-size:28px;flex:1;min-width:0">Blastocyst<small>outer <span class="mk" data-s="7" data-fx="mark" data-w="ट्रोफ़ोब्लास्ट">trophoblast</span> + <span class="mk" data-s="7" data-fx="mark" data-w="इनर सेल मास">inner cell mass</span></small></div><div class="farr" data-s="8" data-w="चिपकता">→</div><div class="fbox" data-s="8" data-w="चिपकता" data-fx="pop" style="font-size:28px;flex:1;min-width:0;background:#d9f7e6">Implantation<small>trophoblast attaches · <span class="mk" data-s="8" data-fx="mark" data-w="धँस जाता">embedded in endometrium</span></small></div>
+ </div>
+ <div class="line" data-s="8" data-w="भ्रूण" data-fx="pop" style="font-size:32px;margin-top:22px">Inner cell mass → <b style="color:var(--gold)">embryo</b> · pregnancy begins</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Human Reproduction · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>What is released at ovulation</h4><div class="w" data-s="1" data-w="ओवम नहीं" data-fx="pop">"A mature ovum is released"</div><div class="c" data-s="1" data-w="सेकेंडरी ऊसाइट है" data-fx="pop">a <span class="mk" data-s="1" data-fx="mark" data-w="सेकेंडरी ऊसाइट">secondary oocyte</span> is released; meiosis II finishes on sperm entry</div></div>
+  <div class="m" data-s="2"><h4>Site of fertilisation</h4><div class="w" data-s="2" data-w="यूटरस में नहीं" data-fx="pop">"Fertilisation takes place in the uterus"</div><div class="c" data-s="2" data-w="एम्पुलरी" data-fx="pop"><span class="mk" data-s="2" data-fx="mark" data-w="एम्पुलरी हिस्से">ampullary region of the fallopian tube</span>; the blastocyst implants in the uterus</div></div>
+  <div class="m" data-s="3"><h4>Spermiogenesis vs spermiation</h4><div class="w" data-s="3" data-w="एक नहीं" data-fx="pop">using both words for one step</div><div class="c" data-s="3" data-w="स्पर्म बनना" data-fx="pop">spermiogenesis = spermatid → sperm</div><div class="c" data-s="3" data-w="बाहर निकलना" data-fx="pop" style="margin-top:10px"><span class="mk" data-s="3" data-fx="mark" data-w="स्पर्मिएशन।">spermiation = release from the tubule</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in the <span class="mk" data-s="2" data-fx="mark" data-w="गैमेटोजेनेसिस का डायग्राम">gametogenesis diagram</span>, write <span class="mk" data-s="2" data-fx="mark" data-w="टू-एन या एन">2n or n</span> beside every stage — spermatogonium (2n) → … → sperm (n)</div>
+ </div>
+</div>
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Biology playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
