@@ -1,0 +1,283 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;line-height:1.18}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 8px 2px}.fr>span:last-child{padding:2px 8px 0}
+.scene>.ans{align-self:flex-start}
+.tq td{padding:10px 18px}
+.o.e.glw.ok{opacity:1}
+svg [data-s]{transform-box:fill-box;transform-origin:center}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">8</span><span class="t" data-s="0" data-d=".4">marks: Unit I, Relations and Functions<br><span style="font-size:44px;color:#c9d6ea">(this chapter + Inverse Trigonometric Functions)</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">(1, 1) ∈ R ⇒ reflexive</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">(a, a) ∈ R for every a ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">2x on N is onto: x = y/2</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">y = 1 ⇒ x = ½ ∉ N ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">{(1, 2)} is not transitive</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">no chain ⇒ transitive ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="रिफ़्लेक्सिव" data-fx="pop">Reflexive</span><span data-s="1" data-w="सिमेट्रिक" data-fx="pop">Symmetric</span><span data-s="1" data-w="ट्रांज़िटिव" data-fx="pop">Transitive</span><span data-s="1" data-w="इक्विवेलेंस" data-fx="pop">Equivalence</span><span data-s="1" data-w="बाइजेक्शन" data-fx="pop">One-one · Onto</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Relations and<br>Functions</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <ellipse cx="120" cy="270" rx="95" ry="200" fill="rgba(167,123,255,.25)" stroke="#c9d6ea" stroke-width="5"/>
+  <ellipse cx="400" cy="270" rx="95" ry="200" fill="rgba(167,123,255,.25)" stroke="#c9d6ea" stroke-width="5"/>
+  <defs><marker id="ia" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f2b544"/></marker></defs>
+  <g stroke="#f2b544" stroke-width="6" stroke-linecap="round" marker-end="url(#ia)"><line x1="150" y1="150" x2="360" y2="150"/><line x1="150" y1="270" x2="360" y2="270"/><line x1="150" y1="390" x2="360" y2="390"/></g>
+  <g fill="#f2b544"><circle cx="120" cy="150" r="26"/><circle cx="120" cy="270" r="26"/><circle cx="120" cy="390" r="26"/></g>
+  <g fill="#6aa8ff"><circle cx="400" cy="150" r="26"/><circle cx="400" cy="270" r="26"/><circle cx="400" cy="390" r="26"/></g>
+  <g font-family="Poppins" font-weight="700" font-size="28" fill="#14213a" text-anchor="middle"><text x="120" y="160">1</text><text x="120" y="280">2</text><text x="120" y="400">3</text><text x="400" y="160">a</text><text x="400" y="280">b</text><text x="400" y="400">c</text></g>
+  <g font-family="Poppins" font-weight="700" font-size="44" fill="#f4f1e8" text-anchor="middle"><text x="120" y="50">X</text><text x="400" y="50">Y</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Relations and Functions · <b>Class 12 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Relations</span>Let <span class="mk" data-s="0" data-fx="mark" data-w="एक, दो, तीन">A = {1, 2, 3}</span> and <span class="mk" data-s="0" data-fx="mark" data-w="पाँच जोड़े">R = {(1, 1), (2, 2), (3, 3), </span><span class="mk" data-s="1" data-fx="mark" data-w="एक-दो और दो-तीन">(1, 2), (2, 3)}</span>. Check whether R is <span class="mk" data-s="1" data-fx="mark" data-w="रिफ़्लेक्सिव, सिमेट्रिक या ट्रांज़िटिव">reflexive, symmetric or transitive</span>.</div>
+ <div class="count" data-s="2" data-d=".4" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — check all three properties yourself</div>
+ <div class="cols" style="margin-top:34px">
+  <div class="col" data-s="3"><h3>Reflexive?</h3>
+   <div style="font-size:32px">needs (a, a) for <b>every</b> a</div>
+   <div style="margin-top:6px"><span class="chip" data-s="3" data-w="एक-एक," data-fx="pop">(1, 1) ✓</span><span class="chip" data-s="3" data-w="दो-दो," data-fx="pop">(2, 2) ✓</span><span class="chip" data-s="3" data-w="तीन-तीन" data-fx="pop">(3, 3) ✓</span></div>
+   <div style="margin-top:14px"><span class="chip g glw" data-s="3" data-w="तो आर रिफ़्लेक्सिव है" data-fx="glow" style="font-size:31px">Reflexive ✓</span></div></div>
+  <div class="col" data-s="4"><h3>Symmetric?</h3>
+   <div style="font-size:32px"><span class="mk" data-s="4" data-fx="mark" data-w="एक-दो आर में">(1, 2) ∈ R</span> but <span class="mk" data-s="4" data-fx="mark" data-w="दो-एक नहीं">(2, 1) ∉ R</span></div>
+   <div style="font-size:28px;color:var(--mute);margin-top:8px" data-s="4" data-w="काउंटर-एग्ज़ाम्पल काफ़ी" data-fx="pop">one counter-example is enough</div>
+   <div style="margin-top:14px"><span class="chip r" data-s="4" data-w="सिमेट्रिक नहीं है" data-fx="pop" style="font-size:31px">Not symmetric ✗</span></div></div>
+  <div class="col" data-s="5"><h3>Transitive?</h3>
+   <div style="font-size:32px"><span class="mk" data-s="5" data-fx="mark" data-w="एक-दो और दो-तीन">(1, 2), (2, 3) ∈ R</span></div>
+   <div style="font-size:32px;margin-top:4px" data-s="5" data-w="एक-तीन भी" data-fx="pop">⇒ need (1, 3) … <span data-s="5" data-w="पर एक-तीन नहीं" data-fx="pop" style="display:inline-block"><span class="mk" data-s="5" data-fx="mark" data-w="पर एक-तीन नहीं">(1, 3) ∉ R</span></span></div>
+   <div style="margin-top:14px"><span class="chip r" data-s="5" data-w="ट्रांज़िटिव भी नहीं" data-fx="pop" style="font-size:31px">Not transitive ✗</span></div></div>
+ </div>
+ <div style="display:flex;gap:26px;align-items:center;margin-top:8px">
+  <div class="ans" data-s="6" data-fx="pop">Answer: <span class="glw" data-s="6" data-w="सिर्फ़ रिफ़्लेक्सिव" data-fx="glow" style="padding:2px 12px;border-radius:10px">reflexive only</span></div>
+  <div class="callout" data-s="6" data-w="असली जोड़ा" data-fx="pop" style="margin-top:26px">⚠ Disprove with an actual pair from the set</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Relations and Functions · <b>Class 12 Maths</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Counter-examples</span>Check whether the relation R in <span class="mk" data-s="0" data-fx="mark" data-w="वास्तविक संख्याओं">ℝ (real numbers)</span> defined by <b class="mk" data-s="0" data-fx="mark" data-w="बी के घन">R = {(a, b) : a ≤ b³}</b> is <span class="mk" data-s="0" data-fx="mark" data-w="जाँचिए">reflexive, symmetric or transitive</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: <span class="mk" data-s="1" data-fx="mark" data-w="अपने घन से">is a ≤ a³ for every real a?</span> <span data-s="1" data-w="एक, दो, तीन पर" data-fx="pop" style="display:inline-block">1, 2, 3: yes …</span> <span class="mk" data-s="1" data-fx="mark" data-w="भिन्नों पर">Try a fraction.</span></div>
+ <table class="tq" style="margin-top:22px;font-size:31px">
+  <tr data-s="2"><th>Property</th><th>Test</th><th>Check</th><th>Result</th></tr>
+  <tr data-s="2"><td>Reflexive</td><td class="math" style="font-size:34px"><span class="mk" data-s="2" data-fx="mark" data-w="आधा लीजिए">a = ½</span></td><td class="math" style="font-size:34px">½ ≤ (½)³ = <span class="mk" data-s="2" data-fx="mark" data-w="घन है एक बटा आठ">⅛</span> ? &nbsp;<span data-s="2" data-w="से बड़ा है" data-fx="pop" style="display:inline-block">½ &gt; ⅛ ✗</span></td><td><span class="chip r" data-s="2" data-w="रिफ़्लेक्सिव नहीं" data-fx="pop">✗ not reflexive</span></td></tr>
+  <tr data-s="3"><td>Symmetric</td><td class="math" style="font-size:34px">(1, 2) and (2, 1)</td><td class="math" style="font-size:34px"><span data-s="3" data-w="आठ से छोटा" data-fx="pop" style="display:inline-block">1 ≤ 2³ = 8 ✓</span> &nbsp; <span data-s="3" data-w="एक से छोटा नहीं" data-fx="pop" style="display:inline-block">2 ≤ 1³ = 1 ✗</span></td><td><span class="chip r" data-s="3" data-w="तो सिमेट्रिक नहीं" data-fx="pop">✗ not symmetric</span></td></tr>
+  <tr data-s="4"><td>Transitive</td><td class="math" style="font-size:34px">(3, 3/2)</td><td class="math" style="font-size:34px">3 ≤ (3/2)³ = <span class="mk" data-s="4" data-fx="mark" data-w="सत्ताईस बटा आठ">27/8 = 3.375</span> ✓</td><td><span class="chip g" data-s="4" data-w="यह जोड़ा आर में है" data-fx="pop">∈ R</span></td></tr>
+  <tr data-s="5"><td></td><td class="math" style="font-size:34px">(3/2, 6/5)</td><td class="math" style="font-size:34px">3/2 ≤ (6/5)³ = <span class="mk" data-s="5" data-fx="mark" data-w="एक दशमलव सात दो आठ">1.728</span> ✓</td><td><span class="chip g" data-s="5" data-w="यह भी आर में" data-fx="pop">∈ R</span></td></tr>
+  <tr data-s="6"><td></td><td class="math" style="font-size:34px">(3, 6/5)</td><td class="math" style="font-size:34px"><span class="mk" data-s="6" data-fx="mark" data-w="तीन, एक दशमलव">3 ≤ 1.728</span> ✗</td><td><span class="chip r" data-s="6" data-w="ट्रांज़िटिव भी नहीं" data-fx="pop">✗ not transitive</span></td></tr>
+ </table>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Maths mock papers — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Relations and Functions · <b>Class 12 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Equivalence</span>On <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से बारह">A = {x ∈ Z : 0 ≤ x ≤ 12}</span>, R = {(a, b) : <span class="mk" data-s="0" data-fx="mark" data-w="चार का गुणज">|a − b| is a multiple of 4</span>}. Show that R is an <span class="mk" data-s="1" data-fx="mark" data-w="इक्विवेलेंस रिलेशन">equivalence relation</span> and find the set of <span class="mk" data-s="1" data-fx="mark" data-w="एक से जुड़े">all elements related to 1</span>.</div>
+ <div class="sol" style="margin-top:26px;font-size:33px">
+  <div class="line" data-s="2"><b style="color:var(--gold)">Reflexive:</b> <span class="math" style="font-size:36px">|a − a| = <span class="mk" data-s="2" data-fx="mark" data-w="चार गुणा शून्य">0 = 4 × 0</span></span> ⇒ <span data-s="2" data-w="हर ए के लिए" data-fx="pop" style="display:inline-block">(a, a) ∈ R for every a ✓</span></div>
+  <div class="line" data-s="3"><b style="color:var(--gold)">Symmetric:</b> <span class="math" style="font-size:36px"><span class="mk" data-s="3" data-fx="mark" data-w="मॉड्यूलस चार-के है">|a − b| = 4k</span> ⇒ <span class="mk" data-s="3" data-fx="mark" data-w="बी माइनस ए का मॉड्यूलस भी">|b − a| = |a − b| = 4k</span></span> ⇒ <span data-s="3" data-w="बी-ए भी" data-fx="pop" style="display:inline-block">(b, a) ∈ R ✓</span></div>
+  <div class="line" data-s="4"><b style="color:var(--gold)">Transitive:</b> <span class="math" style="font-size:36px">a − b = ±4k, b − c = ±4m ⇒ <span class="mk" data-s="4" data-fx="mark" data-w="प्लस बी माइनस सी">a − c = (a − b) + (b − c)</span> = <span class="mk" data-s="4" data-fx="mark" data-w="जोड़ भी चार">4(±k ± m)</span></span> ✓</div>
+  <div class="res" data-s="5" style="margin-top:14px;font-size:38px">⇒ R is an <span class="glw" data-s="5" data-w="इक्विवेलेंस रिलेशन है" data-fx="glow" style="padding:2px 12px;border-radius:10px">equivalence relation</span></div>
+  <div data-s="6" data-w="एक से जुड़े" style="margin-top:22px;display:flex;align-items:center;gap:8px">
+   <span style="font:600 28px Poppins;color:var(--mute);margin-right:10px" data-s="6" data-w="शून्य, चार या आठ" data-fx="pop">|b − 1| = 0, 4, 8</span><span data-s="6" data-w="बारह पर" data-fx="pop" style="font:600 24px Poppins;color:var(--mute);margin-right:10px;display:inline-block">(12 ⇒ b = 13 ∉ A)</span>
+   <div class="o e" style="width:58px;height:58px;font-size:28px">0</div><div class="o e glw" data-s="6" data-w="है एक" data-fx="glow" style="width:58px;height:58px;font-size:28px">1</div><div class="o e" style="width:58px;height:58px;font-size:28px">2</div><div class="o e" style="width:58px;height:58px;font-size:28px">3</div><div class="o e" style="width:58px;height:58px;font-size:28px">4</div><div class="o e glw" data-s="6" data-w="पाँच और" data-fx="glow" style="width:58px;height:58px;font-size:28px">5</div><div class="o e" style="width:58px;height:58px;font-size:28px">6</div><div class="o e" style="width:58px;height:58px;font-size:28px">7</div><div class="o e" style="width:58px;height:58px;font-size:28px">8</div><div class="o e glw" data-s="6" data-w="और नौ" data-fx="glow" style="width:58px;height:58px;font-size:28px">9</div><div class="o e" style="width:58px;height:58px;font-size:28px">10</div><div class="o e" style="width:58px;height:58px;font-size:28px">11</div><div class="o e" style="width:58px;height:58px;font-size:28px">12</div>
+   <span class="ans" data-s="6" data-w="और नौ" data-fx="pop" style="margin:0 0 0 18px;font-size:38px">{1, 5, 9}</span>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Relations and Functions · <b>Class 12 Maths</b></span><span>Question <b>4</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Functions</span>Show that <b class="mk" data-s="0" data-fx="mark" data-w="एक्स स्क्वेयर, आर से आर">f : ℝ → ℝ, f(x) = x²</b> is <span class="mk" data-s="0" data-fx="mark" data-w="न वन-वन है, न ऑनटो">neither one-one nor onto</span>.</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Your counter-examples?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Think of one counter-example for each part first</div>
+ <div style="display:flex;gap:40px;margin-top:30px;align-items:center">
+  <div style="flex:1.25;font-size:33px">
+   <div class="line" data-s="2"><b style="color:var(--gold)">Not one-one:</b> <span class="math" style="font-size:38px"><span class="mk" data-s="2" data-fx="mark" data-w="माइनस एक बराबर एक">f(−1) = 1</span> = <span class="mk" data-s="2" data-fx="mark" data-w="प्लस एक भी बराबर एक">f(1)</span></span>, but −1 ≠ 1<br><span class="chip y" data-s="2" data-w="एक ही आउटपुट" data-fx="pop">two inputs → one output</span></div>
+   <div class="line" data-s="3" style="margin-top:22px"><b style="color:var(--gold)">Not onto:</b> <span class="mk" data-s="3" data-fx="mark" data-w="को-डोमेन में माइनस एक">−1 ∈ co-domain ℝ</span>, but <span class="math" style="font-size:38px">x² = −1</span> has <span class="mk" data-s="3" data-fx="mark" data-w="कोई वास्तविक हल नहीं">no real root</span><br><span class="chip r" data-s="3" data-w="प्री-इमेज नहीं" data-fx="pop">−1 has no pre-image</span></div>
+   <div class="line" data-s="4" style="margin-top:22px">Range = <span class="mk math" style="font-size:38px" data-s="4" data-fx="mark" data-w="शून्य से अनंत">[0, ∞)</span> ≠ <span class="mk" data-s="4" data-fx="mark" data-w="को-डोमेन आर के बराबर नहीं">ℝ (co-domain)</span></div>
+   <div class="callout" data-s="4" data-w="नेचुरल नंबर्स" data-fx="pop">⚠ On N, x² is one-one — <span class="mk" data-s="4" data-fx="mark" data-w="डोमेन हमेशा">always check the domain</span></div>
+  </div>
+  <svg viewBox="0 0 520 470" style="flex:1;max-width:620px">
+   <g stroke="#6f86a8" stroke-width="3"><line x1="20" y1="330" x2="500" y2="330"/><line x1="260" y1="20" x2="260" y2="460"/></g>
+   <path d="M90,50 Q260,610 430,50" fill="none" stroke="#a77bff" stroke-width="7"/>
+   <text x="175" y="110" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="32" fill="#c9b5ff">y = x²</text>
+   <g data-s="2" data-w="माइनस एक बराबर एक">
+    <line x1="40" y1="250" x2="480" y2="250" stroke="#f2b544" stroke-width="4" stroke-dasharray="12 8"/>
+    <circle cx="169" cy="250" r="12" fill="#f2b544"/><circle cx="351" cy="250" r="12" fill="#f2b544"/>
+    <text x="169" y="372" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="28" fill="#ffd27a">−1</text><text x="351" y="372" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="28" fill="#ffd27a">1</text>
+    <text x="478" y="238" text-anchor="end" font-family="Poppins" font-weight="700" font-size="28" fill="#ffd27a">y = 1</text>
+   </g>
+   <g data-s="3" data-w="कोई वास्तविक हल नहीं">
+    <line x1="40" y1="410" x2="480" y2="410" stroke="#e0645c" stroke-width="4" stroke-dasharray="12 8"/>
+    <text x="275" y="448" font-family="Poppins" font-weight="700" font-size="26" fill="#ffaaa4">y = −1 never hit</text>
+   </g>
+  </svg>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Relations and Functions · <b>Class 12 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Bijection</span>Let <span class="mk" data-s="0" data-fx="mark" data-w="आर माइनस तीन">A = ℝ − {3}</span> and <span class="mk" data-s="0" data-fx="mark" data-w="आर माइनस एक">B = ℝ − {1}</span>. Show that <b class="mk" data-s="1" data-fx="mark" data-w="बटा एक्स माइनस तीन">f : A → B, f(x) = (x − 2)/(x − 3)</b> is <span class="mk" data-s="1" data-fx="mark" data-w="वन-वन भी है और ऑनटो भी">one-one and onto</span>.</div>
+ <div class="cols" style="margin-top:28px">
+  <div class="col" data-s="2"><h3>One-one</h3>
+   <div class="math" style="font-size:32px;line-height:1.6">
+    <div><span class="mk" data-s="2" data-fx="mark" data-w="बराबर एफ़ ऑफ़ एक्स-टू">f(x₁) = f(x₂)</span> ⇒ <span data-s="2" data-w="क्रॉस-मल्टिप्लाई" data-fx="pop" style="display:inline-block">(x₁ − 2)(x₂ − 3) = (x₂ − 2)(x₁ − 3)</span></div>
+    <div data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="एक्स-वन एक्स-टू और छह">x₁x₂</span> − 3x₁ − 2x₂ <span class="mk" data-s="3" data-fx="mark" data-w="और छह">+ 6</span> = <span class="mk" data-s="3" data-fx="mark" data-w="एक्स-वन एक्स-टू और छह">x₁x₂</span> − 3x₂ − 2x₁ <span class="mk" data-s="3" data-fx="mark" data-w="और छह">+ 6</span></div>
+    <div data-s="3" data-w="बचता है">⇒ <span class="mk" data-s="3" data-fx="mark" data-w="बचता है माइनस तीन">−3x₁ − 2x₂</span> = <span class="mk" data-s="3" data-fx="mark" data-w="बराबर माइनस तीन एक्स-टू">−3x₂ − 2x₁</span></div>
+    <div data-s="4">⇒ −x₁ = −x₂ ⇒ <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="एक्स-वन बराबर एक्स-टू">x₁ = x₂</b></div>
+   </div>
+   <span class="chip g glw" data-s="4" data-w="तो एफ़ वन-वन है" data-fx="glow">one-one ✓</span>
+  </div>
+  <div class="col" data-s="5"><h3>Onto</h3>
+   <div class="math" style="font-size:32px;line-height:1.6">
+    <div><span class="mk" data-s="5" data-fx="mark" data-w="कोई भी वाई">y ∈ B</span>: y = (x − 2)/(x − 3) ⇒ <span data-s="5" data-w="एक्स के लिए हल" data-fx="pop" style="display:inline-block">xy − 3y = x − 2</span></div>
+    <div data-s="6">⇒ <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="तीन वाई माइनस दो">x = (3y − 2)/(y − 1)</b> <span data-s="6" data-w="परिभाषित" data-fx="pop" style="display:inline-block;font-size:28px;font-family:Inter">(y ≠ 1, so defined)</span></div>
+    <div data-s="7" style="font-family:Inter;font-size:30px;color:#ffc9c4"><span class="mk" data-s="7" data-fx="mark" data-w="डोमेन ए में है">Is x ∈ A?</span> <span data-s="8" data-w="अगर एक्स तीन" data-fx="pop" style="display:inline-block">If x = 3: 3y − 2 = 3y − 3 ⇒ <span class="mk" data-s="8" data-fx="mark" data-w="माइनस दो बराबर माइनस तीन">−2 = −3</span> ✗ ⇒ x ≠ 3</span></div>
+    <div data-s="9">f(x) = <span class="mk" data-s="9" data-fx="mark" data-w="वाई ही आता है">y</span> ✓ every y has a pre-image</div>
+   </div>
+   <span class="chip g glw" data-s="9" data-w="तो एफ़ ऑनटो है" data-fx="glow">onto ✓</span>
+  </div>
+ </div>
+ <div class="ans" data-s="9" data-w="बाइजेक्टिव" data-fx="pop" style="align-self:flex-start">f is one-one and onto ⇒ <span class="glw" data-s="9" data-w="बाइजेक्टिव" data-fx="glow" style="padding:2px 12px;border-radius:10px">bijective</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Relations and Functions · <b>Class 12 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Proving with one example</h4><div class="w" data-s="1" data-w="एक-एक आर में">(1, 1) ∈ R, so R is reflexive</div><div class="c" data-s="1" data-w="हर एलिमेंट" data-fx="pop">Show (a, a) ∈ R for <u>every</u> a ∈ A — one example only disproves</div></div>
+  <div class="m" data-s="2"><h4>Onto: <span class="mk" data-s="2" data-fx="mark" data-w="डोमेन भूलना">forgetting the domain</span></h4><div class="w" data-s="2" data-w="दो एक्स में">f(x) = 2x on N is onto: x = y/2</div><div class="c" data-s="2" data-w="एक्स आधा" data-fx="pop">y = 1 ⇒ x = <span class="mk" data-s="2" data-fx="mark" data-w="जो एन में नहीं">½ ∉ N</span> → not onto</div></div>
+  <div class="m" data-s="3"><h4>Transitive with <span class="mk" data-s="3" data-fx="mark" data-w="चेन बनती ही नहीं">no chain</span></h4><div class="w" data-s="3" data-w="ट्रांज़िटिव नहीं कह">R = {(1, 2)} on {1, 2, 3} is not transitive</div><div class="c" data-s="3" data-w="सिर्फ़ एक-दो वाला" data-fx="pop">No (a, b), (b, c) to chain ⇒ R <span class="mk" data-s="3" data-fx="mark" data-w="टूटती ही नहीं">is transitive</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in an <span class="mk" data-s="2" data-fx="mark" data-w="इक्विवेलेंस रिलेशन में">equivalence-relation proof</span>, write <span class="mk" data-s="2" data-fx="mark" data-w="अलग हेडिंग">Reflexive · Symmetric · Transitive as 3 separate headings</span> — each part carries its own <span class="mk" data-s="2" data-fx="mark" data-w="स्टेप मार्क्स">step marks</span></div>
+  <p data-s="2" data-w="मेहनत करते रहिए" data-fx="pop" style="display:block;margin-top:30px">Keep working hard — all the best! 💪</p>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
