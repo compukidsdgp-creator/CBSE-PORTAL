@@ -1,0 +1,58 @@
+name: Long-video topic finder
+
+# Ranks CBSE chapters and subject searches for long videos by YouTube demand in the last 6 months
+# (longvid_topics.py). Daily just after the YouTube quota resets; ~60 topics a run, a full cycle in ~5 days.
+# Then the research engine (fill) tops up the long-video ready pool to 40 waiting topics, each with its SEO pack.
+on:
+  schedule:
+    - cron: "37 8 * * *"        # 14:07 IST
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "topics to check this run"
+        default: "60"
+permissions:
+  contents: write
+concurrency:
+  group: longvid-topics
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install --quiet google-auth requests
+      - name: Measure
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_MANAGE_REFRESH_TOKEN: ${{ secrets.YT_MANAGE_REFRESH_TOKEN }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_PROPERTY: ${{ vars.GSC_PROPERTY }}
+        run: |
+          python3 longvid_topics.py run --limit "${{ github.event.inputs.limit || '60' }}"
+          python3 longvid_topics.py report --top 15
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seo/youtube/topics.json seo/youtube/topics_report.md
+          git diff --cached --quiet || git commit -q -m "longvid: topic demand update [skip ci]"
+          # research engine: top up the ready pool on top of the newest plan.json (video builds claim topics in it)
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase origin main || { git rebase --abort; sleep 5; continue; }
+            python3 longvid_topics.py fill --target 40
+            git add longvid/plan.json
+            made=0; git diff --cached --quiet || { git commit -q -m "longvid: research engine tops up the ready pool [skip ci]"; made=1; }
+            git push -q && break
+            [ "$made" = 1 ] && git reset -q --hard HEAD~1
+            sleep 5
+          done
