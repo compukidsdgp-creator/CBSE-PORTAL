@@ -1,0 +1,248 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.rg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 10px;line-height:1}.rg small{font:500 24px Inter;color:#c9d6ea;padding:0 6px 4px}.rg i{font-style:normal;font-size:46px;line-height:.7}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">6</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from this one unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">R–X + alc. KOH → alcohol</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">alc. KOH → alkene ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">Cl on the ring is activating</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">deactivating, yet o/p directing ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">R–X + AgNO₂ → R–O–N=O</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">AgNO₂ → R–NO₂ ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="एस-एन-वन">SN1</span><span data-s="1" data-w="एस-एन-टू">SN2</span><span data-s="1" data-w="क्लोरोबेंज़ीन">Chlorobenzene</span><span data-s="1" data-w="कन्वर्ज़न">Conversions</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Chemistry · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Haloalkanes and<br>Haloarenes</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <polygon points="220,130 320,188 320,304 220,362 120,304 120,188" fill="none" stroke="#f2b544" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="220" cy="246" r="62" fill="none" stroke="#f2b544" stroke-width="6" opacity=".8"/>
+  <line x1="320" y1="188" x2="392" y2="146" stroke="#f2b544" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="420" cy="128" r="46" fill="#4fbf8a"/><text x="420" y="144" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="44" fill="#0c1d33">Cl</text>
+  <circle cx="110" cy="440" r="44" fill="#6aa8ff"/><text x="110" y="454" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#0c1d33">Nu⁻</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Haloalkanes and Haloarenes · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Reason</span>Haloalkanes react with <b class="mk" data-s="0" data-fx="mark" data-w="पोटैशियम सायनाइड">KCN</b> to form <span class="mk" data-s="0" data-fx="mark" data-w="ऐल्किल सायनाइड">alkyl cyanides</span> as the main product, while <b class="mk" data-s="0" data-fx="mark" data-w="सिल्वर सायनाइड">AgCN</b> forms <span class="mk" data-s="0" data-fx="mark" data-w="आइसोसायनाइड">isocyanides</span>. Explain.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write the reason yourself first</div>
+ <div class="sol">
+  <div class="key" data-s="2">CN⁻ is an <b class="mk" data-s="2" data-fx="mark" data-w="ऐम्बिडेंट">ambident nucleophile</b>: <span style="font-family:'DejaVu Sans'">⁻</span>:C≡N: can attack through <span class="mk" data-s="2" data-fx="mark" data-w="कार्बन से भी">carbon</span> or through <span class="mk" data-s="2" data-fx="mark" data-w="नाइट्रोजन से भी">nitrogen</span>.</div>
+  <div class="cols">
+   <div class="col" data-s="3"><h3>KCN <span class="flab s" data-s="3" data-w="आयनिक" data-fx="pop">IONIC</span></h3>
+    <div style="font-size:32px">K⁺ + <span class="mk" data-s="3" data-fx="mark" data-w="मुक्त रहता">free CN⁻</span> → attack via <b style="color:var(--gold);display:inline-block" data-s="3" data-w="कार्बन से होता" data-fx="pop">C</b></div>
+    <div style="font-size:30px;margin-top:10px;color:#c9d6ea" data-s="4" data-w="ज़्यादा स्थायी" data-fx="pop">C–C bond is more stable than C–N</div>
+    <div class="res math" data-s="4" style="margin-top:14px">R–X + KCN → <span class="mk" data-s="4" data-fx="mark" data-w="आर-सी-एन">R–C≡N</span></div>
+    <span class="chip g glw" data-s="4" data-w="ऐल्किल सायनाइड, आर" data-fx="glow">alkyl cyanide (nitrile)</span>
+   </div>
+   <div class="col" data-s="5"><h3>AgCN <span class="flab w" data-s="5" data-w="सहसंयोजक" data-fx="pop">COVALENT</span></h3>
+    <div style="font-size:32px">Ag–C≡N: — C is <span class="mk" data-s="5" data-fx="mark" data-w="सिल्वर से जुड़ा">bonded to Ag</span>, only <b style="color:var(--gold);display:inline-block" data-s="5" data-w="लोन पेयर" data-fx="pop">N lone pair</b> is free</div>
+    <div class="res math" data-s="6" style="margin-top:14px">R–X + AgCN → <span class="mk" data-s="6" data-fx="mark" data-w="आर-एन-सी">R–N⁺≡C⁻</span></div>
+    <span class="chip g glw" data-s="6" data-w="आइसोसायनाइड, आर" data-fx="glow">isocyanide</span>
+   </div>
+  </div>
+  <div class="callout" data-s="6" data-w="अभिकर्मक बदलते" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">Same CN⁻ ion — change the reagent, the product changes</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Haloalkanes and Haloarenes · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Mechanism</span>Distinguish between <b class="mk" data-s="0" data-fx="mark" data-w="एस-एन-वन और">S<sub>N</sub>1 and S<sub>N</sub>2</b> reactions. Which of <span class="mk" data-s="0" data-fx="mark" data-w="वन-ब्रोमोब्यूटेन">1-bromobutane</span> and <span class="mk" data-s="0" data-fx="mark" data-w="टू-ब्रोमो-टू-मेथिलप्रोपेन">2-bromo-2-methylpropane</span> reacts faster by each mechanism?</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: which path does a <span class="mk" data-s="1" data-fx="mark" data-w="टर्शियरी हैलाइड">3° halide</span> prefer — and <span class="mk" data-s="1" data-fx="mark" data-w="और क्यों">why</span>?</div>
+ <table style="margin-top:20px">
+  <tr data-s="2"><th></th><th>S<sub>N</sub>2</th><th>S<sub>N</sub>1</th></tr>
+  <tr data-s="2" data-d=".3"><td>Steps</td><td data-s="2" data-w="एक ही चरण" data-fx="pop">One step · <span class="mk" data-s="2" data-fx="mark" data-w="उल्टी तरफ़">back-side attack</span></td><td data-s="3" data-w="दो चरणों" data-fx="pop">Two steps · <span class="mk" data-s="3" data-fx="mark" data-w="धीमा">slow step</span> → <span class="mk" data-s="3" data-fx="mark" data-w="कार्बोकैटायन बनता">carbocation</span></td></tr>
+  <tr data-s="2" data-w="रेट, आर-एक्स"><td>Rate law</td><td class="big" data-s="2" data-w="सेकंड ऑर्डर" data-fx="pop">k[RX][Nu⁻] · 2nd order</td><td class="big"><span data-s="3" data-w="सिर्फ़ आर-एक्स" data-fx="pop" style="display:inline-block">k[RX]</span> · <span data-s="3" data-w="फ़र्स्ट ऑर्डर" data-fx="pop" style="display:inline-block">1st order</span></td></tr>
+  <tr data-s="4"><td>Stereo</td><td data-s="4" data-w="इनवर्ज़न" data-fx="pop">Inversion (Walden)</td><td data-s="4" data-w="रेसेमिक" data-fx="pop">Racemisation</td></tr>
+  <tr data-s="5"><td>Reactivity</td><td data-s="5" data-w="कम भीड़" data-fx="pop">CH₃X &gt; 1° &gt; 2° &gt; 3°</td><td data-s="6" data-w="स्थायी कार्बोकैटायन" data-fx="pop">3° &gt; 2° &gt; 1° &gt; CH₃X</td></tr>
+  <tr data-s="5" data-d=".5"><td>Faster here</td><td><span class="chip g glw" data-s="5" data-w="तेज़ है — वन" data-fx="glow">1-bromobutane</span></td><td><span class="chip g glw" data-s="6" data-w="तेज़ है — टू" data-fx="glow">2-bromo-2-methylpropane</span></td></tr>
+ </table>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Chemistry mock papers — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Haloalkanes and Haloarenes · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Reason</span>Why is <b class="mk" data-s="0" data-fx="mark" data-w="क्लोरोबेंज़ीन, क्लोरोमेथेन">chlorobenzene much less reactive than chloromethane</b> towards nucleophilic substitution? Why does an <span class="mk" data-s="0" data-fx="mark" data-w="पैरा पर नाइट्रो">–NO₂ group at the para position</span> increase its reactivity?</div>
+ <div class="cols" style="margin-top:30px">
+  <div class="col" data-s="1"><h3><span style="color:var(--gold)">1</span> Resonance</h3>
+   <div style="font-size:30px">Cl lone pair <span class="mk" data-s="1" data-fx="mark" data-w="रिंग में फैल">delocalised into the ring</span></div>
+   <span class="chip y" data-s="1" data-w="आंशिक द्विबंध" data-fx="pop">C–Cl partial double bond</span>
+  </div>
+  <div class="col" data-s="2"><h3><span style="color:var(--gold)">2</span> <span class="mk" data-s="2" data-fx="mark" data-w="हाइब्रिडाइज़्ड">sp² carbon</span></h3>
+   <div style="font-size:30px"><span class="mk" data-s="2" data-fx="mark" data-w="एस-गुण">more s-character</span> → <span class="mk" data-s="2" data-fx="mark" data-w="छोटा और मज़बूत">shorter, stronger bond</span></div>
+   <span class="chip y" data-s="2" data-w="एक सौ उनहत्तर" data-fx="pop">169 pm</span><span class="chip" data-s="2" data-w="एक सौ सतहत्तर" data-fx="pop">vs 177 pm in R–Cl</span>
+  </div>
+  <div class="col" data-s="3"><h3><span style="color:var(--gold)">3</span> No S<sub>N</sub>1 / S<sub>N</sub>2</h3>
+   <div style="font-size:30px"><span class="mk" data-s="3" data-fx="mark" data-w="फ़िनाइल कैटायन">C₆H₅⁺ not stabilised</span> → <span data-s="3" data-w="रास्ता बंद" data-fx="pop" style="display:inline-block;color:#ffaaa4">no S<sub>N</sub>1</span></div>
+   <div style="font-size:30px;margin-top:6px" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="दूर धकेलती">ring repels Nu⁻</span>, <span class="mk" data-s="4" data-fx="mark" data-w="पीछे से हमला">no back-side attack</span> → <span data-s="4" data-w="एस-एन-टू भी नहीं" data-fx="pop" style="display:inline-block;color:#ffaaa4">no S<sub>N</sub>2</span></div>
+  </div>
+ </div>
+ <div class="key" data-s="5" style="margin-top:30px"><b>p-NO₂</b> <span class="mk" data-s="5" data-fx="mark" data-w="इलेक्ट्रॉन खींचता">withdraws electrons</span> and takes the <span class="mk" data-s="5" data-fx="mark" data-w="ऋण आवेश">negative charge of the carbanion</span> onto its O atoms by resonance → <b class="mk" data-s="5" data-fx="mark" data-w="मध्यवर्ती स्थायी">intermediate stabilised, faster reaction</b></div>
+ <div class="callout" data-s="6" data-fx="pop">⚠ <span class="mk" data-s="6" data-fx="mark" data-w="मेटा पर">m-NO₂ cannot do this</span> — effect only at <span class="mk" data-s="6" data-fx="mark" data-w="ऑर्थो और पैरा">ortho / para</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Haloalkanes and Haloarenes · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Products</span>Write the main product and name the reaction:<br>(i) <span class="mk" data-s="0" data-fx="mark" data-w="टू-ब्रोमोब्यूटेन">2-bromobutane</span> + <span class="mk" data-s="0" data-fx="mark" data-w="ऐल्कोहॉलिक के-ओ-एच">alcoholic KOH</span> &nbsp; (ii) <span class="mk" data-s="1" data-fx="mark" data-w="क्लोरोबेंज़ीन और मेथिल">C₆H₅Cl + CH₃Cl</span> + Na, dry ether &nbsp; (iii) <span class="mk" data-s="1" data-fx="mark" data-w="मेथिल ब्रोमाइड">CH₃Br</span> + Mg, dry ether, then <span class="mk" data-s="1" data-fx="mark" data-w="फिर पानी">H₂O</span></div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your answers?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Stop — write all three products first</div>
+ <table style="margin-top:26px">
+  <tr data-s="3"><th></th><th>Product</th><th>Reaction</th></tr>
+  <tr data-s="3" data-d=".3"><td>(i)</td><td><span data-s="4" data-w="ब्यूट-टू-ईन मुख्य" data-fx="pop" class="chip g glw">CH₃CH=CHCH₃ but-2-ene (major)</span> <span data-s="4" data-w="ब्यूट-वन-ईन गौण" data-fx="pop" class="chip">but-1-ene (minor)</span></td><td data-s="3" data-w="निकाल देता" data-fx="pop"><span class="mk" data-s="3" data-fx="mark" data-w="डीहाइड्रोहैलोजनेशन">Dehydrohalogenation</span> <span data-s="3" data-w="बीटा-एलिमिनेशन" data-fx="pop" style="display:inline-block">(β-elimination)</span> · <span class="mk" data-s="4" data-fx="mark" data-w="सेत्ज़ेफ़">Saytzeff rule</span></td></tr>
+  <tr data-s="5"><td>(ii)</td><td class="big" data-s="5" data-w="टॉलूईन" data-fx="pop">C₆H₅CH₃ (toluene) + 2NaCl</td><td data-s="5" data-w="वुर्त्ज़-फ़िटिग" data-fx="pop">Wurtz–Fittig</td></tr>
+  <tr data-s="6"><td>(iii)</td><td class="big"><span data-s="6" data-w="मेथिल मैग्नीशियम" data-fx="pop" style="display:inline-block">CH₃MgBr</span> → <span data-s="6" data-w="मेथेन दे" data-fx="pop" style="display:inline-block">CH₄ + Mg(OH)Br</span></td><td data-s="6" data-w="ग्रिन्यार्ड" data-fx="pop">Grignard reagent formation, then hydrolysis</td></tr>
+ </table>
+ <div class="callout" data-s="6" data-w="सूखा होना" data-fx="pop">⚠ Always write “dry ether” — water destroys RMgX</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Haloalkanes and Haloarenes · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Conversions</span>How will you convert: (a) <b class="mk" data-s="0" data-fx="mark" data-w="बेंज़ीन से फ़ोर">benzene to 4-bromonitrobenzene</b> &nbsp; (b) <b class="mk" data-s="0" data-fx="mark" data-w="प्रोपीन से">propene to propan-1-ol</b>?</div>
+ <div class="sol" style="margin-top:30px">
+  <div class="line math" data-s="1">(a) C₆H₆ <span class="rg mk" data-s="1" data-fx="mark" data-w="ब्रोमीन और फ़ेरिक"><small>Br₂ / FeBr₃</small><i>⟶</i></span> C₆H₅Br <span data-s="2"><span class="rg mk" data-s="2" data-fx="mark" data-w="सांद्र नाइट्रिक"><small>conc. HNO₃ + conc. H₂SO₄</small><i>⟶</i></span> <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="मुख्य उत्पाद फ़ोर">4-bromonitrobenzene (major)</b></span></div>
+  <div data-s="1"><span class="chip y" data-s="1" data-w="ऑर्थो-पैरा डायरेक्टर" data-fx="pop">Br: o/p director → brominate first</span></div>
+  <div class="callout" data-s="3" data-fx="pop">⚠ Nitrate first → <span class="mk" data-s="3" data-fx="mark" data-w="मेटा डायरेक्टर">–NO₂ is meta directing</span> → <span class="mk" data-s="3" data-fx="mark" data-w="नंबर कटेंगे">3-bromonitrobenzene ✗</span></div>
+  <div class="line math" data-s="4" style="margin-top:30px">(b) CH₃CH=CH₂ <span class="rg mk" data-s="4" data-fx="mark" data-w="पेरॉक्साइड के साथ"><small>HBr / peroxide</small><i>⟶</i></span> <span class="mk" data-s="4" data-fx="mark" data-w="वन-ब्रोमोप्रोपेन">CH₃CH₂CH₂Br</span> <span data-s="5"><span class="rg mk" data-s="5" data-fx="mark" data-w="जलीय के-ओ-एच"><small>aq. KOH</small><i>⟶</i></span> <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="मिल गया">CH₃CH₂CH₂OH</b></span></div>
+  <div data-s="4"><span class="chip" data-s="4" data-w="उलट" data-fx="pop">anti-Markovnikov (peroxide effect)</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Haloalkanes and Haloarenes · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Aqueous vs alcoholic KOH</h4><div class="w" data-s="1" data-w="ऐल्कोहॉल लिखना">R–X + alc. KOH → alcohol</div><div class="c" data-s="1" data-w="प्रतिस्थापन करके" data-fx="pop">aq. KOH → alcohol (substitution)</div><div class="c" data-s="1" data-w="एलिमिनेशन करके" data-fx="pop" style="margin-top:10px">alc. KOH → alkene (elimination)</div></div>
+  <div class="m" data-s="2"><h4>Halogen on the ring</h4><div class="w" data-s="2" data-w="एक्टिवेटिंग कहना">Cl is activating (o/p director)</div><div class="c" data-s="2" data-w="डीएक्टिवेटिंग है" data-fx="pop"><span class="mk" data-s="2" data-fx="mark" data-w="डीएक्टिवेटिंग है">deactivating (–I)</span>, yet <span class="mk" data-s="2" data-fx="mark" data-w="फिर भी">ortho/para directing (+R)</span></div></div>
+  <div class="m" data-s="3"><h4>KNO₂ vs AgNO₂</h4><div class="w" data-s="3" data-w="नाइट्राइट लिखना">R–X + AgNO₂ → R–O–N=O</div><div class="c" data-s="3" data-w="ऐल्किल नाइट्राइट बनता" data-fx="pop">KNO₂ → R–O–N=O (alkyl nitrite)</div><div class="c" data-s="3" data-w="नाइट्रोऐल्केन" data-fx="pop" style="margin-top:10px">AgNO₂ → R–NO₂ (nitroalkane)</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0"><span class="mk" data-s="0" data-fx="mark" data-w="अपना स्कोर">Your score:</span> <i data-s="0" data-w="कितने सही" data-fx="pop" style="display:inline-block">__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> first check <span class="mk" data-s="2" data-fx="mark" data-w="प्राइमरी है या टर्शियरी">1° or 3° halide</span>, then give the reason — <span class="mk" data-s="2" data-fx="mark" data-w="भीड़">crowding (S<sub>N</sub>2)</span> or <span class="mk" data-s="2" data-fx="mark" data-w="कार्बोकैटायन की स्थिरता">carbocation stability (S<sub>N</sub>1)</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Chemistry playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
