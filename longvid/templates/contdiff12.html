@@ -1,0 +1,244 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;line-height:1.18}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 8px 2px}.fr>span:last-child{padding:2px 8px 0}
+.ig{display:inline-flex;align-items:center;font-size:1.35em}.lm{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.5em;line-height:1.05;margin-left:3px;height:2.3em}
+.scene>.ans{align-self:flex-start}
+.pw{display:inline-flex;align-items:center;vertical-align:middle;margin:0 8px}.pw .br{font:300 150px/1 'Latin Modern Roman',Lora,serif;margin-right:10px}
+.pw table{width:auto;margin:0;font-size:33px}.pw td{padding:2px 16px;border:none}
+.chk td{font-family:'Latin Modern Roman',Lora,serif;font-size:36px}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">35</span><span class="t" data-s="0" data-d=".4">marks: the Calculus unit<br>this chapter opens it</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w math" style="font-size:34px">d/dx xˣ = x · xˣ⁻¹</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop"><span class="math" style="font-size:36px">= xˣ(1 + log x)</span> ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w math" style="font-size:34px">d/dx sin(x²) = cos(x²)</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop"><span class="math" style="font-size:36px">= 2x cos(x²)</span> ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">|x| continuous at 0 ⇒ differentiable</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">not differentiable at 0 ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="कंटिन्यूटी" data-fx="pop">Continuity</span><span data-s="1" data-w="लॉग" data-fx="pop">Log differentiation</span><span data-s="1" data-w="पैरामीट्रिक" data-fx="pop">Parametric</span><span data-s="1" data-w="इम्प्लिसिट" data-fx="pop">Implicit</span><span data-s="1" data-w="सेकंड डेरिवेटिव" data-fx="pop">Second derivative</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Continuity and<br>Differentiability</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:300px">
+  <g stroke="#c9d6ea" stroke-width="5" stroke-linecap="round"><line x1="30" y1="430" x2="500" y2="430"/><line x1="260" y1="490" x2="260" y2="40"/></g>
+  <path d="M60,230 L260,430 L460,230" fill="none" stroke="#a77bff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#f2b544" stroke-width="4" stroke-dasharray="12 9"><line x1="170" y1="490" x2="390" y2="270"/><line x1="350" y1="490" x2="130" y2="270"/></g>
+  <circle cx="260" cy="430" r="16" fill="#f2b544"/>
+  <text x="260" y="140" text-anchor="middle" font-family="Latin Modern Roman,Lora,serif" font-size="80" fill="#f4f1e8">y = |x|</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Continuity and Differentiability · <b>Class 12 Maths</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0;padding:20px 40px"><span class="tag">Continuity</span><span data-s="1" data-w="ए और बी" data-fx="pop" style="display:inline-block">Find <b class="mk" data-s="1" data-fx="mark" data-w="ए और बी">a and b</b> so that</span> <span class="pw math"><span>f(x) =</span><span class="br">{</span><table><tr><td class="mk" data-s="0" data-fx="mark" data-w="दो तक पाँच">5,</td><td>x ≤ 2</td></tr><tr><td class="mk" data-s="0" data-fx="mark" data-w="ए-एक्स प्लस बी">ax + b,</td><td>2 &lt; x &lt; 10</td></tr><tr><td class="mk" data-s="0" data-fx="mark" data-w="आगे इक्कीस">21,</td><td>x ≥ 10</td></tr></table></span> is a <span class="mk" data-s="1" data-fx="mark" data-w="हर जगह कंटिन्युअस">continuous function</span>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — find a and b yourself first</div>
+ <div class="sol" style="margin-top:24px">
+  <div class="key" data-s="2">Each piece is a <span class="mk" data-s="2" data-fx="mark" data-w="पॉलिनोमियल">polynomial → continuous</span>. <span class="mk" data-s="2" data-fx="mark" data-w="जोड़ वाले बिंदु">Check only the joins:</span> <b class="mk" data-s="2" data-fx="mark" data-w="एक्स बराबर दो,">x = 2</b> and <b class="mk" data-s="2" data-fx="mark" data-w="एक्स बराबर दस।">x = 10</b></div>
+  <table class="chk" style="margin-top:14px">
+   <tr data-s="3"><th>Point</th><th>LHL</th><th>RHL</th><th>f(c)</th><th>Condition</th></tr>
+   <tr data-s="3" data-d=".4"><td>x = 2</td><td data-s="3" data-w="लिमिट पाँच" data-fx="pop">5</td><td data-s="3" data-w="राइट हैंड लिमिट दो-ए" data-fx="pop">2a + b</td><td>5</td><td class="big" data-s="3" data-w="दो-ए प्लस बी बराबर पाँच" data-fx="pop">2a + b = 5</td></tr>
+   <tr data-s="4"><td>x = 10</td><td data-s="4" data-w="दस-ए प्लस बी है" data-fx="pop">10a + b</td><td data-s="4" data-w="राइट हैंड लिमिट इक्कीस" data-fx="pop">21</td><td>21</td><td class="big" data-s="4" data-w="बी बराबर इक्कीस" data-fx="pop">10a + b = 21</td></tr>
+  </table>
+  <div class="res math" data-s="5" style="margin-top:22px">Subtract: <span class="mk" data-s="5" data-fx="mark" data-w="आठ-ए बराबर सोलह">8a = 16</span> ⇒ <span class="glw" data-s="5" data-w="ए बराबर दो" data-fx="glow" style="padding:2px 12px;border-radius:10px">a = 2</span>, &nbsp;<span class="glw" data-s="5" data-w="यानी एक" data-fx="glow" style="padding:2px 12px;border-radius:10px">b = 5 − 4 = 1</span></div>
+  <div class="callout" data-s="6" data-fx="pop">✍ Write <span class="mk" data-s="6" data-fx="mark" data-w="लेफ़्ट हैंड लिमिट,">LHL</span>, <span class="mk" data-s="6" data-fx="mark" data-w="राइट हैंड लिमिट,">RHL</span> and <span class="mk" data-s="6" data-fx="mark" data-w="फ़ंक्शन का मान">f(c)</span> separately</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2" style="justify-content:flex-start;padding-top:96px">
+ <div class="bar"><span>Continuity and Differentiability · <b>Class 12 Maths</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Log differentiation</span>Find <span class="mk" data-s="0" data-fx="mark" data-w="डी-वाई बटा डी-एक्स">dy/dx</span> if &nbsp;<span class="math" style="font-size:42px">y = <span class="mk" data-s="0" data-fx="mark" data-w="साइन एक्स की घात एक्स">(sin x)ˣ</span> + <span class="mk" data-s="0" data-fx="mark" data-w="साइन इनवर्स रूट एक्स">sin⁻¹√x</span></span>, &nbsp;0 &lt; x &lt; 1</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: can you take <span class="mk" data-s="1" data-fx="mark" data-w="पूरे योग का">log of the whole sum</span> at once?</div>
+ <div class="callout" data-s="2" data-fx="pop" style="margin-top:18px;align-self:flex-start">✗ <span class="math" style="font-size:34px">log(u + v) ≠ log u + log v</span> &nbsp;→&nbsp; <span class="mk" data-s="2" data-fx="mark" data-w="यू प्लस वी">split y = u + v</span></div>
+ <div class="cols" style="margin-top:16px">
+  <div class="col" data-s="3" style="flex:1.45;padding:16px 30px"><h3 class="math" style="font-family:'Latin Modern Roman',Lora,serif">u = (sin x)ˣ</h3>
+   <div class="line math" style="font-size:34px;margin:4px 0" data-s="3" data-w="दोनों तरफ़ लॉग">log u = <span class="mk" data-s="3" data-fx="mark" data-w="एक्स गुणा लॉग साइन एक्स">x · log sin x</span></div>
+   <div class="line math" style="font-size:34px;margin:4px 0" data-s="4"><span class="fr"><span>1</span><span>u</span></span> <span class="fr"><span>du</span><span>dx</span></span> = <span class="mk" data-s="4" data-fx="mark" data-w="बराबर लॉग साइन एक्स">log sin x</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस एक्स कॉट एक्स">x · cot x</span></div>
+   <div class="line math" style="font-size:34px;margin:4px 0" data-s="5"><span class="fr"><span>du</span><span>dx</span></span> = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="गुणा, एक्स कॉट एक्स">(sin x)ˣ (x cot x + log sin x)</b></div>
+  </div>
+  <div class="col" data-s="6" style="padding:16px 30px"><h3 class="math" style="font-family:'Latin Modern Roman',Lora,serif">v = sin⁻¹√x</h3>
+   <div class="line math" style="font-size:34px;margin:4px 0"><span class="fr"><span>dv</span><span>dx</span></span> = <span class="mk" data-s="6" data-fx="mark" data-w="साइन इनवर्स का डेरिवेटिव"><span class="fr"><span>1</span><span>√(1 − x)</span></span></span> · <span class="mk" data-s="6" data-fx="mark" data-w="रूट एक्स का डेरिवेटिव"><span class="fr"><span>1</span><span>2√x</span></span></span></div>
+   <div class="line math" style="font-size:34px;margin:4px 0" data-s="6" data-w="यानी एक बटा" data-fx="pop">= <b style="color:var(--gold)"><span class="fr"><span>1</span><span>2√(x − x²)</span></span></b></div>
+  </div>
+ </div>
+ <div class="res math" data-s="7" style="margin-top:16px;font-size:38px;white-space:nowrap"><span class="glw" data-s="7" data-w="दोनों को जोड़ दीजिए" data-fx="glow" style="padding:4px 14px;border-radius:10px;display:inline-block">dy/dx = (sin x)ˣ (x cot x + log sin x) + <span class="fr"><span>1</span><span>2√(x − x²)</span></span></span></div>
+ <div class="cta" data-s="8" data-fx="pop"><span>More questions + full Maths mock papers — <span class="mk" data-s="8" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="8" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="8" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Continuity and Differentiability · <b>Class 12 Maths</b></span><span>Question <b>3</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Parametric</span>If &nbsp;<span class="math" style="font-size:42px"><span class="mk" data-s="0" data-fx="mark" data-w="एक्स बराबर ए गुणा, ब्रैकेट में थीटा">x = a(θ − sin θ)</span></span> and <span class="math" style="font-size:42px"><span class="mk" data-s="0" data-fx="mark" data-w="वाई बराबर ए गुणा, ब्रैकेट में एक प्लस">y = a(1 + cos θ)</span></span>, find <b>dy/dx</b>.</div>
+ <div class="ans math" data-s="1" data-w="माइनस कॉट थीटा-बाय-टू" data-fx="pop" style="align-self:flex-start;font-family:'Latin Modern Roman',Lora,serif">Answer: dy/dx = −cot(θ/2)</div>
+ <div class="sol" style="margin-top:18px">
+  <div class="line math" data-s="2" style="font-size:38px"><span class="mk" data-s="2" data-fx="mark" data-w="डी-एक्स बटा डी-थीटा बराबर">dx/dθ = a(1 − cos θ)</span> &nbsp;&nbsp;·&nbsp;&nbsp; <span data-s="2" data-w="डी-वाई बटा डी-थीटा बराबर" data-fx="pop" style="display:inline-block"><span class="mk" data-s="2" data-fx="mark" data-w="माइनस ए साइन थीटा">dy/dθ = −a sin θ</span></span></div>
+  <div class="line math" data-s="3" style="font-size:38px"><span class="fr"><span>dy</span><span>dx</span></span> = <span class="fr"><span>dy/dθ</span><span>dx/dθ</span></span> = <span class="mk" data-s="3" data-fx="mark" data-w="ए कट जाता"><span class="fr"><span><span class="mk" data-s="3" data-fx="mark" data-w="माइनस साइन थीटा, बटा">−sin θ</span></span><span><span class="mk" data-s="3" data-fx="mark" data-w="बटा एक माइनस कॉस थीटा">1 − cos θ</span></span></span></span></div>
+  <table class="chk" style="margin-top:6px;font-size:36px">
+   <tr data-s="4"><td style="color:var(--mute);font-family:Poppins;font-size:26px">Half-angle</td><td data-s="4" data-w="साइन थीटा बराबर दो" data-fx="pop">sin θ = 2 sin(θ/2) cos(θ/2)</td><td data-s="4" data-w="एक माइनस कॉस थीटा बराबर" data-fx="pop">1 − cos θ = 2 sin²(θ/2)</td></tr>
+  </table>
+  <div class="res math" data-s="5" style="margin-top:20px"><span class="fr"><span>dy</span><span>dx</span></span> = <span class="mk" data-s="5" data-fx="mark" data-w="कट जाता है, और"><span class="fr"><span>−2 sin(θ/2) cos(θ/2)</span><span>2 sin²(θ/2)</span></span></span> = <span class="glw" data-s="5" data-w="बचता है माइनस कॉट" data-fx="glow" style="padding:2px 12px;border-radius:10px">−cot(θ/2)</span></div>
+  <div class="callout" data-s="5" data-w="सबसे सरल" data-fx="pop">✍ Always write the answer in its simplest form</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Continuity and Differentiability · <b>Class 12 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Implicit</span>If &nbsp;<span class="math" style="font-size:42px"><span class="mk" data-s="0" data-fx="mark" data-w="एक्स रूट एक प्लस वाई">x√(1 + y) + y√(1 + x) = 0</span></span>, &nbsp;<span class="mk" data-s="0" data-fx="mark" data-w="माइनस एक और एक के बीच">−1 &lt; x &lt; 1</span>, &nbsp;<span class="mk" data-s="0" data-fx="mark" data-w="वाई के बराबर नहीं है">x ≠ y</span>, prove that &nbsp;<span class="math" style="font-size:42px"><span class="mk" data-s="1" data-fx="mark" data-w="सिद्ध करना है">dy/dx</span> <span class="mk" data-s="1" data-fx="mark" data-w="माइनस एक बटा">= −1/</span><span class="mk" data-s="1" data-fx="mark" data-w="होल स्क्वेयर">(1 + x)²</span></span></div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Think first</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause — can you get <span class="mk" data-s="2" data-fx="mark" data-w="अलग निकाल">y in terms of x</span> first?</div>
+ <div class="sol" style="margin-top:22px">
+  <div class="line math" data-s="3" style="font-size:38px">x√(1 + y) = <span class="mk" data-s="3" data-fx="mark" data-w="दूसरी तरफ़">−y√(1 + x)</span> &nbsp;<span data-s="3" data-w="स्क्वेयर कीजिए" data-fx="pop" style="display:inline-block">⇒ &nbsp;<span class="mk" data-s="3" data-fx="mark" data-w="बराबर वाई स्क्वेयर">x²(1 + y) = y²(1 + x)</span></span></div>
+  <div class="line math" data-s="4" style="font-size:38px">x² − y² + xy(x − y) = 0 &nbsp;<span data-s="4" data-w="गुणनखंड बनते" data-fx="pop" style="display:inline-block">⇒ &nbsp;<span class="mk" data-s="4" data-fx="mark" data-w="एक्स प्लस वाई प्लस एक्स-वाई">(x − y)(x + y + xy) = 0</span></span></div>
+  <div class="line math" data-s="5" style="font-size:38px"><span class="mk" data-s="5" data-fx="mark" data-w="बराबर नहीं है, इसलिए">x ≠ y</span> ⇒ x + y + xy = 0 &nbsp;⇒&nbsp; <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="माइनस एक्स बटा">y = −x/(1 + x)</b></div>
+  <div class="res math" data-s="6" style="margin-top:20px">Quotient rule: <span class="fr"><span>dy</span><span>dx</span></span> = −<span class="fr"><span><span class="mk" data-s="6" data-fx="mark" data-w="अंश में एक प्लस एक्स">(1 + x)·1 − x·1</span></span><span>(1 + x)²</span></span> = <span class="glw" data-s="6" data-w="तो डी-वाई बटा" data-fx="glow" style="padding:2px 12px;border-radius:10px">−<span class="fr"><span>1</span><span>(1 + x)²</span></span></span> &nbsp;<span class="chip g" data-s="6" data-w="होल स्क्वेयर" data-fx="pop" style="font-family:Inter">Hence proved</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Continuity and Differentiability · <b>Class 12 Maths</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Second order</span>If &nbsp;<span class="math" style="font-size:42px"><span class="mk" data-s="0" data-fx="mark" data-w="टैन इनवर्स एक्स का होल स्क्वेयर">y = (tan⁻¹x)²</span></span>, <span class="mk" data-s="1" data-fx="mark" data-w="दिखाना है">show that</span> &nbsp;<span class="math" style="font-size:42px"><span class="mk" data-s="1" data-fx="mark" data-w="प्लस एक का होल स्क्वेयर">(x² + 1)²</span> <span class="mk" data-s="1" data-fx="mark" data-w="गुणा वाई-टू">y₂</span> + <span class="mk" data-s="1" data-fx="mark" data-w="गुणा वाई-वन">2x(x² + 1) y₁</span> = <span class="mk" data-s="1" data-fx="mark" data-w="बराबर दो">2</span></span></div>
+ <div class="sol" style="margin-top:26px">
+  <div class="line math" data-s="2" style="font-size:38px">Chain rule: &nbsp;y₁ = <span class="mk" data-s="2" data-fx="mark" data-w="दो टैन इनवर्स एक्स,">2 tan⁻¹x</span> · <span class="mk" data-s="2" data-fx="mark" data-w="बटा एक प्लस एक्स स्क्वेयर"><span class="fr"><span>1</span><span>1 + x²</span></span></span></div>
+  <div class="key" data-s="3" style="margin:14px 0"><b data-s="3" data-w="सबसे काम की चाल" data-fx="pop" style="display:inline-block">Key step:</b> <span class="mk" data-s="3" data-fx="mark" data-w="भिन्न हटाइए">clear the fraction first</span> &nbsp;→&nbsp; <span class="math" style="font-size:38px"><span class="mk" data-s="3" data-fx="mark" data-w="गुणा वाई-वन, बराबर">(1 + x²) y₁ = 2 tan⁻¹x</span></span></div>
+  <div class="line math" data-s="4" style="font-size:38px">Differentiate: &nbsp;<span class="mk" data-s="4" data-fx="mark" data-w="प्रोडक्ट रूल से">(1 + x²) y₂ + 2x y₁</span> = <span data-s="4" data-w="दायीं तरफ़" data-fx="pop" style="display:inline-block"><span class="fr"><span>2</span><span>1 + x²</span></span></span></div>
+  <div class="res math" data-s="5" style="margin-top:18px"><span class="mk" data-s="5" data-fx="mark" data-w="से गुणा कीजिए">× (1 + x²):</span> &nbsp;<span class="glw" data-s="5" data-w="ठीक वही रिश्ता" data-fx="glow" style="padding:2px 12px;border-radius:10px">(x² + 1)² y₂ + 2x(x² + 1) y₁ = 2</span> &nbsp;<span class="chip g" data-s="5" data-w="दिखाना था" data-fx="pop" style="font-family:Inter">Hence shown</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Continuity and Differentiability · <b>Class 12 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Power rule on xˣ</h4><div class="w math" data-s="1" data-w="पावर रूल नहीं">d/dx xˣ = x · xˣ⁻¹</div><div class="c" data-s="1" data-w="लॉग लेकर" data-fx="pop">log y = x log x<br>⇒ <span class="mk" data-s="1" data-fx="mark" data-w="गुणा एक प्लस लॉग एक्स"><span class="math" style="font-size:36px">xˣ(1 + log x)</span></span></div></div>
+  <div class="m" data-s="2"><h4>Missing chain factor</h4><div class="w math" data-s="2" data-w="मत भूलिए">d/dx sin(x²) = cos(x²)</div><div class="c" data-s="2" data-w="दो एक्स गुणा कॉस" data-fx="pop"><span class="math" style="font-size:36px">= 2x cos(x²)</span><br><span class="mk" data-s="2" data-fx="mark" data-w="दो वाई डी-वाई"><span class="math" style="font-size:36px">d/dx(y²) = 2y dy/dx</span></span></div></div>
+  <div class="m" data-s="3"><h4>Continuous ⇒ differentiable?</h4><div class="w" data-s="3" data-w="मतलब डिफ़रेंशिएबल">|x| is continuous at 0, so differentiable</div><div class="c" data-s="3" data-w="लेफ़्ट डेरिवेटिव" data-fx="pop"><span class="mk" data-s="3" data-fx="mark" data-w="माइनस एक और">LHD = −1</span>, <span class="mk" data-s="3" data-fx="mark" data-w="प्लस एक है">RHD = +1</span> ⇒ not differentiable at 0</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> before the <span class="mk" data-s="2" data-fx="mark" data-w="दूसरा डेरिवेटिव">second derivative</span>, <span class="mk" data-s="2" data-fx="mark" data-w="भिन्न हटा दीजिए">clear the fraction</span> in y₁ — as in <span class="mk" data-s="2" data-fx="mark" data-w="पाँचवें सवाल">Q5</span>:<br><span class="math" style="font-size:36px;white-space:nowrap">(1 + x²) y₁ = 2 tan⁻¹x</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
