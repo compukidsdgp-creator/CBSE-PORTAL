@@ -1,0 +1,266 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">P = 0</span><span class="t" data-s="0" data-d=".5" data-w="करंट बह रहा">current flows in a<br>pure inductor</span></div>
+ <div class="wr">
+  <div data-s="0" data-w="और तीन"><div class="w">X<sub>L</sub> = fL</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">X<sub>L</sub> = ωL = 2πfL ✓</div></div>
+  <div data-s="0" data-w="बोर्ड में"><div class="w">capacitor: current lags</div><div class="c" data-s="0" data-w="बोर्ड में" data-fx="pop">capacitor: current leads ✓</div></div>
+  <div data-s="0" data-w="नंबर कटवाती"><div class="w">P = V × I</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">P = V<sub>rms</sub> I<sub>rms</sub> cos φ ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="आर-एम-एस">RMS value</span><span data-s="1" data-w="रिऐक्टेंस">Reactance</span><span data-s="1" data-w="एल-सी-आर">LCR circuit</span><span data-s="1" data-w="रेज़ोनेंस">Resonance</span><span data-s="1" data-w="ट्रांसफ़ॉर्मर">Transformer</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Physics · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Alternating<br>Current</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <line x1="20" y1="260" x2="500" y2="260" stroke="#6f86a8" stroke-width="4"/>
+  <path d="M20,260 L28,235 L37,211 L45,189 L53,168 L62,149 L70,133 L78,121 L87,111 L95,105 L103,103 L112,105 L120,111 L128,121 L137,133 L145,149 L153,168 L162,189 L170,211 L178,235 L187,260 L195,285 L203,309 L212,331 L220,352 L228,371 L237,387 L245,399 L253,409 L262,415 L270,417 L278,415 L287,409 L295,399 L303,387 L312,371 L320,352 L328,331 L337,309 L345,285 L353,260 L362,235 L370,211 L378,189 L387,168 L395,149 L403,133 L412,121 L420,111 L428,105 L437,103 L445,105 L453,111 L462,121 L470,133 L478,149 L487,168 L495,189" fill="none" stroke="#f2b544" stroke-width="10" stroke-linecap="round"/>
+  <path d="M20,340 L28,331 L37,321 L45,310 L53,298 L62,286 L70,273 L78,260 L87,248 L95,236 L103,226 L112,216 L120,208 L128,202 L137,197 L145,194 L153,193 L162,195 L170,198 L178,203 L187,210 L195,219 L203,229 L212,240 L220,252 L228,264 L237,277 L245,290 L253,302 L262,314 L270,324 L278,334 L287,342 L295,349 L303,353 L312,356 L320,357 L328,355 L337,352 L345,347 L353,340 L362,331 L370,321 L378,310 L387,298 L395,286 L403,273 L412,260 L420,248 L428,236 L437,226 L445,216 L453,208 L462,202 L470,197 L478,194 L487,193 L495,195" fill="none" stroke="#6aa8ff" stroke-width="10" stroke-linecap="round"/>
+  <g font-family="Poppins" font-weight="700" font-size="44"><text x="100" y="80" fill="#f2b544">V</text><text x="160" y="180" fill="#6aa8ff">I</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Alternating Current · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">RMS vs peak</span>A <b class="mk" data-s="0" data-fx="mark" data-w="सौ ओम">100 Ω</b> resistor is connected to a <b class="mk" data-s="0" data-fx="mark" data-w="दो सौ बीस वोल्ट">220 V</b>, <span class="mk" data-s="0" data-fx="mark" data-w="पचास हर्ट्ज़">50 Hz</span> ac supply. Find (a) the <span class="mk" data-s="0" data-fx="mark" data-w="पीक वोल्टेज">peak voltage and peak current</span>, (b) the <span class="mk" data-s="0" data-fx="mark" data-w="औसत पावर">average power</span> consumed over a full cycle.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; decide</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause — is 220 V the <span class="mk" data-s="1" data-fx="mark" data-w="पीक वैल्यू">peak</span> value or the <span class="mk" data-s="1" data-fx="mark" data-w="आर-एम-एस?">rms</span> value?</div>
+ <div style="display:flex;gap:50px;align-items:center;margin-top:30px">
+  <svg viewBox="0 0 740 400" width="740" height="400" data-s="2" style="flex:none">
+   <line x1="60" y1="200" x2="720" y2="200" stroke="#6f86a8" stroke-width="3"/><line x1="60" y1="30" x2="60" y2="370" stroke="#6f86a8" stroke-width="3"/>
+   <path d="M60,200 L68,177 L76,154 L84,132 L92,112 L100,94 L108,79 L116,66 L124,57 L132,52 L140,50 L148,52 L156,57 L164,66 L172,79 L180,94 L188,112 L196,132 L204,154 L212,177 L220,200 L228,223 L236,246 L244,268 L252,288 L260,306 L268,321 L276,334 L284,343 L292,348 L300,350 L308,348 L316,343 L324,334 L332,321 L340,306 L348,288 L356,268 L364,246 L372,223 L380,200 L388,177 L396,154 L404,132 L412,112 L420,94 L428,79 L436,66 L444,57 L452,52 L460,50 L468,52 L476,57 L484,66 L492,79 L500,94 L508,112 L516,132 L524,154 L532,177 L540,200 L548,223 L556,246 L564,268 L572,288 L580,306 L588,321 L596,334 L604,343 L612,348 L620,350 L628,348 L636,343 L644,334 L652,321 L660,306 L668,288 L676,268 L684,246 L692,223 L700,200" fill="none" stroke="#f2b544" stroke-width="6"/>
+   <g data-s="2" data-w="आर-एम-एस वैल्यू" data-fx="pop"><line x1="60" y1="94" x2="720" y2="94" stroke="#4fbf8a" stroke-width="4" stroke-dasharray="14 10"/><text x="560" y="84" font-family="Poppins" font-weight="700" font-size="30" fill="#8fe3b8">V<tspan font-size="20" dy="6">rms</tspan><tspan dy="-6"> = 220 V</tspan></text></g>
+   <g data-s="2" data-w="तीन सौ ग्यारह" data-fx="pop"><line x1="60" y1="50" x2="720" y2="50" stroke="#e0645c" stroke-width="4" stroke-dasharray="6 8"/><text x="160" y="40" font-family="Poppins" font-weight="700" font-size="30" fill="#ffaaa4">V<tspan font-size="20" dy="6">0</tspan><tspan dy="-6"> = 311 V</tspan></text></g>
+  </svg>
+  <div style="flex:1">
+   <div class="line math" data-s="2" style="font-size:38px">V₀ = <span class="mk" data-s="2" data-fx="mark" data-w="रूट टू गुना">√2 × 220</span> ≈ <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="तीन सौ ग्यारह">311 V</b></div>
+   <div class="line math" data-s="3" style="font-size:38px">I<sub>rms</sub> = 220 / 100 = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="दो दशमलव दो">2.2 A</b></div>
+   <div class="line math" data-s="3" data-w="पीक करंट" style="font-size:38px">I₀ = √2 × 2.2 ≈ <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="तीन दशमलव एक एक">3.11 A</b></div>
+   <div class="chip g" data-s="4" data-w="एक ही फ़ेज़" data-fx="pop">V and I in phase (φ = 0)</div>
+   <div class="line math" data-s="4" data-w="वी-आर-एम-एस" style="font-size:38px;margin-top:20px">P = V<sub>rms</sub> I<sub>rms</sub> = 220 × 2.2</div>
+   <div data-s="4" data-w="चार सौ चौरासी" data-fx="pop"><div class="ans glw" data-s="4" data-w="चार सौ चौरासी" data-fx="glow">P = 484 W</div></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Alternating Current · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Reactance</span>A <b class="mk" data-s="0" data-fx="mark" data-w="चौवालीस मिलीहेनरी">44 mH</b> inductor and, separately, a <b class="mk" data-s="0" data-fx="mark" data-w="साठ माइक्रोफ़ैरड">60 μF</b> capacitor are connected to the <span class="mk" data-s="0" data-fx="mark" data-w="उसी दो सौ बीस">220 V, 50 Hz supply</span>. Find the <span class="mk" data-s="1" data-fx="mark" data-w="आर-एम-एस करंट">rms current</span> in each and its <span class="mk" data-s="1" data-fx="mark" data-w="फ़ेज़ का संबंध">phase relative to the voltage</span>. What happens to each current if the <span class="mk" data-s="1" data-fx="mark" data-w="दोगुनी">frequency is doubled</span>?</div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>Inductor · 44 mH</h3>
+   <div class="line math" style="font-size:36px">X<sub>L</sub> = <span class="mk" data-s="2" data-fx="mark" data-w="टू पाई एफ़ एल">2πfL</span> = <span class="mk" data-s="2" data-fx="mark" data-w="पचास गुणा">2π × 50 × 0.044</span> ≈ <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="तेरह दशमलव आठ ओम">13.8 Ω</b></div>
+   <div class="line math" data-s="3" style="font-size:36px">I = 220 / 13.8 ≈ <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="पंद्रह दशमलव नौ">15.9 A</b></div>
+   <div><span class="chip r" data-s="3" data-w="पीछे रहता" data-fx="pop">current lags V by π/2</span><span class="chip" data-s="6" data-w="एक्स-एल दोगुना" data-fx="pop">f × 2 → X<sub>L</sub> × 2</span><span class="chip y" data-s="6" data-w="इंडक्टर का करंट आधा" data-fx="pop">I halves</span></div>
+  </div>
+  <div class="col" data-s="4"><h3>Capacitor · 60 μF</h3>
+   <div class="line math" style="font-size:36px">X<sub>C</sub> = <span class="mk" data-s="4" data-fx="mark" data-w="एक बटा टू पाई एफ़ सी">1 / 2πfC</span> ≈ <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="तिरपन दशमलव शून्य पाँच">53.05 Ω</b></div>
+   <div class="line math" data-s="5" style="font-size:36px">I = 220 / 53.05 ≈ <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="चार दशमलव एक पाँच">4.15 A</b></div>
+   <div><span class="chip g" data-s="5" data-w="आगे रहता" data-fx="pop">current leads V by π/2</span><span class="chip" data-s="6" data-w="एक्स-सी आधा" data-fx="pop">f × 2 → X<sub>C</sub> ÷ 2</span><span class="chip y" data-s="6" data-w="करंट दोगुना" data-fx="pop">I doubles</span></div>
+  </div>
+ </div>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Physics mock papers — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Alternating Current · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Series LCR</span>In a series LCR circuit <b class="mk" data-s="0" data-fx="mark" data-w="आर तीस ओम">R = 30 Ω</b>, <b class="mk" data-s="0" data-fx="mark" data-w="एक्स-एल अस्सी ओम">X<sub>L</sub> = 80 Ω</b> and <b class="mk" data-s="0" data-fx="mark" data-w="एक्स-सी चालीस ओम">X<sub>C</sub> = 40 Ω</b>, across a <b class="mk" data-s="0" data-fx="mark" data-w="दो सौ वोल्ट आर-एम-एस">200 V (rms)</b> supply. Find the <span class="mk" data-s="1" data-fx="mark" data-w="इम्पीडेंस, करंट">impedance, current</span>, the voltage across each element, the <span class="mk" data-s="1" data-fx="mark" data-w="फ़ेज़ ऐंगल">phase angle</span>, the <span class="mk" data-s="1" data-fx="mark" data-w="पावर फ़ैक्टर">power factor</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="औसत पावर">average power</span>.</div>
+ <div class="prompt" data-s="4" data-until="5"><span class="ic">🤔</span>Wait — <span class="mk" data-s="4" data-fx="mark" data-w="तीन सौ बीस वोल्ट">V<sub>L</sub> = 320 V</span> but the supply is only <span class="mk" data-s="4" data-fx="mark" data-w="सिर्फ़ दो सौ">200 V</span>. How?</div>
+ <div style="display:flex;gap:40px;align-items:flex-start;margin-top:26px">
+  <div style="flex:1">
+   <div class="line math" data-s="2" style="font-size:36px">Z = <span class="mk" data-s="2" data-fx="mark" data-w="रूट ऑफ़">√(R² + (X<sub>L</sub> − X<sub>C</sub>)²)</span> = <span class="mk" data-s="2" data-fx="mark" data-w="तीस और चालीस">√(30² + 40²)</span> = <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="पचास ओम">50 Ω</b></div>
+   <div class="line math" data-s="3" style="font-size:36px">I = 200 / 50 = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="चार ऐम्पियर">4 A</b></div>
+   <div data-s="3" data-w="अब वोल्टेज"><span class="chip" data-s="3" data-w="एक सौ बीस" data-fx="pop">V<sub>R</sub> = 120 V</span><span class="chip y" data-s="3" data-w="तीन सौ बीस" data-fx="pop">V<sub>L</sub> = 320 V</span><span class="chip" data-s="3" data-w="एक सौ साठ" data-fx="pop">V<sub>C</sub> = 160 V</span></div>
+   <div class="line math" data-s="5" data-w="बचा एक सौ साठ" style="font-size:34px">V = <span class="mk" data-s="5" data-fx="mark" data-w="फ़ेज़र की तरह">√(120² + (320 − 160)²)</span> = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="दो सौ वोल्ट ही">200 V ✓</b></div>
+   <div class="line math" data-s="6" style="font-size:36px">tan φ = 40 / 30 → <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="तिरपन डिग्री">φ ≈ 53°</b> <span class="chip r" data-s="6" data-w="इंडक्टिव" data-fx="pop" style="vertical-align:6px">inductive · V leads I</span></div>
+   <div class="line math" data-s="7" style="font-size:36px"><span class="mk" data-s="7" data-fx="mark" data-w="आर बटा ज़ेड">cos φ = R/Z</span> = <b class="mk" style="color:var(--gold)" data-s="7" data-fx="mark" data-w="शून्य दशमलव छह।">0.6</b> &nbsp;·&nbsp; P = 200 × 4 × 0.6 = <b class="mk" style="color:var(--gold)" data-s="7" data-fx="mark" data-w="चार सौ अस्सी">480 W</b></div>
+   <div data-s="8" data-w="आई स्क्वेयर आर" data-fx="pop"><div class="chip g glw" data-s="8" data-w="सोलह गुणा तीस" data-fx="glow">check: I²R = 16 × 30 = 480 W ✓</div><div class="chip y" data-s="8" data-w="सिर्फ़ रेज़िस्टर" data-fx="pop">power is used only in R</div></div>
+  </div>
+  <svg viewBox="0 0 470 440" width="470" height="440" data-s="5" style="flex:none">
+   <g stroke-width="8" stroke-linecap="round">
+    <line x1="80" y1="290" x2="176" y2="290" stroke="#f4f1e8"/>
+    <line x1="80" y1="290" x2="80" y2="34" stroke="#f2b544"/>
+    <line x1="80" y1="290" x2="80" y2="418" stroke="#6aa8ff"/>
+   </g>
+   <g data-s="5" data-w="उलटी दिशा" data-fx="pop"><line x1="176" y1="290" x2="176" y2="162" stroke="#f2b544" stroke-width="6" stroke-dasharray="12 8"/><text x="190" y="236" font-family="Poppins" font-weight="700" font-size="24" fill="#ffd27a">V<tspan font-size="16" dy="5">L</tspan><tspan dy="-5"> − V</tspan><tspan font-size="16" dy="5">C</tspan><tspan dy="-5"> = 160</tspan></text></g>
+   <g data-s="5" data-w="दो सौ वोल्ट ही" data-fx="pop"><line x1="80" y1="290" x2="176" y2="162" stroke="#4fbf8a" stroke-width="9" stroke-linecap="round"/><text x="200" y="150" font-family="Poppins" font-weight="700" font-size="28" fill="#8fe3b8">V = 200</text></g>
+   <g data-s="6" data-w="फ़ाई लगभग" data-fx="pop"><path d="M128,290 A48,48 0 0 0 109,252" fill="none" stroke="#e0645c" stroke-width="5"/><text x="134" y="270" font-family="Poppins" font-weight="700" font-size="24" fill="#ffaaa4">φ</text></g>
+   <g font-family="Poppins" font-weight="700" font-size="26"><text x="96" y="330" fill="#f4f1e8">V<tspan font-size="18" dy="5">R</tspan><tspan dy="-5"> 120</tspan></text><text x="94" y="50" fill="#f2b544">V<tspan font-size="18" dy="5">L</tspan><tspan dy="-5"> 320</tspan></text><text x="96" y="414" fill="#6aa8ff">V<tspan font-size="18" dy="5">C</tspan><tspan dy="-5"> 160</tspan></text></g>
+    </svg>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Alternating Current · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Resonance · NCERT</span>A series LCR circuit with <b class="mk" data-s="0" data-fx="mark" data-w="एल पाँच हेनरी">L = 5.0 H</b>, <b class="mk" data-s="0" data-fx="mark" data-w="सी अस्सी माइक्रोफ़ैरड">C = 80 μF</b>, <b class="mk" data-s="0" data-fx="mark" data-w="आर चालीस ओम">R = 40 Ω</b> is connected to a <span class="mk" data-s="0" data-fx="mark" data-w="बदल सकती">variable-frequency</span> <span class="mk" data-s="0" data-fx="mark" data-w="दो सौ तीस वोल्ट">230 V (rms)</span> source. Find the <span class="mk" data-s="1" data-fx="mark" data-w="ऐंगुलर फ़्रीक्वेंसी">resonant angular frequency</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="करंट का ऐम्प्लिट्यूड">current amplitude</span> at resonance.</div>
+ <div class="ans" data-s="2" data-w="पचास रेडियन" data-fx="pop">Answer: ω₀ = 50 rad s⁻¹ · <span class="mk" data-s="2" data-fx="mark" data-w="आठ दशमलव एक तीन">I₀ ≈ 8.13 A</span> <span data-s="2" data-w="तरीका देखते" data-fx="pop" style="display:inline-block;font-size:30px;color:#9fb0c8">→ method ↓</span></div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="एक्स-एल बराबर एक्स-सी">X<sub>L</sub> = X<sub>C</sub></span> → ω₀ = <span class="mk" data-s="3" data-fx="mark" data-w="एक बटा रूट एल-सी">1 / √(LC)</span> · LC = <span class="mk" data-s="3" data-fx="mark" data-w="पाँच गुणा अस्सी">5.0 × 80 × 10⁻⁶</span> = <span class="mk" data-s="3" data-fx="mark" data-w="चार गुणा दस">4 × 10⁻⁴ s²</span></div>
+  <div class="line math" data-s="4">ω₀ = 1 / <span class="mk" data-s="4" data-fx="mark" data-w="शून्य दशमलव शून्य दो">0.02</span> = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="पचास रेडियन">50 rad s⁻¹</b> &nbsp;→&nbsp; f₀ = ω₀/2π ≈ <span class="mk" data-s="4" data-fx="mark" data-w="सात दशमलव नौ छह">7.96 Hz</span></div>
+  <div class="line math" data-s="5">Z = R = <span class="mk" data-s="5" data-fx="mark" data-w="चालीस ओम">40 Ω</span> · I<sub>rms</sub> = 230/40 = <span class="mk" data-s="5" data-fx="mark" data-w="पाँच दशमलव सात पाँच">5.75 A</span> · I₀ = √2 × 5.75 ≈ <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="आठ दशमलव एक तीन">8.13 A</b></div>
+  <div class="callout" data-s="6" data-fx="pop">⚠ At resonance: current is <span class="mk" data-s="6" data-fx="mark" data-w="सबसे ज़्यादा">maximum</span> · voltages across L and C are <span class="mk" data-s="6" data-fx="mark" data-w="बराबर और उलटे">equal and opposite</span> → <span class="mk" data-s="6" data-fx="mark" data-w="मिलकर शून्य">net 0</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Alternating Current · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Transformer</span>An ideal <span class="mk" data-s="0" data-fx="mark" data-w="स्टेप-डाउन">step-down transformer</span> converts <b class="mk" data-s="0" data-fx="mark" data-w="दो हज़ार दो सौ">2200 V</b> to <b class="mk" data-s="0" data-fx="mark" data-w="दो सौ बीस वोल्ट में">220 V</b> and supplies a <b class="mk" data-s="0" data-fx="mark" data-w="चार दशमलव चार">4.4 kW</b> load. Find the <span class="mk" data-s="1" data-fx="mark" data-w="टर्न्स का अनुपात">turns ratio</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="दोनों कॉइल">current in each coil</span>. Why is power <span class="mk" data-s="1" data-fx="mark" data-w="ऊँचे वोल्टेज">transmitted at high voltage</span>?</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">🤔</span>Think: which coil carries the larger current — <span class="mk" data-s="2" data-fx="mark" data-w="प्राइमरी">primary</span> or <span class="mk" data-s="2" data-fx="mark" data-w="सेकेंडरी?">secondary</span>?</div>
+ <div style="display:flex;gap:50px;align-items:center;margin-top:30px">
+  <svg viewBox="0 0 520 420" width="520" height="420" data-s="3" style="flex:none">
+   <rect x="150" y="40" width="220" height="300" rx="10" fill="none" stroke="#6f86a8" stroke-width="26"/>
+   <g fill="none" stroke="#f2b544" stroke-width="7"><path d="M110,80 h80 M110,105 h80 M110,130 h80 M110,155 h80 M110,180 h80 M110,205 h80 M110,230 h80 M110,255 h80 M110,280 h80 M110,305 h80"/></g>
+   <g fill="none" stroke="#6aa8ff" stroke-width="12"><path d="M330,140 h80 M330,190 h80 M330,240 h80"/></g>
+   <g font-family="Poppins" font-weight="700" font-size="26"><text x="0" y="190" fill="#ffd27a">2200 V</text><text x="420" y="198" fill="#8fd8ff">220 V</text></g>
+   <g data-s="3" data-w="दस अनुपात एक" data-fx="pop"><text x="260" y="405" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#f4f1e8">N<tspan font-size="20" dy="6">p</tspan><tspan dy="-6"> : N</tspan><tspan font-size="20" dy="6">s</tspan><tspan dy="-6"> = 10 : 1</tspan></text></g>
+   <g data-s="4" data-w="सिर्फ़ दो ऐम्पियर" data-fx="pop"><text x="20" y="235" font-family="Poppins" font-weight="700" font-size="30" fill="#f2b544">2 A</text></g>
+   <g data-s="4" data-w="बीस ऐम्पियर" data-fx="pop"><text x="420" y="245" font-family="Poppins" font-weight="700" font-size="34" fill="#6aa8ff">20 A</text></g>
+  </svg>
+  <div style="flex:1">
+   <div class="line math" data-s="3" style="font-size:36px">N<sub>p</sub>/N<sub>s</sub> = <span class="mk" data-s="3" data-fx="mark" data-w="वोल्टेज के अनुपात">V<sub>p</sub>/V<sub>s</sub></span> = <span class="mk" data-s="3" data-fx="mark" data-w="दो हज़ार दो सौ बटा">2200/220</span> = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="दस अनुपात एक">10 : 1</b></div>
+   <div class="line math" data-s="4" style="font-size:36px"><span class="mk" data-s="4" data-fx="mark" data-w="पावर बराबर">V<sub>p</sub>I<sub>p</sub> = V<sub>s</sub>I<sub>s</sub></span> · I<sub>s</sub> = 4400/220 = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="बीस ऐम्पियर">20 A</b></div>
+   <div class="line math" data-s="4" data-w="प्राइमरी करंट" style="font-size:36px">I<sub>p</sub> = 4400/2200 = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="सिर्फ़ दो ऐम्पियर">2 A</b></div>
+   <div data-s="5" data-w="करंट दस गुना बढ़ा" data-fx="pop"><div class="ans glw" data-s="5" data-w="कम फेरों वाली" data-fx="glow" style="font-size:36px">Larger current: secondary (fewer turns)</div></div>
+   <div class="key" data-s="6" style="margin-top:24px">Same P at <span class="mk" data-s="6" data-fx="mark" data-w="दस गुना ऊँचे">10 × V</span> → <span class="mk" data-s="6" data-fx="mark" data-w="करंट दस गुना कम">I ÷ 10</span> → <b class="mk" data-s="6" data-fx="mark" data-w="सौ गुना कम">I²R loss ÷ 100</b></div><div class="chip g" data-s="6" data-w="तारों में" data-fx="pop" style="margin-top:14px">less heating in the transmission lines</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Alternating Current · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Dropping the 2π</h4><div class="w" data-s="1" data-w="एफ़ एल नहीं">X<sub>L</sub> = fL</div><div class="c" data-s="1" data-w="ओमेगा एल" data-fx="pop">X<sub>L</sub> = ωL = <span class="mk" data-s="1" data-fx="mark" data-w="यानी टू पाई">2πfL</span><br><span data-s="1" data-w="और एक्स-सी" data-fx="pop" style="display:inline-block">X<sub>C</sub> = 1/ωC = <span class="mk" data-s="1" data-fx="mark" data-w="एक बटा टू पाई">1/2πfC</span></span></div></div>
+  <div class="m" data-s="2"><h4>Lead and lag swapped</h4><div class="w" data-s="2" data-w="उलट देना">capacitor: current lags</div><div class="c" data-s="2" data-w="इंडक्टर में करंट" data-fx="pop">L: current lags V by π/2<br><span data-s="2" data-w="कैपेसिटर में आगे" data-fx="pop" style="display:inline-block">C: current leads V by π/2</span></div></div>
+  <div class="m" data-s="3"><h4>P = V × I</h4><div class="w" data-s="3" data-w="वी गुणा आई" data-fx="pop">P = V I</div><div class="c" data-s="3" data-w="कॉस फ़ाई है" data-fx="pop">P = V<sub>rms</sub> I<sub>rms</sub> cos φ</div><div class="c" data-s="3" data-w="शुद्ध इंडक्टर" data-fx="pop" style="font-size:30px;margin-top:10px">pure L or C: <span class="mk" data-s="3" data-fx="mark" data-w="कॉस फ़ाई शून्य">cos φ = 0</span> → <span class="mk" data-s="3" data-fx="mark" data-w="वॉटलेस करंट">wattless current</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in every LCR question, first compare <span class="mk" data-s="2" data-fx="mark" data-w="तुलना">X<sub>L</sub> and X<sub>C</sub></span> — X<sub>L</sub> bigger: <span class="mk" data-s="2" data-fx="mark" data-w="वोल्टेज आगे">voltage leads</span>; X<sub>C</sub> bigger: <span class="mk" data-s="2" data-fx="mark" data-w="करंट आगे">current leads</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Physics playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
