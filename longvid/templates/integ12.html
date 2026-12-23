@@ -1,0 +1,234 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;line-height:1.18}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 8px 2px}.fr>span:last-child{padding:2px 8px 0}
+.ig{display:inline-flex;align-items:center;font-size:1.35em}.lm{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.5em;line-height:1.05;margin-left:3px;height:2.3em}
+.scene>.ans{align-self:flex-start}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">35</span><span class="t" data-s="0" data-d=".4">marks: the Calculus unit<br>Integrals sits right in it</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w math" style="font-size:34px">∫ sin x dx = cos x</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop"><span class="math" style="font-size:36px">= −cos x + C</span> ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">limits kept after t = x²</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">change the limits too ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">split x²/((x−1)(x−2)) directly</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">improper → divide first ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="पार्शियल" data-fx="pop">Partial fractions</span><span data-s="1" data-w="बाय पार्ट्स" data-fx="pop">By parts</span><span data-s="1" data-w="डेफ़िनिट" data-fx="pop">Definite integrals</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Integrals</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <path d="M110,440 L110,300 C170,230 220,130 300,140 C370,150 400,240 420,280 L420,440 Z" fill="rgba(167,123,255,.35)"/>
+  <g stroke="#c9d6ea" stroke-width="5" stroke-linecap="round"><line x1="50" y1="440" x2="490" y2="440"/><line x1="70" y1="480" x2="70" y2="50"/></g>
+  <path d="M60,360 C120,320 170,230 230,160 C270,115 320,115 360,165 C400,215 430,270 490,305" fill="none" stroke="#f2b544" stroke-width="9" stroke-linecap="round"/>
+  <g stroke="#f2b544" stroke-width="4" stroke-dasharray="12 9"><line x1="110" y1="440" x2="110" y2="300"/><line x1="420" y1="440" x2="420" y2="280"/></g>
+  <text x="265" y="400" text-anchor="middle" font-family="Latin Modern Roman,Lora,serif" font-size="170" fill="#f4f1e8">∫</text>
+  <g font-family="Poppins" font-weight="700" font-size="36" fill="#ffd27a" text-anchor="middle"><text x="110" y="490">a</text><text x="420" y="490">b</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Integrals · <b>Class 12 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Trig identities</span><span data-s="0" data-w="इंटीग्रल निकालना" data-fx="pop" style="display:inline-block">Find</span> &nbsp;<span class="math" style="font-size:40px">∫ <span class="fr"><span><span class="mk" data-s="0" data-fx="mark" data-w="साइन स्क्वेयर एक्स माइनस">sin²x − cos²x</span></span><span><span class="mk" data-s="0" data-fx="mark" data-w="बटा साइन स्क्वेयर">sin²x cos²x</span></span></span> dx</span></div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — hint: <span class="mk" data-s="1" data-fx="mark" data-w="दो हिस्सों">split the fraction in two</span></div>
+ <div class="sol" style="margin-top:26px">
+  <div class="line math" data-s="2">= ∫ <span class="fr"><span><span class="mk" data-s="2" data-fx="mark" data-w="साइन स्क्वेयर कट">sin²x</span></span><span>sin²x cos²x</span></span> dx <span data-s="3" style="display:inline-block">− ∫ <span class="fr"><span><span class="mk" data-s="3" data-fx="mark" data-w="कॉस स्क्वेयर कटता">cos²x</span></span><span>sin²x cos²x</span></span> dx</span></div>
+  <div class="line math" data-s="2" data-w="सेक स्क्वेयर एक्स">= ∫ <span class="mk" data-s="2" data-fx="mark" data-w="सेक स्क्वेयर एक्स">sec²x</span> dx <span data-s="3" data-w="कोसेक स्क्वेयर एक्स" data-fx="pop" style="display:inline-block">− ∫ <span class="mk" data-s="3" data-fx="mark" data-w="कोसेक स्क्वेयर एक्स">cosec²x</span> dx</span></div>
+  <div class="cols" data-s="4" style="margin-top:16px">
+   <div class="col"><span class="math" style="font-size:38px">∫ sec²x dx = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="टैन एक्स है">tan x</b></span></div>
+   <div class="col"><span class="math" style="font-size:38px">∫ cosec²x dx = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="माइनस कॉट एक्स">−cot x</b></span></div>
+  </div>
+  <div class="ans math" data-s="5" data-w="माइनस का माइनस" data-fx="pop" style="font-size:46px;font-family:'Latin Modern Roman',Lora,serif">= tan x − (−cot x) = <span class="glw" data-s="5" data-w="टैन एक्स प्लस कॉट" data-fx="glow" style="padding:2px 12px;border-radius:10px">tan x + cot x + C</span></div>
+  <div class="callout" data-s="5" data-w="मत भूलिए" data-fx="pop" style="margin-left:24px">⚠ + C in every indefinite integral</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Integrals · <b>Class 12 Maths</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag" data-s="0" data-w="पार्शियल फ़्रैक्शन से" data-fx="pop">Partial fractions</span><span data-s="0" data-w="इसका इंटीग्रल" data-fx="pop" style="display:inline-block">Find</span> &nbsp;<span class="math" style="font-size:40px">∫ <span class="mk" data-s="0" data-fx="mark" data-w="एक्स बटा, एक्स माइनस एक"><span class="fr"><span>x</span><span>(x − 1)(x − 2)</span></span></span> dx</span></div>
+ <div class="key" data-s="1" style="margin-top:22px">Degree check: <span class="mk" data-s="1" data-fx="mark" data-w="अंश की घात एक">numerator 1</span> &lt; <span class="mk" data-s="1" data-fx="mark" data-w="हर की घात दो">denominator 2</span> → <b data-s="1" data-w="प्रॉपर है" data-fx="pop" style="display:inline-block">proper — split directly</b></div>
+ <div class="line math" data-s="2" style="margin-top:22px;font-size:38px"><span class="fr"><span>x</span><span>(x − 1)(x − 2)</span></span> = <span class="mk" data-s="2" data-fx="mark" data-w="ए बटा एक्स माइनस एक"><span class="fr"><span>A</span><span>x − 1</span></span></span> + <span class="mk" data-s="2" data-fx="mark" data-w="प्लस बी बटा"><span class="fr"><span>B</span><span>x − 2</span></span></span> &nbsp;⇒&nbsp; <span class="mk" data-s="2" data-fx="mark" data-w="तो एक्स बराबर">x = A(x − 2)</span> <span class="mk" data-s="2" data-fx="mark" data-w="प्लस बी गुणा">+ B(x − 1)</span></div>
+ <div class="cols" style="margin-top:14px">
+  <div class="col" data-s="3" style="padding:16px 28px"><span class="math" style="font-size:38px">x = 1: &nbsp;1 = A(−1) ⇒ </span><b class="math" style="font-size:40px;color:var(--gold);display:inline-block" data-s="3" data-w="ए बराबर माइनस एक" data-fx="pop">A = −1</b></div>
+  <div class="col" data-s="4" style="padding:16px 28px"><span class="math" style="font-size:38px">x = 2: &nbsp;2 = B(1) ⇒ </span><b class="math" style="font-size:40px;color:var(--gold);display:inline-block" data-s="4" data-w="बी बराबर दो" data-fx="pop">B = 2</b></div>
+ </div>
+ <div class="res math" data-s="5" style="font-size:42px;margin-top:22px">= <span class="mk" data-s="5" data-fx="mark" data-w="माइनस लॉग मॉड">−log|x − 1|</span> + <span class="mk" data-s="5" data-fx="mark" data-w="प्लस दो लॉग">2 log|x − 2|</span> + C</div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Integrals · <b>Class 12 Maths</b></span><span>Question <b>3</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">By parts</span>Find &nbsp;<span class="math" style="font-size:40px">∫ <span class="mk" data-s="0" data-fx="mark" data-w="ई की घात एक्स">eˣ</span> ( <span class="mk" data-s="0" data-fx="mark" data-w="टैन इनवर्स एक्स प्लस">tan⁻¹x</span> + <span class="mk" data-s="0" data-fx="mark" data-w="एक बटा एक प्लस"><span class="fr"><span>1</span><span>1 + x²</span></span></span> ) dx</span></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: how are the <span class="mk" data-s="1" data-fx="mark" data-w="दोनों पदों">two terms in the bracket</span> related?</div>
+ <div class="line math" data-s="2" style="margin-top:34px;font-size:40px">f(x) = <span class="mk" data-s="2" data-fx="mark" data-w="टैन इनवर्स एक्स का">tan⁻¹x</span> &nbsp;⇒&nbsp; f′(x) = <span class="mk" data-s="2" data-fx="mark" data-w="ठीक एक बटा">1/(1 + x²)</span> &nbsp; <span class="chip y" data-s="2" data-w="उसका डेरिवेटिव भी" data-fx="pop" style="font-family:Inter">f + f′ in the bracket</span></div>
+ <div class="key" data-s="3" style="margin-top:26px;font-size:38px"><b>Rule (from by parts):</b> <span class="math" style="font-size:42px">∫ eˣ <span class="mk" data-s="3" data-fx="mark" data-w="एफ़ एक्स प्लस एफ़ डैश">[ f(x) + f′(x) ]</span> dx = <span class="mk" data-s="3" data-fx="mark" data-w="होता है ई की घात">eˣ f(x) + C</span></span></div>
+ <div class="ans math" data-s="4" data-w="तो जवाब है" data-fx="pop" style="font-size:48px;font-family:'Latin Modern Roman',Lora,serif">= <span class="glw" data-s="4" data-w="टैन इनवर्स एक्स, प्लस सी" data-fx="glow" style="padding:2px 12px;border-radius:10px">eˣ tan⁻¹x + C</span></div>
+ <div class="chip g" data-s="4" data-w="दो लाइन में" data-fx="pop" style="margin-left:24px;vertical-align:10px">2 lines · full 2 marks</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Integrals · <b>Class 12 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag" data-s="0" data-w="डेफ़िनिट इंटीग्रल से" data-fx="pop">Definite</span><span data-s="0" data-w="इसका मान" data-fx="pop" style="display:inline-block">Evaluate</span> &nbsp;<span class="math" style="font-size:40px"><span class="ig">∫<span class="lm"><span class="mk" data-s="0" data-fx="mark" data-w="पाई बटा दो तक">π/2</span><span>0</span></span></span> <span class="fr"><span><span class="mk" data-s="0" data-fx="mark" data-w="रूट साइन एक्स बटा">√sin x</span></span><span>√sin x + √cos x</span></span> dx</span></div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Guess first — direct integration is <span class="mk" data-s="1" data-fx="mark" data-w="बहुत मुश्किल">very hard</span> here</div>
+ <div class="ans" data-s="2" data-w="पाई बटा चार" data-fx="pop" style="margin-top:20px">Answer: I = π/4</div>
+ <div class="sol" style="margin-top:14px">
+  <div class="line math" data-s="3" style="font-size:38px"><span class="mk" data-s="3" data-fx="mark" data-w="प्रॉपर्टी लगाइए">P4:</span> x → <span class="mk" data-s="3" data-fx="mark" data-w="पाई बटा दो माइनस">π/2 − x</span> &nbsp;·&nbsp; <span data-s="3" data-w="कॉस बन जाता" data-fx="pop" style="display:inline-block;color:var(--gold)">sin ↔ cos</span> &nbsp; <span data-s="4" data-w="रूट कॉस एक्स आ गया" data-fx="pop" style="display:inline-block">⇒ &nbsp; I = <span class="ig">∫<span class="lm"><span>π/2</span><span>0</span></span></span> <span class="fr"><span>√cos x</span><span>√cos x + √sin x</span></span> dx</span></div>
+  <div class="line math" data-s="4" data-w="दोनों आई को" style="font-size:38px">Add: 2I = <span class="ig">∫<span class="lm"><span>π/2</span><span>0</span></span></span> <span class="fr"><span>√sin x + √cos x</span><span>√sin x + √cos x</span></span> dx = <span class="ig">∫<span class="lm"><span>π/2</span><span>0</span></span></span> <span class="mk" data-s="4" data-fx="mark" data-w="बचता है एक">1</span> dx</div>
+  <div class="res math" data-s="5">2I = <span class="mk" data-s="5" data-fx="mark" data-w="दो आई बराबर">π/2</span> &nbsp;⇒&nbsp; <span class="glw" data-s="5" data-w="आई बराबर पाई बटा चार" data-fx="glow" style="padding:2px 12px;border-radius:10px">I = π/4</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Integrals · <b>Class 12 Maths</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Definite</span>Evaluate &nbsp;<span class="math" style="font-size:40px"><span class="ig">∫<span class="lm"><span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाई तक">π</span><span>0</span></span></span> <span class="fr"><span>x sin x</span><span class="mk" data-s="0" data-fx="mark" data-w="एक प्लस कॉस">1 + cos²x</span></span> dx</span></div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line math" data-s="1" style="font-size:37px">x → <span class="mk" data-s="1" data-fx="mark" data-w="पाई माइनस एक्स रखिए">π − x</span>: &nbsp;I = <span class="ig">∫<span class="lm"><span>π</span><span>0</span></span></span> <span class="fr"><span><span class="mk" data-s="1" data-fx="mark" data-w="सिर्फ़ एक्स बदलकर">(π − x)</span> sin x</span><span>1 + cos²x</span></span> dx &nbsp; <span class="chip" data-s="1" data-w="नहीं बदलते" data-fx="pop" style="font-family:Inter">sin x, cos²x unchanged</span></div>
+  <div class="line math" data-s="2" style="font-size:37px">Add: <span class="mk" data-s="2" data-fx="mark" data-w="एक्स कट जाता">2I = π</span> <span class="ig">∫<span class="lm"><span>π</span><span>0</span></span></span> <span class="mk" data-s="2" data-fx="mark" data-w="साइन एक्स बटा एक प्लस"><span class="fr"><span>sin x</span><span>1 + cos²x</span></span></span> dx</div>
+  <table style="font-size:33px;margin-top:6px">
+   <tr data-s="3"><th>Substitution</th><th>x = 0</th><th>x = π</th></tr>
+   <tr data-s="3" data-d=".3"><td class="math" style="font-size:35px">t = cos x, &nbsp;<span class="mk" data-s="3" data-fx="mark" data-w="डी-टी बराबर">dt = −sin x dx</span></td><td class="big" data-s="3" data-w="शून्य पर टी एक" data-fx="pop">t = 1</td><td class="big" data-s="3" data-w="पाई पर टी माइनस एक" data-fx="pop">t = −1</td></tr>
+  </table>
+  <div class="line math" data-s="4" style="font-size:37px"><span class="mk" data-s="4" data-fx="mark" data-w="सीमाएँ उलट">2I = π <span class="ig">∫<span class="lm"><span>1</span><span>−1</span></span></span> <span class="fr" data-s="4" data-w="एक बटा एक प्लस टी" data-fx="pop"><span>dt</span><span>1 + t²</span></span></span> = π <span class="mk" data-s="4" data-fx="mark" data-w="टैन इनवर्स टी">[tan⁻¹t]</span><span class="lm" style="font-size:.5em;height:2em;vertical-align:middle"><span>1</span><span>−1</span></span> = π · <span class="mk" data-s="4" data-fx="mark" data-w="यानी पाई बटा दो">(π/4 + π/4)</span></div>
+  <div class="res math" data-s="5">2I = π · π/2 &nbsp;⇒&nbsp; <span class="glw" data-s="5" data-w="पाई स्क्वेयर बटा चार" data-fx="glow" style="padding:2px 12px;border-radius:10px">I = π²/4</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Integrals · <b>Class 12 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Sign of ∫ sin x</h4><div class="w math" data-s="1" data-w="प्लस कॉस एक्स नहीं">∫ sin x dx = cos x</div><div class="c" data-s="1" data-w="माइनस कॉस एक्स है" data-fx="pop"><span class="math" style="font-size:36px">= −cos x <span class="mk" data-s="1" data-fx="mark" data-w="प्लस सी ज़रूर">+ C</span></span></div></div>
+  <div class="m" data-s="2"><h4>Limits after substitution</h4><div class="w math">∫₁² 2x e<sup>x²</sup> dx = e² − e</div><div class="c" data-s="2" data-w="सीमाएँ भी बदलिए" data-fx="pop"><span class="mk" data-s="2" data-fx="mark" data-w="टी बराबर एक्स स्क्वेयर">t = x²</span>: limits <span class="mk" data-s="2" data-fx="mark" data-w="एक और चार">1 → 4</span> ⇒ e⁴ − e</div></div>
+  <div class="m" data-s="3"><h4>Improper fraction</h4><div class="w">x²/((x−1)(x−2)) = A/(x−1) + B/(x−2)</div><div class="c" data-s="3" data-w="पहले भाग दीजिए" data-fx="pop">degree ≥ → divide first: <span class="mk" data-s="3" data-fx="mark" data-w="फिर पार्शियल">1 + (3x − 2)/((x−1)(x−2))</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> a hard definite integral? Put <span class="mk" data-s="2" data-fx="mark" data-w="ए माइनस एक्स">x → a − x</span>, then <span class="mk" data-s="2" data-fx="mark" data-w="दोनों इंटीग्रल जोड़िए">add the two integrals</span><br><span class="math mk" style="font-size:36px;white-space:nowrap" data-s="2" data-fx="mark" data-w="शून्य से ए तक">∫₀ᵃ f(x) dx = ∫₀ᵃ f(a − x) dx</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
