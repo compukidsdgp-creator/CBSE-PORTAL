@@ -1,0 +1,314 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fig{flex:none}
+.fig text{font-family:Poppins;font-weight:700}
+svg [data-fx=pop]{transform-box:fill-box;transform-origin:center}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">10</span><span class="t" data-s="0" data-d=".4">marks: the Mensuration unit<br><span style="color:#c9d6ea;font-size:50px">Areas Related to Circles is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d="1"><div class="w">perimeter of sector = arc</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">arc + 2r ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">segment = sector area</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">sector − triangle ✓</div></div>
+  <div data-s="0" data-d="1.6"><div class="w">120° chord AB = r</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">AB = r√3 ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="घड़ी की सुई" data-fx="pop">Minute hand</span><span data-s="1" data-w="सेक्टर" data-fx="pop">Sector</span><span data-s="1" data-w="सेगमेंट" data-fx="pop">Segment</span><span data-s="1" data-w="बँधा घोड़ा" data-fx="pop">Horse grazing</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Areas Related<br>to Circles</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:230px">
+  <circle cx="260" cy="260" r="220" fill="rgba(106,168,255,.10)" stroke="#6aa8ff" stroke-width="6"/>
+  <path d="M260,260 L260,40 A220,220 0 0 1 450.5,150 Z" fill="rgba(242,181,68,.35)" stroke="#f2b544" stroke-width="5"/>
+  <path d="M104.4,415.6 A220,220 0 0 0 415.6,415.6 Z" fill="rgba(224,100,92,.35)" stroke="#e0645c" stroke-width="5"/>
+  <circle cx="260" cy="260" r="9" fill="#f4f1e8"/>
+  <text x="300" y="130" font-family="Poppins" font-weight="700" font-size="34" fill="#ffd27a">sector</text>
+  <text x="260" y="455" font-family="Poppins" font-weight="700" font-size="34" fill="#ffc9c4" text-anchor="middle">segment</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Areas Related to Circles · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Sector</span>The length of the <b class="mk" data-s="0" data-fx="mark" data-w="मिनट वाली सुई">minute hand</b> of a clock is <b class="mk" data-s="0" data-fx="mark" data-w="चौदह सेंटीमीटर">14 cm</b>. Find the area swept by the minute hand in <b class="mk" data-s="0" data-fx="mark" data-w="पाँच मिनट में यह">5 minutes</b>. (Use π = 22/7)</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — how many degrees does the hand turn in 5 minutes?</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="fig" viewBox="0 0 520 470" style="width:520px" data-s="2">
+   <circle cx="260" cy="220" r="190" fill="#12294a" stroke="#6aa8ff" stroke-width="6"/>
+   <g stroke="#9fb0c8"><line x1="260.0" y1="40.0" x2="260.0" y2="70.0" stroke-width="5"/><line x1="278.8" y1="41.0" x2="277.6" y2="52.9" stroke-width="2"/><line x1="297.4" y1="43.9" x2="294.9" y2="55.7" stroke-width="2"/><line x1="315.6" y1="48.8" x2="311.9" y2="60.2" stroke-width="2"/><line x1="333.2" y1="55.6" x2="328.3" y2="66.5" stroke-width="2"/><line x1="350.0" y1="64.1" x2="335.0" y2="90.1" stroke-width="5"/><line x1="365.8" y1="74.4" x2="358.7" y2="84.1" stroke-width="2"/><line x1="380.4" y1="86.2" x2="372.4" y2="95.2" stroke-width="2"/><line x1="393.8" y1="99.6" x2="384.8" y2="107.6" stroke-width="2"/><line x1="405.6" y1="114.2" x2="395.9" y2="121.3" stroke-width="2"/><line x1="415.9" y1="130.0" x2="389.9" y2="145.0" stroke-width="5"/><line x1="424.4" y1="146.8" x2="413.5" y2="151.7" stroke-width="2"/><line x1="431.2" y1="164.4" x2="419.8" y2="168.1" stroke-width="2"/><line x1="436.1" y1="182.6" x2="424.3" y2="185.1" stroke-width="2"/><line x1="439.0" y1="201.2" x2="427.1" y2="202.4" stroke-width="2"/><line x1="440.0" y1="220.0" x2="410.0" y2="220.0" stroke-width="5"/><line x1="439.0" y1="238.8" x2="427.1" y2="237.6" stroke-width="2"/><line x1="436.1" y1="257.4" x2="424.3" y2="254.9" stroke-width="2"/><line x1="431.2" y1="275.6" x2="419.8" y2="271.9" stroke-width="2"/><line x1="424.4" y1="293.2" x2="413.5" y2="288.3" stroke-width="2"/><line x1="415.9" y1="310.0" x2="389.9" y2="295.0" stroke-width="5"/><line x1="405.6" y1="325.8" x2="395.9" y2="318.7" stroke-width="2"/><line x1="393.8" y1="340.4" x2="384.8" y2="332.4" stroke-width="2"/><line x1="380.4" y1="353.8" x2="372.4" y2="344.8" stroke-width="2"/><line x1="365.8" y1="365.6" x2="358.7" y2="355.9" stroke-width="2"/><line x1="350.0" y1="375.9" x2="335.0" y2="349.9" stroke-width="5"/><line x1="333.2" y1="384.4" x2="328.3" y2="373.5" stroke-width="2"/><line x1="315.6" y1="391.2" x2="311.9" y2="379.8" stroke-width="2"/><line x1="297.4" y1="396.1" x2="294.9" y2="384.3" stroke-width="2"/><line x1="278.8" y1="399.0" x2="277.6" y2="387.1" stroke-width="2"/><line x1="260.0" y1="400.0" x2="260.0" y2="370.0" stroke-width="5"/><line x1="241.2" y1="399.0" x2="242.4" y2="387.1" stroke-width="2"/><line x1="222.6" y1="396.1" x2="225.1" y2="384.3" stroke-width="2"/><line x1="204.4" y1="391.2" x2="208.1" y2="379.8" stroke-width="2"/><line x1="186.8" y1="384.4" x2="191.7" y2="373.5" stroke-width="2"/><line x1="170.0" y1="375.9" x2="185.0" y2="349.9" stroke-width="5"/><line x1="154.2" y1="365.6" x2="161.3" y2="355.9" stroke-width="2"/><line x1="139.6" y1="353.8" x2="147.6" y2="344.8" stroke-width="2"/><line x1="126.2" y1="340.4" x2="135.2" y2="332.4" stroke-width="2"/><line x1="114.4" y1="325.8" x2="124.1" y2="318.7" stroke-width="2"/><line x1="104.1" y1="310.0" x2="130.1" y2="295.0" stroke-width="5"/><line x1="95.6" y1="293.2" x2="106.5" y2="288.3" stroke-width="2"/><line x1="88.8" y1="275.6" x2="100.2" y2="271.9" stroke-width="2"/><line x1="83.9" y1="257.4" x2="95.7" y2="254.9" stroke-width="2"/><line x1="81.0" y1="238.8" x2="92.9" y2="237.6" stroke-width="2"/><line x1="80.0" y1="220.0" x2="110.0" y2="220.0" stroke-width="5"/><line x1="81.0" y1="201.2" x2="92.9" y2="202.4" stroke-width="2"/><line x1="83.9" y1="182.6" x2="95.7" y2="185.1" stroke-width="2"/><line x1="88.8" y1="164.4" x2="100.2" y2="168.1" stroke-width="2"/><line x1="95.6" y1="146.8" x2="106.5" y2="151.7" stroke-width="2"/><line x1="104.1" y1="130.0" x2="130.1" y2="145.0" stroke-width="5"/><line x1="114.4" y1="114.2" x2="124.1" y2="121.3" stroke-width="2"/><line x1="126.2" y1="99.6" x2="135.2" y2="107.6" stroke-width="2"/><line x1="139.6" y1="86.2" x2="147.6" y2="95.2" stroke-width="2"/><line x1="154.2" y1="74.4" x2="161.3" y2="84.1" stroke-width="2"/><line x1="170.0" y1="64.1" x2="185.0" y2="90.1" stroke-width="5"/><line x1="186.8" y1="55.6" x2="191.7" y2="66.5" stroke-width="2"/><line x1="204.4" y1="48.8" x2="208.1" y2="60.2" stroke-width="2"/><line x1="222.6" y1="43.9" x2="225.1" y2="55.7" stroke-width="2"/><line x1="241.2" y1="41.0" x2="242.4" y2="52.9" stroke-width="2"/></g>
+   <path d="M260,220 L260,40 A180,180 0 0 1 350,64.1 Z" fill="rgba(242,181,68,.45)" stroke="#f2b544" stroke-width="4" data-s="3" data-w="तीस डिग्री का सेक्टर" data-fx="pop"/>
+   <line x1="260" y1="220" x2="260" y2="52" stroke="#c9d6ea" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+   <line x1="260" y1="220" x2="344" y2="74.5" stroke="#f4f1e8" stroke-width="8" stroke-linecap="round" data-s="3" data-w="तीस डिग्री।" data-fx="pop"/>
+   <path d="M260,160 A60,60 0 0 1 290,168" fill="none" stroke="#f2b544" stroke-width="5" data-s="3" data-w="तीस डिग्री।" data-fx="pop"/>
+   <circle cx="260" cy="220" r="11" fill="#f2b544"/>
+   <text x="270" y="112" font-size="24" fill="#1a1400" data-s="3" data-w="तीस डिग्री।" data-fx="pop">30°</text>
+   <text x="178" y="140" font-size="28" fill="#8fe3b8" data-s="3" data-w="चौदह सेंटीमीटर" data-fx="pop">r = 14</text>
+   <text x="260" y="462" font-size="30" fill="#c9d6ea" text-anchor="middle" data-s="2" data-w="हर मिनट" data-fx="pop">6° per minute</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="line math" data-s="2">60 min → <span class="mk" data-s="2" data-fx="mark" data-w="तीन सौ साठ डिग्री">360°</span> ⇒ 1 min → <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="छह डिग्री">6°</b></div>
+   <div class="line math" data-s="3">5 min → 5 × 6° = <span class="mk" data-s="3" data-fx="mark" data-w="तीस डिग्री।">30°</span> &nbsp;·&nbsp; r = <span class="mk" data-s="3" data-fx="mark" data-w="चौदह सेंटीमीटर">14 cm</span></div>
+   <div class="line math" data-s="4">Area = <span class="mk" data-s="4" data-fx="mark" data-w="थीटा बटा तीन सौ साठ">(θ/360) × πr²</span> = <span class="mk" data-s="4" data-fx="mark" data-w="तीस बटा तीन सौ साठ, गुणा">(30/360) × (22/7) × 14 × 14</span></div>
+   <div class="line math" data-s="5">= <span class="mk" data-s="5" data-fx="mark" data-w="एक बटा बारह">(1/12)</span> × <span class="mk" data-s="5" data-fx="mark" data-w="छह सौ सोलह">616</span> = <b style="color:var(--gold);display:inline-block" data-s="6" data-w="एक सौ चौवन बटा तीन" data-fx="pop">154/3 cm²</b></div>
+   <div class="ans" data-s="6" data-w="इक्यावन दशमलव" data-fx="pop">Area swept ≈ 51.33 cm²</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Areas Related to Circles · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Perimeter</span>The <b class="mk" data-s="0" data-fx="mark" data-w="परिमाप तैंतालीस">perimeter of a sector</b> of a circle of <b class="mk" data-s="0" data-fx="mark" data-w="साढ़े दस सेंटीमीटर">radius 10.5 cm</b> is <b class="mk" data-s="0" data-fx="mark" data-w="तैंतालीस सेंटीमीटर">43 cm</b>. Find the <span class="mk" data-s="0" data-fx="mark" data-w="क्षेत्रफल और">area</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="उसका कोण">angle</span> of the sector. (Use π = 22/7)</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="fig" viewBox="0 0 520 330" style="width:520px" data-s="1">
+   <path d="M260,300 L86.8,200 A200,200 0 0 1 433.2,200 Z" fill="rgba(242,181,68,.18)" stroke="#6aa8ff" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M86.8,200 A200,200 0 0 1 433.2,200" fill="none" stroke="#f2b544" stroke-width="12" stroke-linecap="round" data-s="1" data-w="चाप के साथ" data-fx="pop"/>
+   <line x1="260" y1="300" x2="86.8" y2="200" stroke="#8fe3b8" stroke-width="10" stroke-linecap="round" data-s="1" data-w="दोनों त्रिज्याएँ" data-fx="pop"/>
+   <line x1="260" y1="300" x2="433.2" y2="200" stroke="#8fe3b8" stroke-width="10" stroke-linecap="round" data-s="1" data-w="दोनों त्रिज्याएँ" data-fx="pop"/>
+   <circle cx="260" cy="300" r="9" fill="#f4f1e8"/>
+   <path d="M230,282.7 A35,35 0 0 1 290,282.7" fill="none" stroke="#ffd27a" stroke-width="4"/>
+   <text x="260" y="262" font-size="28" fill="#ffd27a" text-anchor="middle" data-s="5" data-w="एक सौ बीस डिग्री" data-fx="pop">θ = 120°</text>
+   <text x="130" y="290" font-size="28" fill="#8fe3b8" data-s="1" data-w="दोनों त्रिज्याएँ" data-fx="pop">10.5</text>
+   <text x="340" y="290" font-size="28" fill="#8fe3b8" data-s="1" data-w="दोनों त्रिज्याएँ" data-fx="pop">10.5</text>
+   <text x="260" y="80" font-size="34" fill="#ffd27a" text-anchor="middle" data-s="2" data-w="बाईस सेंटीमीटर" data-fx="pop">l = 22 cm</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="key" data-s="1">Perimeter of sector = <b class="mk" data-s="1" data-fx="mark" data-w="एल प्लस टू-आर">l + 2r</b> &nbsp;(arc + both radii)</div>
+   <div class="line math" data-s="2">l = 43 − 2 × 10.5 = <span class="mk" data-s="2" data-fx="mark" data-w="तैंतालीस माइनस इक्कीस">43 − 21</span> = <b style="color:var(--gold);display:inline-block" data-s="2" data-w="बाईस सेंटीमीटर" data-fx="pop">22 cm</b></div>
+   <div class="line math" data-s="3">Area = <span class="mk" data-s="3" data-fx="mark" data-w="आधा, गुणा एल, गुणा आर">½ × l × r</span> = ½ × 22 × 10.5 = <b style="color:var(--gold);display:inline-block" data-s="3" data-w="एक सौ पंद्रह दशमलव पाँच" data-fx="pop">115.5 cm²</b></div>
+   <div data-s="3" data-w="सबसे छोटा रास्ता" style="font-size:26px;color:var(--mute);margin:-10px 0 6px">½ × l × r is the same as (θ/360) × πr², written with the arc length</div>
+   <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="टू पाई आर">2πr</span> = 2 × (22/7) × 10.5 = <span class="mk" data-s="4" data-fx="mark" data-w="छियासठ सेंटीमीटर">66 cm</span> · 22 = <span class="mk" data-s="4" data-fx="mark" data-w="एक-तिहाई है">⅓ of 66</span></div>
+   <div class="line math" data-s="5">θ = ⅓ × 360° = <b style="color:var(--gold);display:inline-block" data-s="5" data-w="एक सौ बीस डिग्री" data-fx="pop">120°</b></div>
+  </div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Areas Related to Circles · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Segment</span>A chord of a circle of <b class="mk" data-s="0" data-fx="mark" data-w="दस सेंटीमीटर">radius 10 cm</b> subtends a <b class="mk" data-s="0" data-fx="mark" data-w="समकोण">right angle</b> at the centre. Find the area of the corresponding (i) <span class="mk" data-s="0" data-fx="mark" data-w="माइनर सेगमेंट">minor segment</span> (ii) <span class="mk" data-s="0" data-fx="mark" data-w="मेजर सेक्टर">major sector</span>. (Use π = 3.14)</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: are the <span class="mk" data-s="1" data-fx="mark" data-w="मेजर सेक्टर और">major sector</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="मेजर सेगमेंट">major segment</span> the same thing?</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="fig" viewBox="0 0 520 420" style="width:500px" data-s="2">
+   <path d="M260,210 L380.2,330.2 A170,170 0 1 0 139.8,330.2 Z" fill="rgba(106,168,255,.30)" stroke="none" data-s="6" data-w="मेजर सेक्टर" data-fx="pop"/>
+   <circle cx="260" cy="210" r="170" fill="none" stroke="#6aa8ff" stroke-width="5"/>
+   <path d="M139.8,330.2 A170,170 0 0 0 380.2,330.2 Z" fill="rgba(224,100,92,.55)" stroke="#e0645c" stroke-width="4" data-s="5" data-w="सेक्टर माइनस त्रिभुज" data-fx="pop"/>
+   <path d="M260,210 L139.8,330.2 L380.2,330.2 Z" fill="rgba(242,181,68,.28)" stroke="#f2b544" stroke-width="5" data-s="4" data-w="ओ पर समकोण" data-fx="pop"/>
+   <path d="M245,225 L260,240 L275,225" fill="none" stroke="#ffd27a" stroke-width="4" data-s="4" data-w="ओ पर समकोण" data-fx="pop"/>
+   <circle cx="260" cy="210" r="8" fill="#f4f1e8"/>
+   <text x="268" y="196" font-size="28" fill="#f4f1e8">O</text>
+   <text x="108" y="352" font-size="28" fill="#f4f1e8">A</text><text x="390" y="352" font-size="28" fill="#f4f1e8">B</text>
+   <text x="168" y="262" font-size="26" fill="#8fe3b8">10</text><text x="334" y="262" font-size="26" fill="#8fe3b8">10</text>
+   <text x="260" y="370" font-size="24" fill="#fff" text-anchor="middle" data-s="5" data-w="सेक्टर माइनस त्रिभुज" data-fx="pop">segment</text>
+   <text x="260" y="110" font-size="30" fill="#c9e0ff" text-anchor="middle" data-s="6" data-w="मेजर सेक्टर" data-fx="pop">major sector</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="key" data-s="2"><span class="mk" data-s="2" data-fx="mark" data-w="दो त्रिज्याओं और चाप">Sector = 2 radii + arc</span> &nbsp;·&nbsp; <span class="mk" data-s="2" data-fx="mark" data-w="सेगमेंट कॉर्ड और चाप">segment = chord + arc</span></div>
+   <table style="margin-top:14px">
+    <tr data-s="3"><td>Minor sector</td><td class="math" style="font-size:34px"><span class="mk" data-s="3" data-fx="mark" data-w="एक-चौथाई">¼</span> × <span class="mk" data-s="3" data-fx="mark" data-w="गुणा सौ">3.14 × 100</span></td><td class="big" data-s="3" data-w="अठहत्तर दशमलव" data-fx="pop">78.5 cm²</td></tr>
+    <tr data-s="4"><td>ΔOAB</td><td class="math" style="font-size:34px"><span class="mk" data-s="4" data-fx="mark" data-w="आधा गुणा दस">½ × 10 × 10</span></td><td class="big" data-s="4" data-w="पचास वर्ग" data-fx="pop">50 cm²</td></tr>
+    <tr data-s="5"><td>Minor segment</td><td class="math" style="font-size:34px">78.5 − 50</td><td class="big glw" data-s="5" data-w="अट्ठाईस दशमलव" data-fx="glow">28.5 cm²</td></tr>
+    <tr data-s="6"><td>Major sector</td><td class="math" style="font-size:34px"><span class="mk" data-s="6" data-fx="mark" data-w="तीन सौ चौदह">314</span> − 78.5</td><td class="big glw" data-s="6" data-w="दो सौ पैंतीस" data-fx="glow">235.5 cm²</td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Areas Related to Circles · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Grazing</span>A horse is tied to a peg at <b class="mk" data-s="0" data-fx="mark" data-w="कोने पर">one corner</b> of a <b class="mk" data-s="0" data-fx="mark" data-w="पंद्रह मीटर भुजा">square grass field of side 15 m</b> by a <b class="mk" data-s="0" data-fx="mark" data-w="पाँच मीटर लंबी">5 m long rope</b>. Find (i) the area in which the horse <span class="mk" data-s="1" data-fx="mark" data-w="घास चर सकता">can graze</span> (ii) the <span class="mk" data-s="1" data-fx="mark" data-w="कितना बढ़ेगा">increase</span> in the grazing area if the rope were <span class="mk" data-s="1" data-fx="mark" data-w="दस मीटर की">10 m</span> long. (Use π = 3.14)</div>
+ <div class="ans" data-s="2" data-w="उन्नीस दशमलव" data-fx="pop" style="font-size:38px;align-self:flex-start">Answer: (i) 19.625 m² &nbsp;(ii) <span data-s="2" data-w="बढ़ोतरी अट्ठावन" data-fx="pop" style="display:inline-block">58.875 m²</span></div>
+ <div class="cols" style="align-items:center;margin-top:14px">
+  <svg class="fig" viewBox="0 0 470 420" style="width:440px" data-s="3">
+   <rect x="60" y="20" width="360" height="360" fill="rgba(79,191,138,.12)" stroke="#4fbf8a" stroke-width="5"/>
+   <path d="M60,380 L60,140 A240,240 0 0 1 300,380 Z" fill="rgba(106,168,255,.28)" stroke="#6aa8ff" stroke-width="4" data-s="5" data-w="गुणा सौ" data-fx="pop"/>
+   <path d="M60,380 L60,260 A120,120 0 0 1 180,380 Z" fill="rgba(242,181,68,.55)" stroke="#f2b544" stroke-width="4" data-s="3" data-w="क्वाड्रेंट चर" data-fx="pop"/>
+   <path d="M60,350 L90,350 L90,380" fill="none" stroke="#f4f1e8" stroke-width="3"/>
+   <circle cx="60" cy="380" r="10" fill="#f4f1e8"/>
+   <text x="240" y="412" font-size="26" fill="#8fe3b8" text-anchor="middle">15 m</text>
+   <text x="84" y="330" font-size="28" fill="#1a1400" data-s="4" data-w="पाँच मीटर रस्सी" data-fx="pop">5 m</text>
+   <text x="150" y="225" font-size="30" fill="#c9e0ff" data-s="5" data-w="दस मीटर की रस्सी" data-fx="pop">10 m</text>
+   <text x="95" y="370" font-size="22" fill="#f4f1e8">90°</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="key" data-s="3">Each angle of a square = <span class="mk" data-s="3" data-fx="mark" data-w="नब्बे डिग्री का है">90°</span> ⇒ grazing region = <b class="mk" data-s="3" data-fx="mark" data-w="क्वाड्रेंट चर">a quadrant</b></div>
+   <div class="line math" data-s="4">r = 5: ¼ × 3.14 × 25 = <b style="color:var(--gold);display:inline-block" data-s="4" data-w="उन्नीस दशमलव" data-fx="pop">19.625 m²</b></div>
+   <div class="line math" data-s="5">r = 10 <span style="font-size:30px;color:var(--mute)" data-s="5" data-w="पंद्रह मीटर से छोटी" data-fx="pop">(10 &lt; 15, fits)</span>: <span class="mk" data-s="5" data-fx="mark" data-w="एक-चौथाई गुणा तीन">¼ × 3.14 × 100</span> = <b style="color:var(--gold);display:inline-block" data-s="5" data-w="अठहत्तर दशमलव पाँच वर्ग" data-fx="pop">78.5 m²</b></div>
+   <div class="line math" data-s="6">Increase = <span class="mk" data-s="6" data-fx="mark" data-w="माइनस उन्नीस">78.5 − 19.625</span> = <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="यानी अट्ठावन">58.875 m²</b></div>
+   <div class="callout" data-s="6" data-w="रस्सी दुगनी" data-fx="pop">rope × 2 ⇒ <span class="mk" data-s="6" data-fx="mark" data-w="चार गुना">area × 4</span> (area ∝ r²)</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Areas Related to Circles · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="2" style="transform-origin:50% 0;font-size:31px;padding:24px 36px"><span class="tag">5 marks</span>A chord AB of a circle of <b class="mk" data-s="0" data-fx="mark" data-w="बारह सेंटीमीटर">radius 12 cm</b> subtends an angle of <b class="mk" data-s="0" data-fx="mark" data-w="एक सौ बीस डिग्री">120°</b> at the centre O. Find (i) the area of the <span class="mk" data-s="1" data-fx="mark" data-w="माइनर सेगमेंट का क्षेत्रफल">minor segment</span> (ii) the area of the <span class="mk" data-s="1" data-fx="mark" data-w="मेजर सेगमेंट का">major segment</span> (iii) the <span class="mk" data-s="1" data-fx="mark" data-w="परिमाप">perimeter of the minor segment</span>. (Use π = 3.14, √3 = 1.73)</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your call?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Decide first: is triangle OAB equilateral here?</div>
+ <div class="cols" style="align-items:flex-start;margin-top:14px;gap:30px">
+  <svg class="fig" viewBox="0 0 520 420" style="width:460px" data-s="3">
+   <circle cx="260" cy="200" r="180" fill="rgba(106,168,255,.08)" stroke="#6aa8ff" stroke-width="5"/>
+   <path d="M104.1,290 A180,180 0 0 0 415.9,290 Z" fill="rgba(224,100,92,.55)" stroke="#e0645c" stroke-width="4" data-s="7" data-w="माइनर सेगमेंट" data-fx="pop"/>
+   <path d="M260,200 L104.1,290 L415.9,290 Z" fill="rgba(242,181,68,.22)" stroke="#f2b544" stroke-width="5"/>
+   <line x1="260" y1="200" x2="260" y2="290" stroke="#8fe3b8" stroke-width="5" stroke-dasharray="10 7" data-s="3" data-w="लंब ओ-एम" data-fx="pop"/>
+   <path d="M260,272 L278,272 L278,290" fill="none" stroke="#8fe3b8" stroke-width="3" data-s="3" data-w="लंब ओ-एम" data-fx="pop"/>
+   <path d="M104.1,290 A180,180 0 0 0 415.9,290" fill="none" stroke="#ffd27a" stroke-width="10" data-s="9" data-w="चाप पच्चीस" data-fx="pop"/>
+   <line x1="104.1" y1="290" x2="415.9" y2="290" stroke="#ffd27a" stroke-width="10" data-s="9" data-w="प्लस कॉर्ड" data-fx="pop"/>
+   <path d="M235,214.4 A29,29 0 0 0 285,214.4" fill="none" stroke="#ffd27a" stroke-width="4"/>
+   <circle cx="260" cy="200" r="8" fill="#f4f1e8"/>
+   <text x="260" y="182" font-size="28" fill="#f4f1e8" text-anchor="middle">O</text>
+   <text x="72" y="300" font-size="28" fill="#f4f1e8">A</text><text x="426" y="300" font-size="28" fill="#f4f1e8">B</text>
+   <text x="252" y="322" font-size="28" fill="#8fe3b8" data-s="3" data-w="मध्य-बिंदु" data-fx="pop">M</text>
+   <text x="278" y="252" font-size="22" fill="#ffd27a">120°</text>
+   <text x="150" y="232" font-size="26" fill="#c9d6ea">12</text>
+   <text x="236" y="266" font-size="24" fill="#8fe3b8" data-s="4" data-w="छह सेंटीमीटर" data-fx="pop">6</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:31px">
+   <div class="line math" data-s="3" style="font-size:34px;margin:6px 0">OM ⊥ AB ⇒ <span class="mk" data-s="3" data-fx="mark" data-w="मध्य-बिंदु">AM = MB</span>, <span class="mk" data-s="3" data-fx="mark" data-w="कोण ए-ओ-एम साठ">∠AOM = 60°</span></div>
+   <div class="line math" data-s="4" style="font-size:34px;margin:6px 0">OM = 12 cos 60° = <span class="mk" data-s="4" data-fx="mark" data-w="छह सेंटीमीटर">6</span> · <span class="mk" data-s="4" data-fx="mark" data-w="बारह साइन साठ">AM</span> = <span class="mk" data-s="4" data-fx="mark" data-w="छह रूट तीन">6√3</span> · <span class="mk" data-s="4" data-fx="mark" data-w="पूरी कॉर्ड">AB</span> = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="बारह रूट तीन सेंटीमीटर">12√3 cm</b></div>
+   <table style="margin-top:8px;font-size:30px">
+    <tr data-s="5"><td style="padding:9px 14px">ΔOAB</td><td class="math" style="font-size:31px;padding:9px 14px"><span class="mk" data-s="5" data-fx="mark" data-w="आधा गुणा बारह">½ × 12√3 × 6</span> = <span class="mk" data-s="5" data-fx="mark" data-w="छत्तीस रूट तीन">36√3</span></td><td class="big" style="font-size:31px;padding:9px 14px" data-s="5" data-w="बासठ दशमलव" data-fx="pop">62.28 cm²</td></tr>
+    <tr data-s="6"><td style="padding:9px 14px">Sector</td><td class="math" style="font-size:31px;padding:9px 14px"><span class="mk" data-s="6" data-fx="mark" data-w="एक-तिहाई">⅓</span> × 3.14 × <span class="mk" data-s="6" data-fx="mark" data-w="एक सौ चौवालीस">144</span></td><td class="big" style="font-size:31px;padding:9px 14px" data-s="6" data-w="पचास दशमलव सात दो" data-fx="pop">150.72 cm²</td></tr>
+    <tr data-s="7"><td style="padding:9px 14px">(i) Minor segment</td><td class="math" style="font-size:31px;padding:9px 14px"><span class="mk" data-s="7" data-fx="mark" data-w="माइनस बासठ">150.72 − 62.28</span></td><td class="big glw" style="font-size:31px;padding:9px 14px" data-s="7" data-w="अट्ठासी दशमलव" data-fx="glow">88.44 cm²</td></tr>
+    <tr data-s="8"><td style="padding:9px 14px">(ii) Major segment</td><td class="math" style="font-size:31px;padding:9px 14px"><span class="mk" data-s="8" data-fx="mark" data-w="चार सौ बावन">452.16</span> − 88.44</td><td class="big glw" style="font-size:31px;padding:9px 14px" data-s="8" data-w="तीन सौ तिरसठ" data-fx="glow">363.72 cm²</td></tr>
+    <tr data-s="9"><td style="padding:9px 14px">(iii) Perimeter</td><td class="math" style="font-size:31px;padding:9px 14px">arc 25.12 + chord 20.76</td><td class="big glw" style="font-size:31px;padding:9px 14px" data-s="9" data-w="पैंतालीस दशमलव" data-fx="glow">45.88 cm</td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Areas Related to Circles · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Perimeter = arc only</h4><div class="w" data-s="1" data-w="सिर्फ़ चाप" data-fx="pop">sector perimeter = arc</div><div class="c" data-s="1" data-w="चाप प्लस टू-आर" data-fx="pop">sector: arc + 2r</div><div class="c" data-s="1" data-w="चाप प्लस कॉर्ड" data-fx="pop" style="margin-top:10px">segment: <span class="mk" data-s="1" data-fx="mark" data-w="त्रिज्याएँ नहीं">arc + chord</span></div></div>
+  <div class="m" data-s="2"><h4>Stopping at the sector</h4><div class="w" data-s="2" data-w="रुक जाना" data-fx="pop">segment = sector</div><div class="c" data-s="2" data-w="सेक्टर माइनस त्रिभुज" data-fx="pop">segment = sector − ΔOAB</div><div class="c" data-s="2" data-w="माइनर सेगमेंट घटाकर" data-fx="pop" style="margin-top:10px">major segment = πr² − <span class="mk" data-s="2" data-fx="mark" data-w="माइनर सेक्टर नहीं">minor segment</span></div></div>
+  <div class="m" data-s="3"><h4>Every Δ equilateral</h4><div class="w" data-s="3" data-w="समबाहु मान" data-fx="pop">120°: chord AB = r</div><div class="c" data-s="3" data-w="सिर्फ़ साठ डिग्री" data-fx="pop">only 60° gives AB = r</div><div class="c" data-s="3" data-w="लंब डालिए" data-fx="pop" style="margin-top:10px">120°: draw OM ⊥ AB → <span class="mk" data-s="3" data-fx="mark" data-w="आर रूट तीन">AB = r√3</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> use the <span class="mk" data-s="2" data-fx="mark" data-w="वही मान">value of π the question gives</span>, and <span class="mk" data-s="2" data-fx="mark" data-w="राउंड ऑफ़">round off only at the end</span> — <span class="mk" data-s="2" data-fx="mark" data-w="बीच में नहीं">never in between</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
