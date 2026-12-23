@@ -1,0 +1,259 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.gr{width:1000px;height:680px;flex:none}
+.sol{font-size:40px}.sol .line{margin:24px 0}.math{font-size:48px}.chip{font-size:30px}[data-scene="q2"] .sol .line{margin:12px 0}[data-scene="q5"] .sol .line{margin:20px 0}.key{font-size:36px}
+.gr text{font:600 24px Inter;fill:#9fb0c8}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.fr{font-family:'Latin Modern Roman','Lora',serif}
+.chk td{font-size:34px}
+.chk td.ok{color:var(--green);font-weight:700}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">12</span><span class="t" data-s="0" data-d=".4">marks: the Trigonometry unit<br><span style="color:#c9d6ea;font-size:50px">Introduction to Trigonometry is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".8"><div class="w">sin(30° + 60°) = 1/2 + √3/2</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">= sin 90° = 1 ✓</div></div>
+  <div data-s="0" data-d="1.1"><div class="w">tan 90° = 0</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">tan 90° is not defined ✓</div></div>
+  <div data-s="0" data-d="1.4"><div class="w">cross-multiply → 1 = 1</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">LHS → … → RHS ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="अनुपात" data-fx="pop">Ratios</span><span data-s="1" data-w="कोणों के मान" data-fx="pop">Standard values</span><span data-s="1" data-w="कोण निकालना" data-fx="pop">Find A and B</span><span data-s="1" data-w="आइडेंटिटी" data-fx="pop">Identity proof</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Introduction to<br>Trigonometry</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <path d="M40,470 L470,470 L470,60 Z" fill="rgba(106,168,255,.14)" stroke="#6aa8ff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M435,470 L435,435 L470,435" fill="none" stroke="#c9d6ea" stroke-width="4"/>
+  <path d="M130,470 A90,90 0 0 0 105,408" fill="none" stroke="#f2b544" stroke-width="7"/>
+  <text x="150" y="445" font-family="Poppins" font-weight="700" font-size="40" fill="#f2b544">θ</text>
+  <g font-family="Poppins" font-weight="700" font-size="30" text-anchor="middle"><text x="255" y="510" fill="#c9d6ea">adjacent</text><text x="500" y="275" fill="#c9d6ea" transform="rotate(90 500 275)">opposite</text><text x="225" y="240" fill="#ffd27a" transform="rotate(-44 225 240)">hypotenuse</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Introduction to Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Ratios</span>If <b class="mk" data-s="0" data-fx="mark" data-w="पंद्रह कॉट ए बराबर आठ">15 cot A = 8</b>, find <span class="mk" data-s="0" data-fx="mark" data-w="साइन ए">sin A</span> and <span class="mk" data-s="0" data-fx="mark" data-w="सेक ए निकालिए">sec A</span>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — draw the right triangle yourself first</div>
+ <div class="cols" style="align-items:center;margin-top:20px">
+  <svg viewBox="0 0 520 440" style="flex:none;width:620px" data-s="2">
+   <path d="M90,380 L300,380 L300,40 Z" fill="rgba(106,168,255,.12)" stroke="#6aa8ff" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M270,380 L270,350 L300,350" fill="none" stroke="#c9d6ea" stroke-width="3"/>
+   <path d="M145,380 A55,55 0 0 0 119,333" fill="none" stroke="#f2b544" stroke-width="5"/>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#f4f1e8"><text x="70" y="400" text-anchor="end">A</text><text x="315" y="410">B</text><text x="315" y="40">C</text><text x="160" y="365" fill="#f2b544">A</text></g>
+   <g font-family="Poppins" font-weight="700" font-size="32"><text x="195" y="425" text-anchor="middle" fill="#8fe3b8" data-s="3" data-w="आधार आठ-के" data-fx="pop">8k (adj.)</text><text x="320" y="215" fill="#8fe3b8" data-s="3" data-w="लंब पंद्रह-के" data-fx="pop">15k (opp.)</text><text x="150" y="190" text-anchor="end" fill="#ffd27a" data-s="4" data-w="सत्रह-के" data-fx="pop">17k</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="line math" data-s="2">cot A = <span class="mk" data-s="2" data-fx="mark" data-w="आठ बटा पंद्रह">8/15</span> = <span class="mk" data-s="2" data-fx="mark" data-w="आधार बटा लंब">adjacent / opposite</span></div>
+   <div class="line math" data-s="4" style="font-size:36px">AC² = <span class="mk" data-s="4" data-fx="mark" data-w="आठ-के का स्क्वेयर">(8k)²</span> + <span class="mk" data-s="4" data-fx="mark" data-w="पंद्रह-के का स्क्वेयर">(15k)²</span> = <span class="mk" data-s="4" data-fx="mark" data-w="चौंसठ प्लस">64k²</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस दो सौ पच्चीस">225k²</span> = <span class="mk" data-s="4" data-fx="mark" data-w="दो सौ नवासी">289k²</span> ⇒ <b style="color:var(--gold)">AC = 17k</b></div>
+   <div class="line" data-s="5"><span class="chip g glw" data-s="5" data-w="पंद्रह बटा सत्रह" data-fx="glow" style="font-size:38px">sin A = 15/17</span><span class="chip g glw" data-s="5" data-w="सत्रह बटा आठ" data-fx="glow" style="font-size:38px">sec A = 17/8</span></div>
+   <div class="callout" data-s="6" data-fx="pop" style="background:#123527;border-color:#2f9e6a;color:#b8f5d6">✓ <span class="mk" data-s="6" data-fx="mark" data-w="कट जाता है">k cancels</span> — a ratio depends <span class="mk" data-s="6" data-fx="mark" data-w="सिर्फ़ कोण पर">only on the angle</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Introduction to Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Evaluate</span>Evaluate: <span class="fr" style="font-size:38px"><b>(<span class="mk" data-s="0" data-fx="mark" data-w="पाँच कॉस स्क्वेयर साठ">5 cos²60°</span> + <span class="mk" data-s="0" data-fx="mark" data-w="चार सेक स्क्वेयर तीस">4 sec²30°</span> − <span class="mk" data-s="0" data-fx="mark" data-w="टैन स्क्वेयर पैंतालीस">tan²45°</span>)</b> ÷ <b class="mk" data-s="0" data-fx="mark" data-w="साइन स्क्वेयर तीस प्लस कॉस स्क्वेयर तीस">(sin²30° + cos²30°)</b></span></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: what is the <span class="mk" data-s="1" data-fx="mark" data-w="नीचे वाला हर">denominator</span> — without putting in any value?</div>
+ <div class="sol" style="margin-top:22px">
+  <div class="line math" data-s="2">Denominator: <span class="mk" data-s="2" data-fx="mark" data-w="साइन स्क्वेयर प्लस कॉस स्क्वेयर">sin²30° + cos²30°</span> = <b style="color:var(--gold);display:inline-block" data-s="2" data-w="एक होता है" data-fx="pop">1</b> &nbsp;<span class="chip y" data-s="2" data-w="किसी भी कोण" data-fx="pop" style="font-family:Inter">sin²θ + cos²θ = 1</span></div>
+  <table class="chk" style="margin-top:10px">
+   <tr data-s="3"><th>Term</th><th>Value used</th><th>Result</th></tr>
+   <tr data-s="3"><td class="fr">5 cos²60°</td><td>cos 60° = <span class="mk" data-s="3" data-fx="mark" data-w="कॉस साठ आधा">1/2</span></td><td class="big" data-s="3" data-w="पाँच बटा चार" data-fx="pop">5/4</td></tr>
+   <tr data-s="4"><td class="fr">4 sec²30°</td><td>sec 30° = <span class="mk" data-s="4" data-fx="mark" data-w="दो बटा रूट तीन">2/√3</span> → sec² = <span class="mk" data-s="4" data-fx="mark" data-w="चार बटा तीन">4/3</span></td><td class="big" data-s="4" data-w="सोलह बटा तीन" data-fx="pop">16/3</td></tr>
+   <tr data-s="5"><td class="fr">tan²45°</td><td>tan 45° = <span class="mk" data-s="5" data-fx="mark" data-w="टैन पैंतालीस एक">1</span></td><td class="big" data-s="5" data-w="भी एक" data-fx="pop">1</td></tr>
+  </table>
+  <div class="line math" data-s="6">5/4 + 16/3 − 1 = <span class="mk" data-s="6" data-fx="mark" data-w="पंद्रह प्लस चौंसठ माइनस बारह">(15 + 64 − 12)/12</span> = <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="सड़सठ बटा बारह">67/12</b> &nbsp;<span class="ans" data-s="6" data-w="यही जवाब" data-fx="pop" style="margin-top:0;font-size:38px">Answer: 67/12</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Introduction to Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Find A, B</span>If <b class="mk" data-s="0" data-fx="mark" data-w="साइन, ए माइनस बी, बराबर आधा">sin(A − B) = 1/2</b> and <b class="mk" data-s="0" data-fx="mark" data-w="कॉस, ए प्लस बी, बराबर आधा">cos(A + B) = 1/2</b>, <span class="mk" data-s="1" data-fx="mark" data-w="नब्बे डिग्री तक">0° &lt; A + B ≤ 90°</span>, <span class="mk" data-s="1" data-fx="mark" data-w="बी से बड़ा">A &gt; B</span>, find <span class="mk" data-s="0" data-fx="mark" data-w="ए और बी निकालिए">A and B</span>.</div>
+ <div class="cols" style="align-items:flex-start;margin-top:30px">
+  <div class="sol" style="flex:2.2;margin-top:0">
+   <div class="line math" data-s="2" style="font-size:42px">sin(A − B) = 1/2 = <span class="mk" data-s="2" data-fx="mark" data-w="तीस डिग्री का">sin 30°</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="2" data-w="बराबर तीस डिग्री" data-fx="pop">A − B = 30°</b> … (1)</div>
+   <div class="line math" data-s="3" style="font-size:42px">cos(A + B) = 1/2 = <span class="mk" data-s="3" data-fx="mark" data-w="कॉस साठ डिग्री">cos 60°</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="3" data-w="बराबर साठ डिग्री" data-fx="pop">A + B = 60°</b> … (2)</div>
+   <div class="line math" data-s="4" style="font-size:42px">(1) + (2): <span class="mk" data-s="4" data-fx="mark" data-w="टू-ए बराबर नब्बे">2A = 90°</span> &nbsp;<span class="chip g glw" data-s="4" data-w="ए पैंतालीस डिग्री" data-fx="glow" style="font-size:38px">A = 45°</span><span class="chip g glw" data-s="4" data-w="पंद्रह डिग्री" data-fx="glow" style="font-size:38px">B = 15°</span></div>
+  </div>
+  <table class="chk" style="flex:1;width:auto;margin-top:0" data-s="2">
+   <tr><th>θ</th><th>30°</th><th>45°</th><th>60°</th></tr>
+   <tr><td>sin</td><td class="ok glw" data-s="2" data-w="तीस डिग्री का" data-fx="glow">1/2</td><td>1/√2</td><td>√3/2</td></tr>
+   <tr><td>cos</td><td>√3/2</td><td>1/√2</td><td class="ok glw" data-s="3" data-w="कॉस साठ डिग्री" data-fx="glow">1/2</td></tr>
+  </table>
+ </div>
+ <div class="cta" data-s="5" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="5" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="5" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="5" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Introduction to Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Pythagoras</span>In △PQR, <span class="mk" data-s="0" data-fx="mark" data-w="क्यू पर समकोण">right-angled at Q</span>, <b class="mk" data-s="0" data-fx="mark" data-w="पी-आर प्लस क्यू-आर पच्चीस">PR + QR = 25 cm</b> and <b class="mk" data-s="0" data-fx="mark" data-w="पी-क्यू पाँच">PQ = 5 cm</b>. Determine the values of <span class="mk" data-s="0" data-fx="mark" data-w="साइन पी, कॉस पी">sin P, cos P and tan P</span>.</div>
+ <div class="ans" data-s="1" data-w="बारह बटा तेरह" data-fx="pop" style="font-size:40px">Answer: sin P = 12/13, cos P = 5/13, tan P = 12/5</div>
+ <div class="cols" style="align-items:center;margin-top:16px">
+  <svg viewBox="0 0 470 400" style="flex:none;width:540px" data-s="2">
+   <path d="M100,330 L240,330 L240,30 Z" fill="rgba(106,168,255,.12)" stroke="#6aa8ff" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M212,330 L212,302 L240,302" fill="none" stroke="#c9d6ea" stroke-width="3"/>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#f4f1e8"><text x="80" y="350" text-anchor="end">P</text><text x="252" y="360">Q</text><text x="252" y="35">R</text></g>
+   <g font-family="Poppins" font-weight="700" font-size="30"><text x="170" y="375" text-anchor="middle" fill="#c9d6ea">5</text><text x="258" y="190" fill="#8fe3b8" data-s="2" data-w="एक्स मानिए" data-fx="pop">x</text><text x="140" y="165" text-anchor="end" fill="#ffd27a" data-s="2" data-w="पच्चीस माइनस एक्स" data-fx="pop">25 − x</text></g>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#8fe3b8"><text x="290" y="190" data-s="5" data-w="क्यू-आर बारह" data-fx="pop">= 12</text><text x="140" y="205" text-anchor="end" data-s="5" data-w="पी-आर तेरह" data-fx="pop">= 13</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:36px">
+   <div class="line math" data-s="3" style="font-size:42px"><span class="mk" data-s="3" data-fx="mark" data-w="पच्चीस माइनस एक्स का स्क्वेयर">(25 − x)²</span> = <span class="mk" data-s="3" data-fx="mark" data-w="बराबर पाँच का स्क्वेयर">5² + x²</span> &nbsp;<span class="chip y" data-s="3" data-w="समकोण के सामने" data-fx="pop" style="font-family:Inter">PR = hypotenuse</span></div>
+   <div class="line math" data-s="4" style="font-size:36px"><span class="mk" data-s="4" data-fx="mark" data-w="छह सौ पच्चीस, माइनस पचास एक्स">625 − 50x</span> <span class="mk" data-s="4" data-fx="mark" data-w="दोनों तरफ़ से कट">+ x²</span> = <span class="mk" data-s="4" data-fx="mark" data-w="बराबर पच्चीस प्लस एक्स स्क्वेयर">25 + x²</span> ⇒ <span class="mk" data-s="4" data-fx="mark" data-w="पचास एक्स बराबर छह सौ">50x = 600</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="4" data-w="यानी एक्स बारह" data-fx="pop">x = 12</b></div>
+   <div class="line" data-s="6">For ∠P: <span class="chip" data-s="6" data-w="लंब, क्यू-आर" data-fx="pop">opp. = QR = 12</span><span class="chip" data-s="6" data-w="आधार पी-क्यू" data-fx="pop">adj. = PQ = 5</span><span class="chip" data-s="6" data-w="साइन पी" data-fx="pop">hyp. = PR = 13</span></div>
+   <div class="line" data-s="6"><span class="chip g glw" data-s="6" data-w="साइन पी बारह बटा तेरह" data-fx="glow" style="font-size:36px">sin P = 12/13</span><span class="chip g glw" data-s="6" data-w="कॉस पी पाँच बटा तेरह" data-fx="glow" style="font-size:36px">cos P = 5/13</span><span class="chip g glw" data-s="6" data-w="टैन पी बारह बटा पाँच" data-fx="glow" style="font-size:36px">tan P = 12/5</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Introduction to Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Identity</span>Prove that <b class="fr mk" style="font-size:40px" data-s="0" data-fx="mark" data-w="रूट ऑफ़, एक प्लस साइन ए, बटा एक माइनस साइन ए">√[(1 + sin A)/(1 − sin A)]</b> <span class="fr" style="font-size:40px">=</span> <b class="fr mk" style="font-size:40px" data-s="0" data-fx="mark" data-w="सेक ए प्लस टैन ए">sec A + tan A</b>.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your move?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Think first: multiply the top and bottom inside the root by what?</div>
+ <div class="sol" style="margin-top:26px">
+  <div class="line math" data-s="2">LHS = √[ <span class="mk" data-s="2" data-fx="mark" data-w="एक प्लस साइन ए से गुणा">(1 + sin A)(1 + sin A)</span> / (1 − sin A)(1 + sin A) ]</div>
+  <div class="line math" data-s="2" data-w="अंश बन जाता है">= √[ <span class="mk" data-s="2" data-fx="mark" data-w="एक प्लस साइन ए का स्क्वेयर">(1 + sin A)²</span> <span data-s="3" data-w="हर बनता है" data-fx="pop" style="display:inline-block">/ <span class="mk" data-s="3" data-fx="mark" data-w="एक माइनस साइन स्क्वेयर ए">(1 − sin²A)</span> ]</span> <span data-s="3" data-w="और आइडेंटिटी" data-fx="pop" style="display:inline-block">= √[ (1 + sin A)² / <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="कॉस स्क्वेयर ए है">cos²A</b> ]</span></div>
+  <div class="line math" data-s="4">= <span class="mk" data-s="4" data-fx="mark" data-w="एक प्लस साइन ए, बटा कॉस ए">(1 + sin A) / cos A</span> &nbsp;<span class="chip y" data-s="4" data-w="रूट हट जाता" data-fx="pop" style="font-family:Inter">√(perfect square) — root goes</span></div>
+  <div class="line math" data-s="5">= <span class="mk" data-s="5" data-fx="mark" data-w="एक बटा कॉस ए, यानी सेक ए">1/cos A</span> + <span class="mk" data-s="5" data-fx="mark" data-w="साइन ए बटा कॉस ए, यानी टैन ए">sin A / cos A</span> = <b style="color:var(--gold)">sec A + tan A</b> = RHS</div>
+  <div class="ans" data-s="5" data-w="सिद्ध हुआ" data-fx="pop">LHS = RHS · Hence proved</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Introduction to Trigonometry · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Splitting sin(A + B)</h4><div class="w" data-s="1" data-w="साइन ए प्लस साइन बी" data-fx="pop">sin(30° + 60°) = 1/2 + √3/2</div><div class="c" data-s="1" data-w="साइन नब्बे" data-fx="pop">sin(30° + 60°) = sin 90° = <span class="mk" data-s="1" data-fx="mark" data-w="जवाब एक है">1</span></div></div>
+  <div class="m" data-s="2"><h4>Undefined ≠ 0</h4><div class="w" data-s="2" data-w="शून्य लिखना" data-fx="pop">tan 90° = 0</div><div class="c" data-s="2" data-w="टैन नब्बे, सेक नब्बे" data-fx="pop"><span class="mk" data-s="2" data-fx="mark" data-w="टैन नब्बे, सेक नब्बे">tan 90°, sec 90°</span>, <span class="mk" data-s="2" data-fx="mark" data-w="कॉट शून्य डिग्री और कोसेक शून्य डिग्री">cot 0°, cosec 0°</span>: not defined</div></div>
+  <div class="m" data-s="3"><h4>Working on both sides</h4><div class="w" data-s="3" data-w="क्रॉस-मल्टिप्लाई" data-fx="pop">cross-multiply … ⇒ 1 = 1</div><div class="c" data-s="3" data-w="एक तरफ़ से शुरू" data-fx="pop">start from LHS, <span class="mk" data-s="3" data-fx="mark" data-w="दूसरी तरफ़ तक">simplify till you reach RHS</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> <span class="mk" data-s="2" data-fx="mark" data-w="शून्य, तीस, पैंतालीस">sin 0°, 30°, 45°, 60°, 90°</span> = <span class="mk" data-s="2" data-fx="mark" data-w="रूट शून्य, एक, दो, तीन, चार, बटा दो">√0/2, √1/2, √2/2, √3/2, √4/2</span> — cos is the same list <span class="mk" data-s="2" data-fx="mark" data-w="उल्टे क्रम">in reverse</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
