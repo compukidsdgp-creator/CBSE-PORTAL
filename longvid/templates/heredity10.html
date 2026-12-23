@@ -1,0 +1,293 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.xrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:33px;margin:10px 0}
+.xl{font:600 24px Poppins;color:var(--mute);min-width:150px}
+.x{color:var(--mute);font-size:28px}
+.gt{display:inline-block;font:700 36px 'DejaVu Sans';color:#ffd27a;background:#3b3217;border:2px solid #7a5a12;border-radius:10px;padding:2px 14px;margin-right:6px}
+.gt.sm{font-size:32px;margin:6px 8px 6px 0}
+.pg{display:grid;grid-template-columns:60px 120px 120px;grid-auto-rows:78px;gap:8px;margin:6px 0 10px}
+.ph{display:flex;align-items:center;justify-content:center;font:700 32px 'DejaVu Sans';color:var(--blue)}
+.pc{display:flex;align-items:center;justify-content:center;border-radius:12px;background:#16345c;border:2px solid #2b4d7b;font:700 36px 'DejaVu Sans'}
+.pc.sh{background:#3a1c1a;border-color:var(--red);color:#ffaaa4}
+table.rt{margin-top:0;font-size:30px}table.rt td{padding:10px 14px}table.rt td.big{font-size:32px}
+.sd{display:flex;gap:26px;align-items:center;justify-content:center;margin-top:20px}
+.sp{font-size:32px;padding:12px 26px;border-radius:14px;background:var(--bg2);border:2px solid #23446f}.sp b{color:var(--gold);margin-right:10px}
+.sx{font:700 40px Poppins;color:var(--mute)}
+.sg{font-size:30px;padding:10px 22px;border-radius:30px;background:#1d3a62;color:#dbe6f5}.sg b{color:#ffd27a}
+.sk{font-size:32px;padding:14px 28px;border-radius:14px}.sk.g{background:rgba(224,100,160,.18);border:2px solid #d46aa0}.sk.b{background:rgba(106,168,255,.18);border:2px solid var(--blue)}
+.chain{display:flex;align-items:center;gap:18px;margin-top:30px}
+.cb{font:700 36px Poppins;padding:18px 30px;border-radius:16px;background:#16345c;border:2px solid #2b4d7b;text-align:center}.cb small{display:block;font:500 22px Inter;color:var(--mute)}
+.ca{font:700 44px Poppins;color:var(--gold)}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">25</span><span class="t" data-s="0" data-d=".4">marks: the World of<br>Living unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">Genotype ratio = 3 : 1</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">3 : 1 phenotype · 1 : 2 : 1 genotype ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">Germ cell of Tt = Tt</div><div class="c" data-s="0" data-w="अक्सर" data-fx="pop">Germ cells: T or t ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">Tall = T, short = S</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">Tall = T, short = t ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="मेंडल के क्रॉस">Monohybrid cross</span><span data-s="1" data-w="मेंडल के क्रॉस" data-d=".3">Genotype puzzle</span><span data-s="1" data-w="मेंडल के क्रॉस" data-d=".6">Dihybrid cross</span><span data-s="1" data-w="लिंग निर्धारण">Sex determination</span><span data-s="1" data-w="जीन का काम">Gene → trait</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Heredity</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g font-family="Poppins" font-weight="700" text-anchor="middle">
+   <text x="330" y="60" font-size="44" fill="#f2b544">T</text><text x="450" y="60" font-size="44" fill="#f2b544">t</text>
+   <text x="200" y="170" font-size="44" fill="#6aa8ff">T</text><text x="200" y="320" font-size="44" fill="#6aa8ff">t</text>
+  </g>
+  <g stroke="#2b4d7b" stroke-width="5">
+   <rect x="260" y="90" width="120" height="120" rx="14" fill="#16345c"/><rect x="390" y="90" width="120" height="120" rx="14" fill="#16345c"/>
+   <rect x="260" y="240" width="120" height="120" rx="14" fill="#16345c"/><rect x="390" y="240" width="120" height="120" rx="14" fill="#3a1c1a" stroke="#e0645c"/>
+  </g>
+  <g font-family="Poppins" font-weight="700" font-size="46" fill="#f4f1e8" text-anchor="middle">
+   <text x="320" y="166">TT</text><text x="450" y="166">Tt</text><text x="320" y="316">Tt</text><text x="450" y="316" fill="#ffaaa4">tt</text>
+  </g>
+  <text x="385" y="440" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="58" fill="#f2b544">3 : 1</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Heredity · <b>Class 10</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Monohybrid</span>A <span class="mk" data-s="0" data-fx="mark" data-w="शुद्ध लंबे">pure tall (TT)</span> pea plant is crossed with a <span class="mk" data-s="0" data-fx="mark" data-w="शुद्ध बौने">pure short (tt)</span> one, and <b class="mk" data-s="0" data-fx="mark" data-w="आठ सौ">800 plants</b> are raised in F₂. Show the cross. How many F₂ plants are <span class="mk" data-s="1" data-fx="mark" data-w="कितने लंबे">tall</span> and how many <span class="mk" data-s="1" data-fx="mark" data-w="कितने बौने">short</span>? How many of the tall plants are <span class="mk" data-s="1" data-fx="mark" data-w="कितने शुद्ध">pure-breeding</span>?</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — draw the cross up to F₂ yourself</div>
+ <div class="cols" style="margin-top:30px">
+  <div class="col" data-s="2" style="flex:1.05">
+   <div class="xrow"><span class="xl">P</span><span class="gt" data-s="2" data-w="कैपिटल टी कैपिटल टी" data-fx="pop">TT</span> tall <span class="x">×</span> <span class="gt" data-s="2" data-w="स्मॉल टी स्मॉल टी" data-fx="pop">tt</span> short</div>
+   <div class="xrow"><span class="xl">Germ cells</span><span class="gt" data-s="2" data-w="एक कॉपी" data-fx="pop">T</span> <span class="x">and</span> <span class="gt" data-s="2" data-w="एक कॉपी" data-d=".3" data-fx="pop">t</span></div>
+   <div class="xrow" data-s="3"><span class="xl">F₁</span><span class="gt" data-s="3" data-w="कैपिटल टी स्मॉल टी" data-fx="pop">Tt</span> <span class="chip g" data-s="3" data-w="सारे लंबे" data-fx="pop">all tall</span><span class="chip y" data-s="3" data-w="डॉमिनेंट" data-fx="pop">tall is dominant</span></div>
+   <div class="callout" data-s="3" data-w="छिपा है" data-fx="pop" style="margin-top:14px">short trait hidden, not lost</div>
+  </div>
+  <div class="col" data-s="4">
+   <div class="xrow" style="margin-bottom:10px"><span class="xl">F₁ selfed</span>Tt × Tt</div>
+   <div class="pg">
+    <div class="ph"></div><div class="ph">T</div><div class="ph">t</div>
+    <div class="ph">T</div><div class="pc" data-s="4" data-w="एक शुद्ध लंबा" data-fx="pop">TT</div><div class="pc" data-s="4" data-w="दो हाइब्रिड" data-fx="pop">Tt</div>
+    <div class="ph">t</div><div class="pc" data-s="4" data-w="दो हाइब्रिड" data-d=".3" data-fx="pop">Tt</div><div class="pc sh" data-s="4" data-w="एक बौना" data-fx="pop">tt</div>
+   </div>
+   <div data-s="5"><span class="chip y" data-s="5" data-w="एक, दो, एक" data-fx="pop">genotype 1 TT : 2 Tt : 1 tt</span><span class="chip" data-s="5" data-w="तीन लंबे, एक बौना" data-fx="pop">phenotype 3 tall : 1 short</span></div>
+  </div>
+ </div>
+ <div class="res math" data-s="5" data-w="छह सौ" style="margin-top:22px">Tall = ¾ × 800 = <span class="mk" data-s="5" data-fx="mark" data-w="छह सौ लंबे">600</span> &nbsp;·&nbsp; Short = ¼ × 800 = <span class="mk" data-s="5" data-fx="mark" data-w="दो सौ बौने">200</span> <br><span data-s="6" data-fx="pop" style="display:inline-block">Pure tall (TT) = ¼ × 800 = <span class="mk" data-s="6" data-fx="mark" data-w="दो सौ।">200</span></span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Heredity · <b>Class 10</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Genotype</span>A <span class="mk" data-s="0" data-fx="mark" data-w="लंबे, बैंगनी">tall plant with violet flowers</span> is crossed with a <span class="mk" data-s="0" data-fx="mark" data-w="बौने, सफ़ेद">short plant with white flowers</span>. <span class="mk" data-s="1" data-fx="mark" data-w="सारी संतानों के फूल बैंगनी">All the offspring have violet flowers</span>, but <span class="mk" data-s="1" data-fx="mark" data-w="आधी संतानें बौनी">about half of them are short</span>. Which is the genotype of the tall parent? <span class="mk" data-s="1" data-fx="mark" data-w="कारण भी">Justify.</span><br>(a) TTWW &nbsp; (b) TTww &nbsp; <b class="mk" data-s="6" data-fx="mark" data-w="विकल्प सी">(c) TtWW</b> &nbsp; (d) TtWw</div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">🤔</span>Think: if the tall parent were <span class="mk" data-s="2" data-fx="mark" data-w="शुद्ध लंबा">pure tall (TT)</span>, could <span class="mk" data-s="2" data-fx="mark" data-w="कोई बौना">any short plant</span> appear?</div>
+ <div class="line" data-s="3" style="margin-top:30px;font-size:35px">Short white parent = <b style="color:var(--gold)">ttww</b> (<span class="mk" data-s="3" data-fx="mark" data-w="रिसेसिव">recessive in both</span>) → its germ cells carry only <span class="gt" data-s="3" data-w="स्मॉल टी और स्मॉल डब्ल्यू" data-fx="pop">t w</span></div>
+ <div class="cols">
+  <div class="col" data-s="4"><h3>Flower colour</h3>
+   <div style="font-size:32px">No white offspring → <span class="mk" data-s="4" data-fx="mark" data-w="सिर्फ़ कैपिटल डब्ल्यू देता">tall parent gives only W</span></div>
+   <div><span class="chip y" data-s="4" data-w="वह कैपिटल डब्ल्यू कैपिटल डब्ल्यू" data-fx="pop">WW</span></div></div>
+  <div class="col" data-s="5"><h3>Height</h3>
+   <div style="font-size:32px">Half short (tt) → <span class="mk" data-s="5" data-fx="mark" data-w="भी स्मॉल टी मिला">tall parent also gives t</span></div>
+   <div><span class="chip y" data-s="5" data-w="कैपिटल टी स्मॉल टी है" data-fx="pop">Tt</span></div></div>
+ </div>
+ <div class="ans" data-s="6" data-w="जवाब" data-fx="pop" style="margin-top:22px">Answer: (c) TtWW</div>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Science mock tests — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Heredity · <b>Class 10</b></span><span>Question <b>3</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0;font-size:31px;padding:24px 36px"><span class="tag">Dihybrid</span>Mendel crossed pea plants with <span class="mk" data-s="0" data-fx="mark" data-w="गोल, पीले">round yellow seeds (RRYY)</span> with plants having <span class="mk" data-s="0" data-fx="mark" data-w="झुर्रीदार, हरे">wrinkled green seeds (rryy)</span>. (a) Give the <span class="mk" data-s="1" data-fx="mark" data-w="फ़ीनोटाइप और जीनोटाइप">phenotype and genotype of F₁</span>. (b) Name the <span class="mk" data-s="1" data-fx="mark" data-w="जर्म सेल">germ cells</span> of an F₁ plant. (c) Give the F₂ ratio; how many of each kind in <b class="mk" data-s="1" data-fx="mark" data-w="एक सौ साठ">160 seeds</b>? (d) <span class="mk" data-s="1" data-fx="mark" data-w="क्या साबित">What does the cross prove?</span></div>
+ <div class="cols" style="margin-top:24px">
+  <div class="col" data-s="2" style="flex:.9;padding:20px 26px">
+   <div class="xrow"><span class="xl">(a) F₁</span><span class="chip g" data-s="2" data-w="गोल और पीले —" data-fx="pop">all round yellow</span><span class="gt" data-s="2" data-w="कैपिटल आर स्मॉल आर" data-fx="pop">RrYy</span></div>
+   <div class="xrow" data-s="3"><span class="xl">(b) Germ cells</span></div>
+   <div data-s="3"><span class="gt sm" data-s="3" data-w="चार तरह" data-fx="pop">RY</span><span class="gt sm" data-s="3" data-w="चार तरह" data-d=".25" data-fx="pop">Ry</span><span class="gt sm" data-s="3" data-w="चार तरह" data-d=".5" data-fx="pop">rY</span><span class="gt sm" data-s="3" data-w="चार तरह" data-d=".75" data-fx="pop">ry</span></div>
+   <div class="callout" data-s="3" data-w="आकार का एक जीन" data-fx="pop" style="font-size:28px">one copy each: shape gene + colour gene</div>
+  </div>
+  <div class="col" data-s="4" style="padding:20px 26px">
+   <table class="rt">
+    <tr data-s="4"><th>(c) F₂ type</th><th>Ratio</th><th>in 160</th></tr>
+    <tr data-s="4" data-w="नौ गोल पीले"><td>Round yellow</td><td class="big">9</td><td class="big" data-s="5" data-w="नब्बे" data-fx="pop">90</td></tr>
+    <tr data-s="4" data-w="तीन गोल हरे"><td class="glw" data-s="7" data-w="गोल हरे और" data-fx="glow">Round green ★</td><td class="big">3</td><td class="big" data-s="5" data-w="तीस, तीस" data-fx="pop">30</td></tr>
+    <tr data-s="4" data-w="तीन झुर्रीदार पीले"><td class="glw" data-s="7" data-w="झुर्रीदार पीले —" data-fx="glow">Wrinkled yellow ★</td><td class="big">3</td><td class="big" data-s="5" data-w="तीस और" data-fx="pop">30</td></tr>
+    <tr data-s="4" data-w="एक झुर्रीदार हरा"><td>Wrinkled green</td><td class="big">1</td><td class="big" data-s="5" data-w="दस बीज" data-fx="pop">10</td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="res math" data-s="5" style="margin-top:18px;font-size:38px">1 part = <span class="mk" data-s="5" data-fx="mark" data-w="बटा सोलह">160 ÷ 16</span> = <span class="mk" data-s="5" data-fx="mark" data-w="बराबर दस">10</span> <span data-s="6" data-fx="pop" style="display:inline-block">&nbsp;·&nbsp; check: 90 + 30 + 30 + 10 = <span class="mk" data-s="6" data-fx="mark" data-w="पूरे एक सौ साठ">160 ✓</span></span></div>
+ <div class="key" data-s="7" style="margin-top:16px;font-size:30px"><b>(d)</b> ★ = <span class="mk" data-s="7" data-fx="mark" data-w="दो नए मेल">new combinations</span> → genes for seed shape and colour are <b class="mk" data-s="7" data-fx="mark" data-w="स्वतंत्र रूप से">inherited independently</b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Heredity · <b>Class 10</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Sex determination</span>“<span class="mk" data-s="0" data-fx="mark" data-w="माँ तय करती">The sex of a child is decided by the mother.</span>” Is this statement <span class="mk" data-s="0" data-fx="mark" data-w="क्या यह सही">correct</span>? Explain sex determination in human beings with a <span class="mk" data-s="0" data-fx="mark" data-w="फ़्लो चार्ट">flow chart</span>.</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Your call?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Decide first: correct or wrong?</div>
+ <div class="line" data-s="2" style="margin-top:26px;font-size:34px"><span class="mk" data-s="2" data-fx="mark" data-w="तेईस जोड़ी">23 pairs</span> = <span data-s="2" data-w="बाईस जोड़ी" data-fx="pop" style="display:inline-block">22 pairs (same in both)</span> + <b style="color:var(--gold);display:inline-block" data-s="2" data-w="सेक्स क्रोमोसोम" data-fx="pop">1 pair of sex chromosomes</b></div>
+ <div class="sd">
+  <div class="sp" data-s="4"><b>Father</b> 22 pairs + <span class="mk" data-s="4" data-fx="mark" data-w="एक्स-वाई है">XY</span></div>
+  <div class="sx">×</div>
+  <div class="sp" data-s="3"><b>Mother</b> 22 pairs + <span class="mk" data-s="3" data-fx="mark" data-w="एक्स-एक्स है">XX</span></div>
+ </div>
+ <div class="sd">
+  <div class="sg" data-s="4" data-w="आधे शुक्राणुओं में एक्स" data-fx="pop">sperm: 22 + <b>X</b></div>
+  <div class="sg" data-s="4" data-w="आधे में वाई" data-fx="pop">sperm: 22 + <b>Y</b></div>
+  <div class="sg" data-s="3" data-w="हर अंडाणु" data-fx="pop">every egg: 22 + <b>X</b></div>
+ </div>
+ <div class="sd">
+  <div class="sk g" data-s="5" data-w="लड़की" data-fx="pop">X-sperm + X-egg → <b>XX · girl</b></div>
+  <div class="sk b" data-s="5" data-w="लड़का" data-fx="pop">Y-sperm + X-egg → <b>XY · boy</b></div>
+ </div>
+ <div class="ans" data-s="6" data-w="कथन गलत" data-fx="pop" style="margin-top:20px;font-size:38px">Wrong — the <span class="mk" data-s="6" data-fx="mark" data-w="पिता से">father's sperm (X or Y)</span> decides · <span class="mk" data-s="6" data-fx="mark" data-w="संभावना बराबर">equal chance</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Heredity · <b>Class 10</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Gene action</span>How do <span class="mk" data-s="0" data-fx="mark" data-w="जीन किसी लक्षण">genes control the traits</span> of an organism? Explain with the example of <span class="mk" data-s="0" data-fx="mark" data-w="पौधे की लंबाई">plant height</span>.</div>
+ <div class="key" data-s="1" style="margin-top:30px">Gene = a section of <b class="mk" data-s="1" data-fx="mark" data-w="डी-एन-ए">DNA</b> that carries the information to make <span class="mk" data-s="1" data-fx="mark" data-w="एक प्रोटीन">one protein</span> — often <span class="mk" data-s="1" data-fx="mark" data-w="एंज़ाइम होता">an enzyme</span></div>
+ <div class="chain" data-s="1">
+  <div class="cb" data-s="1" data-w="वह हिस्सा" data-fx="pop">Gene</div><div class="ca">→</div>
+  <div class="cb" data-s="1" data-w="एंज़ाइम होता" data-fx="pop">Enzyme<small>(protein)</small></div><div class="ca" data-s="2">→</div>
+  <div class="cb" data-s="2" data-w="प्लांट हॉर्मोन" data-fx="pop">Plant hormone</div><div class="ca" data-s="2">→</div>
+  <div class="cb" data-s="2" data-w="लंबाई एक" data-fx="pop">Height</div>
+ </div>
+ <div class="callout" data-s="2" data-w="एंज़ाइम की कुशलता" data-fx="pop" style="margin-top:22px;background:#16345c;border-color:#2b4d7b;color:#dbe6f5">amount of hormone depends on <span class="mk" data-s="2" data-fx="mark" data-w="कुशलता पर निर्भर">how efficient the enzyme is</span></div>
+ <div class="cols" style="margin-top:20px">
+  <div class="col" data-s="3"><h3 style="color:#8fe3b8">Efficient enzyme</h3><div style="font-size:32px"><span class="mk" data-s="3" data-fx="mark" data-w="ज़्यादा हॉर्मोन">more hormone</span> → <b class="glw" data-s="3" data-w="पौधा लंबा" data-fx="glow" style="border-radius:8px;padding:0 8px">tall plant</b></div></div>
+  <div class="col" data-s="4"><h3 style="color:#ffaaa4">Gene altered → less efficient enzyme</h3><div style="font-size:32px"><span class="mk" data-s="4" data-fx="mark" data-w="हॉर्मोन कम">less hormone</span> → <b data-s="4" data-w="बौना रह" data-fx="pop" style="display:inline-block;color:#ffaaa4">short plant</b></div></div>
+ </div>
+ <div class="res" data-s="5" style="font-size:38px">Write the chain: <span class="mk" data-s="5" data-fx="mark" data-w="जीन से प्रोटीन">gene → protein</span> <span class="mk" data-s="5" data-fx="mark" data-w="प्रोटीन से हॉर्मोन">→ hormone</span> <span class="mk" data-s="5" data-fx="mark" data-w="हॉर्मोन से लक्षण">→ trait</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Heredity · <b>Class 10</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Mixing up the ratios</h4><div class="w" data-s="1" data-w="जीनोटाइप अनुपात लिख">genotype ratio 3 : 1</div><div class="c" data-s="1" data-w="एक, दो, एक है" data-fx="pop"><span class="mk" data-s="1" data-fx="mark" data-w="तीन-एक फ़ीनोटाइप">3 : 1 = phenotype</span><br>1 TT : 2 Tt : 1 tt = genotype</div></div>
+  <div class="m" data-s="2"><h4>Two copies in a germ cell</h4><div class="w" data-s="2" data-w="दो कॉपी लिखना">germ cell of Tt = Tt</div><div class="c" data-s="2" data-w="एक ही कॉपी" data-fx="pop">one copy only → <span class="mk" data-s="2" data-fx="mark" data-w="दोनों साथ नहीं">T or t</span></div></div>
+  <div class="m" data-s="3"><h4>Different letters</h4><div class="w" data-s="3" data-w="अलग-अलग अक्षर">tall = T, short = S</div><div class="c" data-s="3" data-w="स्मॉल टी" data-fx="pop">same letter: <span class="mk" data-s="3" data-fx="mark" data-w="कैपिटल टी, तो">T (tall), t (short)</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> write all <span class="mk" data-s="2" data-fx="mark" data-w="चारों पंक्तियाँ">four rows</span> of every cross — parents, germ cells, F₁, F₂ — and label each ratio as <span class="mk" data-s="2" data-fx="mark" data-w="फ़ीनोटाइप या जीनोटाइप">phenotype or genotype</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
