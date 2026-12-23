@@ -1,0 +1,246 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.sol{font-size:40px}.sol .line{margin:22px 0}.math{font-size:46px}.chip{font-size:30px}.key{font-size:36px}
+.col .math{margin:6px 0}
+.row{display:flex;gap:24px;align-items:center;margin-top:24px}.row>.ans,.row>.callout{margin-top:0!important;margin-left:0!important}
+.scene>.ans{align-self:flex-start}.callout.ok{background:#0f3b2a;border-color:#2f9e6a;color:#c9f5df}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">20</span><span class="t" data-s="0" data-d=".4">marks: the Algebra unit<br><span style="color:#c9d6ea;font-size:50px">Arithmetic Progressions is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".8"><div class="w">a₁₀ = a + 10d</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">a₁₀ = a + 9d ✓</div></div>
+  <div data-s="0" data-d="1.1"><div class="w">21, 18, 15, … : d = 3</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">d = 18 − 21 = −3 ✓</div></div>
+  <div data-s="0" data-d="1.4"><div class="w">n = 12 or −53/4</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">n = 12 only (n ∈ ℕ) ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="एन-थ टर्म" data-fx="pop">nth term</span><span data-s="1" data-w="गिनती" data-fx="pop">Counting terms</span><span data-s="1" data-w="दो शर्तों" data-fx="pop">AP from 2 conditions</span><span data-s="1" data-w="योग" data-fx="pop">Sum Sₙ</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Arithmetic<br>Progressions</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g fill="#6aa8ff"><rect x="30" y="380" width="78" height="110" rx="8"/><rect x="128" y="310" width="78" height="180" rx="8"/><rect x="226" y="240" width="78" height="250" rx="8"/><rect x="324" y="170" width="78" height="320" rx="8"/></g>
+  <rect x="422" y="100" width="78" height="390" rx="8" fill="#f2b544"/>
+  <g font-family="Poppins" font-weight="700" font-size="34" fill="#0c1d33" text-anchor="middle"><text x="69" y="450">a</text><text x="461" y="160">aₙ</text></g>
+  <g font-family="Poppins" font-weight="700" font-size="30" fill="#f2b544" text-anchor="middle"><text x="118" y="300">+d</text><text x="216" y="230">+d</text><text x="314" y="160">+d</text><text x="412" y="90">+d</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- QUESTIONS -->
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Arithmetic Progressions · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">nth term</span>Which term of the AP <b class="mk" data-s="0" data-fx="mark" data-w="तीन, आठ">3, 8, 13, 18, …</b> is <b class="mk" data-s="0" data-fx="mark" data-w="अठहत्तर">78</b>?</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — find a and d, then solve for n</div>
+ <div class="sol">
+  <div class="line" data-s="2"><span class="chip y" data-s="2" data-w="ए बराबर तीन" data-fx="pop">a = 3</span><span class="chip y" data-s="2" data-w="बराबर पाँच" data-fx="pop">d = 8 − 3 = 5</span><span class="chip" data-s="2" data-d=".2">aₙ = 78</span></div>
+  <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="ए-एन बराबर">aₙ = a + (n − 1)d</span></div>
+  <div class="line math" data-s="4">3 + (n − 1) × 5 = <span class="mk" data-s="4" data-fx="mark" data-w="बराबर अठहत्तर">78</span> &nbsp;⇒&nbsp; <span class="mk" data-s="4" data-fx="mark" data-w="पचहत्तर">(n − 1) × 5 = 75</span></div>
+  <div class="line math" data-s="5">n − 1 = <span class="mk" data-s="5" data-fx="mark" data-w="बराबर पंद्रह">15</span> &nbsp;⇒&nbsp; <b style="color:var(--gold);display:inline-block" data-s="5" data-w="बराबर सोलह" data-fx="pop">n = 16</b></div>
+  <div class="row"><div class="ans" data-s="5" data-w="सोलहवाँ" data-fx="pop">Answer: 78 is the 16th term</div>
+  <div class="callout ok" data-s="6" data-fx="pop" style="margin-left:24px">✓ Check: a₁₆ = 3 + 15 × 5 = <span data-s="6" data-w="बराबर अठहत्तर" data-fx="pop" style="display:inline-block">78</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Arithmetic Progressions · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Counting</span>How many <b class="mk" data-s="0" data-fx="mark" data-w="तीन अंकों">three-digit numbers</b> are <b class="mk" data-s="0" data-fx="mark" data-w="सात से विभाज्य">divisible by 7</b>?</div>
+ <div class="key" data-s="1" style="margin-top:26px">Trick: write them as an <span class="mk" data-s="1" data-fx="mark" data-w="ए-पी की तरह">AP</span> — you only need the <span class="mk" data-s="1" data-fx="mark" data-w="सबसे छोटी">smallest</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="सबसे बड़ी">largest</span> one.</div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line math" data-s="2">smallest: <b class="mk" data-s="2" data-fx="mark" data-w="एक सौ पाँच">105</b> = 7 × 15 &nbsp;&nbsp;<span data-s="3">largest: <b class="mk" data-s="3" data-fx="mark" data-w="नौ सौ चौरानवे">994</b> = 7 × 142</span></div>
+  <div class="line math" data-s="3" data-w="तो ए-पी">AP: 105, <span data-s="3" data-w="एक सौ बारह" data-fx="pop" style="display:inline-block">112,</span> <span data-s="3" data-w="एक सौ उन्नीस" data-fx="pop" style="display:inline-block">119,</span> …, <span class="mk" data-s="3" data-fx="mark" data-w="आख़िर तक">994</span></div>
+  <div class="line" data-s="4"><span class="chip y" data-s="4" data-w="ए बराबर" data-fx="pop">a = 105</span><span class="chip y" data-s="4" data-w="डी बराबर सात" data-fx="pop">d = 7</span><span class="chip y" data-s="4" data-w="सूत्र में" data-fx="pop">aₙ = 994</span> <span class="math" data-s="4" data-w="सूत्र में" style="font-size:44px;margin-left:14px">105 + (n − 1) × 7 = <span class="mk" data-s="4" data-fx="mark" data-w="बराबर नौ सौ">994</span></span></div>
+  <div class="line math" data-s="5">(n − 1) × 7 = <span class="mk" data-s="5" data-fx="mark" data-w="आठ सौ नवासी">889</span> &nbsp;⇒&nbsp; n − 1 = <span class="mk" data-s="5" data-fx="mark" data-w="सत्ताईस">127</span> &nbsp;⇒&nbsp; <b class="glw" style="color:var(--gold);display:inline-block;border-radius:10px;padding:0 10px" data-s="5" data-w="अट्ठाईस" data-fx="glow">n = 128</b></div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Arithmetic Progressions · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Two conditions</span>Determine the AP whose <b class="mk" data-s="0" data-fx="mark" data-w="तीसरा पद सोलह">third term is 16</b> and the <b class="mk" data-s="0" data-fx="mark" data-w="बारह ज़्यादा">7th term exceeds the 5th term by 12</b>.</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Think</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: which condition gives <span class="mk" data-s="1" data-fx="mark" data-w="सीधे डी">d directly</span>?</div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>Condition 1</h3><div class="math" data-s="2" data-w="ए प्लस दो डी">a₃ = a + 2d = <span class="mk" data-s="2" data-fx="mark" data-w="बराबर सोलह">16</span></div>
+   <div class="math" data-s="5" style="margin-top:18px">a + 2(6) = 16 ⇒ <b style="color:var(--gold);display:inline-block" data-s="5" data-w="ए बराबर चार" data-fx="pop">a = 4</b></div></div>
+  <div class="col" data-s="3" style="flex:1.5"><h3>Condition 2</h3><div class="math" data-s="3" data-w="सातवाँ पद माइनस">a₇ − a₅ = 12</div>
+   <div class="math" data-s="3" data-w="ए प्लस छह डी">(a + 6d) − (a + 4d) = 12</div>
+   <div class="math" data-s="4" style="margin-top:18px"><span class="mk" data-s="4" data-fx="mark" data-w="ए कट जाता">a cancels</span>: 2d = 12 ⇒ <b style="color:var(--gold);display:inline-block" data-s="4" data-w="डी बराबर छह" data-fx="pop">d = 6</b></div></div>
+ </div>
+ <div class="row"><div class="ans" data-s="6" data-w="चार, दस" data-fx="pop">AP: 4, 10, 16, 22, …</div>
+ <div class="callout ok" data-s="6" data-w="जाँच" data-fx="pop" style="margin-left:24px">✓ a₇ = 40, a₅ = 28 → <span data-s="6" data-w="अंतर बारह" data-fx="pop" style="display:inline-block">difference 12</span></div></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Arithmetic Progressions · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Sum</span>How many terms of the AP <b class="mk" data-s="0" data-fx="mark" data-w="नौ, सत्रह">9, 17, 25, …</b> must be taken to give a sum of <b class="mk" data-s="0" data-fx="mark" data-w="छह सौ छत्तीस">636</b>?</div>
+ <div class="ans" data-s="1" data-w="बारह पद" data-fx="pop">Answer: 12 terms</div>
+ <div class="sol" style="margin-top:16px">
+  <div class="line"><span class="chip y" data-s="2" data-w="ए बराबर नौ" data-fx="pop">a = 9</span><span class="chip y" data-s="2" data-w="डी बराबर आठ" data-fx="pop">d = 8</span> <span class="math" data-s="2" data-w="योग का सूत्र" style="margin-left:14px"><span class="mk" data-s="2" data-fx="mark" data-w="एस-एन बराबर">Sₙ = n/2</span> [<span class="mk" data-s="2" data-fx="mark" data-w="दो ए प्लस">2a + (n − 1)d</span>]</span></div>
+  <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="अठारह प्लस">n/2 [18 + 8n − 8]</span> = 636 &nbsp;⇒&nbsp; <span class="mk" data-s="3" data-fx="mark" data-w="चार एन प्लस पाँच">n(4n + 5) = 636</span></div>
+  <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="चार एन स्क्वेयर">4n² + 5n − 636</span> <span style="display:inline-block" data-s="4" data-w="बराबर शून्य" data-fx="pop">= 0</span> <span class="chip" data-s="4" data-w="क्वाड्रैटिक" data-fx="pop" style="vertical-align:8px">quadratic in n</span></div>
+  <div class="line math" data-s="5"><span class="mk" data-s="5" data-fx="mark" data-w="गुणनखंड">(n − 12)</span><span class="mk" data-s="5" data-fx="mark" data-w="चार एन प्लस तिरपन">(4n + 53)</span> = 0 &nbsp;⇒&nbsp; n = <b style="color:var(--gold);display:inline-block" data-s="5" data-w="बराबर बारह" data-fx="pop">12</b> or <span style="display:inline-block" data-s="5" data-w="माइनस तिरपन" data-fx="pop">−53/4</span></div>
+  <div class="line" data-s="6"><span class="chip r" data-s="6" data-w="नहीं हो सकती" data-fx="pop">n = −53/4 ✗ not a natural number</span><span class="chip g glw" data-s="6" data-w="एन बराबर बारह" data-fx="glow">n = 12 ✓</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Arithmetic Progressions · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Sum → term</span>The sum of the first 7 terms of an AP is <b class="mk" data-s="0" data-fx="mark" data-w="उनचास">49</b> and that of the first 17 terms is <b class="mk" data-s="0" data-fx="mark" data-w="दो सौ नवासी">289</b>. Find the <span class="mk" data-s="1" data-fx="mark" data-w="योग निकालना">sum of the first n terms</span>. Hence find the <span class="mk" data-s="1" data-fx="mark" data-w="एन-थ टर्म और">nth term</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="दसवाँ पद">10th term</span>.</div>
+ <div class="count" data-s="2" data-d=".4" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause — make <span class="mk" data-s="2" data-fx="mark" data-w="दो समीकरण">two equations</span> from S₇ and S₁₇</div>
+ <div class="cols" style="margin-top:22px">
+  <div class="col" data-s="3">
+   <div class="math" data-s="3" style="font-size:38px">S₇ = <span class="mk" data-s="3" data-fx="mark" data-w="सात बटा दो">7/2 (2a + 6d)</span> = <span class="mk" data-s="3" data-fx="mark" data-w="बराबर उनचास">49</span></div>
+   <div class="math" data-s="3" data-w="सात से भाग" style="font-size:38px">⇒ <span class="mk" data-s="3" data-fx="mark" data-w="ए प्लस तीन डी">a + 3d = 7</span> …(1)</div>
+   <div class="math" data-s="4" style="font-size:38px;margin-top:12px">S₁₇ = 17/2 (2a + 16d) = <span class="mk" data-s="4" data-fx="mark" data-w="दो सौ नवासी">289</span></div>
+   <div class="math" data-s="4" data-w="यानी" style="font-size:38px">⇒ <span class="mk" data-s="4" data-fx="mark" data-w="ए प्लस आठ डी">a + 8d = 17</span> …(2)</div>
+   <div class="math" data-s="5" style="font-size:38px;margin-top:12px">(2) − (1): <span class="mk" data-s="5" data-fx="mark" data-w="पाँच डी">5d = 10</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="5" data-w="डी बराबर दो" data-fx="pop">d = 2</b>, <b style="color:var(--gold);display:inline-block" data-s="5" data-w="ए बराबर एक" data-fx="pop">a = 1</b></div>
+  </div>
+  <div class="col" data-s="6">
+   <div class="math" data-s="6" style="font-size:38px">Sₙ = n/2 [<span class="mk" data-s="6" data-fx="mark" data-w="दो प्लस">2 + (n − 1) × 2</span>]</div>
+   <div class="math" data-s="6" data-w="सरल होकर" style="font-size:38px">⇒ <b class="glw" style="color:var(--gold);display:inline-block;border-radius:10px;padding:0 10px" data-s="6" data-w="एन स्क्वेयर।" data-fx="glow">Sₙ = n²</b></div>
+   <div class="math" data-s="7" style="font-size:38px;margin-top:12px"><span class="mk" data-s="7" data-fx="mark" data-w="ए-एन बराबर">aₙ = Sₙ − Sₙ₋₁</span></div>
+   <div class="math" data-s="7" data-w="यानी" style="font-size:38px">= n² − (n − 1)² = <b style="color:var(--gold);display:inline-block" data-s="7" data-w="दो एन माइनस एक।" data-fx="pop">2n − 1</b></div>
+   <div class="math" data-s="8" style="font-size:38px;margin-top:12px">a₁₀ = 2(10) − 1 = <b class="mk" style="color:var(--gold)" data-s="8" data-fx="mark" data-w="उन्नीस">19</b></div>
+  </div>
+ </div>
+ <div class="row"><div class="callout ok" data-s="8" data-w="एक, तीन" data-fx="pop">✓ AP: 1, 3, 5, 7, … &nbsp;·&nbsp; 1 + 3 + 5 + 7 + 9 + 11 + 13 = <span data-s="8" data-w="सच में उनचास" data-fx="pop" style="display:inline-block">49</span></div></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Arithmetic Progressions · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>n instead of (n − 1)</h4><div class="w" data-s="1" data-w="दस डी नहीं" data-fx="pop">a₁₀ = a + 10d</div><div class="c" data-s="1" data-w="नौ डी" data-fx="pop">a₁₀ = a + 9d — always <span class="mk" data-s="1" data-fx="mark" data-w="हमेशा एन माइनस एक">(n − 1)d</span></div></div>
+  <div class="m" data-s="2"><h4>Sign of d</h4><div class="w" data-s="2" data-w="इक्कीस" data-fx="pop">21, 18, 15, … : <span class="mk" data-s="2" data-fx="mark" data-w="प्लस तीन नहीं">d = 3</span></div><div class="c" data-s="2" data-w="माइनस तीन है" data-fx="pop">d = 18 − 21 = <span style="white-space:nowrap" class="mk" data-s="2" data-fx="mark" data-w="पिछला पद">−3</span> <span style="display:inline-block" data-s="2" data-w="अगला पद माइनस" data-fx="pop">(next − previous)</span></div></div>
+  <div class="m" data-s="3"><h4>Impossible root kept</h4><div class="w" data-s="3" data-w="दोनों मूल" data-fx="pop">n = 12 or −53/4</div><div class="c" data-s="3" data-w="नैचुरल नंबर" data-fx="pop">n ∈ ℕ → reject −53/4 <span class="mk" data-s="3" data-fx="mark" data-w="कारण लिखकर">with a reason</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i style="display:inline-block" data-s="0" data-w="शून्य से पाँच" data-fx="pop">__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> write <span class="mk" data-s="2" data-fx="mark" data-w="ए, डी और एन">a, d and n</span> separately first, <span class="mk" data-s="2" data-fx="mark" data-w="फिर सूत्र">then the formula</span> — fewer slips, and <span class="mk" data-s="2" data-fx="mark" data-w="स्टेप के नंबर">marks for every step</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
