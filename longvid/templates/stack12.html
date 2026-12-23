@@ -1,0 +1,314 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.code{background:#08111f;border:2px solid #2b4d7b;border-radius:14px;padding:16px 26px;font:600 27px/1.48 'DejaVu Sans Mono';color:#e6edf7;white-space:pre}
+.code .kw{color:#7fd8ff}.code .fn{color:#ffd27a}.code .st{color:#8fe3b8}.code .nu{color:#ffb38a}.code .cm{color:#7d8fa8}
+.code .ln{display:block}
+.code .mk{background-image:linear-gradient(transparent 8%,rgba(242,181,68,.34) 8%,rgba(242,181,68,.34) 92%,transparent 92%)}
+.outl{font:700 22px Poppins;color:var(--mute);margin:0 0 8px;letter-spacing:.5px}
+.term{background:#050b14;border:2px solid #2f9e6a;border-radius:14px;padding:14px 24px;font:600 28px/1.5 'DejaVu Sans Mono';color:#b8f5d6;white-space:pre}
+.term .er{color:#ffaaa4}
+.mono{font-family:'DejaVu Sans Mono'}
+.stk{display:grid;grid-template-rows:repeat(5,70px);gap:8px;width:230px;padding:10px 12px;border:4px solid #6aa8ff;border-top:none;border-radius:0 0 16px 16px;margin:0 auto}
+.stk .it{grid-column:1;border-radius:10px;background:#163257;border:3px solid #8fb2e0;font:700 32px 'DejaVu Sans Mono';color:#fff;display:flex;align-items:center;justify-content:center}
+.stk .it.t{border-color:var(--gold);background:#3b3217}
+.stk.sm{grid-template-rows:repeat(5,58px);gap:6px;width:200px}
+.stk.sm .it{font-size:28px}
+.stkl{font:700 24px Poppins;color:var(--gold);text-align:center;margin-bottom:6px}
+.stkb{font:600 22px Poppins;color:var(--mute);text-align:center;margin-top:8px}
+.ops td,.ops th{padding:9px 16px}
+.ops td{font:600 29px 'DejaVu Sans Mono'}
+.ops td.p{color:var(--gold)}
+.nums{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.nums span{display:inline-block;min-width:74px;text-align:center;padding:8px 14px;border-radius:10px;background:#1d3a62;font:700 30px 'DejaVu Sans Mono';color:#dbe6f5}
+.nums span.ok{background:rgba(79,191,138,.22);color:#8fe3b8;border:2px solid #2f9e6a}
+.nums span.no{opacity:.45}
+.q .mono{font-size:28px}
+.kv{width:auto;font:600 28px 'DejaVu Sans Mono';margin-top:0}
+.kv td{padding:7px 16px;border-bottom:1px solid #22406a}
+.kv td.y{color:#8fe3b8}.kv td.n{color:#ffaaa4}
+.idx{display:flex;gap:14px;flex-wrap:wrap}
+.idx span{padding:8px 16px;border-radius:10px;background:#1d3a62;font:600 26px 'DejaVu Sans Mono';color:#dbe6f5}
+.idx span b{color:var(--gold)}
+.hook .wr .w,.hook .wr .c{font-family:'DejaVu Sans Mono';font-size:26px}
+.m .w,.m .c{font-family:'DejaVu Sans Mono'}
+.m .w{font-size:28px}.m .c{font-size:28px}
+.m .why{font-size:27px;color:#c9d6ea;margin-top:16px;line-height:1.35}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">40</span><span class="t" data-s="0" data-d=".4">marks in the Board from Unit 1,<br>which includes Stack</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">stack.pop(0)</div><div class="c" data-s="0" data-w="तीन छोटी" data-fx="pop">stack.pop() ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">stack.pop()  # empty</div><div class="c" data-s="0" data-w="अक्सर" data-fx="pop">if stack == []: ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">stack.push(x)</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">stack.append(x) ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="ट्रेस">Trace</span><span data-s="1" data-w="पुश-पॉप">push · pop functions</span><span data-s="1" data-w="डिक्शनरी">Dictionary</span><span data-s="1" data-w="नेस्टेड">Nested list</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Computer Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Stack<br>using Lists</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <path d="M130 120 V470 H390 V120" fill="none" stroke="#6aa8ff" stroke-width="8" stroke-linejoin="round"/>
+  <g font-family="DejaVu Sans Mono" font-weight="700" font-size="40" text-anchor="middle">
+   <rect x="150" y="390" width="220" height="64" rx="10" fill="#163257" stroke="#8fb2e0" stroke-width="4"/><text x="260" y="436" fill="#fff">10</text>
+   <rect x="150" y="314" width="220" height="64" rx="10" fill="#163257" stroke="#8fb2e0" stroke-width="4"/><text x="260" y="360" fill="#fff">20</text>
+   <rect x="150" y="238" width="220" height="64" rx="10" fill="#3b3217" stroke="#f2b544" stroke-width="4"/><text x="260" y="284" fill="#fff">30</text>
+  </g>
+  <g stroke="#4fbf8a" stroke-width="8" fill="none" stroke-linecap="round"><path d="M200 30 V200"/><path d="M178 172 L200 200 L222 172"/></g>
+  <g stroke="#e0645c" stroke-width="8" fill="none" stroke-linecap="round"><path d="M320 200 V30"/><path d="M298 58 L320 30 L342 58"/></g>
+  <g font-family="Poppins" font-weight="700" font-size="30"><text x="78" y="110" fill="#8fe3b8">push</text><text x="352" y="110" fill="#ffaaa4">pop</text><text x="398" y="282" fill="#f2b544">← TOP</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Stack using Lists · <b>Class 12 CS</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Trace</span>An empty stack S is implemented using a Python list. Show the stack after each operation and the values popped:<br><span class="mono"><span class="mk" data-s="0" data-fx="mark" data-w="पुश दस">push(10), push(20)</span>, pop(), <span class="mk" data-s="0" data-fx="mark" data-w="पुश तीस">push(30), push(40)</span>, <span class="mk" data-s="0" data-fx="mark" data-w="और फिर पॉप">pop(), pop()</span></span></div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span><span>Pause the video — write the stack after every operation · <span class="mk" data-s="1" data-fx="mark" data-w="टॉप पर क्या">what is left on TOP?</span></span></div>
+ <div class="cols" style="align-items:flex-start">
+  <div style="flex:1.7;min-width:0">
+   <div class="key" data-s="2"><b class="mk" data-s="2" data-fx="mark" data-w="एल-आई-एफ़-ओ">LIFO</b> — <span class="mk" data-s="2" data-fx="mark" data-w="लास्ट इन">Last In, First Out</span>: the element pushed <span class="mk" data-s="2" data-fx="mark" data-w="सबसे आख़िर">last</span> is popped <span class="mk" data-s="2" data-fx="mark" data-w="सबसे पहले">first</span></div>
+   <table class="ops">
+    <tr data-s="3"><th>Operation</th><th>Stack (bottom → top)</th><th>Popped</th></tr>
+    <tr data-s="3" data-w="पुश दस" data-fx="pop"><td>push(10)</td><td>[10]</td><td></td></tr>
+    <tr data-s="3" data-w="पुश बीस" data-fx="pop"><td>push(20)</td><td>[10, 20]</td><td></td></tr>
+    <tr data-s="3" data-w="पहला पॉप" data-fx="pop"><td>pop()</td><td>[10]</td><td class="p">20</td></tr>
+    <tr data-s="4" data-w="पुश तीस" data-fx="pop"><td>push(30)</td><td>[10, 30]</td><td></td></tr>
+    <tr data-s="4" data-w="पुश चालीस" data-fx="pop"><td>push(40)</td><td>[10, 30, 40]</td><td></td></tr>
+    <tr data-s="5" data-w="पहले चालीस" data-fx="pop"><td>pop()</td><td>[10, 30]</td><td class="p">40</td></tr>
+    <tr data-s="5" data-w="फिर तीस" data-fx="pop"><td>pop()</td><td>[10]</td><td class="p">30</td></tr>
+   </table>
+  </div>
+  <div style="flex:.8;min-width:0;padding-top:20px">
+   <div class="stkl" data-s="3">TOP ↓</div>
+   <div class="stk" data-s="3" style="grid-template-rows:repeat(4,70px)">
+    <div style="grid-row:2" data-s="4" data-w="पुश चालीस" data-until="5" data-fx="pop" class="it t">40</div>
+    <div class="it" style="grid-row:3" data-s="3" data-w="पुश बीस" data-until="4" data-fx="pop">20</div>
+    <div class="it" style="grid-row:3" data-s="4" data-w="पुश तीस" data-until="6" data-fx="pop">30</div>
+    <div class="it" style="grid-row:4" data-s="3" data-w="पुश दस" data-fx="pop">10</div>
+    <div class="it t" style="grid-row:4" data-s="7" data-w="सिर्फ़ दस" data-fx="pop">10</div>
+   </div>
+   <div class="stkb" data-s="3">bottom</div>
+  </div>
+ </div>
+ <div class="res" data-s="6" data-w="क्रम से" style="margin-top:22px">Popped in order: <span class="mk" data-s="6" data-fx="mark" data-w="बीस, चालीस, तीस">20, 40, 30</span> &nbsp;·&nbsp; <span data-s="7" data-w="सिर्फ़ दस" data-fx="pop" style="display:inline-block">Final stack <span class="mono">[10]</span>, <span class="mk" data-s="7" data-fx="mark" data-w="वही टॉप">TOP = 10</span></span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Stack using Lists · <b>Class 12 CS</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0;font-size:31px"><span class="tag">push · pop</span>Write <b class="mk" data-s="0" data-fx="mark" data-w="पुश करनी">PushEven(N)</b> to push all the <span class="mk" data-s="0" data-fx="mark" data-w="सम संख्याएँ">even numbers</span> of list N into a stack EVEN, and <b class="mk" data-s="0" data-fx="mark" data-w="पॉप करके">PopEven()</b> to pop and display each element, then print "Stack Empty". Give the output for <span class="mono">N = [12, 7, 25, 18, 30, 9]</span>.</div>
+ <div class="cols" style="align-items:flex-start;margin-top:24px">
+  <div class="code" style="flex:1.25;min-width:0"><span class="ln" data-s="1">EVEN = []</span><span class="ln" data-s="1" data-w="पुश ईवन"><span class="kw">def</span> <span class="fn">PushEven</span>(N):</span><span class="ln" data-s="1" data-w="लूप हर">    <span class="kw">for</span> x <span class="kw">in</span> N:</span><span class="ln" data-s="1" data-w="मॉड्यूलो दो">        <span class="kw">if</span> <span class="mk" data-s="1" data-fx="mark" data-w="मॉड्यूलो दो">x % <span class="nu">2</span> == <span class="nu">0</span></span>:</span><span class="ln" data-s="1" data-w="अपेंड कर">            EVEN.<span class="mk" data-s="1" data-fx="mark" data-w="अपेंड ही पुश">append(x)</span></span><span class="ln"> </span><span class="ln" data-s="2" data-w="पॉप ईवन"><span class="kw">def</span> <span class="fn">PopEven</span>():</span><span class="ln" data-s="2" data-w="खाली नहीं">    <span class="kw">while</span> <span class="mk" data-s="2" data-fx="mark" data-w="खाली नहीं">EVEN != []</span>:</span><span class="ln" data-s="2" data-w="पॉप करके प्रिंट">        <span class="fn">print</span>(<span class="mk" data-s="2" data-fx="mark" data-w="पॉप करके प्रिंट">EVEN.pop()</span>, end=<span class="st">" "</span>)</span><span class="ln" data-s="2" data-w="स्टैक एम्प्टी">    <span class="fn">print</span>(<span class="st">"Stack Empty"</span>)</span></div>
+  <div style="flex:1;min-width:0">
+   <div class="outl" data-s="3">N</div>
+   <div class="nums" data-s="3"><span class="ok" data-s="3" data-w="बारह" data-fx="pop">12</span><span class="no">7</span><span class="no">25</span><span class="ok" data-s="3" data-w="अठारह" data-fx="pop">18</span><span class="ok" data-s="3" data-w="तीस पुश" data-fx="pop">30</span><span class="no">9</span></div>
+   <div class="outl" data-s="3" data-w="सबसे ऊपर" style="margin-top:20px">STACK EVEN (bottom → top)</div>
+   <div class="term" data-s="3" data-w="सबसे ऊपर" data-fx="pop" style="border-color:#6aa8ff;color:#fff">[12, 18, <span class="mk" data-s="3" data-fx="mark" data-w="सबसे ऊपर">30</span>]   ← TOP = 30</div>
+   <div class="outl" data-s="4" style="margin-top:20px">OUTPUT</div>
+   <div class="term" data-s="4" data-w="तीस, अठारह" data-fx="pop"><span class="mk" data-s="4" data-fx="mark" data-w="तीस, अठारह, बारह">30 18 12</span> <span data-s="4" data-w="फिर स्टैक एम्प्टी" data-fx="pop" style="display:inline-block">Stack Empty</span></div>
+   <div class="callout" data-s="4" data-w="उल्टे क्रम" data-until="5" data-fx="pop">⚠ Output = reverse of push order</div>
+  </div>
+ </div>
+ <div class="cta" data-s="5" data-fx="pop"><span>More questions + full CS mock papers — <span class="mk" data-s="5" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="5" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="5" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Stack using Lists · <b>Class 12 CS</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0;font-size:30px"><span class="tag">Dictionary</span>Dictionary D stores <span class="mk" data-s="0" data-fx="mark" data-w="नाम और अंक">names and marks</span>. Write <b>Push_Name(D)</b> to push the names of students with <span class="mk" data-s="0" data-fx="mark" data-w="पचहत्तर से ज़्यादा">marks more than 75</span> into a stack <span class="mk" data-s="0" data-fx="mark" data-w="टॉपर्स">TOPPERS</span>, and <b>Pop_Name()</b> to pop and display the top name, or print "Underflow" if the stack is empty. What is displayed if Pop_Name() is called <span class="mk" data-s="1" data-fx="mark" data-w="चार बार">4 times</span>?<br><span class="mono">D = {"Riya": 82, "Aman": 64, "Sara": 91, "Kabir": 75, "Neha": 78}</span></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span><span>Think: Kabir has <span class="mk" data-s="1" data-fx="mark" data-w="ठीक पचहत्तर">exactly 75</span> — is his name pushed?</span></div>
+ <div class="cols" style="align-items:flex-start;margin-top:24px">
+  <div class="code" style="flex:1.2;min-width:0"><span class="ln" data-s="2">TOPPERS = []</span><span class="ln" data-s="2"><span class="kw">def</span> <span class="fn">Push_Name</span>(D):</span><span class="ln" data-s="2" data-w="लूप चलाने">    <span class="kw">for</span> <span class="mk" data-s="2" data-fx="mark" data-w="छात्र का नाम">name</span> <span class="kw">in</span> D:</span><span class="ln" data-s="2" data-w="डी ब्रैकेट">        <span class="kw">if</span> <span class="mk" data-s="2" data-fx="mark" data-w="डी ब्रैकेट नेम">D[name]</span> <span class="mk" data-s="2" data-fx="mark" data-w="पचहत्तर से बड़ा">&gt; <span class="nu">75</span></span>:</span><span class="ln" data-s="2" data-w="पचहत्तर से बड़ा">            TOPPERS.append(name)</span><span class="ln"> </span><span class="ln" data-s="4"><span class="kw">def</span> <span class="fn">Pop_Name</span>():</span><span class="ln" data-s="4" data-w="खाली तो नहीं">    <span class="kw">if</span> <span class="mk" data-s="4" data-fx="mark" data-w="खाली तो नहीं">TOPPERS == []</span>:</span><span class="ln" data-s="4" data-w="अंडरफ़्लो">        <span class="fn">print</span>(<span class="st">"Underflow"</span>)</span><span class="ln" data-s="4" data-w="वरना">    <span class="kw">else</span>:</span><span class="ln" data-s="4" data-w="वरना">        <span class="fn">print</span>(<span class="mk" data-s="4" data-fx="mark" data-w="पॉप करके दिखाता">TOPPERS.pop()</span>)</span></div>
+  <div style="flex:1;min-width:0">
+   <div style="display:flex;gap:24px;align-items:flex-start">
+   <table class="kv" data-s="2" data-w="डी ब्रैकेट">
+    <tr data-s="2" data-w="पचहत्तर से बड़ा"><td>Riya</td><td>82</td><td class="y">✓</td></tr>
+    <tr data-s="2" data-w="पचहत्तर से बड़ा" data-d=".3"><td>Aman</td><td>64</td><td class="n">✗</td></tr>
+    <tr data-s="2" data-w="पचहत्तर से बड़ा" data-d=".6"><td>Sara</td><td>91</td><td class="y">✓</td></tr>
+    <tr data-s="3" data-w="बराबर हैं" data-fx="pulse"><td>Kabir</td><td>75</td><td class="n" style="white-space:nowrap">✗ 75 &gt; 75 is False</td></tr>
+    <tr data-s="3" data-w="वह बाहर"><td>Neha</td><td>78</td><td class="y">✓</td></tr>
+   </table>
+   <div style="flex:1;min-width:0">
+  <div class="outl" data-s="5" style="margin-top:14px">OUTPUT OF 4 CALLS</div>
+  <div class="term" data-s="5" style="font-size:26px;line-height:1.4"><span data-s="5" data-w="नेहा" data-fx="pop" style="display:block">Neha</span><span data-s="5" data-w="सारा" data-fx="pop" style="display:block">Sara</span><span data-s="5" data-w="रिया" data-fx="pop" style="display:block">Riya</span><span data-s="5" data-w="चौथी बार" data-fx="pop" style="display:block"><span class="er mk" data-s="5" data-w="चौथी बार" data-fx="mark">Underflow</span></span></div>
+   </div>
+   </div>
+  <div class="term" data-s="3" data-w="रिया, सारा" data-fx="pop" style="margin-top:18px;border-color:#6aa8ff;color:#fff;font-size:26px">TOPPERS = ["Riya", "Sara", <span class="mk" data-s="3" data-fx="mark" data-w="और नेहा">"Neha"</span>]</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Stack using Lists · <b>Class 12 CS</b></span><span>Question <b>4</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Application</span>Write a function <b>Reverse(S)</b> that uses a <span class="mk" data-s="0" data-fx="mark" data-w="स्टैक की मदद">stack</span> to reverse the string S. What does <b class="mk mono" data-s="0" data-fx="mark" data-w="बोर्ड शब्द">Reverse("BOARD")</b> return?</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Your answer?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Stop — work out the answer before the method</div>
+ <div class="ans" data-s="2" data-w="डी, आर" data-fx="pop">Answer: <span class="mono">"DRAOB"</span></div>
+ <div class="cols" style="align-items:flex-start;margin-top:24px">
+  <div class="code" style="flex:1.3;min-width:0"><span class="ln" data-s="3"><span class="kw">def</span> <span class="fn">Reverse</span>(S):</span><span class="ln" data-s="3">    st = []</span><span class="ln" data-s="3" data-w="हर अक्षर">    <span class="kw">for</span> ch <span class="kw">in</span> S:</span><span class="ln" data-s="3" data-w="पुश करता">        <span class="mk" data-s="3" data-fx="mark" data-w="पुश करता">st.append(ch)</span></span><span class="ln" data-s="4">    rev = <span class="st">""</span></span><span class="ln" data-s="4" data-w="खाली न हो">    <span class="kw">while</span> <span class="mk" data-s="4" data-fx="mark" data-w="खाली न हो">st != []</span>:</span><span class="ln" data-s="4" data-w="जोड़ता जाता">        rev = rev + <span class="mk" data-s="4" data-fx="mark" data-w="जोड़ता जाता">st.pop()</span></span><span class="ln" data-s="4" data-w="उल्टा शब्द">    <span class="kw">return</span> rev</span></div>
+  <div style="flex:.55;min-width:0">
+   <div class="stkl" data-s="3">TOP ↓</div>
+   <div class="stk sm" data-s="3">
+    <div class="it t" style="grid-row:1" data-s="3" data-w="डी।" data-fx="pop">D</div>
+    <div class="it" style="grid-row:2" data-s="3" data-w="आर," data-fx="pop">R</div>
+    <div class="it" style="grid-row:3" data-s="3" data-w="ए," data-fx="pop">A</div>
+    <div class="it" style="grid-row:4" data-s="3" data-w="ओ," data-fx="pop">O</div>
+    <div class="it" style="grid-row:5" data-s="3" data-w="बी," data-fx="pop">B</div>
+   </div>
+  </div>
+  <div style="flex:.75;min-width:0">
+   <div class="outl" data-s="4">rev AFTER EACH pop()</div>
+   <div class="term" data-s="4" data-w="पॉप करता" style="line-height:1.45"><span data-s="4" data-w="पॉप करता" data-fx="pop" style="display:block">"D"</span><span data-s="4" data-w="पॉप करता" data-d=".5" data-fx="pop" style="display:block">"DR"</span><span data-s="4" data-w="पॉप करता" data-d="1" data-fx="pop" style="display:block">"DRA"</span><span data-s="4" data-w="पॉप करता" data-d="1.5" data-fx="pop" style="display:block">"DRAO"</span><span data-s="4" data-w="जोड़ता जाता" data-fx="pop" style="display:block"><span class="mk" data-s="4" data-fx="mark" data-w="उल्टा शब्द">"DRAOB"</span></span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Stack using Lists · <b>Class 12 CS</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="1" style="transform-origin:50% 0;font-size:30px"><span class="tag">Nested list</span>List BOOKS holds records <span class="mk" data-s="0" data-fx="mark" data-w="टाइटल, सब्जेक्ट और प्राइस">[Title, Subject, Price]</span>. Write <b>Push_CS(BOOKS)</b> to push <span class="mk" data-s="0" data-fx="mark" data-w="उसका टाइटल और प्राइस">[Title, Price]</span> of every book with Subject <span class="mk" data-s="0" data-fx="mark" data-w="सी-एस हो">"CS"</span> into a stack STK, and <b>Pop_CS()</b> to pop and display each record, then print "Stack Empty".<br><span class="mono" style="font-size:25px">BOOKS = [["Python Basics", "CS", 450], ["Algebra", "Maths", 320], ["Data Handling", "CS", 380], ["Optics", "Physics", 510]]</span></div>
+ <div class="idx" data-s="1" style="margin-top:22px"><span data-s="1" data-w="रेक ज़ीरो" data-fx="pop"><b>rec[0]</b> Title</span><span data-s="1" data-w="रेक वन" data-fx="pop"><b>rec[1]</b> Subject</span><span data-s="1" data-w="रेक टू" data-fx="pop"><b>rec[2]</b> Price</span></div>
+ <div class="cols" style="align-items:flex-start;margin-top:20px">
+  <div class="code" style="flex:1.35;min-width:0"><span class="ln" data-s="2">STK = []</span><span class="ln" data-s="2"><span class="kw">def</span> <span class="fn">Push_CS</span>(BOOKS):</span><span class="ln" data-s="2">    <span class="kw">for</span> rec <span class="kw">in</span> BOOKS:</span><span class="ln" data-s="2" data-w="रेक वन बराबर">        <span class="kw">if</span> <span class="mk" data-s="2" data-fx="mark" data-w="रेक वन बराबर">rec[<span class="nu">1</span>] == <span class="st">"CS"</span></span>:</span><span class="ln" data-s="2" data-w="नई लिस्ट">            STK.append(<span class="mk" data-s="2" data-fx="mark" data-w="नई लिस्ट">[rec[<span class="nu">0</span>], rec[<span class="nu">2</span>]]</span>)</span><span class="ln"> </span><span class="ln" data-s="3"><span class="kw">def</span> <span class="fn">Pop_CS</span>():</span><span class="ln" data-s="3" data-w="लंबाई शून्य">    <span class="kw">while</span> <span class="mk" data-s="3" data-fx="mark" data-w="लंबाई शून्य">len(STK) &gt; <span class="nu">0</span></span>:</span><span class="ln" data-s="3" data-w="पॉप होकर">        <span class="fn">print</span>(<span class="mk" data-s="3" data-fx="mark" data-w="पॉप होकर">STK.pop()</span>)</span><span class="ln" data-s="3" data-w="पॉप होकर" data-d=".6">    <span class="fn">print</span>(<span class="st">"Stack Empty"</span>)</span></div>
+  <div style="flex:1;min-width:0">
+   <div class="callout" data-s="2" data-w="पूरा रिकॉर्ड नहीं" data-fx="pop" style="margin-top:0">⚠ Push [Title, Price], not the whole record</div>
+   <div class="outl" data-s="4" style="margin-top:24px">OUTPUT</div>
+   <div class="term" data-s="4" data-w="दो किताबें"><span data-s="4" data-w="डेटा हैंडलिंग" data-fx="pop" style="display:block"><span class="mk" data-s="4" data-fx="mark" data-w="तीन सौ अस्सी">['Data Handling', 380]</span></span><span data-s="4" data-w="पायथन बेसिक्स" data-fx="pop" style="display:block"><span class="mk" data-s="4" data-fx="mark" data-w="चार सौ पचास">['Python Basics', 450]</span></span><span data-s="4" data-w="स्टैक एम्प्टी" data-fx="pop" style="display:block">Stack Empty</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Stack using Lists · <b>Class 12 CS</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>pop(0) is not a stack</h4><div class="w" data-s="1" data-w="पॉप ज़ीरो लिखना">stack.pop(0)</div><div class="c" data-s="1" data-w="सिर्फ़ पॉप" data-fx="pop">stack.pop()</div><div class="why" data-s="1" data-w="सबसे नीचे">pop(0) removes the <span class="mk" data-s="1" data-fx="mark" data-w="पहला एलिमेंट">bottom (first) element</span> — that is not LIFO</div></div>
+  <div class="m" data-s="2"><h4>Popping an empty stack</h4><div class="w" data-s="2" data-w="इंडेक्स एरर">stack.pop()  # empty</div><div class="c" data-s="2" data-w="पहले जाँचिए" data-fx="pop">if stack == []:<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Underflow")</div><div class="why" data-s="2" data-w="फिर पॉप"><span class="mk" data-s="2" data-fx="mark" data-w="इंडेक्स एरर">IndexError: pop from empty list</span> — check empty first</div></div>
+  <div class="m" data-s="3"><h4>list has no push()</h4><div class="w" data-s="3" data-w="स्टैक डॉट पुश">stack.push(x)</div><div class="c" data-s="3" data-w="अपेंड लिखिए" data-fx="pop">stack.append(x)</div><div class="why" data-s="3" data-w="एट्रिब्यूट एरर"><span class="mk" data-s="3" data-fx="mark" data-w="एट्रिब्यूट एरर">AttributeError</span>: 'list' object has no attribute 'push'</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in a trace question, write the <span class="mk" data-s="2" data-fx="mark" data-w="पूरा स्टैक">whole stack after every operation</span> and <span class="mk" data-s="2" data-fx="mark" data-w="टॉप पर निशान">mark the TOP</span> — that is what earns step marks</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Computer Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
