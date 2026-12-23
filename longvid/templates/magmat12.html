@@ -1,0 +1,255 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.dtab td{padding:13px 16px;font-size:29px}.dtab th{font-size:23px}
+.dtab td.rh{font:600 25px Poppins;color:var(--mute);white-space:nowrap}
+.dom{display:grid;grid-template-columns:repeat(4,64px);gap:8px}
+.dom div{width:64px;height:64px;border-radius:8px;background:#163257;border:2px solid #3a5f92;display:flex;align-items:center;justify-content:center;font:700 38px 'DejaVu Sans';color:#cfe0ff}
+.dom.al div{border-color:var(--gold);color:var(--gold);background:#3b3217}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1" style="font-size:150px">N → S?</span><span class="t" data-s="0" data-d=".5" data-w="नहीं!">field lines<br>don't end at S</span></div>
+ <div class="wr">
+  <div data-s="0" data-w="नहीं!"><div class="w">lines start at N, end at S</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">closed loops ✓</div></div>
+  <div data-s="0" data-w="बोर्ड में"><div class="w">diamagnetic: μᵣ &lt; 0</div><div class="c" data-s="0" data-w="बोर्ड में" data-fx="pop">χ &lt; 0, μᵣ slightly &lt; 1 ✓</div></div>
+  <div data-s="0" data-w="नंबर कटवाती"><div class="w">m points N → S</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">m points S → N ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="ससेप्टिबिलिटी">Susceptibility</span><span data-s="1" data-w="टॉर्क">Torque</span><span data-s="1" data-w="एच और एम">H and M</span><span data-s="1" data-w="फ़ील्ड लाइनें">Field lines</span><span data-s="1" data-w="डोमेन">Domains</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Physics · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Magnetism<br>and Matter</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g fill="none" stroke="#6aa8ff" stroke-width="4" opacity=".85">
+   <path d="M150,260 C150,140 370,140 370,260"/><path d="M150,260 C140,70 380,70 370,260"/><path d="M150,260 C130,0 390,0 370,260"/>
+   <path d="M150,260 C150,380 370,380 370,260"/><path d="M150,260 C140,450 380,450 370,260"/><path d="M150,260 C130,520 390,520 370,260"/>
+  </g>
+  <rect x="150" y="225" width="110" height="70" rx="8" fill="#4d9bff"/><rect x="260" y="225" width="110" height="70" rx="8" fill="#e0645c"/>
+  <text x="205" y="275" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="44" fill="#0c1d33">S</text><text x="315" y="275" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="44" fill="#fff">N</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Magnetism and Matter · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Susceptibility</span>The magnetic susceptibility of a material is <b class="mk" data-s="0" data-fx="mark" data-w="माइनस चार दशमलव दो">χ = −4.2 × 10⁻⁶</b>. Name the <span class="mk" data-s="0" data-fx="mark" data-w="पदार्थ का प्रकार">type of material</span> and find its <span class="mk" data-s="0" data-fx="mark" data-w="रिलेटिव पर्मिएबिलिटी बताइए">relative permeability μᵣ</span>.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — dia, para or ferro?</div>
+ <div class="sol">
+  <div class="key" data-s="2">Look at the <span class="mk" data-s="2" data-fx="mark" data-w="काई का चिह्न">sign of χ</span>: χ is <b class="mk" data-s="2" data-fx="mark" data-w="छोटी और ऋणात्मक">small and negative</b> → <span class="chip g glw" data-s="2" data-w="डायामैग्नेटिक है" data-fx="glow">diamagnetic</span> <span class="chip" data-s="2" data-w="बिस्मथ" data-fx="pop">e.g. Bi, Cu</span></div>
+  <div class="res math" data-s="3" data-w="एक प्लस काई">μᵣ = 1 + χ = 1 − 0.0000042 = <span class="mk" data-s="3" data-fx="mark" data-w="शून्य दशमलव नौ">0.9999958</span> <span data-s="3" data-w="थोड़ा कम" data-fx="pop" style="display:inline-block;font:600 32px Poppins;color:#8fe3b8">(slightly &lt; 1)</span></div>
+  <div class="cols" data-s="4">
+   <div class="col"><h3 style="font-size:30px">In a non-uniform field</h3><span class="chip y" data-s="4" data-w="कमज़ोर फ़ील्ड की ओर" data-fx="pop">moves stronger → weaker field</span><span class="chip r" data-s="4" data-w="दूर हटता" data-fx="pop">weakly repelled by a magnet</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Magnetism and Matter · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Numerical</span><span class="mk" data-s="0" data-fx="mark" data-w="छोटा बार मैग्नेट">A short bar magnet</span> placed with its axis at <b class="mk" data-s="0" data-fx="mark" data-w="तीस डिग्री">30°</b> to a uniform field of <b class="mk" data-s="0" data-fx="mark" data-w="दो पाँच टेस्ला">0.25 T</b> experiences a torque of <b class="mk" data-s="1" data-fx="mark" data-w="शून्य चार पाँच">4.5 × 10⁻² N m</b>. (a) Find its <span class="mk" data-s="1" data-fx="mark" data-w="मैग्नेटिक मोमेंट">magnetic moment</span>. (b) Find the <span class="mk" data-s="1" data-fx="mark" data-w="घुमाने का कार्य">work done</span> in turning it from its stable to its unstable position.</div>
+ <div class="ans" data-s="2" data-w="जवाब पहले" data-fx="pop">Answer: m = <span class="mk" data-s="2" data-fx="mark" data-w="तीन छह">0.36 A m²</span> · W = <span class="mk" data-s="2" data-fx="mark" data-w="एक आठ">0.18 J</span></div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line math" data-s="3" style="font-size:36px"><span class="mk" data-s="3" data-fx="mark" data-w="एम-बी साइन">τ = mB sin θ</span> ⇒ m = τ / (B sin 30°) = 4.5 × 10⁻² / (0.25 × <span class="mk" data-s="3" data-fx="mark" data-w="यानी आधा">0.5</span>) = 4.5 × 10⁻² / <span class="mk" data-s="3" data-fx="mark" data-w="एक दो पाँच">0.125</span> = <b style="color:var(--gold)" data-s="3" data-w="यानी शून्य दशमलव तीन छह" data-fx="pop">0.36 A m²</b></div>
+  <div class="cols" data-s="4" style="margin-top:14px">
+   <div class="col"><h3 style="font-size:30px">Stable · θ = 0°</h3><span class="chip g" data-s="4" data-w="माइनस एम-बी" data-fx="pop">U = −mB</span></div>
+   <div class="col"><h3 style="font-size:30px" data-s="4" data-w="अस्थायी संतुलन">Unstable · θ = 180°</h3><span class="chip r" data-s="4" data-w="प्लस एम-बी" data-fx="pop">U = +mB</span></div>
+  </div>
+  <div class="res math" data-s="5" style="margin-top:22px">W = U₁₈₀ − U₀ = <span class="mk" data-s="5" data-fx="mark" data-w="दो एम-बी">2mB</span> = <span class="mk" data-s="5" data-fx="mark" data-w="दो गुणा शून्य दशमलव तीन छह">2 × 0.36 × 0.25</span> = <span class="mk" data-s="5" data-fx="mark" data-w="एक आठ जूल">0.18 J</span></div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Physics mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Magnetism and Matter · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">H, M, B</span>A solenoid has <b class="mk" data-s="0" data-fx="mark" data-w="एक हज़ार फेरे">1000 turns per metre</b> and carries a current of <b class="mk" data-s="0" data-fx="mark" data-w="दो ऐम्पियर">2.0 A</b>. Its core has <span class="mk" data-s="1" data-fx="mark" data-w="चार सौ है">relative permeability 400</span>. Find <span class="mk" data-s="1" data-fx="mark" data-w="एच, एम और बी">H, M and B</span> inside the core. (μ₀ = 4π × 10⁻⁷ T m A⁻¹)</div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">🤔</span>Think: does <span class="mk" data-s="2" data-fx="mark" data-w="सिर्फ़ करंट">H depend on the current only</span>, or on the <span class="mk" data-s="2" data-fx="mark" data-w="कोर का असर">core</span> too?</div>
+ <table class="dtab" style="margin-top:30px">
+  <tr data-s="3"><th>Quantity</th><th>Formula</th><th>Value</th></tr>
+  <tr data-s="3" data-d=".4"><td>H (magnetic intensity)</td><td class="math" style="font-size:34px"><span class="mk" data-s="3" data-fx="mark" data-w="एन-आई">H = nI</span> = 1000 × 2.0</td><td class="big" data-s="3" data-w="दो हज़ार" data-fx="pop">2.0 × 10³ A m⁻¹</td></tr>
+  <tr data-s="4"><td>M (magnetisation)</td><td class="math" style="font-size:34px">χ = μᵣ − 1 = <span class="mk" data-s="4" data-fx="mark" data-w="तीन सौ निन्यानवे">399</span>; M = χH</td><td class="big" data-s="4" data-w="आठ गुणा" data-fx="pop">≈ 8.0 × 10⁵ A m⁻¹</td></tr>
+  <tr data-s="5"><td>B (field in core)</td><td class="math" style="font-size:34px"><span class="mk" data-s="5" data-fx="mark" data-w="म्यू-आर, म्यू-नॉट">B = μᵣμ₀H</span> = <span class="mk" data-s="5" data-fx="mark" data-w="चार पाई">400 × 4π × 10⁻⁷ × 2000</span></td><td class="big" data-s="5" data-w="एक टेस्ला" data-fx="pop">≈ 1.0 T</td></tr>
+ </table>
+ <div class="callout" data-s="3" data-w="बाहरी करंट" data-fx="pop">⚠ H comes from the current alone · H and M both in A m⁻¹</div>
+ <div class="res" data-s="6">Core multiplies B by <span class="mk" data-s="6" data-fx="mark" data-w="चार सौ गुना">400</span> → <span data-s="6" data-w="एच वही रहा" data-fx="pop" style="display:inline-block">B grows, H stays nI</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Magnetism and Matter · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Field lines</span>State <span class="mk" data-s="0" data-fx="mark" data-w="दो गुण">two properties of magnetic field lines</span>. Why is a bar magnet said to be <b class="mk" data-s="0" data-fx="mark" data-w="सोलेनॉइड के बराबर">equivalent to a solenoid</b>?</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Think first</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Why can two field lines <span class="mk" data-s="1" data-fx="mark" data-w="कभी काट">never cross</span>?</div>
+ <div class="cols" style="margin-top:30px">
+  <div class="col" data-s="2"><h3>Field lines</h3>
+   <div style="font-size:31px;line-height:1.45"><span class="chip g glw" data-s="2" data-w="बंद लूप" data-fx="glow">① closed loops</span><div data-s="2" data-w="बाहर नॉर्थ" style="margin:6px 0 12px">N → S outside · <span class="mk" data-s="2" data-fx="mark" data-w="अंदर साउथ से">S → N inside</span></div>
+   <div data-s="3"><span class="chip y" data-s="3" data-w="कभी नहीं कटतीं" data-fx="pop">② never intersect</span><div style="margin-top:6px">else B would have <span class="mk" data-s="3" data-fx="mark" data-w="दो दिशाएँ">two directions</span> at one point</div></div></div>
+  </div>
+  <div class="col" data-s="4" style="flex:1.15"><h3>Bar magnet ≡ solenoid</h3>
+   <svg viewBox="0 0 640 170" width="100%" height="200" data-s="4" data-w="एक जैसी" data-fx="pop">
+    <g fill="none" stroke="#6aa8ff" stroke-width="3"><path d="M40,85 C40,15 280,15 280,85"/><path d="M40,85 C40,155 280,155 280,85"/><path d="M360,85 C360,15 600,15 600,85"/><path d="M360,85 C360,155 600,155 600,85"/></g>
+    <rect x="70" y="62" width="90" height="46" rx="6" fill="#4d9bff"/><rect x="160" y="62" width="90" height="46" rx="6" fill="#e0645c"/>
+    <text x="115" y="96" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#0c1d33">S</text><text x="205" y="96" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#fff">N</text>
+    <g fill="none" stroke="#f2b544" stroke-width="5"><ellipse cx="400" cy="85" rx="12" ry="34"/><ellipse cx="430" cy="85" rx="12" ry="34"/><ellipse cx="460" cy="85" rx="12" ry="34"/><ellipse cx="490" cy="85" rx="12" ry="34"/><ellipse cx="520" cy="85" rx="12" ry="34"/><ellipse cx="550" cy="85" rx="12" ry="34"/></g>
+   </svg>
+   <div style="font-size:29px;line-height:1.45"><div data-s="5">each turn = loop, <span class="mk" data-s="5" data-fx="mark" data-w="आई-ए">m = IA</span> → <span class="mk" data-s="5" data-fx="mark" data-w="जुड़ जाते">moments add along the axis</span></div>
+   <div data-s="6" style="margin-top:8px"><span class="chip y" data-s="6" data-w="बीच से काटें" data-fx="pop">cut in half</span> → <span class="chip g" data-s="6" data-w="पूरा मैग्नेट" data-fx="pop">two complete magnets (N + S)</span></div></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Magnetism and Matter · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="1" style="transform-origin:50% 0;padding:22px 36px;font-size:30px"><span class="tag">Compare</span>Distinguish between <span class="mk" data-s="0" data-fx="mark" data-w="डायामैग्नेटिक,">dia-</span>, <span class="mk" data-s="0" data-fx="mark" data-w="पैरामैग्नेटिक और">para-</span> and <span class="mk" data-s="0" data-fx="mark" data-w="फ़ेरोमैग्नेटिक पदार्थों">ferromagnetic</span> substances, give one example of each, and explain ferromagnetism using <b class="mk" data-s="0" data-fx="mark" data-w="डोमेन से">domains</b>.</div>
+ <div style="display:flex;gap:34px;align-items:flex-start">
+ <table class="dtab" style="flex:1;margin-top:18px">
+  <tr data-s="1"><th></th><th>Diamagnetic</th><th>Paramagnetic</th><th>Ferromagnetic</th></tr>
+  <tr data-s="1"><td class="rh">χ</td><td data-s="1" data-w="डाया में काई" data-fx="pop">small, −ve</td><td data-s="1" data-w="पैरा में" data-fx="pop">small, +ve</td><td data-s="1" data-w="फ़ेरो में" data-fx="pop">very large, +ve</td></tr>
+  <tr data-s="2"><td class="rh">μᵣ</td><td data-s="2" data-w="थोड़ी कम" data-fx="pop">slightly &lt; 1</td><td data-s="2" data-w="थोड़ी ज़्यादा" data-fx="pop">slightly &gt; 1</td><td data-s="2" data-w="बहुत ज़्यादा" data-fx="pop">≫ 1</td></tr>
+  <tr data-s="3"><td class="rh">Non-uniform B</td><td data-s="3" data-w="कमज़ोर फ़ील्ड" data-fx="pop">to weaker field</td><td data-s="3" data-w="पैरा तेज़" data-fx="pop">to stronger field</td><td data-s="3" data-w="ज़ोर से" data-fx="pop">strongly to stronger</td></tr>
+  <tr data-s="4"><td class="rh">Temperature</td><td data-s="4" data-w="कोई असर नहीं" data-fx="pop">≈ independent</td><td data-s="4" data-w="ठंडा करने पर" data-fx="pop">M rises on cooling</td><td data-s="4" data-w="बहुत गरम" data-fx="pop">para when strongly heated</td></tr>
+  <tr data-s="5"><td class="rh">Example</td><td data-s="5" data-w="बिस्मथ" data-fx="pop">Bi, Cu</td><td data-s="5" data-w="ऐलुमिनियम" data-fx="pop">Al, O₂</td><td data-s="5" data-w="आयरन, कोबाल्ट" data-fx="pop">Fe, Co, Ni</td></tr>
+ </table>
+ <div class="col" data-s="6" style="flex:none;width:420px;margin-top:18px;padding:20px 24px"><h3 style="font-size:28px" data-s="6" data-w="छोटे-छोटे क्षेत्र" data-fx="pop">Domains</h3>
+  <div style="display:flex;gap:22px;align-items:center">
+   <div><div class="dom" data-s="7" data-w="बेतरतीब" data-fx="pop" style="grid-template-columns:repeat(2,64px)"><div>↗</div><div>↓</div><div>←</div><div>↑</div></div><div data-s="7" style="font:600 22px Inter;color:var(--mute);margin-top:6px">no field: <span class="mk" data-s="7" data-fx="mark" data-w="काट देते">M = 0</span></div></div>
+   <div><div class="dom al" data-s="8" data-w="उसी दिशा में" data-fx="pop" style="grid-template-columns:repeat(2,64px)"><div>→</div><div>→</div><div>→</div><div>→</div></div><div data-s="8" style="font:600 22px Inter;color:var(--mute);margin-top:6px">B on: <span class="mk" data-s="8" data-fx="mark" data-w="बहुत बड़ा">large M</span></div></div>
+  </div>
+  <div data-s="6" style="font-size:24px;margin-top:10px;color:#c9d6ea">region with <span class="mk" data-s="6" data-fx="mark" data-w="एक ही दिशा">all moments aligned</span></div>
+ </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Magnetism and Matter · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Field lines</h4><div class="w" data-s="1" data-w="ख़त्म नहीं">start at N, end at S</div><div class="c" data-s="1" data-w="बंद लूप" data-fx="pop">closed loops: N → S outside, <span class="mk" data-s="1" data-fx="mark" data-w="साउथ से नॉर्थ चलती">S → N inside</span></div></div>
+  <div class="m" data-s="2"><h4>Sign for diamagnets</h4><div class="w" data-s="2" data-w="म्यू-आर नहीं">μᵣ &lt; 0</div><div class="c" data-s="2" data-w="काई ऋणात्मक" data-fx="pop">χ &lt; 0, but <span class="mk" data-s="2" data-fx="mark" data-w="थोड़ा कम">μᵣ slightly &lt; 1</span> (never negative)</div></div>
+  <div class="m" data-s="3"><h4>Direction of m</h4><div class="w" data-s="3" data-w="नॉर्थ से साउथ नहीं">m from N to S</div><div class="c" data-s="3" data-w="हमेशा साउथ" data-fx="pop">m points <span class="mk" data-s="3" data-fx="mark" data-w="नॉर्थ पोल की ओर">S pole → N pole</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> every magnetic-dipole formula copies the electric one — replace <span class="mk" data-s="2" data-fx="mark" data-w="ई की जगह बी">E → B</span>, <span class="mk" data-s="2" data-fx="mark" data-w="पी की जगह एम">p → m</span> and <span class="mk" data-s="2" data-fx="mark" data-w="जगह म्यू-नॉट">1/ε₀ → μ₀</span> (τ = m × B, U = −m·B)</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Physics playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
