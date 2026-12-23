@@ -1,0 +1,305 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fc{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:40px}
+.fbox{background:var(--card);color:var(--cardink);border-radius:14px;padding:14px 26px;font:700 36px Poppins;text-align:center}
+.fbox small{display:block;font:600 22px Inter;color:#5a6b85}
+.farr{font:600 30px Poppins;color:var(--mute);display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.fplus{font:700 32px Poppins;color:var(--gold)}
+.fbr{width:100%;display:flex;flex-direction:column;gap:16px;margin-top:10px;padding-left:40px;border-left:4px solid #2c4a75}
+.frow{display:flex;align-items:center;gap:20px;font-size:32px}
+.fcond{min-width:430px;padding:10px 20px;border-radius:12px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.fcond.r{border-left:8px solid var(--red)}.fcond.y{border-left:8px solid var(--gold)}.fcond.g{border-left:8px solid var(--green)}
+.frow .farr{flex-direction:row}
+.fout{font:700 34px Poppins;padding:6px 14px;border-radius:10px}
+.frow .chip{margin:0}
+.hrow{display:flex;gap:40px;align-items:center;margin-top:24px}
+.hsv{flex:none}
+.hside{flex:1;min-width:0}
+.hside .chip{font-size:30px}
+.step{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:16px 24px;margin:16px 0;font-size:29px}
+.step b{font:600 32px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">25</span><span class="t" data-s="0" data-d=".4">marks: the World of<br>Living unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">Abscisic acid promotes growth</div><div class="c" data-s="0" data-w="तीन आम" data-fx="pop">Abscisic acid inhibits growth ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">Lack of iodine → diabetes</div><div class="c" data-s="0" data-w="गलतियाँ यहाँ" data-fx="pop">Lack of iodine → goitre ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">Axon → cell body → dendrite</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">Dendrite → cell body → axon ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="रिफ़्लेक्स आर्क">Reflex arc</span><span data-s="1" data-w="सिनैप्स">Synapse</span><span data-s="1" data-w="पौधे">Plant movements</span><span data-s="1" data-w="मस्तिष्क">Brain</span><span data-s="1" data-w="हॉर्मोन">Hormones</span></div>
+ <div class="score" data-s="1" data-w="कितने सही" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Control and<br>Coordination</h1>
+  <h2 data-s="0" data-d=".5">5 Board-style questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="right:80px">
+  <g stroke="#6aa8ff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M130 130 L60 60"/><path d="M130 130 L30 140"/><path d="M130 130 L110 30"/><path d="M95 92 L45 100"/><path d="M130 130 L60 210"/><path d="M130 130 L195 40"/></g>
+  <line x1="150" y1="150" x2="390" y2="390" stroke="#9fc4ff" stroke-width="18" stroke-linecap="round"/>
+  <g fill="#f2b544"><rect x="205" y="190" width="40" height="28" rx="12" transform="rotate(45 225 204)"/><rect x="262" y="247" width="40" height="28" rx="12" transform="rotate(45 282 261)"/><rect x="319" y="304" width="40" height="28" rx="12" transform="rotate(45 339 318)"/></g>
+  <circle cx="140" cy="140" r="64" fill="#2b5fb8" stroke="#6aa8ff" stroke-width="5"/><circle cx="140" cy="140" r="24" fill="#f2b544"/>
+  <g stroke="#6aa8ff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M390 390 L470 405"/><path d="M390 390 L420 480"/><path d="M390 390 L485 350"/></g>
+  <g fill="#f2b544"><circle cx="470" cy="405" r="13"/><circle cx="420" cy="480" r="13"/><circle cx="485" cy="350" r="13"/></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Control and Coordination · <b>Class 10</b></span><span>Question <b>1</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Reflex</span>(a) What is a <b class="mk" data-s="0" data-fx="mark" data-w="रिफ़्लेक्स एक्शन क्या">reflex action</b>? (b) Trace its path with a <span class="mk" data-s="0" data-fx="mark" data-w="फ़्लो चार्ट">flow chart</span>. (c) Why are reflex actions controlled by the <span class="mk" data-s="0" data-fx="mark" data-w="स्पाइनल कॉर्ड से">spinal cord</span> and not the <span class="mk" data-s="0" data-fx="mark" data-w="दिमाग़ की जगह">brain</span>?</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — draw the flow chart yourself</div>
+ <div class="key" data-s="2" style="margin-top:26px"><b>(a)</b> A <span class="mk" data-s="2" data-fx="mark" data-w="अचानक और अपने-आप">sudden, automatic response</span> to a <span class="mk" data-s="2" data-fx="mark" data-w="उद्दीपन">stimulus</span>, made <span class="mk" data-s="2" data-fx="mark" data-w="सोचना नहीं">without thinking</span> — e.g. <span data-s="2" data-w="आग छूते" data-fx="pop" style="display:inline-block">pulling the hand away from a flame</span></div>
+ <div class="fc" style="margin-top:26px;gap:14px">
+  <div class="fbox" data-s="3" data-w="त्वचा" data-fx="pop" style="font-size:29px">Stimulus<small>heat</small></div>
+  <div class="farr" data-s="3" data-w="त्वचा">⟶</div>
+  <div class="fbox" data-s="3" data-w="रिसेप्टर" data-fx="pop" style="font-size:29px">Receptor<small>skin</small></div>
+  <div class="farr" data-s="3" data-w="सेंसरी">⟶</div>
+  <div class="fbox" data-s="3" data-w="सेंसरी न्यूरॉन" data-fx="pop" style="font-size:29px">Sensory neuron<small>carries the message in</small></div>
+  <div class="farr" data-s="3" data-w="स्पाइनल कॉर्ड तक">⟶</div>
+  <div class="fbox" data-s="3" data-w="स्पाइनल कॉर्ड तक" data-fx="pop" style="font-size:29px;box-shadow:0 0 0 5px var(--gold)">Spinal cord<small><span class="mk" data-s="4" data-fx="mark" data-w="रिले न्यूरॉन">relay neuron</span></small></div>
+  <div class="farr" data-s="4" data-w="मोटर न्यूरॉन">⟶</div>
+  <div class="fbox" data-s="4" data-w="मोटर न्यूरॉन" data-fx="pop" style="font-size:29px">Motor neuron<small>carries the order out</small></div>
+  <div class="farr" data-s="4" data-w="बाँह">⟶</div>
+  <div class="fbox" data-s="4" data-w="इफ़ेक्टर" data-fx="pop" style="font-size:29px">Effector<small>arm muscle</small></div>
+  <div class="farr" data-s="4" data-w="हाथ हट">⟶</div>
+  <div class="fbox" data-s="4" data-w="हाथ हट" data-fx="pop" style="font-size:29px;background:#d9f5e7">Response<small>hand withdrawn</small></div>
+  <span class="chip y" data-s="5" data-w="रिफ़्लेक्स आर्क" data-fx="pop" style="font-size:30px;margin:0 0 0 10px">= reflex arc</span>
+ </div>
+ <div class="cols" style="margin-top:26px">
+  <div class="col" data-s="6" style="padding:18px 26px;border-color:#7a2f2a"><h3 style="font-size:30px;margin-bottom:6px">Brain <span class="flab w" data-s="6" data-w="समय लगता" data-fx="pop" style="font-size:24px">TOO SLOW</span></h3><div style="font-size:29px"><span class="mk" data-s="6" data-fx="mark" data-w="कई न्यूरॉन">thinking uses many neurons</span> → takes time → <span class="mk" data-s="6" data-fx="mark" data-w="जल चुका">hand already burnt</span></div></div>
+  <div class="col" data-s="7" style="padding:18px 26px;border-color:#2f9e6a"><h3 style="font-size:30px;margin-bottom:6px">Spinal cord <span class="chip g glw" data-s="7" data-w="तुरंत" data-fx="glow" style="font-size:24px;margin:0 0 0 8px;vertical-align:4px">QUICK ✓</span></h3><div style="font-size:29px"><span class="mk" data-s="7" data-fx="mark" data-w="कनेक्शन">sensory–motor link made here</span> · <span data-s="7" data-w="बाद में दिमाग़" data-fx="pop" style="display:inline-block">brain is informed later</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Control and Coordination · <b>Class 10</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Neuron</span>What is a <b class="mk" data-s="0" data-fx="mark" data-w="सिनैप्स क्या">synapse</b>? How is a <span class="mk" data-s="0" data-fx="mark" data-w="नर्व इम्पल्स">nerve impulse</span> passed across it?</div>
+ <svg viewBox="0 0 1720 400" style="width:1720px;height:400px;margin-top:20px">
+  <g data-s="1" data-w="डेंड्राइट से" data-fx="pop"><g stroke="#6aa8ff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M190 200 L90 120"/><path d="M190 200 L60 200"/><path d="M190 200 L95 285"/><path d="M130 152 L120 95"/><path d="M125 250 L70 255"/></g><text x="20" y="100" font-family="Poppins" font-weight="600" font-size="28" fill="#cfe0ff">dendrites</text></g>
+  <g data-s="1" data-w="सेल बॉडी" data-fx="pop"><circle cx="230" cy="200" r="70" fill="#2b5fb8" stroke="#6aa8ff" stroke-width="5"/><circle cx="230" cy="200" r="24" fill="#f2b544"/><text x="230" y="320" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#cfe0ff">cell body</text></g>
+  <path d="M300 200 L1000 200" stroke="#9fc4ff" stroke-width="20" stroke-linecap="round" style="stroke-dasharray:700" data-s="1" data-w="फिर ऐक्सॉन" data-fx="draw" data-len="700" data-dur="1.2"/>
+  <text x="650" y="255" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#cfe0ff" data-s="1" data-w="फिर ऐक्सॉन">axon</text>
+  <g data-s="1" data-w="सिरे तक" data-fx="pop"><g stroke="#9fc4ff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M1000 200 L1070 140"/><path d="M1000 200 L1080 200"/><path d="M1000 200 L1070 260"/></g><g fill="#f2b544"><circle cx="1070" cy="140" r="14"/><circle cx="1080" cy="200" r="14"/><circle cx="1070" cy="260" r="14"/></g><text x="1010" y="320" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#cfe0ff">nerve endings</text></g>
+  <g data-s="1" data-w="एक ही दिशा" data-fx="pop"><line x1="330" y1="70" x2="900" y2="70" stroke="#f2b544" stroke-width="6"/><path d="M900 50 L940 70 L900 90 Z" fill="#f2b544"/><text x="615" y="52" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#ffd27a">electrical impulse — one direction</text></g>
+  <g data-s="2" data-w="अगले न्यूरॉन" data-fx="pop"><g stroke="#6aa8ff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M1180 140 L1300 200"/><path d="M1190 200 L1300 200"/><path d="M1180 260 L1300 200"/></g><circle cx="1380" cy="200" r="70" fill="#2b5fb8" stroke="#6aa8ff" stroke-width="5"/><circle cx="1380" cy="200" r="24" fill="#f2b544"/><line x1="1450" y1="200" x2="1690" y2="200" stroke="#9fc4ff" stroke-width="20" stroke-linecap="round"/><text x="1420" y="320" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#cfe0ff">next neuron (dendrite)</text></g>
+  <g data-s="2" data-w="सिनैप्स कहते" data-fx="pop"><rect x="1096" y="110" width="74" height="180" rx="14" fill="none" stroke="#f2b544" stroke-width="4" stroke-dasharray="10 8"/><text x="1133" y="385" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f2b544">SYNAPSE (gap)</text></g>
+  <g data-s="3" data-w="रसायन छोड़ता" data-fx="pop" fill="#4fbf8a"><circle cx="1110" cy="150" r="8"/><circle cx="1130" cy="180" r="8"/><circle cx="1112" cy="215" r="8"/><circle cx="1150" cy="160" r="8"/><circle cx="1140" cy="240" r="8"/><circle cx="1155" cy="205" r="8"/><circle cx="1118" cy="260" r="8"/></g>
+  <g data-s="3" data-w="नया विद्युत" data-fx="pop"><line x1="1460" y1="140" x2="1640" y2="140" stroke="#4fbf8a" stroke-width="6"/><path d="M1640 122 L1676 140 L1640 158 Z" fill="#4fbf8a"/><text x="1560" y="115" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="28" fill="#8fe3b8">new impulse</text></g>
+ </svg>
+ <div style="margin-top:18px">
+  <span class="chip" data-s="4" data-w="अंदर संदेश विद्युत" data-fx="pop" style="background:rgba(106,168,255,.2);color:#bcd6ff">inside a neuron: electrical</span><span class="chip g" data-s="4" data-w="सिनैप्स पर रासायनिक" data-fx="pop">at the synapse: chemical</span><span data-s="4" data-w="सिर्फ़ ऐक्सॉन" data-fx="pop" style="display:inline-block"><span class="chip y glw" data-s="4" data-w="उल्टा नहीं" data-fx="glow">so the message moves one way only</span></span>
+ </div>
+ <div class="cta" data-s="5" data-fx="pop"><span>More questions + full Science mock tests — <span class="mk" data-s="5" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="5" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="5" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Control and Coordination · <b>Class 10</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Plants</span>How is the movement of the leaves of the <b class="mk" data-s="0" data-fx="mark" data-w="छुई-मुई">sensitive plant (touch-me-not)</b> different from the movement of a <b class="mk" data-s="0" data-fx="mark" data-w="रोशनी की तरफ़ झुकना">shoot towards light</b>?</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Think</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: which of the two movements <span class="mk" data-s="1" data-fx="mark" data-w="वृद्धि से जुड़ी">depends on growth</span>?</div>
+ <div class="hrow" style="margin-top:20px;align-items:flex-start">
+  <div class="hside">
+   <table style="margin-top:0;font-size:30px">
+    <tr data-s="2"><th></th><th>Touch-me-not leaves</th><th data-s="4">Shoot bending to light</th></tr>
+    <tr><td style="color:var(--mute)" data-s="2">Stimulus</td><td data-s="2" data-w="छूते ही" data-fx="pop">touch</td><td data-s="4" data-w="रोशनी की तरफ़" data-fx="pop">light</td></tr>
+    <tr><td style="color:var(--mute)" data-s="2" data-w="सेकंड">Speed</td><td class="big" data-s="2" data-w="कुछ ही सेकंड" data-fx="pop">seconds</td><td class="big" data-s="4" data-w="घंटों या दिनों" data-fx="pop">hours to days</td></tr>
+    <tr><td style="color:var(--mute)" data-s="2" data-w="कोई वृद्धि">Growth?</td><td data-s="2" data-w="कोई वृद्धि नहीं" data-fx="pop">no growth</td><td><span data-s="4" data-w="धीमा" data-fx="pop" style="display:inline-block"><span data-s="4" data-w="वृद्धि से होने" data-fx="glow" class="glw" style="display:inline-block;padding:2px 8px;border-radius:8px">yes — unequal growth</span></span></td></tr>
+    <tr><td style="color:var(--mute)" data-s="3">How</td><td data-s="3" data-w="पानी की मात्रा" data-fx="pop">cells change shape by <span class="mk" data-s="3" data-fx="mark" data-w="पानी की मात्रा">changing water content</span></td><td data-s="5" data-w="ऑक्सिन हॉर्मोन" data-fx="pop">auxin</td></tr>
+    <tr><td style="color:var(--mute)" data-s="3" data-w="विद्युत-रासायनिक">Type</td><td data-s="3" data-w="विद्युत-रासायनिक" data-fx="pop">electrical-chemical signal, cell to cell</td><td data-s="4" data-w="फ़ोटोट्रॉपिज़्म" data-fx="pop"><span class="mk" data-s="4" data-fx="mark" data-w="फ़ोटोट्रॉपिज़्म">phototropism</span> (directional)</td></tr>
+   </table>
+  </div>
+  <svg class="hsv" viewBox="-70 0 520 470" style="width:480px" data-s="5">
+   <g data-s="5" data-w="एक तरफ़ से" data-fx="pop" stroke="#f2b544" stroke-width="6" stroke-linecap="round"><line x1="430" y1="70" x2="330" y2="110"/><line x1="430" y1="150" x2="330" y2="170"/><line x1="430" y1="230" x2="330" y2="230"/><text x="300" y="40" font-family="Poppins" font-weight="700" font-size="30" fill="#ffd27a" stroke="none">light ☀</text></g>
+   <rect x="40" y="420" width="300" height="40" rx="10" fill="#6b4a2b"/>
+   <path d="M190 420 L190 90" stroke="#4fbf8a" stroke-width="26" stroke-linecap="round" fill="none" data-s="5" data-until="6"/>
+   <path d="M190 420 C190 300 195 210 290 120" stroke="#4fbf8a" stroke-width="26" stroke-linecap="round" fill="none" style="stroke-dasharray:380" data-s="6" data-w="छाया वाली तरफ़ की" data-fx="draw" data-len="380" data-dur="1.2"/>
+   <circle cx="190" cy="90" r="16" fill="#f2b544" data-s="5" data-w="नोक पर" data-fx="pulse" data-until="6"/>
+   <text x="-20" y="60" font-family="Poppins" font-weight="600" font-size="24" fill="#cfe0ff" data-s="5" data-w="नोक पर" data-until="6">auxin made at tip</text>
+   <g data-s="5" data-w="छाया वाली तरफ़" data-fx="pop" fill="#c99bff"><circle cx="165" cy="150" r="9"/><circle cx="163" cy="200" r="9"/><circle cx="165" cy="250" r="9"/><circle cx="163" cy="300" r="9"/><text x="-65" y="135" font-family="Poppins" font-weight="700" font-size="22" fill="#d9c2ff">auxin → shaded side</text></g>
+   <text x="-65" y="200" font-family="Poppins" font-weight="600" font-size="24" fill="#d9c2ff" data-s="6" data-w="ज़्यादा लंबी" data-fx="pop">cells grow</text><text x="-65" y="230" font-family="Poppins" font-weight="600" font-size="24" fill="#d9c2ff" data-s="6" data-w="ज़्यादा लंबी" data-fx="pop">longer here</text>
+  </svg>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Control and Coordination · <b>Class 10</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Brain</span>Name the part of the brain that: (a) maintains <span class="mk" data-s="0" data-fx="mark" data-w="संतुलन और पोस्चर">posture and balance</span> of the body; (b) controls <span class="mk" data-s="1" data-fx="mark" data-w="रक्तचाप, लार">blood pressure, salivation and vomiting</span>; (c) is the <span class="mk" data-s="1" data-fx="mark" data-w="सोचने का मुख्य">main thinking part</span>.</div>
+ <div class="count" data-s="2" data-d=".4" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — write the three names yourself</div>
+ <div class="hrow" style="margin-top:24px">
+  <svg class="hsv" viewBox="0 0 700 560" style="width:640px" data-s="3">
+   <path d="M90 300 C60 160 200 40 370 50 C540 55 650 170 620 300 C600 350 540 350 500 335 C430 320 330 345 250 350 C160 352 100 335 90 300 Z" fill="#2b5fb8" stroke="#6aa8ff" stroke-width="5"/>
+   <g stroke="#6aa8ff" stroke-width="4" fill="none" opacity=".7"><path d="M170 150 C220 120 260 170 320 130"/><path d="M360 100 C410 140 460 100 520 150"/><path d="M150 250 C210 220 280 270 350 230"/><path d="M400 210 C450 250 520 210 580 260"/></g>
+   <path d="M90 300 C60 160 200 40 370 50 C540 55 650 170 620 300 C600 350 540 350 500 335 C430 320 330 345 250 350 C160 352 100 335 90 300 Z" fill="#9fc4ff" fill-opacity=".4" data-s="6" data-w="सेरिब्रम" data-fx="pulse"/>
+   <ellipse cx="380" cy="365" rx="42" ry="26" fill="#3c6fa8" stroke="#9fc4ff" stroke-width="4"/>
+   <ellipse cx="392" cy="418" rx="46" ry="32" fill="#3c6fa8" stroke="#9fc4ff" stroke-width="4"/>
+   <rect x="368" y="440" width="46" height="72" rx="18" fill="#3c6fa8" stroke="#9fc4ff" stroke-width="4"/>
+   <rect x="376" y="505" width="30" height="55" rx="10" fill="#566f8f"/>
+   <g data-s="4" data-w="सेरिबेलम" data-fx="pulse"><ellipse cx="530" cy="400" rx="95" ry="58" fill="#8a5cd6" stroke="#c99bff" stroke-width="4"/><g stroke="#d9c2ff" stroke-width="3" fill="none"><path d="M450 385 C500 370 560 370 610 385"/><path d="M445 410 C500 395 560 395 615 410"/><path d="M455 432 C500 420 560 420 605 432"/></g></g>
+   <rect x="368" y="440" width="46" height="72" rx="18" fill="#f2b544" data-s="5" data-w="मेडुला" data-fx="pop"/>
+   <g font-family="Poppins" font-weight="700" font-size="26" fill="#fff"><text x="250" y="210" data-s="3" data-w="फ़ोरब्रेन">Cerebrum</text><text x="230" y="240" font-size="20" fill="#cfe0ff" data-s="3" data-w="फ़ोरब्रेन">(forebrain)</text></g>
+   <g font-family="Poppins" font-weight="600" font-size="22" fill="#cfe0ff"><text x="200" y="372" data-s="3" data-w="मिडब्रेन">midbrain →</text><text x="250" y="425" data-s="3" data-w="हिंडब्रेन">pons →</text><text x="220" y="490" data-s="3" data-w="हिंडब्रेन">medulla →</text><text x="530" y="488" text-anchor="middle" data-s="3" data-w="हिंडब्रेन">↑ cerebellum</text><text x="420" y="548" font-size="20">spinal cord</text></g>
+  </svg>
+  <div class="hside">
+   <div data-s="3" style="margin-bottom:18px"><span class="chip" data-s="3" data-w="फ़ोरब्रेन" data-fx="pop">forebrain</span><span class="chip" data-s="3" data-w="मिडब्रेन" data-fx="pop">midbrain</span><span class="chip" data-s="3" data-w="हिंडब्रेन" data-fx="pop">hindbrain: pons, medulla, cerebellum</span></div>
+   <div class="step" data-s="4">(a) posture &amp; balance → <b class="mk" style="color:#d9c2ff" data-s="4" data-fx="mark" data-w="सेरिबेलम">Cerebellum</b> <span style="color:var(--mute);display:inline-block" data-s="4" data-w="हिंडब्रेन का हिस्सा" data-fx="pop">(hindbrain)</span><br><span class="chip" data-s="4" data-w="संतुलन और पोस्चर" data-fx="pop" style="font-size:24px">posture, balance</span><span class="chip" data-s="4" data-w="साइकिल" data-fx="pop" style="font-size:24px">precision: walking, cycling</span></div>
+   <div class="step" data-s="5">(b) BP, salivation, vomiting → <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="मेडुला">Medulla</b> <span style="color:var(--mute);display:inline-block" data-s="5" data-w="यह भी हिंडब्रेन" data-fx="pop">(hindbrain)</span><br><span class="chip" data-s="5" data-w="अनैच्छिक" data-fx="pop" style="font-size:24px">involuntary actions</span></div>
+   <div class="step" data-s="6">(c) main thinking part → <b class="mk" style="color:#9fc4ff" data-s="6" data-fx="mark" data-w="फ़ोरब्रेन, जिसका">Forebrain</b> <span style="color:#9fc4ff;display:inline-block" data-s="6" data-w="सेरिब्रम है" data-fx="pop">(cerebrum)</span><br><span class="chip" data-s="6" data-w="यही सोचता" data-fx="pop" style="font-size:24px">thinking</span><span class="chip" data-s="6" data-w="इंद्रियों" data-fx="pop" style="font-size:24px">makes sense of the senses</span></div>
+   <div class="callout" data-s="7" data-w="याद रखिए" data-fx="pop">💡 Cerebrum thinks · Cerebellum balances</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Control and Coordination · <b>Class 10</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Hormones</span>(a) Why do animals need <b class="mk" data-s="0" data-fx="mark" data-w="हॉर्मोन की भी">hormones</b> in addition to the <span class="mk" data-s="0" data-fx="mark" data-w="नर्वस सिस्टम">nervous system</span>? (b) Which gland secretes <b class="mk" data-s="1" data-fx="mark" data-w="एड्रिनलीन किस">adrenaline</b>? How does it prepare the body to <span class="mk" data-s="1" data-fx="mark" data-w="ख़तरे के लिए">face danger</span>?</div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>(a) Nerves have limits</h3>
+   <div><span class="chip r" data-s="2" data-w="नर्व से जुड़ी" data-fx="pop">reach only cells connected to nerves</span><span class="chip r" data-s="3" data-w="दोबारा तैयार" data-fx="pop">a cell needs time to reset</span><span class="chip r" data-s="3" data-w="लगातार इम्पल्स नहीं" data-fx="pop">no continuous impulses</span></div>
+   <div style="margin-top:20px;font-size:31px" data-s="4">Hormones: <span class="chip g" data-s="4" data-w="रक्त के साथ" data-fx="pop">travel in blood to every cell</span><span class="chip g glw" data-s="4" data-w="धीमा पर लगातार" data-fx="glow">slow, steady, widespread</span></div>
+  </div>
+  <div class="col" data-s="5" style="flex:1.1"><h3>(b) Adrenaline <span class="chip y" data-s="5" data-w="एड्रिनल ग्रंथि" data-fx="pop" style="font-size:25px;vertical-align:4px">adrenal gland · above the kidneys</span></h3>
+   <div style="font-size:29px;margin-bottom:6px" data-s="5" data-w="सीधे रक्त">→ secreted <span class="mk" data-s="5" data-fx="mark" data-w="सीधे रक्त">directly into the blood</span></div>
+   <div class="step" data-s="6" data-fx="pop" style="margin:10px 0">❤ heart beats faster → <span class="mk" data-s="6" data-fx="mark" data-w="ज़्यादा ऑक्सीजन">more O₂ to muscles</span></div>
+   <div class="step" data-s="7" data-fx="pop" style="margin:10px 0">muscles around <span class="mk" data-s="7" data-fx="mark" data-w="छोटी धमनियों">small arteries of gut &amp; skin</span> <span data-s="7" data-w="सिकुड़ती" data-fx="pop" style="display:inline-block">contract</span> → blood to <span class="mk" data-s="7" data-fx="mark" data-w="कंकाल की मांसपेशियों">skeletal muscles</span></div>
+   <div class="step" data-s="8" data-fx="pop" style="margin:10px 0">diaphragm &amp; rib muscles contract → <span class="mk" data-s="8" data-fx="mark" data-w="साँस तेज़">faster breathing</span></div>
+  </div>
+ </div>
+ <div data-s="8" data-w="साँस तेज़" data-fx="pop" style="align-self:flex-start"><div class="ans glw" data-s="8" data-w="लड़ने या भागने" data-fx="glow">Body ready to fight or flee</div></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Control and Coordination · <b>Class 10</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Abscisic acid</h4><div class="w" data-s="1" data-w="बढ़ाने वाला">a growth-promoting hormone</div><div class="c" data-s="1" data-w="वृद्धि रोकता" data-fx="pop"><span class="mk" data-s="1" data-fx="mark" data-w="वृद्धि रोकता">inhibits growth</span></div><div class="c" data-s="1" data-w="मुरझाना" data-fx="pop" style="margin-top:10px">e.g. wilting of leaves</div></div>
+  <div class="m" data-s="2"><h4>Iodine and goitre</h4><div class="w" data-s="2" data-w="डायबिटीज़ लिखना" data-fx="pop">Lack of iodine → diabetes</div><div class="c" data-s="2" data-w="गॉयटर" data-fx="pop">Iodine ↓ → <span class="mk" data-s="2" data-fx="mark" data-w="थायरॉक्सिन कम">thyroxin ↓</span> → <span class="mk" data-s="2" data-fx="mark" data-w="गॉयटर होता">goitre</span></div><div class="c" data-s="2" data-w="इंसुलिन की कमी" data-fx="pop" style="margin-top:10px">Insulin ↓ → diabetes</div></div>
+  <div class="m" data-s="3"><h4>Impulse direction</h4><div class="w" data-s="3" data-w="उल्टी लिखना">axon → cell body → dendrite</div><div class="c" data-s="3" data-w="डेंड्राइट, सेल बॉडी" data-fx="pop">dendrite → cell body → <span class="mk" data-s="3" data-fx="mark" data-w="फिर ऐक्सॉन">axon</span></div><div class="c" data-s="3" data-w="उल्टा कभी" data-fx="pop" style="margin-top:10px">never the other way</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> draw and label the <span class="mk" data-s="2" data-fx="mark" data-w="रिफ़्लेक्स आर्क">reflex arc</span> and the <span class="mk" data-s="2" data-fx="mark" data-w="मस्तिष्क का चित्र">brain</span> once a day, and always write each hormone with <span class="mk" data-s="2" data-fx="mark" data-w="उसकी ग्रंथि">its gland</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>

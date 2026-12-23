@@ -1,0 +1,268 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fc{display:flex;flex-wrap:nowrap;align-items:center;gap:14px;margin-top:40px}
+.fbox{background:var(--card);color:var(--cardink);border-radius:14px;padding:12px 18px;font:700 29px Poppins;text-align:center}
+.fbox small{display:block;font:600 20px Inter;color:#5a6b85;margin-top:4px}
+.farr{font:600 34px Poppins;color:var(--gold);flex:none}
+.hrow{display:flex;gap:30px;align-items:center;margin-top:20px}
+.hside{flex:1;min-width:0}
+.step{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:14px 22px;margin:14px 0;font-size:28px}
+.step b{font:600 31px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">12</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from this unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">Streptokinase ← Staphylococcus</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">Streptococcus ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">High BOD = clean water</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">High BOD = polluted ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">Methanogens are aerobic</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">anaerobic ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="प्रोडक्ट्स">Microbial products</span><span data-s="1" data-w="सीवेज">Sewage</span><span data-s="1" data-w="बायोगैस">Biogas</span><span data-s="1" data-w="बायोकंट्रोल">Biocontrol</span><span data-s="1" data-w="बायोफ़र्टिलाइज़र">Biofertilisers</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Biology · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Microbes in<br>Human Welfare</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <circle cx="260" cy="260" r="236" fill="#12294a" stroke="#4fd36b" stroke-width="8"/>
+  <circle cx="260" cy="260" r="206" fill="#2a2410" stroke="#7a5a12" stroke-width="3"/>
+  <circle cx="260" cy="260" r="104" fill="#3b3217" stroke="#ffd27a" stroke-width="3" stroke-dasharray="12 9"/>
+  <g fill="#f4f1e8" opacity=".9"><circle cx="128" cy="160" r="20"/><circle cx="180" cy="110" r="14"/><circle cx="356" cy="112" r="18"/><circle cx="410" cy="190" r="16"/><circle cx="420" cy="308" r="20"/><circle cx="372" cy="400" r="15"/><circle cx="270" cy="428" r="19"/><circle cx="158" cy="392" r="17"/><circle cx="102" cy="296" r="15"/></g>
+  <circle cx="260" cy="260" r="58" fill="#4fd36b"/><circle cx="260" cy="260" r="28" fill="#239a3d"/>
+  <text x="260" y="350" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="22" fill="#ffd27a">clear zone</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Microbes in Human Welfare · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Products</span>Name the <span class="mk" data-s="0" data-fx="mark" data-w="सूक्ष्मजीव">microbe</span> that produces each of the following and give <span class="mk" data-s="0" data-fx="mark" data-w="एक उपयोग">one use</span>: (a) <b class="mk" data-s="0" data-fx="mark" data-w="सिट्रिक एसिड">citric acid</b> (b) <b class="mk" data-s="0" data-fx="mark" data-w="स्ट्रेप्टोकाइनेज़">streptokinase</b> (c) <b class="mk" data-s="0" data-fx="mark" data-w="साइक्लोस्पोरिन">cyclosporin A</b> (d) <b class="mk" data-s="0" data-fx="mark" data-w="स्टैटिन्स">statins</b></div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write the four microbes yourself</div>
+ <table style="font-size:30px">
+  <tr data-s="2"><th>Product</th><th>Microbe</th><th>Type</th><th>Use</th></tr>
+  <tr data-s="2" data-d=".3"><td><b>Citric acid</b></td><td><i class="mk" data-s="2" data-fx="mark" data-w="एस्परजिलस">Aspergillus niger</i></td><td><span class="chip" data-s="2" data-w="फ़ंगस" data-fx="pop">fungus</span></td><td data-s="2" data-w="खाने-पीने" data-fx="pop">organic acid in foods, drinks</td></tr>
+  <tr data-s="3"><td><b>Streptokinase</b></td><td><i class="mk" data-s="3" data-fx="mark" data-w="स्ट्रेप्टोकोकस">Streptococcus</i> <small data-s="3" data-w="जेनेटिक" data-fx="pop" style="display:inline-block;color:var(--mute)">(GM)</small></td><td><span class="chip" data-s="3" data-w="बैक्टीरिया" data-fx="pop">bacterium</span></td><td data-s="3" data-w="क्लॉट बस्टर" data-fx="pop"><b style="color:var(--gold)">“clot buster”</b> — <span data-s="3" data-w="हार्ट अटैक" data-fx="pop" style="display:inline-block">heart-attack patients</span></td></tr>
+  <tr data-s="4"><td><b>Cyclosporin A</b></td><td><i class="mk" data-s="4" data-fx="mark" data-w="ट्राइकोडर्मा">Trichoderma polysporum</i></td><td><span class="chip" data-s="4" data-w="फ़ंगस" data-fx="pop">fungus</span></td><td data-s="4" data-w="इम्यूनोसप्रेसिव" data-fx="pop"><b style="color:var(--gold)">immunosuppressant</b> — organ transplant</td></tr>
+  <tr data-s="5"><td><b>Statins</b></td><td><i class="mk" data-s="5" data-fx="mark" data-w="मोनास्कस">Monascus purpureus</i></td><td><span class="chip" data-s="5" data-w="यीस्ट" data-fx="pop">yeast</span></td><td data-s="5" data-w="कोलेस्ट्रॉल घटाते" data-fx="pop"><b style="color:var(--gold)">lower blood cholesterol</b> <span data-s="5" data-w="कॉम्पिटिटिव" data-fx="pop" style="display:inline-block">(competitive inhibition)</span></td></tr>
+ </table>
+ <div class="res" data-s="6"><span class="mk" data-s="6" data-fx="mark" data-w="स्ट्रेप्टो,">Strepto</span>kinase ← <span class="mk" data-s="6" data-fx="mark" data-w="बैक्टीरिया भी">Strepto</span>coccus — <span data-s="6" data-w="नाम में ही" data-fx="pop" style="display:inline-block">the name gives it away</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Microbes in Human Welfare · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Sewage</span>Describe the <b class="mk" data-s="0" data-fx="mark" data-w="सेकेंडरी ट्रीटमेंट">secondary (biological) treatment</b> of sewage. Why is a small part of the <span class="mk" data-s="0" data-fx="mark" data-w="एक्टिवेटेड स्लज">activated sludge</span> pumped back into the <span class="mk" data-s="0" data-fx="mark" data-w="एरेशन टैंक">aeration tank</span>?</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: water with a <span class="mk" data-s="1" data-fx="mark" data-w="ज़्यादा है">high BOD</span> — clean or <span class="mk" data-s="1" data-fx="mark" data-w="प्रदूषित">polluted</span>?</div>
+ <div class="key" data-s="2" style="margin-top:26px"><b data-s="2" data-w="ज़्यादा प्रदूषित" data-fx="pop" style="display:inline-block">High BOD = more polluted.</b> BOD = O₂ needed by bacteria to <span class="mk" data-s="2" data-fx="mark" data-w="ऑक्सीडाइज़">oxidise</span> <span class="mk" data-s="2" data-fx="mark" data-w="सारे ऑर्गेनिक">all the organic matter</span> in <span class="mk" data-s="2" data-fx="mark" data-w="एक लीटर">1 L</span> of water <span data-s="3" data-w="जितना ज़्यादा" data-fx="pop" style="display:inline-block;color:var(--gold)">→ BOD ∝ organic waste</span></div>
+ <div class="fc" style="margin-top:30px">
+  <div class="fbox" data-s="4">Primary effluent</div><div class="farr" data-s="4" data-d=".4">→</div>
+  <div class="fbox" data-s="4" data-w="एरेशन टैंक" data-fx="pop">Aeration tank<small data-s="4" data-w="हवा पंप" data-fx="pop">stirred · air pumped in</small></div><div class="farr" data-s="5">→</div>
+  <div class="fbox" data-s="5" data-w="फ़्लॉक्स" data-fx="pop" style="background:#d9f7e2">Flocs<small data-s="5" data-w="फ़ंगल फ़िलामेंट्स" data-fx="pop">bacteria + fungal filaments</small></div><div class="farr" data-s="6">→</div>
+  <div class="fbox" data-s="6" data-w="खा जाते" data-fx="pop">organic matter eaten<small><b class="mk" data-s="6" data-fx="mark" data-w="घट जाता" style="color:#239a3d;font-size:26px">BOD ↓↓</b></small></div><div class="farr" data-s="7">→</div>
+  <div class="fbox" data-s="7" data-w="सेटलिंग टैंक" data-fx="pop">Settling tank<small data-s="7" data-w="एक्टिवेटेड स्लज" data-fx="pop">flocs settle = activated sludge</small></div>
+ </div>
+ <div class="cols" style="margin-top:28px">
+  <div class="col" data-s="8"><h3 style="font-size:30px">Major part → <span class="mk" data-s="8" data-fx="mark" data-w="स्लज डाइजेस्टर">anaerobic sludge digester</span></h3><span class="chip" data-s="8" data-w="एनएरोबिक बैक्टीरिया" data-fx="pop">anaerobic bacteria</span><span class="chip" data-s="8" data-w="पचाते" data-fx="pop">digest sludge bacteria + fungi</span><span class="chip y" data-s="8" data-w="मीथेन, हाइड्रोजन" data-fx="pop">biogas: CH₄ + H₂S + CO₂</span></div>
+  <div class="col" data-s="9"><h3 style="font-size:30px">Small part → back to aeration tank</h3><span class="chip" data-s="9" data-w="सक्रिय सूक्ष्मजीवों" data-fx="pop">full of active microbes</span><span class="chip g glw" data-s="9" data-w="इनोकुलम" data-fx="glow">acts as inoculum</span></div>
+ </div>
+ <div class="res" data-s="10" style="font-size:34px"><span data-s="10" data-w="साफ़ हुआ" data-fx="pop" style="display:inline-block">Treated effluent (low BOD)</span> → <span class="mk" data-s="10" data-fx="mark" data-w="नदियों">rivers and streams</span> <span data-s="10" data-w="प्राकृतिक" data-fx="pop" style="display:inline-block">(natural water bodies)</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Microbes in Human Welfare · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Biogas</span>Name the group of bacteria that produce <b class="mk" data-s="0" data-fx="mark" data-w="बायोगैस बनाने">biogas</b> and <span class="mk" data-s="0" data-fx="mark" data-w="कहाँ पाए">two places where they are found</span>. Briefly describe a <span class="mk" data-s="0" data-fx="mark" data-w="प्लांट कैसे">biogas plant</span>.</div>
+ <div class="hrow" style="margin-top:28px;align-items:flex-start">
+  <div class="hside">
+   <div class="line" data-s="1" style="font-size:34px">Biogas = mainly <b class="mk" data-s="1" data-fx="mark" data-w="मुख्य रूप से मीथेन">CH₄</b> + CO₂ + H₂</div>
+   <div class="line" data-s="1" data-w="मीथेनोजेन्स" data-fx="pop" style="font-size:34px">by <b style="color:var(--gold)">methanogens</b>, e.g. <i class="mk" data-s="1" data-fx="mark" data-w="मीथेनोबैक्टीरियम">Methanobacterium</i></div>
+   <div data-s="2"><span class="chip y" data-s="2" data-w="एनएरोबिक" data-fx="pop">anaerobic</span><span class="chip" data-s="2" data-w="सेल्यूलोज़" data-fx="pop">grow on cellulose</span></div>
+   <div class="step" data-s="3"><b>Found in:</b> <span class="mk" data-s="3" data-fx="mark" data-w="एनएरोबिक स्लज">anaerobic sludge of STPs</span> · <span class="mk" data-s="3" data-fx="mark" data-w="रूमेन">rumen of cattle</span><br><span data-s="3" data-w="गोबर गैस" data-fx="pop" style="display:inline-block;color:var(--gold)">dung rich in methanogens → “gobar gas”</span></div>
+   <div class="step" data-s="6" style="font-size:26px">Developed in India mainly by <b class="mk" data-s="6" data-fx="mark" data-w="आई-ए-आर-आई">IARI</b> and <b class="mk" data-s="6" data-fx="mark" data-w="के-वी-आई-सी">KVIC</b></div>
+  </div>
+  <svg viewBox="0 0 700 470" style="width:760px;flex:none" data-s="4" data-fx="pop">
+   <line x1="0" y1="190" x2="700" y2="190" stroke="#6f86a8" stroke-width="4" stroke-dasharray="14 8"/>
+   <text x="690" y="180" text-anchor="end" font-family="Inter" font-size="20" fill="#9fb0c8">ground level</text>
+   <rect x="20" y="110" width="110" height="80" rx="8" fill="#5b4320" stroke="#c99a5a" stroke-width="3"/>
+   <text x="75" y="100" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="20" fill="#f4f1e8">dung + water</text>
+   <path d="M130 170 L190 170 L190 300 L230 300" fill="none" stroke="#9fb0c8" stroke-width="14"/>
+   <rect x="230" y="200" width="270" height="250" rx="10" fill="#3a2a14" stroke="#9fb0c8" stroke-width="6"/>
+   <rect x="236" y="250" width="258" height="194" fill="#6b4a1e"/>
+   <text x="365" y="350" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="21" fill="#ffe2a0" data-s="4" data-w="घोल" data-fx="pop">slurry + methanogens</text>
+   <text x="365" y="385" text-anchor="middle" font-family="Inter" font-size="20" fill="#ffd27a" data-s="4" data-w="दस से पंद्रह" data-fx="pop">digester · 10–15 ft deep</text>
+   <g data-s="5" data-w="तैरता ढक्कन" data-fx="pop"><rect x="246" y="140" width="238" height="104" rx="14" fill="#2b6f3e" stroke="#8fe3b8" stroke-width="4"/><text x="365" y="186" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="22" fill="#e9fff0">floating gas holder</text><text x="365" y="214" text-anchor="middle" font-family="Inter" font-size="19" fill="#b8f5d6">rises as gas collects</text></g>
+   <g data-s="5" data-w="घरों तक" data-fx="pop"><path d="M365 140 L365 60 L620 60" fill="none" stroke="#f2b544" stroke-width="10"/><text x="560" y="45" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="21" fill="#ffd27a">biogas → homes</text></g>
+   <g data-s="5" data-w="खाद" data-fx="pop"><path d="M500 300 L560 300 L560 230 L640 230" fill="none" stroke="#9fb0c8" stroke-width="14"/><text x="612" y="345" text-anchor="middle" font-family="Inter" font-size="19" fill="#c9d6ea">spent slurry</text><text x="612" y="372" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="20" fill="#8fe3b8">→ manure</text></g>
+  </svg>
+ </div>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Biology mock papers — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Microbes in Human Welfare · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Biocontrol</span>What is <b class="mk" data-s="0" data-fx="mark" data-w="बायोकंट्रोल क्या">biocontrol</b>? Explain the role of <i class="mk" data-s="0" data-fx="mark" data-w="बैसिलस">Bacillus thuringiensis</i>, <i class="mk" data-s="0" data-fx="mark" data-w="ट्राइकोडर्मा">Trichoderma</i> and <span class="mk" data-s="0" data-fx="mark" data-w="बैकुलोवायरस">baculoviruses</span> in it.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Guess first: which is a bacterium, which a fungus, which a virus?</div>
+ <div class="key" data-s="2" style="margin-top:26px"><b>Biocontrol</b> = controlling plant diseases and pests by <span class="mk" data-s="2" data-fx="mark" data-w="जैविक तरीकों">biological methods</span> instead of <span class="mk" data-s="2" data-fx="mark" data-w="रसायनों">chemicals</span></div>
+ <div class="cols">
+  <div class="col" data-s="3"><h3><i>Bt</i> <span class="flab s" data-s="3" data-w="एक बैक्टीरिया" data-fx="pop">BACTERIUM</span></h3>
+   <div style="font-size:28px" data-s="3" data-w="सूखे स्पोर" data-fx="pop">dried spores in water → sprayed on plants</div>
+   <div><span class="chip" data-s="4" data-w="कैटरपिलर" data-fx="pop">kills caterpillars</span><span class="chip y" data-s="4" data-w="टॉक्सिन" data-fx="pop">toxin released in larval gut</span><span class="chip g" data-s="4" data-w="बी-टी कॉटन" data-fx="pop">Bt cotton</span></div>
+  </div>
+  <div class="col" data-s="5"><h3><i>Trichoderma</i> <span class="flab w" data-s="5" data-w="एक फ़ंगस" data-fx="pop" style="background:#4fbf8a">FUNGUS</span></h3>
+   <div style="font-size:28px" data-s="5" data-w="मुक्त रूप" data-fx="pop">free-living, in root ecosystems</div>
+   <div><span class="chip y" data-s="5" data-w="रोगजनकों" data-fx="pop">controls plant pathogens</span></div>
+  </div>
+  <div class="col" data-s="6" style="flex:1.2"><h3>Baculoviruses <span class="flab w" data-s="6" data-w="कीटों पर हमला" data-fx="pop" style="background:#6aa8ff">VIRUS</span></h3>
+   <div style="font-size:28px" data-s="6" data-w="न्यूक्लियोपॉलीहेड्रोवायरस" data-fx="pop">attack insects · mostly <i>Nucleopolyhedrovirus</i></div>
+   <div><span class="chip y" data-s="6" data-w="स्पीशीज़-स्पेसिफ़िक" data-fx="pop">species-specific</span><span class="chip" data-s="6" data-w="नुकसान नहीं" data-fx="pop">no harm to non-targets</span><span class="chip g glw" data-s="7" data-w="इंटीग्रेटेड" data-fx="glow">ideal for IPM</span><span class="chip y" data-s="7" data-w="संवेदनशील" data-fx="pop">ecologically sensitive areas</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Microbes in Human Welfare · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Biofertilisers</span>What are <b class="mk" data-s="0" data-fx="mark" data-w="बायोफ़र्टिलाइज़र क्या">biofertilisers</b>? Give the role of <span class="mk" data-s="0" data-fx="mark" data-w="माइकोराइज़ा">mycorrhiza</span> and <span class="mk" data-s="0" data-fx="mark" data-w="सायनोबैक्टीरिया की">cyanobacteria</span>.</div>
+ <div class="key" data-s="1" style="margin-top:26px"><b>Biofertilisers</b> = organisms that <span class="mk" data-s="1" data-fx="mark" data-w="पोषक गुणवत्ता">enrich the nutrient quality of soil</span> — <span data-s="1" data-w="मुख्य रूप से बैक्टीरिया" data-fx="pop" style="display:inline-block;color:var(--gold)">bacteria, fungi, cyanobacteria</span></div>
+ <table style="font-size:29px">
+  <tr data-s="2"><th>Biofertiliser</th><th>Example</th><th>Role</th></tr>
+  <tr data-s="2" data-d=".3"><td><b>Symbiotic bacterium</b></td><td><i class="mk" data-s="2" data-fx="mark" data-w="राइज़ोबियम">Rhizobium</i></td><td data-s="2" data-w="गाँठों" data-fx="pop">fixes N₂ in legume root nodules</td></tr>
+  <tr data-s="2" data-w="एज़ोटोबैक्टर"><td><b>Free-living bacteria</b></td><td><i>Azotobacter, Azospirillum</i></td><td data-s="2" data-w="मुक्त रहकर" data-fx="pop">fix N₂ in soil</td></tr>
+  <tr data-s="3" style="background:rgba(79,191,138,.08)"><td><b class="mk" data-s="3" data-fx="mark" data-w="सहजीवन">Mycorrhiza</b><br><small style="color:var(--mute)">fungus + root</small></td><td><i class="mk" data-s="3" data-fx="mark" data-w="ग्लोमस">Glomus</i></td><td><span data-s="3" data-w="फ़ॉस्फ़ोरस" data-fx="pop" style="display:inline-block"><b style="color:var(--gold)">absorbs phosphorus</b> → plant</span><br><span data-s="4" data-w="जड़ के रोगों" data-fx="pop" class="chip g">resists root pathogens</span><span data-s="4" data-w="खारेपन" data-fx="pop" class="chip">salinity + drought tolerance</span></td></tr>
+  <tr data-s="5" style="background:rgba(106,168,255,.08)"><td><b class="mk" data-s="5" data-fx="mark" data-w="सायनोबैक्टीरिया, जैसे">Cyanobacteria</b></td><td><i data-s="5" data-w="ऐनाबीना" data-fx="pop" style="display:inline-block">Anabaena, Nostoc, Oscillatoria</i></td><td><span data-s="5" data-w="नाइट्रोजन फ़िक्स" data-fx="pop" style="display:inline-block"><b style="color:var(--gold)">fix N₂</b></span> · <span class="mk" data-s="5" data-fx="mark" data-w="धान">paddy fields</span><br><span data-s="5" data-w="ऑर्गेनिक पदार्थ भी" data-fx="pop" class="chip g">add organic matter</span></td></tr>
+ </table>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Microbes in Human Welfare · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Wrong <i>coccus</i></h4><div class="w" data-s="1" data-w="स्टैफ़ाइलोकोकस लिख">Streptokinase from Staphylococcus</div><div class="c" data-s="1" data-w="सही है" data-fx="pop">Streptokinase ← <u>Strepto</u>coccus</div><div data-s="1" data-w="फ़्लेमिंग" data-fx="pop" style="font-size:26px;color:var(--mute);margin-top:14px">Staphylococcus = bacteria on Fleming's plates</div></div>
+  <div class="m" data-s="2"><h4>BOD backwards</h4><div class="w" data-s="2" data-w="साफ़ पानी">High BOD = clean water</div><div class="c" data-s="2" data-w="ज़्यादा प्रदूषण" data-fx="pop">High BOD = <span class="mk" data-s="2" data-fx="mark" data-w="ज़्यादा प्रदूषण">more polluted</span></div><div data-s="2" data-w="घटाता है" data-fx="pop" style="font-size:26px;color:var(--mute);margin-top:14px">secondary treatment lowers BOD</div></div>
+  <div class="m" data-s="3"><h4>Aerobic methanogens</h4><div class="w" data-s="3" data-w="एरोबिक लिखना">Methanogens need O₂</div><div class="c" data-s="3" data-w="ये एनएरोबिक" data-fx="pop">Methanogens are <span class="mk" data-s="3" data-fx="mark" data-w="ये एनएरोबिक">anaerobic</span></div><div data-s="3" data-w="बंद डाइजेस्टर" data-fx="pop" style="font-size:26px;color:var(--mute);margin-top:14px">biogas forms in a closed digester, without O₂</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> with every microbe, write its <span class="mk" data-s="2" data-fx="mark" data-w="प्रकार">type</span> — <span class="mk" data-s="2" data-fx="mark" data-w="बैक्टीरिया, फ़ंगस">bacterium, fungus or yeast</span> — e.g. <i>Monascus purpureus</i> (yeast) → statins</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Biology playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>

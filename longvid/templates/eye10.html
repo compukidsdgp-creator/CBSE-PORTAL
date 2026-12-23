@@ -1,0 +1,317 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.tight td{padding:10px 16px}.tight th{padding:6px 16px}
+.svgc{background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:12px 16px}
+.st{font:600 24px Poppins;fill:#9fb0c8}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">12</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>Natural Phenomena unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">Myopia → convex lens</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">Myopia → concave lens ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">P = 1/(−80) = −0.0125 D</div><div class="c" data-s="0" data-w="अक्सर" data-fx="pop">P = 1/(−0.8 m) = −1.25 D ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">Red is scattered most</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">Red is scattered least ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="मायोपिया" data-fx="pop">Accommodation</span><span data-s="1" data-w="मायोपिया" data-d=".3" data-fx="pop">Myopia</span><span data-s="1" data-w="मायोपिया" data-d=".6" data-fx="pop">Hypermetropia</span><span data-s="1" data-w="टिमटिमाते" data-fx="pop">Prism</span><span data-s="1" data-w="टिमटिमाते" data-d=".3" data-fx="pop">Twinkling stars</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">The Human Eye and<br>the Colourful World</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:300px;width:480px;height:480px">
+  <path d="M260 40 L440 400 L80 400 Z" fill="rgba(106,168,255,.18)" stroke="#9fd8ff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M0 250 L190 215" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M190 215 L356 237" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+  <g stroke-width="11" stroke-linecap="round"><path d="M356 233 L520 262" stroke="#ff3b30"/><path d="M356 234 L520 284" stroke="#ff9500"/><path d="M356 235 L520 306" stroke="#ffd60a"/><path d="M356 236 L520 328" stroke="#34c759"/><path d="M356 237 L520 350" stroke="#0a84ff"/><path d="M356 238 L520 372" stroke="#5e5ce6"/><path d="M356 239 L520 394" stroke="#bf5af2"/></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Human Eye &amp; Colourful World · <b>Class 10</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Accommodation</span>A student <span class="mk" data-s="0" data-fx="mark" data-w="किताब पढ़ रहा">reads a book</span> and then looks at a <span class="mk" data-s="0" data-fx="mark" data-w="दूर के एक पेड़">tree far away</span>. How do the <b class="mk" data-s="0" data-fx="mark" data-w="सिलियरी मांसपेशियों">ciliary muscles and the eye lens</b> change? <span class="mk" data-s="1" data-fx="mark" data-w="क्या कहते">Name this ability</span> and state the <span class="mk" data-s="1" data-fx="mark" data-w="निकट बिंदु और दूर बिंदु">near point and far point</span> of a normal eye.</div>
+ <div class="sol" style="margin-top:26px">
+  <table>
+   <tr data-s="2"><th>Looking at</th><th>Ciliary muscles</th><th>Eye lens</th><th>Focal length</th></tr>
+   <tr data-s="2" data-d=".3"><td>📖 Book (near)</td><td class="big" data-s="2" data-w="सिकुड़ती" data-fx="pop">contract</td><td class="big" data-s="2" data-w="मोटा" data-fx="pop">thick</td><td class="big" data-s="2" data-w="कम हो" data-fx="pop">decreases</td></tr>
+   <tr data-s="3"><td>🌳 Tree (far)</td><td class="big" data-s="3" data-w="ढीली" data-fx="pop">relax</td><td class="big" data-s="3" data-w="पतला" data-fx="pop">thin</td><td class="big" data-s="3" data-w="बढ़ जाती" data-fx="pop">increases</td></tr>
+  </table>
+  <div class="line" data-s="3" data-w="समांतर किरणें" style="font-size:31px;color:#c9d6ea;margin-top:14px">→ parallel rays from the tree focus on the retina</div>
+  <div class="res" data-s="4">This ability = <span class="mk" data-s="4" data-fx="mark" data-w="समंजन क्षमता">power of accommodation</span></div>
+  <div class="key" data-s="5" style="margin-top:24px;display:flex;align-items:center;gap:30px">
+   <span>Near point ≈ <b class="mk" data-s="5" data-fx="mark" data-w="पच्चीस सेंटीमीटर है">25 cm</b></span>
+   <span style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),#6aa8ff)" data-s="5" data-w="साफ़ देखने" data-fx="pop"></span>
+   <span>Far point = <b class="mk" data-s="5" data-fx="mark" data-w="दूर बिंदु अनंत">infinity (∞)</b></span>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Human Eye &amp; Colourful World · <b>Class 10</b></span><span>Question <b>2</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0;font-size:31px"><span class="tag">Defect of vision</span>A student at the back of the class <span class="mk" data-s="0" data-fx="mark" data-w="ब्लैकबोर्ड नहीं">cannot read the blackboard</span> but <span class="mk" data-s="0" data-fx="mark" data-w="किताब आराम से">can read his book</span>. Name the <span class="mk" data-s="1" data-fx="mark" data-w="दोष का नाम">defect</span>, give <span class="mk" data-s="1" data-fx="mark" data-w="दो कारण">two causes</span>, draw the <span class="mk" data-s="1" data-fx="mark" data-w="किरण आरेख">ray diagram</span> of its correction, and find the power of the lens if his <b class="mk" data-s="1" data-fx="mark" data-w="अस्सी सेंटीमीटर">far point is 80 cm</b>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span><span>Pause — <span class="mk" data-s="2" data-fx="mark" data-w="उत्तल या अवतल">convex or concave?</span> Decide before you watch</span></div>
+ <div class="cols" style="margin-top:22px;gap:30px">
+  <div class="svgc" data-s="3" style="flex:none;width:760px">
+   <svg viewBox="0 0 720 470" width="724" height="472">
+    <text x="10" y="30" class="st">(a) Myopic eye</text>
+    <circle cx="480" cy="125" r="100" fill="#163257" stroke="#8fb2e0" stroke-width="4"/>
+    <path d="M560 65 A100 100 0 0 1 560 185" fill="none" stroke="#e0645c" stroke-width="8"/><text x="590" y="60" class="st" style="font-size:20px">retina</text>
+    <ellipse cx="400" cy="125" rx="14" ry="56" fill="#6aa8ff" opacity=".8"/>
+    <g stroke="#f4f1e8" stroke-width="4" fill="none"><path d="M20 85 L400 85 L520 125 L575 143"/><path d="M20 165 L400 165 L520 125 L575 107"/><path d="M20 125 L575 125" opacity=".5"/></g>
+    <circle cx="520" cy="125" r="9" fill="#e0645c" data-s="3" data-w="रेटिना से पहले" data-fx="pulse"/>
+    <text x="712" y="210" text-anchor="end" class="st" style="fill:#ffaaa4;font-size:22px" data-s="3" data-w="रेटिना से पहले" data-fx="pop">image in front of retina</text>
+    <g data-s="5">
+     <text x="10" y="270" class="st">(b) Corrected with a concave lens</text>
+     <circle cx="480" cy="365" r="100" fill="#163257" stroke="#8fb2e0" stroke-width="4"/>
+     <path d="M560 305 A100 100 0 0 1 560 425" fill="none" stroke="#4fbf8a" stroke-width="8"/>
+     <ellipse cx="400" cy="365" rx="14" ry="56" fill="#6aa8ff" opacity=".8"/>
+     <path d="M286 315 Q304 365 286 415 L314 415 Q296 365 314 315 Z" fill="#f2b544" opacity=".85"/>
+     <g stroke="#f4f1e8" stroke-width="4" fill="none"><path d="M20 335 L300 335 L400 318 L580 365"/><path d="M20 395 L300 395 L400 412 L580 365"/></g>
+     <g stroke="#f2b544" stroke-width="3" stroke-dasharray="9 7" fill="none" data-s="5" data-w="दूर बिंदु से" data-fx="pop"><path d="M120 365 L300 335"/><path d="M120 365 L300 395"/></g>
+     <circle cx="120" cy="365" r="8" fill="#f2b544" data-s="5" data-w="दूर बिंदु से" data-fx="pop"/><text x="92" y="455" class="st" style="fill:#ffd27a;font-size:22px" data-s="5" data-w="दूर बिंदु से" data-fx="pop">O (far point)</text>
+     <circle cx="580" cy="365" r="9" fill="#4fbf8a" data-s="5" data-w="रेटिना पर फ़ोकस" data-fx="pulse"/>
+    </g>
+   </svg>
+  </div>
+  <div style="flex:1;min-width:0">
+   <div class="line" data-s="3" style="margin-top:0;font-size:33px">Defect: <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="यह मायोपिया है">myopia (near-sightedness)</b></div>
+   <div data-s="4"><span class="chip r" data-s="4" data-w="वक्रता बहुत" data-fx="pop">excess curvature of eye lens</span><span class="chip r" data-s="4" data-w="लंबा हो" data-fx="pop">elongated eyeball</span></div>
+   <div data-s="5" style="margin-top:10px"><span class="chip g glw" data-s="5" data-w="अवतल लेंस से" data-fx="glow">correction: concave lens</span></div>
+   <div class="ans" data-s="6" data-w="माइनस एक दशमलव" data-fx="pop" style="margin-top:18px;font-size:38px">Answer: P = −1.25 D</div>
+   <div class="line math" data-s="7" style="font-size:34px">u = <span class="mk" data-s="7" data-fx="mark" data-w="यू माइनस अनंत">−∞</span>, &nbsp;v = <span class="mk" data-s="7" data-fx="mark" data-w="वी माइनस अस्सी">−80 cm</span></div>
+   <div class="line math" data-s="8" style="font-size:34px">1/f = 1/v − 1/u = <span class="mk" data-s="8" data-fx="mark" data-w="एक बटा माइनस अस्सी">1/(−80) − 0</span></div>
+   <div class="line math" data-s="8" data-w="तो एफ़" style="font-size:34px">f = −80 cm = <span class="mk" data-s="8" data-fx="mark" data-w="शून्य दशमलव आठ मीटर">−0.8 m</span></div>
+   <div class="line math" data-s="9" style="font-size:34px">P = <span class="mk" data-s="9" data-fx="mark" data-w="पावर बराबर">1/f</span> = <span class="mk" data-s="9" data-fx="mark" data-w="एक बटा माइनस शून्य">1/(−0.8)</span> = <b class="mk" style="color:var(--gold)" data-s="9" data-fx="mark" data-w="माइनस एक दशमलव दो पाँच">−1.25 D</b></div>
+   <div data-s="9" data-w="ऋण चिह्न"><span class="chip y" data-s="9" data-w="ऋण चिह्न" data-fx="pop">negative → concave (diverging)</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Human Eye &amp; Colourful World · <b>Class 10</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Numerical</span>The <b class="mk" data-s="0" data-fx="mark" data-w="एक मीटर है">near point of a hypermetropic eye is 1 m</b>. What is the power of the lens required to correct this defect? Assume the near point of the normal eye is <span class="mk" data-s="0" data-fx="mark" data-w="पच्चीस सेंटीमीटर">25 cm</span>.</div>
+ <div class="ans" data-s="1" data-w="प्लस तीन" data-fx="pop">Answer: P = +3 D (convex lens)</div>
+ <div class="cols" style="margin-top:24px;gap:30px;align-items:flex-start">
+  <div class="svgc" data-s="2" style="flex:none;width:760px">
+   <svg viewBox="0 0 720 300" width="724" height="302">
+    <line x1="10" y1="200" x2="710" y2="200" stroke="#6f86a8" stroke-width="3"/>
+    <ellipse cx="640" cy="190" rx="20" ry="70" fill="#6aa8ff" opacity=".75"/>
+    <text x="640" y="96" text-anchor="middle" class="st">convex lens</text>
+    <g data-s="2" data-w="किताब का" data-fx="pop"><line x1="505" y1="200" x2="505" y2="178" stroke="#f2b544" stroke-width="6"/><path d="M495 180 L505 168 L515 180 Z" fill="#f2b544"/><text x="505" y="240" text-anchor="middle" class="st" style="fill:#ffd27a">N (book)</text></g>
+    <g data-s="2" data-w="एक मीटर पर" data-fx="pop"><line x1="100" y1="200" x2="100" y2="80" stroke="#8fe3b8" stroke-width="5" stroke-dasharray="10 7"/><path d="M88 92 L100 72 L112 92 Z" fill="#8fe3b8"/><text x="14" y="240" text-anchor="start" class="st" style="fill:#8fe3b8">N′ (virtual image)</text></g>
+    <g data-s="3" data-w="यू माइनस पच्चीस" data-fx="pop"><path d="M505 272 L640 272" stroke="#ffd27a" stroke-width="3"/><text x="572" y="296" text-anchor="middle" class="st" style="fill:#ffd27a;font-size:22px">u = −25 cm</text></g>
+    <g data-s="3" data-w="वी माइनस सौ" data-fx="pop"><path d="M100 256 L640 256" stroke="#8fe3b8" stroke-width="3"/><text x="300" y="246" text-anchor="middle" class="st" style="fill:#8fe3b8;font-size:22px">v = −100 cm</text></g>
+   </svg>
+  </div>
+  <div style="flex:1;min-width:0">
+   <div class="line math" data-s="3" style="font-size:36px;margin-top:0">u = <span class="mk" data-s="3" data-fx="mark" data-w="यू माइनस पच्चीस">−25 cm</span>, &nbsp;v = <span class="mk" data-s="3" data-fx="mark" data-w="वी माइनस सौ">−100 cm</span></div>
+   <div class="callout" data-s="3" data-w="एक ही तरफ़" data-fx="pop" style="margin-top:6px;font-size:28px">⚠ <span class="mk" data-s="3" data-fx="mark" data-w="दोनों माइनस">both negative</span>: object and image on the same <span class="mk" data-s="3" data-fx="mark" data-w="बाईं ओर">(left) side</span></div>
+   <div class="line math" data-s="4" style="font-size:36px">1/f = <span class="mk" data-s="4" data-fx="mark" data-w="माइनस एक बटा सौ">−1/100</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस एक बटा पच्चीस">1/25</span> = <b class="mk" data-s="4" data-fx="mark" data-w="तीन बटा सौ">3/100</b></div>
+   <div class="line math" data-s="5" style="font-size:36px">f = <span class="mk" data-s="5" data-fx="mark" data-w="सौ बटा तीन">100/3 cm</span> = <span class="mk" data-s="5" data-fx="mark" data-w="एक बटा तीन मीटर">1/3 m</span></div>
+   <div class="line math" data-s="5" data-w="पावर एक बटा एफ़" style="font-size:36px">P = 1/f = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="प्लस तीन डायॉप्टर">+3 D</b> <span class="chip g glw" data-s="5" data-w="उत्तल लेंस" data-fx="glow" style="font-family:Inter">convex</span></div>
+  </div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Science mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Human Eye &amp; Colourful World · <b>Class 10</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Dispersion</span>Why does a <b class="mk" data-s="0" data-fx="mark" data-w="काँच का प्रिज़्म">glass prism</b> split white light into colours while a <b class="mk" data-s="0" data-fx="mark" data-w="आयताकार काँच का स्लैब">rectangular glass slab</b> does not? Explain how a <span class="mk" data-s="0" data-fx="mark" data-w="इंद्रधनुष कैसे">rainbow is formed</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span><span>Think: colours separate inside both — so why does the slab give <span class="mk" data-s="1" data-fx="mark" data-w="सफ़ेद रोशनी ही">white light</span>?</span></div>
+ <div class="cols" style="margin-top:24px">
+  <div class="col" data-s="2" style="padding:18px 24px"><h3 style="font-size:30px">Prism <span class="flab s" data-s="3" data-w="विक्षेपण" data-fx="pop">DISPERSION</span></h3>
+   <svg viewBox="0 0 760 300" width="740" height="292">
+    <path d="M300 15 L470 290 L130 290 Z" fill="rgba(106,168,255,.18)" stroke="#9fd8ff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0 215 L200 177" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path d="M200 177 L398 178" stroke="#fff" stroke-width="5" opacity=".8"/>
+    <g stroke-width="7" stroke-linecap="round" data-s="3" data-w="लाल सबसे कम" data-fx="pop"><path d="M398 176 L760 190" stroke="#ff3b30"/><path d="M398 177 L760 207" stroke="#ff9500"/><path d="M398 178 L760 224" stroke="#ffd60a"/><path d="M398 179 L760 241" stroke="#34c759"/><path d="M398 180 L760 258" stroke="#0a84ff"/><path d="M398 181 L760 275" stroke="#5e5ce6"/><path d="M398 182 L760 292" stroke="#bf5af2"/></g>
+    <text x="600" y="168" class="st" style="fill:#ff8a80" data-s="3" data-w="लाल सबसे कम" data-fx="pop">Red: least</text>
+    <text x="520" y="300" class="st" style="fill:#d6a3ff" data-s="3" data-w="बैंगनी सबसे ज़्यादा" data-fx="pop">Violet: most</text>
+    <path d="M377 140 L470 290" stroke="#f2b544" stroke-width="9" opacity="0" data-s="4" data-w="तिरछी झुकी" data-fx="pulse"/>
+   </svg>
+   <div><span class="chip y" data-s="2" data-w="अपवर्तनांक" data-fx="pop">each colour: different speed → different n</span><span class="chip y" data-s="3" data-w="स्पेक्ट्रम" data-fx="pop">spectrum: VIBGYOR</span><span class="chip" data-s="4" data-w="तिरछी झुकी" data-fx="pop">2nd face inclined → colours spread more</span></div>
+  </div>
+  <div class="col" data-s="5" style="padding:18px 24px"><h3 style="font-size:30px">Glass slab <span class="flab w" data-s="5" data-w="फिर आपस में" data-fx="pop">WHITE AGAIN</span></h3>
+   <svg viewBox="0 0 760 300" width="740" height="292">
+    <rect x="200" y="30" width="300" height="230" fill="rgba(106,168,255,.18)" stroke="#9fd8ff" stroke-width="5"/>
+    <path d="M10 10 L200 90" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <g stroke-width="5"><path d="M200 90 L500 198" stroke="#ff3b30"/><path d="M200 90 L500 189" stroke="#34c759"/><path d="M200 90 L500 180" stroke="#bf5af2"/></g>
+    <g stroke-width="5" data-s="5" data-w="समांतर निकलते" data-fx="pop"><path d="M500 198 L695 280" stroke="#ff3b30"/><path d="M500 189 L716 280" stroke="#34c759"/><path d="M500 180 L738 280" stroke="#bf5af2"/></g>
+   </svg>
+   <div><span class="chip" data-s="5" data-w="दोनों सतहें समांतर" data-fx="pop">faces parallel</span><span class="chip g glw" data-s="5" data-w="सफ़ेद ही दिखती" data-fx="glow">colours emerge parallel → overlap → white</span></div>
+  </div>
+ </div>
+ <div class="key" data-s="6" style="margin-top:22px;font-size:27px;padding:14px 22px">🌈 <b>Rainbow:</b> <span class="mk" data-s="6" data-fx="mark" data-w="छोटे प्रिज़्म">water droplets = tiny prisms</span> → <span class="mk" data-s="6" data-fx="mark" data-w="अपवर्तित और विक्षेपित">refraction + dispersion</span> → <span class="mk" data-s="7" data-fx="mark" data-w="आंतरिक परावर्तन">internal reflection</span> → <span class="mk" data-s="7" data-fx="mark" data-w="फिर अपवर्तन">refraction</span> · <span class="mk" data-s="7" data-fx="mark" data-w="उल्टी दिशा">seen opposite to the Sun</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Human Eye &amp; Colourful World · <b>Class 10</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Give reasons</span>(a) <span class="mk" data-s="0" data-fx="mark" data-w="तारे टिमटिमाते">Stars twinkle.</span> &nbsp;(b) <span class="mk" data-s="0" data-fx="mark" data-w="ग्रह नहीं">Planets do not twinkle.</span> &nbsp;(c) <span class="mk" data-s="0" data-fx="mark" data-w="आसमान नीला">The clear sky appears blue.</span></div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span><span>All three come from just <span class="mk" data-s="1" data-fx="mark" data-w="दो ही बातें">two ideas</span> — which two?</span></div>
+ <div class="cols" style="margin-top:26px;gap:28px">
+  <div class="col" data-s="2" style="padding:18px 22px"><h3 style="font-size:30px">(a) Stars twinkle</h3>
+   <svg viewBox="0 0 500 230" width="480" height="221">
+    <g data-s="2" data-w="परतों से" data-fx="pop"><rect x="0" y="120" width="500" height="36" fill="#1a3d6a"/><rect x="0" y="156" width="500" height="36" fill="#21497c"/><rect x="0" y="192" width="500" height="38" fill="#29568f"/></g>
+    <path d="M120 20 L190 120 Q225 165 248 230" fill="none" stroke="#f2b544" stroke-width="5" data-s="2" data-w="लगातार मुड़ती" data-fx="pop"/><text x="40" y="225" font-size="30" fill="#8fe3b8" data-s="3" data-w="लगातार बदलती" data-fx="pulse">≈ changing air</text>
+    <text x="110" y="34" font-size="40" fill="#fff">★</text>
+    <text x="164" y="42" font-size="34" fill="#ffd27a" data-s="3" data-w="आभासी स्थिति" data-fx="pulse">✦</text>
+    <path d="M248 230 L177 30" stroke="#ffd27a" stroke-width="3" stroke-dasharray="8 6" data-s="3" data-w="आभासी स्थिति" data-fx="pop"/>
+    <text x="494" y="80" text-anchor="end" class="st" style="font-size:22px" data-s="3" data-w="आभासी स्थिति" data-fx="pop">apparent position</text>
+   </svg>
+   <div><span class="chip y" data-s="2" data-w="वायुमंडलीय अपवर्तन" data-fx="pop">atmospheric refraction</span><span class="chip" data-s="3" data-w="घटती-बढ़ती" data-fx="pop">light flickers</span><span class="chip g glw" data-s="4" data-w="बिंदु स्रोत" data-fx="glow">point source</span></div>
+  </div>
+  <div class="col" data-s="5" style="padding:18px 22px"><h3 style="font-size:30px">(b) Planets don't</h3>
+   <svg viewBox="0 0 500 230" width="480" height="221">
+    <circle cx="250" cy="115" r="90" fill="#c98a4a" opacity=".85"/>
+    <g fill="#fff6d8"><circle cx="210" cy="80" r="7"/><circle cx="270" cy="70" r="7"/><circle cx="300" cy="120" r="7"/><circle cx="240" cy="125" r="7"/><circle cx="200" cy="150" r="7"/><circle cx="275" cy="165" r="7"/><circle cx="185" cy="110" r="7"/><circle cx="315" cy="85" r="7"/></g>
+   </svg>
+   <div><span class="chip y" data-s="5" data-w="विस्तृत स्रोत" data-fx="pop">extended source</span><span class="chip" data-s="5" data-w="बिंदु स्रोतों का समूह" data-fx="pop">many point sources</span><span class="chip g glw" data-s="5" data-w="लगभग शून्य" data-fx="glow">variations average out</span></div>
+  </div>
+  <div class="col" data-s="6" style="padding:18px 22px"><h3 style="font-size:30px">(c) Blue sky</h3>
+   <svg viewBox="0 0 500 230" width="480" height="221">
+    <circle cx="60" cy="60" r="40" fill="#ffd60a"/>
+    <path d="M100 80 L480 200" stroke="#fff" stroke-width="5"/>
+    <g fill="#9fb0c8"><circle cx="200" cy="112" r="6"/><circle cx="300" cy="143" r="6"/><circle cx="400" cy="175" r="6"/></g>
+    <g stroke="#4cc9f0" stroke-width="5" stroke-linecap="round" data-s="6" data-w="ज़्यादा बिखेरते" data-fx="pop"><path d="M200 112 L170 40"/><path d="M200 112 L250 50"/><path d="M300 143 L280 70"/><path d="M300 143 L350 85"/><path d="M400 175 L380 105"/><path d="M400 175 L450 120"/><path d="M300 143 L320 215"/></g>
+   </svg>
+   <div><span class="chip" data-s="6" data-w="तरंगदैर्घ्य से छोटे" data-fx="pop">particles smaller than λ</span><span class="chip y" data-s="6" data-w="नीली रोशनी" data-fx="pop">blue scattered far more than red</span><span class="chip" data-s="7" data-w="हर दिशा" data-fx="pop">reaches us from every direction</span><span class="chip g glw" data-s="7" data-w="प्रकीर्णन" data-fx="glow">scattering of light</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Human Eye &amp; Colourful World · <b>Class 10</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Wrong lens</h4><div class="w" data-s="1" data-w="उत्तल लेंस लिखना">Myopia → convex lens</div><div class="c" data-s="1" data-w="अवतल लेंस लगता" data-fx="pop">Myopia → concave, P negative<br><span data-s="1" data-w="हाइपरमेट्रोपिया में" data-fx="pop" style="display:inline-block">Hypermetropia → convex, P positive</span></div></div>
+  <div class="m" data-s="2"><h4>Power with f in cm</h4><div class="w" data-s="2" data-w="सेंटीमीटर में रखकर">P = 1/(−80) = −0.0125 D</div><div class="c" data-s="2" data-w="मीटर में बदलिए" data-fx="pop">f = <span class="mk" data-s="2" data-fx="mark" data-w="शून्य दशमलव आठ मीटर">−0.8 m</span> → P = −1.25 D</div></div>
+  <div class="m" data-s="3"><h4>Red light scattering</h4><div class="w" data-s="3" data-w="सबसे ज़्यादा बिखरती">Red is scattered most</div><div class="c" data-s="3" data-w="सबसे कम बिखरती" data-fx="pop">Red is scattered <span class="mk" data-s="3" data-fx="mark" data-w="सबसे कम">least</span> → seen from far → <span class="mk" data-s="3" data-fx="mark" data-w="ख़तरे के सिग्नल">danger signals are red</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> for every defect of vision, draw <span class="mk" data-s="2" data-fx="mark" data-w="दोष और सुधार">both ray diagrams — the defect and its correction</span> — with <span class="mk" data-s="2" data-fx="mark" data-w="तीर के निशान">arrows on the rays</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
