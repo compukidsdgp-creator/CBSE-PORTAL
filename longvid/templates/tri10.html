@@ -1,0 +1,304 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.gr{width:640px;height:540px;flex:none}
+.gr text{font:700 30px Poppins;fill:#f4f1e8}
+.gr .lb{font:600 26px Inter;fill:#ffd27a}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;justify-content:center}
+.sol .line{margin:12px 0}.math{font-size:40px}.key{font-size:32px}
+.fr{font-family:'Latin Modern Roman','Lora',serif}
+.stp{font-size:31px;line-height:1.4}.stp b{color:var(--gold)}
+.rsn{color:#9fd3ff;font-size:27px;font-weight:600}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">15</span><span class="t" data-s="0" data-d=".4">marks: the Geometry unit<br><span style="color:#c9d6ea;font-size:50px">Triangles is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".8"><div class="w">AD/AB = AE/EC</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">AD/DB = AE/EC ✓</div></div>
+  <div data-s="0" data-d="1.1"><div class="w">ΔAOB ~ ΔDOC</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">ΔAOB ~ ΔCOD ✓</div></div>
+  <div data-s="0" data-d="1.4"><div class="w">∠OAB = ∠OCD</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">… (alternate angles) ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="बी-पी-टी" data-fx="pop">BPT</span><span data-s="1" data-w="कन्वर्स" data-fx="pop">Converse of BPT</span><span data-s="1" data-w="समरूपता" data-fx="pop">AA similarity</span><span data-s="1" data-w="परछाईं" data-fx="pop">Shadow problem</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Triangles</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <polygon points="260,40 30,480 490,480" fill="rgba(106,168,255,.12)" stroke="#6aa8ff" stroke-width="6" stroke-linejoin="round"/>
+  <line x1="145" y1="260" x2="375" y2="260" stroke="#f2b544" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#f2b544" stroke-width="5" fill="none"><path d="M250,250 l12,10 l-12,10"/><path d="M250,470 l12,10 l-12,10"/></g>
+  <g font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8" text-anchor="middle"><text x="260" y="28">A</text><text x="22" y="514">B</text><text x="498" y="514">C</text><text x="118" y="258">D</text><text x="402" y="258">E</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- QUESTIONS -->
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Triangles · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">BPT</span>In ΔABC, <span class="mk" data-s="0" data-fx="mark" data-w="भुजाओं ए-बी">D and E are points on AB and AC</span> with <b class="mk" data-s="0" data-fx="mark" data-w="समांतर">DE ∥ BC</b>. If <span class="mk" data-s="1" data-fx="mark" data-w="ए-डी है एक्स">AD = x</span>, <span class="mk" data-s="1" data-fx="mark" data-w="डी-बी है">DB = x − 2</span>, <span class="mk" data-s="1" data-fx="mark" data-w="ए-ई है">AE = x + 2</span> and <span class="mk" data-s="1" data-fx="mark" data-w="ई-सी है">EC = x − 1</span>, find the value of <b>x</b>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — write the ratio and find x yourself</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="gr" viewBox="0 0 640 540" style="height:470px" data-s="0" data-d=".4">
+   <polygon points="300,40 40,490 580,490" fill="rgba(106,168,255,.10)" stroke="#8fb2e0" stroke-width="5" stroke-linejoin="round"/>
+   <line x1="127" y1="340" x2="487" y2="340" stroke="#f2b544" stroke-width="6" stroke-linecap="round" style="stroke-dasharray:360" data-s="0" data-w="समांतर" data-fx="draw" data-len="360" data-dur="1"/>
+   <g stroke="#f2b544" stroke-width="4" fill="none" data-s="0" data-w="समांतर" data-d=".8"><path d="M298,330 l12,10 l-12,10"/><path d="M298,480 l12,10 l-12,10"/></g>
+   <text x="300" y="30" text-anchor="middle">A</text><text x="22" y="525">B</text><text x="590" y="525">C</text><text x="92" y="345">D</text><text x="512" y="345">E</text>
+   <text class="lb" x="180" y="200" text-anchor="end" data-s="1" data-w="ए-डी है एक्स" data-fx="pop">x</text>
+   <text class="lb" x="70" y="430" text-anchor="end" data-s="1" data-w="डी-बी है" data-fx="pop">x − 2</text>
+   <text class="lb" x="412" y="200" data-s="1" data-w="ए-ई है" data-fx="pop">x + 2</text>
+   <text class="lb" x="548" y="430" data-s="1" data-w="ई-सी है" data-fx="pop">x − 1</text>
+  </svg>
+  <div class="rt">
+   <div class="key" data-s="3"><b>BPT:</b> DE ∥ BC ⇒ <span class="mk" data-s="3" data-fx="mark" data-w="ए-डी बटा डी-बी">AD/DB = AE/EC</span></div>
+   <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="एक्स बटा एक्स माइनस दो">x/(x − 2)</span> = <span class="mk" data-s="4" data-fx="mark" data-w="प्लस दो, बटा">(x + 2)/(x − 1)</span></div>
+   <div class="line math" data-s="5" style="font-size:36px">x(x − 1) = (x + 2)(x − 2) ⇒ <span class="mk" data-s="5" data-fx="mark" data-w="बाईं ओर">x² − x</span> = <span class="mk" data-s="5" data-fx="mark" data-w="दाईं ओर">x² − 4</span></div>
+   <div class="line math" data-s="6"><s style="color:#ffaaa4" data-s="6" data-w="कट जाता" data-fx="pop">x²</s> cancels → −x = −4</div>
+   <div class="ans" data-s="6" data-w="एक्स बराबर चार" data-fx="pop" style="align-self:flex-start">Answer: x = 4</div>
+   <div class="stp" data-s="7">Check: <span class="mk" data-s="7" data-fx="mark" data-w="ए-डी चार">AD = 4, DB = 2</span>, <span class="mk" data-s="7" data-fx="mark" data-w="ई-सी तीन">AE = 6, EC = 3</span> &nbsp;<span class="chip g" data-s="7" data-w="दोनों दो हैं" data-fx="pop" style="margin:0">4/2 = 6/3 = 2 ✓</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Triangles · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Converse</span>E and F are points on sides <b class="mk" data-s="0" data-fx="mark" data-w="भुजाओं पी-क्यू">PQ</b> and <b class="mk" data-s="0" data-fx="mark" data-w="और पी-आर पर">PR</b> of ΔPQR. State whether <b class="mk" data-s="0" data-fx="mark" data-w="क्या ई-एफ़">EF ∥ QR</b>: (i) PE = 3.9 cm, EQ = 3 cm, PF = 3.6 cm, FR = 2.4 cm &nbsp;(ii) PQ = 1.28 cm, PR = 2.56 cm, PE = 0.18 cm, PF = 0.36 cm</div>
+ <div class="key" data-s="1" style="margin-top:26px"><b>Converse of BPT:</b> a line dividing two sides <span class="mk" data-s="1" data-fx="mark" data-w="एक ही अनुपात">in the same ratio</span> is <span class="mk" data-s="1" data-fx="mark" data-w="तीसरी भुजा">parallel to the third side</span></div>
+ <table>
+  <tr data-s="2"><th>Case</th><th>Ratio 1</th><th>Ratio 2</th><th>EF ∥ QR?</th></tr>
+  <tr data-s="2" data-d=".3"><td>(i)</td><td class="math" style="font-size:36px">PE/EQ = 3.9/3 = <b class="mk" data-s="2" data-fx="mark" data-w="एक दशमलव तीन">1.3</b></td><td class="math" style="font-size:36px" data-s="3">PF/FR = 3.6/2.4 = <b class="mk" data-s="3" data-fx="mark" data-w="एक दशमलव पाँच">1.5</b></td><td class="big" data-s="3" data-w="समांतर नहीं" data-fx="pop" style="color:#ffaaa4">✗ Not parallel</td></tr>
+  <tr data-s="4"><td>(ii)</td><td class="math" style="font-size:36px">PE/PQ = <span class="mk" data-s="4" data-fx="mark" data-w="शून्य दशमलव एक आठ">0.18/1.28</span> = <b class="mk" data-s="4" data-fx="mark" data-w="नौ बटा चौंसठ">9/64</b></td><td class="math" style="font-size:36px" data-s="5">PF/PR = <span class="mk" data-s="5" data-fx="mark" data-w="शून्य दशमलव तीन छह">0.36/2.56</span> = <b class="mk" data-s="5" data-fx="mark" data-w="वह भी नौ">9/64</b></td><td class="big" data-s="5" data-w="अनुपात बराबर —" data-fx="pop"><span class="glw" data-s="5" data-w="अनुपात बराबर —" data-d=".3" data-fx="glow" style="padding:4px 14px;border-radius:10px">✓ Parallel</span></td></tr>
+ </table>
+ <div class="callout" data-s="4" data-w="पूरी भुजाएँ" data-fx="pop">⚠ Whole sides: PE/PQ = PF/PR ⇒ <span class="mk" data-s="5" data-fx="mark" data-w="बँटी हैं">PE/EQ = PF/FR</span> (0.18/1.10 = 0.36/2.20 = 9/55)</div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Triangles · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Similarity</span>ABCD is a <span class="mk" data-s="0" data-fx="mark" data-w="समलंब">trapezium</span> with <b class="mk" data-s="0" data-fx="mark" data-w="डी-सी के समांतर">AB ∥ DC</b>. Its diagonals intersect each other at <b>O</b>. Show that <b class="mk" data-s="1" data-fx="mark" data-w="सिद्ध करना">AO/BO = CO/DO</b>.</div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">🤔</span>Think: which <span class="mk" data-s="2" data-fx="mark" data-w="दो त्रिभुज">two triangles</span> contain all four segments?</div>
+ <div class="cols" style="align-items:center;margin-top:14px">
+  <svg class="gr" viewBox="0 0 680 540" style="height:470px;width:600px" data-s="0" data-d=".4">
+   <polygon points="200,90 480,90 640,470 40,470" fill="rgba(106,168,255,.08)" stroke="#8fb2e0" stroke-width="5" stroke-linejoin="round"/>
+   <polygon points="40,470 640,470 340,210.9" fill="rgba(242,181,68,.22)" stroke="none" opacity="0" data-s="3" data-w="त्रिभुज ए-ओ-बी" data-fx="pop"/>
+   <polygon points="200,90 480,90 340,210.9" fill="rgba(79,191,138,.25)" stroke="none" opacity="0" data-s="3" data-w="और सी-ओ-डी" data-fx="pop"/>
+   <line x1="40" y1="470" x2="480" y2="90" stroke="#c9d6ea" stroke-width="4" style="stroke-dasharray:582" data-s="0" data-w="विकर्ण" data-fx="draw" data-len="582" data-dur="1"/>
+   <line x1="640" y1="470" x2="200" y2="90" stroke="#c9d6ea" stroke-width="4" style="stroke-dasharray:582" data-s="0" data-w="विकर्ण" data-d=".3" data-fx="draw" data-len="582" data-dur="1"/>
+   <g stroke="#f2b544" stroke-width="4" fill="none"><path d="M330,80 l12,10 l-12,10"/><path d="M330,460 l12,10 l-12,10"/></g>
+   <path d="M92,470 A52,52 0 0 0 79.4,436" fill="none" stroke="#ffd27a" stroke-width="5" data-s="3" data-w="कोण ओ-ए-बी" data-fx="pop"/>
+   <path d="M428,90 A52,52 0 0 0 440.6,124" fill="none" stroke="#ffd27a" stroke-width="5" data-s="3" data-w="कोण ओ-सी-डी" data-fx="pop"/>
+   <path d="M588,470 A52,52 0 0 1 600.6,436" fill="none" stroke="#9fd3ff" stroke-width="5" data-s="4" data-w="कोण ओ-बी-ए" data-fx="pop"/>
+   <path d="M252,90 A52,52 0 0 1 239.4,124" fill="none" stroke="#9fd3ff" stroke-width="5" data-s="4" data-w="कोण ओ-डी-सी" data-fx="pop"/>
+   <text x="186" y="74" text-anchor="middle">D</text><text x="494" y="74" text-anchor="middle">C</text><text x="28" y="510" text-anchor="middle">A</text><text x="652" y="510" text-anchor="middle">B</text><text x="340" y="262" text-anchor="middle">O</text>
+  </svg>
+  <div class="rt">
+   <div class="stp" data-s="3">In <b>ΔAOB</b> and <b>ΔCOD</b>:<br>∠OAB = ∠OCD <span class="rsn" data-s="3" data-w="अल्टरनेट एंगल्स" data-fx="pop">(alternate angles, AB ∥ DC)</span></div>
+   <div class="stp" data-s="4">∠OBA = ∠ODC <span class="rsn" data-s="4" data-w="भी अल्टरनेट" data-fx="pop">(alternate angles)</span><br>∠AOB = ∠COD <span class="rsn" data-s="4" data-w="वर्टिकली" data-fx="pop">(vertically opposite angles)</span></div>
+   <div class="stp" data-s="5">⇒ <b class="mk" data-s="5" data-fx="mark" data-w="त्रिभुज ए-ओ-बी, त्रिभुज सी-ओ-डी">ΔAOB ~ ΔCOD</b> (AA) <span class="chip y" data-s="5" data-w="ए के संगत" data-fx="pop">A↔C, B↔D</span></div>
+   <div class="line math" data-s="6" style="font-size:38px">AO/CO = <span class="mk" data-s="6" data-fx="mark" data-w="बी-ओ बटा डी-ओ">BO/DO</span></div>
+   <div class="chip y" data-s="7" data-w="बीच के पद" data-fx="pop" style="align-self:flex-start;margin:0">swap the middle terms (alternendo)</div>
+   <div class="ans" data-s="7" data-w="सिद्ध हुआ" data-fx="pop" style="align-self:flex-start;font-size:40px;margin-top:0">∴ AO/BO = CO/DO ✓</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Triangles · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Numerical</span>A girl of height <b class="mk" data-s="0" data-fx="mark" data-w="नब्बे सेंटीमीटर">90 cm</b> is walking away from the base of a lamp-post at a speed of <b class="mk" data-s="0" data-fx="mark" data-w="एक दशमलव दो">1.2 m/s</b>. If the lamp is <b class="mk" data-s="1" data-fx="mark" data-w="तीन दशमलव छह">3.6 m</b> above the ground, find the length of her shadow after <b class="mk" data-s="1" data-fx="mark" data-w="चार सेकंड">4 seconds</b>.</div>
+ <div class="ans" data-s="2" data-w="एक दशमलव छह मीटर" data-fx="pop">Answer: shadow = 1.6 m</div>
+ <div class="cols" style="align-items:center;margin-top:10px">
+  <svg class="gr" viewBox="0 0 700 500" style="width:700px;height:470px" data-s="0" data-d=".4">
+   <line x1="20" y1="440" x2="690" y2="440" stroke="#6f86a8" stroke-width="4"/>
+   <line x1="80" y1="440" x2="80" y2="140" stroke="#c9d6ea" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="80" cy="132" r="18" fill="#f2b544"/>
+   <line x1="480" y1="440" x2="480" y2="365" stroke="#6aa8ff" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="480" cy="352" r="12" fill="#6aa8ff"/>
+   <line x1="80" y1="140" x2="613" y2="440" stroke="#f2b544" stroke-width="3" stroke-dasharray="12 9" data-s="4" data-w="कॉमन" data-fx="pop"/>
+   <line x1="480" y1="446" x2="613" y2="446" stroke="#e0645c" stroke-width="12" stroke-linecap="round" data-s="3" data-w="परछाईं की लंबाई" data-fx="pop"/>
+   <g fill="none" stroke="#9fd3ff" stroke-width="3"><path d="M80,412 h28 v28" data-s="4" data-w="लंबवत" data-fx="pop"/><path d="M480,412 h28 v28" data-s="4" data-w="लंबवत" data-fx="pop"/></g>
+   <path d="M565,440 A48,48 0 0 1 571.2,416.5" fill="none" stroke="#ffd27a" stroke-width="5" data-s="4" data-w="कॉमन" data-fx="pop"/>
+   <text x="62" y="128" text-anchor="end">A</text><text x="70" y="482" text-anchor="middle">B</text><text x="470" y="350" text-anchor="end">C</text><text x="480" y="482" text-anchor="middle">D</text><text x="640" y="482" text-anchor="middle">E</text>
+   <text class="lb" x="96" y="300" data-s="1" data-w="तीन दशमलव छह" data-fx="pop">3.6 m</text>
+   <text class="lb" x="466" y="412" text-anchor="end" data-s="0" data-w="नब्बे" data-fx="pop">90 cm</text>
+   <text class="lb" x="280" y="478" text-anchor="middle" data-s="3" data-w="चार दशमलव आठ" data-fx="pop">4.8 m</text>
+   <text class="lb" x="548" y="480" text-anchor="middle" style="fill:#ffaaa4" data-s="3" data-w="एक्स मान" data-fx="pop">x</text>
+  </svg>
+  <div class="rt">
+   <div class="stp" data-s="3">Distance in 4 s: BD = <span class="mk" data-s="3" data-fx="mark" data-w="दो गुणा चार">1.2 × 4</span> = <b>4.8 m</b></div>
+   <div class="stp" data-s="4">∠B = ∠D = 90°, <span class="mk" data-s="4" data-fx="mark" data-w="कॉमन">∠E common</span> ⇒ <b>ΔABE ~ ΔCDE</b> (AA)</div>
+   <div class="line math" data-s="5" style="font-size:38px">AB/CD = BE/DE ⇒ <span class="mk" data-s="5" data-fx="mark" data-w="शून्य दशमलव नौ, बराबर">3.6/0.9</span> = <span class="mk" data-s="5" data-fx="mark" data-w="प्लस एक्स, बटा एक्स">(4.8 + x)/x</span></div>
+   <div class="line math" data-s="6" style="font-size:38px"><span class="mk" data-s="6" data-fx="mark" data-w="चार आता">4x</span> = 4.8 + x ⇒ <span class="mk" data-s="6" data-fx="mark" data-w="तीन एक्स">3x = 4.8</span> ⇒ <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="एक्स बराबर एक दशमलव">x = 1.6 m</b></div>
+   <div class="callout" data-s="7" data-fx="pop" style="align-self:flex-start">⚠ Convert first: 90 cm = <span class="mk" data-s="7" data-fx="mark" data-w="शून्य दशमलव नौ मीटर">0.9 m</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Triangles · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0;padding:22px 36px;font-size:31px"><span class="tag">Proof</span><b class="mk" data-s="0" data-fx="mark" data-w="लिखिए और सिद्ध">State and prove</b> the Basic Proportionality Theorem. Using it, in ΔABC with DE ∥ BC, find AE if D is on AB, E on AC, <b class="mk" data-s="1" data-fx="mark" data-w="तीन बटा पाँच">AD/DB = 3/5</b> and <b class="mk" data-s="1" data-fx="mark" data-w="पाँच दशमलव छह">AC = 5.6 cm</b>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your plan?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Think first: which construction? Which lines do you join?</div>
+ <div class="cols" style="align-items:center;margin-top:14px;gap:30px">
+  <svg class="gr" viewBox="0 0 680 540" style="width:600px;height:480px" data-s="0" data-d=".4">
+   <polygon points="330,30 40,500 640,500" fill="rgba(106,168,255,.08)" stroke="#8fb2e0" stroke-width="5" stroke-linejoin="round"/>
+   <polygon points="221.25,206.25 446.25,206.25 40,500" fill="rgba(242,181,68,.22)" opacity="0" data-s="7" data-w="बी-डी-ई और" data-fx="pop"/>
+   <polygon points="221.25,206.25 446.25,206.25 640,500" fill="rgba(79,191,138,.22)" opacity="0" data-s="7" data-w="डी-ई-सी एक" data-fx="pop"/>
+   <line x1="221.25" y1="206.25" x2="446.25" y2="206.25" stroke="#f2b544" stroke-width="6" stroke-linecap="round"/>
+   <g stroke="#f2b544" stroke-width="4" fill="none"><path d="M328,196 l12,10 l-12,10"/><path d="M328,490 l12,10 l-12,10"/></g>
+   <line x1="40" y1="500" x2="446.25" y2="206.25" stroke="#c9d6ea" stroke-width="3" style="stroke-dasharray:502" data-s="4" data-w="बी-ई और" data-fx="draw" data-len="502" data-dur=".8"/>
+   <line x1="640" y1="500" x2="221.25" y2="206.25" stroke="#c9d6ea" stroke-width="3" style="stroke-dasharray:512" data-s="4" data-w="सी-डी मिलाइए" data-fx="draw" data-len="512" data-dur=".8"/>
+   <line x1="446.25" y1="206.25" x2="283.3" y2="105.7" stroke="#9fd3ff" stroke-width="4" stroke-dasharray="10 7" data-s="4" data-w="ई-एन" data-fx="pop"/>
+   <line x1="446.25" y1="206.25" x2="283.3" y2="105.7" stroke="#9fd3ff" stroke-width="9" opacity="0" data-s="5" data-w="ऊँचाई एक ही" data-fx="pulse"/>
+   <line x1="221.25" y1="206.25" x2="378.0" y2="102.8" stroke="#ffaaa4" stroke-width="9" opacity="0" data-s="6" data-w="डी-एम ऊँचाई" data-fx="pulse"/>
+   <line x1="221.25" y1="206.25" x2="378.0" y2="102.8" stroke="#ffaaa4" stroke-width="4" stroke-dasharray="10 7" data-s="4" data-w="डी-एम" data-fx="pop"/>
+   <text x="330" y="22" text-anchor="middle">A</text><text x="26" y="534">B</text><text x="634" y="534">C</text><text x="190" y="214" text-anchor="middle">D</text><text x="478" y="214" text-anchor="middle">E</text>
+   <path d="M276.8,116.5 l10.8,6.6 l6.6,-10.8" fill="none" stroke="#9fd3ff" stroke-width="3" data-s="4" data-w="ई-एन" data-fx="pop"/><path d="M371.4,92.8 l-10,6.6 l6.6,10" fill="none" stroke="#ffaaa4" stroke-width="3" data-s="4" data-w="डी-एम" data-fx="pop"/>
+   <text x="262" y="100" text-anchor="middle" style="fill:#9fd3ff" data-s="4" data-w="ई-एन" data-fx="pop">N</text><text x="402" y="98" text-anchor="middle" style="fill:#ffaaa4" data-s="4" data-w="डी-एम" data-fx="pop">M</text>
+  </svg>
+  <div class="rt" style="gap:14px">
+   <div class="key" data-s="3" style="font-size:28px"><b>BPT:</b> a line <span class="mk" data-s="3" data-fx="mark" data-w="समांतर खींची">parallel to one side</span>, meeting the other two sides <span class="mk" data-s="3" data-fx="mark" data-w="अलग-अलग बिंदुओं">at distinct points</span>, <span class="mk" data-s="3" data-fx="mark" data-w="एक ही अनुपात">divides them in the same ratio</span>.</div>
+   <div class="stp" data-s="4" style="font-size:28px"><b>Given:</b> DE ∥ BC · <b>To prove:</b> AD/DB = AE/EC · <b>Construction:</b> join BE, CD; <span style="color:#9fd3ff">EN ⊥ AB</span>, <span style="color:#ffaaa4">DM ⊥ AC</span></div>
+   <div class="line math" data-s="5" style="font-size:34px;margin:4px 0"><span class="mk" data-s="5" data-fx="mark" data-w="क्षेत्रफलों">ar(ADE)/ar(BDE)</span> = <span class="mk" data-s="5" data-fx="mark" data-w="ए-डी बटा डी-बी">(½·AD·EN)/(½·DB·EN) = AD/DB</span></div>
+   <div class="line math" data-s="6" style="font-size:34px;margin:4px 0"><span class="mk" data-s="6" data-fx="mark" data-w="क्षेत्रफलों">ar(ADE)/ar(DEC)</span> = <span class="mk" data-s="6" data-fx="mark" data-w="ए-ई बटा ई-सी">(½·AE·DM)/(½·EC·DM) = AE/EC</span></div>
+   <div class="stp" data-s="7" style="font-size:28px"><b class="mk" data-s="7" data-fx="mark" data-w="क्षेत्रफल बराबर">ar(BDE) = ar(DEC)</b> <span class="rsn">(<span class="mk" data-s="7" data-fx="mark" data-w="एक ही आधार">same base DE</span>, <span class="mk" data-s="7" data-fx="mark" data-w="समांतर रेखाओं">between the same parallels DE and BC</span>)</span></div>
+   <div class="res" data-s="8" style="margin-top:4px;font-size:36px"><span class="chip" data-s="8" data-w="अंश एक" data-fx="pop" style="font-size:24px;margin:0 10px 0 0">same numerator, equal denominators</span>∴ <span class="mk" data-s="8" data-fx="mark" data-w="सिद्ध हुआ">AD/DB = AE/EC</span></div>
+   <div class="stp" data-s="9" style="font-size:30px;margin-top:6px"><b>Use:</b> AE/EC = 3/5 ⇒ <span class="mk" data-s="9" data-fx="mark" data-w="तीन बटा आठ हिस्सा">AE = (3/8) × AC</span></div>
+   <div class="ans" data-s="10" data-w="दो दशमलव एक" data-fx="pop" style="align-self:flex-start;margin-top:4px;font-size:38px;padding:10px 26px">AE = (3/8) × 5.6 = 2.1 cm</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Triangles · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Mixing part and whole</h4><div class="w" data-s="1" data-w="ए-डी बटा ए-बी" data-fx="pop">AD/AB = AE/EC</div><div class="c" data-s="1" data-w="एक जैसा" data-fx="pop">AD/DB = AE/EC &nbsp;or&nbsp; AD/AB = AE/AC</div></div>
+  <div class="m" data-s="2"><h4>Wrong vertex order</h4><div class="w" data-s="2" data-w="डी-ओ-सी के नहीं" data-fx="pop">ΔAOB ~ ΔDOC</div><div class="c" data-s="2" data-w="सी-ओ-डी के समरूप" data-fx="pop">ΔAOB ~ <span class="mk" data-s="2" data-fx="mark" data-w="सी-ओ-डी के समरूप">ΔCOD</span> (A↔C, B↔D)</div></div>
+  <div class="m" data-s="3"><h4>No reason given</h4><div class="w" data-s="3" data-w="कारण न लिखना" data-fx="pop">∠OAB = ∠OCD</div><div class="c" data-s="3" data-w="अल्टरनेट एंगल्स" data-fx="pop">∠OAB = ∠OCD <span class="mk" data-s="3" data-fx="mark" data-w="कारण के भी">(alternate angles, AB ∥ DC)</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in the BPT proof, always draw the <span class="mk" data-s="2" data-fx="mark" data-w="चित्र और रचना">figure and write the construction</span> — without them you <span class="mk" data-s="2" data-fx="mark" data-w="पूरे नंबर नहीं">lose marks</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
