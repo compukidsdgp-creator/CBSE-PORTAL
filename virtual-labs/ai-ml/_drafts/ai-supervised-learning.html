@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Supervised Learning: Train a Spam Filter — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Train a real spam filter on 100 labelled messages in your browser. Split the data, test it, count TP, FP, FN and TN, find accuracy ± range and see wrong labels.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ai-supervised-learning.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Supervised learning: train a spam filter — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ai-supervised-learning.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 10"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Supervised learning","Labelled data","Classification","Training and testing data","Train-test split","Confusion matrix","Accuracy","Effect of training data size","Effect of wrong labels"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa5b1;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#a9bad0}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#a9bad0;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stat{font-size:.85rem;color:#cfe0f2;margin-top:8px;min-height:1.4em}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:40px;min-width:40px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.stepbox{margin-top:12px}
+@media(max-width:820px){.cmw{grid-template-columns:minmax(0,1fr)}}
+table.cm{border-collapse:collapse;width:100%;font-size:.85rem;text-align:center}
+.cm th,.cm td{border:1px solid #2c3e58;padding:8px 6px}
+.cm th{background:#13213a;color:#c9d6e6;font-weight:700}
+.cm td{font:700 1.4rem 'JetBrains Mono',monospace;color:#fff}
+.cm td small{display:block;font:600 12px Inter,sans-serif;color:#a9bad0}
+.cm td.d{background:rgba(76,194,164,.14)}.cm td.o{background:rgba(255,138,128,.1)}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.8rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.cn{font-family:'JetBrains Mono',monospace;text-align:left;font-weight:700}
+.obs input{font-family:'JetBrains Mono',monospace;font-size:16px;width:110px;padding:8px 8px;min-height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text)}
+.obs select{background:var(--card);color:var(--text);border-color:var(--border);min-width:190px}
+.obs input.bad,.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good,.obs select.good{border-color:var(--green)}
+.obs input:disabled,.obs select:disabled{opacity:.55}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;padding:4px 8px;min-width:40px;min-height:40px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .mark{font-weight:800}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:760px}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.25rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+.ttbl{overflow-x:auto;margin:8px 0}
+.ttbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
+.ttbl th,.ttbl td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.ttbl th{background:var(--soft)}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}.links li:nth-child(4) a{background:linear-gradient(135deg,#b0702a,#4a2b0c)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.75);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.82)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.66);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+.sceneB .flowB{fill:none;stroke:#e8cc6a;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 12;animation:flow 1.4s linear infinite}
+.sceneB .barB{transform-box:fill-box;transform-origin:50% 100%;animation:grow 2.2s ease-in-out infinite alternate}
+.sceneB .barB.b2{animation-delay:-.7s}.sceneB .barB.b3{animation-delay:-1.4s}
+.sceneB .blinkB{animation:pulse 1.1s steps(2) infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes grow{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+@keyframes pulse{to{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.sceneB .flowB,.sceneB .barB,.sceneB .blinkB,.sceneB .tiltB,.sceneB .panL,.sceneB .panR{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:70%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.obs th,.tab small,.hv .chips span{font-size:12px}.cons{font-size:12px;height:210px}.wrap{padding:0 12px 70px}.card{padding:16px 14px}.lab{padding:10px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* ── this lab: audit desk ── */
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:#c9d6e6;margin-bottom:8px;min-width:0}
+.fld select,.fld input,.rd1 input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;width:100%;min-width:0}
+.nudge{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.nudge button{cursor:pointer;font:800 15px Inter,sans-serif;min-height:42px;min-width:0;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:0}
+.nudge button:hover{background:#21385c}
+.rd1{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rd1 .fld{flex:1 1 130px;margin:0}
+.cap{font-size:.82rem;color:#a9bad0;margin-top:8px}
+.dd{border:1px solid #2b4163;border-radius:12px;margin-top:10px;background:#101a2b}
+.dd>summary{cursor:pointer;min-height:44px;padding:10px 14px;font-weight:700;font-size:.9rem;color:#e8cc6a}
+.dd>div{padding:0 12px 12px}
+pre.code{background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:12px;font:13px/1.55 'JetBrains Mono',monospace;color:#d7e3f0;overflow-x:auto;white-space:pre}
+input[type=range]{width:100%;height:42px;accent-color:var(--gold)}
+.swp{display:none;font-size:12px;color:var(--muted);margin:0 0 6px}@media(max-width:820px){.swp{display:block}}
+.obs td.l{text-align:left}
+.graphs.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:none}@media(max-width:820px){.graphs.g2{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:700px){.sceneB .tB{font-size:23px;letter-spacing:0}}
+.qq p.why{margin-top:8px}.crumb a{padding:9px 2px;min-width:40px}details.q summary{min-height:40px;padding:6px 0}footer a{padding:10px 6px}
+@media(prefers-color-scheme:dark){.card h3{color:var(--gold2)}}
+@media print{#record img{width:47%}#record ol{padding-left:18pt}#record h2{break-after:avoid}#record tr,#record img{break-inside:avoid}}
+/* ── this lab: spam-filter bench ── */
+.row2.r1s{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+@media(max-width:820px){.row2.r1s{grid-template-columns:minmax(0,1fr)}}
+.ds{max-height:360px;overflow-y:auto;border-radius:10px;background:#f7f5ee;color:#1b1b1b;padding:4px 6px}
+.dr{display:grid;grid-template-columns:38px 86px minmax(0,1fr);gap:6px;align-items:start;font-size:13px;line-height:1.35;padding:6px 2px;border-bottom:1px solid #e3ddcc}
+.dr .id{font:700 12px 'JetBrains Mono',monospace;color:#555}
+.dr.te{background:#fff6d8}
+.dr .tt{min-width:0;overflow-wrap:anywhere}
+.lab0{display:inline-block;font:800 12px/1.2 Inter,sans-serif;padding:3px 6px;border-radius:6px;white-space:nowrap}
+.lab0.s{background:#ffd9d2;color:#7a160d}.lab0.h{background:#d4efe6;color:#0b4f3c}
+.tg{display:inline-block;font:800 12px/1.2 Inter,sans-serif;padding:2px 6px;border-radius:6px;background:#1a3a6b;color:#fff;margin-left:4px}
+.inbox{display:grid;gap:6px;max-height:560px;overflow-y:auto;padding:2px}
+.mc{display:block;width:100%;text-align:left;cursor:pointer;border:1.5px solid #cfc8b4;border-radius:10px;background:#f7f5ee;color:#1b1b1b;font:500 13px/1.4 Inter,sans-serif;padding:8px 10px;min-height:44px;position:relative}
+.mc .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;padding-right:34px}
+.mc .id{font:700 12px 'JetBrains Mono',monospace;color:#555}
+.mc .fo{font:800 12px/1.2 Inter,sans-serif;padding:3px 6px;border-radius:6px;background:#e7e2d3;color:#2c2c2c;white-space:nowrap}
+.mc .mk{position:absolute;right:8px;top:6px;font:800 20px/1 Inter,sans-serif}
+.mc .mk.y{color:#0b6b4f}.mc .mk.n{color:#a3150b}
+.mc .hl{font:800 12px 'JetBrains Mono',monospace;color:#1a3a6b;background:#e6ecf7;border-radius:6px;padding:2px 6px}
+.mc[aria-expanded="true"]{outline:3px solid var(--gold);outline-offset:0}
+.mc .tx{overflow-wrap:anywhere}
+.slip2{margin-top:6px;background:#fff;border-radius:8px;padding:6px 8px;font-size:12.5px;border:1px solid #e3ddcc}
+.slip2 table{border-collapse:collapse;width:100%}.slip2 td,.slip2 th{padding:2px 4px;text-align:left;border-bottom:1px solid #eee;font-size:12.5px}
+.slip2 .p{color:#7a160d;font-weight:700}.slip2 .q{color:#0b4f3c;font-weight:700}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.wb div{background:#13213a;border:1px solid #2b4163;border-radius:10px;padding:8px}
+.wb h5{font:700 12px Inter,sans-serif;color:#e8cc6a;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.wb p{font:500 12.5px/1.5 'JetBrains Mono',monospace;color:#d6e1ef;margin:0}
+@media(max-width:420px){.wb{grid-template-columns:minmax(0,1fr)}}
+.cnt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.cnt4 .fld{margin:0}
+@media(max-width:520px){.cnt4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cnt4 .fld span{font-size:12px;line-height:1.3}
+.legend2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#c9d6e6;margin:6px 0}
+.splitbar{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:6px 0;font:700 12px/20px Inter,sans-serif;color:#0b1320;text-align:center}
+.splitbar i{display:block;font-style:normal}
+table.t1{min-width:760px}table.t2{min-width:480px}table.t3{min-width:480px}
+.obs td input{width:84px}
+@media(prefers-color-scheme:dark){.card h3{color:var(--gold2)}}
+.enr{display:inline-block;font:700 12px Inter,sans-serif;background:var(--soft);border:1px solid var(--border);border-radius:99px;padding:2px 8px;color:var(--muted);margin-left:6px;vertical-align:middle}
+.sceneB .mvB{animation:mv 3.2s ease-in-out infinite}.sceneB .mvB.m2{animation-delay:-1.6s}
+@keyframes mv{0%{transform:translate(0,0);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translate(150px,-6px);opacity:0}}
+.sceneB .dropB{animation:drop 3.2s ease-in infinite}.sceneB .dropB.d2{animation-delay:-1.6s}
+@keyframes drop{0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(84px,0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sceneB .mvB,.sceneB .dropB{animation:none}}
+.whyb{cursor:pointer;margin-top:6px;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid #bfb69c;background:#fff;color:#1a3a6b;font:700 13px Inter,sans-serif}
+.whyb:hover{border-color:#1a3a6b}
+.bar1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.gnav{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;color:#e8eef6}.gnav button{cursor:pointer;width:44px;min-height:42px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;font:800 15px Inter,sans-serif}
+.gnav button:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/ai-ml/index.html">AI / ML</a> › Supervised learning</nav>
+   <div class="eyebrow">Experiment · Labelled messages &amp; a spam filter</div>
+   <h1><span class="g1">Supervised Learning</span><span class="g2">Train a Spam Filter</span></h1>
+   <p>A model learns only from examples that a person has labelled. Give it 80 labelled messages, test it on 20 it has never seen, count its right and wrong answers, and find out what more data and careless labels do to it.</p>
+   <div class="chips"><span>Class 10 · AI (417) · Advanced Concepts of Modeling in AI</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Start training ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#9aa3ae"/><stop offset="1" stop-color="#4a525d"/></linearGradient>
+ <linearGradient id="b-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfcf7"/><stop offset="1" stop-color="#ece7d8"/></linearGradient>
+ <linearGradient id="b-ph" x1="0" x2="1"><stop offset="0" stop-color="#2b3240"/><stop offset="1" stop-color="#151a23"/></linearGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".32"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<!-- stack of labelled message slips -->
+<g><rect x="34" y="250" width="150" height="44" rx="6" fill="#efe9d8" stroke="#bfb69c"/><rect x="40" y="200" width="150" height="44" rx="6" fill="#f7f3e6" stroke="#bfb69c"/><rect x="30" y="150" width="150" height="44" rx="6" fill="#fbf8ef" stroke="#bfb69c"/>
+<path d="M44 168h70M44 180h92M50 218h80M50 230h60M44 268h86M44 280h56" stroke="#9c947e" stroke-width="3" stroke-linecap="round"/>
+<rect x="132" y="158" width="42" height="16" rx="4" fill="#ffd9d2"/><text x="153" y="170" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#7a160d" text-anchor="middle">SPAM</text>
+<rect x="142" y="208" width="42" height="16" rx="4" fill="#d4efe6"/><text x="163" y="220" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#0b4f3c" text-anchor="middle">OK</text>
+<rect x="136" y="258" width="42" height="16" rx="4" fill="#ffd9d2"/><text x="157" y="270" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#7a160d" text-anchor="middle">SPAM</text></g>
+<path class="flowB" d="M186 210 C214 200 228 190 254 184"/>
+<g class="mvB"><rect x="196" y="196" width="22" height="14" rx="3" fill="#fbf8ef" stroke="#bfb69c"/></g>
+<!-- monitor: the model learning word counts -->
+<circle cx="398" cy="160" r="150" fill="url(#b-glow)"/>
+<rect x="256" y="60" width="284" height="200" rx="12" fill="#2a3140"/><rect x="268" y="72" width="260" height="174" rx="4" fill="url(#b-scr)"/>
+<path d="M376 260h44l8 36h-60z" fill="url(#b-metal)"/><rect x="340" y="294" width="116" height="9" rx="4" fill="#8a939f"/>
+<g font-family="Inter,sans-serif" font-size="12" font-weight="700" text-anchor="middle"><text x="334" y="92" fill="#7a160d">spam words</text><text x="462" y="92" fill="#0b4f3c">normal words</text></g>
+<path d="M398 82v150" stroke="#c9c2ae"/>
+<path d="M282 224h104M410 224h104" stroke="#333" stroke-width="2"/>
+<rect class="barB" x="286" y="150" width="18" height="74" fill="#b3261e"/><rect class="barB b2" x="320" y="176" width="18" height="48" fill="#d0584d"/><rect class="barB b3" x="354" y="190" width="18" height="34" fill="#e08a80"/>
+<rect class="barB b2" x="414" y="160" width="18" height="64" fill="#237d69"/><rect class="barB b3" x="448" y="182" width="18" height="42" fill="#3f9d86"/><rect class="barB" x="482" y="196" width="18" height="28" fill="#6fb9a6"/>
+<g font-family="'JetBrains Mono',monospace" font-size="10" fill="#333" text-anchor="middle"><text x="295" y="238">win</text><text x="329" y="238">free</text><text x="363" y="238">link</text><text x="423" y="238">class</text><text x="457" y="238">home</text><text x="491" y="238">meet</text></g>
+<circle class="blinkB" cx="514" cy="84" r="5" fill="#c9a227"/>
+<path class="flowB" d="M540 170 C566 172 580 176 600 180"/>
+<!-- phone: inbox and spam folder -->
+<rect x="604" y="78" width="124" height="222" rx="18" fill="url(#b-ph)"/><rect x="612" y="96" width="108" height="186" rx="6" fill="#f7f5ee"/>
+<rect x="640" y="86" width="52" height="5" rx="2.5" fill="#4a525d"/>
+<rect x="618" y="104" width="96" height="74" rx="6" fill="#d4efe6"/><text x="666" y="120" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#0b4f3c" text-anchor="middle">INBOX</text>
+<path d="M626 134h70M626 148h56M626 162h64" stroke="#6fb9a6" stroke-width="5" stroke-linecap="round"/>
+<rect x="618" y="190" width="96" height="84" rx="6" fill="#ffd9d2"/><text x="666" y="206" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#7a160d" text-anchor="middle">SPAM FOLDER</text>
+<path d="M626 222h66M626 236h52M626 250h70M626 264h44" stroke="#e08a80" stroke-width="5" stroke-linecap="round"/>
+<g class="dropB"><rect x="548" y="214" width="26" height="16" rx="3" fill="#fbf8ef" stroke="#b3261e" stroke-width="2"/></g>
+<g class="dropB d2"><rect x="548" y="132" width="26" height="16" rx="3" fill="#fbf8ef" stroke="#237d69" stroke-width="2"/></g>
+<text x="106" y="138" class="tB">LABELLED DATA</text><text x="398" y="46" class="tB">MODEL</text><text x="666" y="66" class="tB">TEST</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Split &amp; train</li><li><b>2</b>Test &amp; count</li><li><b>3</b>More data · Investigate</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I will keep the <b>20 test messages</b> away from training. The model must never see them, or their labels, before it is tested.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I know which class is <b>positive</b>: spam. A spam sent to the spam folder is a TP; a good message sent to the spam folder is an FP.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will keep the original <b>messages.csv</b> unchanged, and I will never put real people’s messages, phone numbers or OTPs into a dataset.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would train a model like this in Python with scikit-learn, or in a no-code tool, and a real spam filter learns from millions of messages that users have labelled by pressing “Report spam”. Here the 150 messages are made up for this practical and the model is small, but it really is trained on this page, in your browser, every time you press Train.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> The model is trained on only <b>10</b> labelled messages instead of 80, and tested on the same 20. Its accuracy will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">be about the same – 10 examples are enough</button><button class="opt2" type="button" data-v="b">be lower</button><button class="opt2" type="button" data-v="c">be higher – fewer examples, less confusion</button></div></div>
+    <div class="qq"><p><b>P2.</b> You train in exactly the same way on three different random 80 : 20 splits. The test accuracy will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">be exactly the same each time</button><button class="opt2" type="button" data-v="b">change a little from split to split</button><button class="opt2" type="button" data-v="c">change wildly, anywhere from 0% to 100%</button></div></div>
+    <p class="note">You will compare these with your own results at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Spam-filter bench">
+  <div class="tabs" role="group" aria-label="Steps of the experiment">
+   <button class="tab on" type="button" data-step="1"><b>Step 1 · Split, train &amp; test</b><small>Three runs on three splits</small></button>
+   <button class="tab" type="button" data-step="2"><b>Step 2 · How much data?</b><small>Train on 10, 20, 40, 80</small></button>
+   <button class="tab" type="button" data-step="3"><b>Step 3 · Investigate</b><small>Careless labels</small></button>
+  </div>
+  <div class="task" id="task" aria-live="polite"></div>
+
+  <div class="row2 r1s" style="margin-top:0">
+   <div class="panel" id="leftP">
+    <h4><span>Labelled dataset · 100 messages</span><span class="mono" id="dsN"></span></h4>
+    <div id="ctl1">
+     <div class="bar1"><span class="gnav"><button type="button" id="kp" aria-label="Previous split">◀</button><span id="kl" aria-live="polite"></span><button type="button" id="kn" aria-label="Next split">▶</button></span></div>
+    </div>
+    <div id="ctl2" hidden>
+     <p class="cap" style="margin:0 0 6px">Split 1 is used, so the 20 test messages are the same as in Run 1. Choose how many training messages the model may learn from (the 40 : 60 mix of spam and not spam is kept).</p>
+     <div class="sel" id="nSel" role="group" aria-label="Number of training messages"></div>
+    </div>
+    <div id="ctl3" hidden>
+     <p class="cap" style="margin:0 0 6px">Split 1 again, all 80 training messages. A careless labeller has given some of them the <b>wrong</b> label. The test labels stay correct.</p>
+     <label class="fld"><span><b>Investigate:</b> wrong labels in the training data = <span class="axv" id="fv">0</span> %</span><input type="range" id="fS" min="0" max="40" step="10" value="0" aria-label="Investigate: percentage of training messages with the wrong label"></label>
+     <div class="nudge" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 8px" id="fN"><button type="button" data-d="-10">− 10 %</button><button type="button" data-d="10">+ 10 %</button></div>
+    </div>
+    <div class="splitbar" id="sbar" aria-hidden="true"></div>
+    <p class="cap" id="splitT" style="margin:0 0 6px" aria-live="polite"></p>
+    <p class="swp">↕ scroll the list of messages</p>
+    <div class="ds" id="ds" tabindex="0" role="region" aria-label="Labelled dataset"></div>
+    <div class="tools"><button class="btn gold" type="button" id="trainB">▶ Train &amp; test</button></div>
+    <div class="msg" id="msgT" aria-live="polite"></div>
+    <div id="wbox" hidden><h4 style="margin-top:12px"><span>What the model learnt</span></h4><p class="cap" style="margin:0">Words that appear much more often in one class of the training messages (count in spam · count in not spam):</p><div class="wb" id="wb"></div></div>
+   </div>
+   <div class="panel">
+    <h4><span>Test inbox · 20 messages it has never seen</span><span class="mono" id="tstat"></span></h4>
+    <div class="legend2"><span><span class="lab0 s">SPAM</span> / <span class="lab0 h">NOT SPAM</span> correct label</span><span><span class="fo" style="font:800 12px Inter,sans-serif;background:#e7e2d3;color:#2c2c2c;border-radius:6px;padding:3px 6px">→ Spam folder</span> / <span style="font:800 12px Inter,sans-serif;background:#e7e2d3;color:#2c2c2c;border-radius:6px;padding:3px 6px">→ Inbox</span> model’s decision</span><span><b style="color:#7fe0b8">✓</b> right · <b style="color:#ffab9e">✗</b> wrong · tap a message for the word evidence</span></div>
+    <div class="inbox" id="inbox" role="list" aria-label="Test messages with the model's decisions"></div>
+    <div id="rd1">
+     <div class="cnt4">
+      <label class="fld"><span>TP · spam → spam folder</span><input id="cTP" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span>FN · spam → inbox</span><input id="cFN" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span>FP · not spam → spam folder</span><input id="cFP" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span>TN · not spam → inbox</span><input id="cTN" inputmode="numeric" autocomplete="off"></label>
+     </div>
+     <div class="tools"><button class="btn gold" type="button" id="rec1">＋ Record run</button></div>
+    </div>
+    <div class="rd1" id="rd2" hidden><label class="fld"><span>Correct decisions (count the ✓), out of 20</span><input id="cC" inputmode="numeric" autocomplete="off"></label><button class="btn gold" type="button" id="rec2">＋ Record</button></div>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+   </div>
+  </div>
+  <div class="tools" style="border-top:1px solid #22324a;padding-top:8px">
+   <label class="sw"><input type="checkbox" id="help"> Show readings (helper)</label><span style="flex:1"></span>
+   <button class="btn ghost" id="csv" type="button">⬇ messages.csv</button><button class="btn ghost" id="newD" type="button">↺ New dataset</button>
+  </div>
+  <details class="dd"><summary>🐍 The same experiment in Python (pandas + scikit-learn)</summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Download messages.csv (it marks the train and test messages of the split now shown in Step 1), keep it in the same folder and run the code in Python 3 with pandas and scikit-learn. It trains the same kind of model with the same settings, so it gives the same counts.</p><pre class="code" id="py"></pre></div></details>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · Three runs <span class="pill" id="n1">0 / 3</span></h2>
+  <p class="lead">One row for each split. Total = TP + FN + FP + TN. Accuracy (%) = (TP + TN) ÷ total × 100. One message out of 20 changes the accuracy by 5 percentage points.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t1"><thead><tr><th>Run</th><th>Split<br>no.</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th><th>Total</th><th>Correct<br>(TP + TN)</th><th>Accuracy<br>(%)</th><th>Status</th><th></th></tr></thead><tbody id="tb1"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk1" type="button">✓ Check my table</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
+  <ul class="fb" id="fb1" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 2 · How much data? <span class="pill" id="n2">0 / 4</span></h2>
+  <p class="lead">Split 1, the same 20 test messages each time. Record all four sizes.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t2"><thead><tr><th>S. No.</th><th>Training<br>messages</th><th>Correct<br>(of 20)</th><th>Accuracy<br>(%)</th><th>Status</th><th></th></tr></thead><tbody id="tb2"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk2" type="button">✓ Check my table</button></div>
+  <ul class="fb" id="fb2" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 3 · Investigate: wrong labels <span class="pill" id="n3">0 / 3</span></h2>
+  <p class="lead">Split 1, all 80 training messages. Record at least three levels, including 0 % and 40 %.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t3"><thead><tr><th>S. No.</th><th>Wrong labels<br>in training (%)</th><th>Correct<br>(of 20)</th><th>Accuracy<br>(%)</th><th>Status</th><th></th></tr></thead><tbody id="tb3"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk3" type="button">✓ Check my table</button></div>
+  <ul class="fb" id="fb3" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">These are drawn from <b>your</b> correct readings.</p>
+  <div class="graphs g2">
+   <figure><canvas id="g1" role="img" aria-label="Learning curve: test accuracy against the number of training messages"></canvas><figcaption><b>Learning curve.</b> Test accuracy against the number of labelled training messages (split 1). The dashed line is 60 %: what a “model” gets by always answering Not spam, since 12 of the 20 test messages are not spam.</figcaption></figure>
+   <figure><canvas id="g2" role="img" aria-label="Test accuracy against the percentage of wrong labels in the training data"></canvas><figcaption><b>Investigate.</b> Test accuracy against the percentage of training messages with the wrong label (split 1, 80 training messages).</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result" id="resG"></div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the long-run accuracy</button></div>
+  <div class="note" id="err" aria-live="polite" style="margin-top:8px"></div>
+  <p class="note" style="margin-top:10px">Least count: one test message in 20 = 5 percentage points. The uncertainty is half the spread of your runs (largest − smallest accuracy, ÷ 2), and never less than the least count. A model’s accuracy is a range, not one lucky number.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your results show. These questions use <b>your</b> tables.</p>
+  <div id="exBody" aria-live="polite"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <h3>Aim</h3>
+  <p>To train a supervised learning model (a spam filter) on labelled messages, to test it on messages it has not seen, to find its accuracy from the confusion matrix over repeated train–test splits, and to study how the amount of training data and wrong labels affect it.</p>
+  <h3>Apparatus / requirements</h3>
+  <p>A computer or phone with a browser; the dataset messages.csv (100 short messages, each labelled spam or not spam: 40 spam and 60 not spam); a word-count classifier (Naive Bayes) that is trained on this page; the practical file. To repeat it in Python: Python 3 with pandas and scikit-learn.</p>
+  <h3>Theory</h3>
+  <p><b>Supervised learning</b> is a way of training an AI model with <b>labelled data</b>: every training example comes with the correct answer, called its <b>label</b>, given by a person. The model finds the link between the input (here, the words of a message) and the label, and then predicts the label of new inputs. When the label is a category (spam or not spam) the task is <b>classification</b>; when it is a number (a house price) the task is <b>regression</b>. In <b>unsupervised learning</b> there are no labels and the model finds groups by itself; in <b>reinforcement learning</b> it learns from rewards.</p>
+  <p><b>Training and testing data.</b> The labelled data is split into a training set (here 80 messages) and a testing set (20 messages). The model learns only from the training set. The testing set checks how well it works on messages it has never seen. Testing on the training messages gives a score that is too good: this model gets all or nearly all of its own training messages right (the bench shows the count after each training), but fewer of the test messages.</p>
+  <p><b>Confusion matrix.</b> Spam is the positive class.</p>
+  <div class="ttbl"><table><tr><th></th><th>Model: spam (spam folder)</th><th>Model: not spam (inbox)</th></tr><tr><th>Label: spam</th><td>True Positive (TP)</td><td>False Negative (FN): spam reaches the inbox</td></tr><tr><th>Label: not spam</th><td>False Positive (FP): a good message is hidden in spam</td><td>True Negative (TN)</td></tr></table></div>
+  <p class="eq">Accuracy (%) = (TP + TN) ÷ (TP + TN + FP + FN) × 100</p>
+  <p><b>Repeated runs.</b> Which messages land in the test set is decided at random, so the accuracy changes a little from one split to another. A fair report repeats the run on at least three splits and gives mean ± uncertainty, where the uncertainty is half the spread, and not less than 5 percentage points (one message in 20).</p>
+  <p class="eq">result = mean accuracy ± ½ (highest − lowest)</p>
+  <p><b>How this model decides</b> <span class="enr">Enrichment – not assessed</span>. It is a <b>Naive Bayes</b> word-count model. While training it counts how often each word (2 or more letters, ignoring capitals; numbers and symbols are left out) appears in the spam and in the not-spam training messages. For a new message it starts from the share of each class in the training set and adds the evidence of every word it knows: ln[(count of the word in the class + 1) ÷ (total words in the class + number of different words)]. The class with the larger total wins; a tie goes to Not spam. Words it never saw in training are ignored. This is the same as MultinomialNB(alpha = 1) in scikit-learn.</p>
+  <div class="two"><div>
+  <h3>Procedure</h3>
+  <ol>
+   <li>Look at the labelled dataset. Note that 20 messages (8 spam and 12 not spam) are set aside as the test set.</li>
+   <li>Press Train &amp; test. The model learns from the 80 training messages only and then sorts the 20 test messages.</li>
+   <li>For each test message compare the correct label with the model’s folder. Count TP, FN, FP and TN and record the run.</li>
+   <li>Go to the next split with ▶ and repeat, so that you have at least three runs.</li>
+   <li>In Step 2, train on 10, 20, 40 and 80 messages of split 1. Each time count the correct decisions (✓) and record them.</li>
+   <li>In Step 3, use the control “Investigate” to give 0 %, then more, up to 40 % of the training messages the wrong label. Train, count and record each time.</li>
+   <li>Check each table, study the graphs and write the result as mean ± uncertainty.</li>
+  </ol></div><div>
+  <h3>Precautions</h3>
+  <ul>
+   <li>Never let the model see the test messages while it is training.</li>
+   <li>Keep spam as the positive class all through, so that FP and FN keep their meaning.</li>
+   <li>Compare training sizes and wrong labels on the same test messages (split 1).</li>
+   <li>Change only one thing at a time.</li>
+   <li>Repeat on at least three splits before you report the accuracy.</li>
+   <li>Count each message once; check that the four counts add up to 20.</li>
+  </ul>
+  <h3>Sources of error / limitations</h3>
+  <ul>
+   <li>Only 20 test messages, so one message changes the accuracy by 5 points and the result jumps from split to split.</li>
+   <li>Messages can be miscounted, or an FP and an FN mixed up.</li>
+   <li>The dataset is small (100 messages) and made up; real messages are far more varied.</li>
+   <li>The model looks only at single words. It ignores word order, meaning, the sender and links, and words it never saw in training.</li>
+   <li>Spammers change their words, so a real filter must keep learning from new labelled messages.</li>
+  </ul></div></div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask in this practical. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../chapters/ml-concepts-10.html">📘 Machine learning concepts · Class 10</a></li>
+   <li><a href="../../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-train-test.html">🔬 Train–test split lab</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-confusion-matrix.html">🔬 Confusion matrix lab</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+/* ───────── 150 made-up messages [text, label] (1 = spam). Each session uses a hidden 100 of them: 40 spam + 60 not spam ───────── */
+var MSG=[["Congratulations! Your mobile number has won a cash prize of Rs 25 lakh in our lucky draw. Call now to claim your prize.",1],["URGENT: Your bank account will be blocked today. Update your KYC now by clicking this link.",1],["You have been selected for a free smartphone. Pay only Rs 99 delivery charge. Click the link to claim.",1],["Earn Rs 5000 daily from home. No experience needed. Join our chat group now.",1],["Dear customer, your electricity connection will be cut tonight at 9:30 pm. Call this officer immediately.",1],["Get a personal loan of Rs 5 lakh in 10 minutes. No documents required. Apply now, limited offer.",1],["Winner! You have won a free holiday trip to Goa for two. Reply YES to claim before midnight.",1],["Your parcel is on hold due to unpaid customs fee. Pay Rs 49 now at this link to release it.",1],["Hi, it is me, your old classmate. I lost my wallet at the station, please send Rs 2000 to this number and I will return it tomorrow.",1],["You are pre-approved for a credit card with zero fee. Click to activate your card now.",1],["Your number won the lucky draw. Send your bank details and Aadhaar number to receive the prize money.",1],["Work from home and earn Rs 30000 a month by liking videos. Register today, seats are limited.",1],["Last chance! Claim your free recharge of Rs 500. Click the link and enter your UPI PIN.",1],["Dear user, your account shows a suspicious login. Verify your password at this link now or it will be closed.",1],["Mummy, my phone fell in water and this is my new number. Please send the tuition fees here today.",1],["Get guaranteed full marks in board exams with our secret paper. Pay now to get the leaked paper.",1],["Congratulations, you are selected for a government job without exam. Pay the registration fee of Rs 2000 today.",1],["Free gift voucher worth Rs 10000 is waiting for you. Claim now before it expires.",1],["Your SIM card will be blocked in 24 hours. Call customer care immediately to avoid disconnection.",1],["Double your money in 30 days. Invest Rs 1000 and get Rs 2000 guaranteed. Join now.",1],["You have a pending cashback of Rs 750. Click the link to receive it in your account.",1],["Hello dear, I saw your photo and want to be your friend. Please reply and tell me about yourself.",1],["Dear winner, claim your prize car by paying the tax amount. Call our manager now.",1],["Instant loan approved! Click the link, download the app and get money in your account in 5 minutes.",1],["Your income tax refund of Rs 15490 is approved. Submit your card details at this link to receive it.",1],["Limited time offer: get a free laptop for students. Register now with your bank details.",1],["Act now! Your gas subsidy is pending. Click here and update your details today.",1],["Thank you for your order of a gold chain. If you did not place this order, call us now to cancel it.",1],["Your friend has sent you a gift. Open the link and enter the OTP to receive it.",1],["Hi, we met at the wedding last week. Save my number and message me on this chat.",1],["Your account has been credited with reward points worth Rs 4000. Redeem today at the link before they expire.",1],["Selected! You can be our next brand ambassador. Pay Rs 500 for your portfolio photo shoot.",1],["Final notice: your vehicle challan is unpaid. Pay immediately at this link to avoid a court case.",1],["Get free followers on your profile. Click the link and log in with your password.",1],["Congratulations on being chosen for our scholarship of Rs 50000. Pay the processing fee to claim it.",1],["Dear customer, your debit card is blocked. Share the OTP sent to you to unblock it.",1],["Your uncle asked me to send you this. Open the attachment to see the family photos.",1],["You won a free Diwali hamper. Reply with your address and pay the delivery charge.",1],["Part time job offer: earn Rs 800 per hour. Message us now to start today.",1],["Your mobile has a virus! Download this cleaner app now to protect your data.",1],["Hi beta, I will be late from office today. Please heat the dal and eat dinner.",0],["Your OTP for login is 4821. Do not share it with anyone.",0],["Reminder: parent teacher meeting on Saturday at 10 am in the school hall.",0],["Are you coming for cricket practice in the evening? Bring your bat.",0],["Maths tuition is cancelled today. Sir will take an extra class on Sunday.",0],["Your train ticket is confirmed. Coach B2, seat 34. Have a safe journey.",0],["Can you send me the physics notes for chapter 3? I missed the class.",0],["Happy birthday! Have a wonderful day and a great year ahead.",0],["Rs 250 paid to Sharma General Store by UPI. Your balance is updated.",0],["The school bus will reach 15 minutes late today because of the rain.",0],["Congratulations on your result! We are so proud of you. Sweets at home tonight.",0],["Please call me when you are free. I need to talk about the project.",0],["Your electricity bill of Rs 1240 is due on 15 March. You can pay at the office.",0],["Do not forget to bring your lab coat for the chemistry practical tomorrow.",0],["Mummy says buy milk and bread on your way home.",0],["The library has new books for the board exams. Come and see them in the break.",0],["Meeting moved to 4 pm. Same room. Please inform the others.",0],["Thank you for the lovely gift. The book is very nice.",0],["Prize distribution on Friday. You have won first prize in the quiz, so come in school uniform.",0],["Your order has been delivered. We hope you like it.",0],["Are we going to the temple on Sunday morning?",0],["I reached home safely. Thanks for dropping me at the station.",0],["Sports day practice starts at 7 am tomorrow. Wear your house T-shirt.",0],["Free health check-up camp at the community hall on Sunday, organised by our society.",0],["Can you lend me your geometry box tomorrow? Mine is lost.",0],["Your appointment with the doctor is confirmed for Tuesday at 11 am.",0],["We are ordering pizza tonight. Which one do you want?",0],["Teacher said the science project must be submitted by Monday.",0],["Good luck for your exam tomorrow! Sleep early and stay calm.",0],["Grandma has arrived. Come home early to meet her.",0],["The water supply will be off from 10 am to 2 pm today for repair work.",0],["Did you watch the match last night? What a finish!",0],["Please share the photos from the picnic on our class group.",0],["Your library book is due for return on Thursday.",0],["The English class test is shifted to Wednesday.",0],["Call me back, it is about tomorrow's trip.",0],["Papa will pick you up from coaching at 8 pm.",0],["Thanks for helping me with the homework today.",0],["Your gas cylinder booking is confirmed. Delivery is expected in 2 days.",0],["Hurry up, the movie starts in 20 minutes! We are waiting at the gate.",0],["School will remain closed tomorrow due to heavy rain.",0],["Your admit card is ready. Collect the printed copy from the school office.",0],["Let us revise chemistry together at my house after school.",0],["The annual day rehearsal is at 3 pm in the auditorium.",0],["Please bring two passport size photos for the scholarship form.",0],["Auntie is asking if you can come for dinner on Saturday.",0],["Rs 500 received from Riya by UPI.",0],["Our team won the match! Final score 152 for 4.",0],["I have kept your lunch box in the fridge.",0],["Your password was changed. If this was not you, please visit your bank branch.",0],["Report cards will be given after the parent teacher meeting.",0],["Can we meet at the park at 6? I have the badminton racket.",0],["Your phone bill for this month is Rs 399. Thank you for paying on time.",0],["Remember to water the plants while we are away.",0],["The new timetable is pasted on the notice board.",0],["Wishing you and your family a very happy Diwali!",0],["Send me the link for the online class, I cannot find it.",0],["The doctor said rest for two days and drink plenty of water.",0],["We have a group study session today at 5 pm in the library.",0],["School canteen offer: samosa and juice for Rs 30 this week.",0],["You have won Rs 10 lakh in the mobile lucky draw. Call now to claim the cash prize.",1],["Your bank KYC has expired. Click the link today or your account will be blocked.",1],["Congratulations! You are selected for a free scooter. Pay the delivery charge now.",1],["Earn Rs 2000 daily by sharing posts. Join our group now, limited seats.",1],["Your debit card will be blocked tonight. Call our officer and share the OTP.",1],["Get an instant loan without documents. Apply now and get money in 10 minutes.",1],["Sir, this is the school office. Your son is unwell, please send Rs 3000 for his medicine at once.",1],["Your courier is on hold. Pay Rs 25 now at this link to release it.",1],["Dear parent, your child is selected for a national talent award. Send the entry fee today to confirm the seat.",1],["Dear customer, you have a pending reward of Rs 3000. Redeem it now at the link.",1],["Good morning! Here is a nice video of the sunrise. Forward it to ten friends or you will have bad luck.",1],["Free recharge of Rs 299 for you. Click the link and enter your UPI PIN to claim.",1],["Your account will be closed. Verify your password now at this link.",1],["Hey, is this your photo? Everyone is sharing it, have a look.",1],["Your electricity bill is unpaid and the power will be cut tonight. Call this number immediately.",1],["Invest Rs 500 today and get Rs 5000 in one week. Guaranteed returns, join now.",1],["Congratulations on your new job! Your joining kit will be sent after you deposit Rs 1500.",1],["Your refund is approved. Send your card details to receive the money in your account.",1],["Limited offer: free tablet for every student. Register now with your bank details.",1],["Your neighbour asked me to give you this number. Please call back, it is important.",1],["Please pick up your sister from her dance class at 6 pm.",0],["Your OTP to log in to the school portal is 7314. Do not share it.",0],["The chemistry practical exam is on Monday. Bring your practical file.",0],["Shall we play football after school today?",0],["Physics tuition is shifted to 5 pm today.",0],["Your bus ticket to Jaipur is confirmed. Seat 12, have a safe journey.",0],["Can you share the maths homework? I could not note it down.",0],["Many happy returns of the day! Enjoy your birthday.",0],["Rs 120 paid to Gupta Dairy by UPI.",0],["The van will come early tomorrow because of the school trip.",0],["Congratulations on winning the debate competition! Very proud of you.",0],["Call me when you reach the station.",0],["Your water bill of Rs 410 is due next week.",0],["Do not forget your sports shoes for practice tomorrow.",0],["Mummy says bring curd on your way back.",0],["The book fair in the school hall starts on Monday.",0],["The class meeting is moved to the computer lab.",0],["Thank you for the birthday wishes, it made my day.",0],["You have won the second prize in the drawing competition. The prize will be given at the assembly.",0],["Your new school uniform is ready at the shop.",0],["We will visit grandma in the village this Sunday.",0],["I reached the hostel safely. Will call tonight.",0],["Free yoga class for children in the park every Sunday morning, organised by our society.",0],["Please return my science notebook tomorrow.",0],["Your vaccination appointment is confirmed for Friday at 10 am.",0],["Dinner is ready, come down quickly.",0],["Revision test of social science is on Thursday.",0],["Good luck for the match today! Play well.",0],["Hurry, the school bus is already at the gate!",0],["Send me the link of the class group, I am not in it.",0]];
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){for(var i=arr.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t}return arr}
+function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+function tok(t){return t.toLowerCase().match(/[a-z]{2,}/g)||[]}
+/* the dataset of this session */
+function load(seed){var r=rng(seed),sp=[],hm=[];MSG.forEach(function(m,i){(m[1]?sp:hm).push(i)});shuffle(sp,r);shuffle(hm,r);
+ var ids=shuffle(sp.slice(0,40).concat(hm.slice(0,60)),r);
+ return {seed:seed,ds:ids.map(function(i,j){return {id:j+1,t:MSG[i][0],y:MSG[i][1]}}),spl:{},mem:{}}}
+/* stratified 80 : 20 split no. k: 8 spam + 12 not spam are held back for testing */
+function split(D,k){if(D.spl[k])return D.spl[k];var r=rng(D.seed*31+k*7919+5),sp=[],hm=[];D.ds.forEach(function(m,i){(m.y?sp:hm).push(i)});shuffle(sp,r);shuffle(hm,r);
+ var o={k:k,test:shuffle(sp.slice(0,8).concat(hm.slice(0,12)),r),trS:sp.slice(8),trH:hm.slice(12)};o.tr=o.trS.concat(o.trH);o.inT={};o.test.forEach(function(i){o.inT[i]=1});return D.spl[k]=o}
+function subset(o,n){var a=Math.round(n*0.4);return o.trS.slice(0,a).concat(o.trH.slice(0,n-a))}
+/* careless labeller: f % of the spam and f % of the not-spam training messages get the opposite label (nested: 10 % ⊂ 20 % ⊂ …) */
+function flips(D,o,f){var r=rng(D.seed*31+o.k*7919+77),s=shuffle(o.trS.slice(),r),h=shuffle(o.trH.slice(),r),F={};s.slice(0,Math.round(32*f/100)).concat(h.slice(0,Math.round(48*f/100))).forEach(function(i){F[i]=1});return F}
+/* multinomial Naive Bayes with add-one smoothing (= scikit-learn MultinomialNB(alpha=1), fit_prior=True) */
+function train(D,idx,F){var c=[{},{}],T=[0,0],n=[0,0],V={},nv=0;idx.forEach(function(i){var y=D.ds[i].y;if(F&&F[i])y=1-y;n[y]++;tok(D.ds[i].t).forEach(function(w){c[y][w]=(c[y][w]||0)+1;T[y]++;if(!V[w]){V[w]=1;nv++}})});return {c:c,T:T,n:n,V:V,nv:nv,N:idx.length,idx:idx,F:F||{}}}
+function lp(M,y,w){return Math.log(((M.c[y][w]||0)+1)/(M.T[y]+M.nv))}
+function ev(M,t){var s=[Math.log(M.n[0]/M.N),Math.log(M.n[1]/M.N)];tok(t).forEach(function(w){if(!M.V[w])return;s[0]+=lp(M,0,w);s[1]+=lp(M,1,w)});return s}
+function pred(M,t){var s=ev(M,t);return s[1]>s[0]?1:0}
+/* the three set-ups of the bench */
+function model(D,mode,v){var key=mode+':'+v;if(D.mem[key])return D.mem[key];var o,M;
+ if(mode==='k'){o=split(D,v);M=train(D,o.tr)}else if(mode==='n'){o=split(D,1);M=train(D,subset(o,v))}else{o=split(D,1);M=train(D,o.tr,flips(D,o,v))}
+ M.o=o;M.res=o.test.map(function(i){return {i:i,y:D.ds[i].y,p:pred(M,D.ds[i].t)}});
+ var m={tp:0,fn:0,fp:0,tn:0};M.res.forEach(function(q){if(q.y)q.p?m.tp++:m.fn++;else q.p?m.fp++:m.tn++});m.c=m.tp+m.tn;M.cm=m;
+ M.self=M.idx.filter(function(i){var y=D.ds[i].y;if(M.F[i])y=1-y;return pred(M,D.ds[i].t)===y}).length;return D.mem[key]=M}
+function longRun(D,n){var s=0;for(var k=1;k<=n;k++){s+=model(D,'k',k).cm.c/20*100;}return s/n}
+function goodSeed(){for(var t=0;t<400;t++){var s=1+Math.floor(Math.random()*899999),D=load(s),a=model(D,'k',1).cm.c,b=model(D,'k',2).cm.c,c=model(D,'k',3).cm.c;
+  if(a<16||a>19)continue;if(model(D,'n',10).cm.c>a-2)continue;if(model(D,'f',40).cm.c>a-3)continue;if(a===b&&b===c)continue;return s}
+ return 424242}
+
+/* ───────── state ───────── */
+var KEY='cbse-lab-supervised-l2';
+function fresh(seed){return {seed:seed,step:1,k:1,n:80,f:0,sh:[0,null,null,null],t1:[],t2:[],t3:[],rev:false,chk:[0,0,0],l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}}}
+var S=null;
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.t3&&sv.l2&&sv.sh)S=sv}catch(e){}
+if(!S)S=fresh(goodSeed());
+var D=load(S.seed),LR=null,helper=false,OPEN=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function say(n,t,c){var m=$('msg'+n);m.textContent=t;m.className='msg '+(c||'')}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function whole(t){t=String(t).trim();return /^\d+$/.test(t)?+t:NaN}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function mean(a){return sum(a)/a.length}
+function r1(x){return (x<0?-1:1)*Math.round(Math.abs(x)*10+1e-7)/10}
+function f1(x){return r1(x).toFixed(1)}
+function pc(c){return c*5}
+function gate(n){if(b4count()>=5)return true;say(n,'First finish “Before you start” above the bench: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return false}
+function pl(n,w){return n+' '+w+(n===1?'':'s')}
+
+/* ───────── bench ───────── */
+var NS=[10,20,40,80];
+function mode(){return S.step===1?['k',S.k]:S.step===2?['n',S.n]:['f',S.f]}
+function cur(){var m=mode();return model(D,m[0],m[1])}
+function shown(){var m=mode();return S.sh[S.step]===m[1]}
+function lab(y){return y?'<span class="lab0 s">SPAM</span>':'<span class="lab0 h">NOT SPAM</span>'}
+function kind(q){return q.y?(q.p?'TP':'FN'):(q.p?'FP':'TN')}
+function drawBench(){var M=cur(),o=M.o,st=S.step,used={};M.idx.forEach(function(i){used[i]=1});
+ $('ctl1').hidden=st!==1;$('ctl2').hidden=st!==2;$('ctl3').hidden=st!==3;$('rd1').hidden=st!==1;$('rd2').hidden=st===1;
+ $('kl').textContent='Split '+S.k;$('kp').disabled=S.k<=1;$('kn').disabled=S.k>=20;
+ $('nSel').innerHTML=NS.map(function(n){return '<button type="button" class="chip'+(S.n===n?' on':'')+'" data-n="'+n+'" aria-pressed="'+(S.n===n)+'">'+(S.n===n?'✓ ':'')+n+' messages</button>'}).join('');
+ $('fS').value=S.f;$('fv').textContent=S.f;
+ var nt=M.idx.length,nf=Object.keys(M.F).length;
+ $('sbar').innerHTML='<i style="width:'+nt+'%;background:#e8cc6a">train '+nt+'</i>'+(nt<80?'<i style="width:'+(80-nt)+'%;background:#55657c;color:#fff">unused</i>':'')+'<i style="width:20%;background:#7fb0f0">test 20</i>';
+ $('splitT').innerHTML='Split '+o.k+': the model may learn from <b>'+nt+'</b> messages ('+M.n[1]+' labelled spam, '+M.n[0]+' labelled not spam'+(nf?', of which <b>'+nf+'</b> carry the wrong label':'')+'). <b>20</b> test messages (8 spam, 12 not spam) are hidden from it.';
+ $('ds').innerHTML=D.ds.map(function(m,i){var te=o.inT[i],un=!te&&!used[i],fl=M.F[i],y=fl?1-m.y:m.y;
+  return '<div class="dr'+(te?' te':'')+'"'+(un?' style="opacity:.55"':'')+'><span class="id">#'+m.id+'</span><span>'+lab(y)+(fl?'<span class="tg" style="background:#8a1c12">✎ wrong label</span>':'')+(te?'<span class="tg">TEST 🔒</span>':un?'<span class="tg" style="background:#55657c">not used</span>':'')+'</span><span class="tt">'+esc(m.t)+'</span></div>'}).join('');
+ $('dsN').textContent=D.ds.filter(function(m){return m.y}).length+' spam · '+D.ds.filter(function(m){return !m.y}).length+' not spam';
+ var on=shown();$('wbox').hidden=!on;
+ if(!on){$('inbox').innerHTML='<p class="cap" style="padding:10px">The model has not been trained on this set-up yet. Press <b>▶ Train &amp; test</b>.</p>';$('tstat').textContent='';$('msgT').textContent='';$('msgT').className='msg';return}
+ $('msgT').innerHTML='✓ Trained on '+pl(nt,'message')+' in your browser: '+M.nv+' different words learnt. On its own training messages it gets <b>'+M.self+' of '+nt+'</b> right'+(nf?' (judged against the labels it was given)':'')+'. Now look at the test inbox.';$('msgT').className='msg ok';
+ drawWords(M);
+ $('tstat').textContent=helper?(st===1?'TP '+M.cm.tp+' · FN '+M.cm.fn+' · FP '+M.cm.fp+' · TN '+M.cm.tn:'correct '+M.cm.c+' of 20'):'';
+ $('inbox').innerHTML=M.res.map(function(q){var m=D.ds[q.i],ok=q.y===q.p,op=OPEN===q.i;
+  return '<div class="mc" role="listitem"><span class="mk '+(ok?'y':'n')+'" aria-label="'+(ok?'right':'wrong')+'">'+(ok?'✓':'✗')+'</span><div class="top"><span class="id">#'+m.id+'</span>'+lab(q.y)+'<span class="fo">'+(q.p?'→ Spam folder':'→ Inbox')+'</span>'+(helper?'<span class="hl">'+kind(q)+'</span>':'')+'</div><div class="tx">'+esc(m.t)+'</div>'+
+   '<button type="button" class="whyb" data-i="'+q.i+'" aria-expanded="'+op+'">'+(op?'▾ Hide word evidence':'▸ Word evidence')+'</button>'+(op?slip(M,m):'')+'</div>'}).join('')}
+function drawWords(M){function top(y){var a=Object.keys(M.V).filter(function(w){return (M.c[y][w]||0)>=2}).map(function(w){return [w,lp(M,y,w)-lp(M,1-y,w),M.c[1][w]||0,M.c[0][w]||0]}).sort(function(p,q){return q[1]-p[1]||(q[y?2:3]-p[y?2:3])||(p[0]<q[0]?-1:1)}).slice(0,7);return a.map(function(x){return esc(x[0])+' '+x[2]+' · '+x[3]}).join('<br>')||'—'}
+ $('wb').innerHTML='<div><h5>Spam words</h5><p>'+top(1)+'</p></div><div><h5>Not-spam words</h5><p>'+top(0)+'</p></div>'}
+function slip(M,m){var seen={},w=tok(m.t),rows='',s=ev(M,m.t),pr=Math.log(M.n[1]/M.n[0]);
+ w.forEach(function(x){if(!M.V[x]){seen[x]=seen[x]||{u:1,k:0};seen[x].k++;return}seen[x]=seen[x]||{k:0};seen[x].k++});
+ Object.keys(seen).forEach(function(x){var q=seen[x];if(q.u)return;var e=lp(M,1,x)-lp(M,0,x);rows+='<tr><td>'+esc(x)+(q.k>1?' ×'+q.k:'')+'</td><td>'+(M.c[1][x]||0)+'</td><td>'+(M.c[0][x]||0)+'</td><td class="'+(e>0?'p':'q')+'">'+(e>0?'+':'−')+Math.abs(e*q.k).toFixed(2)+'</td></tr>'});
+ var un=Object.keys(seen).filter(function(x){return seen[x].u}),d=s[1]-s[0];
+ return '<div class="slip2"><table><tr><th>Word</th><th>in spam</th><th>in not spam</th><th>evidence</th></tr>'+rows+'</table>'+(un.length?'<p>Never seen in training, ignored: '+un.map(esc).join(', ')+'</p>':'')+'<p>Start (share of spam in training): '+(pr>=0?'+':'−')+Math.abs(pr).toFixed(2)+'. Total: <b>'+(d>0?'+':'−')+Math.abs(d).toFixed(2)+'</b> → '+(d>0?'more than 0, so <span class="p">spam folder</span>':'0 or less, so <span class="q">inbox</span>')+'. + means the word points to spam.</p></div>'}
+$('inbox').addEventListener('click',function(e){var b=e.target.closest('.whyb');if(!b)return;var i=+b.dataset.i;OPEN=OPEN===i?null:i;drawBench();var f=$('inbox').querySelector('.whyb[data-i="'+i+'"]');if(f)f.focus({preventScroll:true})});
+$('trainB').onclick=function(){var m=mode();S.sh[S.step]=m[1];OPEN=null;save();drawBench();if(window.innerWidth<=820)$('inbox').scrollIntoView({behavior:'smooth',block:'start'})};
+function setK(d){S.k=clamp(S.k+d,1,20);OPEN=null;['cTP','cFN','cFP','cTN'].forEach(function(i){$(i).value=''});save();drawBench();say(1,'');$('py').textContent=pyCode()}
+$('kp').onclick=function(){setK(-1)};$('kn').onclick=function(){setK(1)};
+$('nSel').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.n=+b.dataset.n;OPEN=null;$('cC').value='';save();drawBench();say(1,'');var f=$('nSel').querySelector('[data-n="'+S.n+'"]');if(f)f.focus({preventScroll:true})});
+function setF(v){S.f=clamp(Math.round(v/10)*10,0,40);OPEN=null;$('cC').value='';save();drawBench();say(1,'')}
+$('fS').addEventListener('input',function(){setF(+this.value)});$('fN').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setF(S.f+ +b.dataset.d)});
+
+$('rec1').onclick=function(){if(!gate(1))return;if(!shown()){say(1,'Press ▶ Train & test first, then count the test inbox.','bad');return}
+ var v=['cTP','cFN','cFP','cTN'].map(function(i){return whole($(i).value)});
+ if(v.some(function(x){return isNaN(x)||x>20})){say(1,'Type four whole numbers from 0 to 20: TP, FN, FP and TN.','bad');return}
+ if(S.t1.some(function(r){return r.k===S.k})){say(1,'Split '+S.k+' is already in Table 1. Go to another split with ▶, or delete that row first.','bad');return}
+ if(S.t1.length>=6){say(1,'Six runs are enough. Delete one to add another.','bad');return}
+ S.t1.push({k:S.k,tp:v[0],fn:v[1],fp:v[2],tn:v[3]});S.chk[0]=0;['cTP','cFN','cFP','cTN'].forEach(function(i){$(i).value=''});save();renderT1();after();
+ say(1,'Run recorded for split '+S.k+'. '+(S.t1.length<3?'Now go to the next split with ▶, train and count again.':'You have '+S.t1.length+' runs: press “Check my table”, then go to Step 2.'),'ok')};
+$('rec2').onclick=function(){if(!gate(1))return;if(!shown()){say(1,'Press ▶ Train & test first, then count the ✓ marks.','bad');return}
+ var v=whole($('cC').value);if(isNaN(v)||v>20){say(1,'Count the ✓ marks and type a whole number from 0 to 20.','bad');return}
+ if(S.step===2){if(S.t2.some(function(r){return r.n===S.n})){say(1,S.n+' training messages is already in Table 2. Choose another size.','bad');return}
+  S.t2.push({n:S.n,v:v});S.t2.sort(function(a,b){return a.n-b.n});S.chk[1]=0;$('cC').value='';save();renderT2();after();say(1,'Recorded for '+S.n+' training messages. '+(S.t2.length<4?'Choose another size and train again.':'All four sizes recorded: check Table 2.'),'ok')}
+ else{if(S.t3.some(function(r){return r.f===S.f})){say(1,S.f+' % wrong labels is already in Table 3. Move the Investigate control.','bad');return}
+  S.t3.push({f:S.f,v:v});S.t3.sort(function(a,b){return a.f-b.f});S.chk[2]=0;$('cC').value='';save();renderT3();after();say(1,'Recorded for '+S.f+' % wrong labels. Move the control, train and count again.','ok')}};
+
+/* ───────── tables and checks ───────── */
+var CN={tp:['TP','spam messages (red label) that went to the spam folder'],fn:['FN','spam messages (red label) that went to the inbox'],fp:['FP','not-spam messages (green label) that went to the spam folder'],tn:['TN','not-spam messages (green label) that went to the inbox']};
+function bad1(r){var t=model(D,'k',r.k).cm,o=[],tot=r.tp+r.fn+r.fp+r.tn;
+ if(tot!==20){o.push('the four counts add up to '+tot+', but there are 20 test messages');return o}
+ if(r.fn===t.fp&&r.fp===t.fn&&r.tp===t.tp&&r.tn===t.tn&&t.fn!==t.fp){o.push('FN and FP are swapped. FN is a real spam that reached the inbox; FP is a good message that was sent to the spam folder');return o}
+ if(r.tp+r.fn!==8){o.push('TP + FN must be 8, because the test set holds 8 real spam messages (and FP + TN must be 12)');return o}
+ ['tp','fn','fp','tn'].forEach(function(c){if(r[c]!==t[c])o.push(CN[c][0]+' is not right: count again the '+CN[c][1])});return o}
+function good1(){return S.t1.filter(function(r){return !bad1(r).length})}
+function st1(){var g=good1();if(g.length<3)return null;var v=g.map(function(r){return pc(r.tp+r.tn)}),lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);return {v:v,m:mean(v),lo:lo,hi:hi,u:Math.max(5,(hi-lo)/2),n:v.length}}
+function ok1(){return good1().length>=3}
+function fb(id,a){$(id).innerHTML=a.map(function(t){return '<li>'+t+'</li>'}).join('')}
+function del(i,t){return '<td><button class="del" type="button" data-i="'+i+'" aria-label="Delete '+t+' '+(i+1)+'">✕</button></td>'}
+function stat(c,b){return c?(b?'<td class="mark" style="color:var(--red)">✗ recount</td>':'<td class="mark" style="color:var(--green)">✓ correct</td>'):'<td class="note">not checked</td>'}
+function renderT1(){var c=S.chk[0];$('n1').textContent=S.t1.length+' / 3';
+ $('tb1').innerHTML=S.t1.length?S.t1.map(function(r,i){var b=bad1(r).length,tot=r.tp+r.fn+r.fp+r.tn;return '<tr'+(c&&b?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">'+r.k+'</td><td class="n">'+r.tp+'</td><td class="n">'+r.fn+'</td><td class="n">'+r.fp+'</td><td class="n">'+r.tn+'</td><td class="n">'+tot+'</td><td class="n">'+(r.tp+r.tn)+'</td><td class="n">'+(tot?f1((r.tp+r.tn)/tot*100):'—')+'</td>'+stat(c,b)+del(i,'run')+'</tr>'}).join(''):'<tr><td colspan="11" class="note">No runs yet. Train, count the test inbox and press “＋ Record run”.</td></tr>'}
+$('tb1').addEventListener('click',function(e){var b=e.target.closest('.del');if(b){S.t1.splice(+b.dataset.i,1);save();renderT1();after()}});
+$('chk1').onclick=function(){S.chk[0]=1;save();var a=[];S.t1.forEach(function(r,i){var m=bad1(r);if(m.length)a.push('✗ Run '+(i+1)+' (split '+r.k+'): '+m.join('; ')+'. Delete the row, go back to split '+r.k+' and count again.')});
+ var n=good1().length;if(n<3)a.push('You need at least 3 correct runs on different splits (now '+n+').');
+ if(!a.length){var s=st1();a.push('✓ All runs are correct. Accuracy: '+s.v.join(' %, ')+' %. Now go to Step 2.')}renderT1();after();fb('fb1',a)};
+
+function bad2(r){var t=model(D,'n',r.n).cm.c;return r.v===t?'':r.v===20-t?'you counted the ✗ (wrong) decisions; count the ✓ marks':'recount the ✓ marks for '+r.n+' training messages'}
+function good2(){return S.t2.filter(function(r){return !bad2(r)})}
+function ok2(){var g=good2();return NS.every(function(n){return g.some(function(r){return r.n===n})})}
+function acc2(r){return f1(r.v/20*100)}
+function renderT2(){var c=S.chk[1];$('n2').textContent=S.t2.length+' / 4';
+ $('tb2').innerHTML=S.t2.length?S.t2.map(function(r,i){var b=bad2(r);return '<tr'+(c&&b?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.v+'</td><td class="n">'+acc2(r)+'</td>'+stat(c,b)+del(i,'row')+'</tr>'}).join(''):'<tr><td colspan="6" class="note">No rows yet. In Step 2, choose a size, train and count the ✓.</td></tr>'}
+$('tb2').addEventListener('click',function(e){var b=e.target.closest('.del');if(b){S.t2.splice(+b.dataset.i,1);save();renderT2();after()}});
+$('chk2').onclick=function(){S.chk[1]=1;save();var a=[];S.t2.forEach(function(r,i){var m=bad2(r);if(m)a.push('✗ Row '+(i+1)+' ('+r.n+' messages): '+m+'.')});
+ NS.forEach(function(n){if(!good2().some(function(r){return r.n===n}))a.push('Record a correct row for '+n+' training messages.')});
+ if(!a.length)a.push('✓ All four rows are correct. Look at the learning curve below, then try Step 3.');renderT2();after();fb('fb2',a)};
+
+function bad3(r){var t=model(D,'f',r.f).cm.c;return r.v===t?'':r.v===20-t?'you counted the ✗ (wrong) decisions; count the ✓ marks':'recount the ✓ marks for '+r.f+' % wrong labels'}
+function good3(){return S.t3.filter(function(r){return !bad3(r)})}
+function tried(){var g=good3();return g.length>=3&&g.some(function(r){return r.f===0})&&g.some(function(r){return r.f===40})}
+function renderT3(){var c=S.chk[2];$('n3').textContent=S.t3.length+' / 3';
+ $('tb3').innerHTML=S.t3.length?S.t3.map(function(r,i){var b=bad3(r);return '<tr'+(c&&b?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">'+r.f+'</td><td class="n">'+r.v+'</td><td class="n">'+acc2(r)+'</td>'+stat(c,b)+del(i,'row')+'</tr>'}).join(''):'<tr><td colspan="6" class="note">No rows yet. In Step 3, move the Investigate control, train and count the ✓.</td></tr>'}
+$('tb3').addEventListener('click',function(e){var b=e.target.closest('.del');if(b){S.t3.splice(+b.dataset.i,1);save();renderT3();after()}});
+$('chk3').onclick=function(){S.chk[2]=1;save();var a=[];S.t3.forEach(function(r,i){var m=bad3(r);if(m)a.push('✗ Row '+(i+1)+' ('+r.f+' %): '+m+'.')});
+ if(!good3().some(function(r){return r.f===0}))a.push('Record 0 % wrong labels too, to compare with.');if(!good3().some(function(r){return r.f===40}))a.push('Record 40 % wrong labels.');if(good3().length<3)a.push('You need at least 3 correct rows (now '+good3().length+').');
+ if(!a.length)a.push('✓ All rows are correct. Now answer the Investigate question in “Explain with your own data”.');renderT3();after();fb('fb3',a)};
+
+/* ───────── steps ───────── */
+var TASK={1:'<b>Step 1.</b> Press <b>▶ Train &amp; test</b>. For each of the 20 test messages compare the <b>label</b> with the model’s <b>folder</b>, and count TP, FN, FP and TN. Record the run, then go to the next split with ▶ and repeat: <b>3 runs</b> at least.',
+ 2:'<b>Step 2.</b> Does more labelled data help? Choose <b>10</b> training messages, train, and count the <b>✓</b>. Repeat for 20, 40 and 80. The 20 test messages stay the same (split 1).',
+ 3:'<b>Step 3 · Investigate.</b> What if some labels are wrong? Start at <b>0 %</b>, train and count the ✓. Then raise the wrong labels in steps up to <b>40 %</b>, training and counting each time.'};
+function setStep(n){S.step=n;OPEN=null;save();document.querySelectorAll('.tab').forEach(function(t){var on=+t.dataset.step===n;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});$('task').innerHTML=TASK[n];say(1,'');drawBench()}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(+t.dataset.step)}});
+$('help').onchange=function(){helper=this.checked;drawBench()};
+$('newD').onclick=function(){var b=this;if(!b.dataset.sure&&(S.t1.length||S.t2.length||S.t3.length)){b.dataset.sure=1;b.textContent='Tap again to clear all tables';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New dataset'},4000);return}
+ delete b.dataset.sure;b.textContent='↺ New dataset';var l=S.l2;S=fresh(goodSeed());S.l2.safe=l.safe;S.l2.p1=l.p1;S.l2.p2=l.p2;D=load(S.seed);LR=null;OPEN=null;save();['fb1','fb2','fb3'].forEach(function(i){$(i).innerHTML=''});all();setStep(1);say(1,'A new hidden set of 100 messages has been drawn. Start again from split 1.','ok')};
+
+/* ───────── CSV and Python ───────── */
+function csvText(){var o=split(D,S.k),h=['id,text,label,set'];D.ds.forEach(function(m,i){h.push(m.id+',"'+m.t.replace(/"/g,'""')+'",'+(m.y?'spam':'not spam')+','+(o.inT[i]?'test':'train'))});return h.join('\n')+'\n'}
+$('csv').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv'}));a.download='messages.csv';document.body.appendChild(a);a.click();a.remove()};
+function pyCode(){return ['# messages.csv: split '+S.k+' of dataset #'+S.seed,'import pandas as pd','from sklearn.feature_extraction.text import CountVectorizer','from sklearn.naive_bayes import MultinomialNB','from sklearn.metrics import confusion_matrix, accuracy_score','','df = pd.read_csv("messages.csv")','train = df[df["set"] == "train"]','test = df[df["set"] == "test"]','','vec = CountVectorizer(lowercase=True, token_pattern=r"[a-z]{2,}")','X_train = vec.fit_transform(train["text"])','X_test = vec.transform(test["text"])','','model = MultinomialNB(alpha=1.0)        # supervised: learns from the labels','model.fit(X_train, train["label"])','pred = model.predict(X_test)','','# rows: label spam, not spam   columns: predicted spam, not spam','print(confusion_matrix(test["label"], pred, labels=["spam", "not spam"]))','print("Accuracy:", accuracy_score(test["label"], pred) * 100, "%")'].join('\n')}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function dark(){return css('--muted')==='#9aa5b1'}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted');g.x.font='14px Inter, sans-serif';g.x.textAlign='center';t.split('|').forEach(function(s,i){g.x.fillText(s,g.w/2,g.h/2+i*20)})}
+function frame(g,ax,ay,xl,yl){var x=g.x,L=50,B=48,R=16,T=20,W=g.w-L-R,H=g.h-T-B,v,X=function(a){return L+(a-ax.lo)/(ax.hi-ax.lo)*W},Y=function(b){return T+H-(b-ay.lo)/(ay.hi-ay.lo)*H};x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
+ for(v=ax.lo;v<=ax.hi+1e-9;v+=ax.st){x.strokeStyle=css('--border');x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),T+H);x.stroke();x.fillStyle=css('--muted');x.textAlign='center';x.fillText(v,X(v),T+H+16)}
+ for(v=ay.lo;v<=ay.hi+1e-9;v+=ay.st){x.strokeStyle=css('--border');x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillStyle=css('--muted');x.textAlign='right';x.fillText(v,L-6,Y(v)+4)}
+ x.strokeStyle=css('--text');x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();x.fillStyle=css('--text');x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText(xl,L+W/2,g.h-8);x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();return {X:X,Y:Y,L:L,W:W,T:T,H:H}}
+function gfit(id){var c=$(id),w=Math.max(250,c.parentNode.clientWidth-20),h=Math.round(w*.75),d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x:x,w:w,h:h}}
+var DRAWN={};
+function dot(x,X,Y){x.fillStyle='#c9a227';x.strokeStyle=dark()?'#fff':'#5c4600';x.lineWidth=1.2;x.beginPath();x.arc(X,Y,5.5,0,7);x.fill();x.stroke()}
+function curve(g,pts,ax,xl,lab1,base){var f=frame(g,ax,{lo:0,hi:100,st:20},xl,'Test accuracy (%)'),x=g.x,tx=css('--text');
+ if(base!=null){x.setLineDash([6,5]);x.strokeStyle=css('--red');x.lineWidth=1.6;x.beginPath();x.moveTo(f.L,f.Y(base));x.lineTo(f.L+f.W,f.Y(base));x.stroke();x.setLineDash([]);x.fillStyle=css('--red');x.font='600 12px Inter, sans-serif';x.textAlign='right';x.fillText('always “Not spam” = '+base+' %',f.L+f.W-4,f.Y(base)+16)}
+ x.strokeStyle=dark()?'#7fb0f0':'#3b6fb8';x.lineWidth=2;x.beginPath();pts.forEach(function(p,i){x[i?'lineTo':'moveTo'](f.X(p[0]),f.Y(p[1]))});x.stroke();
+ pts.forEach(function(p,i){dot(x,f.X(p[0]),f.Y(p[1]));x.fillStyle=tx;x.font='700 12px Inter, sans-serif';x.textAlign=i===pts.length-1?'right':i===0?'left':'center';x.fillText(p[1]+' %',f.X(p[0])+(i===pts.length-1?-8:i===0?8:0),f.Y(p[1])-11)});
+ var q=pts[lab1],X=f.X(q[0]),Y=f.Y(q[1]);x.setLineDash([3,3]);x.strokeStyle=css('--green');x.lineWidth=1.4;x.beginPath();x.moveTo(X,Y);x.lineTo(f.L,Y);x.stroke();x.setLineDash([])}
+function drawGraphs(){DRAWN={};var g=gfit('g1');
+ if(!ok2())empty(g,'Needs correct rows for 10, 20,|40 and 80 messages in Table 2');
+ else{curve(g,NS.map(function(n){var r=good2().filter(function(q){return q.n===n})[0];return [n,r.v*5]}),{lo:0,hi:80,st:10},'Number of labelled training messages',3,60);DRAWN.g1=1}
+ g=gfit('g2');if(!tried())empty(g,'Needs 3 correct rows in Table 3,|including 0 % and 40 %');
+ else{curve(g,good3().map(function(r){return [r.f,r.v*5]}),{lo:0,hi:40,st:10},'Training messages with the wrong label (%)',0,null);DRAWN.g2=1}}
+
+/* ───────── result ───────── */
+function enough(){return ok1()&&ok2()}
+function box(l,v,t){return '<div class="rbox'+(t?' true':'')+'"><small>'+l+'</small><b>'+v+'</b></div>'}
+function pmv(s){return f1(s.m)+' ± '+f1(s.u)+' %'}
+function lc(n){var r=good2().filter(function(q){return q.n===n})[0];return r?r.v*5:null}
+function iv(f){var r=good3().filter(function(q){return q.f===f})[0];return r?r.v*5:null}
+function renderResult(){var s=st1(),ok=enough(),h='';
+ h+=box('Accuracy of your runs',s?s.v.join(', ')+' %':'—')+box('Accuracy of the model (mean ± uncertainty)',s?pmv(s):'—')+box('Learning curve: 10 → 80 messages',ok2()?lc(10)+' % → '+lc(80)+' %':'—')+box('Investigate: 0 % → 40 % wrong labels',tried()?iv(0)+' % → '+iv(40)+' %':'—');
+ if(S.rev&&ok){LR=LR==null?longRun(D,200):LR;var A=r1(LR),M=r1(s.m),inn=Math.abs(M-A)<=r1(s.u)+1e-9;h+=box('Long-run accuracy (200 splits)',f1(A)+' %',1);
+  $('err').innerHTML='“Long-run” means the same method repeated on 200 different random 80 : 20 splits of this dataset, averaged. Your mean differs from it by '+f1(Math.abs(M-A)/A*100)+' %. '+(inn?'✓ The long-run accuracy lies inside your range '+pmv(s)+'.':'✗ The long-run accuracy lies outside your range '+pmv(s)+'. With only '+s.n+' runs of 20 messages this can happen by chance: do more runs.')}
+ $('resG').innerHTML=h}
+$('reveal').onclick=function(){if(!enough()){var a=[],n=good1().length;if(n<3)a.push('3 correct runs in Table 1 (now '+n+')');if(!ok2())a.push('correct rows for 10, 20, 40 and 80 messages in Table 2');$('err').textContent='First complete: '+a.join('; ')+'.';return}S.rev=true;save();renderResult()};
+function after(){if(!enough()&&S.rev){S.rev=false;save()}if(!S.rev)$('err').textContent='';drawGraphs();renderResult();renderExplain()}
+
+/* ───────── Level 2 ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});document.querySelectorAll('#predict .opts').forEach(function(o){[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[o.dataset.q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PT={p1:{a:'be about the same',b:'be lower',c:'be higher'},p2:{a:'be exactly the same each time',b:'change a little from split to split',c:'change wildly'}};
+function d1(){var a=lc(10),b=lc(80);return a<b?'b':a===b?'a':'c'}
+function d2(){var s=st1(),d=s.hi-s.lo;return d===0?'a':d<=25?'b':'c'}
+var EX=[
+ {k:'e1',num:true},
+ {k:'e2',q:'Your accuracy changed from one split to the next, although the model was trained in exactly the same way. The main reason is…',o:{a:'the test set has only 20 messages, so one message more or less changes the accuracy by 5 points',b:'the model forgets what it learnt between runs',c:'the computer rounds the accuracy differently each time',d:'the labels of the test messages change between runs'},ans:'a',why:'Each split puts different messages in the small test set: some splits happen to hold more of the hard messages. One message in 20 is already 5 percentage points, so the result jumps by chance. That is why we repeat the run and report a range. A bigger test set would give a steadier result.'},
+ {k:'e3',q:'What made this practical supervised learning?',o:{a:'The model used the words of the messages',b:'Every training message came with its correct label, spam or not spam, given by a person',c:'The computer put similar messages into groups by itself',d:'The model got a reward for every right answer'},ans:'b',why:'Supervised learning needs labelled examples: the input together with the right answer. Grouping without labels (c) is unsupervised learning, such as clustering. Learning from rewards (d) is reinforcement learning. Every model uses some input (a), so that alone does not make it supervised.'},
+ {k:'e4',inv:true,q:'Investigate: what did wrong labels in the training data do to the model?',o:{a:'Nothing changed: the model ignores the labels',b:'Accuracy fell as more labels were wrong: the model learns whatever its labels teach it',c:'Accuracy rose, because mixed labels make the model more careful',d:'Only the test messages changed'},ans:'b',why:''}];
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=parseFloat(String(a).replace(/,/g,''));return Math.abs(v-wrong400())<=2}return a===x.ans}
+function wrong400(){return (100-r1(st1().m))/100*400}
+function renderExplain(){var B=$('exBody');if(!enough()){B.innerHTML='<p class="locked">🔒 This opens when Table 1 has 3 correct runs (now '+good1().length+') and Table 2 has correct rows for 10, 20, 40 and 80 messages (now '+good2().length+' correct).</p>';$('exPill').textContent='0 / 4';return}
+ var s=st1(),n=0,h='',a=lc(10),b=lc(80),i0=iv(0),i4=iv(40);
+ EX[3].why=tried()?'Your own data: '+i0+' % with correct labels, '+i4+' % when 40 % of the training labels were wrong. A supervised model can only be as good as its labels. Wrong labels teach it wrong links between words and classes, so it makes more mistakes on new messages: “garbage in, garbage out”. That is why labelling must be done carefully.':'';
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the accuracy with only 10 training messages would <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your data: '+a+' % with 10 messages, '+b+' % with 80. '+(S.l2.p1===d1()?'✓ Your prediction matches your data.':'✗ Your data show that the model with fewer labelled examples was '+(d1()==='b'?'worse: it had seen too few spam words to recognise new spam.':d1()==='a'?'just as good on these 20 messages.':'better on these 20 messages.'))+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said the accuracy would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Your runs gave '+s.v.join(' %, ')+' %: a spread of '+(s.hi-s.lo)+' points. '+(S.l2.p2===d2()?'✓ Your prediction matches your data.':'✗ Your data show that it '+(d2()==='b'?'changes a little, because each split puts different messages in the small test set.':d2()==='a'?'happened to be the same on these splits; with more splits it would change a little.':'changed a lot.'))+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),v=S.l2[x.k],lock=x.inv&&!tried();if(r&&!lock)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.num?'Your model’s mean accuracy was '+f1(s.m)+' %. A school office receives 400 messages in a week and uses this filter. About how many messages would it put in the wrong folder?':x.q)+'</p>';
+  if(lock)h+='<p class="locked">Try it first: in Step 3, move the control “Investigate” and record correct counts for at least three levels, including 0 % and 40 %. Then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" aria-label="Number of messages put in the wrong folder" value="'+esc(v||'')+'"><button class="btn navy" type="button" id="exGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){return '<button class="opt2'+(v===k?(k===x.ans?' ok':' no'):'')+'" type="button" data-v="'+k+'" aria-pressed="'+(v===k)+'">'+(v===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(v&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?'Wrong share = 100 − '+f1(s.m)+' = '+f1(100-r1(s.m))+' %, so about '+f1(100-r1(s.m))+' ÷ 100 × 400 ≈ '+Math.round(wrong400())+' messages. Even a filter that looks good on paper sends dozens of messages a week to the wrong place.':x.why)+'</p>';h+='</div>'});
+ B.innerHTML=h;$('exPill').textContent=n+' / 4';$('exGo').onclick=function(){S.l2.e1=$('exNum').value.trim();save();renderExplain();$('exNum').focus({preventScroll:true})}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;var q=b.parentNode.dataset.q,v=b.dataset.v;S.l2[q]=v;save();renderExplain();var f=$('exBody').querySelector('[data-q="'+q+'"] [data-v="'+v+'"]');if(f)f.focus({preventScroll:true})});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is supervised learning?','A type of machine learning in which the model is trained on labelled data: each training example has an input and its correct output (label). The model learns the link between them and predicts the label of new inputs.'],
+ ['What is labelled data? Give an example from this practical.','Data in which every example carries the correct answer. Here each message carries the label “spam” or “not spam”, given by a person.'],
+ ['What is the difference between classification and regression?','Both are supervised. Classification predicts a category, such as spam or not spam. Regression predicts a continuous number, such as the price of a house.'],
+ ['How is supervised learning different from unsupervised learning?','Supervised learning uses labelled data. Unsupervised learning uses data without labels and finds patterns or groups by itself, for example clustering customers.'],
+ ['Why do we keep a separate testing set?','To find how well the model works on data it has never seen. Testing on the training data gives a score that is too good: here the model got all or nearly all of its own training messages right, but fewer of the test messages.'],
+ ['What do TP, FP, FN and TN mean in a spam filter?','With spam as positive: TP = spam caught; FN = spam that reached the inbox; FP = a good message wrongly sent to spam; TN = a good message correctly left in the inbox.'],
+ ['Write the formula for accuracy.','Accuracy = (TP + TN) ÷ (TP + TN + FP + FN) × 100 %.'],
+ ['In a spam filter, which mistake is usually more harmful, a false positive or a false negative?','Usually a false positive, because an important message, such as a school notice or a bank alert, is hidden in the spam folder and may be missed. A false negative only lets one unwanted message into the inbox, though a fraud message there can still be dangerous.'],
+ ['Why did you repeat the experiment on three different splits?','Because the test set is small and chosen at random, the accuracy changes from split to split. Repeating it and giving mean ± uncertainty is more honest than one lucky number.'],
+ ['What happens to a supervised model when it is given more labelled training data?','Usually its accuracy on new data rises, quickly at first and then more slowly, as the learning curve in this practical shows.'],
+ ['What happens if many training labels are wrong?','The model learns the wrong patterns and its accuracy on new data falls. The quality of the labels limits the quality of the model.'],
+ ['Give two other examples of supervised learning from daily life.','Predicting a student’s marks from hours of study (regression); recognising handwritten digits or detecting a disease from X-ray images labelled by doctors (classification).']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var s=st1(),U='______';
+ var g='';['g1','g2'].forEach(function(i){if(DRAWN[i])try{g+='<img alt="" src="'+$(i).toDataURL()+'">'}catch(e){}});
+ function rows(x,f){return x.map(function(r,i){return '<tr>'+[i+1].concat(f(r)).map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')}
+ var p1=S.l2.p1,p2=S.l2.p2,ok=enough();
+ $('record').innerHTML='<h2 class="rh">Practical: Supervised learning – training a spam filter</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll No.: ______ &nbsp; Date: ___________ &nbsp; Dataset: messages.csv (#'+S.seed+')</p>'+
+ '<h2>Aim</h2><p>To train a supervised learning model (a spam filter) on labelled messages, to test it on messages it has not seen, to find its accuracy from the confusion matrix over repeated train–test splits, and to study how the amount of training data and wrong labels affect it.</p>'+
+ '<h2>Requirements</h2><p>Computer or phone with a browser; messages.csv (100 labelled messages: 40 spam, 60 not spam); Naive Bayes word-count classifier trained in the browser.</p>'+
+ '<h2>Theory</h2><p>In supervised learning a model is trained on labelled data (input with the correct output) and then predicts the labels of new data. The data is split into a training set (80 messages) and a testing set (20 messages). With spam as the positive class: TP = spam to spam folder, FN = spam to inbox, FP = not spam to spam folder, TN = not spam to inbox. Accuracy (%) = (TP + TN) ÷ (TP + TN + FP + FN) × 100. Result = mean accuracy ± half the spread of the runs (least count 5 %, one message in 20).</p>'+
+ '<h2>Procedure</h2><ol><li>Split the 100 labelled messages into 80 for training and 20 for testing.</li><li>Train the model on the training messages and let it sort the test messages.</li><li>Count TP, FN, FP and TN; repeat on at least three splits.</li><li>Train on 10, 20, 40 and 80 messages and count the correct decisions.</li><li>Give some training messages the wrong label (0 % to 40 %) and count the correct decisions.</li></ol>'+
+ '<h2>Observation table 1: runs</h2><table><tr><th>Run</th><th>Split</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th><th>Total</th><th>Correct</th><th>Accuracy (%)</th></tr>'+rows(S.t1,function(r){var t=r.tp+r.fn+r.fp+r.tn;return [r.k,r.tp,r.fn,r.fp,r.tn,t,r.tp+r.tn,t?f1((r.tp+r.tn)/t*100):'—']})+'</table>'+
+ '<h2>Observation table 2: amount of training data (split 1)</h2><table><tr><th>S. No.</th><th>Training messages</th><th>Correct (of 20)</th><th>Accuracy (%)</th></tr>'+rows(S.t2,function(r){return [r.n,r.v,acc2(r)]})+'</table>'+
+ '<h2>Observation table 3: wrong labels (split 1)</h2><table><tr><th>S. No.</th><th>Wrong labels (%)</th><th>Correct (of 20)</th><th>Accuracy (%)</th></tr>'+rows(S.t3,function(r){return [r.f,r.v,acc2(r)]})+'</table>'+(g?'<h2>Graphs</h2>'+g:'')+
+ '<h2>Result</h2><p><b>Accuracy of the spam filter on unseen messages = '+(s?pmv(s):U)+'</b> (from '+(s?s.n:U)+' runs; least count 5 %). With 10 training messages the accuracy was '+(ok2()?lc(10):U)+' % and with 80 it was '+(ok2()?lc(80):U)+' %.'+(tried()?' With 40 % wrong labels it fell from '+iv(0)+' % to '+iv(40)+' %.':'')+(S.rev&&LR!=null?' Long-run accuracy over 200 splits: '+f1(LR)+' %.':'')+'</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that with only 10 training messages the accuracy would '+(PT.p1[p1]||U)+', and that over different splits it would '+(PT.p2[p2]||U)+'. '+(ok?'My data showed that with 10 messages it was '+lc(10)+' % against '+lc(80)+' % with 80, so my first prediction was '+(p1===d1()?'right':'not right')+'; my runs gave '+s.v.join(' %, ')+' %, so my second prediction was '+(p2===d2()?'right':'not right')+'. I conclude that a supervised model learns only from its labelled examples: it works better with more of them, it needs correct labels, and its accuracy must be measured on unseen data and reported as a range.':'')+'</p>'+
+ '<h2>Precautions</h2><ol><li>The test messages were never used for training.</li><li>Spam was kept as the positive class throughout.</li><li>Only one thing was changed at a time, on the same test messages.</li><li>The run was repeated on at least three splits.</li></ol>'+
+ '<h2>Sources of error / limitations</h2><ol><li>Only 20 test messages, so one message changes the accuracy by 5 points.</li><li>Messages may be miscounted, or FP and FN mixed up.</li><li>The dataset is small and made up; the model looks only at single words.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();setTimeout(function(){window.print()},60)};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function all(){paintB4();renderT1();renderT2();renderT3();after();$('py').textContent=pyCode()}
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(drawGraphs,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawGraphs);
+if(/[?&]debug/.test(location.search))window.__lab={S:function(){return S},D:function(){return D},model:function(m,v){return model(D,m,v)},longRun:function(){return longRun(D,200)},csv:csvText,split:function(k){return split(D,k)},flips:function(f){return flips(D,split(D,1),f)},subset:function(n){return subset(split(D,1),n)}};
+all();setStep(S.step||1);
+})();
+
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
