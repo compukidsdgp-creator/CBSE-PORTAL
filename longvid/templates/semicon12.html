@@ -1,0 +1,298 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+
+.svgbox{display:flex;justify-content:center;align-items:center}
+svg [data-fx]{transform-box:fill-box;transform-origin:center}
+.bands{display:flex;gap:28px;margin-top:26px}
+.bd{flex:1;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:18px 22px 20px;text-align:center}
+.bd h3{font:600 32px Poppins;margin-bottom:12px}
+.stk{position:relative;height:300px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
+.cb,.vb{height:70px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:600 22px Inter;color:#dbe6f5;position:relative}
+.cb{background:#1d3a62;border:2px dashed #6aa8ff}.vb{background:#6aa8ff;color:#0c1d33}
+.eg{flex:1;display:flex;align-items:center;justify-content:center;font:700 40px Poppins;color:var(--gold)}
+.ov{height:160px;border-radius:10px;background:linear-gradient(#1d3a62 0 40%,#6aa8ff 40%);border:2px solid #6aa8ff;display:flex;align-items:center;justify-content:center;font:700 26px Inter;color:#0c1d33}
+.dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:24px}
+.rule{display:flex;gap:24px;margin-top:24px;font-size:32px}
+.sm .line{margin:10px 0;font-size:37px}
+.sm .math{font-size:38px}
+.q.qs{font-size:31px;padding:24px 36px}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">7</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from this unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">n-type is negatively charged</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">n-type is neutral ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">depletion field: p → n</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">field: n → p ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">reverse current in mA</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">reverse current in μA ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="एनर्जी बैंड">Energy bands</span><span data-s="1" data-w="डोपिंग">Doping</span><span data-s="1" data-w="पी-एन">p-n junction</span><span data-s="1" data-w="डायोड">Diode</span><span data-s="1" data-w="रेक्टिफ़ायर">Rectifier</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Physics · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Semiconductor<br>Electronics</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <rect x="30" y="80" width="230" height="200" rx="22" fill="#e0645c"/><rect x="260" y="80" width="230" height="200" rx="22" fill="#6aa8ff"/><rect x="232" y="80" width="56" height="200" fill="#fff" opacity=".25"/>
+  <text x="145" y="215" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="110" fill="#fff">p</text><text x="375" y="215" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="110" fill="#0c1d33">n</text>
+  <g stroke="#f2b544" stroke-width="8" stroke-linecap="round"><line x1="30" y1="390" x2="190" y2="390"/><line x1="330" y1="390" x2="490" y2="390"/><line x1="320" y1="345" x2="320" y2="435"/></g>
+  <path d="M190,345 L190,435 L318,390 Z" fill="#f2b544"/>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Semiconductor Electronics · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Energy bands</span><b class="mk" data-s="0" data-fx="mark" data-w="डायमंड, सिलिकॉन">Carbon (diamond), silicon and germanium</b> have <span class="mk" data-s="0" data-fx="mark" data-w="चार वैलेंस">four valence electrons</span> each and the same lattice structure. Why is <b class="mk" data-s="0" data-fx="mark" data-w="इंसुलेटर क्यों">diamond an insulator</b> while Si and Ge are semiconductors?</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write the energy gap of C, Si and Ge yourself</div>
+ <div class="key" data-s="2" style="margin-top:28px">Energy gap <span class="math" style="font-size:36px">E<sub>g</sub> = E<sub>C</sub> − E<sub>V</sub></span> : from the <span class="mk" data-s="2" data-fx="mark" data-w="वैलेंस बैंड">top of the valence band</span> to the <span class="mk" data-s="2" data-fx="mark" data-w="कंडक्शन बैंड">bottom of the conduction band</span></div>
+ <div class="bands">
+  <div class="bd" data-s="2" data-d=".3"><h3>C (diamond)</h3><div class="stk"><div class="cb">conduction band</div><div class="eg" data-s="3" data-w="पाँच दशमलव चार" data-fx="pop">5.4 eV</div><div class="vb">valence band</div></div><div style="margin-top:14px"><div data-s="5" data-w="ऊष्मीय ऊर्जा" data-fx="pop" style="font:600 24px Inter;color:#ffd27a;margin-bottom:8px">thermal energy ≪ 5.4 eV</div><span class="chip r" data-s="5" data-w="मुक्त इलेक्ट्रॉन" data-fx="pop">insulator · no free e⁻</span></div></div>
+  <div class="bd" data-s="2" data-d=".5"><h3>Si</h3><div class="stk" style="height:300px;justify-content:flex-end"><div class="cb" style="margin-bottom:0">conduction band<div class="dot" data-s="6" data-w="कुछ इलेक्ट्रॉन" data-fx="pop" style="left:18px"></div></div><div class="eg" style="flex:none;height:62px" data-s="3" data-w="एक दशमलव एक" data-fx="pop">1.1 eV</div><div class="vb">valence band</div></div><div style="margin-top:14px"><span class="chip g glw" data-s="6" data-w="सेमीकंडक्टर हैं" data-fx="glow">semiconductor</span></div></div>
+  <div class="bd" data-s="2" data-d=".7"><h3>Ge</h3><div class="stk" style="height:300px;justify-content:flex-end"><div class="cb">conduction band<div class="dot" data-s="6" data-w="कुछ इलेक्ट्रॉन" data-d=".3" data-fx="pop" style="left:14px"></div><div class="dot" data-s="6" data-w="गैप पार" data-fx="pop" style="left:40px"></div></div><div class="eg" style="flex:none;height:44px;font-size:34px" data-s="3" data-w="शून्य दशमलव सात" data-fx="pop">0.7 eV</div><div class="vb">valence band</div></div><div style="margin-top:14px"><span class="chip g glw" data-s="6" data-w="सेमीकंडक्टर हैं" data-d=".3" data-fx="glow">semiconductor</span></div></div>
+  <div class="bd" data-s="7" data-fx="pop" style="border-color:#7a5a12"><h3>Sn (bonus)</h3><div class="stk" style="justify-content:flex-end"><div class="ov">bands overlap</div></div><div style="margin-top:14px"><span class="chip y" data-s="7" data-w="गैप शून्य" data-fx="pop">E<sub>g</sub> = 0 · conductor</span></div></div>
+ </div>
+ <div class="rule" data-s="4" style="align-items:center"><span class="chip r" data-s="4" data-w="ज़्यादा हो" data-fx="pop" style="font-size:31px">E<sub>g</sub> &gt; 3 eV → insulator</span><span class="chip g" data-s="4" data-w="कम हो" data-fx="pop" style="font-size:31px">E<sub>g</sub> &lt; 3 eV → semiconductor</span><span data-s="4" data-w="तो सेमीकंडक्टर" data-fx="pop" style="font:500 24px Inter;color:var(--mute)">(band gaps not to scale)</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Semiconductor Electronics · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Numerical</span>A <span class="mk" data-s="0" data-fx="mark" data-w="शुद्ध सिलिकॉन">pure Si crystal</span> has <b class="mk" data-s="0" data-fx="mark" data-w="अट्ठाईस परमाणु">5 × 10²⁸ atoms m⁻³</b>. It is doped with <b class="mk" data-s="1" data-fx="mark" data-w="एक पी-पी-एम">1 ppm of arsenic</b>. Find the number of <span class="mk" data-s="1" data-fx="mark" data-w="इलेक्ट्रॉन और होल">electrons and holes</span> <span class="mk" data-s="1" data-fx="mark" data-w="निकालनी">per m³</span>. Given <span class="mk" data-s="0" data-fx="mark" data-w="एक दशमलव पाँच">nᵢ = 1.5 × 10¹⁶ m⁻³</span>.</div>
+ <div class="ans" data-s="2" data-w="पाँच गुणा" data-fx="pop" style="margin-top:22px">Answer: nₑ ≈ 5 × 10²² m⁻³ · <span data-s="2" data-w="चार दशमलव पाँच" data-fx="pop" style="display:inline-block">nₕ = 4.5 × 10⁹ m⁻³</span></div>
+ <div class="sol sm" style="margin-top:14px">
+  <div class="line" data-s="3">As is <span class="mk" data-s="3" data-fx="mark" data-w="पंचसंयोजी">pentavalent</span> <span data-s="3" data-w="पाँच वैलेंस" data-fx="pop" style="display:inline-block;color:#c9d6ea">(5 valence e⁻)</span> → each atom <span class="mk" data-s="3" data-fx="mark" data-w="दान करता">donates one e⁻</span> → <span class="chip y" data-s="3" data-w="एन-टाइप" data-fx="pop" style="margin:0;font-size:32px">n-type</span></div>
+  <div class="line math" data-s="4">N<sub>D</sub> = <span class="mk" data-s="4" data-fx="mark" data-w="दस लाख में एक">5 × 10²⁸ / 10⁶</span> = <span class="mk" data-s="4" data-fx="mark" data-w="यानी पाँच">5 × 10²² m⁻³</span></div>
+  <div class="line math" data-s="5">N<sub>D</sub> ≫ nᵢ &nbsp;⇒&nbsp; nₑ ≈ N<sub>D</sub> = <span class="mk" data-s="5" data-fx="mark" data-w="डोनर के बराबर">5 × 10²² m⁻³</span></div>
+  <div class="line math" data-s="6"><span class="mk" data-s="6" data-fx="mark" data-w="एन-ई गुणा">nₑ nₕ = nᵢ²</span> &nbsp;·&nbsp; nᵢ² = (1.5 × 10¹⁶)² = <span class="mk" data-s="6" data-fx="mark" data-w="दो दशमलव">2.25 × 10³² m⁻⁶</span></div>
+  <div class="line math" data-s="7">nₕ = (2.25 × 10³²) / (5 × 10²²) = <b class="mk" style="color:var(--gold)" data-s="7" data-fx="mark" data-w="होल आते हैं">4.5 × 10⁹ m⁻³</b> <span class="callout" data-s="7" data-w="ध्यान दीजिए" data-fx="pop" style="margin:0 0 0 18px;font-size:28px;vertical-align:6px">⚠ nₕ &lt; nᵢ</span></div>
+ </div>
+ <div class="cta" data-s="8" data-fx="pop"><span>More questions + full Physics mock papers — <span class="mk" data-s="8" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="8" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="8" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Semiconductor Electronics · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">p-n junction</span>Name the <b class="mk" data-s="0" data-fx="mark" data-w="दो प्रक्रियाएँ">two processes</b> that take place during the formation of a p-n junction. Explain how the <span class="mk" data-s="0" data-fx="mark" data-w="डिप्लीशन रीजन">depletion region</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="बैरियर पोटेंशियल">barrier potential</span> are formed.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: is the field in the depletion region <span class="mk" data-s="1" data-fx="mark" data-w="पी से एन">p → n</span> or <span class="mk" data-s="1" data-fx="mark" data-w="या एन से पी">n → p</span>?</div>
+ <div class="svgbox" data-s="2" style="margin-top:22px"><svg viewBox="0 0 1600 470" width="1600" height="470">
+  <rect x="120" y="100" width="560" height="260" rx="18" fill="#3a1c2a" stroke="#e0645c" stroke-width="3"/><rect x="920" y="100" width="560" height="260" rx="18" fill="#16345c" stroke="#6aa8ff" stroke-width="3"/>
+  <rect x="680" y="100" width="240" height="260" fill="#1a2b45"/><rect x="680" y="100" width="240" height="260" fill="#0c1d33" opacity=".6" stroke="#f2b544" stroke-width="3" stroke-dasharray="10 8" data-s="3" data-w="स्थिर आयन" data-fx="pop"/>
+  <text x="400" y="400" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="30" fill="#ffaaa4">p-side · holes are majority</text>
+  <text x="1200" y="400" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="30" fill="#9cc8ff">n-side · electrons are majority</text>
+  <g data-s="2" data-w="होल ज़्यादा" data-fx="pop"><circle cx="190" cy="150" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="190" cy="230" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="190" cy="310" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="290" cy="150" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="290" cy="230" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="290" cy="310" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="390" cy="150" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="390" cy="230" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="390" cy="310" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="490" cy="150" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="490" cy="230" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="490" cy="310" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="590" cy="150" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="590" cy="230" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/><circle cx="590" cy="310" r="13" fill="none" stroke="#ffb3a8" stroke-width="4"/></g><g data-s="2" data-w="एन-साइड पर इलेक्ट्रॉन" data-fx="pop"><circle cx="1010" cy="150" r="12" fill="#9cc8ff"/><circle cx="1010" cy="230" r="12" fill="#9cc8ff"/><circle cx="1010" cy="310" r="12" fill="#9cc8ff"/><circle cx="1110" cy="150" r="12" fill="#9cc8ff"/><circle cx="1110" cy="230" r="12" fill="#9cc8ff"/><circle cx="1110" cy="310" r="12" fill="#9cc8ff"/><circle cx="1210" cy="150" r="12" fill="#9cc8ff"/><circle cx="1210" cy="230" r="12" fill="#9cc8ff"/><circle cx="1210" cy="310" r="12" fill="#9cc8ff"/><circle cx="1310" cy="150" r="12" fill="#9cc8ff"/><circle cx="1310" cy="230" r="12" fill="#9cc8ff"/><circle cx="1310" cy="310" r="12" fill="#9cc8ff"/><circle cx="1410" cy="150" r="12" fill="#9cc8ff"/><circle cx="1410" cy="230" r="12" fill="#9cc8ff"/><circle cx="1410" cy="310" r="12" fill="#9cc8ff"/></g>
+  <g data-s="3" data-w="ऋणात्मक एक्सेप्टर" data-fx="pop"><g><circle cx="705" cy="140" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="705" y="151" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">−</text></g><g><circle cx="705" cy="320" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="705" y="331" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">−</text></g><g><circle cx="765" cy="140" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="765" y="151" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">−</text></g><g><circle cx="765" cy="320" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="765" y="331" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">−</text></g></g>
+  <g data-s="3" data-w="धनात्मक डोनर" data-fx="pop"><g><circle cx="835" cy="140" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="835" y="151" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">+</text></g><g><circle cx="835" cy="320" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="835" y="331" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">+</text></g><g><circle cx="895" cy="140" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="895" y="151" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">+</text></g><g><circle cx="895" cy="320" r="20" fill="none" stroke="#f4f1e8" stroke-width="3"/><text x="895" y="331" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#f4f1e8">+</text></g></g>
+  <text x="800" y="450" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#f2b544" data-s="3" data-w="डिप्लीशन रीजन" data-fx="pop">depletion region</text>
+  <g data-s="2" data-w="होल पी से एन" data-fx="pop"><line x1="420" y1="28" x2="1000" y2="28" stroke="#ffaaa4" stroke-width="6"/><path d="M1000,14 L1030,28 L1000,42 Z" fill="#ffaaa4"/><text x="290" y="38" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#ffaaa4">hole diffusion</text></g>
+  <g data-s="2" data-w="इलेक्ट्रॉन एन से पी" data-fx="pop"><line x1="1180" y1="74" x2="600" y2="74" stroke="#9cc8ff" stroke-width="6"/><path d="M600,60 L570,74 L600,88 Z" fill="#9cc8ff"/><text x="1330" y="84" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#9cc8ff">electron diffusion</text></g>
+  <g data-s="4" data-w="एन से पी की ओर" data-fx="pop"><line x1="905" y1="230" x2="725" y2="230" stroke="#f2b544" stroke-width="8"/><path d="M728,212 L692,230 L728,248 Z" fill="#f2b544"/><rect x="760" y="180" width="80" height="36" rx="8" fill="#0c1d33"/><text x="800" y="208" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="32" fill="#f2b544">E</text></g>
+  <text x="800" y="275" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="24" fill="#c9d6ea" data-s="5" data-w="उलटी दिशा" data-fx="pop">drift</text>
+  <text x="800" y="92" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#f2b544" data-s="7" data-w="वी-नॉट" data-fx="pop">V₀</text>
+ </svg></div>
+ <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px">
+  <span class="chip y" data-s="4" data-w="एन से पी की ओर" data-fx="pop">field E: n → p</span>
+  <span class="chip" data-s="5" data-w="ड्रिफ़्ट" data-fx="pop">drift: opposite to diffusion</span>
+  <span class="chip g glw" data-s="6" data-w="बराबर हो" data-fx="glow">I<sub>diff</sub> = I<sub>drift</sub> → net I = 0</span>
+  <span class="chip y" data-s="7" data-w="ऊँचे पोटेंशियल" data-fx="pop">barrier potential V₀ (n-side higher)</span>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Semiconductor Electronics · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 2 marks</span></div>
+ <div class="q qs zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="2" style="transform-origin:50% 0"><span class="tag">Numerical</span>The forward current of a diode rises from <b class="mk" data-s="0" data-fx="mark" data-w="बारह से बीस">12 mA to 20 mA</b> when the voltage across it rises from <b class="mk" data-s="0" data-fx="mark" data-w="शून्य दशमलव सात दो">0.72 V to 0.76 V</b>. In reverse bias the current is <b class="mk" data-s="1" data-fx="mark" data-w="दो माइक्रोऐम्पियर">2 μA at 8 V</b>. Find the <span class="mk" data-s="1" data-fx="mark" data-w="दोनों रेज़िस्टेंस">forward (dynamic) resistance and the reverse resistance</span>.</div>
+ <div class="count" data-s="1" data-w="रुकिए" data-d=".3" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-w="रुकिए" data-until="2"><span class="ic">❚❚</span>Guess first: which resistance is larger — <span class="mk" data-s="1" data-fx="mark" data-w="फ़ॉरवर्ड या रिवर्स">forward or reverse</span>?</div>
+ <div class="ans" data-s="2" data-w="पाँच ओम" data-fx="pop" style="margin-top:20px">Answer: r<sub style="font-size:26px">forward</sub> = 5 Ω · <span data-s="2" data-w="रिवर्स में" data-fx="pop" style="display:inline-block">R<sub style="font-size:26px">reverse</sub> = 4 × 10⁶ Ω</span></div>
+ <div class="cols" style="margin-top:16px;align-items:flex-start">
+  <div class="sol sm" style="flex:1.25;margin-top:0">
+   <div class="line" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="ओम का नियम नहीं">Not ohmic</span> → use <span class="math" style="font-size:38px">r<sub>d</sub> = <span class="mk" data-s="3" data-fx="mark" data-w="डेल्टा वी बटा">ΔV / ΔI</span></span></div>
+   <div class="line math" data-s="4">r<sub>d</sub> = <span class="mk" data-s="4" data-fx="mark" data-w="शून्य चार">0.04</span> / <span class="mk" data-s="4" data-fx="mark" data-w="आठ मिली">(8 × 10⁻³)</span> = <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="भाग देने">5 Ω</b></div>
+   <div class="line math" data-s="5">R = 8 / (2 × 10⁻⁶) = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="चार गुणा">4 × 10⁶ Ω</b> <span data-s="5" data-w="मेगा-ओम" data-fx="pop" style="display:inline-block;font-size:32px;color:#c9d6ea">= 4 MΩ</span></div>
+   <div class="callout" data-s="6" data-fx="pop">⚠ mA → × 10⁻³ A · μA → × 10⁻⁶ A</div>
+   <div class="res" data-s="7" style="font-size:34px;margin-top:22px"><span class="mk" data-s="7" data-fx="mark" data-w="आसानी से">Conducts one way</span>, <span class="mk" data-s="7" data-fx="mark" data-w="लगभग नहीं">blocks the other</span> → <span data-s="7" data-w="रेक्टिफ़ायर" data-fx="pop" style="display:inline-block">rectifier</span></div>
+  </div>
+  <div class="col svgbox" data-s="3" style="flex:1;padding:16px"><svg viewBox="0 0 640 420" width="640" height="420">
+   <g stroke="#9fb0c8" stroke-width="3"><line x1="40" y1="250" x2="620" y2="250"/><line x1="330" y1="20" x2="330" y2="410"/></g>
+   <text x="340" y="40" font-family="Inter" font-weight="600" font-size="24" fill="#dbe6f5">I (mA)</text><text x="340" y="405" font-family="Inter" font-weight="600" font-size="24" fill="#dbe6f5" data-s="6" data-w="माइक्रोऐम्पियर" data-fx="pop">I (μA)</text><text x="590" y="240" font-family="Inter" font-weight="600" font-size="24" fill="#dbe6f5">V</text>
+   <path d="M330.0,250.0 L333.0,250.0 L336.0,250.0 L339.0,250.0 L342.0,250.0 L345.0,250.0 L348.0,250.0 L351.0,250.0 L354.0,250.0 L357.0,250.0 L360.0,250.0 L363.0,250.0 L366.0,250.0 L369.0,250.0 L372.0,250.0 L375.0,250.0 L378.0,250.0 L381.0,250.0 L384.0,250.0 L387.0,250.0 L390.0,250.0 L393.0,250.0 L396.0,250.0 L399.0,250.0 L402.0,250.0 L405.0,250.0 L408.0,250.0 L411.0,250.0 L414.0,250.0 L417.0,250.0 L420.0,250.0 L423.0,250.0 L426.0,250.0 L429.0,250.0 L432.0,250.0 L435.0,250.0 L438.0,250.0 L441.0,250.0 L444.0,250.0 L447.0,249.9 L450.0,249.9 L453.0,249.9 L456.0,249.9 L459.0,249.9 L462.0,249.9 L465.0,249.8 L468.0,249.8 L471.0,249.7 L474.0,249.7 L477.0,249.6 L480.0,249.5 L483.0,249.4 L486.0,249.3 L489.0,249.1 L492.0,248.9 L495.0,248.7 L498.0,248.4 L501.0,248.0 L504.0,247.5 L507.0,247.0 L510.0,246.3 L513.0,245.5 L516.0,244.5 L519.0,243.3 L522.0,241.8 L525.0,240.0 L528.0,237.8 L531.0,235.1 L534.0,231.9 L537.0,227.8 L540.0,222.9 L543.0,216.9 L546.0,209.6 L549.0,200.7 L552.0,189.8 L555.0,176.4 L558.0,160.1 L561.0,140.2 L564.0,115.9 L567.0,86.3 L570.0,50.0" fill="none" stroke="#f2b544" stroke-width="6" stroke-dasharray="1200" data-len="1200" data-s="3" data-w="सीधी रेखा नहीं" data-fx="draw" data-dur="1.4"/>
+   <path d="M330,250 C300,262 280,264 250,265 L60,266" fill="none" stroke="#6aa8ff" stroke-width="6" stroke-dasharray="800" data-len="800" data-s="5" data-fx="draw" data-dur="1.2"/>
+   <g data-s="3" data-d="1.2" data-fx="pop"><line x1="540" y1="250" x2="540" y2="223" stroke="#e0645c" stroke-width="3" stroke-dasharray="6 5"/><text x="455" y="285" font-family="Inter" font-weight="700" font-size="22" fill="#ffaaa4">knee ≈ 0.7 V (Si)</text><text x="440" y="120" font-family="Inter" font-weight="700" font-size="26" fill="#f2b544">forward</text></g>
+   <text x="315" y="305" text-anchor="end" font-family="Inter" font-weight="700" font-size="23" fill="#9cc8ff" data-s="5" data-w="रिवर्स में" data-fx="pop">reverse: tiny, nearly flat</text>
+  </svg></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Semiconductor Electronics · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q qs zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="1" style="transform-origin:50% 0"><span class="tag">Rectifier</span>Draw the circuit of a <b class="mk" data-s="0" data-fx="mark" data-w="फ़ुल-वेव">full-wave rectifier</b> using a <span class="mk" data-s="0" data-fx="mark" data-w="सेंटर-टैप">centre-tap transformer</span>. <span class="mk" data-s="0" data-fx="mark" data-w="कार्यविधि">Explain its working</span> with <span class="mk" data-s="0" data-fx="mark" data-w="इनपुट-आउटपुट">input and output waveforms</span>. If the input frequency is <b class="mk" data-s="0" data-fx="mark" data-w="पचास हर्ट्ज़">50 Hz</b>, what is the <span class="mk" data-s="0" data-fx="mark" data-w="आवृत्ति">output frequency</span>?</div>
+ <div class="cols" style="margin-top:20px;gap:30px">
+  <div class="col svgbox" data-s="1" style="flex:1;padding:12px"><svg viewBox="0 0 760 520" width="790" height="540">
+   <g fill="none" stroke="#c9d6ea" stroke-width="5" stroke-linecap="round">
+    <path d="M110,120 a20,20 0 0 0 0,40 a20,20 0 0 0 0,40 a20,20 0 0 0 0,40 a20,20 0 0 0 0,40 a20,20 0 0 0 0,40 a20,20 0 0 0 0,40 a20,20 0 0 0 0,40"/><path d="M170,80 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45 a22.5,22.5 0 0 1 0,45"/><line x1="134" y1="100" x2="134" y2="420"/><line x1="146" y1="100" x2="146" y2="420"/>
+    <line x1="110" y1="120" x2="30" y2="120"/><line x1="110" y1="400" x2="30" y2="400"/>
+    <polyline points="170,80 300,80"/><polyline points="342,80 640,80 640,260 530,260"/>
+    <polyline points="170,440 300,440"/><polyline points="342,440 640,440 640,260"/>
+    <path d="M530,260 L520,240 L505,280 L490,240 L475,280 L460,240 L445,280 L430,260"/><polyline points="430,260 170,260"/>
+   </g>
+   <text x="22" y="270" font-family="Inter" font-weight="600" font-size="24" fill="#9fb0c8">ac in</text>
+   <g data-s="1" data-w="दो डायोड" data-fx="pop"><path d="M300,60 L300,100 L340,80 Z" fill="#f4f1e8"/><line x1="342" y1="58" x2="342" y2="102" stroke="#f4f1e8" stroke-width="6"/></g><g data-s="1" data-w="दो डायोड" data-d=".3" data-fx="pop"><path d="M300,420 L300,460 L340,440 Z" fill="#f4f1e8"/><line x1="342" y1="418" x2="342" y2="462" stroke="#f4f1e8" stroke-width="6"/></g>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#f2b544"><text x="196" y="66" data-s="1" data-w="ए और बी" data-fx="pop">A</text><text x="196" y="485" data-s="1" data-w="ए और बी" data-d=".3" data-fx="pop">B</text><text x="655" y="270" data-s="1" data-w="बिंदु एक्स" data-fx="pop">X</text><text x="196" y="250" data-s="2" data-w="सेंटर-टैप वाई" data-fx="pop">Y</text></g>
+   <g font-family="Inter" font-weight="700" font-size="26" fill="#dbe6f5"><text x="300" y="45">D₁</text><text x="300" y="500">D₂</text><text x="455" y="315" data-s="2" data-w="लोड" data-fx="pop">R<tspan font-size="18" dy="6">L</tspan></text></g>
+   <path d="M170,80 L300,80 M342,80 L640,80 L640,260 L530,260 M430,260 L170,260" fill="none" stroke="#f2b544" stroke-width="9" opacity=".85" stroke-dasharray="1400" data-len="1400" data-s="3" data-w="डी-वन" data-until="4" data-fx="draw" data-dur="1.4"/>
+   <path d="M170,440 L300,440 M342,440 L640,440 L640,260 L530,260 M430,260 L170,260" fill="none" stroke="#4fbf8a" stroke-width="9" opacity=".85" stroke-dasharray="1400" data-len="1400" data-s="4" data-w="डी-टू चालू" data-fx="draw" data-dur="1.4"/>
+   <g data-s="3" data-w="एक्स से वाई" data-fx="pop"><path d="M400,222 L350,222" stroke="#fff" stroke-width="5"/><path d="M352,210 L330,222 L352,234 Z" fill="#fff"/><text x="368" y="210" font-family="Inter" font-weight="700" font-size="26" fill="#fff">I</text></g>
+   <g data-s="7" data-w="कैपेसिटर" data-fx="pop" stroke="#ffd27a" stroke-width="5" fill="none" stroke-dasharray="10 7"><polyline points="580,260 580,330"/><line x1="550" y1="330" x2="610" y2="330" stroke-dasharray="none"/><line x1="550" y1="345" x2="610" y2="345" stroke-dasharray="none"/><polyline points="580,345 580,380 240,380 240,260"/></g>
+   <g font-family="Poppins" font-weight="700" font-size="34"><text x="225" y="125" fill="#f2b544" data-s="3" data-w="ए धनात्मक" data-until="4" data-fx="pop">+</text><text x="225" y="425" fill="#4fbf8a" data-s="3" data-w="बी ऋणात्मक" data-until="4" data-fx="pop">−</text><text x="225" y="125" fill="#f2b544" data-s="4" data-w="डी-वन बंद" data-fx="pop">−</text><text x="225" y="425" fill="#4fbf8a" data-s="4" data-w="बी धनात्मक" data-fx="pop">+</text></g>
+   <g font-family="Inter" font-weight="700" font-size="22" fill="#ffaaa4"><text x="370" y="495" data-s="3" data-w="बंद रहता" data-until="4" data-fx="pop">OFF</text><text x="370" y="50" data-s="4" data-w="डी-वन बंद" data-fx="pop">OFF</text></g>
+   <text x="425" y="212" font-family="Inter" font-weight="700" font-size="22" fill="#fff" data-s="4" data-w="फिर भी" data-fx="pop">still X → Y</text>
+   <text x="620" y="372" font-family="Inter" font-weight="700" font-size="26" fill="#ffd27a" data-s="7" data-w="कैपेसिटर" data-fx="pop">C</text>
+  </svg></div>
+  <div class="col svgbox" data-s="3" style="flex:1;padding:12px;flex-direction:column"><svg viewBox="0 0 780 540" width="780" height="540">
+   <g stroke="#4a6a96" stroke-width="2"><line x1="70" y1="90" x2="740" y2="90"/><line x1="70" y1="250" x2="740" y2="250"/><line x1="70" y1="450" x2="740" y2="450"/></g>
+   <g font-family="Inter" font-weight="600" font-size="22" fill="#9fb0c8"><text x="70" y="24">input at A</text><text x="70" y="185">input at B</text><text x="70" y="322">output across R<tspan font-size="16" dy="5">L</tspan></text></g>
+   <path d="M70.0,90.0 L73.3,86.5 L76.6,83.1 L79.9,79.7 L83.2,76.3 L86.5,73.0 L89.8,69.8 L93.1,66.6 L96.4,63.5 L99.7,60.5 L103.0,57.7 L106.3,54.9 L109.6,52.3 L112.9,49.9 L116.2,47.6 L119.5,45.5 L122.8,43.6 L126.1,41.8 L129.4,40.2 L132.7,38.9 L136.0,37.7 L139.3,36.7 L142.6,36.0 L145.9,35.4 L149.2,35.1 L152.5,35.0 L155.8,35.1 L159.1,35.4 L162.4,36.0 L165.7,36.7 L169.0,37.7 L172.3,38.9 L175.6,40.2 L178.9,41.8 L182.2,43.6 L185.5,45.5 L188.8,47.6 L192.1,49.9 L195.4,52.3 L198.7,54.9 L202.0,57.7 L205.3,60.5 L208.6,63.5 L211.9,66.6 L215.2,69.8 L218.5,73.0 L221.8,76.3 L225.1,79.7 L228.4,83.1 L231.7,86.5 L235.0,90.0 L238.3,93.5 L241.6,96.9 L244.9,100.3 L248.2,103.7 L251.5,107.0 L254.8,110.2 L258.1,113.4 L261.4,116.5 L264.7,119.5 L268.0,122.3 L271.3,125.1 L274.6,127.7 L277.9,130.1 L281.2,132.4 L284.5,134.5 L287.8,136.4 L291.1,138.2 L294.4,139.8 L297.7,141.1 L301.0,142.3 L304.3,143.3 L307.6,144.0 L310.9,144.6 L314.2,144.9 L317.5,145.0 L320.8,144.9 L324.1,144.6 L327.4,144.0 L330.7,143.3 L334.0,142.3 L337.3,141.1 L340.6,139.8 L343.9,138.2 L347.2,136.4 L350.5,134.5 L353.8,132.4 L357.1,130.1 L360.4,127.7 L363.7,125.1 L367.0,122.3 L370.3,119.5 L373.6,116.5 L376.9,113.4 L380.2,110.2 L383.5,107.0 L386.8,103.7 L390.1,100.3 L393.4,96.9 L396.7,93.5 L400.0,90.0 L403.3,86.5 L406.6,83.1 L409.9,79.7 L413.2,76.3 L416.5,73.0 L419.8,69.8 L423.1,66.6 L426.4,63.5 L429.7,60.5 L433.0,57.7 L436.3,54.9 L439.6,52.3 L442.9,49.9 L446.2,47.6 L449.5,45.5 L452.8,43.6 L456.1,41.8 L459.4,40.2 L462.7,38.9 L466.0,37.7 L469.3,36.7 L472.6,36.0 L475.9,35.4 L479.2,35.1 L482.5,35.0 L485.8,35.1 L489.1,35.4 L492.4,36.0 L495.7,36.7 L499.0,37.7 L502.3,38.9 L505.6,40.2 L508.9,41.8 L512.2,43.6 L515.5,45.5 L518.8,47.6 L522.1,49.9 L525.4,52.3 L528.7,54.9 L532.0,57.7 L535.3,60.5 L538.6,63.5 L541.9,66.6 L545.2,69.8 L548.5,73.0 L551.8,76.3 L555.1,79.7 L558.4,83.1 L561.7,86.5 L565.0,90.0 L568.3,93.5 L571.6,96.9 L574.9,100.3 L578.2,103.7 L581.5,107.0 L584.8,110.2 L588.1,113.4 L591.4,116.5 L594.7,119.5 L598.0,122.3 L601.3,125.1 L604.6,127.7 L607.9,130.1 L611.2,132.4 L614.5,134.5 L617.8,136.4 L621.1,138.2 L624.4,139.8 L627.7,141.1 L631.0,142.3 L634.3,143.3 L637.6,144.0 L640.9,144.6 L644.2,144.9 L647.5,145.0 L650.8,144.9 L654.1,144.6 L657.4,144.0 L660.7,143.3 L664.0,142.3 L667.3,141.1 L670.6,139.8 L673.9,138.2 L677.2,136.4 L680.5,134.5 L683.8,132.4 L687.1,130.1 L690.4,127.7 L693.7,125.1 L697.0,122.3 L700.3,119.5 L703.6,116.5 L706.9,113.4 L710.2,110.2 L713.5,107.0 L716.8,103.7 L720.1,100.3 L723.4,96.9 L726.7,93.5 L730.0,90.0" fill="none" stroke="#f2b544" stroke-width="5" stroke-dasharray="2400" data-len="2400" data-s="3" data-w="ए धनात्मक" data-fx="draw" data-dur="1.6"/>
+   <path d="M70.0,250.0 L73.3,253.5 L76.6,256.9 L79.9,260.3 L83.2,263.7 L86.5,267.0 L89.8,270.2 L93.1,273.4 L96.4,276.5 L99.7,279.5 L103.0,282.3 L106.3,285.1 L109.6,287.7 L112.9,290.1 L116.2,292.4 L119.5,294.5 L122.8,296.4 L126.1,298.2 L129.4,299.8 L132.7,301.1 L136.0,302.3 L139.3,303.3 L142.6,304.0 L145.9,304.6 L149.2,304.9 L152.5,305.0 L155.8,304.9 L159.1,304.6 L162.4,304.0 L165.7,303.3 L169.0,302.3 L172.3,301.1 L175.6,299.8 L178.9,298.2 L182.2,296.4 L185.5,294.5 L188.8,292.4 L192.1,290.1 L195.4,287.7 L198.7,285.1 L202.0,282.3 L205.3,279.5 L208.6,276.5 L211.9,273.4 L215.2,270.2 L218.5,267.0 L221.8,263.7 L225.1,260.3 L228.4,256.9 L231.7,253.5 L235.0,250.0 L238.3,246.5 L241.6,243.1 L244.9,239.7 L248.2,236.3 L251.5,233.0 L254.8,229.8 L258.1,226.6 L261.4,223.5 L264.7,220.5 L268.0,217.7 L271.3,214.9 L274.6,212.3 L277.9,209.9 L281.2,207.6 L284.5,205.5 L287.8,203.6 L291.1,201.8 L294.4,200.2 L297.7,198.9 L301.0,197.7 L304.3,196.7 L307.6,196.0 L310.9,195.4 L314.2,195.1 L317.5,195.0 L320.8,195.1 L324.1,195.4 L327.4,196.0 L330.7,196.7 L334.0,197.7 L337.3,198.9 L340.6,200.2 L343.9,201.8 L347.2,203.6 L350.5,205.5 L353.8,207.6 L357.1,209.9 L360.4,212.3 L363.7,214.9 L367.0,217.7 L370.3,220.5 L373.6,223.5 L376.9,226.6 L380.2,229.8 L383.5,233.0 L386.8,236.3 L390.1,239.7 L393.4,243.1 L396.7,246.5 L400.0,250.0 L403.3,253.5 L406.6,256.9 L409.9,260.3 L413.2,263.7 L416.5,267.0 L419.8,270.2 L423.1,273.4 L426.4,276.5 L429.7,279.5 L433.0,282.3 L436.3,285.1 L439.6,287.7 L442.9,290.1 L446.2,292.4 L449.5,294.5 L452.8,296.4 L456.1,298.2 L459.4,299.8 L462.7,301.1 L466.0,302.3 L469.3,303.3 L472.6,304.0 L475.9,304.6 L479.2,304.9 L482.5,305.0 L485.8,304.9 L489.1,304.6 L492.4,304.0 L495.7,303.3 L499.0,302.3 L502.3,301.1 L505.6,299.8 L508.9,298.2 L512.2,296.4 L515.5,294.5 L518.8,292.4 L522.1,290.1 L525.4,287.7 L528.7,285.1 L532.0,282.3 L535.3,279.5 L538.6,276.5 L541.9,273.4 L545.2,270.2 L548.5,267.0 L551.8,263.7 L555.1,260.3 L558.4,256.9 L561.7,253.5 L565.0,250.0 L568.3,246.5 L571.6,243.1 L574.9,239.7 L578.2,236.3 L581.5,233.0 L584.8,229.8 L588.1,226.6 L591.4,223.5 L594.7,220.5 L598.0,217.7 L601.3,214.9 L604.6,212.3 L607.9,209.9 L611.2,207.6 L614.5,205.5 L617.8,203.6 L621.1,201.8 L624.4,200.2 L627.7,198.9 L631.0,197.7 L634.3,196.7 L637.6,196.0 L640.9,195.4 L644.2,195.1 L647.5,195.0 L650.8,195.1 L654.1,195.4 L657.4,196.0 L660.7,196.7 L664.0,197.7 L667.3,198.9 L670.6,200.2 L673.9,201.8 L677.2,203.6 L680.5,205.5 L683.8,207.6 L687.1,209.9 L690.4,212.3 L693.7,214.9 L697.0,217.7 L700.3,220.5 L703.6,223.5 L706.9,226.6 L710.2,229.8 L713.5,233.0 L716.8,236.3 L720.1,239.7 L723.4,243.1 L726.7,246.5 L730.0,250.0" fill="none" stroke="#4fbf8a" stroke-width="5" stroke-dasharray="2400" data-len="2400" data-s="3" data-w="बी ऋणात्मक" data-fx="draw" data-dur="1.6"/>
+   <path d="M70.0,450.0 L73.3,444.7 L76.6,439.3 L79.9,434.1 L83.2,428.9 L86.5,423.7 L89.8,418.7 L93.1,413.8 L96.4,409.1 L99.7,404.5 L103.0,400.0 L106.3,395.8 L109.6,391.8 L112.9,388.0 L116.2,384.5 L119.5,381.2 L122.8,378.2 L126.1,375.5 L129.4,373.1 L132.7,371.0 L136.0,369.2 L139.3,367.7 L142.6,366.5 L145.9,365.7 L149.2,365.2 L152.5,365.0 L155.8,365.2 L159.1,365.7 L162.4,366.5 L165.7,367.7 L169.0,369.2 L172.3,371.0 L175.6,373.1 L178.9,375.5 L182.2,378.2 L185.5,381.2 L188.8,384.5 L192.1,388.0 L195.4,391.8 L198.7,395.8 L202.0,400.0 L205.3,404.5 L208.6,409.1 L211.9,413.8 L215.2,418.7 L218.5,423.7 L221.8,428.9 L225.1,434.1 L228.4,439.3 L231.7,444.7 L235.0,450.0 L238.3,444.7 L241.6,439.3 L244.9,434.1 L248.2,428.9 L251.5,423.7 L254.8,418.7 L258.1,413.8 L261.4,409.1 L264.7,404.5 L268.0,400.0 L271.3,395.8 L274.6,391.8 L277.9,388.0 L281.2,384.5 L284.5,381.2 L287.8,378.2 L291.1,375.5 L294.4,373.1 L297.7,371.0 L301.0,369.2 L304.3,367.7 L307.6,366.5 L310.9,365.7 L314.2,365.2 L317.5,365.0 L320.8,365.2 L324.1,365.7 L327.4,366.5 L330.7,367.7 L334.0,369.2 L337.3,371.0 L340.6,373.1 L343.9,375.5 L347.2,378.2 L350.5,381.2 L353.8,384.5 L357.1,388.0 L360.4,391.8 L363.7,395.8 L367.0,400.0 L370.3,404.5 L373.6,409.1 L376.9,413.8 L380.2,418.7 L383.5,423.7 L386.8,428.9 L390.1,434.1 L393.4,439.3 L396.7,444.7 L400.0,450.0 L403.3,444.7 L406.6,439.3 L409.9,434.1 L413.2,428.9 L416.5,423.7 L419.8,418.7 L423.1,413.8 L426.4,409.1 L429.7,404.5 L433.0,400.0 L436.3,395.8 L439.6,391.8 L442.9,388.0 L446.2,384.5 L449.5,381.2 L452.8,378.2 L456.1,375.5 L459.4,373.1 L462.7,371.0 L466.0,369.2 L469.3,367.7 L472.6,366.5 L475.9,365.7 L479.2,365.2 L482.5,365.0 L485.8,365.2 L489.1,365.7 L492.4,366.5 L495.7,367.7 L499.0,369.2 L502.3,371.0 L505.6,373.1 L508.9,375.5 L512.2,378.2 L515.5,381.2 L518.8,384.5 L522.1,388.0 L525.4,391.8 L528.7,395.8 L532.0,400.0 L535.3,404.5 L538.6,409.1 L541.9,413.8 L545.2,418.7 L548.5,423.7 L551.8,428.9 L555.1,434.1 L558.4,439.3 L561.7,444.7 L565.0,450.0 L568.3,444.7 L571.6,439.3 L574.9,434.1 L578.2,428.9 L581.5,423.7 L584.8,418.7 L588.1,413.8 L591.4,409.1 L594.7,404.5 L598.0,400.0 L601.3,395.8 L604.6,391.8 L607.9,388.0 L611.2,384.5 L614.5,381.2 L617.8,378.2 L621.1,375.5 L624.4,373.1 L627.7,371.0 L631.0,369.2 L634.3,367.7 L637.6,366.5 L640.9,365.7 L644.2,365.2 L647.5,365.0 L650.8,365.2 L654.1,365.7 L657.4,366.5 L660.7,367.7 L664.0,369.2 L667.3,371.0 L670.6,373.1 L673.9,375.5 L677.2,378.2 L680.5,381.2 L683.8,384.5 L687.1,388.0 L690.4,391.8 L693.7,395.8 L697.0,400.0 L700.3,404.5 L703.6,409.1 L706.9,413.8 L710.2,418.7 L713.5,423.7 L716.8,428.9 L720.1,434.1 L723.4,439.3 L726.7,444.7 L730.0,450.0" fill="none" stroke="#6aa8ff" stroke-width="6" stroke-dasharray="2400" data-len="2400" data-s="5" data-w="दोनों आधे" data-fx="draw" data-dur="1.8"/>
+   <g font-family="Inter" font-weight="700" font-size="22" text-anchor="middle" data-s="5" data-w="एक ही दिशा" data-fx="pop"><text x="152" y="345" fill="#f2b544">D₁</text><text x="317" y="345" fill="#4fbf8a">D₂</text><text x="482" y="345" fill="#f2b544">D₁</text><text x="647" y="345" fill="#4fbf8a">D₂</text></g>
+   <text x="740" y="520" text-anchor="end" font-family="Inter" font-weight="700" font-size="24" fill="#9cc8ff" data-s="5" data-w="खाली जगह" data-fx="pop">no gaps — both half-cycles</text>
+   <text x="740" y="321" text-anchor="end" font-family="Inter" font-weight="700" font-size="22" fill="#ffd27a" data-s="7" data-w="पीक वोल्टेज" data-fx="pop">filtered: ≈ peak, low ripple</text>
+   <path d="M70,450 L152,365 C200,371 250,376 287,378 Q302,368 317,365 C365,371 415,376 452,378 Q467,368 482,365 C530,371 580,376 617,378 Q632,368 647,365 C680,370 715,374 740,376" fill="none" stroke="#ffd27a" stroke-width="4" stroke-dasharray="12 8" data-s="7" data-w="रिपल" data-fx="pop"/>
+  </svg>
+   <div style="display:flex;gap:12px;margin-top:4px;white-space:nowrap"><span class="chip" data-s="6" data-w="पचास हर्ट्ज़ इनपुट" data-fx="pop">input 50 Hz</span><span class="chip g glw" data-s="6" data-w="सौ हर्ट्ज़" data-fx="glow">full-wave: 100 Hz</span><span class="chip r" data-s="6" data-w="पचास ही" data-fx="pop">half-wave: 50 Hz</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Semiconductor Electronics · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Charge of n-type</h4><div class="w" data-s="1" data-w="ऋणात्मक आवेश">“n-type is negatively charged”</div><div class="c" data-s="1" data-w="उदासीन" data-fx="pop">It is <span class="mk" data-s="1" data-fx="mark" data-w="उदासीन">electrically neutral</span> — extra e⁻ balanced by <span class="mk" data-s="1" data-fx="mark" data-w="धनात्मक डोनर">fixed + donor ions</span></div></div>
+  <div class="m" data-s="2"><h4>Depletion field</h4><div class="w" data-s="2" data-w="पी से एन नहीं">“field from p → n”</div><div class="c" data-s="2" data-w="बल्कि एन से पी" data-fx="pop">field from <span class="mk" data-s="2" data-fx="mark" data-w="धनात्मक आयनों">n (+ ions) → p (− ions)</span></div></div>
+  <div class="m" data-s="3"><h4>V-I graph units</h4><div class="w" data-s="3" data-w="मत लिखिए">mA on both halves</div><div class="c" data-s="3" data-w="फ़ॉरवर्ड करंट" data-fx="pop">forward: <span class="mk" data-s="3" data-fx="mark" data-w="मिलीऐम्पियर में होता">mA</span> · reverse: <span class="mk" data-s="3" data-fx="mark" data-w="रिवर्स करंट माइक्रोऐम्पियर">μA</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in every diode circuit, first find <span class="mk" data-s="2" data-fx="mark" data-w="कौन-सा डायोड">which diode is forward biased</span> (p-side at higher potential), then <span class="mk" data-s="2" data-fx="mark" data-w="बाकी सर्किट">solve the rest of the circuit</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Physics playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
