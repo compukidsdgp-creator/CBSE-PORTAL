@@ -1,0 +1,255 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.gr{width:1000px;height:680px;flex:none}
+.sol{font-size:40px}.sol .line{margin:24px 0}.math{font-size:48px}.chip{font-size:30px}[data-scene="q2"] .sol .line{margin:12px 0}[data-scene="q2"] .sol{margin-top:14px!important}.key{font-size:36px}
+.gr text{font:600 24px Inter;fill:#9fb0c8}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.fr{font-family:'Latin Modern Roman','Lora',serif}
+.chk td{font-size:34px}
+.chk td.ok{color:var(--green);font-weight:700}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">20</span><span class="t" data-s="0" data-d=".4">marks: the Algebra unit<br><span style="color:#c9d6ea;font-size:50px">Quadratic Equations is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".8"><div class="w">equal roots: k = 0 or 6</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">k = 6 (k ≠ 0) ✓</div></div>
+  <div data-s="0" data-d="1.1"><div class="w">x = −b ± √D / 2a</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">x = (−b ± √D) / 2a ✓</div></div>
+  <div data-s="0" data-d="1.4"><div class="w">base = −5 cm</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">reject −5 → base = 12 cm ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="गुणनखंड" data-fx="pop">Factorisation</span><span data-s="1" data-w="डिस्क्रिमिनेंट" data-fx="pop">Discriminant</span><span data-s="1" data-w="क्वाड्रैटिक फ़ॉर्मूला" data-fx="pop">Quadratic formula</span><span data-s="1" data-w="वर्ड प्रॉब्लम्स" data-fx="pop">Word problems</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Quadratic<br>Equations</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g stroke="#2b4d7b" stroke-width="2"><line x1="20" y1="160" x2="500" y2="160"/><line x1="20" y1="420" x2="500" y2="420"/><line x1="140" y1="20" x2="140" y2="500"/><line x1="380" y1="20" x2="380" y2="500"/></g>
+  <g stroke="#c9d6ea" stroke-width="4"><line x1="20" y1="290" x2="500" y2="290"/><line x1="260" y1="20" x2="260" y2="500"/></g>
+  <path d="M90,40 Q260,760 430,40" fill="none" stroke="#f2b544" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="166" cy="290" r="16" fill="#6aa8ff"/><circle cx="354" cy="290" r="16" fill="#6aa8ff"/>
+  <text x="260" y="490" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="40" fill="#6aa8ff">ax² + bx + c = 0</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Quadratic Equations · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Factorisation</span>Find the roots of the quadratic equation <b class="mk" data-s="0" data-fx="mark" data-w="छह एक्स स्क्वेयर, माइनस एक्स, माइनस दो">6x² − x − 2 = 0</b> by <span class="mk" data-s="0" data-fx="mark" data-w="गुणनखंड विधि">factorisation</span>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — split the middle term yourself first</div>
+ <div class="sol" style="margin-top:26px">
+  <div class="line" data-s="2"><span class="chip y" data-s="2" data-w="ए छह" data-fx="pop">a = 6</span><span class="chip y" data-s="2" data-w="बी माइनस एक" data-fx="pop">b = −1</span><span class="chip y" data-s="2" data-w="सी माइनस दो" data-fx="pop">c = −2</span> &nbsp; <span class="math">a × c = <span class="mk" data-s="2" data-fx="mark" data-w="माइनस बारह">−12</span></span></div>
+  <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="माइनस चार और प्लस तीन">(−4) × 3 = −12</span>, &nbsp; <span data-s="3" data-w="जोड़ माइनस एक" data-fx="pop" style="display:inline-block">−4 + 3 = −1 ✓</span></div>
+  <div class="line math" data-s="4">6x² <span class="mk" data-s="4" data-fx="mark" data-w="माइनस चार एक्स">− 4x</span> <span class="mk" data-s="4" data-fx="mark" data-w="प्लस तीन एक्स">+ 3x</span> − 2 = <span class="mk" data-s="4" data-fx="mark" data-w="दो एक्स,">2x(3x − 2)</span> + <span class="mk" data-s="4" data-fx="mark" data-w="एक कॉमन">1(3x − 2)</span></div>
+  <div class="line math" data-s="5">= <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="गुणनखंड बनते">(3x − 2)(2x + 1)</b> <span data-s="5" data-w="शून्य रखिए" data-fx="pop" style="display:inline-block">= 0</span> &nbsp; <span class="chip g" data-s="5" data-w="दो बटा तीन" data-fx="pop">x = 2/3</span><span class="chip g" data-s="5" data-w="माइनस एक बटा दो" data-fx="pop">x = −1/2</span></div>
+  <div class="callout" data-s="6" data-fx="pop" style="background:#123527;border-color:#2f9e6a;color:#b8f5d6">✓ Check: 2/3 + (−1/2) = <span class="mk" data-s="6" data-fx="mark" data-w="एक बटा छह है">1/6</span> = −b/a = <span class="mk" data-s="6" data-fx="mark" data-w="भी एक बटा छह">1/6</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Quadratic Equations · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Find k</span>Find the value of <b class="mk" data-s="0" data-fx="mark" data-w="के का वह मान">k</b> for which the quadratic equation <b class="mk" data-s="0" data-fx="mark" data-w="के-एक्स, ब्रैकेट में एक्स माइनस दो, प्लस छह">kx(x − 2) + 6 = 0</b> has <span class="mk" data-s="0" data-fx="mark" data-w="दो बराबर रूट्स">two equal roots</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: what is the <span class="mk" data-s="1" data-fx="mark" data-w="शर्त">condition</span> for two equal roots?</div>
+ <div class="cols" style="align-items:flex-start;margin-top:22px">
+  <div class="sol" style="flex:1.6;margin-top:0">
+   <div class="line" data-s="2">Equal roots ⇔ <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="शून्य होना चाहिए">D = b² − 4ac = 0</b></div>
+   <div class="line" data-s="3"><span class="math mk" data-s="3" data-fx="mark" data-w="माइनस टू-के-एक्स प्लस छह">kx² − 2kx + 6 = 0</span> &nbsp;<span class="chip y" data-s="3" data-w="ए है के" data-fx="pop">a = k</span><span class="chip y" data-s="3" data-w="बी माइनस टू-के" data-fx="pop">b = −2k</span><span class="chip y" data-s="3" data-w="सी छह" data-fx="pop">c = 6</span></div>
+   <div class="line math" data-s="4">D = <span class="mk" data-s="4" data-fx="mark" data-w="चार के स्क्वेयर माइनस चौबीस के">4k² − 24k</span> = <span class="mk" data-s="4" data-fx="mark" data-w="के माइनस छह।">4k(k − 6)</span> = 0 &nbsp;⇒&nbsp; <span data-s="4" data-w="शून्य या छह" data-fx="pop" style="display:inline-block">k = 0 or k = 6</span></div>
+   <div class="callout" data-s="5" data-w="पद ही गायब" data-fx="pop">⚠ k = 0 ⇒ no x² term ⇒ not quadratic</div>
+   <div><div class="ans" data-s="5" data-w="सिर्फ़ के बराबर छह" data-fx="pop">Answer: k = 6</div></div>
+  </div>
+  <svg viewBox="0 0 520 470" style="flex:1;max-width:560px" data-s="2" data-d=".3">
+   <g stroke="#c9d6ea" stroke-width="3"><line x1="10" y1="140" x2="250" y2="140"/><line x1="270" y1="140" x2="510" y2="140"/><line x1="140" y1="360" x2="380" y2="360"/></g>
+   <path d="M40,20 Q130,340 220,20" fill="none" stroke="#6aa8ff" stroke-width="6"/>
+   <path d="M300,20 Q390,180 480,20" fill="none" stroke="#e0645c" stroke-width="6"/>
+   <path d="M170,240 Q260,480 350,240" fill="none" stroke="#f2b544" stroke-width="7" data-s="2" data-w="डिस्क्रिमिनेंट शून्य" data-fx="pulse"/>
+   <circle cx="260" cy="360" r="11" fill="#4fbf8a" stroke="#fff" stroke-width="3" data-s="2" data-w="डिस्क्रिमिनेंट शून्य" data-fx="pop" style="transform-box:fill-box;transform-origin:center"/>
+   <g font-family="Poppins" font-weight="700" font-size="26" text-anchor="middle"><text x="130" y="232" fill="#6aa8ff">D &gt; 0: two roots</text><text x="390" y="232" fill="#ffaaa4">D &lt; 0: no real root</text><text x="260" y="410" fill="#ffd27a">D = 0: two equal roots</text></g>
+  </svg>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Quadratic Equations · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Discriminant</span>For <b class="mk" data-s="0" data-fx="mark" data-w="दो एक्स स्क्वेयर प्लस एक्स माइनस चार">2x² + x − 4 = 0</b>, find the <span class="mk" data-s="0" data-fx="mark" data-w="डिस्क्रिमिनेंट निकालिए">discriminant</span>, state the <span class="mk" data-s="0" data-fx="mark" data-w="प्रकृति">nature of the roots</span>, and find the roots using the <span class="mk" data-s="0" data-fx="mark" data-w="क्वाड्रैटिक फ़ॉर्मूला से">quadratic formula</span>.</div>
+ <div class="sol" style="margin-top:26px">
+  <div class="line" data-s="1"><span class="chip y" data-s="1" data-w="ए दो" data-fx="pop">a = 2</span><span class="chip y" data-s="1" data-w="बी एक" data-fx="pop">b = 1</span><span class="chip y" data-s="1" data-w="सी माइनस चार" data-fx="pop">c = −4</span></div>
+  <div class="line math" data-s="2">D = b² − 4ac = 1 − <span class="mk" data-s="2" data-fx="mark" data-w="माइनस चार गुणा दो">4(2)(−4)</span> = <span class="mk" data-s="2" data-fx="mark" data-w="एक प्लस बत्तीस">1 + 32</span> = <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="तैंतीस।">33</b></div>
+  <div class="line" data-s="3"><span class="chip g glw" data-s="3" data-w="दो अलग-अलग वास्तविक" data-fx="glow">D = 33 &gt; 0 → two distinct real roots</span><span class="chip r" data-s="3" data-w="पूर्ण वर्ग नहीं" data-fx="pop">33 not a perfect square → use the formula</span></div>
+  <div class="line math" data-s="4">x = <span class="mk" data-s="4" data-fx="mark" data-w="माइनस बी प्लस-माइनस रूट डी, बटा टू-ए">(−b ± √D) / 2a</span> <span data-s="4" data-w="मान रखिए" data-fx="pop" style="display:inline-block">=</span> <span class="mk" data-s="4" data-fx="mark" data-w="बटा चार।">(−1 ± √33) / 4</span></div>
+  <div class="line" data-s="5">Roots: <span class="chip g" data-s="5" data-w="माइनस एक प्लस रूट तैंतीस" data-fx="pop" style="font-size:36px">(−1 + √33)/4</span><span class="chip g" data-s="5" data-w="माइनस एक माइनस रूट तैंतीस" data-fx="pop" style="font-size:36px">(−1 − √33)/4</span></div>
+  <div class="callout" data-s="5" data-w="पूरा अंश" data-fx="pop">⚠ 2a divides the whole numerator −b ± √D</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Quadratic Equations · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Word problem</span>The product of <span class="mk" data-s="0" data-fx="mark" data-w="क्रमागत धनात्मक पूर्णांकों">two consecutive positive integers</span> is <b class="mk" data-s="0" data-fx="mark" data-w="तीन सौ छह है">306</b>. Find the integers.</div>
+ <div class="ans" data-s="1" data-w="सत्रह और अठारह" data-fx="pop">Answer: 17 and 18</div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line" data-s="2">Let the smaller integer be <b class="mk" data-s="2" data-fx="mark" data-w="छोटा पूर्णांक एक्स है">x</b>, the next <b class="mk" data-s="2" data-fx="mark" data-w="अगला एक्स प्लस एक">x + 1</b> &nbsp;⇒&nbsp; <span class="math mk" data-s="2" data-fx="mark" data-w="बराबर तीन सौ छह">x(x + 1) = 306</span></div>
+  <div class="line math" data-s="3"><b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="माइनस तीन सौ छह बराबर शून्य">x² + x − 306 = 0</b> &nbsp;<span class="chip y" data-s="3" data-w="बाईं ओर" data-fx="pop" style="font-family:Inter">all terms on the left</span></div>
+  <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="अठारह और माइनस सत्रह">18 × (−17) = −306, 18 − 17 = 1</span> &nbsp;⇒&nbsp; <span class="mk" data-s="4" data-fx="mark" data-w="गुणनखंड हैं">(x + 18)(x − 17) = 0</span></div>
+  <div class="line" data-s="5"><span class="chip g glw" data-s="5" data-w="एक्स सत्रह" data-fx="glow">x = 17 ✓</span><span class="chip r" data-s="5" data-w="माइनस अठारह छोड़िए" data-fx="pop" style="text-decoration:line-through">x = −18</span> <span data-s="5" data-w="कारण भी" data-fx="pop" style="display:inline-block;color:#ffaaa4;font-size:32px">(rejected: integers are positive)</span></div>
+  <div class="res" data-s="5" data-w="पूर्णांक हैं सत्रह और अठारह" data-fx="pop">The integers are 17 and 18 &nbsp;<span style="color:var(--mute);font-size:32px;font-weight:600">(17 × 18 = 306)</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Quadratic Equations · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Word problem</span>The <span class="mk" data-s="0" data-fx="mark" data-w="त्रिभुज की ऊँचाई">altitude of a right triangle</span> is <b class="mk" data-s="0" data-fx="mark" data-w="सात सेंटीमीटर कम">7 cm less than its base</b>. If the <b class="mk" data-s="0" data-fx="mark" data-w="कर्ण तेरह">hypotenuse is 13 cm</b>, find the other two sides.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your move?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Think first: which theorem gives the equation here?</div>
+ <div class="cols" style="align-items:center;margin-top:20px">
+  <svg viewBox="0 0 460 400" style="flex:none;width:600px" data-s="0" data-d=".5">
+   <path d="M150,340 L440,340 L150,80 Z" fill="rgba(106,168,255,.12)" stroke="#6aa8ff" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M150,310 L180,310 L180,340" fill="none" stroke="#c9d6ea" stroke-width="3"/>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#f4f1e8"><text x="295" y="385" text-anchor="middle" data-s="2" data-w="आधार एक्स" data-fx="pop">x</text><text x="135" y="215" text-anchor="end" data-s="2" data-w="ऊँचाई एक्स माइनस सात" data-fx="pop">x − 7</text><text x="310" y="195" fill="#ffd27a">13</text></g>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#8fe3b8"><text x="295" y="385" text-anchor="middle" dx="62" data-s="5" data-w="आधार बारह" data-fx="pop">= 12</text><text x="135" y="255" text-anchor="end" data-s="5" data-w="ऊँचाई पाँच" data-fx="pop">= 5</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="line math" data-s="2"><span class="mk" data-s="2" data-fx="mark" data-w="पाइथागोरस">x² + (x − 7)² = 13²</span> = <span class="mk" data-s="2" data-fx="mark" data-w="एक सौ उनहत्तर">169</span></div>
+   <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="प्लस उनचास">2x² − 14x + 49 = 169</span> ⇒ <span class="mk" data-s="3" data-fx="mark" data-w="माइनस एक सौ बीस">2x² − 14x − 120 = 0</span></div>
+   <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="दो से भाग">x² − 7x − 60 = 0</span> ⇒ <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="गुणनखंड हैं">(x − 12)(x + 5) = 0</b></div>
+   <div class="line" data-s="5"><span class="chip g glw" data-s="5" data-w="एक्स बारह" data-fx="glow">x = 12 ✓</span><span class="chip r" data-s="5" data-w="माइनस पाँच" data-fx="pop" style="text-decoration:line-through">x = −5</span> <span data-s="5" data-w="ऋणात्मक नहीं" data-fx="pop" style="display:inline-block;color:#ffaaa4;font-size:32px">(length can't be negative)</span></div>
+   <div class="ans" data-s="5" data-w="ऊँचाई पाँच सेंटीमीटर" data-fx="pop">Base = 12 cm, altitude = 5 cm</div>
+   <div><div class="callout" data-s="6" data-fx="pop" style="background:#123527;border-color:#2f9e6a;color:#b8f5d6">✓ Check: <span class="mk" data-s="6" data-fx="mark" data-w="एक सौ चवालीस प्लस पच्चीस">144 + 25</span> = 169 = <span class="mk" data-s="6" data-fx="mark" data-w="तेरह का स्क्वेयर">13²</span></div></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Quadratic Equations · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Keeping k = 0</h4><div class="w" data-s="1" data-w="जवाब मान लेना" data-fx="pop">equal roots: k = 0 or 6</div><div class="c" data-s="1" data-w="इक्वेशन क्वाड्रैटिक नहीं" data-fx="pop">a ≠ 0, so <span class="mk" data-s="1" data-fx="mark" data-w="के शून्य नहीं हो सकता">k ≠ 0</span> → k = 6 only</div></div>
+  <div class="m" data-s="2"><h4>Half the formula over 2a</h4><div class="w" data-s="2" data-w="सिर्फ़ रूट डी" data-fx="pop">x = −b ± √D / 2a</div><div class="c" data-s="2" data-w="पूरा का पूरा" data-fx="pop">x = <span class="mk" data-s="2" data-fx="mark" data-w="टू-ए से भाग होता">(−b ± √D) / 2a</span></div></div>
+  <div class="m" data-s="3"><h4>Negative answers kept</h4><div class="w" data-s="3" data-w="ऋणात्मक रूट को भी" data-fx="pop">base = 12 cm or −5 cm</div><div class="c" data-s="3" data-w="कारण लिखकर छोड़िए" data-fx="pop">reject −5 <span class="mk" data-s="3" data-fx="mark" data-w="कारण लिखकर">with a reason</span>: <span data-s="3" data-w="लंबाई, उम्र" data-fx="pop" style="display:inline-block">length &gt; 0</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in word problems, first write <span class="mk" data-s="2" data-fx="mark" data-w="इकाई के साथ">“Let x = … (with its unit)”</span>, and at the end <span class="mk" data-s="2" data-fx="mark" data-w="सवाल में रखकर जाँचिए">check the answer in the question</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
