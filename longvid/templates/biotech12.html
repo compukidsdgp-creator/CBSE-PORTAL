@@ -1,0 +1,308 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.hrow{display:flex;gap:44px;align-items:center;margin-top:20px}
+.hside{flex:1;min-width:0}
+.dna{position:relative;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:26px 34px 20px;flex:none}
+.strand{display:flex;gap:10px;align-items:center;margin:8px 0}
+.nt{width:66px;height:66px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f2b544;color:#14213a;font:700 40px 'DejaVu Sans Mono',monospace}
+.nt.b{background:#6aa8ff}
+.pr{font:600 24px Inter;color:var(--mute);width:34px;text-align:center}
+.cut1,.cut2{position:absolute;width:6px;height:70px;background:#ff5a4f;border-radius:3px;box-shadow:0 0 12px #ff5a4f}
+.cut1{left:154px;top:26px}.cut2{left:458px;top:110px}
+.rd{font:600 27px Inter;color:#c9d6ea;margin-top:16px}
+.pieces{display:flex;align-items:center;font:700 38px 'DejaVu Sans Mono',monospace;color:#dbe6f5;line-height:1.35;background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:14px 24px;width:max-content;margin-bottom:6px}
+.pieces .gapw{width:70px}
+.pieces .pr{font-size:20px;width:auto;padding:0 4px}
+td.ok{color:#8fe3b8;font-weight:700}td.no{color:#ffaaa4;font-weight:700}
+.steps3{display:flex;align-items:stretch;gap:16px;margin-top:26px}
+.st{flex:1;background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:18px 22px;font-size:28px;line-height:1.35}
+.st b{display:block;font:600 32px Poppins;color:var(--gold);margin-bottom:6px}
+.farr{font:600 44px Poppins;color:var(--gold);align-self:center}
+.dbl{font:700 36px Poppins;color:#dbe6f5;margin-top:12px;letter-spacing:.5px}
+.dbl span{display:inline-block;padding:0 10px}.dbl small{font:500 26px Inter;color:var(--mute)}
+.band{fill:#ffb347;filter:drop-shadow(0 0 6px #ff9a1f)}
+.ansl>div{font-size:31px;line-height:1.4;margin:0 0 18px}
+.hl{display:inline-block;color:var(--gold)}
+.rs{margin-top:12px}
+.step{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:12px 24px;margin:12px 0;font-size:29px;line-height:1.4}
+.step b{font:600 31px Poppins;color:var(--gold)}
+.step .chip{font-size:24px;padding:4px 14px;margin:4px 6px 0 0}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">12</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from the Biotechnology unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">blue colonies = recombinant</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">colourless = recombinant ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">H-bonds join the DNA</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">DNA ligase joins it ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">cellulase for fungi</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">chitinase for fungi ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="इको-आर-वन">EcoRI</span><span data-s="1" data-w="पी-बी-आर">pBR322</span><span data-s="1" data-w="पी-सी-आर">PCR</span><span data-s="1" data-w="जेल">Gel electrophoresis</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Biology · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Biotechnology:<br>Principles &amp; Processes</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:300px;width:460px;height:460px">
+  <circle cx="260" cy="260" r="190" fill="none" stroke="#2c4a75" stroke-width="26"/>
+  <path d="M293 73 A190 190 0 0 1 447 293" fill="none" stroke="#4fd36b" stroke-width="26"/>
+  <path d="M138 406 A190 190 0 0 1 114 138" fill="none" stroke="#6aa8ff" stroke-width="26"/>
+  <circle cx="260" cy="450" r="20" fill="#f2b544"/>
+  <text x="260" y="250" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="54" fill="#f4f1e8">pBR322</text>
+  <text x="260" y="300" text-anchor="middle" font-family="Inter" font-weight="600" font-size="26" fill="#9fb0c8">cloning vector</text>
+  <text x="430" y="130" font-family="Inter" font-weight="700" font-size="26" fill="#8fe3b8">tetᴿ</text>
+  <text x="20" y="455" font-family="Inter" font-weight="700" font-size="26" fill="#9cc4ff">ampᴿ</text>
+  <text x="290" y="505" font-family="Inter" font-weight="700" font-size="26" fill="#ffd27a">ori</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Biotechnology: Principles &amp; Processes · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">EcoRI</span>The recognition sequence of <b class="mk" data-s="0" data-fx="mark" data-w="इको-आर-वन">EcoRI</b> is <b class="mk" data-s="0" data-fx="mark" data-w="जी-ए-ए-टी-टी-सी">5′-GAATTC-3′</b>. (a) Why is it called <span class="mk" data-s="1" data-fx="mark" data-w="पैलिंड्रोम">palindromic</span>? (b) Show the <span class="mk" data-s="1" data-fx="mark" data-w="कैसे सिरे">ends formed</span> after cutting. (c) Why are the vector and the foreign DNA cut with <span class="mk" data-s="1" data-fx="mark" data-w="एक ही एंज़ाइम">the same enzyme</span>?</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — write the complementary strand yourself</div>
+ <div class="hrow" style="margin-top:34px;align-items:flex-start">
+  <div class="dna">
+   <div class="strand"><span class="pr">5′</span><span class="nt">G</span><span class="nt">A</span><span class="nt">A</span><span class="nt">T</span><span class="nt">T</span><span class="nt">C</span><span class="pr">3′</span></div>
+   <div class="strand" data-s="3" data-fx="pop"><span class="pr">3′</span><span class="nt b">C</span><span class="nt b">T</span><span class="nt b">T</span><span class="nt b">A</span><span class="nt b">A</span><span class="nt b">G</span><span class="pr">5′</span></div>
+   <div class="cut1" data-s="5" data-w="जी और ए" data-fx="pop"></div><div class="cut2" data-s="5" data-w="बीच काटता" data-fx="pop"></div>
+   <div class="rd" data-s="3" data-w="फ़ाइव-प्राइम से" data-fx="pop">read each strand 5′ → 3′ : <b class="mk" data-s="3" data-fx="mark" data-w="फिर से">GAATTC</b> both times</div>
+  </div>
+  <div class="hside">
+   <div data-s="4"><span class="chip g glw" data-s="4" data-w="इसीलिए" data-fx="glow">(a) same sequence on both strands, 5′→3′ = palindrome</span></div>
+   <div data-s="6" style="margin-top:22px">
+    <div class="pieces"><div><span class="pr">5′</span>—G<br><span class="pr">3′</span>—C<b class="mk" data-s="6" data-fx="mark" data-w="ए-ए-टी-टी">TTAA</b></div><div class="gapw"></div><div><b class="mk" data-s="6" data-fx="mark" data-w="ए-ए-टी-टी">AATT</b>C—<span class="pr">3′</span><br>&nbsp;&nbsp;&nbsp;&nbsp;G—<span class="pr">5′</span></div></div>
+    <span class="chip y" data-s="6" data-w="स्टिकी एंड्स" data-fx="pop">(b) cut between G and A → AATT sticky ends</span>
+   </div>
+   <div data-s="7" style="margin-top:22px"><span class="chip" data-s="7" data-w="पूरक" data-fx="pop">(c) same enzyme → complementary ends</span><span class="chip" data-s="7" data-w="आपस में" data-fx="pop">ends pair up</span><span class="chip g glw" data-s="7" data-w="लाइगेज़" data-fx="glow">DNA ligase seals → recombinant DNA</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Biotechnology: Principles &amp; Processes · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">pBR322</span>A foreign gene is inserted at the <b class="mk" data-s="0" data-fx="mark" data-w="बैम-एच-वन साइट">BamH I site of pBR322</b> and the recombinant plasmid is used to <span class="mk" data-s="0" data-fx="mark" data-w="ट्रांसफ़ॉर्म">transform <i>E. coli</i></span>. Explain how you would <b class="mk" data-s="0" data-fx="mark" data-w="कैसे पहचानेंगे">identify the recombinant colonies</b>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: the BamH I site sits <span class="mk" data-s="1" data-fx="mark" data-w="किस जीन">inside which gene?</span></div>
+ <div class="hrow" style="margin-top:20px;align-items:flex-start">
+  <svg viewBox="0 0 560 540" style="width:520px;flex:none" data-s="2">
+   <circle cx="260" cy="260" r="190" fill="none" stroke="#2c4a75" stroke-width="30"/>
+   <path d="M293 73 A190 190 0 0 1 447 293" fill="none" stroke="#4fd36b" stroke-width="30" data-s="2" data-w="टेट्रासाइक्लिन रेज़िस्टेंस जीन" data-fx="pulse"/>
+   <path d="M138 406 A190 190 0 0 1 114 138" fill="none" stroke="#6aa8ff" stroke-width="30" data-s="2" data-w="एम्पिसिलिन" data-fx="pulse"/>
+   <path d="M406 382 A190 190 0 0 1 325 439" fill="none" stroke="#c99bff" stroke-width="30"/>
+   <circle cx="260" cy="450" r="18" fill="#f2b544"/>
+   <text x="260" y="250" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="50" fill="#f4f1e8">pBR322</text>
+   <text x="470" y="185" font-family="Inter" font-weight="700" font-size="28" fill="#8fe3b8">tetᴿ</text>
+   <text x="6" y="460" font-family="Inter" font-weight="700" font-size="28" fill="#9cc4ff">ampᴿ</text>
+   <text x="400" y="470" font-family="Inter" font-weight="700" font-size="26" fill="#d9bfff">rop</text>
+   <text x="290" y="510" font-family="Inter" font-weight="700" font-size="26" fill="#ffd27a">ori</text>
+   <line x1="369" y1="130" x2="421" y2="68" stroke="#fff" stroke-width="5"/><text x="300" y="40" font-family="Inter" font-weight="700" font-size="26" fill="#fff" data-s="2" data-w="बैम-एच-वन साइट" data-fx="pop">BamH I</text>
+   <line x1="96" y1="304" x2="40" y2="318" stroke="#fff" stroke-width="5"/><text x="8" y="292" font-family="Inter" font-weight="600" font-size="22" fill="#c9d6ea">Pst I</text>
+   <g data-s="3" data-w="अंदर जुड़ते" data-fx="pop"><rect x="352" y="92" width="80" height="44" rx="10" fill="#e0645c" transform="rotate(40 392 114)"/><text x="392" y="122" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#fff" transform="rotate(40 392 114)">insert</text></g>
+   <text x="260" y="320" text-anchor="middle" font-family="Inter" font-weight="800" font-size="30" fill="#ff8a80" data-s="3" data-w="बेकार" data-fx="pop">✗ tetᴿ broken</text>
+  </svg>
+  <div class="hside">
+   <div data-s="3"><span class="chip y glw" data-s="3" data-w="इंसर्शनल इनएक्टिवेशन" data-fx="glow">insertional inactivation of tetᴿ</span></div>
+   <div data-s="4" style="margin-top:6px"><span class="chip r" data-s="4" data-w="खो देता" data-fx="pop">recombinant: tetracycline-sensitive</span><span class="chip g" data-s="4" data-w="बना रहता" data-fx="pop">still ampicillin-resistant</span></div>
+   <table style="font-size:29px;margin-top:20px">
+    <tr data-s="5"><th>Cell</th><th><span class="mk" data-s="5" data-fx="mark" data-w="एम्पिसिलिन वाले">Ampicillin</span></th><th><span class="mk" data-s="6" data-fx="mark" data-w="टेट्रासाइक्लिन वाले">Tetracycline</span></th></tr>
+    <tr data-s="5" data-w="बिना प्लाज़्मिड"><td>no plasmid</td><td class="no" data-s="5" data-w="मर जाती" data-fx="pulse">✗ dies</td><td class="no" data-s="5" data-w="मर जाती" data-fx="pulse">✗ dies</td></tr>
+    <tr data-s="5" data-w="सिर्फ़ ट्रांसफ़ॉर्मेंट्स"><td>plasmid, no insert</td><td class="ok">✓ grows</td><td class="ok" data-s="6" data-w="दोनों पर उगती" data-fx="pulse">✓ grows</td></tr>
+    <tr data-s="6" data-w="जो एम्पिसिलिन"><td><b class="glw" data-s="6" data-w="वही रिकॉम्बिनेंट" data-fx="glow" style="padding:2px 8px;border-radius:8px">recombinant</b></td><td class="ok">✓ grows</td><td class="no">✗ dies</td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Biology mock papers — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Biotechnology: Principles &amp; Processes · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">PCR</span>(a) Name the <span class="mk" data-s="0" data-fx="mark" data-w="तीन स्टेप">three steps of a PCR cycle</span>. (b) Starting with <b class="mk" data-s="0" data-fx="mark" data-w="पाँच डबल-स्ट्रैंडेड">5 double-stranded DNA molecules</b>, how many copies are present after <b class="mk" data-s="0" data-fx="mark" data-w="दस साइकिल">10 cycles</b>? (c) Why is <span class="mk" data-s="0" data-fx="mark" data-w="टैक पॉलीमरेज़">Taq polymerase</span> used?</div>
+ <div class="ans" data-s="1" data-w="पाँच हज़ार एक सौ बीस" data-fx="pop">Answer (b): 5120 copies</div>
+ <div class="steps3">
+  <div class="st" data-s="2"><b>1 · Denaturation</b><span data-s="2" data-w="तेज़ गर्मी" data-fx="pop" style="display:inline-block">heat → the two strands separate</span></div>
+  <div class="farr" data-s="3">→</div>
+  <div class="st" data-s="3"><b>2 · Annealing</b><span data-s="3" data-w="जुड़ जाते" data-fx="pop" style="display:inline-block">primers bind to complementary regions</span></div>
+  <div class="farr" data-s="4">→</div>
+  <div class="st" data-s="4"><b>3 · Extension</b><span data-s="4" data-w="आगे बढ़ाता" data-fx="pop" style="display:inline-block">polymerase extends the primers</span></div>
+ </div>
+ <div class="line math" data-s="5" style="margin-top:26px">N = N₀ × 2ⁿ = <span class="mk" data-s="5" data-fx="mark" data-w="दो की घात दस">5 × 2¹⁰</span> = <span class="mk" data-s="5" data-fx="mark" data-w="एक हज़ार चौबीस">5 × 1024</span> = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="पाँच हज़ार एक सौ बीस">5120</b></div>
+ <div class="dbl" data-s="5"><span data-s="5" data-w="दोगुना" data-fx="pop">5</span>→<span data-s="5" data-w="दोगुना" data-d=".3" data-fx="pop">10</span>→<span data-s="5" data-w="दोगुना" data-d=".6" data-fx="pop">20</span>→<span data-s="5" data-w="दोगुना" data-d=".9" data-fx="pop">40</span>→ … →<span data-s="5" data-w="पाँच हज़ार" data-fx="pop" style="color:var(--gold)">5120</span> <small>(×2 every cycle)</small></div>
+ <div data-s="6" style="margin-top:18px"><span class="chip y" data-s="6" data-w="थर्मस एक्वाटिकस" data-fx="pop">(c) Taq = from <i>Thermus aquaticus</i></span><span class="chip g glw" data-s="6" data-w="थर्मोस्टेबल" data-fx="glow">thermostable</span><span class="chip g" data-s="6" data-w="एक्टिव बना" data-fx="pop">stays active at denaturation heat</span><span class="chip" data-s="7" data-w="नया एंज़ाइम" data-fx="pop">no fresh enzyme each cycle</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Biotechnology: Principles &amp; Processes · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 4 marks · case study</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0;font-size:30px"><span class="tag">Case study</span>A <b class="mk" data-s="0" data-fx="mark" data-w="गोल प्लाज़्मिड">circular plasmid of 5000 bp</b> was digested and run on <span class="mk" data-s="0" data-fx="mark" data-w="एगरोज़ जेल">an agarose gel</span>. <span class="mk" data-s="1" data-fx="mark" data-w="ट्यूब एक">Tube 1 (EcoRI): one band, 5000 bp.</span> <span class="mk" data-s="1" data-fx="mark" data-w="ट्यूब दो">Tube 2 (BamH I): one band, 5000 bp.</span> <span class="mk" data-s="1" data-fx="mark" data-w="ट्यूब तीन">Tube 3 (both): two bands, one of 3200 bp.</span><br>(a) How many sites does each enzyme have? (b) Find the size of the other band. (c) Which band is nearer the anode, and why? How are the bands visualised?</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your answer?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause: <span class="mk" data-s="2" data-fx="mark" data-w="कितनी साइट">how many sites per enzyme?</span> <span class="mk" data-s="2" data-fx="mark" data-w="कितना बड़ा">How big is the other band?</span></div>
+ <div class="hrow" style="margin-top:24px;align-items:flex-start">
+  <svg viewBox="0 0 520 470" style="width:500px;flex:none">
+   <rect x="40" y="40" width="440" height="380" rx="14" fill="#1a3352" stroke="#3a5d8c" stroke-width="3"/>
+   <text x="260" y="28" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="24" fill="#ffaaa4">Cathode (−) · wells</text>
+   <text x="260" y="455" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="24" fill="#8fe3b8" data-s="5" data-w="एनोड" data-fx="pop">Anode (+)</text>
+   <g fill="#0c1d33"><rect x="85" y="58" width="90" height="16" rx="3"/><rect x="215" y="58" width="90" height="16" rx="3"/><rect x="345" y="58" width="90" height="16" rx="3"/></g>
+   <g font-family="Inter" font-weight="700" font-size="22" fill="#9fb0c8" text-anchor="middle"><text x="130" y="100">1</text><text x="260" y="100">2</text><text x="390" y="100">3</text></g>
+   <rect class="band" x="85" y="140" width="90" height="16" rx="4" data-s="1" data-w="ट्यूब एक" data-fx="pop"/>
+   <rect class="band" x="215" y="140" width="90" height="16" rx="4" data-s="1" data-w="ट्यूब दो" data-fx="pop"/>
+   <rect class="band" x="345" y="200" width="90" height="16" rx="4" data-s="1" data-w="ट्यूब तीन" data-fx="pop"/>
+   <rect class="band glw" x="345" y="320" width="90" height="16" rx="4" data-s="1" data-w="दो बैंड" data-fx="pop"/><rect x="335" y="312" width="110" height="32" rx="8" fill="none" stroke="#8fe3b8" stroke-width="4" data-s="6" data-w="ज़्यादा पास" data-fx="pop"/>
+   <g font-family="Inter" font-weight="600" font-size="20" fill="#dbe6f5"><text x="60" y="134" data-s="1" data-w="ट्यूब एक" data-fx="pop">5000</text><text x="325" y="215" text-anchor="end" data-s="1" data-w="तीन हज़ार दो सौ" data-fx="pop">3200</text><text x="325" y="335" text-anchor="end" data-s="4" data-w="एक हज़ार आठ सौ" data-fx="pop" fill="#ffd27a">1800</text></g>
+   <g data-s="5" data-w="नेगेटिव चार्ज" data-fx="pop"><line x1="500" y1="110" x2="500" y2="380" stroke="#8fe3b8" stroke-width="5"/><path d="M488 372 L500 398 L512 372 Z" fill="#8fe3b8"/></g>
+   <g data-s="7" data-w="यू-वी" data-fx="pop"><rect x="110" y="380" width="300" height="34" rx="8" fill="#3b2a12"/><text x="260" y="404" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" fill="#ffb347">EtBr + UV → orange bands</text></g>
+  </svg>
+  <div class="hside ansl">
+   <div data-s="3"><b>(a)</b> <span class="mk" data-s="3" data-fx="mark" data-w="एक जगह काटें">one cut</span> opens a circle into <span class="mk" data-s="3" data-fx="mark" data-w="पूरी लंबाई">one full-length piece</span> → <b class="hl" data-s="3" data-w="एक-एक साइट" data-fx="pop">1 site each</b></div>
+   <div data-s="4"><b>(b)</b> <span class="mk" data-s="4" data-fx="mark" data-w="मिलकर पूरा">pieces add up to the whole</span>: <span class="math" style="font-size:36px"><span class="mk" data-s="4" data-fx="mark" data-w="माइनस">5000 − 3200</span> = <b class="mk" data-s="4" data-fx="mark" data-w="एक हज़ार आठ सौ बेस">1800 bp</b></span></div>
+   <div data-s="5"><b>(c)</b> DNA is <span class="mk" data-s="5" data-fx="mark" data-w="नेगेटिव चार्ज">negatively charged</span> → moves to the anode;</div>
+   <div data-s="6" style="margin-top:-6px">gel = <span class="mk" data-s="6" data-fx="mark" data-w="छलनी">sieve</span>, <span class="mk" data-s="6" data-fx="mark" data-w="ज़्यादा दूर">smaller moves farther</span> → <b class="hl" data-s="6" data-w="ज़्यादा पास" data-fx="pop">1800 bp nearer the anode</b></div>
+   <div data-s="7">stain with <span class="mk" data-s="7" data-fx="mark" data-w="एथिडियम ब्रोमाइड">ethidium bromide</span>, view in <span class="mk" data-s="7" data-fx="mark" data-w="यू-वी">UV</span> → <span style="color:#ffb347;font-weight:700;display:inline-block" data-s="7" data-w="नारंगी" data-fx="pop">bright orange bands</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Biotechnology: Principles &amp; Processes · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">rDNA</span>Describe, <b class="mk" data-s="0" data-fx="mark" data-w="सही क्रम">in the correct sequence</b>, the steps of <span class="mk" data-s="0" data-fx="mark" data-w="रिकॉम्बिनेंट डी-एन-ए टेक्नोलॉजी">recombinant DNA technology</span> used to produce a <span class="mk" data-s="0" data-fx="mark" data-w="प्रोटीन">protein</span> from a desired gene.</div>
+ <div class="rs">
+  <div class="step" data-s="1"><b>1 · Isolate DNA</b> — break cells: <span class="chip" data-s="1" data-w="लाइसोज़ाइम" data-fx="pop">lysozyme · bacteria</span><span class="chip" data-s="1" data-w="सेल्युलेज़" data-fx="pop">cellulase · plant</span><span class="chip" data-s="1" data-w="काइटिनेज़" data-fx="pop">chitinase · fungi</span><br><span data-s="2">remove <span class="chip y" data-s="2" data-w="राइबोन्यूक्लिएज़" data-fx="pop">RNA: ribonuclease</span><span class="chip y" data-s="2" data-w="प्रोटिएज़" data-fx="pop">protein: protease</span><span class="chip g" data-s="2" data-w="ठंडा एथनॉल" data-fx="pop">chilled ethanol → DNA threads</span></span></div>
+  <div class="step" data-s="3"><b>2 · Cut</b> — source DNA and vector with the <span class="mk" data-s="3" data-fx="mark" data-w="एक ही रेस्ट्रिक्शन">same restriction enzyme</span>; isolate the fragment by <span class="mk" data-s="3" data-fx="mark" data-w="जेल इलेक्ट्रोफ़ोरेसिस">gel electrophoresis</span> <span class="chip y" data-s="3" data-w="पी-सी-आर" data-fx="pop">amplify gene by PCR</span></div>
+  <div class="step" data-s="4"><b>3 · Ligate</b> — <span class="mk" data-s="4" data-fx="mark" data-w="डी-एन-ए लाइगेज़">DNA ligase</span> joins gene + vector → <b style="color:var(--gold);display:inline-block" data-s="4" data-w="रिकॉम्बिनेंट डी-एन-ए बनाता" data-fx="pop">recombinant DNA</b></div>
+  <div class="step" data-s="5"><b>4 · Transfer to host</b> — <span class="mk" data-s="5" data-fx="mark" data-w="कैल्शियम आयन">Ca²⁺ → competent cells</span>; <span class="mk" data-s="5" data-fx="mark" data-w="हीट शॉक">heat shock (42 °C) → DNA uptake</span>; select with a <span class="mk" data-s="5" data-fx="mark" data-w="सिलेक्टेबल मार्कर">selectable marker</span></div>
+  <div class="step" data-s="6"><b>5 · Culture &amp; extract</b> — <span class="mk" data-s="6" data-fx="mark" data-w="बायोरिएक्टर">bioreactor (large scale)</span> → <span class="chip g glw" data-s="6" data-w="डाउनस्ट्रीम प्रोसेसिंग" data-fx="glow">downstream processing: separate + purify</span><span class="chip" data-s="6" data-w="क्वालिटी टेस्ट" data-fx="pop">quality control</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Biotechnology: Principles &amp; Processes · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Blue vs colourless</h4><div class="w" data-s="1" data-w="नीली कॉलोनी">blue colonies are the recombinants</div><div class="c" data-s="1" data-w="रंगहीन रहती" data-fx="pop">insert inactivates <span class="mk" data-s="1" data-fx="mark" data-w="बीटा-गैलेक्टोसिडेज़">β‑galactosidase</span> → on a chromogenic substrate, recombinants stay <span class="mk" data-s="1" data-fx="mark" data-w="रंगहीन">colourless</span></div></div>
+  <div class="m" data-s="2"><h4>What joins the DNA?</h4><div class="w" data-s="2" data-w="हाइड्रोजन बॉन्ड से">hydrogen bonds seal the gene in</div><div class="c" data-s="2" data-w="बैकबोन" data-fx="pop">H-bonds only hold the ends; <span class="mk" data-s="2" data-fx="mark" data-w="लाइगेज़ ही">DNA ligase</span> joins the backbone</div></div>
+  <div class="m" data-s="3"><h4>Cell-breaking enzymes</h4><div class="w" data-s="3" data-w="मत उलझाइए">cellulase for fungi, chitinase for bacteria</div><div class="c" data-s="3" data-w="लाइसोज़ाइम" data-fx="pop">lysozyme → bacteria<br>cellulase → plant cells<br><span class="mk" data-s="3" data-fx="mark" data-w="काइटिनेज़">chitinase → fungi</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span data-s="0" data-w="शून्य से पाँच" data-fx="pop" style="display:inline-block;color:var(--gold)">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in pBR322, <span class="mk" data-s="2" data-fx="mark" data-w="बैम-एच-वन">BamH I sits inside tetᴿ</span> and <span class="mk" data-s="2" data-fx="mark" data-w="पी-एस-टी-वन">Pst I inside ampᴿ</span> — learn this map for every insertional-inactivation question</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Biology playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
