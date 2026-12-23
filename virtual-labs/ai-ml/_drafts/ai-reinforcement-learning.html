@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Reinforcement Learning: Train a Maze Robot — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Drive a robot through a maze, then train it by real Q-learning in your browser. Read its rewards, see how many tries it needs and test a slippery floor.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ai-reinforcement-learning.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Reinforcement learning: train a maze robot — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ai-reinforcement-learning.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 10"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Reinforcement learning","Agent, environment, state, action and reward","Policy","Trial and error learning","Exploration and exploitation","Q-learning"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa5b1;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#a9bad0}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#a9bad0;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stat{font-size:.85rem;color:#cfe0f2;margin-top:8px;min-height:1.4em}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:40px;min-width:40px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.stepbox{margin-top:12px}
+@media(max-width:820px){.cmw{grid-template-columns:minmax(0,1fr)}}
+table.cm{border-collapse:collapse;width:100%;font-size:.85rem;text-align:center}
+.cm th,.cm td{border:1px solid #2c3e58;padding:8px 6px}
+.cm th{background:#13213a;color:#c9d6e6;font-weight:700}
+.cm td{font:700 1.4rem 'JetBrains Mono',monospace;color:#fff}
+.cm td small{display:block;font:600 12px Inter,sans-serif;color:#a9bad0}
+.cm td.d{background:rgba(76,194,164,.14)}.cm td.o{background:rgba(255,138,128,.1)}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.8rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.cn{font-family:'JetBrains Mono',monospace;text-align:left;font-weight:700}
+.obs input{font-family:'JetBrains Mono',monospace;font-size:16px;width:110px;padding:8px 8px;min-height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text)}
+.obs select{background:var(--card);color:var(--text);border-color:var(--border);min-width:190px}
+.obs input.bad,.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good,.obs select.good{border-color:var(--green)}
+.obs input:disabled,.obs select:disabled{opacity:.55}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;padding:4px 8px;min-width:40px;min-height:40px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .mark{font-weight:800}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:760px}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.25rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+.ttbl{overflow-x:auto;margin:8px 0}
+.ttbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
+.ttbl th,.ttbl td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.ttbl th{background:var(--soft)}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}.links li:nth-child(4) a{background:linear-gradient(135deg,#b0702a,#4a2b0c)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.75);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.82)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.66);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+.sceneB .flowB{fill:none;stroke:#e8cc6a;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 12;animation:flow 1.4s linear infinite}
+.sceneB .barB{transform-box:fill-box;transform-origin:50% 100%;animation:grow 2.2s ease-in-out infinite alternate}
+.sceneB .barB.b2{animation-delay:-.7s}.sceneB .barB.b3{animation-delay:-1.4s}
+.sceneB .blinkB{animation:pulse 1.1s steps(2) infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes grow{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+@keyframes pulse{to{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.sceneB .flowB,.sceneB .barB,.sceneB .blinkB,.sceneB .tiltB,.sceneB .panL,.sceneB .panR{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:70%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.obs th,.tab small,.hv .chips span{font-size:12px}.cons{font-size:12px;height:210px}.wrap{padding:0 12px 70px}.card{padding:16px 14px}.lab{padding:10px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:#c9d6e6;margin-bottom:8px;min-width:0}
+.fld select,.fld input,.rd1 input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;width:100%;min-width:0}
+.nudge{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.nudge button{cursor:pointer;font:800 15px Inter,sans-serif;min-height:42px;min-width:0;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:0}
+.nudge button:hover{background:#21385c}
+.rd1{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rd1 .fld{flex:1 1 130px;margin:0}
+.cap{font-size:.82rem;color:#a9bad0;margin-top:8px}
+.dd{border:1px solid #2b4163;border-radius:12px;margin-top:10px;background:#101a2b}
+.dd>summary{cursor:pointer;min-height:44px;padding:10px 14px;font-weight:700;font-size:.9rem;color:#e8cc6a}
+.dd>div{padding:0 12px 12px}
+pre.code{background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:12px;font:13px/1.55 'JetBrains Mono',monospace;color:#d7e3f0;overflow-x:auto;white-space:pre}
+input[type=range]{width:100%;height:42px;accent-color:var(--gold)}
+.swp{display:none;font-size:12px;color:var(--muted);margin:0 0 6px}@media(max-width:820px){.swp{display:block}}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.82rem;color:#c9d6e6;margin:8px 0}.leg b{color:#fff}
+/* ── this lab: maze floor and trainer ── */
+.sceneB .botB{animation:bot 10s linear infinite}
+@keyframes bot{0%,4%{transform:translate(0,0)}8%{transform:translate(0px,-44px)}16%{transform:translate(0px,-88px)}24%{transform:translate(44px,-88px)}32%{transform:translate(88px,-88px)}40%{transform:translate(88px,-132px)}48%{transform:translate(88px,-176px)}56%{transform:translate(132px,-176px)}64%{transform:translate(176px,-176px)}72%{transform:translate(176px,-220px)}80%,100%{transform:translate(220px,-220px)}}
+.sceneB .ripB{transform-box:fill-box;transform-origin:50% 50%;animation:rip 2.4s ease-out infinite}
+@keyframes rip{from{transform:scale(.4);opacity:.9}to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sceneB .botB,.sceneB .ripB{animation:none}}
+.row2.rl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}@media(max-width:820px){.row2.rl{grid-template-columns:minmax(0,1fr)}}
+.flw{max-width:430px;margin:0 auto}
+#floor{display:block;width:100%;height:auto;background:#d9d3c2;border-radius:12px;touch-action:manipulation}
+#floor:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{cursor:pointer;font:800 18px Inter,sans-serif;border-radius:12px;border:1px solid #33496a;background:#182a45;color:#fff;min-height:44px;min-width:44px}
+.pad button:hover{background:#21385c}.pad button[disabled]{opacity:.45;cursor:not-allowed}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.mlog{display:flex;flex-wrap:wrap;gap:4px;min-height:44px;background:#f7f5ee;border-radius:10px;padding:8px;color:#1b1b1b}
+.mlog span{font:700 13px 'JetBrains Mono',monospace;padding:3px 6px;border-radius:6px;background:#e8e2d0;white-space:nowrap}
+.mlog span.dk{background:#cfe9dd;color:#0b4d3c}.mlog span.pu{background:#d6e4fb;color:#123d7a}.mlog span.bp{background:#f3dccf;color:#6b2a0b}.mlog span.sl{outline:2px dashed #b0572a}
+.mlog em{font:500 13px Inter,sans-serif;color:#555}
+.cv{display:block;width:100%;aspect-ratio:16/10;background:#f7f5ee;border-radius:10px}
+.tlog{max-height:230px;overflow-y:auto;overflow-x:auto;border-radius:10px;background:#f7f5ee;color:#1b1b1b;margin-top:8px}
+.tlog table{border-collapse:collapse;width:100%;font:600 13px 'JetBrains Mono',monospace;text-align:center}
+.tlog th{position:sticky;top:0;background:#e8e2d0;font:700 12px Inter,sans-serif;padding:6px 4px}
+.tlog td{padding:4px;border-bottom:1px solid #e3ddcb}
+.qv{background:#f7f5ee;color:#1b1b1b;border-radius:10px;padding:10px 12px;font-size:.86rem;margin-top:8px}
+.qv .qg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center;font:700 13px 'JetBrains Mono',monospace}
+.qv .qg span{background:#e8e2d0;border-radius:6px;padding:5px 2px}.qv .qg span.b{background:#cfe9dd;color:#0b4d3c;outline:2px solid #237d69}
+.badge{display:inline-block;font:700 12px Inter,sans-serif;padding:3px 9px;border-radius:99px;background:#22324a;color:#e8eef6}
+.badge.wet{background:#1d4f8c;color:#fff}
+.obs input.w{width:90px}
+table.t1{min-width:600px}table.t2{min-width:860px}table.t3{min-width:620px}
+.graphs.g3{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}@media(max-width:820px){.graphs.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.sceneB .tB{font-size:21px;letter-spacing:0}}
+.crumb a{padding:9px 2px;min-width:40px}details.q summary{min-height:40px;padding:6px 0}footer a{padding:10px 6px}
+@media print{#record img{width:47%}#record ol{padding-left:18pt}#record h2{break-after:avoid}#record tr,#record img{break-inside:avoid}}
+@media(max-width:420px){.graphs figure{padding:8px}.panel{padding:10px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/ai-ml/index.html">AI / ML</a> › Reinforcement learning</nav>
+   <div class="eyebrow">Experiment · Robot, maze floor &amp; Q-table</div>
+   <h1><span class="g1">Reinforcement Learning</span><span class="g2">Train a Robot to Find its Dock</span></h1>
+   <p>Nobody gives this robot a map or a rule. It only gets points: −1 for every move, +10 at its charging dock and −10 in a puddle. Drive it yourself, then let it learn by trial and error, and measure how many tries it needs.</p>
+   <div class="chips"><span>Class 10 · AI (417) · Advanced Concepts of Modeling in AI</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Start training ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#9aa3ae"/><stop offset="1" stop-color="#4a525d"/></linearGradient>
+ <linearGradient id="b-crate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c99c4d"/><stop offset="1" stop-color="#7d5a1f"/></linearGradient>
+ <linearGradient id="b-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfcf7"/><stop offset="1" stop-color="#ece7d8"/></linearGradient>
+ <radialGradient id="b-pud"><stop offset="0" stop-color="#7fb3f0"/><stop offset="1" stop-color="#2f6db8"/></radialGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="306" width="760" height="54" fill="url(#b-wood)"/>
+<circle cx="380" cy="160" r="170" fill="url(#b-glow)"/>
+<!-- maze floor -->
+<rect x="240" y="22" width="280" height="280" rx="8" fill="#3a3326"/><rect x="248" y="30" width="264" height="264" fill="#d9d3c2"/>
+<path d="M292 30v264M336 30v264M380 30v264M424 30v264M468 30v264M248 74h264M248 118h264M248 162h264M248 206h264M248 250h264" stroke="#bdb5a0" stroke-width="1.5"/>
+<g fill="url(#b-crate)" stroke="#5a3f12" stroke-width="1.5"><rect x="294" y="208" width="40" height="40" rx="3"/><rect x="338" y="208" width="40" height="40" rx="3"/><rect x="250" y="120" width="40" height="40" rx="3"/><rect x="382" y="120" width="40" height="40" rx="3"/><rect x="426" y="164" width="40" height="40" rx="3"/><rect x="426" y="208" width="40" height="40" rx="3"/><rect x="294" y="32" width="40" height="40" rx="3"/><rect x="382" y="252" width="40" height="40" rx="3"/></g>
+<g stroke="#5a3f12" stroke-width="1.2" opacity=".7"><path d="M294 208l40 40M338 208l40 40M250 120l40 40M382 120l40 40M426 164l40 40M426 208l40 40M294 32l40 40M382 252l40 40"/></g>
+<ellipse cx="446" cy="140" rx="18" ry="13" fill="url(#b-pud)"/><ellipse class="ripB" cx="446" cy="140" rx="12" ry="8" fill="none" stroke="#e6f0ff" stroke-width="1.5"/>
+<ellipse cx="402" cy="228" rx="18" ry="13" fill="url(#b-pud)"/>
+<rect x="472" y="34" width="36" height="36" rx="6" fill="#c9a227"/><path d="M486 40l-5 14h7l-4 12 11-16h-7l4-10z" fill="#0f2347"/><circle class="blinkB" cx="502" cy="40" r="3.5" fill="#7fe0b8"/>
+<rect x="252" y="254" width="36" height="36" rx="6" fill="none" stroke="#1a3a6b" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M270 272V184h88v-88h88V52h44" fill="none" stroke="#e8cc6a" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<g class="botB"><circle cx="270" cy="272" r="15" fill="url(#b-metal)" stroke="#20262f" stroke-width="2.5"/><rect x="252" y="263" width="5" height="18" rx="2" fill="#20262f"/><rect x="283" y="263" width="5" height="18" rx="2" fill="#20262f"/><circle cx="270" cy="266" r="4.5" fill="#0f2347"/><circle cx="270" cy="266" r="2" fill="#7fe0b8"/></g>
+<!-- monitor with learning curve -->
+<rect x="18" y="96" width="200" height="146" rx="10" fill="#2a3140"/><rect x="28" y="106" width="180" height="118" rx="3" fill="url(#b-scr)"/>
+<path d="M118 242h20l6 30h-32z" fill="url(#b-metal)"/><rect x="92" y="270" width="72" height="8" rx="4" fill="#8a939f"/>
+<path d="M42 116v96h156" stroke="#333" stroke-width="1.5" fill="none"/>
+<path class="flowB" d="M46 204 L58 198 L70 206 L82 186 L94 190 L106 168 L118 160 L130 150 L142 136 L154 134 L166 128 L178 127 L190 126" style="stroke:#237d69"/>
+<g fill="#b0572a"><circle cx="58" cy="198" r="2.5"/><circle cx="70" cy="206" r="2.5"/><circle cx="94" cy="190" r="2.5"/><circle cx="118" cy="160" r="2.5"/><circle cx="142" cy="136" r="2.5"/><circle cx="166" cy="128" r="2.5"/><circle cx="190" cy="126" r="2.5"/></g>
+<!-- Q-table card -->
+<rect x="548" y="70" width="196" height="196" rx="10" fill="#fbf8ef" stroke="#c9c2ae"/>
+<g font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="#1a3a6b" text-anchor="middle"><text x="646" y="104">↑ 5.2</text><text x="590" y="171">← 1.9</text><text x="704" y="171">→ 7.9</text><text x="646" y="240">↓ 3.1</text></g>
+<rect x="626" y="146" width="40" height="40" rx="6" fill="#d9d3c2" stroke="#bdb5a0"/><path d="M634 166h24m-8-8 8 8-8 8" stroke="#237d69" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="86" class="tB">REWARD PER TRY</text><text x="380" y="17" class="tB">MAZE FLOOR</text><text x="646" y="58" class="tB">Q-TABLE</text><text x="446" y="326" class="tB">PUDDLE −10</text><text x="270" y="326" class="tB">ROBOT AGENT</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Drive it by hand</li><li><b>2</b>Train &amp; test</li><li><b>3</b>Investigate a slippery floor</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I know the reward rules: <b>−1</b> for every move (a bump into a crate or the wall counts as a move), <b>+10</b> for the move onto the dock, <b>−10</b> for the move into a puddle. The battery lasts <b>50 moves</b>.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I will change only <b>one</b> setting at a time and write down the run number of every training run, so that a run can be checked again.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will count the moves and add the rewards from the robot’s own log. I will not guess them.</span></label>
+    <p class="reallab"><b>In the real lab:</b> a real robot sees through noisy sensors, its floor is not made of neat squares, and thousands of crashes would break it, so engineers first train it in a computer model like this one. The maze here is a simulation, but the learning is real: every time you press Train, Q-learning runs on this page, move by move.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> In its first few training tries, before it has learnt anything, the robot will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">go straight to the dock, because a computer already knows the way</button><button class="opt2" type="button" data-v="b">wander, bump into crates and score badly, then slowly improve</button><button class="opt2" type="button" data-v="c">never improve, because it can only do what it was programmed to do</button></div></div>
+    <div class="qq"><p><b>P2.</b> A robot trained for 100 tries is tested on a <b>slippery</b> floor, where a wheel sometimes slides sideways. It will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">do exactly as well as on a dry floor, because it has learnt the route</button><button class="opt2" type="button" data-v="b">sometimes need extra moves or fail, because chance now plays a part</button><button class="opt2" type="button" data-v="c">be unable to learn anything at all</button></div></div>
+    <p class="note">You will compare these with your own results at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Robot training floor">
+  <div class="tabs" role="group" aria-label="Steps of the experiment">
+   <button class="tab on" type="button" data-step="1"><b>Step 1 · Drive it by hand</b><small>You are the agent</small></button>
+   <button class="tab" type="button" data-step="2"><b>Step 2 · Train &amp; test</b><small>Q-learning by trial and error</small></button>
+   <button class="tab" type="button" data-step="3"><b>Step 3 · Investigate</b><small>A slippery floor</small></button>
+  </div>
+  <div class="task" id="task" aria-live="polite"></div>
+  <div class="row2 rl" style="margin-top:0">
+   <div class="panel">
+    <h4><span>Maze floor · 6 × 6 squares</span><span id="floorL" class="badge">dry floor</span></h4>
+    <div class="flw"><svg id="floor" viewBox="0 0 312 312" role="img" tabindex="0" aria-label="Maze floor"></svg></div>
+    <div class="leg"><span>🤖 robot (agent)</span><span><b style="color:#e8cc6a">⚡</b> dock +10</span><span><b style="color:#9cc3f5">●</b> puddle −10</span><span>▦ crate</span></div>
+    <div id="man">
+     <div class="pad" role="group" aria-label="Drive the robot"><button type="button" class="u" data-a="0" aria-label="Move up">↑</button><button type="button" class="l" data-a="3" aria-label="Move left">←</button><button type="button" class="d" data-a="2" aria-label="Move down">↓</button><button type="button" class="r" data-a="1" aria-label="Move right">→</button></div>
+     <p class="cap" style="text-align:center">Arrow keys work too, when the floor is selected.</p>
+    </div>
+    <div id="insp" hidden>
+     <label class="sw"><input type="checkbox" id="arw"> Show the learnt arrows (the policy)</label>
+     <div class="qv" id="qv" aria-live="polite"></div>
+    </div>
+   </div>
+   <div class="panel">
+    <div id="pm">
+     <h4><span>Move log · your try</span><span class="mono" id="mstat"></span></h4>
+     <div class="mlog" id="mlog" aria-live="polite"></div>
+     <div class="tools"><button class="btn ghost" type="button" id="mnew">↺ Back to start (new try)</button></div>
+     <div class="rd1"><label class="fld"><span>Moves in this try</span><input id="mM" inputmode="numeric" autocomplete="off"></label><label class="fld"><span>Total reward</span><input id="mR" inputmode="text" autocomplete="off"></label><button class="btn gold" type="button" id="rec1">＋ Record in Table 1</button></div>
+     <div class="msg" id="msg1" aria-live="polite"></div>
+    </div>
+    <div id="pt" hidden>
+     <h4><span>Trainer · Q-learning</span><span class="mono" id="runL"></span></h4>
+     <div id="epW"><p class="cap" style="margin:0">Training tries (episodes)</p><div class="sel" id="eps" role="group" aria-label="Number of training episodes"></div></div>
+     <div id="invW" hidden><label class="sw"><input type="checkbox" id="slip"> <span><b>Investigate:</b> make the floor slippery (1 move in 10 slides sideways)</span></label></div>
+     <p class="cap" style="margin:4px 0 0">Learning rate α = 0.5 · discount γ = 0.9 · exploring ε = 0.2 (2 moves in 10 are random tries)</p>
+     <div class="tools"><button class="btn gold" type="button" id="train">▶ Train a new robot</button></div>
+     <canvas class="cv" id="lc" style="margin-top:10px" role="img" aria-label="Learning curve of the latest training run"></canvas>
+     <details class="dd"><summary>📋 Training log (every episode)</summary><div class="tlog" id="tlog" tabindex="0"></div></details>
+     <h4 style="margin-top:12px"><span>Test run · the learnt route (no random tries)</span></h4>
+     <div class="mlog" id="tst" aria-live="polite"></div>
+     <div class="rd1"><label class="fld"><span>Test: moves</span><input id="tM" inputmode="numeric" autocomplete="off"></label><label class="fld"><span>Test: total reward</span><input id="tR" inputmode="text" autocomplete="off"></label><label class="fld" id="tFw"><span>First episode with the highest reward</span><input id="tF" inputmode="numeric" autocomplete="off"></label><button class="btn gold" type="button" id="rec2">＋ Record</button></div>
+     <div class="msg" id="msg2" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+  <div class="tools" style="border-top:1px solid #22324a;padding-top:8px;margin-top:10px">
+   <label class="sw"><input type="checkbox" id="help"> Show readings (helper)</label><span style="flex:1"></span>
+   <button class="btn ghost" id="newD" type="button">↺ New maze</button>
+  </div>
+  <details class="dd"><summary>🐍 The same Q-learning in Python</summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Run it in IDLE, Jupyter or Colab: it trains a robot in this maze and prints each episode’s moves and reward. Its random numbers differ from this page, so its episode numbers will differ too.</p><pre class="code" id="py" tabindex="0"></pre></div></details>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · Driving by hand <span class="pill" id="n1">0 / 2</span></h2>
+  <p class="lead">Record at least two of your own tries, and at least one that reaches the dock. Total reward = sum of the rewards in the move log.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t1"><thead><tr><th>Try</th><th>Moves</th><th>Total reward</th><th>Ended at</th><th>Status</th><th></th></tr></thead><tbody id="tb1"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk1" type="button">✓ Check my table</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
+  <ul class="fb" id="fb1" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 2 · Training runs <span class="pill" id="n2">0 / 4</span></h2>
+  <p class="lead">Train at least one robot for only <b>10 or 20</b> episodes, and at least <b>three</b> robots for <b>100</b> episodes (each press of Train makes a new robot with new random numbers). For a 100-episode run, open the training log and find the highest reward, then the <b>first</b> episode that has it.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t2"><thead><tr><th>S. No.</th><th>Run no.</th><th>Training<br>episodes</th><th>Test<br>moves</th><th>Test total<br>reward</th><th>Test ended at</th><th>First episode with<br>the highest reward</th><th>Status</th><th></th></tr></thead><tbody id="tb2"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk2" type="button">✓ Check my runs</button></div>
+  <ul class="fb" id="fb2" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 3 · Investigate: slippery floor <span class="pill" id="n3">0 / 3</span></h2>
+  <p class="lead">With <b>Investigate</b> switched on in Step 3, train at least three robots for 100 episodes on the slippery floor and record each test run.</p>
+  <p class="swp">⟷ swipe the table</p>
+  <div class="tbl"><table class="obs t3"><thead><tr><th>S. No.</th><th>Run no.</th><th>Floor</th><th>Test<br>moves</th><th>Test total<br>reward</th><th>Test ended at</th><th>Status</th><th></th></tr></thead><tbody id="tb3"></tbody></table></div>
+  <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk3" type="button">✓ Check my slippery runs</button></div>
+  <ul class="fb" id="fb3" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">These are drawn from <b>your</b> correct readings.</p>
+  <div class="graphs g3">
+   <figure><canvas id="g1" role="img" aria-label="Learning curve: total reward in each training episode"></canvas><figcaption><b>Learning curve.</b> Your latest correct 100-episode run. Each dot is one episode; the line is the average of 10 episodes. The ring marks the first episode with the highest reward.</figcaption></figure>
+   <figure><canvas id="g2" role="img" aria-label="Test reward against the number of training episodes"></canvas><figcaption><b>Practice helps.</b> Test reward of each robot against its training episodes. The dashed line is the highest reward any of your robots reached.</figcaption></figure>
+   <figure><canvas id="g3" role="img" aria-label="Test moves on the dry floor and on the slippery floor"></canvas><figcaption><b>Investigate.</b> Test moves of each 100-episode robot on the dry and the slippery floor. A cross marks a test that did not reach the dock.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result" id="resG"></div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual values</button></div>
+  <div class="note" id="err" aria-live="polite" style="margin-top:8px"></div>
+  <p class="note" style="margin-top:10px">Least count: 1 move and 1 episode. The uncertainty is half the spread of your repeated 100-episode runs, and never less than the least count. Each run uses new random numbers, so a learning result is a range, not one lucky number.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your results show. These questions use <b>your</b> tables.</p>
+  <div id="exBody" aria-live="polite"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <h3>Aim</h3>
+  <p>To train a robot agent by reinforcement learning to reach its charging dock through a maze, and to study how it learns by trial and error from rewards, how many tries it needs, and how chance (a slippery floor) affects what it has learnt.</p>
+  <h3>Apparatus / requirements</h3>
+  <p>A computer or phone with a browser; the simulated 6 × 6 maze floor with crates, puddles and a charging dock; the Q-learning trainer on this page; the practical file. To repeat it in Python: Python 3 (no extra library is needed).</p>
+  <h3>Theory</h3>
+  <p><b>Reinforcement learning (RL)</b> is the type of machine learning in which an <b>agent</b> learns by trial and error. It takes <b>actions</b> in an <b>environment</b> and gets <b>rewards</b> (good) or penalties (bad). Nobody gives it labelled answers, as in supervised learning, and it is not looking for groups in data, as in unsupervised learning. It learns which action to take in each situation so that its total reward is as large as possible.</p>
+  <div class="ttbl"><table><tr><th>RL word</th><th>Meaning</th><th>In this lab</th></tr>
+   <tr><td>Agent</td><td>The learner and decision-maker</td><td>The robot</td></tr>
+   <tr><td>Environment</td><td>The world the agent acts in</td><td>The maze floor with crates, puddles and the dock</td></tr>
+   <tr><td>State</td><td>The situation the agent is in</td><td>The square the robot is on (36 squares)</td></tr>
+   <tr><td>Action</td><td>A choice the agent can make</td><td>Move up, right, down or left</td></tr>
+   <tr><td>Reward</td><td>Feedback after an action</td><td>−1 a move, +10 dock, −10 puddle</td></tr>
+   <tr><td>Episode</td><td>One complete try, from the start to the end</td><td>Start square → dock, puddle or flat battery (50 moves)</td></tr>
+   <tr><td>Policy</td><td>The rule the agent follows to choose actions</td><td>The learnt arrow on each square</td></tr></table></div>
+  <p><b>Total reward of a try.</b> Every move gives −1 except the last move onto the dock (+10) or into a puddle (−10). So for a try of <i>n</i> moves:</p>
+  <p class="eq">reached the dock: total = 10 − (n − 1) = 11 − n &nbsp;·&nbsp; fell in a puddle: total = −10 − (n − 1)</p>
+  <p>The −1 for every move is why the robot learns the <b>shortest</b> route: each extra move costs a point.</p>
+  <p><b>Q-learning.</b> The robot keeps a table of numbers called <b>Q-values</b>, one for each square and each of the 4 moves (36 × 4 numbers). A Q-value is the robot’s estimate of how good that move is from that square. All start at 0. After every move it updates one number:</p>
+  <p class="eq">Q(s, a) ← Q(s, a) + α × [ r + γ × max Q(s′, a′) − Q(s, a) ]</p>
+  <p>Here s is the square, a the move, r the reward, s′ the new square and max Q(s′, a′) the best Q-value at the new square (taken as 0 when the try has ended). The <b>learning rate</b> α = 0.5 says how far each update moves the value. The <b>discount factor</b> γ = 0.9 makes rewards that come sooner count more than rewards that come later.</p>
+  <p><b>Exploration and exploitation.</b> If the robot always chose the move with the highest Q-value (<b>exploitation</b>), it might never discover a better route. So in training, 2 moves in 10 (ε = 0.2) are random <b>exploring</b> moves. In the <b>test run</b> the robot only exploits: on each square it takes the move with the highest Q-value. These arrows are its learnt <b>policy</b>.</p>
+  <div class="two"><div>
+  <h3>Procedure</h3>
+  <ol>
+   <li>In Step 1, drive the robot from the start square to the dock with the arrow buttons. Count the moves in the log, add the rewards and record the try. Make at least two tries.</li>
+   <li>In Step 2, choose 10 or 20 episodes and press Train. Watch the test run, count its moves, add its rewards and record them.</li>
+   <li>Choose 100 episodes and train three new robots. For each, record the test run and, from the training log, the first episode with the highest reward.</li>
+   <li>Tap squares to read their Q-values, and switch on the learnt arrows.</li>
+   <li>In Step 3, switch on Investigate (slippery floor). Train three robots for 100 episodes and record their test runs.</li>
+   <li>Check each table, study the graphs and write the result with its range.</li>
+  </ol></div><div>
+  <h3>Precautions</h3>
+  <ul>
+   <li>Change only one setting at a time: the number of episodes, or the floor.</li>
+   <li>Count every move in the log, including bumps into crates and walls.</li>
+   <li>Remember that the last move onto the dock gives +10, not −1.</li>
+   <li>Repeat a run with new random numbers before drawing a conclusion.</li>
+   <li>Read the training log carefully: the <i>first</i> episode with the highest reward, not the last.</li>
+  </ul>
+  <h3>Sources of error / limitations</h3>
+  <ul>
+   <li>Each training run uses different random numbers for its exploring moves, so the episode in which it first finds the best route changes from run to run.</li>
+   <li>Only three or four runs are averaged, so the mean may be some way from the actual value.</li>
+   <li>Moves in a long log can be miscounted.</li>
+   <li>The maze is small and simple: a real robot has far more states, noisy sensors and moving obstacles.</li>
+   <li>The settings α, γ and ε are fixed; other values change how fast the robot learns.</li>
+  </ul></div></div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask on this topic. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../chapters/ml-concepts-10.html">📝 Machine learning concepts (Class 10)</a></li>
+   <li><a href="../../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-supervised-learning.html">🔬 Supervised learning lab</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-unsupervised-learning.html">🔬 Unsupervised learning lab</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+/* ───────── the world and the learner (real Q-learning, run on this page) ───────── */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var N=6,BAT=50,SLIP=0.1,ALPHA=0.5,GAMMA=0.9,EPS=0.2,DIRS=[[-1,0],[0,1],[1,0],[0,-1]],AR=['↑','→','↓','←'],AN=['up','right','down','left'];
+function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+function dist(g,s){var d=[],i;for(i=0;i<N*N;i++)d.push(999);var q=[s];d[s]=0;while(q.length){var k=q.shift(),r=Math.floor(k/N),c=k%N;DIRS.forEach(function(v){var a=r+v[0],b=c+v[1];if(a<0||b<0||a>=N||b>=N)return;var j=a*N+b;if(g[j]!==0||d[j]<999)return;d[j]=d[k]+1;q.push(j)})}return d}
+/* a maze made from the session's hidden seed: 7 crates, 2 puddles, dock in the top-right area; shortest route 9–13 moves */
+function layout(seed){var r=rng(seed*7+11);
+ for(var t=0;t<500;t++){var g=[],i;for(i=0;i<N*N;i++)g.push(0);var S=(N-1)*N,cand=[3,4,5,11,17],D=cand[Math.floor(r()*cand.length)],free=[];
+  for(i=0;i<N*N;i++)if(i!==S&&i!==D)free.push(i);
+  for(i=free.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=free[i];free[i]=free[j];free[j]=x}
+  free.slice(0,7).forEach(function(k){g[k]=1});free.slice(7,9).forEach(function(k){g[k]=2});
+  var dS=dist(g,S),dD=dist(g,D),L=dS[D];if(L<9||L>13)continue;
+  var near=false,ok=true;for(i=0;i<N*N;i++){if(g[i]===0&&dD[i]>99)ok=false;if(g[i]===0&&dS[i]+dD[i]===L){var rr=Math.floor(i/N),cc=i%N;DIRS.forEach(function(d){var a=rr+d[0],b=cc+d[1];if(a>=0&&b>=0&&a<N&&b<N&&g[a*N+b]===2)near=true})}}
+  if(!near||!ok)continue;return {g:g,S:S,D:D,L:L}}
+ return null}
+/* one move: −1, or +10 onto the dock, or −10 into a puddle; a crate or the wall stops the robot (a bump) */
+function move(W,s,a,r,slip){var sl=false,ad=a;if(slip&&r()<SLIP){sl=true;ad=(a+(r()<.5?1:3))%4}
+ var rr=Math.floor(s/N),cc=s%N,nr=rr+DIRS[ad][0],nc=cc+DIRS[ad][1],kind='move';
+ if(nr<0||nc<0||nr>=N||nc>=N||W.g[nr*N+nc]===1){nr=rr;nc=cc;kind='bump'}
+ var ns=nr*N+nc;if(ns===W.D)return {s:ns,r:10,done:true,slip:sl,kind:'dock',ad:ad};if(W.g[ns]===2)return {s:ns,r:-10,done:true,slip:sl,kind:'puddle',ad:ad};
+ return {s:ns,r:-1,done:false,slip:sl,kind:kind,ad:ad}}
+function argmax(q,r){var m=Math.max(q[0],q[1],q[2],q[3]),b=[];for(var i=0;i<4;i++)if(q[i]>=m-1e-12)b.push(i);return b.length===1?b[0]:b[Math.floor(r()*b.length)]}
+function train(W,ep,seed,slip){var r=rng(seed),Q=[],H=[],i;for(i=0;i<N*N;i++)Q.push([0,0,0,0]);
+ for(var e=0;e<ep;e++){var s=W.S,R=0,n=0,end='battery';for(var t=0;t<BAT;t++){var a=r()<EPS?Math.floor(r()*4):argmax(Q[s],r),o=move(W,s,a,r,slip);R+=o.r;n++;
+   var tg=o.done?o.r:o.r+GAMMA*Math.max.apply(null,Q[o.s]);Q[s][a]+=ALPHA*(tg-Q[s][a]);s=o.s;if(o.done){end=o.kind;break}}H.push({R:R,n:n,end:end})}
+ return {Q:Q,H:H}}
+function test(W,Q,seed,slip){var r=rng(seed*31+7),s=W.S,log=[],path=[s];for(var t=0;t<BAT;t++){var a=argmax(Q[s],r),o=move(W,s,a,r,slip);log.push(o);s=o.s;path.push(s);if(o.done)break}
+ var R=0;log.forEach(function(l){R+=l.r});var k=log[log.length-1].kind;return {log:log,path:path,m:log.length,r:R,end:k==='dock'||k==='puddle'?k:'battery'}}
+function firstBest(H){var m=-1e9,f=0;H.forEach(function(h,i){if(h.R>m){m=h.R;f=i+1}});return f}
+var CACHE={};
+function run(seed,ep,slip){var k=seed+'/'+ep+'/'+(slip?1:0);if(CACHE[k])return CACHE[k];var T=train(W,ep,seed,slip),t=test(W,T.Q,seed,slip);return CACHE[k]={seed:seed,ep:ep,slip:!!slip,Q:T.Q,H:T.H,t:t,f:firstBest(T.H),best:Math.max.apply(null,T.H.map(function(h){return h.R}))}}
+function goodSeed(){for(var t=0;t<200;t++){var s=1+Math.floor(Math.random()*899999),w=layout(s);if(!w)continue;var ok=true;
+  for(var k=1;k<=3&&ok;k++){var T=train(w,100,s*10+k,false),x=test(w,T.Q,s*10+k,false);if(x.end!=='dock'||x.m!==w.L)ok=false;var a=T.H.slice(0,10),b=T.H.slice(-10);if(mean(b.map(function(h){return h.R}))-mean(a.map(function(h){return h.R}))<10)ok=false}
+  if(ok)return s}return 482113}
+function actual(){var v=[];for(var k=1;k<=300;k++)v.push(firstBest(train(W,100,S.seed*1000+k,false).H));return mean(v)}
+
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function mean(a){return sum(a)/a.length}
+function f1(x){return (Math.round(x*10+1e-9)/10).toFixed(1)}
+function sg(x){return x<0?'−'+Math.abs(x):String(x)}
+function sgf(x){var v=f1(x);return v.charAt(0)==='-'?'−'+v.slice(1):v}
+function int(t){t=String(t).trim().replace(/[−–]/g,'-');return /^-?\d+$/.test(t)?parseInt(t,10):NaN}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pl(n,w){return n+' '+w+(n===1?'':'s')}
+var ENDS={dock:'✓ dock',puddle:'✗ puddle',battery:'✗ battery flat'};
+
+/* ───────── state ───────── */
+var KEY='cbse-lab-ai-rl-l2';
+function fresh(seed){return {seed:seed,step:1,ep:10,slip:false,cur:{path:[],log:[]},man:[],t1:[],t2:[],t3:[],chk:[0,0,0],rev:false,run:null,l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}}}
+var S=null;
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.t3&&sv.l2&&sv.cur)S=sv}catch(e){}
+if(!S)S=fresh(goodSeed());
+var W=layout(S.seed);if(!W){S=fresh(goodSeed());W=layout(S.seed)}
+if(!S.cur.path.length)S.cur={path:[W.S],log:[]};
+var RUN=S.run?run(S.run.seed,S.run.ep,S.run.slip):null,SHOW=RUN?RUN.t.m:0,helper=false,SEL=null,ANIM=0,ACT=null;
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function say(n,t,c){var m=$('msg'+n);m.textContent=t;m.className='msg '+(c||'')}
+function gate(n){if(b4count()>=5)return true;say(n,'First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return false}
+
+/* ───────── the maze floor ───────── */
+var C=52;function cx(s){return (s%N)*C+C/2}function cy(s){return Math.floor(s/N)*C+C/2}
+function robot(s){return '<g transform="translate('+cx(s)+','+cy(s)+')"><circle r="17" fill="#c9ced6" stroke="#20262f" stroke-width="2.5"/><rect x="-21" y="-9" width="5" height="18" rx="2" fill="#20262f"/><rect x="16" y="-9" width="5" height="18" rx="2" fill="#20262f"/><circle cy="-5" r="5.5" fill="#0f2347"/><circle cy="-5" r="2.4" fill="#4cc2a4"/></g>'}
+function drawFloor(){var h='',i,mode=S.step===1?'man':'test',path;
+ for(i=0;i<N*N;i++){var x=(i%N)*C,y=Math.floor(i/N)*C;h+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="'+(C-2)+'" height="'+(C-2)+'" rx="3" fill="#ece6d4"/>';
+  if(W.g[i]===1)h+='<rect x="'+(x+4)+'" y="'+(y+4)+'" width="'+(C-8)+'" height="'+(C-8)+'" rx="3" fill="#a87b35" stroke="#5a3f12" stroke-width="1.5"/><path d="M'+(x+4)+' '+(y+4)+'l'+(C-8)+' '+(C-8)+'M'+(x+C-4)+' '+(y+4)+'l-'+(C-8)+' '+(C-8)+'" stroke="#5a3f12" stroke-width="1.3" opacity=".7"/>';
+  if(W.g[i]===2)h+='<ellipse cx="'+(x+C/2)+'" cy="'+(y+C/2)+'" rx="20" ry="15" fill="#3f7fcc"/><ellipse cx="'+(x+C/2-5)+'" cy="'+(y+C/2-4)+'" rx="8" ry="4" fill="#9cc3f5"/>';}
+ h+='<rect x="'+((W.D%N)*C+5)+'" y="'+(Math.floor(W.D/N)*C+5)+'" width="'+(C-10)+'" height="'+(C-10)+'" rx="6" fill="#e8cc6a" stroke="#8a6a10" stroke-width="2"/><path transform="translate('+((W.D%N)*C)+','+(Math.floor(W.D/N)*C)+')" d="M29 11l-9 17h8l-5 13 13-19h-8l5-11z" fill="#0f2347"/>';
+ h+='<rect x="'+((W.S%N)*C+5)+'" y="'+(Math.floor(W.S/N)*C+5)+'" width="'+(C-10)+'" height="'+(C-10)+'" rx="6" fill="none" stroke="#1a3a6b" stroke-width="2" stroke-dasharray="5 4"/><text x="'+((W.S%N)*C+C/2)+'" y="'+(Math.floor(W.S/N)*C+C-8)+'" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,sans-serif" fill="#1a3a6b">START</text>';
+ if(mode==='test'&&RUN&&$('arw').checked)for(i=0;i<N*N;i++){if(W.g[i]!==0||i===W.D)continue;var q=RUN.Q[i],m=Math.max.apply(null,q);if(q.every(function(v){return v===q[0]})){h+='<circle cx="'+cx(i)+'" cy="'+(cy(i)-8)+'" r="2.5" fill="#777"/>';continue}var a=q.indexOf(m),dx=DIRS[a][1]*12,dy=DIRS[a][0]*12;h+='<path d="M'+(cx(i)-dx)+' '+(cy(i)-dy-9)+'L'+(cx(i)+dx)+' '+(cy(i)+dy-9)+'" stroke="#237d69" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ah)"/>'}
+ path=mode==='man'?S.cur.path:RUN?RUN.t.path.slice(0,SHOW+1):[W.S];
+ if(path.length>1)h+='<polyline points="'+path.map(function(s){return cx(s)+','+cy(s)}).join(' ')+'" fill="none" stroke="#b0572a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 7" stroke-linecap="round" opacity=".9"/>';
+ h+=robot(path[path.length-1]);
+ if(mode==='test'&&SEL!=null)h+='<rect x="'+((SEL%N)*C+2)+'" y="'+(Math.floor(SEL/N)*C+2)+'" width="'+(C-4)+'" height="'+(C-4)+'" rx="4" fill="none" stroke="#c9a227" stroke-width="4"/>';
+ $('floor').innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#237d69"/></marker></defs>'+h;
+ var p=path[path.length-1];$('floor').setAttribute('aria-label','Maze floor, 6 by 6 squares. The robot is in row '+(Math.floor(p/N)+1)+', column '+(p%N+1)+'. The dock is in row '+(Math.floor(W.D/N)+1)+', column '+(W.D%N+1)+'.'+(mode==='test'&&SEL!=null?' Selected square: row '+(Math.floor(SEL/N)+1)+', column '+(SEL%N+1)+'.':''));
+ $('floorL').textContent=S.step===1||!RUN?'dry floor':RUN.slip?'slippery floor':'dry floor';$('floorL').className='badge'+(S.step>1&&RUN&&RUN.slip?' wet':'')}
+function chip(o){var a=AR[o.ad],t=o.kind==='dock'?a+' +10 ⚡':o.kind==='puddle'?a+' −10 💧':o.kind==='bump'?a+' −1 bump':a+' −1';return '<span class="'+(o.kind==='dock'?'dk':o.kind==='puddle'?'pu':o.kind==='bump'?'bp':'')+(o.slip?' sl':'')+'"'+(o.slip?' title="slid sideways"':'')+'>'+t+(o.slip?' (slid)':'')+'</span>'}
+function drawMan(){var c=S.cur,l=c.log,done=l.length&&(l[l.length-1].done||l.length>=BAT);
+ $('mlog').innerHTML=l.length?l.map(chip).join(''):'<em>No moves yet. Use the arrows to drive the robot from START to the dock ⚡.</em>';
+ $('mstat').textContent=helper&&l.length?pl(l.length,'move')+' · total '+sg(sum(l.map(function(o){return o.r}))):'';
+ [].forEach.call(document.querySelectorAll('.pad button'),function(b){b.disabled=!!done});
+ if(done){var e=l[l.length-1].kind;say(1,(e==='dock'?'✓ Docked! ':e==='puddle'?'✗ Into the puddle: the try is over. ':'✗ The battery is flat after 50 moves. ')+'Count the moves, add the rewards and record this try, or start a new try.',e==='dock'?'ok':'bad')}}
+function drive(a){var c=S.cur,l=c.log;if(l.length&&(l[l.length-1].done||l.length>=BAT))return;var s=c.path[c.path.length-1],o=move(W,s,a,Math.random,false);l.push({r:o.r,kind:o.kind,ad:o.ad,done:o.done});c.path.push(o.s);
+ if(o.done||l.length>=BAT){S.man.push({m:l.length,r:sum(l.map(function(x){return x.r})),end:o.done?o.kind:'battery',path:c.path.slice()})}save();drawFloor();drawMan()}
+document.querySelector('.pad').addEventListener('click',function(e){var b=e.target.closest('button');if(b)drive(+b.dataset.a)});
+$('mnew').onclick=function(){S.cur={path:[W.S],log:[]};$('mM').value=$('mR').value='';save();drawFloor();drawMan();say(1,'Back at START. Drive to the dock.','ok')};
+function cellAt(e){var b=$('floor').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*N,y=(e.clientY-b.top)/b.height*N;if(x<0||y<0||x>=N||y>=N)return null;return Math.floor(y)*N+Math.floor(x)}
+$('floor').addEventListener('click',function(e){var k=cellAt(e);if(k==null)return;
+ if(S.step===1){var p=S.cur.path[S.cur.path.length-1],dr=Math.floor(k/N)-Math.floor(p/N),dc=k%N-p%N;for(var a=0;a<4;a++)if(DIRS[a][0]===dr&&DIRS[a][1]===dc)drive(a);return}
+ SEL=k;drawFloor();drawQ()});
+$('floor').addEventListener('keydown',function(e){var a={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(a==null)return;e.preventDefault();
+ if(S.step===1){drive(a);return}var p=SEL==null?W.S:SEL,r=clamp(Math.floor(p/N)+DIRS[a][0],0,N-1),c=clamp(p%N+DIRS[a][1],0,N-1);SEL=r*N+c;drawFloor();drawQ()});
+function drawQ(){var q=$('qv');if(!RUN){q.innerHTML='Train a robot first. Then tap a square (or use the arrow keys on the floor) to read what the robot learnt there.';return}
+ if(SEL==null){q.innerHTML='Tap a square on the floor to read its four Q-values.';return}var r=Math.floor(SEL/N)+1,c=SEL%N+1;
+ if(W.g[SEL]===1){q.innerHTML='<b>Row '+r+', column '+c+':</b> a crate. The robot can never stand here, so it has no Q-values.';return}
+ if(SEL===W.D||W.g[SEL]===2){q.innerHTML='<b>Row '+r+', column '+c+':</b> '+(SEL===W.D?'the dock':'a puddle')+'. A try ends as soon as the robot arrives, so it never chooses a move from here.';return}
+ var v=RUN.Q[SEL],m=Math.max.apply(null,v),same=v.every(function(x){return x===v[0]});
+ q.innerHTML='<b>Row '+r+', column '+c+' · Q-values</b> (run '+RUN.seed+')<div class="qg">'+v.map(function(x,i){return '<span class="'+(!same&&x===m?'b':'')+'">'+AR[i]+' '+sgf(x)+(!same&&x===m?' ✓':'')+'</span>'}).join('')+'</div><p style="margin-top:6px">'+(same?'All four are equal: the robot never practised on this square, so it has learnt nothing here.':'The robot’s policy here: move <b>'+AN[v.indexOf(m)]+'</b>, the move with the highest Q-value.')+'</p>'}
+$('arw').onchange=drawFloor;
+
+/* ───────── trainer ───────── */
+var EPS_OPT=[10,20,30,50,100];
+function drawEps(){$('eps').innerHTML=EPS_OPT.map(function(n){return '<button type="button" class="chip'+(S.ep===n?' on':'')+'" data-n="'+n+'" aria-pressed="'+(S.ep===n)+'">'+(S.ep===n?'✓ ':'')+n+'</button>'}).join('')}
+$('eps').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.ep=+b.dataset.n;save();drawEps();$('eps').querySelector('[data-n="'+S.ep+'"]').focus({preventScroll:true})});
+$('slip').onchange=function(){S.slip=this.checked;save()};
+function curEp(){return S.step===3?100:S.ep}
+function drawRun(){var R=RUN,done=R&&SHOW>=R.t.m;$('runL').textContent=R?'run '+R.seed+' · '+R.ep+' episodes · '+(R.slip?'slippery':'dry'):'';
+ $('tst').innerHTML=R?(R.t.log.slice(0,SHOW).map(chip).join('')||'<em>The trained robot is about to start…</em>'):'<em>Press “Train a new robot”. After training, the robot drives its learnt route here.</em>';
+ $('tFw').hidden=!(R&&R.ep===100&&!R.slip);$('rec2').disabled=!R||!done||!!ANIM;$('train').disabled=!!ANIM;
+ if(R){var H=R.H;$('tlog').innerHTML='<table><thead><tr><th>Episode</th><th>Moves</th><th>Total reward</th><th>Ended at</th></tr></thead><tbody>'+H.map(function(h,i){return '<tr><td>'+(i+1)+'</td><td>'+h.n+'</td><td>'+sg(h.R)+'</td><td>'+ENDS[h.end].slice(2)+'</td></tr>'}).join('')+'</tbody></table>'}else $('tlog').innerHTML='<p style="padding:10px">No training yet.</p>';
+ if(done&&helper)$('runL').textContent+=' · test: '+R.t.m+' moves, '+sg(R.t.r)+(R.ep===100&&!R.slip?' · first best: ep '+R.f:'');
+ drawCurve(R,R?(ANIM?ACT:R.ep):0);drawFloor();drawQ()}
+$('train').onclick=function(){if(ANIM)return;var ep=curEp(),sl=S.step===3&&S.slip,seed=1+Math.floor(Math.random()*99999);RUN=run(seed,ep,sl);S.run={seed:seed,ep:ep,slip:sl};save();$('tM').value=$('tR').value=$('tF').value='';say(2,'');SEL=null;
+ if(RM){SHOW=RUN.t.m;ACT=ep;drawRun();say(2,'Training finished. Count the moves in the test log and add the rewards.','ok');return}
+ var tok=++ANIM;SHOW=0;ACT=0;var t0=performance.now();
+ (function f(now){if(tok!==ANIM)return;ACT=Math.min(ep,Math.ceil((now-t0)/900*ep));drawRun();if(ACT<ep)requestAnimationFrame(f);else{var walk=setInterval(function(){if(tok!==ANIM){clearInterval(walk);return}SHOW++;if(SHOW>=RUN.t.m){clearInterval(walk);ANIM=0;say(2,'Test run finished. Count the moves in the test log and add the rewards.','ok')}drawRun()},190)}})(t0)};
+function drawCurve(R,upto){var g=gfit('lc',.62),x=g.x;x.fillStyle='#f7f5ee';x.fillRect(0,0,g.w,g.h);if(!R){x.fillStyle='#555';x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('The learning curve appears here',g.w/2,g.h/2);return}
+ var P={text:'#222',muted:'#555',border:'#ddd8cc'},f=frame(g,{lo:0,hi:R.ep,st:R.ep>=50?R.ep/5:R.ep/5},{lo:-60,hi:10,st:10},'Training episode','Total reward',false,P),H=R.H.slice(0,upto);
+ x.save();x.beginPath();x.rect(f.L,f.T,f.W,f.H);x.clip();x.fillStyle='#b0572a';H.forEach(function(h,i){x.beginPath();x.arc(f.X(i+1),f.Y(h.R),2.6,0,7);x.fill()});
+ x.strokeStyle='#237d69';x.lineWidth=2.4;x.beginPath();H.forEach(function(h,i){var a=H.slice(Math.max(0,i-9),i+1);x[i?'lineTo':'moveTo'](f.X(i+1),f.Y(mean(a.map(function(q){return q.R}))))});x.stroke();x.restore()}
+
+/* ───────── recording ───────── */
+$('rec1').onclick=function(){if(!gate(1))return;var l=S.cur.log,done=l.length&&(l[l.length-1].done||l.length>=BAT);if(!done){say(1,'Finish the try first: reach the dock (or end it in a puddle), then record it.','bad');return}
+ var i=S.man.length-1;if(S.t1.some(function(r){return r.i===i})){say(1,'This try is already in Table 1. Press “Back to start” for a new try.','bad');return}
+ var m=int($('mM').value),r=int($('mR').value);if(isNaN(m)||isNaN(r)||m<1||m>BAT){say(1,'Type the number of moves (1 to 50) and the total reward as whole numbers, for example 9 and 2, or −3.','bad');return}
+ if(S.t1.length>=8){say(1,'Eight tries are enough. Delete one to add another.','bad');return}
+ S.t1.push({i:i,m:m,r:r});S.chk[0]=0;$('mM').value=$('mR').value='';save();renderT1();after();say(1,'Try recorded in Table 1. '+(S.t1.length<2?'Press “Back to start” and make another try.':'Now go to Step 2 and train the robot.'),'ok')};
+$('rec2').onclick=function(){var R=RUN;if(!R||ANIM)return;if(!gate(2))return;var m=int($('tM').value),r=int($('tR').value),fb=$('tF').value.trim(),f=int(fb);
+ if(isNaN(m)||isNaN(r)||m<1||m>BAT){say(2,'Type the test moves (1 to 50) and the total reward as whole numbers.','bad');return}
+ if(S.step===3){if(!R.slip){say(2,'Table 3 is for the slippery floor. Switch on Investigate, then train a new robot.','bad');return}
+  if(S.t3.some(function(q){return q.seed===R.seed})){say(2,'Run '+R.seed+' is already in Table 3. Train a new robot.','bad');return}if(S.t3.length>=8){say(2,'Eight runs are enough. Delete one to add another.','bad');return}
+  S.t3.push({seed:R.seed,m:m,r:r});S.chk[2]=0;save();renderT3();after();$('tM').value=$('tR').value='';say(2,'Recorded in Table 3. Train another robot on the slippery floor.','ok');return}
+ if(R.slip){say(2,'This robot was trained on the slippery floor. In Step 2 the floor is dry: train a new robot.','bad');return}
+ if(R.ep===100&&(isNaN(f)||f<1||f>100)){say(2,'Open the training log, find the highest total reward, and type the number of the first episode that has it (1 to 100).','bad');return}
+ if(S.t2.some(function(q){return q.seed===R.seed})){say(2,'Run '+R.seed+' is already in Table 2. Train a new robot.','bad');return}if(S.t2.length>=10){say(2,'Ten runs are enough. Delete one to add another.','bad');return}
+ S.t2.push({seed:R.seed,ep:R.ep,m:m,r:r,f:R.ep===100?f:null});S.chk[1]=0;save();renderT2();after();$('tM').value=$('tR').value=$('tF').value='';
+ var n100=S.t2.filter(function(q){return q.ep===100}).length,nlow=S.t2.filter(function(q){return q.ep<=20}).length;say(2,'Recorded in Table 2. '+(nlow<1?'Also train a robot for 10 or 20 episodes.':n100<3?'Now train '+(3-n100)+' more robot'+(3-n100===1?'':'s')+' for 100 episodes.':'Press “Check my runs” below Table 2.'),'ok')};
+
+/* ───────── checking ───────── */
+function why(m,r,t,tm,tr){var o=[];if(m!==tm)o.push('moves: count every arrow in the log, including bumps'+(Math.abs(m-tm)===1?' (you are 1 out)':''));
+ if(r!==tr){var end=t;if(end==='dock'&&r===-tm)o.push('total reward: the last move onto the dock is +10, not −1');else if(end==='dock'&&r===10-tm)o.push('total reward: the move onto the dock is +10 instead of −1, not as well as −1');else if(end==='puddle'&&r===-tm)o.push('total reward: the last move into the puddle is −10, not −1');else o.push('total reward: add all the rewards in the log again'+(end==='dock'?' (for a try that docks, total = 11 − moves)':''))}return o}
+function bad1(q){var e=S.man[q.i];return e?why(q.m,q.r,e.end,e.m,e.r):['this try is missing']}
+function good1(){return S.t1.filter(function(q){return !bad1(q).length})}
+function ok1(){var g=good1();return g.length>=2&&g.some(function(q){return S.man[q.i].end==='dock'})}
+function bad2(q){var R=run(q.seed,q.ep,false),o=why(q.m,q.r,R.t.end,R.t.m,R.t.r);if(q.ep===100&&q.f!==R.f)o.push(q.f===R.H.map(function(h){return h.R}).lastIndexOf(R.best)+1?'first episode: you gave the last episode with the highest reward; the first one comes earlier':'first episode: find the highest total reward in the training log ('+sg(R.best)+') and the first episode that has it');return o}
+function good2(){return S.t2.filter(function(q){return !bad2(q).length})}
+function g100(){return good2().filter(function(q){return q.ep===100})}
+function ok2(){return g100().length>=3&&good2().some(function(q){return q.ep<=20})}
+function bad3(q){var R=run(q.seed,100,true);return why(q.m,q.r,R.t.end,R.t.m,R.t.r)}
+function good3(){return S.t3.filter(function(q){return !bad3(q).length})}
+function tried(){return good3().length>=3}
+function fb(id,a){$(id).innerHTML=a.map(function(t){return '<li>'+t+'</li>'}).join('')}
+function del(i,t){return '<td><button class="del" type="button" data-i="'+i+'" aria-label="Delete '+t+' '+(i+1)+'">✕</button></td>'}
+function mk(c,b){return '<td class="mark">'+(c?(b?'✗ check':'✓ correct'):'recorded')+'</td>'}
+function renderT1(){var c=S.chk[0];$('n1').textContent=S.t1.length+' / 2';$('tb1').innerHTML=S.t1.length?S.t1.map(function(q,i){var b=bad1(q).length,e=S.man[q.i];return '<tr'+(c&&b?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">'+q.m+'</td><td class="n">'+sg(q.r)+'</td><td>'+(e?ENDS[e.end]:'—')+'</td>'+mk(c,b)+del(i,'try')+'</tr>'}).join(''):'<tr><td colspan="6" class="note" style="padding:16px">No tries yet. In Step 1, drive the robot, then press “Record in Table 1”.</td></tr>'}
+function renderT2(){var c=S.chk[1];$('n2').textContent=S.t2.length+' / 4';$('tb2').innerHTML=S.t2.length?S.t2.map(function(q,i){var b=bad2(q).length,R=run(q.seed,q.ep,false);return '<tr'+(c&&b?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">'+q.seed+'</td><td class="n">'+q.ep+'</td><td class="n">'+q.m+'</td><td class="n">'+sg(q.r)+'</td><td>'+ENDS[R.t.end]+'</td><td class="n">'+(q.f==null?'—':q.f)+'</td>'+mk(c,b)+del(i,'run')+'</tr>'}).join(''):'<tr><td colspan="9" class="note" style="padding:16px">No runs yet. In Step 2, train a robot and record its test run.</td></tr>'}
+function renderT3(){var c=S.chk[2];$('n3').textContent=S.t3.length+' / 3';$('tb3').innerHTML=S.t3.length?S.t3.map(function(q,i){var b=bad3(q).length,R=run(q.seed,100,true);return '<tr'+(c&&b?' class="flag"':'')+'><td>'+(i+1)+'</td><td class="n">'+q.seed+'</td><td>slippery</td><td class="n">'+q.m+'</td><td class="n">'+sg(q.r)+'</td><td>'+ENDS[R.t.end]+'</td>'+mk(c,b)+del(i,'run')+'</tr>'}).join(''):'<tr><td colspan="8" class="note" style="padding:16px">No slippery runs yet. In Step 3, switch on Investigate and train a robot.</td></tr>'}
+[['tb1','t1',renderT1],['tb2','t2',renderT2],['tb3','t3',renderT3]].forEach(function(z){$(z[0]).addEventListener('click',function(e){var b=e.target.closest('.del');if(b){S[z[1]].splice(+b.dataset.i,1);save();z[2]();after()}})});
+$('chk1').onclick=function(){S.chk[0]=1;save();var a=[];S.t1.forEach(function(q,i){var m=bad1(q);if(m.length)a.push('✗ Try '+(i+1)+' – '+m.join('; ')+'. Delete the row and drive again.')});
+ if(good1().length<2)a.push('You need at least 2 correct tries (now '+good1().length+').');if(!good1().some(function(q){return S.man[q.i].end==='dock'}))a.push('At least one correct try must reach the dock.');
+ if(!a.length)a.push('✓ All tries are correct. Your best try took '+pl(Math.min.apply(null,good1().filter(function(q){return S.man[q.i].end==='dock'}).map(function(q){return q.m})),'move')+'. Now let the robot learn for itself in Step 2.');renderT1();after();fb('fb1',a)};
+$('chk2').onclick=function(){S.chk[1]=1;save();var a=[];S.t2.forEach(function(q,i){var m=bad2(q);if(m.length)a.push('✗ Row '+(i+1)+' (run '+q.seed+', '+q.ep+' episodes) – '+m.join('; ')+'. Delete the row; you cannot re-run it, so train a new robot.')});
+ if(!good2().some(function(q){return q.ep<=20}))a.push('Record one correct run with only 10 or 20 training episodes.');if(g100().length<3)a.push('You need at least 3 correct runs with 100 episodes (now '+g100().length+').');
+ if(!a.length)a.push('✓ All runs are correct. Now investigate the slippery floor in Step 3.');renderT2();after();fb('fb2',a)};
+$('chk3').onclick=function(){S.chk[2]=1;save();var a=[];S.t3.forEach(function(q,i){var m=bad3(q);if(m.length)a.push('✗ Row '+(i+1)+' (run '+q.seed+') – '+m.join('; ')+'. A move marked “(slid)” still counts as one move. Delete the row and train a new robot.')});
+ if(good3().length<3)a.push('You need at least 3 correct slippery runs (now '+good3().length+').');if(!a.length)a.push('✓ All slippery runs are correct. Compare them with your dry runs in the graph and the Explain card.');renderT3();after();fb('fb3',a)};
+
+/* ───────── steps ───────── */
+var TASK={1:'<b>Step 1.</b> You are the agent. Drive the robot from <b>START</b> to the dock ⚡ with the arrows (or tap a square next to the robot). Every move is −1, the dock +10, a puddle −10. Count the moves and add the rewards in the log, then record the try. Make <b>at least 2 tries</b>.',
+ 2:'<b>Step 2.</b> Now the robot learns by itself. Choose the number of training episodes and press <b>Train</b>. Record one robot trained for <b>10 or 20</b> episodes and <b>three</b> trained for <b>100</b>. For each test run count the moves and add the rewards; for 100 episodes also read the training log.',
+ 3:'<b>Step 3.</b> Switch on <b>Investigate</b>: the floor becomes slippery, and 1 move in 10 slides sideways. Train <b>three</b> robots for 100 episodes and record each test run. Does a learnt route still work when chance plays a part?'};
+function setStep(n){S.step=n;save();ANIM=0;document.querySelectorAll('.tab').forEach(function(t){var on=+t.dataset.step===n;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
+ $('man').hidden=$('pm').hidden=n!==1;$('insp').hidden=$('pt').hidden=n===1;$('epW').hidden=n===3;$('invW').hidden=n!==3;$('slip').checked=S.slip;$('task').innerHTML=TASK[n];
+ if(RUN)SHOW=RUN.t.m;drawEps();if(n===1){drawFloor();drawMan()}else drawRun()}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(+t.dataset.step)}});
+$('help').onchange=function(){helper=this.checked;if(S.step===1)drawMan();else drawRun()};
+$('newD').onclick=function(){var b=this;if(!b.dataset.sure&&(S.t1.length||S.t2.length||S.t3.length)){b.dataset.sure=1;b.textContent='Tap again to clear all tables';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New maze'},3500);return}
+ delete b.dataset.sure;b.textContent='↺ New maze';var l=S.l2;S=fresh(goodSeed());S.l2.safe=l.safe;S.l2.p1=l.p1;S.l2.p2=l.p2;W=layout(S.seed);S.cur={path:[W.S],log:[]};CACHE={};RUN=null;SEL=null;LA=null;save();['fb1','fb2','fb3'].forEach(function(i){$(i).innerHTML=''});['mM','mR','tM','tR','tF'].forEach(function(i){$(i).value=''});$('err').textContent='';all();setStep(1);say(2,'');say(1,'A new maze with new crates and puddles. Start again from Step 1.','ok')};
+
+/* ───────── Python ───────── */
+function pyCode(){var rows=[];for(var r=0;r<N;r++){var t='';for(var c=0;c<N;c++){var i=r*N+c;t+=i===W.S?'S':i===W.D?'D':W.g[i]===1?'#':W.g[i]===2?'P':'.'}rows.push('    "'+t+'",')}
+ return ['import random','','maze = [   # S start, D dock, # crate, P puddle'].concat(rows,['    ]','moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]   # up, right, down, left','Q = {}','','def q(s):','    return Q.setdefault(s, [0.0, 0.0, 0.0, 0.0])','','def step(s, a):','    r, c = s[0] + moves[a][0], s[1] + moves[a][1]','    if not (0 <= r < 6 and 0 <= c < 6) or maze[r][c] == "#":','        r, c = s                  # bump: the robot stays put','    if maze[r][c] == "D":','        return (r, c), 10, True','    if maze[r][c] == "P":','        return (r, c), -10, True','    return (r, c), -1, False','','for episode in range(1, 101):','    s, total = (5, 0), 0','    for t in range(1, 51):        # the battery lasts 50 moves','        if random.random() < 0.2:','            a = random.randrange(4)                  # explore','        else:','            a = max(range(4), key=lambda i: q(s)[i])  # exploit','        s2, reward, done = step(s, a)','        target = reward if done else reward + 0.9 * max(q(s2))','        q(s)[a] += 0.5 * (target - q(s)[a])','        s, total = s2, total + reward','        if done:','            break','    print(episode, t, total)   # episode, moves, total reward']).join('\n')}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function dark(){return css('--muted')==='#9aa5b1'}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted');g.x.font='14px Inter, sans-serif';g.x.textAlign='center';t.split('|').forEach(function(s,i){g.x.fillText(s,g.w/2,g.h/2+i*20)})}
+function frame(g,ax,ay,xl,yl,noX,P){P=P||{text:css('--text'),muted:css('--muted'),border:css('--border')};var x=g.x,L=50,B=44,R=16,T=16,W2=g.w-L-R,H=g.h-T-B,v,X=function(a){return L+(a-ax.lo)/(ax.hi-ax.lo)*W2},Y=function(b){return T+H-(b-ay.lo)/(ay.hi-ay.lo)*H};if(!P.keep)x.font='12px Inter, sans-serif';x.lineWidth=1;
+ if(!noX)for(v=ax.lo;v<=ax.hi+1e-9;v+=ax.st){x.strokeStyle=P.border;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),T+H);x.stroke();x.fillStyle=P.muted;x.font='12px Inter, sans-serif';x.textAlign='center';x.fillText(v,X(v),T+H+16)}
+ for(v=ay.lo;v<=ay.hi+1e-9;v+=ay.st){x.strokeStyle=P.border;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W2,Y(v));x.stroke();x.fillStyle=P.muted;x.font='12px Inter, sans-serif';x.textAlign='right';x.fillText(sg(v),L-6,Y(v)+4)}
+ x.strokeStyle=P.text;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W2,T+H);x.stroke();x.fillStyle=P.text;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText(xl,L+W2/2,g.h-8);x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();return {X:X,Y:Y,L:L,W:W2,T:T,H:H}}
+function gfit(id,ar){var c=$(id),w=Math.max(250,c.clientWidth||c.parentNode.clientWidth-20),h=Math.round(w*(ar||.75)),d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return {x:x,w:w,h:h}}
+var DRAWN={};
+function dot(x,X,Y,r){x.fillStyle='#c9a227';x.strokeStyle=dark()?'#fff':'#5c4600';x.lineWidth=1.2;x.beginPath();x.arc(X,Y,r||5.5,0,7);x.fill();x.stroke()}
+function cross(x,X,Y){x.strokeStyle=css('--red');x.lineWidth=3;x.beginPath();x.moveTo(X-6,Y-6);x.lineTo(X+6,Y+6);x.moveTo(X+6,Y-6);x.lineTo(X-6,Y+6);x.stroke()}
+function dryBest(){var d=g100().filter(function(q){return run(q.seed,100,false).t.end==='dock'});return d.length?Math.min.apply(null,d.map(function(q){return q.m})):null}
+function latest100(){var g=g100();return g.length?run(g[g.length-1].seed,100,false):null}
+function drawGraphs(){DRAWN={};var g=gfit('g1'),x=g.x,R=latest100();
+ if(!R)empty(g,'Needs one correct run with|100 episodes in Table 2');
+ else{var f=frame(g,{lo:0,hi:100,st:20},{lo:-60,hi:10,st:10},'Training episode','Total reward in the episode');x.save();x.beginPath();x.rect(f.L,f.T,f.W,f.H);x.clip();x.fillStyle='#b0572a';R.H.forEach(function(h,i){x.beginPath();x.arc(f.X(i+1),f.Y(h.R),2.6,0,7);x.fill()});
+  x.strokeStyle=dark()?'#4cc2a4':'#237d69';x.lineWidth=2.4;x.beginPath();R.H.forEach(function(h,i){var a=R.H.slice(Math.max(0,i-9),i+1);x[i?'lineTo':'moveTo'](f.X(i+1),f.Y(mean(a.map(function(q){return q.R}))))});x.stroke();
+  x.setLineDash([5,4]);x.strokeStyle=css('--muted');x.lineWidth=1.2;x.beginPath();x.moveTo(f.L,f.Y(R.best));x.lineTo(f.L+f.W,f.Y(R.best));x.stroke();x.setLineDash([]);x.restore();
+  x.strokeStyle=css('--text');x.lineWidth=2.2;x.beginPath();x.arc(f.X(R.f),f.Y(R.best),8,0,7);x.stroke();x.fillStyle=css('--text');x.font='700 12px Inter, sans-serif';x.textAlign=R.f>70?'right':'left';x.fillText('episode '+R.f,f.X(R.f)+(R.f>70?-12:12),f.Y(R.best)-12);DRAWN.g1=1}
+ g=gfit('g2');x=g.x;var p=good2();if(p.length<2)empty(g,'Needs 2 correct runs in Table 2');
+ else{f=frame(g,{lo:0,hi:100,st:20},{lo:-60,hi:10,st:10},'Training episodes','Test total reward');var mx=Math.max.apply(null,p.map(function(q){return q.r}));x.setLineDash([6,5]);x.strokeStyle=css('--green');x.lineWidth=1.5;x.beginPath();x.moveTo(f.L,f.Y(mx));x.lineTo(f.L+f.W,f.Y(mx));x.stroke();x.setLineDash([]);
+  var grp={};p.forEach(function(q){var k=q.ep+'/'+q.r;(grp[k]=grp[k]||[]).push(q)});Object.keys(grp).forEach(function(k){var a=grp[k];a.forEach(function(q,i){var X=f.X(q.ep)+(i-(a.length-1)/2)*8;if(q.ep===100)X-=(a.length-1)/2*8;dot(x,X,f.Y(q.r))})});DRAWN.g2=1}
+ g=gfit('g3');x=g.x;var d=g100(),w=good3();if(d.length<3||w.length<3)empty(g,'Needs 3 correct 100-episode runs|in Table 2 and 3 in Table 3');
+ else{var all_=d.map(function(q){return q.m}).concat(w.map(function(q){return q.m})),lo=Math.max(0,Math.min.apply(null,all_)-2),hi=Math.max.apply(null,all_)+2,st=hi-lo>20?10:hi-lo>10?4:2;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  f=frame(g,{lo:0,hi:1,st:1},{lo:lo,hi:hi,st:st},'','Moves in the test run',true);[[d,false,'Dry floor'],[w,true,'Slippery floor']].forEach(function(z,k){var c0=f.L+f.W*(k*2+1)/4;z[0].forEach(function(q,i){var X=c0+(i-(z[0].length-1)/2)*12,R=run(q.seed,100,z[1]);if(R.t.end==='dock')dot(x,X,f.Y(q.m));else cross(x,X,f.Y(q.m))});x.fillStyle=css('--text');x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText(z[2],c0,f.T+f.H+18)});
+  x.setLineDash([4,4]);x.strokeStyle=css('--green');x.lineWidth=1.2;x.beginPath();x.moveTo(f.L,f.Y(dryBest()));x.lineTo(f.L+f.W,f.Y(dryBest()));x.stroke();x.setLineDash([]);DRAWN.g3=1}}
+
+/* ───────── result ───────── */
+function enough(){return ok1()&&ok2()}
+function box(l,v,t){return '<div class="rbox'+(t?' true':'')+'"><small>'+l+'</small><b>'+v+'</b></div>'}
+function stat(v){var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);return {n:v.length,m:mean(v),lo:lo,hi:hi,d:Math.max(1,(hi-lo)/2)}}
+function pmv(q){return f1(q.m)+' ± '+f1(q.d)}
+function handBest(){var g=good1().filter(function(q){return S.man[q.i].end==='dock'});return g.length?Math.min.apply(null,g.map(function(q){return q.m})):null}
+var LA=null;
+function renderResult(){var h='',hb=handBest(),d=g100(),lw=good2().filter(function(q){return q.ep<=20}),w=good3(),F=d.length>=3?stat(d.map(function(q){return q.f})):null,M=d.length?stat(d.map(function(q){return q.m})):null;
+ h+=box('Your best route by hand',hb!=null?pl(hb,'move'):'—')+box('Learnt route after 100 episodes',M&&d.length>=3?(M.lo===M.hi?pl(M.lo,'move')+' (all '+d.length+' runs)':M.lo+' to '+M.hi+' moves'):'—')+box('Test reward: 10–20 → 100 episodes',lw.length&&d.length?lw.map(function(q){return sg(q.r)}).join(', ')+' → '+d.map(function(q){return sg(q.r)}).join(', '):'—')+box('First episode with the highest reward',F?pmv(F)+' episodes':'—');
+ if(w.length>=3){var sh=dryBest(),ok=w.filter(function(q){return run(q.seed,100,true).t.end==='dock'&&q.m===sh}).length;h+=box('Slippery floor: tests on the shortest route',sh!=null?ok+' of '+w.length:'—')}
+ if(S.rev&&enough()){LA=LA==null?actual():LA;h+=box('Shortest possible route',pl(W.L,'move')+' · reward '+sg(11-W.L),1)+box('Actual: first episode with best reward',f1(LA)+' episodes',1);
+  var inR=Math.abs(F.m-LA)<=F.d+1e-9;$('err').innerHTML='“Actual” is the average over 300 robots trained for 100 episodes in this maze. Your mean differs from it by '+f1(Math.abs(F.m-LA)/LA*100)+'%. '+(inR?'✓ The actual value '+f1(LA)+' lies inside your range '+pmv(F)+' episodes.':'✗ The actual value '+f1(LA)+' lies outside your range '+pmv(F)+' episodes. With only '+F.n+' runs this can happen by chance: train more robots.')+' '+(hb===W.L?'✓ Your best route by hand was also the shortest.':hb!=null?'Your best route by hand was '+pl(hb-W.L,'move')+' longer than the shortest.':'')+(M.lo===W.L&&M.hi===W.L?' ✓ Every 100-episode robot found the shortest route.':'')}
+ $('resG').innerHTML=h}
+$('reveal').onclick=function(){if(!enough()){var a=[];if(!ok1())a.push('2 correct tries in Table 1, one of them reaching the dock');if(!good2().some(function(q){return q.ep<=20}))a.push('a correct run with 10 or 20 episodes');if(g100().length<3)a.push('3 correct runs with 100 episodes (now '+g100().length+')');$('err').textContent='First complete: '+a.join('; ')+'.';return}S.rev=true;save();renderResult()};
+function after(){if(!enough()&&S.rev){S.rev=false;save()}if(!S.rev)$('err').textContent='';drawGraphs();renderResult();renderExplain()}
+
+/* ───────── Level 2 ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});document.querySelectorAll('#predict .opts').forEach(function(o){[].forEach.call(o.children,function(b){var on=S.l2[o.dataset.q]===b.dataset.v;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=(on?'✓ ':'')+b.textContent.replace(/^✓ /,'')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PT={p1:{a:'go straight to the dock',b:'wander, bump and score badly, then slowly improve',c:'never improve'},p2:{a:'do exactly as well as on a dry floor',b:'sometimes need extra moves or fail',c:'be unable to learn anything'}};
+var EX=[
+ {k:'e1',num:true},
+ {k:'e2',q:'Your three 100-episode robots found their best route in different episodes, although the maze and the settings were the same. The main reason is…',o:{a:'each run uses different random numbers for its exploring moves, so each robot stumbles on the best route at a different time',b:'the maze changes every time you press Train',c:'the computer makes mistakes in adding the rewards',d:'the dock moves to a new square in every run'},ans:'a',why:'Learning by trial and error depends on which random tries the robot happens to make. That is why one run is not enough: we repeat the run with new random numbers and give the result as a range.'},
+ {k:'e3',q:'Nobody told the robot where the puddles are. Why does its learnt route keep out of them?',o:{a:'Puddles are drawn in blue, and the robot can see colours',b:'A programmer wrote the rule “avoid water” into the robot',c:'In training, a move into a puddle gave −10 and ended the try, so the Q-value of that move became low, and the robot chooses the move with the highest Q-value',d:'It was shown labelled photos of puddles before training'},ans:'c',why:'This is the heart of reinforcement learning: the robot learns from the rewards that follow its own actions, not from rules or labelled examples. Labelled examples would be supervised learning.'},
+ {k:'e4',inv:true,q:'Investigate: what happened when the floor was slippery?',o:{a:'Nothing changed: once a route has been learnt, nothing can go wrong',b:'The results could change from run to run: a slide pushes the robot sideways, so it may need extra moves, fall into a puddle or land on a square it hardly practised',c:'The robot could not learn anything at all',d:'Slipping always made the robot reach the dock in fewer moves'},ans:'b',why:'On a slippery floor the result of an action is no longer certain. The robot still learns a good policy, but chance decides some moves, and on squares it rarely visited in training its Q-values are poor, so it may even push against a crate until the battery is flat. Real robots face this, which is why they are tested many times.'}];
+function q1Moves(){var d=g100().filter(function(q){return run(q.seed,100,false).t.end==='dock'});return d.length?d[0].m:null}
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=int(a),M=q1Moves();return v===10-2*(M-1)}return a===x.ans}
+function renderExplain(){var B=$('exBody');if(!enough()){B.innerHTML='<p class="locked">🔒 This opens when Table 1 has 2 correct tries with one reaching the dock ('+(ok1()?'✓ done':'✗ not yet')+'), and Table 2 has a correct 10- or 20-episode run ('+(good2().some(function(q){return q.ep<=20})?'✓ done':'✗ not yet')+') and 3 correct 100-episode runs (now '+g100().length+').</p>';$('exPill').textContent='0 / 4';return}
+ var R=latest100(),a1=mean(R.H.slice(0,10).map(function(h){return h.R})),a2=mean(R.H.slice(-10).map(function(h){return h.R})),n=0,h='',d=g100(),w=good3(),sh=dryBest();
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the robot would <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. In run '+R.seed+' its average reward was '+sgf(a1)+' in the first 10 episodes and '+sgf(a2)+' in the last 10. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show that the robot starts knowing nothing and improves only by trial and error.')+'</div>';
+ if(tried()){var worse=w.filter(function(q){var t=run(q.seed,100,true).t;return t.end!=='dock'||q.m>sh}).length;
+  h+='<div class="pv"><b>Prediction 2</b>You said it would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. On the dry floor your best 100-episode robots took '+pl(sh,'move')+'. On the slippery floor '+worse+' of '+w.length+' needed extra moves or did not reach the dock. '+(worse?(S.l2.p2==='b'?'✓ Your prediction matches your data.':'✗ Your data show that chance can spoil a learnt route.'):'Your slippery tests were all lucky this time: train more robots in Step 3 to see what chance can do.')+'</div></div>'}
+ else h+='<div class="pv"><b>Prediction 2</b>You said it would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Finish Table 3 (Step 3) to compare this with your data.</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),v=S.l2[x.k],lock=x.inv&&!tried();if(r&&!lock)n++;var M=q1Moves();
+  if(x.num&&M==null){h+='<div class="qq"><p><b>Q1.</b> None of your correct 100-episode robots reached the dock. Train another robot for 100 episodes in Step 2 and record it.</p></div>';return}
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.num?'Your 100-episode robot (run '+d.filter(function(q){return run(q.seed,100,false).t.end==='dock'})[0].seed+') reached the dock in '+pl(M,'move')+'. Suppose every move cost −2 instead of −1, while the move onto the dock still gave +10. What would the total reward of that same route be?':x.q)+'</p>';
+  if(lock)h+='<p class="locked">Try it first: in Step 3, switch on the control “Investigate” and record at least 3 correct slippery runs in Table 3. Then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="text" aria-label="Total reward with a cost of 2 per move" value="'+esc(v||'')+'"><button class="btn navy" type="button" id="exGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){return '<button class="opt2'+(v===k?(k===x.ans?' ok':' no'):'')+'" type="button" data-v="'+k+'" aria-pressed="'+(v===k)+'">'+(v===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(v&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?'The first '+(M-1)+' moves cost −2 each and the last move gives +10: 10 − 2 × '+(M-1)+' = '+sg(10-2*(M-1))+'. A bigger cost per move pushes a robot even harder towards short routes; designing the rewards is a key part of reinforcement learning.':x.why)+'</p>';h+='</div>'});
+ B.innerHTML=h;$('exPill').textContent=n+' / 4';if($('exGo'))$('exGo').onclick=function(){S.l2.e1=$('exNum').value.trim();save();renderExplain();$('exNum').focus({preventScroll:true})}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;var q=b.parentNode.dataset.q,v=b.dataset.v;S.l2[q]=v;save();renderExplain();var f=$('exBody').querySelector('[data-q="'+q+'"] [data-v="'+v+'"]');if(f)f.focus({preventScroll:true})});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is reinforcement learning?','A type of machine learning in which an agent learns by trial and error. It takes actions in an environment and receives rewards or penalties, and learns to choose the actions that give the largest total reward.'],
+ ['Name the main parts of a reinforcement learning system.','The agent, the environment, the state, the actions, the reward and the policy.'],
+ ['What is an agent? What was the agent in this practical?','The agent is the learner that observes its situation and takes actions. Here it was the robot.'],
+ ['What is a reward? Can it be negative?','A reward is a number the environment gives after an action, telling the agent how good the action was. Yes: a negative reward is a penalty, like −1 for each move and −10 for a puddle here.'],
+ ['What is a policy?','The rule the agent follows to choose an action in each state. Here it is the learnt arrow on each square.'],
+ ['How is reinforcement learning different from supervised learning?','Supervised learning learns from labelled examples with the correct answers given. In reinforcement learning no correct answers are given; the agent finds out what works from the rewards that follow its own actions.'],
+ ['What is meant by exploration and exploitation?','Exploration is trying new or random actions to discover more; exploitation is using the best action known so far. A good learner needs a balance of both.'],
+ ['Why was every move given a reward of −1?','So that every extra move costs a point. The robot then learns to reach the dock by the shortest route instead of wandering.'],
+ ['What is an episode?','One complete try from the starting state to an ending state, such as reaching the dock, falling in a puddle or the battery running out.'],
+ ['What is a Q-value?','The agent’s estimate of how good it is to take a particular action in a particular state, counting the rewards it expects to get afterwards.'],
+ ['Give two real-life uses of reinforcement learning.','Game-playing programs such as chess and Go engines, robots learning to walk or pick objects, self-driving cars, and controlling traffic signals.'],
+ ['Why is a robot usually trained in a simulation first?','Trial and error needs thousands of tries and many failures. In a computer model these are fast, cheap and safe; on a real robot they would take a long time and could damage it.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var U='______',hb=handBest(),d=g100(),w=good3(),F=d.length>=3?stat(d.map(function(q){return q.f})):null,g='';
+ ['g1','g2','g3'].forEach(function(i){if(DRAWN[i])try{g+='<img alt="" src="'+$(i).toDataURL()+'">'}catch(e){}});
+ function rows(x,f){return x.map(function(r,i){return '<tr>'+[i+1].concat(f(r)).map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')}
+ var DB=dryBest(),MM=d.length?stat(d.map(function(q){return q.m})):null,worse=w.length&&DB!=null?w.filter(function(q){var t=run(q.seed,100,true).t;return t.end!=='dock'||q.m>DB}).length:null;
+ $('record').innerHTML='<h2 class="rh">Practical: Reinforcement learning – training a maze robot</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll No.: ______ &nbsp; Date: ___________ &nbsp; Maze no. '+S.seed+'</p>'+
+ '<h2>Aim</h2><p>To train a robot agent by reinforcement learning to reach its charging dock through a maze, and to study how it learns by trial and error from rewards, how many tries it needs, and how chance affects what it has learnt.</p>'+
+ '<h2>Requirements</h2><p>Computer or phone with a browser; simulated 6 × 6 maze with crates, puddles and a dock; Q-learning trainer (α = 0.5, γ = 0.9, ε = 0.2); practical file.</p>'+
+ '<h2>Theory</h2><p>In reinforcement learning an agent learns by trial and error: it takes actions in an environment and receives rewards. Rewards: −1 per move, +10 for the move onto the dock, −10 for a move into a puddle; total for a try that docks = 11 − moves. Q-learning update: Q(s, a) ← Q(s, a) + α [r + γ max Q(s′, a′) − Q(s, a)]. In training 2 moves in 10 are random (exploration); in the test the robot always takes the move with the highest Q-value (its policy).</p>'+
+ '<h2>Procedure</h2><ol><li>Drive the robot by hand to the dock; count the moves and add the rewards.</li><li>Train robots for 10 or 20 episodes and for 100 episodes; record each test run and, for 100 episodes, the first episode with the highest reward.</li><li>Make the floor slippery (Investigate) and train three more robots for 100 episodes.</li></ol>'+
+ '<h2>Observation table 1: driving by hand</h2><table><tr><th>Try</th><th>Moves</th><th>Total reward</th><th>Ended at</th></tr>'+rows(S.t1,function(q){var e=S.man[q.i];return [q.m,sg(q.r),e?ENDS[e.end].slice(2):'']})+'</table>'+
+ '<h2>Observation table 2: training runs</h2><table><tr><th>S. No.</th><th>Run no.</th><th>Episodes</th><th>Test moves</th><th>Test reward</th><th>Ended at</th><th>First episode with highest reward</th></tr>'+rows(S.t2,function(q){return [q.seed,q.ep,q.m,sg(q.r),ENDS[run(q.seed,q.ep,false).t.end].slice(2),q.f==null?'—':q.f]})+'</table>'+
+ '<h2>Observation table 3: slippery floor (100 episodes)</h2><table><tr><th>S. No.</th><th>Run no.</th><th>Test moves</th><th>Test reward</th><th>Ended at</th></tr>'+rows(S.t3,function(q){return [q.seed,q.m,sg(q.r),ENDS[run(q.seed,100,true).t.end].slice(2)]})+'</table>'+(g?'<h2>Graphs</h2>'+g:'')+
+ '<h2>Result</h2><p>My best route by hand took '+(hb!=null?pl(hb,'move'):U)+'. After 100 training episodes the test runs took '+(MM?(MM.lo===MM.hi?pl(MM.lo,'move'):MM.lo+' to '+MM.hi+' moves'):U)+' (best total reward '+(d.length?sg(Math.max.apply(null,d.map(function(q){return q.r}))):U)+'). <b>First episode with the highest reward = '+(F?pmv(F):U)+' episodes</b> (least count 1 episode, '+(F?F.n:U)+' runs). On the slippery floor '+(worse!=null&&w.length>=3?worse+' of '+w.length:U)+' test runs needed extra moves or did not reach the dock.</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that in its first tries the robot would '+(PT.p1[S.l2.p1]||U)+', and that on a slippery floor it would '+(PT.p2[S.l2.p2]||U)+'. '+(enough()?'I found that the robot started with no knowledge, scored badly at first and improved only by trial and error, until after enough episodes it followed the shortest route. It learnt to avoid the puddles only from the −10 reward. '+(w.length>=3?'On the slippery floor chance decided some moves, so a learnt route did not always work.':''):'')+'</p>'+
+ '<h2>Precautions</h2><ol><li>Change only one setting at a time.</li><li>Count every move, including bumps and slides.</li><li>The last move onto the dock gives +10.</li><li>Repeat each run with new random numbers.</li></ol>'+
+ '<h2>Sources of error</h2><ol><li>Each run uses different random exploring moves, so results vary from run to run.</li><li>Only a few runs are averaged.</li><li>Moves in a long log may be miscounted.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();setTimeout(function(){window.print()},60)};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function all(){paintB4();renderT1();renderT2();renderT3();$('py').textContent=pyCode();after()}
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){drawGraphs();if(S.step>1)drawCurve(RUN,RUN?RUN.ep:0)},150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){drawGraphs();if(S.step>1)drawCurve(RUN,RUN?RUN.ep:0)});
+if(/[?&]debug/.test(location.search))window.__lab={S:function(){return S},W:function(){return W},run:run,actual:actual,layout:layout,train:train,test:test,RUN:function(){return RUN},anim:function(){return ANIM}};
+all();setStep(S.step||1);
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
