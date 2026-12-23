@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Binary, Octal, Decimal and Hexadecimal Conversion — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Convert numbers between binary, octal, decimal and hexadecimal with a division ladder and place values, then test your own Python program. CBSE Class 11 CS lab.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-11.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Binary, octal, decimal and hexadecimal conversion — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-11.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Number systems: binary, octal, decimal and hexadecimal","Decimal to binary, octal and hexadecimal by repeated division","Binary, octal and hexadecimal to decimal by place values","Binary to octal and hexadecimal by grouping bits","Number conversion in Python with bin(), oct(), hex() and int()"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab code{background:#1d2c45;color:#ffe9a8}
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 200px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:#93a6bf}
+.py{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#c9d6e6;background:#101a2b;border:1px solid #23344d;border-radius:99px;padding:5px 12px}
+.py i{width:9px;height:9px;border-radius:50%;background:#6b7a90;display:inline-block}
+.py.load i{background:#e8cc6a;animation:blink 1s infinite}.py.ok i{background:#4cc2a4}.py.bad i{background:#ff8a80}
+@keyframes blink{50%{opacity:.25}}
+.row2{display:grid;grid-template-columns:1fr 340px;gap:12px}
+.row3{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2,.row3{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel h4 .mono{text-transform:none;letter-spacing:0;color:#ffe9a8}
+/* trainer */
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#board{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#board .hot{cursor:pointer}#board .hot:focus{outline:none}#board .hot:focus-visible .hitr{stroke:#e8cc6a;stroke-width:3}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:6px 2px 0}
+@media(max-width:700px){#board{min-width:680px}.swipe{display:block}}
+#ledView{display:block;width:100%;max-width:240px;margin:0 auto;aspect-ratio:1}
+.ledcap{font-size:.82rem;color:#b5c4d8;text-align:center;margin-top:6px;min-height:1.3em}
+.swbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swb{cursor:pointer;font:700 15px 'JetBrains Mono',monospace;min-height:52px;border-radius:12px;border:1.5px solid #33496a;background:#182a45;color:#e8eef6;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.swb small{font:600 12px Inter,sans-serif;color:#93a6bf}
+.swb[aria-checked="true"]{background:#3a2f0b;border-color:var(--gold);color:#ffe9a8}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px;align-items:center;font-size:.82rem;color:#93a6bf}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 14px;border-radius:99px;min-height:42px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.combo{font:700 14px 'JetBrains Mono',monospace;color:#ffe9a8}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+/* editor + console */
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+.ed textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+#code{min-height:330px}#code2{min-height:300px}
+.ed:focus-within{border-color:var(--gold)}
+.con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:80px;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.con .err{color:#ffab9e}.con .dim{color:#7d8fa8}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+/* trace */
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button:hover{background:#21385c}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}}
+.cv{overflow-x:auto;max-height:380px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.cv li.cur::before{color:var(--gold2);font-weight:700}
+.locals{width:100%;border-collapse:collapse;font:14px/1.5 'JetBrains Mono',monospace;margin-top:4px}
+.locals td{border-top:1px solid #1e2d44;padding:6px 8px;color:#dfe8f3}
+.locals td:first-child{color:#8fc1ff;width:45%}
+.stepinfo{font-size:.84rem;color:#c9d6e6;margin:6px 0}
+/* tables */
+.cstat{font-size:.86rem;color:#c9d6e6;background:#0b1320;border:1px solid #23344d;border-radius:10px;padding:8px 12px;margin-top:10px}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table.obs{border-collapse:collapse;width:100%;min-width:700px;font-size:.88rem}
+table.obs.sm{min-width:560px}
+.obs th,.obs td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:1rem;text-align:center;width:58px;padding:7px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .rec{font-size:.78rem;color:var(--muted);display:block}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:16/9}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.98rem;overflow-x:auto}
+.mtab{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}.mtab td,.mtab th{border-bottom:1px solid var(--border);padding:6px 8px;text-align:center}.mtab th{background:var(--soft)}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two>div{min-width:0}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+ #record img{width:90%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.labbar,.note,.tab small,.hv .chips span,.crumb,.obs th,.obs .rec,.swb small{font-size:12px}
+ .ed textarea,.obs input,.numin{font-size:16px}.gut{font-size:16px}code{font-size:max(12px,.9em)}.ctrl button{font-size:.8rem}}
+/* ── Level 2: predict · set-up · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;min-width:48px;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2 code{background:transparent;padding:0}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ── lab 11: header scene ── */
+.sceneB .ap{animation:ap 8.4s infinite both}
+@keyframes ap{0%{opacity:.12}7%,82%{opacity:1}92%,100%{opacity:.12}}
+.sceneB .upA{stroke-dasharray:7 9;animation:upA 1.2s linear infinite}@keyframes upA{to{stroke-dashoffset:16}}
+.sceneB .cur{animation:blink 1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.sceneB .ap,.sceneB .upA,.sceneB .cur{animation:none;opacity:1}}
+/* ── lab 11: job card, ladder sheet, place-value board ── */
+.jobcard{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#1a2235;border:1px solid #33496a;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:.9rem;color:#d8e2ef}
+.jobcard b.ex{font:700 1.05rem 'JetBrains Mono',monospace;color:#ffe9a8}
+.jobcard .jn{font:700 .85rem 'JetBrains Mono',monospace;color:#93a6bf}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.82rem;color:#93a6bf}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 14px;border-radius:99px;min-height:42px;min-width:42px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.chip.mono{font-family:'JetBrains Mono',monospace}
+.chip .dn{color:#7fe0b8}.chip.on .dn{color:#0f5132}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+.ed textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+#code{min-height:420px}
+.ed:focus-within{border-color:var(--gold)}
+.con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:80px;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.con .err{color:#ffab9e}.con .dim{color:#7d8fa8}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}}
+.cv{overflow-x:auto;max-height:380px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch;position:relative}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.locals{width:100%;border-collapse:collapse;font:14px/1.5 'JetBrains Mono',monospace;margin-top:4px}
+.locals td{border-top:1px solid #1e2d44;padding:6px 8px;color:#dfe8f3;word-break:break-all}
+.locals td:first-child{color:#8fc1ff;width:40%}
+.stepinfo{font-size:.84rem;color:#c9d6e6;margin:6px 0}
+.sheetbox{border-radius:14px;border:1px solid #1f2d42;background:#05080e;padding:10px}
+.sheetscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sheet{min-width:440px;background:repeating-linear-gradient(#fbf8ef 0 37px,#b8c9e6 37px 38px);border-radius:8px;padding:12px 14px 14px 52px;position:relative;color:#1d2b4a;box-shadow:inset 0 0 0 1px #d8d1bd}
+.sheet::before{content:'';position:absolute;left:38px;top:0;bottom:0;border-left:2px solid #e48a8a}
+.sheet h5{font:700 13px Inter,sans-serif;color:#1d2b4a;margin:0 0 6px;letter-spacing:.02em;min-height:26px}
+.lt{border-collapse:collapse;font:600 18px/1 'JetBrains Mono',monospace}
+.lt td{height:38px;padding:0 8px;vertical-align:middle;color:#1d2b4a}
+.lt td.lb{width:40px;text-align:right;border-right:2px solid #1d2b4a;color:#8a1c12}
+.lt td.ld{min-width:86px;border-bottom:2px solid #1d2b4a;text-align:left}
+.lt tr.last td.ld{border-bottom:0}
+.lt td.lr{color:#b3261e;min-width:110px;text-align:left;font-size:16px}
+.lt td.lr small{font:600 12px Inter,sans-serif;color:#5b4a3a}
+.lt td.step{font:600 12px Inter,sans-serif;color:#5b4a3a;width:56px;white-space:nowrap}
+.lt input{font:600 16px 'JetBrains Mono',monospace;width:84px;min-height:40px;padding:4px 6px;border:2px solid #7f8db0;border-radius:8px;background:#fff;color:#1d2b4a}
+.lt input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.upnote{font:700 13px Inter,sans-serif;color:#8a1c12;margin-top:8px}
+.readout{font:700 15px 'JetBrains Mono',monospace;color:#0f5132;margin-top:6px;min-height:1.2em}
+.invt{width:100%;border-collapse:collapse;font:14px/1.5 'JetBrains Mono',monospace;margin-top:8px}
+.invt th,.invt td{border-top:1px solid #1e2d44;padding:6px 8px;text-align:left;color:#dfe8f3}
+.invt th{font:700 12px Inter,sans-serif;color:#93a6bf;text-transform:uppercase;letter-spacing:.05em}
+.pvbox{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 10px}
+.pvg{display:grid;gap:4px 4px;justify-content:start;min-width:max-content}
+.pvc{cursor:pointer;min-height:54px;border-radius:10px;border:1.5px solid #3a5276;background:#182a45;color:#fff;font:700 22px 'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:center;padding:0}
+.pvc.pad{background:transparent;border-style:dashed;color:#93a6bf}
+.pvc.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+.pvw{font:600 12px 'JetBrains Mono',monospace;color:#93a6bf;text-align:center;line-height:1.25}
+.pvb{border:2px solid #e8cc6a;border-top:0;border-radius:0 0 10px 10px;height:16px}
+.pvv{font:700 14px 'JetBrains Mono',monospace;color:#ffe9a8;text-align:center;min-height:22px}
+.pvbit{min-height:34px;border:1.5px dashed #4b6488;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 15px 'JetBrains Mono',monospace;color:#9fd8c6}
+.pvcap{font-size:.86rem;color:#d8e2ef;background:#0b1320;border:1px solid #23344d;border-radius:10px;padding:8px 12px;margin-top:6px;min-height:2.4em}
+.pvcap b{color:#ffe9a8}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table.obs{border-collapse:collapse;width:100%;min-width:860px;font-size:.88rem}
+.obs th,.obs td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n,.obs td.g{font-family:'JetBrains Mono',monospace}
+.obs td.g{font-weight:700;color:var(--navy)}
+@media(prefers-color-scheme:dark){.obs td.g{color:var(--gold2)}}
+.obs input{font-family:'JetBrains Mono',monospace;font-size:1rem;text-align:center;width:150px;padding:7px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px;text-transform:uppercase}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .prg{font-size:.8rem;line-height:1.4;text-align:left;white-space:nowrap}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.swipe2{display:none;font-size:12px;color:var(--muted);margin:0 2px 6px}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:6px 2px 0}
+@media(max-width:700px){.sheet{min-width:0;padding-left:30px}.sheet::before{left:20px}.lt td.step{display:none}.lt td{padding:0 6px}.lt td.ld{min-width:70px}.lt td.lr{min-width:96px}.lt input{width:78px}
+ .swipe,.swipe2{display:block}.pvw,.invt th,.lt td.step,.lt td.lr small,.sheet h5{font-size:12px}.obs input{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › Number systems</nav>
+   <div class="eyebrow">Experiment · Division ladder + place-value chart + Python</div>
+   <h1><span class="g1">Number Systems</span><span class="g2">binary, octal, decimal and hexadecimal — by hand and in Python</span></h1>
+   <p>Your job card gives four numbers in four different bases. Convert each one by hand — a division ladder for decimal numbers, place values and bit groups for the others — then write a Python program that does the same and test it against Python's own bin(), oct() and hex().</p>
+   <div class="chips"><span>Class 11 · CS 083 · Number system</span><span>Practical file: conversion table + program</span><span>⏱ about 40 min</span></div>
+   <a class="go" href="#lab">Start converting ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="h-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="h-pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145c43"/><stop offset="1" stop-color="#0a3527"/></linearGradient>
+ <radialGradient id="h-led" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff1ec"/><stop offset=".35" stop-color="#ff5a46"/><stop offset="1" stop-color="#b3140a"/></radialGradient>
+ <radialGradient id="h-glow"><stop offset="0" stop-color="#ff6a4d" stop-opacity=".7"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+ <pattern id="h-rule" width="10" height="26" patternUnits="userSpaceOnUse"><path d="M0 25.5 H10" stroke="#b8c9e6" stroke-width="1"/></pattern>
+ <marker id="h-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b3261e"/></marker>
+</defs>
+<rect x="0" y="306" width="760" height="54" fill="url(#h-wood)"/>
+<!-- notebook page with a division ladder for 45 ÷ 2 -->
+<g transform="rotate(-2 200 170)">
+ <rect x="34" y="34" width="330" height="282" rx="4" fill="#fbf8ef"/>
+ <rect x="34" y="34" width="330" height="282" rx="4" fill="url(#h-rule)"/>
+ <path d="M74 34 V316" stroke="#e48a8a" stroke-width="2"/>
+ <g font-family="JetBrains Mono,monospace" font-size="19" font-weight="700" fill="#1d2b4a">
+  <text x="104" y="82" text-anchor="end" fill="#8a1c12">2</text><text x="118" y="82">45</text>
+  <text x="104" y="108" text-anchor="end" fill="#8a1c12">2</text><text x="118" y="108">22</text>
+  <text x="104" y="134" text-anchor="end" fill="#8a1c12">2</text><text x="118" y="134">11</text>
+  <text x="104" y="160" text-anchor="end" fill="#8a1c12">2</text><text x="118" y="160">5</text>
+  <text x="104" y="186" text-anchor="end" fill="#8a1c12">2</text><text x="118" y="186">2</text>
+  <text x="104" y="212" text-anchor="end" fill="#8a1c12">2</text><text x="118" y="212">1</text>
+  <text x="118" y="238">0</text>
+ </g>
+ <path d="M110 64 V218 M112 88 H170 M112 114 H170 M112 140 H170 M112 166 H170 M112 192 H170 M112 218 H170" stroke="#1d2b4a" stroke-width="2" fill="none"/>
+ <g font-family="JetBrains Mono,monospace" font-size="19" font-weight="700" fill="#b3261e">
+  <text class="ap" x="196" y="108" style="animation-delay:.7s">– 1</text>
+  <text class="ap" x="196" y="134" style="animation-delay:1.4s">– 0</text>
+  <text class="ap" x="196" y="160" style="animation-delay:2.1s">– 1</text>
+  <text class="ap" x="196" y="186" style="animation-delay:2.8s">– 1</text>
+  <text class="ap" x="196" y="212" style="animation-delay:3.5s">– 0</text>
+  <text class="ap" x="196" y="238" style="animation-delay:4.2s">– 1</text>
+ </g>
+ <path class="upA" d="M262 236 V96" stroke="#b3261e" stroke-width="3" fill="none" marker-end="url(#h-ar)"/>
+ <text x="276" y="170" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#8a1c12">read</text><text x="276" y="186" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#8a1c12">upward</text>
+ <text x="200" y="290" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" font-weight="700" fill="#1d2b4a">45₁₀ = 101101₂</text>
+</g>
+<!-- 8-bit register board -->
+<rect x="396" y="44" width="344" height="128" rx="10" fill="url(#h-pcb)" stroke="#2f7a5c"/>
+<g font-family="JetBrains Mono,monospace" text-anchor="middle">
+ <g fill="#cfe9dc" font-size="12"><text x="420" y="138">128</text><text x="462" y="138">64</text><text x="504" y="138">32</text><text x="546" y="138">16</text><text x="588" y="138">8</text><text x="630" y="138">4</text><text x="672" y="138">2</text><text x="714" y="138">1</text></g>
+ <g fill="#3a0a07"><circle cx="420" cy="96" r="11"/><circle cx="462" cy="96" r="11"/><circle cx="504" cy="96" r="11"/><circle cx="546" cy="96" r="11"/><circle cx="588" cy="96" r="11"/><circle cx="630" cy="96" r="11"/><circle cx="672" cy="96" r="11"/><circle cx="714" cy="96" r="11"/></g>
+ <g class="ap" style="animation-delay:.7s"><circle cx="714" cy="96" r="22" fill="url(#h-glow)"/><circle cx="714" cy="96" r="11" fill="url(#h-led)"/></g>
+ <g class="ap" style="animation-delay:2.1s"><circle cx="630" cy="96" r="22" fill="url(#h-glow)"/><circle cx="630" cy="96" r="11" fill="url(#h-led)"/></g>
+ <g class="ap" style="animation-delay:2.8s"><circle cx="588" cy="96" r="22" fill="url(#h-glow)"/><circle cx="588" cy="96" r="11" fill="url(#h-led)"/></g>
+ <g class="ap" style="animation-delay:4.2s"><circle cx="504" cy="96" r="22" fill="url(#h-glow)"/><circle cx="504" cy="96" r="11" fill="url(#h-led)"/></g>
+ <g fill="#ffe9a8" font-size="15" font-weight="700"><text x="420" y="122">0</text><text x="462" y="122">0</text><text x="504" y="122">1</text><text x="546" y="122">0</text><text x="588" y="122">1</text><text x="630" y="122">1</text><text x="672" y="122">0</text><text x="714" y="122">1</text></g>
+ <path d="M404 148 v8 h148 v-8 M580 148 v8 h148 v-8" stroke="#e8cc6a" stroke-width="2" fill="none"/>
+ <g fill="#ffe9a8" font-size="13" font-weight="700"><text x="478" y="168">0010 → 2</text><text x="654" y="168">1101 → D</text></g>
+</g>
+<!-- monitor with a Python console -->
+<rect x="420" y="186" width="300" height="106" rx="8" fill="#1b1f26" stroke="#59626e"/>
+<rect x="430" y="194" width="280" height="90" rx="4" fill="#05080e"/>
+<path d="M556 292 h28 l8 14 h-44 z" fill="#2a3039"/>
+<g font-family="JetBrains Mono,monospace" font-size="13" fill="#cfe3d5">
+ <text x="440" y="214"><tspan fill="#7d8fa8">&gt;&gt;&gt;</tspan> bin(45)  <tspan fill="#ffe9a8">'0b101101'</tspan></text>
+ <text x="440" y="236"><tspan fill="#7d8fa8">&gt;&gt;&gt;</tspan> oct(45)  <tspan fill="#ffe9a8">'0o55'</tspan></text>
+ <text x="440" y="258"><tspan fill="#7d8fa8">&gt;&gt;&gt;</tspan> hex(45)  <tspan fill="#ffe9a8">'0x2d'</tspan></text>
+ <text x="440" y="278"><tspan fill="#7d8fa8">&gt;&gt;&gt;</tspan> <tspan class="cur" fill="#e8cc6a">▌</tspan></text>
+</g>
+<text x="200" y="24" class="tB">DIVISION LADDER</text><text x="568" y="36" class="tB">8-BIT REGISTER</text><text x="570" y="330" class="tB">PYTHON CONSOLE</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Division ladder</li><li><b>2</b>Place values &amp; bit groups</li><li><b>3</b>Program it in Python</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I will write the base with every number (45₁₀, 101101₂, 55₈, 2D₁₆), because “10” means ten in decimal, two in binary, eight in octal and sixteen in hexadecimal.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I know the digits each base may use: base 2 uses 0–1, base 8 uses 0–7, base 10 uses 0–9, and base 16 uses 0–9 and A–F (A = 10, B = 11, C = 12, D = 13, E = 14, F = 15).</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will keep a copy of my working program (and paste it with its output into my practical file) before I change it, so a version that works is never lost.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would do the division ladders and place-value sums on paper in your practical file, then type the program in IDLE or another Python editor on a school computer. Here the working sheet checks the arithmetic of each ladder line as you go, which paper cannot do, and the place-value chart draws the bit groups for you. Your Python code really runs in your browser (Pyodide, Python 3.12) — nothing is simulated.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> You divide 45 by 2 again and again and write down each remainder. To get 45 in binary, the remainders are read…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">from the first remainder down to the last (top to bottom)</button><button class="opt2" type="button" data-v="b">from the last remainder up to the first (bottom to top)</button><button class="opt2" type="button" data-v="c">either way — the same digits give the same number</button></div></div>
+    <div class="qq"><p><b>P2.</b> One hexadecimal digit always stands for exactly how many binary digits (bits)?</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">2 bits</button><button class="opt2" type="button" data-v="b">4 bits</button><button class="opt2" type="button" data-v="c">16 bits</button><button class="opt2" type="button" data-v="d">it depends: the letters A–F need more bits</button></div></div>
+    <p class="note">You will compare these with your own working at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Division ladder, place-value chart and Python editor">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="ladder" role="tab" type="button" aria-selected="true"><b>Step 1 · Division ladder</b><small>N₁ ÷ 2, ÷ 8 and ÷ 16, read the remainders</small></button>
+   <button class="tab" data-mode="board" role="tab" type="button" aria-selected="false"><b>Step 2 · Place values &amp; bit groups</b><small>B₂, H₃ and O₄ to the other bases</small></button>
+   <button class="tab" data-mode="code" role="tab" type="button" aria-selected="false"><b>Step 3 · Program it in Python</b><small>to_base() and from_base(), run, test, trace</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labbar"><span class="py" id="py"><i></i><span id="pyTxt">Python not loaded yet</span></span><label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label></div>
+  <div class="jobcard"><span class="jn" id="jobNo">Job card J-?</span><span>N₁ = <b class="ex" id="jN1">?</b></span><span>B₂ = <b class="ex" id="jB2">?</b></span><span>H₃ = <b class="ex" id="jH3">?</b></span><span>O₄ = <b class="ex" id="jO4">?</b></span><button class="btn ghost" id="newJob" type="button">↺ New job card</button></div>
+
+  <div id="ladderMode">
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Working sheet · repeated division of N₁</span><span id="ladTag" class="mono"></span></h4>
+     <div class="sel" id="baseSel"></div>
+     <div class="sheetbox"><div class="sheetscroll" id="sheetScroll"><div class="sheet" id="sheet"></div></div></div>
+     <div class="swipe">⟷ swipe the sheet sideways if it is cut off</div>
+     <div class="tools">
+      <button class="btn gold" id="nextStep" type="button">✓ Next step ↓</button>
+      <button class="btn ghost" id="undoStep" type="button">↶ Undo last line</button>
+      <button class="btn ghost" id="clearLad" type="button">⌫ Clear this ladder</button>
+     </div>
+     <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Investigate · other bases</span></h4>
+     <label class="sw"><input type="checkbox" id="inv"> Investigate: divide N₁ by another base (3 to 15)</label>
+     <div id="invBox" hidden>
+      <p class="note" style="color:#93a6bf">Choose a base. The same repeated-division model fills the ladder line by line on the sheet. Watch how many lines — and so how many digits — each base needs.</p>
+      <div class="sel" id="invSel"></div>
+     </div>
+     <table class="invt"><thead><tr><th>Base</th><th>N₁ written in it</th><th>Digits</th></tr></thead><tbody id="invTb"></tbody></table>
+     <p class="note" style="color:#93a6bf;margin-top:6px">Bases 2, 8 and 16 appear here once you finish their ladders yourself; their digits stay hidden until you have written them in the table.</p>
+     <div class="cstat" id="invStat" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <div id="boardMode" hidden>
+   <div class="panel">
+    <h4><span>Place-value chart</span><span id="pvTag" class="mono"></span></h4>
+    <div class="sel" id="numSel"></div>
+    <div class="sel" id="grpSel"></div>
+    <div class="sel" id="dirSel"></div>
+    <div class="pvbox" id="pvScroll"><div class="pvg" id="pv"></div></div>
+    <div class="swipe">⟷ swipe the chart sideways · tap a digit to see its place value</div>
+    <div class="pvcap" id="pvCap" aria-live="polite">Tap a digit to see its place value.</div>
+    <p class="note" style="color:#93a6bf;margin-top:6px">The place value of each position is shown below it (b⁰ = 1 at the right end). The products, the sum and the group values are yours to work out; with “Show readings (helper)” on, the chart shows them.</p>
+   </div>
+  </div>
+
+  <div id="codeMode" hidden>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>convert.py — your program</span><span>edit freely</span></h4>
+     <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea></div>
+     <div class="tools">
+      <button class="btn gold" id="runBtn" type="button">▶ Run program</button>
+      <button class="btn ghost" id="hintBtn" type="button">💡 Hint</button>
+      <button class="btn ghost" id="resetCode" type="button">↺ Reset code</button>
+     </div>
+     <div class="hintbox" id="hints" hidden aria-live="polite"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Console output</span><span id="runTag">not run</span></h4>
+     <pre class="con" id="out" aria-live="polite"></pre>
+     <h4 style="margin-top:12px"><span>Test bench</span></h4>
+     <ul class="tests" id="tests" aria-live="polite"></ul>
+     <div class="tools"><button class="btn navy" id="runsBtn" type="button">🎲 Repeat test run ×3</button></div>
+     <p class="note" style="color:#93a6bf;margin-top:6px">Each test run gives to_base() 30 random numbers from 0 to 1023 (with edge cases such as 0, 1, 255 and 256) in base 2, 8 or 16, and compares every answer with Python's own built-in conversion.</p>
+     <ul class="tests" id="runsOut" aria-live="polite"></ul>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:12px">
+    <h4><span>Trace the run line by line</span><span id="stepNow">step 0 / 0</span></h4>
+    <div class="ctrl"><button type="button" data-t="first" aria-label="First step">⏮</button><button type="button" data-t="prev" aria-label="Previous step">◀</button><button type="button" class="play" data-t="play" aria-label="Play or pause">▶</button><button type="button" data-t="next" aria-label="Next step">▶|</button><button type="button" data-t="last" aria-label="Last step">⏭</button></div>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Trace position">
+    <p class="stepinfo" id="stepInfo">Run the program to record a trace.</p>
+    <div class="tgrid">
+     <div class="cv" id="cv"><ol id="cvl"></ol></div>
+     <div>
+      <h4 style="font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf"><span>Variables now (n, b, r, digits …)</span></h4>
+      <table class="locals"><tbody id="vars"></tbody></table>
+      <h4 style="margin-top:10px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf"><span>Output so far</span></h4>
+      <pre class="con" id="outSoFar" style="min-height:60px;max-height:200px"></pre>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 12 cells</span></h2>
+  <p class="lead">Job card <b class="mono" id="jobNo2">J-?</b>. Each row starts from one given number (in bold). Write the same number in the other three bases, without leading zeros. Hexadecimal digits above 9 are letters A–F. Row 1 comes from your division ladders; rows 2–4 from place values and bit groups.</p>
+  <p class="swipe2">⟷ swipe the table sideways to see every column</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>No.</th><th>Given number</th><th>Binary<br>(base 2)</th><th>Octal<br>(base 8)</th><th>Decimal<br>(base 10)</th><th>Hexadecimal<br>(base 16)</th><th>Your program gives<br>(Step 3)</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card graphs">
+  <h2>Graph: digits needed against the base</h2>
+  <p class="lead">How many digits does N₁ need in each base? The graph uses your own answers in row 1 and every base you try in Investigate. It appears when row 1 is correct.</p>
+  <figure><canvas id="g1" width="900" height="506"></canvas><figcaption><b>Digits needed for N₁ against the base b.</b> The shaded band lies between log<sub>b</sub>N₁ and log<sub>b</sub>N₁ + 1; the digit count is always the whole number inside this band, floor(log<sub>b</sub>N₁) + 1. Gold squares: your table; teal dots: bases tried in Investigate. <span id="gRead"></span></figcaption></figure>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Job card</small><b id="rJob">—</b></div>
+   <div class="rbox"><small>N₁ in the other bases (your table)</small><b id="rN1">—</b></div>
+   <div class="rbox"><small>Cells correct in your table</small><b id="rCells">—</b></div>
+   <div class="rbox"><small>Bits and hex digits of N₁</small><b id="rBits">—</b></div>
+   <div class="rbox"><small>Your program vs your table</small><b id="rPy">—</b></div>
+   <div class="rbox"><small>to_base() accuracy, 3 test runs ±</small><b id="rU">—</b></div>
+   <div class="rbox"><small>Investigate: N₁ in other bases</small><b id="rInv">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Model answers and exhaustive test</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the model answers</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">A conversion is exact: there is no least count and no measuring error, only right or wrong. What can vary is how well your <i>program</i> does on inputs you did not try. So the uncertainty is taken over repeated runs: each of the three test runs uses a different set of random numbers, and the result is the mean accuracy ± half the spread (half the range of the three runs). Reveal then tests every number from 0 to 1023 in bases 2, 8 and 16 and tells you whether the true accuracy lies inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your working shows. These questions use <b>your</b> job card and <b>your</b> table.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To convert numbers between the binary, octal, decimal and hexadecimal number systems by hand, and to write and test a Python program that does the same conversions.</p>
+    <h3>Requirements</h3>
+    <p>Practical file and pencil; a computer with Python 3 (here Python 3.12 runs in the browser).</p>
+    <h3>Theory</h3>
+    <p>In a <b>positional number system</b> with base (radix) b, each digit is multiplied by a power of b that depends on its position. The rightmost digit has place value b⁰ = 1, the next b¹, then b², and so on.</p>
+    <p class="eq">value = dₙ₋₁·bⁿ⁻¹ + … + d₂·b² + d₁·b¹ + d₀·b⁰</p>
+    <div class="tbl"><table class="mtab"><thead><tr><th>System</th><th>Base</th><th>Digits</th><th>45₁₀ written in it</th><th>Python</th></tr></thead><tbody>
+     <tr><td>Binary</td><td>2</td><td>0, 1</td><td>101101₂</td><td><code>bin(45)</code> → <code>'0b101101'</code></td></tr>
+     <tr><td>Octal</td><td>8</td><td>0 – 7</td><td>55₈</td><td><code>oct(45)</code> → <code>'0o55'</code></td></tr>
+     <tr><td>Decimal</td><td>10</td><td>0 – 9</td><td>45₁₀</td><td><code>int('2D', 16)</code> → <code>45</code></td></tr>
+     <tr><td>Hexadecimal</td><td>16</td><td>0 – 9, A – F</td><td>2D₁₆</td><td><code>hex(45)</code> → <code>'0x2d'</code></td></tr>
+    </tbody></table></div>
+    <p><b>Decimal → base b (repeated division):</b> divide the number by b, write down the remainder, and divide the quotient again, until the quotient is 0. The first remainder is the rightmost digit (units place), so the remainders are read from the <b>last up to the first</b>. For base 16, remainders 10 to 15 are written A to F.</p>
+    <p><b>Base b → decimal (place values):</b> multiply each digit by its place value and add. For example 2D₁₆ = 2 × 16 + 13 × 1 = 45.</p>
+    <p><b>Binary ↔ octal and hexadecimal (grouping):</b> because 8 = 2³ and 16 = 2⁴, one octal digit stands for exactly 3 bits and one hexadecimal digit for exactly 4 bits. Group the bits in threes (octal) or fours (hex) <b>starting from the right</b>, adding 0s on the left of the leftmost group if needed. For octal ↔ hexadecimal, go through binary.</p>
+    <p class="eq">101101₂ → 101 101 → 55₈ &nbsp;·&nbsp; 101101₂ → 0010 1101 → 2D₁₆</p>
+    <p>k digits in base b can show the numbers 0 to bᵏ − 1, so a number N needs floor(log<sub>b</sub>N) + 1 digits: a larger base needs fewer (or equally many) digits.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Read the four numbers on your job card and note the base of each.</li>
+     <li>Divide N₁ by 2 again and again, writing the quotient and remainder on each line, until the quotient is 0. Read the remainders from the bottom up: that is N₁ in binary.</li>
+     <li>Repeat with 8 and with 16 (write remainders 10–15 as A–F).</li>
+     <li>For B₂, H₃ and O₄, multiply each digit by its place value and add to get the decimal value.</li>
+     <li>Convert B₂ to octal and hexadecimal by grouping its bits in threes and fours from the right. Convert H₃ and O₄ to binary by writing each digit as 4 or 3 bits, then regroup for the remaining base.</li>
+     <li>Record every answer in the observation table and check it.</li>
+     <li>Complete the program with to_base() (repeated division) and from_base() (place values), run it for your job-card numbers and compare its output with your table and with bin(), oct() and hex().</li>
+     <li>Test the program on random numbers three times and record its accuracy as a range.</li>
+    </ol>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Write the base as a subscript with every number.</li>
+     <li>Each remainder must be smaller than the divisor; check every line with quotient × base + remainder = dividend.</li>
+     <li>Read the remainders from the bottom up.</li>
+     <li>Group bits from the right (the units bit), never from the left.</li>
+     <li>Use only the digits allowed in each base; write 10–15 as A–F in hexadecimal.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li><b>Reading the remainders top to bottom:</b> gives the digits in reverse order.</li>
+     <li><b>Grouping bits from the left:</b> the padding 0s end up on the right, which changes the value.</li>
+     <li><b>Writing 10–15 as two digits in hexadecimal</b> (for example “1 12” for 1C).</li>
+     <li><b>Place values started at b¹ instead of b⁰</b>, which multiplies the answer by b.</li>
+     <li><b>An arithmetic slip</b> in one division line, which spoils every digit after it.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>Only whole numbers that are not negative are converted. Fractions and negative numbers are not part of this practical.</li>
+     <li>The random test runs check the program on a sample of inputs. A sample can miss a bug that only a few inputs trigger; testing every input (as Reveal does for 0–1023) is possible only for a small range.</li>
+     <li>The first Python run downloads Python (a few megabytes), so it needs an internet connection. A run is stopped after a few thousand steps so that an endless loop cannot freeze the page.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about number systems. Try to answer before you open each one.</p>
+  <details class="q"><summary>1. What is the base (radix) of a number system?</summary><p>The number of different digits the system uses. Binary has base 2 (digits 0 and 1), octal base 8 (0–7), decimal base 10 (0–9) and hexadecimal base 16 (0–9 and A–F).</p></details>
+  <details class="q"><summary>2. Why do computers use the binary number system?</summary><p>Because their circuits are built from devices that have two stable states, such as a switch that is off or on, or a low or high voltage. Two states map directly onto the two binary digits 0 and 1.</p></details>
+  <details class="q"><summary>3. Convert 25₁₀ to binary.</summary><p>25 ÷ 2 = 12 r 1, 12 ÷ 2 = 6 r 0, 6 ÷ 2 = 3 r 0, 3 ÷ 2 = 1 r 1, 1 ÷ 2 = 0 r 1. Reading the remainders from the bottom up: 25₁₀ = 11001₂.</p></details>
+  <details class="q"><summary>4. Why are the remainders read from the bottom up?</summary><p>The first remainder is the units digit (place value b⁰), the next is the b¹ digit, and so on. The last remainder is the highest place, so it is written first, on the left.</p></details>
+  <details class="q"><summary>5. Why does one hexadecimal digit stand for exactly 4 bits?</summary><p>Because 16 = 2⁴: four bits have 2⁴ = 16 patterns, 0000 to 1111, one for each hexadecimal digit 0 to F. In the same way one octal digit stands for 3 bits, because 8 = 2³.</p></details>
+  <details class="q"><summary>6. Convert A3₁₆ to decimal.</summary><p>A3₁₆ = 10 × 16 + 3 × 1 = 160 + 3 = 163₁₀.</p></details>
+  <details class="q"><summary>7. What is the largest number that can be stored in 8 bits?</summary><p>11111111₂ = 2⁸ − 1 = 255₁₀ = FF₁₆ = 377₈.</p></details>
+  <details class="q"><summary>8. Convert 11010110₂ to hexadecimal and to octal.</summary><p>In fours from the right: 1101 0110 = D6₁₆. In threes from the right: 011 010 110 = 326₈. (Both equal 214₁₀.)</p></details>
+  <details class="q"><summary>9. What are the MSB and the LSB?</summary><p>The most significant bit is the leftmost bit, with the highest place value; the least significant bit is the rightmost bit, with place value 2⁰ = 1. An odd number always has LSB 1.</p></details>
+  <details class="q"><summary>10. What do bin(10) and int('1011', 2) return in Python?</summary><p>bin(10) returns the string '0b1010' (the prefix 0b marks binary). int('1011', 2) reads the string as a base-2 number and returns the integer 11.</p></details>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../virtual-labs/computer-science/lab-12.html">🧪 ASCII, ISCII and Unicode explorer (Lab 12)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-07.html">🧪 Logic gates and truth tables (Lab 07)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-10.html">🧪 Build a logic circuit (Lab 10)</a></li>
+   <li><a href="../../../resources/cs-xii.html">📘 Class 12 CS notes (for next year)</a></li>
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 Class 12 CS mock papers (for next year)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+<script type="text/x-python" id="pyh">
+import sys, io, json, re, traceback, random
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() is not needed in this lab: set N in the program instead")
+
+def _err(e, fname="<lab>"):
+    if isinstance(e, SyntaxError):
+        return {"msg": "SyntaxError: %s (line %s)" % (e.msg, e.lineno), "line": e.lineno}
+    tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == fname]
+    ln = tb[-1].lineno if tb else None
+    return {"msg": "%s: %s" % (type(e).__name__, e) + (" (line %d)" % ln if ln else ""), "line": ln}
+
+_SHOW = re.compile(r"^(N|n|b|r|d|digits|value|ch|s)$")
+_G = {}
+FMT = {2: "b", 8: "o", 16: "X"}
+
+def run_prog(src, limit=6000):
+    global _G
+    _G = {}
+    ev = []
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    try:
+        code = compile(src, "<lab>", "exec")
+    except SyntaxError as e:
+        return json.dumps({"ok": False, "err": _err(e), "ev": [], "out": "", "has": [False, False], "N": None})
+
+    def snap(frame, kind, arg=None):
+        fn = frame.f_code.co_name
+        src_vars = frame.f_globals if fn == "<module>" else frame.f_locals
+        v = []
+        for k in sorted(src_vars):
+            if _SHOW.match(k) and isinstance(src_vars[k], (int, str)) and not isinstance(src_vars[k], bool):
+                v.append([k, repr(src_vars[k])[:30]])
+        e = {"l": frame.f_lineno, "k": kind, "f": fn, "v": v, "o": len(out.getvalue())}
+        if kind == "return":
+            e["r"] = repr(arg)[:30]
+        ev.append(e)
+        if len(ev) > limit:
+            raise RuntimeError("stopped after %d steps: check for an endless loop" % limit)
+
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line" or (event == "return" and frame.f_code.co_name != "<module>"):
+            snap(frame, event, arg)
+        return tr
+
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    sys.settrace(tr)
+    try:
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    if err is None:
+        _G = g
+    N = g.get("N")
+    return json.dumps({"ok": err is None, "err": err, "ev": ev, "out": out.getvalue()[-6000:],
+                       "has": [callable(g.get("to_base")), callable(g.get("from_base"))],
+                       "N": N if isinstance(N, int) and not isinstance(N, bool) else None})
+
+class _Stop(Exception):
+    pass
+
+def _limited(fn, args, limit=5000):
+    cnt = [0]
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line":
+            cnt[0] += 1
+            if cnt[0] > limit:
+                raise _Stop("stopped after %d steps (endless loop?)" % limit)
+        return tr
+    old = sys.stdout
+    sys.stdout = io.StringIO()
+    sys.settrace(tr)
+    try:
+        return fn(*args)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+
+def _tb(n, b):
+    f = _G.get("to_base")
+    if not callable(f):
+        return None, "to_base() is not defined"
+    try:
+        return _limited(f, (n, b)), None
+    except BaseException as e:
+        return None, "%s: %s" % (type(e).__name__, e)
+
+def _ok(r, n, b):
+    return isinstance(r, str) and r.upper() == format(n, FMT[b])
+
+def convert(jobs_json):
+    """For each [digits, base]: the program's own conversions to the other three bases."""
+    out = []
+    for s, base in json.loads(jobs_json):
+        row = {}
+        if base == 10:
+            v = int(s)
+        else:
+            f = _G.get("from_base")
+            if not callable(f):
+                out.append({"err": "from_base() is not defined"})
+                continue
+            try:
+                v = _limited(f, (s, base))
+            except BaseException as e:
+                out.append({"err": "from_base: %s: %s" % (type(e).__name__, e)})
+                continue
+            row["10"] = str(v)
+        if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+            row["err"] = "from_base() did not return a whole number"
+            out.append(row)
+            continue
+        for b in (2, 8, 16):
+            if b == base:
+                continue
+            r, e = _tb(v, b)
+            row[str(b)] = r if (e is None and isinstance(r, str)) else ("error" if e else repr(r))
+        out.append(row)
+    return json.dumps(out)
+
+EDGE = [0, 1, 2, 7, 8, 15, 16, 63, 64, 255, 256, 511, 512, 1023]
+
+def runs(seeds_json, k=30):
+    res = []
+    for sd in json.loads(seeds_json):
+        rng = random.Random(sd)
+        ok = 0
+        bad = []
+        for i in range(k):
+            n = rng.choice(EDGE) if rng.random() < 0.25 else rng.randint(0, 1023)
+            b = rng.choice((2, 8, 16))
+            r, e = _tb(n, b)
+            if e is None and _ok(r, n, b):
+                ok += 1
+            elif len(bad) < 3:
+                bad.append([n, b, format(n, FMT[b]), (repr(r) if e is None else e)[:60]])
+        res.append({"seed": sd, "ok": ok, "n": k, "bad": bad})
+    return json.dumps(res)
+
+def exhaustive(hi=1023):
+    ok = tot = 0
+    first = None
+    for n in range(hi + 1):
+        for b in (2, 8, 16):
+            tot += 1
+            r, e = _tb(n, b)
+            if e is None and _ok(r, n, b):
+                ok += 1
+            elif first is None:
+                first = [n, b, format(n, FMT[b]), (repr(r) if e is None else e)[:60]]
+    return json.dumps({"ok": ok, "n": tot, "first": first})
+</script>
+<script>
+(function(){
+'use strict';
+/* ───────── setup ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';   // pinned Python 3.12 runtime
+var KEY='cbse-lab-cs11-l2';
+var DIG='0123456789ABCDEF';
+var SUBS={2:'₂',8:'₈',10:'₁₀',16:'₁₆'};
+var SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+var BASES=[2,8,10,16],BNAME={2:'binary',8:'octal',10:'decimal',16:'hexadecimal'};
+var INVB=[3,4,5,6,7,9,10,11,12,13,14,15];
+var STARTER=[
+'# Number system conversion — Class XI practical',
+'DIGITS = "0123456789ABCDEF"',
+'',
+'def to_base(n, b):',
+'    """Decimal n (0 or more) to a string in base b, by repeated division."""',
+'    if n == 0:',
+'        return "0"',
+'    digits = ""',
+'    while n > 0:',
+'        r = n % b                 # remainder = the next digit, from the right',
+'        digits = ___ + digits     # put that digit in FRONT of the others',
+'        n = ___                   # carry on with the quotient',
+'    return digits',
+'',
+'def from_base(s, b):',
+'    """A string s in base b to decimal, using place values."""',
+'    value = 0',
+'    for ch in s.upper():',
+'        d = DIGITS.index(ch)      # A -> 10, B -> 11, ...',
+'        value = value * b + d     # shift one place left, add the digit',
+'    return value',
+'',
+'N = 45                            # put your job-card number N1 here',
+'print(N, "in binary :", to_base(N, 2))',
+'print(N, "in octal  :", to_base(N, 8))',
+'print(N, "in hex    :", to_base(N, 16))',
+'print("back to decimal:", from_base(to_base(N, 2), 2))'].join('\n');
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function toB(n,b){return n.toString(b).toUpperCase()}
+function sup(k){return String(k).split('').map(function(c){return SUPD[+c]}).join('')}
+function rev(s){return s.split('').reverse().join('')}
+function strip0(s){return s.replace(/^0+(?=.)/,'')}
+function emptyCells(){return [0,1,2,3].map(function(){return {2:'',8:'',10:'',16:''}})}
+var S={job:null,cells:emptyCells(),lad:{2:[],8:[],16:[]},cur:2,inv:{},bsel:'b2',grp:0,gdir:'',pvSel:-1,code:STARTER,prog:null,runs:null,revealed:false,exh:null,hint:0,mode:'ladder',
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.job&&typeof sv.job.n1==='number'&&sv.cells&&sv.cells.length===4&&sv.lad&&sv.l2){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+if(!S.job)newJob(true);
+if(INVB.indexOf(S.cur)>=0)S.cur=2;
+if(S.prog)S.prog.stale=true;   // Python state is not kept between visits: run the program again
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function newJob(silent){
+ var n1=ri(100,999),len=Math.random()<.5?10:11,b2=ri(Math.pow(2,len-1),Math.pow(2,len)-1),h3,o4=ri(64,511);
+ do{h3=ri(256,4095)}while(!/[A-F]/.test(toB(h3,16)));
+ S.job={n1:n1,b2:b2,h3:h3,o4:o4,no:ri(101,999)};S.cells=emptyCells();S.lad={2:[],8:[],16:[]};S.cur=2;S.inv={};S.pvSel=-1;S.revealed=false;S.exh=null;
+ if(S.prog)S.prog.stale=true;S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';save();
+ if(!silent){renderAll();say('A new job card is on the bench: new numbers, empty ladders and an empty table.','ok')}}
+function ROWS(){var j=S.job;return [{k:'n1',base:10,v:j.n1,nm:'N₁'},{k:'b2',base:2,v:j.b2,nm:'B₂'},{k:'h3',base:16,v:j.h3,nm:'H₃'},{k:'o4',base:8,v:j.o4,nm:'O₄'}]}
+function given(r){return toB(r.v,r.base)}
+
+/* ───────── division ladder (repeated division, the student's own arithmetic) ───────── */
+function divd(steps,i){return i===0?S.job.n1:steps[i-1].q}
+function ladDone(b){var s=S.lad[b];return !!s&&s.length>0&&s[s.length-1].q===0}
+function modelSteps(n,b){var st=[];do{st.push({q:Math.floor(n/b),r:n%b});n=Math.floor(n/b)}while(n>0);return st}
+var animT=null,animN=0;
+function isInv(b){return INVB.indexOf(b)>=0}
+function renderBaseSel(){var h='<span>Divide N₁ by</span>';[2,8,16].forEach(function(b){h+='<button class="chip mono'+(S.cur===b?' on':'')+'" type="button" data-b="'+b+'" aria-pressed="'+(S.cur===b)+'">÷ '+b+(ladDone(b)?' <span class="dn">✓ done</span>':'')+'</button>'});$('baseSel').innerHTML=h;
+ $('invSel').innerHTML=INVB.map(function(b){return '<button class="chip mono'+(S.cur===b?' on':'')+'" type="button" data-ib="'+b+'" aria-pressed="'+(S.cur===b)+'">'+b+(S.inv[b]?' ✓':'')+'</button>'}).join('')}
+$('baseSel').addEventListener('click',function(e){var c=e.target.closest('[data-b]');if(!c)return;stopAnim();S.cur=+c.dataset.b;save();renderLadder();focusQ()});
+$('invSel').addEventListener('click',function(e){var c=e.target.closest('[data-ib]');if(!c)return;if(b4count()<5){gate();return}S.cur=+c.dataset.ib;save();startAnim()});
+function stopAnim(){if(animT){clearInterval(animT);animT=null}}
+function startAnim(){stopAnim();var b=S.cur,st=modelSteps(S.job.n1,b);var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;animN=(rm||S.inv[b])?st.length:0;renderLadder();
+ if(animN>=st.length){finishInv(b);return}
+ animT=setInterval(function(){animN++;renderLadder();if(animN>=st.length){stopAnim();finishInv(b)}},380)}
+function finishInv(b){S.inv[b]=1;save();renderLadder();renderInv();drawGraph();renderResult();renderExplain();var d=toB(S.job.n1,b);
+ say('Investigate: N₁ = '+S.job.n1+' in base '+b+' needs '+st0(b)+' line'+(st0(b)===1?'':'s')+' of division, so it has '+d.length+' digit'+(d.length===1?'':'s')+'. Try another base and compare.','ok')}
+function st0(b){return modelSteps(S.job.n1,b).length}
+function digitOf(r){return r>9?' <small>= '+DIG[r]+'</small>':''}
+function renderLadder(){renderBaseSel();var b=S.cur,inv=isInv(b),steps=inv?modelSteps(S.job.n1,b).slice(0,animN||(S.inv[b]?99:0)):S.lad[b],n1=S.job.n1,h=$('helper').checked,done=inv?steps.length===st0(b):ladDone(b);
+ var t='<h5>'+(inv?'Investigate · model ladder for base '+b+' (filled by the repeated-division model)':'N₁ = '+n1+'₁₀ divided by '+b+' again and again')+'</h5><table class="lt"><tbody>';
+ steps.forEach(function(s,i){t+='<tr><td class="step">line '+(i+1)+'</td><td class="lb">'+b+'</td><td class="ld">'+divd(steps,i)+'</td><td class="lr">'+(i>0?'– '+steps[i-1].r+digitOf(steps[i-1].r):'')+'</td></tr>'});
+ if(!done&&!inv){var d=divd(steps,steps.length),hq=h?String(Math.floor(d/b)):'',hr=h?String(d%b):'';
+  t+='<tr><td class="step">line '+(steps.length+1)+'</td><td class="lb">'+b+'</td><td class="ld">'+d+'</td><td class="lr">'+(steps.length?'– '+steps[steps.length-1].r+digitOf(steps[steps.length-1].r):'')+'</td></tr>'+
+   '<tr class="last"><td class="step">÷ '+b+'</td><td class="lb"></td><td class="ld"><input id="lq" inputmode="numeric" autocomplete="off" placeholder="'+(hq||'quotient')+'" aria-label="Quotient of '+d+' divided by '+b+'"></td><td class="lr"><input id="lr" inputmode="'+(b===16?'text':'numeric')+'" autocomplete="off" placeholder="'+(hr||'remainder')+'" aria-label="Remainder of '+d+' divided by '+b+'"></td></tr>'}
+ else if(steps.length){var last=steps[steps.length-1];t+='<tr class="last"><td class="step"></td><td class="lb"></td><td class="ld">'+last.q+'</td><td class="lr">– '+last.r+digitOf(last.r)+'</td></tr>'}
+ t+='</tbody></table>';
+ if(done){t+='<p class="upnote">↑ Done: the quotient is 0. Read the remainders from the bottom line up to the top line'+(b===16||b>10?' (write 10–15 as A–F)':'')+'.</p>';
+  if(h||inv)t+='<p class="readout">N₁ = '+toB(n1,b)+(SUBS[b]||' (base '+b+')')+'</p>'}
+ $('sheet').innerHTML=t;
+ $('ladTag').textContent=inv?'base '+b+' · Investigate':'÷ '+b+' · '+(done?'finished':steps.length+' line'+(steps.length===1?'':'s')+' done');
+ $('nextStep').disabled=inv||done;$('undoStep').disabled=inv||!S.lad[b]||!S.lad[b].length;$('clearLad').disabled=inv||!S.lad[b]||!S.lad[b].length;
+ var lq=$('lq'),lr=$('lr');[lq,lr].forEach(function(x){if(x)x.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(x===lq&&lr&&!lr.value)lr.focus();else nextStep()}})})}
+function focusQ(){var q=$('lq');if(q)q.focus({preventScroll:true})}
+function gate(){say('First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'})}
+function nextStep(){var b=S.cur;if(isInv(b)||ladDone(b))return;if(b4count()<5){gate();return}
+ var st=S.lad[b],d=divd(st,st.length),qs=($('lq').value||'').trim(),rs=($('lr').value||'').trim().toUpperCase(),q,r;
+ if(!/^\d+$/.test(qs)){say('Type the quotient as a whole number (how many whole times '+b+' goes into '+d+').','bad');$('lq').focus();return}
+ q=+qs;
+ if(b===16&&/^[A-F]$/.test(rs))r=DIG.indexOf(rs);else if(/^\d+$/.test(rs))r=+rs;else{say('Type the remainder as a whole number'+(b===16?' (0 to 15, or A to F)':'')+'.','bad');$('lr').focus();return}
+ if(r>=b){say('✗ The remainder must be smaller than the divisor: 0 to '+(b-1)+'. A remainder of '+r+' means '+b+' still goes in at least once more, so the quotient is too small.','bad');return}
+ if(q*b+r!==d){say('✗ Check the line: quotient × '+b+' + remainder = '+q+' × '+b+' + '+r+' = '+(q*b+r)+', but the dividend is '+d+'. The quotient is the number of whole times '+b+' goes into '+d+'.','bad');return}
+ st.push({q:q,r:r});save();renderLadder();renderInv();renderTable();
+ if(q===0)say('✓ '+d+' ÷ '+b+' = 0, remainder '+r+'. The ladder is finished: read the remainders from the bottom up and write N₁ in base '+b+' in row 1 of the table.','ok');
+ else{say('✓ '+d+' ÷ '+b+' = '+q+', remainder '+r+(r>9?' (written '+DIG[r]+' in hexadecimal)':'')+'. Now divide '+q+' by '+b+'.','ok');focusQ()}}
+$('nextStep').onclick=nextStep;
+$('undoStep').onclick=function(){var st=S.lad[S.cur];if(st&&st.length){st.pop();save();renderLadder();renderInv();renderTable();say('Last line removed.','ok');focusQ()}};
+$('clearLad').onclick=function(){if(!confirmInline(this,'⌫ Clear this ladder','Tap again to clear it'))return;S.lad[S.cur]=[];save();renderLadder();renderInv();renderTable();say('Ladder cleared.','ok')};
+function confirmInline(btn,txt0,ask){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=txt0;return true}
+ btn.dataset.sure=1;btn.textContent=ask;setTimeout(function(){delete btn.dataset.sure;btn.textContent=txt0},3500);return false}
+$('inv').onchange=function(){$('invBox').hidden=!this.checked;if(!this.checked&&isInv(S.cur)){stopAnim();S.cur=2;save();renderLadder()}
+ say(this.checked?'Investigate: choose any base from 3 to 15. The model divides N₁ by it line by line on the sheet.':'Investigate closed.','ok')};
+function invCount(){return Object.keys(S.inv).filter(function(b){return S.inv[b]}).length}
+function invData(){var L=[];[2,8,16].forEach(function(b){if(ladDone(b)&&cellGood(0,b))L.push({b:b,s:toB(S.job.n1,b),own:1})});
+ INVB.forEach(function(b){if(S.inv[b])L.push({b:b,s:toB(S.job.n1,b)})});return L.sort(function(a,c){return a.b-c.b})}
+function renderInv(){var L=invData();$('invTb').innerHTML=L.length?L.map(function(x){return '<tr><td>'+x.b+(x.own?' (you)':'')+'</td><td>'+x.s+'</td><td>'+x.s.length+'</td></tr>'}).join(''):'<tr><td colspan="3">nothing yet</td></tr>';
+ var c=invCount();$('invStat').innerHTML=c?'Investigate: '+c+' base'+(c===1?'':'s')+' tried. '+(c<2?'Try at least one more.':'✓ Enough to compare — see the graph and Explain Q4.'):'Investigate not tried yet.'}
+
+/* ───────── place-value chart ───────── */
+var NUMS={b2:'B₂',h3:'H₃',o4:'O₄'};
+function pvRow(){return ROWS().filter(function(r){return r.k===S.bsel})[0]}
+function renderBoard(){var r=pvRow(),s=given(r),h=$('helper').checked,L=s.length,b=r.base;
+ $('numSel').innerHTML='<span>Number</span>'+['b2','h3','o4'].map(function(k){var rr=ROWS().filter(function(x){return x.k===k})[0];return '<button class="chip mono'+(S.bsel===k?' on':'')+'" type="button" data-n="'+k+'" aria-pressed="'+(S.bsel===k)+'">'+NUMS[k]+' = '+given(rr)+SUBS[rr.base]+'</button>'}).join('');
+ $('grpSel').hidden=b!==2;$('dirSel').hidden=b!==2||!S.grp;
+ if(b===2){$('grpSel').innerHTML='<span>Group the bits</span>'+[[0,'no groups'],[3,'in 3s → octal'],[4,'in 4s → hex']].map(function(g){return '<button class="chip'+(S.grp===g[0]?' on':'')+'" type="button" data-g="'+g[0]+'" aria-pressed="'+(S.grp===g[0])+'">'+g[1]+'</button>'}).join('');
+  $('dirSel').innerHTML='<span>Start grouping from</span>'+[['R','the right end (units bit)'],['L','the left end']].map(function(d){return '<button class="chip'+(S.gdir===d[0]?' on':'')+'" type="button" data-d="'+d[0]+'" aria-pressed="'+(S.gdir===d[0])+'">'+d[1]+'</button>'}).join('')}
+ var html='',cols;
+ if(b===2){var g=S.grp,p=g?(g-L%g)%g:0,dir=g?S.gdir:'',cells=[];
+  for(var i=0;i<L;i++)cells.push({d:s[i],k:L-1-i,idx:i});
+  if(dir==='R')for(i=0;i<p;i++)cells.unshift({pad:1});else if(dir==='L')for(i=0;i<p;i++)cells.push({pad:1});
+  cols=cells.length;html+='';
+  cells.forEach(function(c,ci){html+=c.pad?'<div class="pvc pad" style="grid-column:'+(ci+1)+';grid-row:1" aria-hidden="true">0</div>':'<button class="pvc'+(S.pvSel===c.idx?' on':'')+'" type="button" data-i="'+c.idx+'" style="grid-column:'+(ci+1)+';grid-row:1" aria-label="Bit '+c.d+', place value 2 to the power '+c.k+'">'+c.d+'</button>'});
+  cells.forEach(function(c,ci){html+='<div class="pvw" style="grid-column:'+(ci+1)+';grid-row:2">'+(c.pad?'added<br>0':'2'+sup(c.k)+'<br>'+Math.pow(2,c.k))+'</div>'});
+  if(g&&dir){var all=cells.map(function(c){return c.pad?'0':c.d}).join('');for(var gi=0;gi<cols/g;gi++){var grp=all.substr(gi*g,g),gv=parseInt(grp,2);
+   html+='<div class="pvb" style="grid-column:'+(gi*g+1)+' / span '+g+';grid-row:3"></div><div class="pvv" style="grid-column:'+(gi*g+1)+' / span '+g+';grid-row:4">'+grp+' → '+(h?DIG[gv]:'?')+'</div>'}}
+  $('pv').style.gridTemplateColumns='repeat('+cols+',46px)'}
+ else{var g2=b===16?4:3;cols=L*g2;
+  for(var j=0;j<L;j++){var dv=DIG.indexOf(s[j]),k2=L-1-j;
+   html+='<button class="pvc'+(S.pvSel===j?' on':'')+'" type="button" data-i="'+j+'" style="grid-column:'+(j*g2+1)+' / span '+g2+';grid-row:1" aria-label="Digit '+s[j]+', place value '+b+' to the power '+k2+'">'+s[j]+'</button>'+
+    '<div class="pvw" style="grid-column:'+(j*g2+1)+' / span '+g2+';grid-row:2">'+b+sup(k2)+' = '+Math.pow(b,k2)+(s[j]>'9'?'<br>'+s[j]+' = '+dv:'')+'</div>';
+   var bitsS=('000'+dv.toString(2)).slice(-g2);for(var q=0;q<g2;q++)html+='<div class="pvbit" style="grid-column:'+(j*g2+q+1)+';grid-row:3">'+(h?bitsS[q]:'?')+'</div>'}
+  $('pv').style.gridTemplateColumns='repeat('+cols+',30px)'}
+ $('pv').innerHTML=html;
+ $('pvTag').textContent=NUMS[r.k]+' = '+s+SUBS[b];
+ var cap='Tap a digit to see its place value.';
+ if(b===2&&S.grp&&!S.gdir)cap='Choose where the grouping starts: from the right end or from the left end.';
+ else if(S.pvSel>=0&&S.pvSel<L){var dd=s[S.pvSel],kk=L-1-S.pvSel,dvv=DIG.indexOf(dd),pv=Math.pow(b,kk);
+  cap=(b===2?'Bit ':'Digit ')+'<b>'+dd+'</b>'+(dvv>9?' (= '+dvv+')':'')+' is in place '+b+sup(kk)+' = '+pv+', so it adds '+dvv+' × '+pv+(h?' = <b>'+(dvv*pv)+'</b>. All the products add up to <b>'+r.v+'</b>.':'. Work out the product and add all of them for the decimal value.')+
+   (b!==2?' Its '+(b===16?4:3)+' bits are '+(h?'<b>'+('000'+dvv.toString(2)).slice(b===16?-4:-3)+'</b>':'yours to write')+'.':'')}
+ $('pvCap').innerHTML=cap}
+$('boardMode').addEventListener('click',function(e){var c=e.target.closest('button');if(!c)return;
+ if(c.dataset.n){S.bsel=c.dataset.n;S.pvSel=-1}
+ else if(c.dataset.g!=null){S.grp=+c.dataset.g;if(!S.grp)S.gdir=''}
+ else if(c.dataset.d){S.gdir=c.dataset.d}
+ else if(c.dataset.i!=null){if(b4count()<5){gate();return}S.pvSel=+c.dataset.i}
+ else return;save();renderBoard()});
+
+/* ───────── observation table ───────── */
+function norm(a,b){a=String(a||'').trim().replace(/[\s_]/g,'').toUpperCase().replace(/[₀-₉]+$/,'').replace(/\((2|8|10|16)\)$/,'');
+ var pre={2:'0B',8:'0O',16:'0X'}[b];if(pre&&a.indexOf(pre)===0)a=a.slice(2);return a?strip0(a):''}
+function validIn(a,b){var al=DIG.slice(0,b);return a.split('').every(function(c){return al.indexOf(c)>=0})}
+function diagnose(ri_,b){var r=ROWS()[ri_],raw=S.cells[ri_][b],A=norm(raw,b),E=toB(r.v,b),src=given(r);
+ if(!A)return {ok:false,empty:true,why:'not written yet'};
+ var why=null;
+ if(A===E){if(ri_===0&&b!==10&&!ladDone(b))return {ok:false,why:'the value is right, but your division ladder for ÷ '+b+' is not finished in Step 1 — the working must be shown in your practical file'};return {ok:true}}
+ if(b===16&&/[A-F]/.test(E)&&/^\d+$/.test(A)&&E.split('').map(function(c){return DIG.indexOf(c)}).join('')===A)return {ok:false,why:'write the hexadecimal digits 10 to 15 as letters A to F (one symbol per place), not as two decimal digits'};
+ if(!validIn(A,b)){
+  if(b===8&&/[89]/.test(A))why='8 and 9 are not octal digits — octal uses only 0 to 7';
+  else if(b===2)why='binary uses only the digits 0 and 1';
+  else why='“'+A+'” contains a symbol that is not a base-'+b+' digit (allowed: '+DIG.slice(0,b).split('').join(' ')+')';
+  return {ok:false,why:why}}
+ if(E.length>1&&A===strip0(rev(E)))why=ri_===0?'the digits are in reverse order — you read the remainders from the top down; read them from the last line up to the first':'the digits are in reverse order — the rightmost digit is the units place';
+ else if(r.k==='b2'&&(b===8||b===16)){var g=b===8?3:4,bits=toB(r.v,2),p=(g-bits.length%g)%g,lv=parseInt(bits+'0000'.slice(0,p),2);if(p&&A===toB(lv,b))why='you grouped the bits from the left end, which puts the padding 0s on the right and changes the value — group in '+g+'s from the right end (the units bit) and add 0s only on the left'}
+ if(!why&&b===10){var rb=r.base;
+  if(A===String(r.v*rb))why='your sum is '+rb+' times too big — the rightmost place value is '+rb+'⁰ = 1, not '+rb+'¹';
+  else if(A===String(parseInt(rev(src),rb)))why='you gave the leftmost digit the smallest place value — the place values grow from the right (units) end';
+  else if(A===src)why='the digits were copied unchanged — '+src+SUBS[rb]+' is not the same number as '+src+'₁₀; multiply each digit by its place value and add';
+  else why='the place-value sum does not give '+A+' — check each digit × place value and the addition (tap the digits in Step 2)'}
+ if(!why){var Y=parseInt(A,b);why='your answer '+A+SUBS[b]+' is worth '+Y+'₁₀, which is not the value of '+r.nm+(ri_===0?' (= '+r.v+'₁₀)':'')+' — '+(ri_===0?'read your ladder again':'redo the conversion')}
+ return {ok:false,why:why}}
+function cellGood(ri_,b){return diagnose(ri_,b).ok}
+function goodCount(){var n=0;ROWS().forEach(function(r,i){BASES.forEach(function(b){if(b!==r.base&&cellGood(i,b))n++})});return n}
+function row1Good(){return [2,8,16].every(function(b){return cellGood(0,b)})}
+function progRows(){return S.prog&&S.prog.conv&&!S.prog.stale?S.prog.conv:null}
+function progCell(i){var pr=progRows();if(!pr)return S.prog&&S.prog.stale?'<span class="note">run again: the code changed</span>':'–';var x=pr[i],r=ROWS()[i];if(!x||x.err)return '<span class="note">✗ '+esc(x?x.err:'no result')+'</span>';
+ return BASES.filter(function(b){return b!==r.base}).map(function(b){var v=x[String(b)],mine=norm(S.cells[i][b],b),same=mine&&v&&String(v).toUpperCase()===mine;return b+': '+esc(v==null?'—':v)+(mine?(same?' ✓':' ✗'):'')}).join('<br>')}
+function renderTable(){var h='';
+ ROWS().forEach(function(r,i){h+='<tr data-r="'+i+'"><td>'+(i+1)+'</td><td class="n">'+r.nm+' ('+BNAME[r.base]+')</td>';
+  BASES.forEach(function(b){h+=b===r.base?'<td class="g">'+given(r)+SUBS[b]+'</td>':'<td><input data-b="'+b+'" value="'+esc(S.cells[i][b])+'" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="'+(b===16?'text':'numeric')+'" aria-label="Row '+(i+1)+': '+r.nm+' in '+BNAME[b]+'"></td>'});
+  h+='<td class="prg mono">'+progCell(i)+'</td></tr>'});
+ $('tb').innerHTML=h;
+ $('tb').querySelectorAll('input').forEach(function(inp){inp.oninput=function(){var i=+inp.closest('tr').dataset.r;
+  if(b4count()<5){inp.value=S.cells[i][inp.dataset.b];gate();return}
+  S.cells[i][inp.dataset.b]=inp.value;inp.classList.remove('bad','good');save();countCells();drawGraph();renderResult();renderInv()}});
+ countCells();drawGraph();renderResult()}
+function countCells(){var n=0;S.cells.forEach(function(c,i){BASES.forEach(function(b){if(b!==ROWS()[i].base&&norm(c[b],b))n++})});$('nObs').textContent=n+' / 12 cells'}
+$('check').onclick=function(){var fb=[],trs=$('tb').querySelectorAll('tr');
+ ROWS().forEach(function(r,i){var msgs=[];BASES.forEach(function(b){if(b===r.base)return;var d=diagnose(i,b),inp=trs[i].querySelector('input[data-b="'+b+'"]');
+   inp.classList.toggle('good',d.ok);inp.classList.toggle('bad',!d.ok&&!d.empty);if(!d.ok)msgs.push(BNAME[b]+': '+(d.ok?'':(d.empty?'':'✗ '))+d.why)});
+  trs[i].classList.toggle('flag',msgs.length>0);if(msgs.length)fb.push('Row '+(i+1)+' ('+r.nm+' = '+given(r)+SUBS[r.base]+') — '+msgs.join('; ')+'.')});
+ var g=goodCount();if(g<12)fb.push('Cells correct: '+g+' / 12. All 12 must be right to unlock the result and the questions.');else fb.unshift('✓ All 12 cells are correct. See the graph, the result and “Explain with your own data” below.');
+ $('fb').innerHTML=fb.map(function(x){return '<li>'+esc(x)+'</li>'}).join('');renderResult();renderInv()};
+
+/* ───────── Python (Pyodide, really runs) ───────── */
+var py=null,pyP=null;
+function setPy(c,t){$('py').className='py '+c;$('pyTxt').textContent=t}
+function loadPy(){if(pyP)return pyP;setPy('load','Loading Python 3.12 (a few MB, first time only)…');
+ pyP=new Promise(function(res,rej){if(window.loadPyodide)return res();var s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=function(){res()};s.onerror=function(){s.remove();rej(new Error('download'))};document.head.appendChild(s)})
+  .then(function(){return window.loadPyodide({indexURL:PYO})})
+  .then(function(p){py=p;p.runPython($('pyh').textContent);setPy('ok','Python 3.12 ready (runs in your browser)');return p})
+  .catch(function(e){pyP=null;setPy('bad','Python could not load. Check your internet connection and try again.');throw e});return pyP}
+function callPy(fn){var f=py.globals.get(fn),a=[].slice.call(arguments,1);try{return JSON.parse(f.apply(null,a))}finally{if(f&&f.destroy)f.destroy()}}
+function gutter(ta,gu,errLine){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gu.innerHTML=h;gu.scrollTop=ta.scrollTop}
+(function(ta,gu){ta.value=S.code;gutter(ta,gu);
+ ta.addEventListener('input',function(){S.code=ta.value;if(S.prog)S.prog.stale=true;if(S.runs)S.runs.stale=true;save();gutter(ta,gu)});
+ ta.addEventListener('scroll',function(){gu.scrollTop=ta.scrollTop});
+ ta.addEventListener('keydown',function(e){if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();var s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}})})($('code'),$('gut'));
+$('resetCode').onclick=function(){if(!confirmInline(this,'↺ Reset code','Tap again to reset'))return;$('code').value=S.code=STARTER;gutter($('code'),$('gut'));if(S.prog)S.prog.stale=true;if(S.runs)S.runs.stale=true;save()};
+var HINTS=['In to_base(), r = n % b is a number such as 13. The digit for it is DIGITS[r] (13 → "D"). Put it in front:   digits = DIGITS[r] + digits',
+ 'The quotient of n divided by b, without the remainder, is n // b. So the last blank is   n = n // b   — this is the next line of your division ladder.',
+ 'Finally change N = 45 to your job-card number N₁ = '+S.job.n1+' and run again: the printed lines should match row 1 of your table.'];
+$('hintBtn').onclick=function(){S.hint=Math.min(3,(S.hint||0)+1);paintHints();save()};
+function paintHints(){var hb=$('hints');if(!S.hint){hb.hidden=true;return}HINTS[2]='Finally change N = 45 to your job-card number N₁ = '+S.job.n1+' and run again: the printed lines should match row 1 of your table.';hb.hidden=false;hb.innerHTML=HINTS.slice(0,S.hint).map(function(h,i){return '<p>'+(i+1)+'. '+esc(h)+'</p>'}).join('')}
+var TR=null,tPos=0,tTimer=null;
+function parseOut(out){var o={};[['2',/in binary\s*:\s*(\S+)/],['8',/in octal\s*:\s*(\S+)/],['16',/in hex\s*:\s*(\S+)/]].forEach(function(p){var m=out.match(p[1]);if(m)o[p[0]]=m[1]});return o}
+$('runBtn').onclick=function(){var btn=this;btn.disabled=true;$('runTag').textContent='running…';
+ loadPy().then(function(){var src=S.code.replace(/\s+$/,'')+'\n',r=callPy('run_prog',src);
+  var o=$('out');o.innerHTML=esc(r.out)+(r.err?'<span class="err">'+esc(r.err.msg)+'</span>':'')+(r.out||r.err?'':'<span class="dim">(no output)</span>');
+  gutter($('code'),$('gut'),r.err?r.err.line:null);
+  var conv=null;if(r.ok&&r.has[0]&&r.has[1])conv=callPy('convert',JSON.stringify(ROWS().map(function(x){return [given(x),x.base]})));
+  S.prog={ok:r.ok,has:r.has,N:r.N,pr:parseOut(r.out),conv:conv,stale:false};if(S.runs)S.runs.stale=true;
+  TR={ev:r.ev,out:r.out,src:src.split('\n'),err:r.err};tPos=0;buildTrace();
+  $('runTag').textContent=r.ok?'ran OK':'error';save();renderTests(r);renderTable();renderRuns();renderExplain()})
+ .catch(function(){$('runTag').textContent='Python not available'}).then(function(){btn.disabled=false})};
+function renderTests(r){var T=[],p=S.prog,N=p.N,n1=S.job.n1;
+ T.push(r.ok?{ok:1,t:'The program runs without an error.'}:{ok:0,t:'The program stopped with an error.',w:r.err.msg+(/___/.test(S.code)?' — fill in the two blanks ___ (💡 Hint).':'')});
+ if(r.ok)T.push(p.has[0]&&p.has[1]?{ok:1,t:'It defines to_base(n, b) and from_base(s, b).'}:{ok:0,t:'It must define both to_base(n, b) and from_base(s, b).',w:'Keep the two def lines from the starter code.'});
+ if(r.ok&&N!=null){var got=['2','8','16'].filter(function(b){return p.pr[b]!=null});
+  if(got.length<3)T.push({ok:0,t:'It should print N in binary, octal and hex.',w:'Keep the three print lines “in binary :”, “in octal  :” and “in hex    :”.'});
+  else{var bad=['2','8','16'].filter(function(b){return String(p.pr[b]).toUpperCase()!==toB(N,+b)});
+   T.push(!bad.length?{ok:1,t:'For N = '+N+' the three printed answers agree with Python\'s own bin(), oct() and hex().'}:{ok:0,t:'For N = '+N+' the printed answers should agree with bin(), oct() and hex().',w:bad.map(function(b){return 'base '+b+': printed '+p.pr[b]+', built-in gives '+toB(N,+b)}).join('; ')+'. Trace the run to see where digits go wrong.'})}
+  if(N!==n1)T.push({ok:0,t:'Use your own job-card number.',w:'Set N = '+n1+' (N₁) so that the printed lines can be compared with row 1 of your table.'});
+  else{var mine=[2,8,16].filter(function(b){return norm(S.cells[0][b],b)});if(mine.length){var diff=mine.filter(function(b){return String(p.pr[b]).toUpperCase()!==norm(S.cells[0][b],b)});
+   T.push(!diff.length?{ok:1,t:'It agrees with row 1 of your table ('+mine.length+' / '+mine.length+' cells filled so far).'}:{ok:0,t:'It differs from row 1 of your table.',w:'Different in base '+diff.join(', ')+'. If the program agrees with bin()/oct()/hex(), the table entry is the one to fix.'})}}}
+ if(p.conv){var ok=0,tot=0;p.conv.forEach(function(x,i){var rr=ROWS()[i];BASES.forEach(function(b){if(b===rr.base)return;tot++;if(x&&!x.err&&String(x[String(b)]).toUpperCase()===toB(rr.v,b))ok++})});
+  T.push(ok===tot?{ok:1,t:'It converts all four job-card numbers correctly ('+ok+' / '+tot+' conversions); see the last column of the table.'}:{ok:0,t:'It converts '+ok+' / '+tot+' of the job-card conversions correctly.',w:'See the last column of the observation table.'})}
+ $('tests').innerHTML=T.map(function(x){return '<li class="'+(x.ok?'ok':'no')+'">'+esc(x.t)+(x.w?'<small>'+esc(x.w)+'</small>':'')+'</li>'}).join('')}
+$('runsBtn').onclick=function(){var btn=this;
+ if(!S.prog||S.prog.stale||!S.prog.ok||!S.prog.has[0]){$('runsOut').innerHTML='<li class="no">Run the program first (it must run without an error and define to_base). Run it again after every change.</li>';return}
+ btn.disabled=true;loadPy().then(function(){var seeds=[ri(1,99999),ri(1,99999),ri(1,99999)],res=callPy('runs',JSON.stringify(seeds));
+  S.runs={res:res,acc:res.map(function(x){return x.ok/x.n*100}),stale:false};S.exh=null;save();renderRuns();renderResult()})
+  .catch(function(){}).then(function(){btn.disabled=false})};
+function renderRuns(){var o=$('runsOut');if(!S.runs){o.innerHTML='';return}
+ if(S.runs.stale){o.innerHTML='<li class="no">The code has changed since these runs. Run the program, then repeat the test runs.</li>';return}
+ o.innerHTML=S.runs.res.map(function(x,i){var a=x.ok/x.n*100;return '<li class="'+(x.ok===x.n?'ok':'no')+'">Run '+(i+1)+' (seed '+x.seed+'): '+x.ok+' / '+x.n+' correct = '+a.toFixed(1)+' %'+(x.bad.length?'<small>e.g. to_base('+x.bad[0][0]+', '+x.bad[0][1]+') gave '+esc(x.bad[0][3])+', built-in gives \''+x.bad[0][2]+'\'</small>':'')+'</li>'}).join('')}
+function buildTrace(){var cvl=$('cvl');if(!TR){cvl.innerHTML='';return}cvl.innerHTML=TR.src.map(function(l){return '<li>'+(esc(l)||' ')+'</li>'}).join('');$('scrub').max=Math.max(0,TR.ev.length-1);showStep()}
+function showStep(){if(!TR||!TR.ev.length){$('stepInfo').textContent=TR&&TR.err?'The program stopped before it ran: '+TR.err.msg:'Run the program to record a trace.';$('vars').innerHTML='';$('outSoFar').textContent='';$('stepNow').textContent='step 0 / 0';return}
+ var e=TR.ev[tPos];$('scrub').value=tPos;$('stepNow').textContent='step '+(tPos+1)+' / '+TR.ev.length;
+ document.querySelectorAll('#cvl li').forEach(function(li,i){li.classList.toggle('cur',i+1===e.l)});
+ var cur=document.querySelector('#cvl li.cur'),cv=$('cv');if(cur){var top=cur.offsetTop,hgt=cur.offsetHeight;if(top<cv.scrollTop+4||top+hgt>cv.scrollTop+cv.clientHeight-4)cv.scrollTop=Math.max(0,top-cv.clientHeight/2+hgt/2)}
+ var rows=e.v.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'}).join('');
+ if(e.k==='return')rows+='<tr><td>'+esc(e.f)+' returns</td><td>'+esc(e.r)+'</td></tr>';
+ $('vars').innerHTML=rows||'<tr><td colspan="2">no variables yet</td></tr>';
+ $('stepInfo').textContent=(e.f==='<module>'?'Main program':'Inside '+e.f+'()')+' · line '+e.l+(e.k==='return'?' · returning '+e.r:'');
+ $('outSoFar').textContent=TR.out.slice(0,e.o)}
+document.querySelectorAll('.ctrl button').forEach(function(b){b.onclick=function(){if(!TR||!TR.ev.length)return;var t=b.dataset.t,n=TR.ev.length;
+ if(t==='play'){if(tTimer){clearInterval(tTimer);tTimer=null;b.textContent='▶';return}b.textContent='⏸';tTimer=setInterval(function(){if(tPos>=n-1){clearInterval(tTimer);tTimer=null;b.textContent='▶';return}tPos++;showStep()},260);return}
+ tPos=t==='first'?0:t==='last'?n-1:t==='prev'?Math.max(0,tPos-1):Math.min(n-1,tPos+1);showStep()}});
+$('scrub').oninput=function(){tPos=+this.value;showStep()};
+
+/* ───────── modes ───────── */
+var TASKS={
+ ladder:'<b>Step 1.</b> Divide N₁ by the base again and again. On each line type the quotient and the remainder, then press <b>Next step</b> (or Enter). Stop when the quotient is 0. Do it for ÷ 2, ÷ 8 and ÷ 16, then read each set of remainders from the bottom up and write the answers in row 1 of the table.',
+ board:'<b>Step 2.</b> Choose B₂, H₃ or O₄. Tap a digit to see its place value; multiply and add for the decimal value. For B₂ → octal or hex, group the bits in 3s or 4s and choose where the grouping starts. For H₃ and O₄ → binary, write each digit as 4 or 3 bits. Write your answers in rows 2–4.',
+ code:'<b>Step 3.</b> Fill in the two blanks in to_base() and run it. Set N to your N₁. The test bench compares the output with Python\'s own bin(), oct() and hex() and with your table. Then press <b>Repeat test run ×3</b> to test it on random numbers, and step through the trace.'};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+ $('ladderMode').hidden=m!=='ladder';$('boardMode').hidden=m!=='board';$('codeMode').hidden=m!=='code';$('task').innerHTML=TASKS[m];
+ if(m==='code'){loadPy().catch(function(){});paintHints()}if(m==='board')renderBoard();if(m==='ladder')renderLadder();save()}
+$('helper').onchange=function(){renderLadder();renderBoard()};
+var msgEl=$('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+$('newJob').onclick=function(){if(!confirmInline(this,'↺ New job card','Tap again: clears ladders and table'))return;newJob()};
+
+/* ───────── graph: digits against base ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w*9/16;c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+var GRAPH_OK=false;
+function graphPts(){var P=[],n1=S.job.n1;if(row1Good()){[2,8,16].forEach(function(b){P.push({b:b,d:norm(S.cells[0][b],b).length,own:1})});P.push({b:10,d:String(n1).length,own:1})}
+ INVB.forEach(function(b){if(S.inv[b]&&b!==10)P.push({b:b,d:toB(n1,b).length})});if(S.inv[10]&&!row1Good())P.push({b:10,d:String(n1).length});return P}
+function drawGraph(){var g=canvas('g1'),x=g.x,n1=S.job.n1;GRAPH_OK=false;x.clearRect(0,0,g.w,g.h);
+ var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',grn=css('--green')||'#237d69';$('gRead').textContent='';
+ if(!row1Good()){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs row 1 of the table complete and correct (N₁ in base 2, 8 and 16)',g.w/2,g.h/2);return}
+ GRAPH_OK=true;var L=Math.max(46,g.w*.07),R=16,T=18,B=44,W=g.w-L-R,H=g.h-T-B,ymax=11;
+ function X(b){return L+(b-2)/14*W}function Y(d){return T+H-d/ymax*H}
+ x.font='12px Inter, sans-serif';x.textAlign='center';x.strokeStyle=bd;x.lineWidth=1;
+ for(var b=2;b<=16;b++){x.beginPath();x.moveTo(X(b),T);x.lineTo(X(b),T+H);x.stroke();x.fillStyle=mut;x.fillText(b,X(b),T+H+16)}
+ x.textAlign='right';for(var d=0;d<=ymax;d++){x.beginPath();x.moveTo(L,Y(d));x.lineTo(L+W,Y(d));x.stroke();if(d%1===0){x.fillStyle=mut;x.fillText(d,L-6,Y(d)+4)}}
+ x.fillStyle=txt;x.textAlign='center';x.font='700 12px Inter, sans-serif';x.fillText('base b',L+W/2,g.h-6);x.save();x.translate(12,T+H/2);x.rotate(-Math.PI/2);x.fillText('digits needed',0,0);x.restore();
+ // band log_b N .. log_b N + 1
+ x.beginPath();for(b=2;b<=16.001;b+=0.1){var y=Y(Math.log(n1)/Math.log(b)+1);if(b===2)x.moveTo(X(b),y);else x.lineTo(X(b),y)}
+ for(b=16;b>=1.999;b-=0.1)x.lineTo(X(b),Y(Math.log(n1)/Math.log(b)));x.closePath();x.fillStyle='rgba(43,154,128,.15)';x.fill();
+ x.strokeStyle=grn;x.setLineDash([5,4]);x.lineWidth=1.5;[0,1].forEach(function(o){x.beginPath();for(var bb=2;bb<=16.001;bb+=0.1){var yy=Y(Math.log(n1)/Math.log(bb)+o);if(bb===2)x.moveTo(X(bb),yy);else x.lineTo(X(bb),yy)}x.stroke()});x.setLineDash([]);
+ var P=graphPts();P.forEach(function(p){x.fillStyle=p.own?gold:grn;if(p.own)x.fillRect(X(p.b)-6,Y(p.d)-6,12,12);else{x.beginPath();x.arc(X(p.b),Y(p.d),6,0,7);x.fill()}x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';x.fillText(p.d,X(p.b),Y(p.d)-10)});
+ var k2=norm(S.cells[0][2],2).length,k16=norm(S.cells[0][16],16).length,k8=norm(S.cells[0][8],8).length;
+ x.fillStyle=txt;x.textAlign='left';x.font='600 12px Inter, sans-serif';x.fillText('N₁ = '+n1+': '+k2+' bits → '+k16+' hex digits (4 × '+k16+' = '+(4*k16)+' ≥ '+k2+')',L+8,T+14);
+ $('gRead').textContent='Read from the graph: N₁ = '+n1+' needs '+k2+' digits in base 2, '+k8+' in base 8, '+String(n1).length+' in base 10 and '+k16+' in base 16. Going from base 2 to base 16 cuts the digits from '+k2+' to '+k16+', because each hex digit holds 4 bits.'}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
+
+/* ───────── result ───────── */
+function fmt(v){return (Math.round(v*10)/10).toFixed(1)}
+function uncert(){if(!S.runs||S.runs.stale)return null;var a=S.runs.acc,mx=Math.max.apply(null,a),mn=Math.min.apply(null,a);return {m:(a[0]+a[1]+a[2])/3,d:(mx-mn)/2,mn:mn,mx:mx}}
+function renderResult(){var j=S.job,g=goodCount(),r1=row1Good(),pr=progRows();
+ $('rJob').textContent='J-'+j.no+': N₁ = '+j.n1+'₁₀, B₂ = '+toB(j.b2,2)+'₂, H₃ = '+toB(j.h3,16)+'₁₆, O₄ = '+toB(j.o4,8)+'₈';
+ $('rN1').textContent=r1?j.n1+'₁₀ = '+norm(S.cells[0][2],2)+'₂ = '+norm(S.cells[0][8],8)+'₈ = '+norm(S.cells[0][16],16)+'₁₆':'—';
+ $('rCells').textContent=g+' / 12 '+(g===12?'✓':'');
+ $('rBits').textContent=r1?norm(S.cells[0][2],2).length+' bits → '+norm(S.cells[0][16],16).length+' hex digits ('+Math.ceil(norm(S.cells[0][2],2).length/4)+' groups of 4)':'—';
+ if(pr){var ok=0,tot=0;pr.forEach(function(x,i){var rr=ROWS()[i];BASES.forEach(function(b){if(b===rr.base)return;var mine=norm(S.cells[i][b],b);if(!mine)return;tot++;if(x&&!x.err&&String(x[String(b)]).toUpperCase()===mine)ok++})});$('rPy').textContent=tot?ok+' / '+tot+' filled cells agree '+(ok===tot?'✓':'✗'):'fill in the table'}else $('rPy').textContent=S.prog&&S.prog.stale?'run again: the code changed':'—';
+ var U=uncert();$('rU').textContent=U?fmt(U.m)+' ± '+fmt(U.d)+' % (runs: '+S.runs.acc.map(fmt).join(', ')+' %)':'—';
+ var I=INVB.filter(function(b){return S.inv[b]});$('rInv').textContent=I.length?I.map(function(b){return 'base '+b+': '+toB(j.n1,b)+' ('+toB(j.n1,b).length+')'}).join(' · '):'not tried yet';
+ $('trueBox').hidden=!S.revealed;
+ if(S.revealed){$('rTrue').innerHTML=ROWS().map(function(r){return esc(r.nm)+': '+BASES.map(function(b){return toB(r.v,b)+SUBS[b]}).join(' = ')}).join('<br>')+'<br>'+(S.exh?'Exhaustive test of to_base(), n = 0…1023 in bases 2, 8, 16: '+S.exh.ok+' / '+S.exh.n+' = '+fmt(S.exh.ok/S.exh.n*100)+' %':'Exhaustive test: run your program in Step 3, then press Reveal again.')}
+ var e=$('err');e.textContent='';
+ if(S.revealed){var wrong=12-g,t='Table: '+wrong+' of 12 cells wrong → error = '+(wrong/12*100).toFixed(1)+' %. ';
+  if(S.exh&&U){var ta=S.exh.ok/S.exh.n*100,inside=ta>=U.m-U.d-1e-9&&ta<=U.m+U.d+1e-9;t+=(inside?'✓ The true accuracy of your to_base() ('+fmt(ta)+' %) lies inside your range '+fmt(U.m)+' ± '+fmt(U.d)+' %.':'✗ The true accuracy of your to_base() ('+fmt(ta)+' %) lies outside your range '+fmt(U.m)+' ± '+fmt(U.d)+' % — three samples of 30 were not enough to see every bug.')+(S.exh.first?' First failure: to_base('+S.exh.first[0]+', '+S.exh.first[1]+') gave '+S.exh.first[3]+', should be \''+S.exh.first[2]+'\'.':'')}
+  else t+='Do “Repeat test run ×3” in Step 3 to get a range to compare with the exhaustive test.';e.textContent=t}
+ renderExplain()}
+$('reveal').onclick=function(){if(goodCount()<12){$('err').textContent='Get all 12 cells right first (press “Check my table”).';return}
+ S.revealed=true;S.exh=null;save();renderResult();
+ if(S.prog&&!S.prog.stale&&S.prog.ok&&S.prog.has[0]){$('err').textContent='Testing your to_base() on every number from 0 to 1023 in bases 2, 8 and 16…';
+  loadPy().then(function(){setTimeout(function(){try{S.exh=callPy('exhaustive',1023)}catch(x){S.exh=null}save();renderResult()},30)}).catch(function(){renderResult()})}};
+
+/* ───────── Level 2: set-up, predict, explain ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'from the first remainder down to the last',b:'from the last remainder up to the first',c:'either way'},p2:{a:'2 bits',b:'4 bits',c:'16 bits',d:'it depends on the digit'}};
+function exExample(){var s=toB(S.job.n1,2),r=strip0(rev(s));return r!==s?{n:S.job.n1,s:s,r:r,own:1}:{n:19,s:'10011',r:'11001'}}
+function leftGroup(){var bits=toB(S.job.b2,2),p=(3-bits.length%3)%3,lv=parseInt(bits+'00'.slice(0,p),2);return {p:p,lv:lv,lo:toB(lv,8)}}
+var EX=[
+ {k:'e1',txt:true,q:function(){return 'From your table: what is the place value (as an ordinary decimal number) of the leftmost 1 in your binary answer for N₁?'},
+  right:function(a){var k=norm(S.cells[0][2],2).length;return +String(a).replace(/[^\d]/g,'')===Math.pow(2,k-1)&&/\d/.test(a)},
+  why:function(){var n1=S.job.n1,k=toB(n1,2).length;return 'Your binary answer has '+k+' bits, so its leftmost 1 is in place 2'+sup(k-1)+' = '+Math.pow(2,k-1)+'. That fits: '+Math.pow(2,k-1)+' ≤ '+n1+' ≤ '+(Math.pow(2,k)-1)+' (= 2'+sup(k)+' − 1), so N₁ needs exactly '+k+' bits.'},
+  bad:'Count the bits in your binary answer for N₁. If it has k bits, the leftmost one sits in place 2^(k − 1) (the rightmost is 2⁰ = 1). Type the value of that power of 2.'},
+ {k:'e2',q:function(){var x=exExample();return 'A classmate converts '+x.n+'₁₀ to binary by repeated division and writes '+x.r+'₂ instead of '+x.s+'₂'+(x.own?' (your answer)':'')+'. The most likely mistake is…'},
+  o:{a:'reading the remainders from the top down instead of from the bottom up',b:'a slip in the first division line',c:'leaving out a leading 0',d:'dividing by 8 instead of 2'},ans:'a',
+  why:function(){var x=exExample();return x.r+' is '+x.s+' written backwards (with its leading 0s dropped). The first remainder is the units bit (2⁰), so it belongs at the right end; reading the ladder top-down puts it on the left. This is the most common error in this practical.'}},
+ {k:'e3',q:function(){var L=leftGroup();return 'Converting B₂ = '+toB(S.job.b2,2)+'₂ to octal, a student groups the bits in threes from the LEFT end and gets '+L.lo+'₈. Your table says '+(norm(S.cells[1][8],8)||'?')+'₈. Why must the groups start from the right?'},
+  o:{a:'place values are fixed from the units bit on the right; 0s may be added only on the left, where they do not change the value',b:'octal numbers are always read from right to left',c:'it does not matter — both answers are equal'},ans:'a',
+  why:function(){var L=leftGroup();return 'B₂ has '+toB(S.job.b2,2).length+' bits, which is not a multiple of 3. Grouping from the left pushes '+L.p+' padding 0'+(L.p===1?'':'s')+' onto the right end, which multiplies the number by 2'+sup(L.p)+': '+L.lo+'₈ = '+L.lv+'₁₀, but B₂ = '+S.job.b2+'₁₀. Zeros added on the left are worth nothing, so grouping from the right keeps the value.'}},
+ {k:'e4',inv:true,q:function(){return 'Investigate: from the bases you tried, as the base goes up, the number of digits needed for N₁…'},
+  o:{a:'never goes up: it falls in steps, because k digits in base b reach only up to bᵏ − 1',b:'goes up, because a bigger base has bigger digits',c:'stays the same for every base'},ans:'a',
+  why:function(){var D=invData().concat([{b:10,s:String(S.job.n1)}]).filter(function(x,i,a){return a.findIndex(function(y){return y.b===x.b})===i}).sort(function(a,c){return a.b-c.b});
+   return 'Your data: '+D.map(function(x){return 'base '+x.b+' → '+x.s.length+' digit'+(x.s.length===1?'':'s')}).join(', ')+'. With k digits, base b can show numbers up to bᵏ − 1, so a larger base reaches N₁ with fewer (or equally many) digits. That is why hexadecimal is a short way to write long binary numbers.'}}];
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.txt)return x.right(a);return a===x.ans}
+function val(f){return typeof f==='function'?f():f}
+function renderExplain(){var body=$('exBody');if(!body)return;var good=goodCount(),h='',n=0;
+ if(good<12){body.innerHTML='<p class="locked">🔒 This opens when all 12 cells of the observation table are correct (row 1 with its three ladders finished). Press “Check my table” to see what is left. You have '+good+' so far.</p>';$('exPill').textContent='0 / 4';return}
+ var st=S.lad[2],r0=st[0].r,s2=toB(S.job.n1,2),k=s2.length,s16=toB(S.job.n1,16),pad=('0000'+s2).slice(-4*s16.length);
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the remainders are read <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your ladder for N₁ ÷ 2 had '+st.length+' lines: the first remainder was '+r0+' and the last was '+st[st.length-1].r+'. Your answer '+s2+'₂ starts with the last remainder and ends with the first ('+r0+', the units bit). '+(S.l2.p1==='b'?'✓ Your prediction matches your working.':'✗ Read top-down you would get '+strip0(rev(s2))+'₂, which is a different number'+(rev(s2)===s2?' in general (your N₁ happens to read the same both ways)':'')+'.')+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said one hex digit stands for <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your N₁ has '+k+' bits and '+s16.length+' hex digits. Padded to '+(4*s16.length)+' bits, '+pad.replace(/(.{4})(?=.)/g,'$1 ')+' matches '+s16.split('').join(' ')+' digit by digit. '+(S.l2.p2==='b'?'✓ Your prediction was right: 16 = 2⁴.':'✗ Every hex digit, letters included, is exactly 4 bits, because 16 = 2⁴.')+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;var lock=x.inv&&invCount()<2;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+esc(val(x.q))+'</p>';
+  if(lock)h+='<p class="locked">Try it first: in Step 1 tick “Investigate”, divide N₁ by at least two other bases and watch how many lines each needs, then come back.</p>';
+  else if(x.txt)h+='<div class="opts"><input class="numin" style="width:170px" data-k="'+x.k+'" inputmode="numeric" placeholder="e.g. 256" aria-label="Your answer to question '+(i+1)+'" value="'+esc(a||'')+'"><button class="btn navy" type="button" data-go="'+x.k+'">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(kk){var c=a===kk?(kk===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+kk+'" aria-pressed="'+(a===kk)+'">'+(a===kk?(kk===x.ans?'✓ ':'✗ '):'')+esc(x.o[kk])+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+esc(x.txt&&!r?x.bad:val(x.why))+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;$('exPill').textContent=n+' / 4'}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(b){S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain();return}
+ var g=e.target.closest('[data-go]');if(g){var inp=document.querySelector('#exBody input[data-k="'+g.dataset.go+'"]');S.l2[g.dataset.go]=inp.value.trim();save();renderExplain()}});
+
+/* ───────── printable record ───────── */
+function buildRecord(){var j=S.job,U=uncert(),all=goodCount()===12;
+ var rows=ROWS().map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+r.nm+' = '+given(r)+SUBS[r.base]+'</td>'+BASES.map(function(b){return '<td>'+(b===r.base?'<b>'+given(r)+'</b>':esc(norm(S.cells[i][b],b)))+'</td>'}).join('')+'</tr>'}).join('');
+ var lads=[2,8,16].map(function(b){var st=S.lad[b];if(!st.length)return '<p>÷ '+b+': (show the ladder)</p>';return '<p>÷ '+b+': '+st.map(function(s,i){return divd(st,i)+' ÷ '+b+' = '+s.q+' r '+s.r}).join('; ')+(ladDone(b)?' → read upward':'')+'</p>'}).join('');
+ var img='';try{if(GRAPH_OK)img='<img src="'+$('g1').toDataURL()+'" alt="Digits needed against the base">'}catch(e){}
+ $('record').innerHTML='<h2 class="rh">Experiment: Conversion between number systems</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Job card: J-'+j.no+'</p>'+
+  '<h2>Aim</h2><p>To convert numbers between the binary, octal, decimal and hexadecimal number systems by hand, and to write and test a Python program for the same conversions.</p>'+
+  '<h2>Requirements</h2><p>Practical file, pencil, computer with Python 3.</p>'+
+  '<h2>Theory</h2><p>Value = Σ dᵢ × bⁱ, with b⁰ = 1 at the right. Decimal → base b by repeated division (remainders read from the bottom up); base b → decimal by place values; binary ↔ octal / hexadecimal by groups of 3 / 4 bits from the right, since 8 = 2³ and 16 = 2⁴.</p>'+
+  '<h2>Working (division ladders for N₁ = '+j.n1+')</h2>'+lads+
+  '<h2>Observations</h2><table><tr><th>No.</th><th>Given</th><th>Binary</th><th>Octal</th><th>Decimal</th><th>Hexadecimal</th></tr>'+rows+'</table>'+
+  '<h2>Graph: digits needed against the base</h2>'+(img||'<p>(Plot the number of digits of N₁ against the base.)</p>')+
+  '<h2>Program</h2><pre>'+esc(S.code)+'</pre><h2>Output</h2><pre>'+esc(TR?TR.out:'(run the program and paste its output)')+'</pre>'+
+  '<h2>Result</h2><p>'+(row1Good()?esc($('rN1').textContent):'N₁ = ____₁₀ = ________₂ = ____₈ = ____₁₆')+'. Cells correct: '+goodCount()+' / 12.</p><p><b>Accuracy of to_base() over three random test runs: '+(U?fmt(U.m)+' ± '+fmt(U.d)+' %':'____ ± ____ %')+'</b>'+(U?' (runs: '+S.runs.acc.map(fmt).join(', ')+' %; ± is half the spread of the three runs)':'')+(S.exh?'. Exhaustive test 0–1023: '+fmt(S.exh.ok/S.exh.n*100)+' %':'')+'.</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the remainders are read '+(PTXT.p1[S.l2.p1]||'______')+', and that one hexadecimal digit stands for '+(PTXT.p2[S.l2.p2]||'______')+'. '+(all?'My working shows that the remainders must be read from the last up to the first, because the first remainder is the units digit, and that each hexadecimal digit of N₁ matches exactly 4 bits because 16 = 2⁴.':'My working shows that ________________________________________________.')+' '+(invCount()>=2?'In Investigate, N₁ needed fewer or equally many digits as the base went up: '+esc($('rInv').textContent)+'.':'Investigate (other bases): ________________________________________________.')+'</p>'+
+  '<h2>Precautions</h2><ol><li>Write the base with every number.</li><li>Check each line: quotient × base + remainder = dividend, remainder &lt; base.</li><li>Read remainders from the bottom up; group bits from the right.</li><li>Use A–F for 10–15 in hexadecimal.</li></ol>'+
+  '<h2>Sources of error / limitations</h2><ol><li>Reading remainders top-down (reversed digits).</li><li>Grouping bits from the left.</li><li>Writing 10–15 as two digits in hexadecimal; place values started at b¹.</li><li>Random tests check only a sample of inputs.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function renderJob(){var j=S.job;$('jobNo').textContent='Job card J-'+j.no;$('jobNo2').textContent='J-'+j.no;$('jN1').textContent=j.n1+'₁₀';$('jB2').textContent=toB(j.b2,2)+'₂';$('jH3').textContent=toB(j.h3,16)+'₁₆';$('jO4').textContent=toB(j.o4,8)+'₈'}
+function renderAll(){renderJob();renderLadder();renderInv();renderBoard();renderTable();paintB4();paintHints();renderRuns();renderExplain()}
+if(/[?&]debug/.test(location.search))window.__lab={S:S,ROWS:ROWS,toB:toB,goodCount:goodCount,diagnose:diagnose,save:save,renderAll:renderAll,modelSteps:modelSteps};
+renderAll();setMode(S.mode||'ladder');
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
