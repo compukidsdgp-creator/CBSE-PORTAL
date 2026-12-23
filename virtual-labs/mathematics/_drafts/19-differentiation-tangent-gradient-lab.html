@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Gradient of a Tangent: Chords to Derivative — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Graph-paper lab: read chord slopes as Q moves towards P, draw the tangent with a ruler, and compare its gradient with dy/dx for a hidden cubic curve.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/mathematics/19-differentiation-tangent-gradient-lab.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Gradient of a tangent from chords and a ruler — virtual lab","url":"https://cbsemock.org.in/virtual-labs/mathematics/19-differentiation-tangent-gradient-lab.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11","Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Derivative as the slope of the tangent","Slope of a chord and its limit as h tends to 0","Left-hand and right-hand limits","Derivative of a polynomial","Sign of dy/dx and turning points"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;display:inline-block}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.desk{border-radius:12px;padding:10px;background:linear-gradient(160deg,#6b4a2e,#3a2716);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+#paper{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;user-select:none;-webkit-user-select:none;border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+#paper .hit{cursor:grab;touch-action:none}#paper .hit.drag{cursor:grabbing}
+#paper .hit:focus-visible{outline:none}#paper .hit:focus-visible .ring{stroke:#c9a227;stroke-width:4;opacity:1}
+.cap{font-size:.78rem;color:#9fb2ca;margin-top:8px;text-align:center}
+#mag{display:block;width:100%;max-width:330px;margin:0 auto;height:auto;border-radius:50%;box-shadow:0 0 0 7px #2a2f38,0 0 0 9px #59626e,0 12px 24px rgba(0,0,0,.5)}
+.magcap{font-size:.8rem;color:#9fb2ca;text-align:center;margin:12px 0 4px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:42px;min-width:42px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.chip.done::after{content:' ✓'}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.nlab{font-size:.78rem;color:#9fb2ca;margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:42px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.sw.off{opacity:.55;cursor:not-allowed}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.rough{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:.88rem}
+.rough input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:16px;width:96px;padding:8px 9px;border-radius:8px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;min-height:44px}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.invread{font-size:.86rem;color:#ffd9a0;margin-top:6px;min-height:1.2em}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table.obs{border-collapse:collapse;width:100%;min-width:600px;font-size:.88rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.8rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{font-family:'JetBrains Mono',monospace;font-size:16px;width:92px;padding:8px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:42px;min-height:42px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.tabhint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.note{font-size:.84rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);max-width:760px;margin:0 auto}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.25rem;color:var(--navy)}
+.rbox span{display:block;font-size:.84rem;color:var(--muted);margin-top:4px}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:30px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.7);font:700 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .tP{fill:#3b3b3b;font:700 15px Inter,sans-serif}
+.sceneB .ch{opacity:0;animation:chord 7.5s ease-in-out infinite}
+.sceneB .ch2{animation-delay:2.5s}.sceneB .ch3{animation-delay:5s}
+@keyframes chord{0%{opacity:0}6%,30%{opacity:1}38%,100%{opacity:0}}
+.sceneB .glowB{animation:pulse 2.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.45}}
+.sceneB .pencilB{animation:bob 3.5s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(-6px,4px)}}
+@media(prefers-reduced-motion:reduce){.sceneB .ch,.sceneB .glowB,.sceneB .pencilB{animation:none}.sceneB .ch3{opacity:1}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4pt 0}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:70%;margin:1% 15%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small{font-size:12px}.lab{padding:10px}.desk{padding:6px}.card{padding:16px 14px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:44px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:120px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:44px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/mathematics/index.html">Mathematics</a> › Gradient of a tangent</nav>
+   <div class="eyebrow">Experiment · Graph Paper &amp; 30 cm Ruler</div>
+   <h1><span class="g1">Gradient of a Tangent</span><span class="g2">from Chords to dy/dx</span></h1>
+   <p>Slide Q along a mystery curve towards P and watch the chord PQ turn into the tangent. Read the graph paper yourself, lay a ruler along the tangent, and only then find out what dy/dx says.</p>
+   <div class="chips"><span>Class 11 · Limits and Derivatives</span><span>Class 12 · Increasing, decreasing, turning points</span><span>⏱ about 30 min</span></div>
+   <a class="go" href="#lab">Mark point P ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf3"/><stop offset="1" stop-color="#e9e6d6"/></linearGradient>
+ <pattern id="b-min" width="8" height="8" patternUnits="userSpaceOnUse" x="70" y="20"><path d="M8 0V8H0" fill="none" stroke="#9fcfae" stroke-width=".5"/></pattern>
+ <pattern id="b-maj" width="40" height="40" patternUnits="userSpaceOnUse" x="70" y="20"><path d="M40 0V40H0" fill="none" stroke="#5fa77a" stroke-width="1.1"/></pattern>
+ <clipPath id="b-clip"><rect x="70" y="20" width="560" height="300"/></clipPath>
+ <linearGradient id="b-rule" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fcaf0" stop-opacity=".3"/></linearGradient>
+ <radialGradient id="b-lamp" cx=".6" cy=".3" r=".7"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="b-pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd34d"/><stop offset=".5" stop-color="#f2b705"/><stop offset="1" stop-color="#b98700"/></linearGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<g transform="rotate(-1.5 350 170)">
+ <rect x="74" y="26" width="560" height="300" fill="#000" opacity=".35"/>
+ <rect x="70" y="20" width="560" height="300" fill="url(#b-paper)"/>
+ <rect x="70" y="20" width="560" height="300" fill="url(#b-min)"/>
+ <rect x="70" y="20" width="560" height="300" fill="url(#b-maj)"/>
+ <g clip-path="url(#b-clip)">
+  <path d="M110 300V20M70 300H630" stroke="#2c2c2c" stroke-width="1.6"/>
+  <path d="M110.0,240.9 L118.0,222.0 L126.0,205.1 L134.0,189.9 L142.0,176.6 L150.0,165.0 L158.0,155.0 L166.0,146.5 L174.0,139.5 L182.0,133.9 L190.0,129.6 L198.0,126.4 L206.0,124.5 L214.0,123.5 L222.0,123.6 L230.0,124.5 L238.0,126.2 L246.0,128.7 L254.0,131.8 L262.0,135.5 L270.0,139.7 L278.0,144.3 L286.0,149.2 L294.0,154.3 L302.0,159.6 L310.0,165.0 L318.0,170.4 L326.0,175.7 L334.0,180.8 L342.0,185.7 L350.0,190.3 L358.0,194.5 L366.0,198.2 L374.0,201.3 L382.0,203.8 L390.0,205.5 L398.0,206.4 L406.0,206.5 L414.0,205.5 L422.0,203.6 L430.0,200.4 L438.0,196.1 L446.0,190.5 L454.0,183.5 L462.0,175.0 L470.0,165.0 L478.0,153.4 L486.0,140.1 L494.0,124.9 L502.0,108.0 L510.0,89.1 L518.0,68.1 L526.0,45.1 L534.0,19.8" fill="none" stroke="#3a3a3a" stroke-width="2.6" stroke-linecap="round"/>
+  <g class="ch"><path d="M252 424.7L550 37" stroke="#2f6fb8" stroke-width="1.8"/><circle cx="510" cy="89.1" r="5" fill="#2f6fb8"/><text x="522" y="92" class="tP" fill="#2f6fb8">Q</text></g>
+  <g class="ch ch2"><path d="M252 355.9L518 117.5" stroke="#2f6fb8" stroke-width="1.8"/><circle cx="478" cy="153.4" r="5" fill="#2f6fb8"/><text x="490" y="156" class="tP" fill="#2f6fb8">Q</text></g>
+  <g class="ch ch3"><path d="M252 303.2L490 163.7" stroke="#2f6fb8" stroke-width="1.8"/><circle cx="450" cy="187.1" r="5" fill="#2f6fb8"/><text x="460" y="184" class="tP" fill="#2f6fb8">Q</text></g>
+  <g transform="translate(422 203.6) rotate(-17.6)">
+   <rect x="-300" y="0" width="470" height="34" rx="3" fill="url(#b-rule)" stroke="#6aa6d8" stroke-width="1"/>
+   <path d="M-290 0v7M-270 0v12M-250 0v7M-230 0v12M-210 0v7M-190 0v12M-170 0v7M-150 0v12M-130 0v7M-110 0v12M-90 0v7M-70 0v12M-50 0v7M-30 0v12M-10 0v7M10 0v12M30 0v7M50 0v12M70 0v7M90 0v12M110 0v7M130 0v12M150 0v7" stroke="#2a5d8f" stroke-width="1"/>
+   <line class="glowB" x1="-300" y1="0" x2="170" y2="0" stroke="#c9a227" stroke-width="2.4"/>
+  </g>
+  <circle cx="422" cy="203.6" r="5.5" fill="#b3261e"/><text x="414" y="232" class="tP" fill="#b3261e">P</text>
+ </g>
+</g>
+<g class="pencilB"><g transform="translate(560 300) rotate(-32)"><rect x="0" y="-7" width="170" height="14" fill="url(#b-pen)"/><rect x="170" y="-7" width="18" height="14" fill="#c9c9c9"/><rect x="188" y="-7" width="14" height="14" rx="3" fill="#e88"/><path d="M0 -7 L-26 0 L0 7Z" fill="#e8c9a0"/><path d="M-26 0 L-17 -2.4 L-17 2.4Z" fill="#333"/></g></g>
+<text x="150" y="16" class="tB">GRAPH PAPER · 2 cm = 1 unit</text><g transform="rotate(-1.5 350 170)"><text x="532" y="140" class="tP" fill="#2f6fb8" style="font-size:13px;letter-spacing:.06em">CHORD PQ</text><text x="200" y="300" class="tP" fill="#7a5c00" style="font-size:13px;letter-spacing:.06em">RULER = TANGENT AT P</text></g>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Mark &amp; read P</li><li><b>2</b>Chords PQ, h → 0</li><li><b>3</b>Tangent with a ruler</li><li><b>4</b>Graph, result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>Both axes use the same scale, 2 cm = 1 unit, so one small square (1 mm) = 0.05 unit. I will read every value to the nearest small square.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>My pencil is sharp and the ruler edge is clean, so each line I draw is thin and passes exactly through P.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will count squares from the nearest bold line, with my eye straight above the paper, and write each value before moving on.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would plot the curve yourself from a table of values, so it is never perfectly smooth, and you would hold the ruler against a pin pushed in at P. Here the curve is drawn exactly from its (hidden) equation with a pencil line about 0.4 mm wide, and the ruler turns about P for you. Judging when the ruler is a tangent is still up to your eye.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> Q slides along the curve towards P, so h gets smaller and smaller. The slope of the chord PQ will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">keep getting steeper without any limit</button><button class="opt2" type="button" data-v="b">settle down to one fixed value</button><button class="opt2" type="button" data-v="c">fall to zero, because the rise Δy shrinks to zero</button></div></div>
+    <div class="qq"><p><b>P2.</b> A tangent touches the curve at P. Can the same straight line cut the curve again somewhere else?</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">No — a tangent meets a curve at one point only</button><button class="opt2" type="button" data-v="b">Yes — far from P it can cross the curve again</button></div></div>
+    <p class="note">You will compare these with your own observations at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Graph paper workspace">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="p" role="tab" type="button"><b>Step 1 · Read point P</b><small>Its y-coordinate from the magnifier</small></button>
+   <button class="tab" data-mode="ch" role="tab" type="button"><b>Step 2 · Chords PQ</b><small>Six chords, h = ±1.5, ±1, ±0.5</small></button>
+   <button class="tab" data-mode="tan" role="tab" type="button"><b>Step 3 · Tangent with a ruler</b><small>Three separate placements</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="row2">
+   <div class="panel">
+    <h4><span>Graph sheet</span><span id="sheetTag">Sheet G-?</span></h4>
+    <div class="desk"><svg id="paper" viewBox="0 0 416 534" role="img" aria-label="Graph paper with the curve, point P, chords and ruler"></svg></div>
+    <p class="cap" id="papercap">Drag Q along the curve, or use the buttons on the right.</p>
+   </div>
+   <div class="panel">
+    <h4><span>Magnifier</span><span id="readout" class="mono"></span></h4>
+    <svg id="mag" viewBox="0 0 300 300" aria-label="Magnified view of the graph paper"></svg>
+    <p class="magcap" id="magcap"></p>
+    <div class="sel" id="sel"></div>
+    <div id="nudgeBox"><p class="nlab" id="nlab"></p><div class="nudge" id="nudge"><button type="button" data-i="0"></button><button type="button" data-i="1"></button><button type="button" data-i="2"></button><button type="button" data-i="3"></button></div></div>
+    <div id="pBox" class="rough">
+     <span>y of P <input id="yPin" inputmode="decimal" placeholder="units" aria-label="y-coordinate of P"></span>
+     <button class="btn gold" id="saveP" type="button">Save y of P</button>
+    </div>
+    <div id="chBox" class="rough" hidden><button class="btn gold" id="recCh" type="button">＋ Record this chord</button></div>
+    <div id="tanBox" class="rough" hidden><button class="btn gold" id="recTan" type="button">＋ Record this ruler position</button></div>
+    <div class="tools">
+     <label class="sw"><input type="checkbox" id="labels"> Show readings (helper)</label>
+     <label class="sw off" id="invWrap"><input type="checkbox" id="inv" disabled> Investigate: slide P along the curve</label>
+     <span style="flex:1"></span>
+     <button class="btn ghost" id="newSheet" type="button">↺ New sheet</button>
+    </div>
+    <div class="invread" id="invread" aria-live="polite"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation tables <span class="pill" id="nObs">0 / 9</span></h2>
+  <p class="lead">Point P: x₀ = <b class="mono" id="x0t">?</b>, y<sub>P</sub> = <b class="mono" id="yPt">not read yet</b>. Least count of the graph paper = 0.05 unit (one small square).</p>
+  <h3>Table 1 · Slopes of chords PQ</h3>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>S. No.</th><th>h</th><th>x of Q<br>= x₀ + h</th><th>y of Q<br>(read)</th><th>Δy = y<sub>Q</sub> − y<sub>P</sub></th><th>Slope of PQ<br>= Δy ÷ h</th><th></th></tr></thead>
+   <tbody id="tb1"></tbody>
+  </table></div>
+  <p class="tabhint">⟷ On a phone, swipe the table sideways to see every column.</p>
+  <h3>Table 2 · Gradient of the tangent drawn with a ruler</h3>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Placement</th><th>y at A<br>(x = x₀ − 1)</th><th>y at B<br>(x = x₀ + 1)</th><th>Rise<br>y<sub>B</sub> − y<sub>A</sub></th><th>Gradient m<br>= rise ÷ 2</th><th></th></tr></thead>
+   <tbody id="tb2"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my tables</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card graphs">
+  <h2>Graph</h2>
+  <p class="lead">Plot the slope of each chord against h. The smooth curve through your six points crosses the line h = 0 at the gradient of the tangent: each chord is only an approximation, and the gradient at P is defined by the limit h → 0.</p>
+  <figure><canvas id="g1" width="640" height="480"></canvas><figcaption><b>Slope of chord PQ against h.</b> Blue circles: chords on the right of P (h &gt; 0); light-blue squares: chords on the left (h &lt; 0). Red: where the best-fit curve meets h = 0. Gold dashed: your ruler tangent.</figcaption></figure>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Gradient from the ruler (mean)</small><b id="rT">—</b></div>
+   <div class="rbox"><small>From the chord graph (h → 0)</small><b id="rG">—</b></div>
+   <div class="rbox"><small>Your result with uncertainty</small><b id="rU">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual dy/dx at P</small><b id="rTrue">—</b><span id="rEq"></span></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the curve and dy/dx at P</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">Least count of the graph paper = 0.05 unit. A ruler gradient uses two readings 2 units apart, so its smallest possible uncertainty is (0.05 + 0.05) ÷ 2 = 0.05. The uncertainty shown is half the spread of your three ruler gradients, but never less than 0.05. A good result is one where the actual value lies inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your readings show. These questions use <b>your</b> tables.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To find the gradient of the tangent to a curve y = f(x) at a given point P (a) as the limit of the slopes of chords PQ as Q approaches P, and (b) by drawing the tangent with a ruler, and to compare both with the value of dy/dx at P found by differentiation.</p>
+    <h3>Apparatus</h3>
+    <p>A sheet of graph paper (1 mm squares) with the curve plotted to the scale 2 cm = 1 unit on both axes, a sharp pencil, a 30 cm transparent ruler, a drawing pin (to hold the ruler at P), an eraser and a calculator.</p>
+    <h3>Theory</h3>
+    <p>Let P(x₀, f(x₀)) and Q(x₀ + h, f(x₀ + h)) be two points on the curve. The slope of the chord PQ is</p>
+    <p class="eq">m(h) = [f(x₀ + h) − f(x₀)] ÷ h</p>
+    <p>As Q moves along the curve towards P, h → 0 and the chord turns into the tangent at P. The gradient of the tangent is the limit</p>
+    <p class="eq">m = lim<sub>h→0</sub> [f(x₀ + h) − f(x₀)] ÷ h = f′(x₀) = (dy/dx) at x = x₀</p>
+    <p>Chords with h &gt; 0 give the right-hand limit and chords with h &lt; 0 the left-hand limit. The derivative exists at P only when both approach the same value.</p>
+    <p>For a cubic f(x) = ax³ + bx² + cx + d, expanding gives exactly</p>
+    <p class="eq">m(h) = (3ax₀² + 2bx₀ + c) + (3ax₀ + b)h + ah²</p>
+    <p>so the graph of m(h) against h is a smooth curve whose value at h = 0 is f′(x₀) = 3ax₀² + 2bx₀ + c.</p>
+    <p>The tangent at P is the straight line through P with gradient m, so by the point–slope form of a line (Class 11, Straight Lines) it is y − y₀ = m(x − x₀). Where dy/dx &gt; 0 the function is increasing and where dy/dx &lt; 0 it is decreasing. Where dy/dx = 0 the tangent is horizontal and the point is a <i>stationary point</i>; it is a turning point (a local maximum or minimum) only if dy/dx changes sign there. For example, y = x³ has dy/dx = 0 at x = 0, but dy/dx is positive on both sides, so (0, 0) is not a turning point (it is a point of inflection).</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Check the scale on both axes and work out the value of one small square (0.05 unit).</li>
+     <li>Mark the point P on the curve at x = x₀ and read its y-coordinate, y<sub>P</sub>.</li>
+     <li>Mark points Q on the curve at x = x₀ + h for h = 1.5, 1, 0.5 and h = −0.5, −1, −1.5. Read the y-coordinate of each Q.</li>
+     <li>Draw each chord PQ lightly and work out its slope Δy ÷ h.</li>
+     <li>Pin the ruler at P and turn it until its edge just touches the curve at P without cutting it. Draw the tangent.</li>
+     <li>Read y where the tangent crosses x = x₀ − 1 (point A) and x = x₀ + 1 (point B). The gradient is (y<sub>B</sub> − y<sub>A</sub>) ÷ 2.</li>
+     <li>Lift the ruler and repeat the tangent two more times, so you have three gradients.</li>
+     <li>Plot the slope of PQ against h, draw a smooth curve through the points and read its value at h = 0.</li>
+     <li>Compare both values with dy/dx at x₀ worked out from the equation of the curve.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Use the same scale on both axes and keep the pencil sharp.</li>
+     <li>Mark P and each Q exactly on the pencil line of the curve, on the correct vertical line.</li>
+     <li>Read each value to the nearest small square, with your eye directly above the paper.</li>
+     <li>Take chords on both sides of P, so that both the left-hand and right-hand slopes are seen.</li>
+     <li>Lift the ruler and place it afresh for every repeat of the tangent; do not copy the first line.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Sources of error and limitations</h3>
+    <ul>
+     <li>Each reading can be off by up to one small square (0.05 unit). Dividing by a small h magnifies this: for h = 0.5 the slope can be off by up to 0.2.</li>
+     <li>Judging the tangent by eye: near P, a ruler turned by a degree or two still seems to touch the curve.</li>
+     <li>The pencil line of the curve has a width, so the exact position of a point is uncertain.</li>
+     <li>A curve plotted by hand from a table of values is not perfectly smooth.</li>
+     <li>A short chord is only an approximation to the tangent; the gradient at P is defined by the limit h → 0, not by any one chord.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about this activity. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../notes/class-12/maths/continuity-and-differentiability.html">📘 Continuity and Differentiability notes</a></li>
+   <li><a href="../../../notes/class-12/maths/application-of-derivatives.html">📘 Application of Derivatives notes</a></li>
+   <li><a href="../../../cbse-class-12-maths-mock-papers.html">📄 Class 12 Maths mock papers</a></li>
+   <li><a href="../../../virtual-labs/mathematics/20-integration-area-under-curve-lab.html">🧪 Area under a curve lab</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+/* ───────── the hidden curve: y = ax³ + bx² + cx + d, point P at x = x0 ───────── */
+var CURVES=[[0.25,-1.5,1.5,5.5,1],[-0.2,1.2,-1.2,1.2,3],[-0.3,1.8,-2.1,0.4,3],[0.2,-1.2,0.9,3.9,3],[0.2,-1.2,0.6,5,1],[-0.25,1.5,-1.5,3.5,1],[0.25,-1.5,1.8,2.4,1],[0.3,-1.8,1.8,4.7,3],[0.2,-1.2,0.9,5.4,1],[-0.25,1.5,-1.8,5.1,1],[0.2,-1.2,0.9,2.4,1],[0.25,-1.5,1.8,1.4,1],[-0.2,1.2,-0.9,1.6,1],[-0.2,1.2,-1.2,4.2,3],[0.2,-1.2,0.6,4.5,1],[0.25,-1.5,1.8,1.9,1],[-0.25,1.5,-1.2,1.4,1],[-0.2,1.2,-0.9,0.1,3],[0.2,-1.2,0.9,5.4,3],[0.25,-1.5,1.5,1.5,1],[0.2,-1.2,0.9,5.9,3],[-0.2,1.2,-1.2,1.7,1],[0.2,-1.2,0.9,4.4,1],[0.2,-1.2,0.9,3.9,1],[-0.25,1.5,-1.2,1.9,3],[0.25,-1.5,1.5,3,3],[0.3,-1.8,2.1,3.1,3],[0.25,-1.5,1.5,4.5,1],[-0.25,1.5,-1.5,4,1]]; // every sheet has |f″(x₀)| = 6|a|, so the tangent at P meets the cubic again only at x₀ ± 3 (never at a point Q) and the chord slope a·h·(h − h*) + f′(x₀) is monotonic for |h| ≤ 1.5
+var HS=[-1.5,-1,-0.5,0.5,1,1.5];
+var LC=0.05;              // least count of the graph paper (unit)
+var TOL=0.05+1e-9;        // a reading may be off by one small square
+var GAP=0.005;            // a ruler edge is a tangent only if the curve strays to the wrong side of it by less than this (unit) before crossing back:
+                          // 0.005 unit is a tenth of a small square, hidden inside the 0.02-unit pencil line. For a cubic this allows |m − dy/dx| up to about √(0.01·|f″(x₀)|)
+var KEY='cbse-lab-tangent-l2b';
+var C={};
+function pick(i){var c=CURVES[i];C={i:i,a:c[0],b:c[1],c:c[2],d:c[3],x0:c[4]}}
+function f(x){return ((C.a*x+C.b)*x+C.c)*x+C.d}
+function fp(x){return (3*C.a*x+2*C.b)*x+C.c}
+function fpp(x){return 6*C.a*x+2*C.b}
+function r2(x){return Math.round(x*100)/100}
+function near(x){return Math.round(x/LC)*LC}
+function num(s){if(s==null)return NaN;s=String(s).trim().replace('−','-');if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s))return NaN;return parseFloat(s)}
+function fx(v,d){d=d==null?2:d;var t=(Math.abs(v)<5e-13?0:v).toFixed(d);if(/^-0(\.0*)?$/.test(t))t=t.slice(1);return t.replace('-','−')}
+function trim(v){var t=String(Math.round(v*10000)/10000);return t.replace('-','−')}
+
+var S={ci:0,sheet:0,mode:'p',h:0.5,ang:0,kside:1,tz:'P',moved:true,locked:false,labels:false,yP:null,rows:[],tan:[],revealed:false,
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false,invTried:false,px:1}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.ci!=null&&CURVES[sv.ci]){S.ci=sv.ci;S.sheet=sv.sheet;S.yP=sv.yP;S.rows=sv.rows||[];S.tan=sv.tan||[];S.revealed=!!sv.revealed;if(typeof sv.ang==='number'){S.ang=sv.ang;S.locked=!!sv.locked&&S.tan.length>0;S.moved=!S.locked}if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];S.l2.inv=false;pick(S.ci)}else newSheet(true)}catch(e){newSheet(true)}
+if(C.x0==null)newSheet(true);
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ci:S.ci,sheet:S.sheet,yP:S.yP,rows:S.rows,tan:S.tan,revealed:S.revealed,l2:S.l2,ang:S.ang,locked:!!S.locked}))}catch(e){}}
+function newSheet(silent){var i;do{i=Math.floor(Math.random()*CURVES.length)}while(CURVES.length>1&&i===S.ci&&!silent);
+ S.ci=i;pick(i);S.sheet=100+Math.floor(Math.random()*900);S.yP=null;S.rows=[];S.tan=[];S.revealed=false;S.h=0.5;S.l2.px=C.x0;
+ S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.inv=false;S.l2.invTried=false;liftRuler();save();
+ if(!silent){drawCurve();renderTables()}}
+function liftRuler(){S.locked=false;var t=Math.atan(fp(C.x0))*180/Math.PI,off=(8+Math.random()*9)*(Math.random()<.5?-1:1);S.ang=Math.max(-78,Math.min(78,Math.round((t+off)*10)/10));S.moved=true}
+function rulerM(){return Math.tan(S.ang*Math.PI/180)}
+
+/* ───────── graph paper drawing ───────── */
+var NS='http://www.w3.org/2000/svg',U=60,ML=40,MT=16,XMIN=-1,XMAX=5,YMIN=-1,YMAX=7;
+function X(x){return ML+(x-XMIN)*U}function Y(y){return MT+(YMAX-y)*U}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+var paper=document.getElementById('paper');
+el('defs',{},paper).innerHTML='<clipPath id="pclip"><rect x="'+X(XMIN)+'" y="'+Y(YMAX)+'" width="'+(XMAX-XMIN)*U+'" height="'+(YMAX-YMIN)*U+'"/></clipPath>'+
+ '<linearGradient id="rul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#a9d2f5" stop-opacity=".35"/></linearGradient>';
+el('rect',{x:0,y:0,width:416,height:534,fill:'#fbfaf3'},paper);
+(function grid(){var p1='',p2='',p3='';
+ for(var i=0;i<=120;i++){var x=X(XMIN+i*0.05).toFixed(2),t=i%10===0?3:(i%5===0?2:1);var s='M'+x+' '+Y(YMAX)+'V'+Y(YMIN);if(t===3)p3+=s;else if(t===2)p2+=s;else p1+=s}
+ for(i=0;i<=160;i++){var y=Y(YMIN+i*0.05).toFixed(2);t=i%10===0?3:(i%5===0?2:1);s='M'+X(XMIN)+' '+y+'H'+X(XMAX);if(t===3)p3+=s;else if(t===2)p2+=s;else p1+=s}
+ el('path',{d:p1,stroke:'#cfe6d6','stroke-width':.5,fill:'none'},paper);el('path',{d:p2,stroke:'#a8d3b6','stroke-width':.8,fill:'none'},paper);el('path',{d:p3,stroke:'#6fb58a','stroke-width':1.2,fill:'none'},paper)})();
+el('path',{d:'M'+X(XMIN)+' '+Y(0)+'H'+X(XMAX)+'M'+X(0)+' '+Y(YMIN)+'V'+Y(YMAX),stroke:'#2b2b2b','stroke-width':1.6},paper);
+(function labels(){var g=el('g',{'font-family':'Inter,sans-serif','font-size':17,'font-weight':700,fill:'#2b2b2b'},paper);
+ for(var x=XMIN;x<=XMAX;x++){if(x===0)continue;var t=el('text',{x:X(x),y:Y(0)+19,'text-anchor':'middle'},g);t.textContent=String(x).replace('-','−')}
+ for(var y=YMIN;y<=YMAX;y++){if(y===0)continue;t=el('text',{x:X(0)-6,y:Y(y)+6,'text-anchor':'end'},g);t.textContent=String(y).replace('-','−')}
+ t=el('text',{x:X(0)-6,y:Y(0)+19,'text-anchor':'end'},g);t.textContent='O';
+ t=el('text',{x:X(XMAX)-4,y:Y(0)-6,'text-anchor':'end','font-style':'italic'},g);t.textContent='x';
+ t=el('text',{x:X(0)+8,y:Y(YMAX)+18,'font-style':'italic'},g);t.textContent='y';
+ t=el('text',{x:208,y:528,'text-anchor':'middle','font-size':16,'font-weight':600,fill:'#555'},g);t.textContent='Scale: 2 cm = 1 unit on both axes';})();
+var gClip=el('g',{'clip-path':'url(#pclip)'},paper);
+var curveP=el('path',{fill:'none',stroke:'#3a3a3a','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'},gClip);
+var gOld=el('g',{},gClip),gChord=el('g',{},gClip),gInv=el('g',{},gClip),gRuler=el('g',{},gClip),gPts=el('g',{},paper),gHits=el('g',{},paper);
+function curvePath(x1,x2,step,TX,TY){var d='';for(var x=x1;x<=x2+1e-9;x+=step){d+=(d?'L':'M')+TX(x).toFixed(2)+' '+TY(f(x)).toFixed(2)}return d}
+function drawCurve(){curveP.setAttribute('d',curvePath(XMIN,XMAX,0.02,X,Y))}
+drawCurve();
+function lineAcross(m,x0,y0,TX,TY,xa,xb){return 'M'+TX(xa).toFixed(2)+' '+TY(y0+m*(xa-x0)).toFixed(2)+'L'+TX(xb).toFixed(2)+' '+TY(y0+m*(xb-x0)).toFixed(2)}
+function pencilCross(g,x,y,col,lab,dx,dy){el('circle',{cx:x,cy:y,r:5,fill:'none',stroke:col,'stroke-width':2},g);
+ if(lab){var t=el('text',{x:x+(dx||9),y:y+(dy||-8),'font-family':'Inter,sans-serif','font-size':18,'font-weight':800,fill:col},g);t.textContent=lab}}
+// draggable handles
+function handle(name,label){var g=el('g',{class:'hit',tabindex:0,role:'slider','aria-label':label},gHits);
+ el('circle',{r:28,fill:'#000','fill-opacity':0.001},g);el('circle',{class:'ring',r:14,fill:'none',stroke:'#c9a227','stroke-width':2,'stroke-dasharray':'4 3',opacity:.85},g);return g}
+var hQ=handle('Q','Point Q on the curve: use left and right arrow keys'),hK=handle('K','Ruler: turn it with the arrow keys'),hI=handle('I','Investigate point: move it with the arrow keys');
+
+/* ───────── render ───────── */
+function render(){
+ var x0=C.x0,y0=f(x0);gChord.innerHTML='';gOld.innerHTML='';gRuler.innerHTML='';gPts.innerHTML='';gInv.innerHTML='';
+ document.getElementById('sheetTag').textContent='Sheet G-'+S.sheet;
+ // recorded chords, faint
+ if(S.mode==='ch')S.rows.forEach(function(r){var m=(f(x0+r.h)-y0)/r.h;el('path',{d:lineAcross(m,x0,y0,X,Y,XMIN,XMAX),stroke:'#2f6fb8','stroke-width':1,opacity:.28},gOld)});
+ var showQ=S.mode==='ch';
+ if(showQ){var xq=x0+S.h,yq=f(xq),m=(yq-y0)/S.h;
+  el('path',{d:lineAcross(m,x0,y0,X,Y,XMIN,XMAX),stroke:'#2f6fb8','stroke-width':1.8},gChord);
+  el('path',{d:'M'+X(xq)+' '+Y(YMIN)+'V'+Y(YMAX),stroke:'#2f6fb8','stroke-width':1,'stroke-dasharray':'3 4',opacity:.6},gChord);
+  pencilCross(gPts,X(xq),Y(yq),'#2f6fb8','Q',S.h>0?9:-24,S.h>0?-8:-8);
+  hQ.setAttribute('transform','translate('+X(xq).toFixed(1)+','+Y(yq).toFixed(1)+')')}
+ hQ.style.display=showQ?'':'none';
+ var showR=S.mode==='tan';
+ if(showR){var mr=rulerM(),th=-S.ang;
+  var g=el('g',{transform:'translate('+X(x0).toFixed(2)+','+Y(y0).toFixed(2)+') rotate('+th+')'},gRuler);
+  el('rect',{x:-9*U,y:0,width:18*U,height:30,fill:'url(#rul)',stroke:'#6aa6d8','stroke-width':1},g);
+  var tk='';for(var i=-180;i<=180;i++){tk+="M"+(i*U/20).toFixed(1)+" 0v"+(i%20===0?12:(i%10===0?9:5))}
+  el('path',{d:tk,stroke:'#2a5d8f','stroke-width':.7},g);
+  el('line',{x1:-9*U,y1:0,x2:9*U,y2:0,stroke:'#1d4f86','stroke-width':1.4},g);
+  [-1,1].forEach(function(s){var xa=x0+s,ya=y0+mr*s;el('path',{d:'M'+X(xa)+' '+(Y(ya)-9)+'v18',stroke:'#1d4f86','stroke-width':2},gRuler);
+   var t=el('text',{x:X(xa)+(s<0?-20:6),y:Y(ya)+(mr*s>0?22:-10),'font-family':'Inter,sans-serif','font-size':17,'font-weight':800,fill:'#1d4f86'},gRuler);t.textContent=s<0?'A':'B'});
+  el('circle',{cx:X(x0),cy:Y(y0),r:4,fill:'#c9a227',stroke:'#5c4600'},gRuler);
+  var kp=knobAt(X(x0),Y(y0),S.ang,S.kside),kx=kp.x,ky=kp.y;
+  hK.setAttribute('transform','translate('+kx.toFixed(1)+','+ky.toFixed(1)+')');
+  el('circle',{cx:kx,cy:ky,r:9,fill:'#e8cc6a',stroke:'#5c4600','stroke-width':1.5},gPts)}
+ hK.style.display=showR?'':'none';
+ pencilCross(gPts,X(x0),Y(y0),'#b3261e','P',-26,22);
+ // investigate: P* with the tangent from the same curve
+ var inv=S.l2.inv;hI.style.display=inv?'':'none';
+ if(inv){var xs=S.l2.px,ys=f(xs),ms=fp(xs);el('path',{d:lineAcross(ms,xs,ys,X,Y,xs-2.2,xs+2.2),stroke:'#e07b00','stroke-width':2,'stroke-dasharray':'8 5'},gInv);
+  pencilCross(gPts,X(xs),Y(ys),'#e07b00','P*',8,22);hI.setAttribute('transform','translate('+X(xs).toFixed(1)+','+Y(ys).toFixed(1)+')');
+  var word=Math.abs(ms)<0.08?'nearly zero — the tangent is almost horizontal →':(ms>0?'positive — the curve is rising ↗':'negative — the curve is falling ↘');
+  document.getElementById('invread').textContent='Investigate · P* at x = '+fx(xs,2)+': gradient '+word}
+ else document.getElementById('invread').textContent='';
+ drawMag();paintSel();
+}
+
+/* the gold knob sits on the ruler, on the preferred side of P, at the largest distance (2.6 to 1.2 units) that keeps the knob
+   and its whole touch circle on the graph sheet; if that side has no room it goes to the other side of P */
+function knobAt(px,py,ang,pref){var c=Math.cos(ang*Math.PI/180),s=Math.sin(ang*Math.PI/180),fall=null,sides=[pref,-pref];
+ for(var si=0;si<2;si++){var k=sides[si];for(var d=2.6;d>=1.19;d-=0.1){var kx=px+k*d*U*c,ky=py-k*d*U*s;
+  if(kx>=X(XMIN)+14&&kx<=X(XMAX)-14&&ky>=Y(YMAX)+14&&ky<=Y(YMIN)-14){var r={x:kx,y:ky,side:k,d:d};if(Math.abs(d*c-1)>0.3)return r;if(!fall)fall=r}}}
+ return fall||{x:px+pref*1.2*U*c,y:py-pref*1.2*U*s,side:pref,d:1.2}}
+
+/* ───────── magnifier ───────── */
+var mag=document.getElementById('mag');
+el('defs',{},mag).innerHTML='<clipPath id="mclip"><circle cx="150" cy="150" r="150"/></clipPath><radialGradient id="vig" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>';
+var magG=el('g',{'clip-path':'url(#mclip)'},mag);
+function magTarget(){var x0=C.x0,y0=f(x0);
+ if(S.mode==='p')return {x:x0,y:y0,lab:'P',what:'y of P at x = '+fx(x0,1)};
+ if(S.mode==='ch'){var xq=x0+S.h;return {x:xq,y:f(xq),lab:'Q',what:'y of Q at x = '+fx(xq,1)}}
+ if(S.tz==='P')return {x:x0,y:y0,zoomP:true,lab:'P',what:'Does the ruler edge touch the curve at P?'};
+ var s=S.tz==='A'?-1:1,xr=x0+s;return {x:xr,y:y0+rulerM()*s,lab:S.tz,ruler:true,what:'y where the ruler edge crosses x = '+fx(xr,1)+' (point '+S.tz+')'}}
+function drawMag(){var t=magTarget(),K,wx0,wy0,W=300;magG.innerHTML='';
+ if(t.zoomP){K=250;wx0=t.x-0.6;wy0=t.y-0.6}else{K=300;wx0=t.x-0.5;wy0=Math.floor(t.y*2)/2-0.25}
+ var MX=function(x){return (x-wx0)*K},MY=function(y){return W-(y-wy0)*K};
+ el('rect',{x:0,y:0,width:W,height:W,fill:'#fbfaf3'},magG);
+ var p1='',p2='',p3='',i0=Math.ceil(wx0/LC-1e-9),i1=Math.floor((wx0+W/K)/LC+1e-9);
+ for(var i=i0;i<=i1;i++){var x=MX(i*LC).toFixed(2),s='M'+x+' 0V'+W;if(i%10===0)p3+=s;else if(i%5===0)p2+=s;else p1+=s}
+ var j0=Math.ceil(wy0/LC-1e-9),j1=Math.floor((wy0+W/K)/LC+1e-9);
+ for(var j=j0;j<=j1;j++){var y=MY(j*LC).toFixed(2);s='M0 '+y+'H'+W;if(j%10===0)p3+=s;else if(j%5===0)p2+=s;else p1+=s}
+ el('path',{d:p1,stroke:'#b9dcc4','stroke-width':1,fill:'none'},magG);el('path',{d:p2,stroke:'#8cc6a0','stroke-width':1.6,fill:'none'},magG);el('path',{d:p3,stroke:'#4f9c6c','stroke-width':2.4,fill:'none'},magG);
+ if(0>=wx0&&0<=wx0+W/K)el('path',{d:'M'+MX(0)+' 0V'+W,stroke:'#222','stroke-width':3},magG);
+ if(0>=wy0&&0<=wy0+W/K)el('path',{d:'M0 '+MY(0)+'H'+W,stroke:'#222','stroke-width':3},magG);
+ // ruler (translucent body + edge) or chord
+ if(S.mode==='tan'){var m=rulerM(),x0=C.x0,y0=f(x0),xa=wx0-0.5,xb=wx0+W/K+0.5,ya=y0+m*(xa-x0),yb=y0+m*(xb-x0);
+  var nrm=30/K*Math.sqrt(1+m*m),side=Math.cos(S.ang*Math.PI/180)>0?-1:1; // body lies below the edge on the paper
+  el('path',{d:'M'+MX(xa)+' '+MY(ya)+'L'+MX(xb)+' '+MY(yb)+'L'+MX(xb)+' '+MY(yb-1.2)+'L'+MX(xa)+' '+MY(ya-1.2)+'Z',fill:'#a9d2f5','fill-opacity':.33},magG);
+  el('path',{d:'M'+MX(xa)+' '+MY(ya)+'L'+MX(xb)+' '+MY(yb),stroke:'#1d4f86','stroke-width':2.4},magG)}
+ if(S.mode==='ch'){var x0c=C.x0,y0c=f(x0c),mc=(f(x0c+S.h)-y0c)/S.h;el('path',{d:lineAcross(mc,x0c,y0c,MX,MY,wx0-0.5,wx0+1.5),stroke:'#2f6fb8','stroke-width':2.2,opacity:.8},magG)}
+ // curve: graphite line about 0.4 mm wide
+ el('path',{d:curvePath(wx0-0.05,wx0+W/K+0.05,0.004,MX,MY),fill:'none',stroke:'#3c3c3c','stroke-width':(0.02*K).toFixed(1),'stroke-linecap':'round',opacity:.82},magG);
+ if(!t.zoomP){var col=t.lab==='Q'?'#2f6fb8':(t.ruler?'#1d4f86':'#b3261e');el('circle',{cx:MX(t.x),cy:MY(t.y),r:13,fill:'none',stroke:col,'stroke-width':2.5},magG);
+  var tl=el('text',{x:MX(t.x)+18,y:MY(t.y)-16,'font-family':'Inter,sans-serif','font-size':20,'font-weight':800,fill:col},magG);tl.textContent=t.lab}
+ else el('circle',{cx:MX(t.x),cy:MY(t.y),r:5,fill:'#c9a227',stroke:'#5c4600'},magG);
+ // numbers on bold lines
+ var lg=el('g',{'font-family':'Inter,sans-serif','font-size':17,'font-weight':800,fill:'#1f5a36'},magG);
+ for(i=i0;i<=i1;i++)if(i%10===0&&MX(i*LC)>40&&MX(i*LC)<240){var vx=i*LC;var tx=el('text',{x:MX(vx)+4,y:W-40,'paint-order':'stroke',stroke:'#fbfaf3','stroke-width':4},lg);tx.textContent='x='+fx(vx,1)}
+ for(j=j0;j<=j1;j++)if(j%10===0&&MY(j*LC)>50&&MY(j*LC)<262){var vy=j*LC;var ty=el('text',{x:44,y:MY(vy)-5,'paint-order':'stroke',stroke:'#fbfaf3','stroke-width':4},lg);ty.textContent='y='+fx(vy,1)}
+ el('rect',{x:0,y:0,width:W,height:W,fill:'url(#vig)'},magG);
+ document.getElementById('magcap').textContent=t.what+(t.zoomP?' — 5 small squares = 0.25 unit':' — 1 small square = 0.05 unit');
+ var ro=document.getElementById('readout');
+ if(S.labels&&!t.zoomP)ro.textContent='≈ '+fx(near(t.y),2);else ro.textContent='';
+}
+
+/* ───────── interaction ───────── */
+var msgEl=document.getElementById('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+function paintSel(){var box=document.getElementById('sel'),h='';
+ if(S.mode==='ch')h=HS.map(function(v){var done=S.rows.some(function(r){return r.h===v});return '<button type="button" class="chip'+(S.h===v?' on':'')+(done?' done':'')+'" data-h="'+v+'" aria-pressed="'+(S.h===v)+'">h = '+fx(v,1)+'</button>'}).join('');
+ if(S.mode==='tan')h=[['P','At P: touching?'],['A','Point A'],['B','Point B']].map(function(o){return '<button type="button" class="chip'+(S.tz===o[0]?' on':'')+'" data-z="'+o[0]+'" aria-pressed="'+(S.tz===o[0])+'">'+o[1]+'</button>'}).join('');
+ if(box.dataset.k!==h){box.innerHTML=h;box.dataset.k=h}
+ var nb=document.getElementById('nudgeBox'),labs=null;
+ if(S.l2.inv){labs=['−0.5','−0.05','+0.05','+0.5'];document.getElementById('nlab').textContent='Move P* along the curve (x):'}
+ else if(S.mode==='tan'){labs=['↻ −1°','−0.1°','+0.1°','↺ +1°'];document.getElementById('nlab').textContent=S.locked?'Ruler held at '+fx(S.ang,1)+'° (recorded) — read A and B, then lift it to turn again:':'Turn the ruler about P (now '+fx(S.ang,1)+'° to the x-axis):'}
+ nb.hidden=!labs;if(labs)document.querySelectorAll('#nudge button').forEach(function(b,i){b.textContent=labs[i]})}
+document.getElementById('sel').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;
+ if(b.dataset.h!=null){S.h=parseFloat(b.dataset.h)}if(b.dataset.z){S.tz=b.dataset.z}render()});
+var NUD=[-1,-0.1,0.1,1],NUDX=[-0.5,-0.05,0.05,0.5];
+document.querySelectorAll('#nudge button').forEach(function(b,i){b.onclick=function(){if(S.l2.inv){moveInv(S.l2.px+NUDX[i])}else if(S.mode==='tan')turn(S.ang+NUD[i])}});
+function turn(a){if(S.locked){say('The ruler is held in the recorded position '+S.tan.length+' so that A and B can be read on that exact line. Read A and B into Table 2, then press “↥ Lift the ruler” to turn it again.','bad');return}
+ S.ang=Math.max(-78,Math.min(78,Math.round(a*10)/10));S.moved=true;render()}
+function moveInv(x){S.l2.px=Math.max(-0.95,Math.min(4.95,Math.round(x/0.05)*0.05));if(!S.l2.invTried){S.l2.invTried=true;renderExplain()}save();render()}
+function svgPt(e){var pt=paper.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(paper.getScreenCTM().inverse())}
+function dragger(g,onmove){var on=false;
+ g.addEventListener('pointerdown',function(e){on=true;g.classList.add('drag');g.setPointerCapture(e.pointerId);e.preventDefault()});
+ g.addEventListener('pointermove',function(e){if(on)onmove(svgPt(e))});
+ ['pointerup','pointercancel'].forEach(function(t){g.addEventListener(t,function(){on=false;g.classList.remove('drag')})})}
+dragger(hQ,function(p){var x=(p.x-ML)/U+XMIN,h=x-C.x0,best=HS[0];HS.forEach(function(v){if(Math.abs(v-h)<Math.abs(best-h))best=v});if(best!==S.h){S.h=best;render()}});
+dragger(hK,function(p){var dx=(p.x-X(C.x0))/U,dy=(Y(f(C.x0))-p.y)/U;if(Math.abs(dx)<0.15)return;S.kside=dx>0?1:-1;turn(Math.atan(dy/dx)*180/Math.PI)});
+dragger(hI,function(p){moveInv((p.x-ML)/U+XMIN)});
+hQ.addEventListener('keydown',function(e){var i=HS.indexOf(S.h);if(e.key==='ArrowLeft'||e.key==='ArrowDown'){S.h=HS[Math.max(0,i-1)];render();e.preventDefault()}if(e.key==='ArrowRight'||e.key==='ArrowUp'){S.h=HS[Math.min(HS.length-1,i+1)];render();e.preventDefault()}});
+hK.addEventListener('keydown',function(e){var d=e.shiftKey?1:0.1;if(e.key==='ArrowUp'||e.key==='ArrowLeft'){turn(S.ang+d);e.preventDefault()}if(e.key==='ArrowDown'||e.key==='ArrowRight'){turn(S.ang-d);e.preventDefault()}});
+hI.addEventListener('keydown',function(e){var d=e.shiftKey?0.5:0.05;if(e.key==='ArrowLeft'||e.key==='ArrowDown'){moveInv(S.l2.px-d);e.preventDefault()}if(e.key==='ArrowRight'||e.key==='ArrowUp'){moveInv(S.l2.px+d);e.preventDefault()}});
+document.getElementById('labels').onchange=function(){S.labels=this.checked;render()};
+document.getElementById('inv').onchange=function(){S.l2.inv=this.checked;if(this.checked){if(S.l2.px==null)S.l2.px=C.x0;say('Investigate: P* (orange) and its tangent come from the same curve. Slide P* along the curve and watch the sign of the gradient. Find where the tangent is horizontal.','ok')}save();render()};
+document.getElementById('newSheet').onclick=function(){if((S.rows.length||S.tan.length||S.yP!=null)&&!confirmInline(this))return;newSheet();setMode('p');say('A new graph sheet with a different curve is on the desk. Start again from Step 1.','ok')};
+function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New sheet';return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to clear readings';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New sheet'},3500);return false}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+ document.getElementById('pBox').hidden=m!=='p';document.getElementById('chBox').hidden=m!=='ch';document.getElementById('tanBox').hidden=m!=='tan';
+ var x0=fx(C.x0,1);
+ document.getElementById('task').innerHTML=m==='p'
+  ?'<b>Step 1.</b> P is the point on the curve where x = <b>'+x0+'</b>. In the magnifier, count small squares up from the nearest bold line to the centre of the pencil line, then type y of P (to 2 decimal places) and save it.'
+  :m==='ch'?'<b>Step 2.</b> Choose h (or drag Q along the curve). For each of the six values of h, press <b>Record this chord</b> and type the y of Q that you read in the magnifier into Table 1. Watch the chord turn as Q comes closer to P.'
+  :'<b>Step 3.</b> The ruler is pinned at P. Turn it (drag the gold knob or use the buttons) until, in the magnifier “At P”, its edge just touches the curve without cutting it. Record the position, then read y at <b>A</b> (x = '+fx(C.x0-1,1)+') and <b>B</b> (x = '+fx(C.x0+1,1)+') into Table 2. Do this three times.';
+ document.getElementById('papercap').textContent=m==='ch'?'Drag Q along the curve, or pick h on the right.':m==='tan'?'Drag the gold knob to turn the ruler about P.':'P is marked in red. Read it in the magnifier.';
+ say('');render()}
+
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function needB4(){if(b4count()<5){say('First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');document.getElementById('before').scrollIntoView({behavior:'smooth',block:'start'});return true}return false}
+document.getElementById('saveP').onclick=function(){if(needB4())return;
+ var v=num(document.getElementById('yPin').value);
+ if(isNaN(v)){say('Type the y-coordinate of P as a number, for example 3.45.','bad');return}
+ var t=f(C.x0);if(Math.abs(v-t)>TOL){S.l2.missP=(S.l2.missP||0)+1;save();say('Not quite. Re-read P in the magnifier: find the bold line just below the point, then count the small squares (0.05 each) up to the middle of the pencil line.','bad');return}
+ S.yP=v;save();renderTables();say('✓ y of P = '+fx(v,2)+' saved. Now go to Step 2 and take the chords.','ok')};
+document.getElementById('recCh').onclick=function(){if(needB4())return;
+ if(S.yP==null){say('First read and save the y-coordinate of P in Step 1 — every chord starts at P.','bad');return}
+ if(S.rows.some(function(r){return r.h===S.h})){say('The chord for h = '+fx(S.h,1)+' is already in Table 1. Choose another h, or delete that row to take it again.','bad');return}
+ S.rows.push({h:S.h,t:f(C.x0+S.h),y:''});S.rows.sort(function(a,b){return a.h-b.h});save();renderTables();
+ say('Chord h = '+fx(S.h,1)+' recorded. The magnifier still shows this Q (x = '+fx(C.x0+S.h,1)+'): read its y and type it into Table 1.'+(S.rows.length<6?' Then choose the next h yourself.':' All six chords are recorded.'),'ok');
+ var inp=document.querySelector('#tb1 input[data-h="'+S.h+'"]');if(inp)inp.focus({preventScroll:true});
+ render()};
+document.getElementById('recTan').onclick=function(){if(needB4())return;
+ if(S.yP==null){say('First read and save the y-coordinate of P in Step 1.','bad');return}
+ if(S.locked||!S.moved){say('Lift the ruler and place it again before recording another tangent — each repeat must be a fresh placement.','bad');return}
+ if(S.tan.length>=5){say('Five placements are plenty. Delete one to add another.','bad');return}
+ var m=rulerM();S.tan.push({m:m,ang:S.ang,tA:f(C.x0)-m,tB:f(C.x0)+m,a:'',b:''});S.moved=false;S.locked=true;save();renderTables();
+ say('Ruler position '+S.tan.length+' recorded. The ruler is now held still. Read y at A and at B in the magnifier (tap “Point A”, “Point B”) and type them into Table 2. Then press “↥ Lift the ruler” for the next placement.','ok');
+ S.tz='A';render();liftButton()};
+function liftButton(){var btn=document.getElementById('liftBtn');if(!btn){btn=document.createElement('button');btn.id='liftBtn';btn.type='button';btn.className='btn ghost';btn.textContent='↥ Lift the ruler';document.getElementById('tanBox').appendChild(btn);btn.onclick=function(){liftRuler();save();S.tz='P';render();say('The ruler is lifted and placed at a new angle. Turn it to touch the curve at P again.','ok')}}}
+
+/* ───────── tables ───────── */
+var tb1=document.getElementById('tb1'),tb2=document.getElementById('tb2');
+function chordCalc(r){var y=num(r.y);if(isNaN(y)||S.yP==null)return null;var dy=y-S.yP;return {dy:dy,m:dy/r.h}}
+function tanCalc(r){var a=num(r.a),b=num(r.b);if(isNaN(a)||isNaN(b))return null;return {rise:b-a,m:(b-a)/2}}
+function renderTables(){
+ document.getElementById('x0t').textContent=fx(C.x0,1);
+ document.getElementById('yPt').textContent=S.yP==null?'not read yet':fx(S.yP,2);
+ document.getElementById('nObs').textContent=Math.min(9,(S.yP!=null?0:0)+S.rows.length+S.tan.length)+' / 9';
+ if(!S.rows.length)tb1.innerHTML='<tr><td colspan="7" class="note" style="padding:16px">No chords yet. In Step 2, choose h and press “Record this chord”.</td></tr>';
+ else{tb1.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="n">'+fx(r.h,1)+'</td><td class="n">'+fx(C.x0+r.h,1)+'</td><td><input data-h="'+r.h+'" value="'+r.y+'" inputmode="decimal" aria-label="y of Q for h = '+r.h+'"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete this row">✕</button></td>';
+  var inp=tr.querySelector('input');inp.onfocus=function(){if(S.mode==='ch'&&S.h!==r.h){S.h=r.h;render()}};inp.oninput=function(){r.y=inp.value.trim();inp.classList.remove('bad','good');fill1(tr,r);save();drawGraph();renderResult()};
+  tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTables();render()};fill1(tr,r);tb1.appendChild(tr)})}
+ if(!S.tan.length)tb2.innerHTML='<tr><td colspan="6" class="note" style="padding:16px">No tangents yet. In Step 3, turn the ruler to touch the curve at P and press “Record this ruler position”.</td></tr>';
+ else{tb2.innerHTML='';S.tan.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td><input data-k="a" value="'+r.a+'" inputmode="decimal" aria-label="y at A, placement '+(i+1)+'"></td><td><input data-k="b" value="'+r.b+'" inputmode="decimal" aria-label="y at B, placement '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete this row">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill2(tr,r);save();drawGraph();renderResult()}});
+  tr.querySelector('.del').onclick=function(){var last=i===S.tan.length-1;S.tan.splice(i,1);if(last&&S.locked){S.locked=false;S.moved=true}save();renderTables();render()};fill2(tr,r);tb2.appendChild(tr)})}
+ drawGraph();renderResult()}
+function fill1(tr,r){var c=chordCalc(r),td=tr.querySelectorAll('td.n');td[2].textContent=c?fx(c.dy,2):'–';td[3].textContent=c?fx(c.m,3):'–'}
+function fill2(tr,r){var c=tanCalc(r),td=tr.querySelectorAll('td.n');td[0].textContent=c?fx(c.rise,2):'–';td[1].textContent=c?fx(c.m,3):'–'}
+function chordOK(r){var y=num(r.y);return !isNaN(y)&&Math.abs(y-r.t)<=TOL}
+function tanRead(r){var a=num(r.a),b=num(r.b);return [!isNaN(a)&&Math.abs(a-r.tA)<=TOL,!isNaN(b)&&Math.abs(b-r.tB)<=TOL]}
+function tanFit(m){ // second crossing of the ruler line y = y0 + m t with the curve, t = x − x0: a t² + (f″/2) t + (f′ − m) = 0
+ var x0=C.x0,d=fp(x0)-m,k=fpp(x0)/2,a=C.a;if(Math.abs(d)<1e-12)return {ok:true,x:null,gap:0};
+ var D=k*k-4*a*d;if(D<0)return {ok:false,x:null,gap:Infinity};
+ var t=-2*d/(k+(k>=0?1:-1)*Math.sqrt(D)),gap=0; // the root nearer to 0
+ for(var i=1;i<40;i++){var s=t*i/40,g=Math.abs(d*s+k*s*s+a*s*s*s);if(g>gap)gap=g}
+ return {ok:gap<=GAP,x:x0+t,gap:gap}}
+function tanTouch(r){return tanFit(r.m).ok}
+function goodChords(){if(S.yP==null)return [];return S.rows.filter(chordOK).map(function(r){return {h:r.h,m:chordCalc(r).m}})}
+function goodTans(){return S.tan.filter(function(r){var k=tanRead(r);return k[0]&&k[1]&&tanTouch(r)}).map(function(r){return tanCalc(r).m})}
+function complete(){return S.yP!=null&&goodChords().length>=6&&goodTans().length>=3}
+function crossAt(r){ // where a non-tangent ruler line cuts the curve again near P
+ var x0=C.x0,y0=f(x0),best=null;for(var x=x0-1.5;x<=x0+1.5;x+=0.005){if(Math.abs(x-x0)<0.02)continue;var g1=f(x)-(y0+r.m*(x-x0)),g2=f(x+0.005)-(y0+r.m*(x+0.005-x0));if(g1*g2<=0&&(best==null||Math.abs(x-x0)<Math.abs(best-x0)))best=x}return best}
+document.getElementById('check').onclick=function(){
+ var fb=[];if(S.yP==null&&!S.rows.length&&!S.tan.length){showFb(['Start with Step 1: read and save the y-coordinate of P.']);return}
+ if(S.yP==null)fb.push('Step 1 is not done: read and save y of P first.');
+ var rows1=tb1.querySelectorAll('tr');
+ S.rows.forEach(function(r,i){var tr=rows1[i],inp=tr&&tr.querySelector('input');if(!inp)return;var y=num(r.y),ok=chordOK(r);inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);tr.classList.toggle('flag',!ok);
+  if(!ok)fb.push('Table 1, h = '+fx(r.h,1)+': '+(isNaN(y)?'type the y of Q as a number.':'re-read Q at x = '+fx(C.x0+r.h,1)+' — your value is '+(Math.abs(y-r.t)<0.3?'one or more small squares out':'far from the curve')+'. Count from the bold line just below Q.'))});
+ var miss=HS.filter(function(v){return !S.rows.some(function(r){return r.h===v})});
+ if(miss.length)fb.push('Chords still to take: h = '+miss.map(function(v){return fx(v,1)}).join(', ')+'.');
+ var rows2=tb2.querySelectorAll('tr');
+ S.tan.forEach(function(r,i){var tr=rows2[i];if(!tr)return;var k=tanRead(r),ins=tr.querySelectorAll('input'),msgs=[];
+  [0,1].forEach(function(j){ins[j].classList.toggle('bad',!k[j]);ins[j].classList.toggle('good',k[j]);if(!k[j])msgs.push('re-read '+(j?'B':'A')+' where the ruler edge crosses x = '+fx(C.x0+(j?1:-1),1))});
+  if(!tanTouch(r)){var tf=tanFit(r.m),cx=tf.x!=null&&Math.abs(tf.x-C.x0)<=1.5?tf.x:crossAt(r);msgs.push('this ruler position was not a tangent: in the zoom “At P” its edge crosses the curve at P and cuts it again'+(cx!=null?' at about x = '+fx(cx,2):'')+', so it was a chord through P. It was turned too far '+(r.m>fp(C.x0)?'anticlockwise (its gradient was too large)':'clockwise (its gradient was too small)')+'. Lift the ruler, place it again and record a new row')}
+  tr.classList.toggle('flag',msgs.length>0);if(msgs.length)fb.push('Table 2, placement '+(i+1)+': '+msgs.join('; ')+'.')});
+ var gt=goodTans().length;if(gt<3)fb.push('You need three accepted tangent placements (now '+gt+').');
+ if(!fb.length)fb.push('✓ Every reading is correct, and in every ruler position the edge touched the curve at P within the width of the pencil line. Judging a tangent by eye can still leave a small error: your ± range and “Reveal” will show how small. See your graph and result below.');
+ showFb(fb);renderResult()};
+function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+
+/* ───────── graph: slope of chord against h ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||640),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function nice(span){var e=Math.pow(10,Math.floor(Math.log10(span/5))),st=[1,2,2.5,5,10];for(var i=0;i<st.length;i++)if(span/(st[i]*e)<=7)return st[i]*e;return span/5}
+function fitQuad(pts){ // least squares m = A + B h + C h²
+ var s=[0,0,0,0,0],t=[0,0,0];pts.forEach(function(p){var h=p.h,hp=1;for(var k=0;k<5;k++){s[k]+=hp;if(k<3)t[k]+=p.m*hp;hp*=h}});
+ var M=[[s[0],s[1],s[2],t[0]],[s[1],s[2],s[3],t[1]],[s[2],s[3],s[4],t[2]]];
+ for(var i=0;i<3;i++){var piv=i;for(var r=i+1;r<3;r++)if(Math.abs(M[r][i])>Math.abs(M[piv][i]))piv=r;var tmp=M[i];M[i]=M[piv];M[piv]=tmp;
+  for(r=0;r<3;r++)if(r!==i){var q=M[r][i]/M[i][i];for(var c=i;c<4;c++)M[r][c]-=q*M[i][c]}}
+ return {A:M[0][3]/M[0][0],B:M[1][3]/M[1][1],C:M[2][3]/M[2][2]}}
+var FIT=null;
+function drawGraph(){var g=canvas('g1'),x=g.x,pts=goodChords();FIT=null;x.clearRect(0,0,g.w,g.h);
+ var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ if(pts.length<6){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs all six correct chords ('+pts.length+' so far)',g.w/2,g.h/2);return}
+ FIT=fitQuad(pts);var tm=goodTans(),tmean=tm.length?tm.reduce(function(a,b){return a+b},0)/tm.length:null;
+ var ys=pts.map(function(p){return p.m}).concat([FIT.A]);if(tmean!=null)ys.push(tmean);
+ var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),pad=(hi-lo)*.15+0.1;lo-=pad;hi+=pad;var st=nice(hi-lo);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ var L=58,B=44,R=16,T=16,W=g.w-L-R,H=g.h-T-B,hx0=-2,hx1=2;
+ function P(h,m){return [L+(h-hx0)/(hx1-hx0)*W,T+H-(m-lo)/(hi-lo)*H]}
+ x.font='12px Inter, sans-serif';x.lineWidth=1;
+ for(var h=hx0;h<=hx1+1e-9;h+=0.5){var a=P(h,lo);x.strokeStyle=bd;x.beginPath();x.moveTo(a[0],T);x.lineTo(a[0],T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(fx(h,1),a[0],T+H+16)}
+ for(var v=lo;v<=hi+1e-9;v+=st){a=P(hx0,v);x.strokeStyle=bd;x.beginPath();x.moveTo(L,a[1]);x.lineTo(L+W,a[1]);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(fx(v,st<0.1?2:1),L-6,a[1]+4)}
+ x.strokeStyle=txt;x.lineWidth=1.6;a=P(0,lo);var b=P(0,hi);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+ x.beginPath();x.moveTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=txt;x.font='600 13px Inter, sans-serif';x.textAlign='center';x.fillText('h (x of Q − x of P)',L+W/2,g.h-8);
+ x.save();x.translate(15,T+H/2);x.rotate(-Math.PI/2);x.fillText('slope of chord PQ',0,0);x.restore();
+ if(tmean!=null){var t1=P(hx0,tmean),t2=P(hx1,tmean);x.strokeStyle=css('--gold')||'#c9a227';x.setLineDash([7,5]);x.lineWidth=1.6;x.beginPath();x.moveTo(t1[0],t1[1]);x.lineTo(t2[0],t2[1]);x.stroke();x.setLineDash([]);
+}
+ x.strokeStyle='#3b6fb8';x.lineWidth=2;x.beginPath();for(h=-1.7;h<=1.7001;h+=0.02){var q=P(h,FIT.A+FIT.B*h+FIT.C*h*h);if(h<-1.69)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1])}x.stroke();
+ pts.forEach(function(p){var q=P(p.h,p.m);x.fillStyle=p.h>0?'#2f6fb8':'#7aa7e0';x.strokeStyle='#0f2347';x.lineWidth=1;x.beginPath();if(p.h>0)x.arc(q[0],q[1],5,0,7);else x.rect(q[0]-4.5,q[1]-4.5,9,9);x.fill();x.stroke()});
+ var k=P(0,FIT.A);x.fillStyle='#c0392b';x.beginPath();x.arc(k[0],k[1],6,0,7);x.fill();
+ x.font='700 13px Inter, sans-serif';x.textAlign='left';x.fillStyle='#c0392b';var ry=k[1]+(FIT.B>0?18:-10);x.fillText('h → 0: m ≈ '+fx(FIT.A,2),k[0]+10,ry);
+ if(tmean!=null){ // ruler label: first spot along the gold line that is clear of every point, the fit curve and the red label
+  var obs=[[k[0]-8,k[1]-8,k[0]+8,k[1]+8],[k[0]+8,ry-14,k[0]+12+x.measureText('h → 0: m ≈ '+fx(FIT.A,2)).width,ry+4]];
+  pts.forEach(function(p){var q=P(p.h,p.m);obs.push([q[0]-8,q[1]-8,q[0]+8,q[1]+8])});
+  for(h=-2;h<=2.0001;h+=0.04){q=P(h,FIT.A+FIT.B*h+FIT.C*h*h);obs.push([q[0]-2,q[1]-2,q[0]+2,q[1]+2])}
+  x.font='600 12px Inter, sans-serif';var lab='ruler: '+fx(tmean,2),lw=x.measureText(lab).width,ty=P(0,tmean)[1],spot=null;
+  var xs=[L+W-lw-4,L+4,L+W*0.62,L+W*0.28,L+W*0.75-lw/2];
+  for(var ci=0;ci<xs.length*2&&!spot;ci++){var bx=xs[ci>>1],by=ci&1?ty+16:ty-6,box=[bx-2,by-12,bx+lw+2,by+3];
+   if(box[1]<T||box[3]>T+H)continue;
+   if(!obs.some(function(o){return box[0]<o[2]&&box[2]>o[0]&&box[1]<o[3]&&box[3]>o[1]}))spot=[bx,by]}
+  if(!spot)spot=[L+W-lw-4,ty-6];
+  x.fillStyle=css('--card')||'#fff';x.globalAlpha=.85;x.fillRect(spot[0]-2,spot[1]-12,lw+4,15);x.globalAlpha=1;
+  x.fillStyle=matchMedia('(prefers-color-scheme: dark)').matches?'#e8cc6a':'#7a5c00';x.textAlign='left';x.fillText(lab,spot[0],spot[1])}
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
+
+/* ───────── result ───────── */
+function uncert(){var v=goodTans();if(v.length<3)return null;var m=v.reduce(function(a,b){return a+b},0)/v.length;
+ return {m:m,d:Math.max(LC,Math.round((Math.max.apply(null,v)-Math.min.apply(null,v))/2*100)/100)}}
+function coef(v,first,pw){if(Math.abs(v)<1e-12)return '';var s=v<0?' − ':' + ';if(first)s=v<0?'−':'';var a=Math.abs(v);var t=(a===1&&pw)?'':trim(a);return s+t+(pw===2?'x²':pw===1?'x':pw===3?'x³':'')}
+function eqText(){return 'y = '+coef(C.a,true,3)+coef(C.b,false,2)+coef(C.c,false,1)+coef(C.d,false,0)}
+function dText(){return 'dy/dx = '+coef(3*C.a,true,2)+coef(2*C.b,false,1)+coef(C.c,false,0)}
+function renderResult(){var u=uncert();
+ document.getElementById('rT').textContent=u?fx(u.m,2):'—';
+ document.getElementById('rG').textContent=FIT?fx(FIT.A,2):'—';
+ document.getElementById('rU').textContent=u?'m = '+fx(u.m,2)+' ± '+fx(u.d,2):'—';
+ var act=fp(C.x0),tbx=document.getElementById('trueBox');tbx.hidden=!S.revealed;
+ document.getElementById('rTrue').textContent=trim(act);
+ document.getElementById('rEq').textContent=eqText()+'; '+dText()+'; at x = '+fx(C.x0,1)+': dy/dx = '+trim(act);
+ var e=document.getElementById('err');e.textContent='';
+ if(S.revealed&&u){var pe=Math.abs(u.m-act)/Math.abs(act)*100;e.textContent='Your ruler gradient differs from dy/dx by '+pe.toFixed(1)+'%'+(FIT?'; the chord graph by '+(Math.abs(FIT.A-act)/Math.abs(act)*100).toFixed(1)+'%':'')+'. '+(Math.abs(u.m-act)<=u.d+1e-9?'✓ The actual value lies inside your range '+fx(u.m,2)+' ± '+fx(u.d,2)+'.':'✗ The actual value lies outside your range '+fx(u.m,2)+' ± '+fx(u.d,2)+' — your ruler placements all leaned the same way. Each one touched the curve within the width of the pencil line, yet was turned a little too far: near P a ruler turned by a degree or more still seems to touch the curve. This is the error of judging a tangent by eye (see Sources of error).')}
+ renderExplain();save()}
+document.getElementById('reveal').onclick=function(){if(!complete()){document.getElementById('err').textContent='First complete y of P, all six correct chords and three accepted tangent placements (press “Check my tables”).';return}
+ S.revealed=true;renderResult()};
+
+/* ───────── Level 2: before you start, explain ───────── */
+function paintB4(){document.getElementById('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+document.getElementById('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+document.getElementById('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'keep getting steeper without any limit',b:'settle down to one fixed value',c:'fall to zero'},p2:{a:'no, a tangent meets a curve at one point only',b:'yes, it can cross the curve again far from P'}};
+function turning(){var A=3*C.a,B=2*C.b,Cc=C.c,D=B*B-4*A*Cc;if(D<0)return [];var r=[(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)].sort(function(a,b){return a-b});return r.filter(function(t){return t>=XMIN&&t<=XMAX})}
+function farCross(m){var x0=C.x0,y0=S.yP!=null?S.yP:f(x0),best=null;for(var x=XMIN;x<XMAX;x+=0.005){if(Math.abs(x-x0)<0.6)continue;var g1=f(x)-(y0+m*(x-x0)),g2=f(x+0.005)-(y0+m*(x+0.005-x0));if(g1*g2<=0){var xr=x+0.0025;if(best==null||Math.abs(xr-x0)>Math.abs(best-x0))best=xr}}return best}
+var EX=[
+ {k:'e1',num:true,q:'Your ruler line passes through P(x₀, y<sub>P</sub>) with gradient m. Using the point–slope form of a line (Class 11, Straight Lines), y − y<sub>P</sub> = m(x − x₀), with your own mean ruler gradient m and your own y of P, write the line as y = mx + c. What is c?'},
+ {k:'e2',q:'Your chord slopes for h = ±0.5 are the least reliable numbers in Table 1. Why?',o:{a:'Each y can be one small square (0.05) out, and dividing by a small h magnifies that: up to 0.1 ÷ 0.5 = 0.2 in the slope',b:'Chords close to P are further from the tangent than long chords',c:'The graph paper is less accurate near P'},ans:'a',
+  why:'This is the main source of error in the activity. The reading error stays the same size (one small square) but the run h gets smaller, so the slope error grows as 1/h. That is why we do not read a chord with h = 0.01, and why the graph uses all six chords to find the value at h = 0.'},
+ {k:'e3',num:true,inv:true,q:'Investigate: slide P* along the curve until its tangent is horizontal. At about what value of x does this happen? (If it happens at two places on the sheet, give either.)'},
+ {k:'e4',q:'',o:{a:'near P the curve bends upwards: chords to the right have a greater slope than the tangent, chords to the left a smaller slope',b:'near P the curve bends downwards: chords to the right have a smaller slope than the tangent, chords to the left a greater slope',c:'the left-hand and right-hand limits are different, so the curve has no tangent at P'},ans:''}];
+function sideMeans(){var g=goodChords(),R=g.filter(function(p){return p.h>0}),L=g.filter(function(p){return p.h<0});if(R.length<3||L.length<3)return null;
+ var mr=R.reduce(function(s,p){return s+p.m},0)/R.length,ml=L.reduce(function(s,p){return s+p.m},0)/L.length;return {r:mr,l:ml}}
+function exRight(x){var a=S.l2[x.k];if(a===''||a==null)return null;
+ if(x.k==='e1'){var u=uncert();if(!u||S.yP==null)return null;var c=S.yP-u.m*C.x0;return Math.abs(num(a)-c)<=0.06}
+ if(x.k==='e3'){var t=turning(),v=num(a);if(isNaN(v))return false;return t.some(function(z){return Math.abs(z-v)<=0.15})}
+ if(x.k==='e4')return a===(fpp(C.x0)>0?'a':'b');
+ return a===x.ans}
+function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var n=0,h='';
+ var unlocked=complete();var iw=document.getElementById('invWrap'),ib=document.getElementById('inv');ib.disabled=!unlocked;iw.classList.toggle('off',!unlocked);
+ iw.title=unlocked?'':'Opens after your readings are complete and correct';
+ if(!unlocked){body.innerHTML='<p class="locked">🔒 This opens after y of P, all six chords and three tangent placements are correct. Fill in your tables and press “Check my tables”. Correct so far: '+goodChords().length+' chords, '+goodTans().length+' tangents.</p>';document.getElementById('exPill').textContent='0 / 4';return}
+ var g=goodChords(),gm={};g.forEach(function(p){gm[p.h]=p.m});var u=uncert(),sm=sideMeans();
+ var fc=farCross(u.m);
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the chord slope would <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your Table 1 shows: on the right, h = 1.5, 1, 0.5 gave '+fx(gm[1.5],2)+', '+fx(gm[1],2)+', '+fx(gm[0.5],2)+'; on the left, h = −1.5, −1, −0.5 gave '+fx(gm[-1.5],2)+', '+fx(gm[-1],2)+', '+fx(gm[-0.5],2)+'. As h gets smaller, the slopes on both sides settle towards one value: the smooth curve through your six points meets h = 0 at about '+fx(FIT?FIT.A:u.m,2)+'. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show the slopes settle to one value: Δy and h shrink together, so their ratio does not go to zero.')+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said: <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. '+(fc!=null?'Your own tangent line (gradient '+fx(u.m,2)+' through P) cuts the curve again at about x = '+fx(fc,1)+' — look along the ruler in Step 3. ':'')+(S.l2.p2==='b'?'✓ Your prediction was right.':'✗ “Touching at one point” is true for a circle, but a tangent to a cubic can cross the curve again far from P.')+'</div></div>';
+ var q4='Compare your two sides of Table 1: the mean slope of your chords on the right (h &gt; 0) is '+(sm?fx(sm.r,2):'—')+' and on the left (h &lt; 0) is '+(sm?fx(sm.l,2):'—')+'; your mean ruler gradient is '+fx(u.m,2)+(sm&&(u.m-sm.l)*(u.m-sm.r)<0?', in between the two':'')+'. What does this tell you about the shape of the curve near P?';
+ EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k],locked=x.inv&&!S.l2.invTried;if(r)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.k==='e4'?q4:x.q)+'</p>';
+  if(locked)h+='<p class="locked">Try it on the graph sheet first: tick “Investigate: slide P along the curve” and move P*, then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" data-n="'+x.k+'" inputmode="decimal" placeholder="'+(x.k==='e1'?'c':'x')+'" aria-label="Your answer for question '+(i+1)+'" value="'+(a||'')+'"><button class="btn navy" type="button" data-go="'+x.k+'">Check</button></div>';
+  else{var ans=x.k==='e4'?(fpp(C.x0)>0?'a':'b'):x.ans;h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>'}
+  if(a&&r!==null&&!locked)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+whyText(x,r)+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;document.getElementById('exPill').textContent=n+' / 4'}
+function whyText(x,r){var u=uncert();
+ if(x.k==='e1'){var c=S.yP-u.m*C.x0;if(!r)return 'Put P(x₀, y<sub>P</sub>) into y = mx + c, so c = y<sub>P</sub> − m·x₀. Use your own m = '+fx(u.m,2)+', x₀ = '+fx(C.x0,1)+' and y<sub>P</sub> = '+fx(S.yP,2)+', and watch the sign: '+(u.m<0?'m is negative, so −m·x₀ is added.':'m is positive, so m·x₀ is subtracted.');return 'From y − y₀ = m(x − x₀): y = '+fx(u.m,2)+'x + ('+fx(S.yP,2)+' − ('+fx(u.m,2)+') × '+fx(C.x0,1)+'), so c = '+fx(c,2)+'. Your ruler line is y = '+fx(u.m,2)+'x '+(c<0?'− ':'+ ')+fx(Math.abs(c),2)+'.'}
+ if(x.k==='e3'){var t=turning();if(!r){var v=num(S.l2.e3);return isNaN(v)?'Type a value of x, for example 1.25.':'At x = '+fx(v,2)+' the tangent is not horizontal: the gradient there is '+(fp(v)>0?'positive (the curve is rising)':'negative (the curve is falling)')+'. Move P* slowly and stop where the words change from “rising” to “falling” or back — there dy/dx = 0.'}return 'At a turning point dy/dx = 0, so the tangent is horizontal. On this sheet that happens at x ≈ '+t.map(function(z){return fx(z,2)}).join(' and x ≈ ')+'. Where the gradient changes from + to − the point is a local maximum; from − to + it is a local minimum.'}
+ if(x.k==='e4'){var up=fpp(C.x0)>0;return (up?'On this sheet every chord to the right has a greater slope, and every chord to the left a smaller slope, than the tangent at P: the slope keeps increasing as you move right, so the curve bends upwards near P. ':'On this sheet every chord to the right has a smaller slope, and every chord to the left a greater slope, than the tangent at P: the slope keeps decreasing as you move right, so the curve bends downwards near P. ')+'Both sides still approach the same value as h → 0, so the left-hand and right-hand limits are equal and the tangent exists.'}
+ return x.why}
+document.getElementById('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(b){S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain();return}
+ var go=e.target.closest('[data-go]');if(go){var inp=document.querySelector('.numin[data-n="'+go.dataset.go+'"]');S.l2[go.dataset.go]=inp?inp.value.trim():'';save();renderExplain()}});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is the geometrical meaning of dy/dx at a point?','It is the gradient (slope) of the tangent to the curve y = f(x) at that point.'],
+ ['What is a chord of a curve, and how is its slope related to the slope of the tangent?','A chord is the straight line joining two points P and Q of the curve. As Q moves along the curve towards P, the slope of PQ approaches the slope of the tangent at P.'],
+ ['Write the first-principles definition of the derivative of f at x = a.','f′(a) = lim (h → 0) [f(a + h) − f(a)] ÷ h, provided this limit exists.'],
+ ['Why did you take chords on both sides of P?','Chords with h &gt; 0 give the right-hand limit and chords with h &lt; 0 the left-hand limit. The derivative exists only if the two are equal. Looking at both sides also shows up a corner, such as y = |x| has at x = 0, where the two sides do not agree.'],
+ ['What is the gradient of the tangent at a local maximum or minimum of a smooth curve?','Zero. The tangent there is parallel to the x-axis.'],
+ ['If dy/dx &gt; 0 at every point of an interval, what can you say about the function?','It is increasing on that interval. If dy/dx &lt; 0 throughout, it is decreasing.'],
+ ['Find the slope of the tangent to y = x³ − 3x at x = 2.','dy/dx = 3x² − 3, so at x = 2 the slope is 3(4) − 3 = 9.'],
+ ['<i>Enrichment – not assessed.</i> Find the equation of the tangent to y = x² at the point (1, 1).','(Equations of tangents are not in the Class 12 2026–27 syllabus; this only joins Class 11 ideas.) dy/dx = 2x = 2 at x = 1, and the point–slope form of the line through (1, 1) with slope 2 gives y − 1 = 2(x − 1), that is y = 2x − 1.'],
+ ['<i>Enrichment – not assessed.</i> Can a tangent meet the curve at another point?','Yes. For example, the tangent to y = x³ at (1, 1) is y = 3x − 2, which meets the curve again at (−2, −8).'],
+ ['Does every continuous curve have a tangent at every point? Give an example.','No. y = |x| is continuous at x = 0, but chords from the left have slope −1 and from the right +1, so there is no tangent and no derivative there.'],
+ ['Why not simply measure one very short chord, say h = 0.01, on graph paper?','The rise would be far smaller than one small square, so a reading error of 0.05 would change the slope by up to 5. Shrinking h reduces the gap between chord and tangent but magnifies reading errors.']];
+document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function concl(){var u=uncert();if(!S.revealed||!u)return '';var act=fp(C.x0);
+ if(Math.abs(u.m-act)<=u.d+1e-9)return ' My result m = '+fx(u.m,2)+' ± '+fx(u.d,2)+' agrees with dy/dx = '+trim(act)+' at x₀, because the actual value lies inside my range.';
+ return ' The actual value dy/dx = '+trim(act)+' lies outside my range m = '+fx(u.m,2)+' ± '+fx(u.d,2)+'. My ruler placements were all turned slightly too far '+(u.m>act?'anticlockwise (gradient too large)':'clockwise (gradient too small)')+', so this is a systematic error in judging the tangent by eye, which the spread of my three readings does not show.'}
+function buildRecord(){var u=uncert();
+ var r1=S.rows.map(function(r,i){var c=chordCalc(r);return '<tr><td>'+(i+1)+'</td><td>'+fx(r.h,1)+'</td><td>'+fx(C.x0+r.h,1)+'</td><td>'+(r.y||'')+'</td><td>'+(c?fx(c.dy,2):'')+'</td><td>'+(c?fx(c.m,3):'')+'</td></tr>'}).join('');
+ var r2=S.tan.map(function(r,i){var c=tanCalc(r);return '<tr><td>'+(i+1)+'</td><td>'+(r.a||'')+'</td><td>'+(r.b||'')+'</td><td>'+(c?fx(c.rise,2):'')+'</td><td>'+(c?fx(c.m,3):'')+'</td></tr>'}).join('');
+ var img='';try{if(FIT)img='<img alt="Graph of slope of chord against h" src="'+document.getElementById('g1').toDataURL()+'">'}catch(e){}
+ document.getElementById('record').innerHTML='<h2 class="rh">Activity: Gradient of the tangent to a curve — chords and a ruler</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Graph sheet: G-'+S.sheet+'</p>'+
+  '<h2>Aim</h2><p>To find the gradient of the tangent to a curve at a point P as the limit of the slopes of chords PQ, and by drawing the tangent with a ruler, and to compare it with dy/dx at P.</p>'+
+  '<h2>Apparatus</h2><p>Graph paper (1 mm squares) with the curve plotted at 2 cm = 1 unit on both axes, sharp pencil, 30 cm transparent ruler, drawing pin, eraser, calculator.</p>'+
+  '<h2>Theory</h2><p>Slope of chord PQ: m(h) = [f(x₀ + h) − f(x₀)] ÷ h. Gradient of tangent at P: m = lim (h → 0) m(h) = f′(x₀). Tangent: y − y₀ = m(x − x₀).</p>'+
+  '<h2>Observations</h2><p>Least count of graph paper = 0.05 unit. P: x₀ = '+fx(C.x0,1)+', y<sub>P</sub> = '+(S.yP==null?'______':fx(S.yP,2))+'.</p>'+
+  '<table><tr><th>S. No.</th><th>h</th><th>x of Q</th><th>y of Q</th><th>Δy</th><th>Slope of PQ</th></tr>'+r1+'</table>'+
+  '<table><tr><th>Placement</th><th>y at A (x₀ − 1)</th><th>y at B (x₀ + 1)</th><th>Rise</th><th>Gradient m</th></tr>'+r2+'</table>'+
+  '<h2>Graph</h2>'+(img||'<p>(Plot the slope of chord PQ against h and read its value at h = 0.)</p>')+
+  '<h2>Result</h2><p>Gradient of the tangent at P from the ruler (mean) = '+document.getElementById('rT').textContent+'; from the chord graph (h → 0) = '+document.getElementById('rG').textContent+'.</p><p><b>Result with uncertainty: '+document.getElementById('rU').textContent+'</b> (least count 0.05 unit; half the spread, never less than 0.05).</p>'+
+  (S.revealed?'<p>Curve: '+eqText()+'; '+dText()+'; at x = '+fx(C.x0,1)+', dy/dx = '+trim(fp(C.x0))+'.</p>':'')+
+  '<h2>Prediction and conclusion</h2><p>Before the activity I predicted that, as Q approaches P, the slope of PQ would '+(PTXT.p1[S.l2.p1]||'______')+', and that a tangent '+(S.l2.p2==='a'?'cannot':S.l2.p2==='b'?'can':'______')+' cut the curve again. My observations show that the chord slopes from both sides settle down to one value, the gradient of the tangent at P.'+concl()+' A tangent to this cubic does cut the curve again far from P.</p>'+
+  '<h2>Precautions</h2><ol><li>Same scale on both axes; sharp pencil.</li><li>Points marked exactly on the curve.</li><li>Values read to the nearest small square without parallax.</li><li>Chords taken on both sides of P.</li><li>Ruler placed afresh for each tangent.</li></ol>'+
+  '<h2>Sources of error</h2><ol><li>Reading error of one small square, magnified for small h.</li><li>Judging tangency by eye.</li><li>Width of the pencil line.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+document.getElementById('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,C:function(){return C},f:f,fp:fp,render:render,turn:turn,knobAt:knobAt,X:X,Y:Y,setMode:setMode,turning:turning};
+if(S.tan.length)liftButton();
+setMode(S.yP!=null?(S.rows.length>=6?'tan':'ch'):'p');renderTables();paintB4();renderExplain();
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
