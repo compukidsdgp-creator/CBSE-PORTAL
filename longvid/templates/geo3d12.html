@@ -1,0 +1,250 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;line-height:1.18}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 8px 2px}.fr>span:last-child{padding:2px 8px 0}
+.ig{display:inline-flex;align-items:center;font-size:1.35em}.lm{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.5em;line-height:1.05;margin-left:3px;height:2.3em}
+.scene>.ans{align-self:flex-start}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;left:0;right:0;top:-.62em;text-align:center;font-size:.62em;line-height:1}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">14</span><span class="t" data-s="0" data-w="चौदह नंबर" data-fx="pop">marks: the Vectors &amp; 3D unit<br>3D Geometry sits right in it</span></div>
+ <div class="wr">
+  <div data-s="0" data-w="और ये तीन"><div class="w">DRs of <span class="math" style="font-size:34px">(1 − x)/3</span> → 3</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">DR = −3 ✓</div></div>
+  <div data-s="0" data-w="और ये तीन" data-d=".3"><div class="w">DCs = 3, −2, 8</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">divide by √77 ✓</div></div>
+  <div data-s="0" data-w="और ये तीन" data-d=".6"><div class="w">SD with <span class="v">a</span>₁ × <span class="v">a</span>₂</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">|(<span class="v">a</span>₂ − <span class="v">a</span>₁)·(<span class="v">b</span>₁ × <span class="v">b</span>₂)| ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="डायरेक्शन कोसाइन्स" data-fx="pop">Direction cosines</span><span data-s="1" data-w="डायरेक्शन कोसाइन्स" data-d=".4" data-fx="pop">Equation of a line</span><span data-s="1" data-w="डायरेक्शन कोसाइन्स" data-d=".8" data-fx="pop">Shortest distance</span><span data-s="1" data-w="लंब के पाद" data-fx="pop">Foot of perpendicular</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Three Dimensional<br>Geometry</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="right:70px">
+  <g stroke="#c9d6ea" stroke-width="5" stroke-linecap="round"><line x1="190" y1="300" x2="190" y2="40"/><line x1="190" y1="300" x2="500" y2="300"/><line x1="190" y1="300" x2="40" y2="460"/></g>
+  <g font-family="Poppins" font-weight="700" font-size="34" fill="#9fb0c8" text-anchor="middle"><text x="190" y="30">z</text><text x="505" y="340">y</text><text x="30" y="500">x</text></g>
+  <line x1="60" y1="150" x2="490" y2="440" stroke="#6aa8ff" stroke-width="9" stroke-linecap="round"/>
+  <line x1="360" y1="110" x2="285" y2="320" stroke="#f2b544" stroke-width="5" stroke-dasharray="12 9"/>
+  <path d="M285,320 L296,290 L324,309 L313,339" fill="none" stroke="#f4f1e8" stroke-width="4"/>
+  <circle cx="360" cy="110" r="20" fill="#f2b544"/><circle cx="285" cy="320" r="13" fill="#f4f1e8"/>
+  <g font-family="Poppins" font-weight="700" font-size="38" fill="#ffd27a"><text x="390" y="105">P</text><text x="236" y="368">Q</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>3D Geometry · <b>Class 12 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">DCs</span>Find the <span class="mk" data-s="0" data-fx="mark" data-w="डायरेक्शन कोसाइन्स">direction cosines</span> of the line passing through the points <b class="mk" data-s="0" data-fx="mark" data-w="माइनस दो, चार, माइनस पाँच">A(−2, 4, −5)</b> and <b class="mk" data-s="0" data-fx="mark" data-w="बिंदु एक, दो, तीन">B(1, 2, 3)</b>.</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — find the DRs first, then the DCs</div>
+ <div class="sol" style="margin-top:28px">
+  <div class="key" data-s="2">DRs of AB = <span class="mk" data-s="2" data-fx="mark" data-w="दूसरे बिंदु से पहला">x₂ − x₁, y₂ − y₁, z₂ − z₁</span></div>
+  <div class="line math" data-s="2" data-d=".6" style="font-size:40px">= <span class="mk" data-s="2" data-fx="mark" data-w="यानी तीन">1 − (−2)</span>, <span class="mk" data-s="2" data-fx="mark" data-w="दो माइनस चार">2 − 4</span>, <span class="mk" data-s="2" data-fx="mark" data-w="यानी आठ">3 − (−5)</span> &nbsp;=&nbsp; <b style="color:var(--gold);display:inline-block" data-s="2" data-w="यानी आठ" data-fx="pop">3, −2, 8</b></div>
+  <div class="line math" data-s="3" style="font-size:40px">|AB| = √(<span class="mk" data-s="3" data-fx="mark" data-w="नौ प्लस चार">9 + 4</span> <span class="mk" data-s="3" data-fx="mark" data-w="प्लस चौंसठ">+ 64</span>) = <b style="color:var(--gold);display:inline-block" data-s="3" data-w="रूट सतहत्तर" data-fx="pop">√77</b></div>
+  <div class="res math" data-s="4" style="font-size:44px">l, m, n = <span class="glw" data-s="4" data-w="डायरेक्शन कोसाइन्स हैं" data-fx="glow" style="padding:4px 14px;border-radius:10px"><span class="mk" data-s="4" data-fx="mark" data-w="तीन बटा रूट"><span class="fr"><span>3</span><span>√77</span></span></span>, <span class="mk" data-s="4" data-fx="mark" data-w="माइनस दो बटा रूट"><span class="fr"><span>−2</span><span>√77</span></span></span>, <span class="mk" data-s="4" data-fx="mark" data-w="आठ बटा रूट"><span class="fr"><span>8</span><span>√77</span></span></span></span></div>
+  <div class="chip g" data-s="5" data-w="जाँच भी" data-fx="pop" style="margin-top:20px">Check: <span class="mk" data-s="5" data-fx="mark" data-w="वर्गों का जोड़">l² + m² + n²</span> = <span class="mk" data-s="5" data-fx="mark" data-w="बटा सतहत्तर">(9 + 4 + 64)/77</span> = <b data-s="5" data-w="ठीक एक" data-fx="pop" style="display:inline-block">1 ✓</b></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>3D Geometry · <b>Class 12 Maths</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Line</span>Find the <span class="mk" data-s="0" data-fx="mark" data-w="वेक्टर और कार्टीज़ियन">vector and Cartesian equations</span> of the line <span class="mk" data-s="0" data-fx="mark" data-w="रेखा बिंदु">through</span> the point <b class="mk" data-s="0" data-fx="mark" data-w="पाँच, दो, माइनस चार">(5, 2, −4)</b> and parallel to the vector <b class="mk" data-s="0" data-fx="mark" data-w="तीन आई कैप प्लस दो जे कैप">3î + 2ĵ − 8k̂</b>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: which <span class="mk" data-s="1" data-fx="mark" data-w="दो चीज़ें">two things</span> fix a line?</div>
+ <div class="cols" data-s="2" style="margin-top:30px">
+  <div class="col" style="padding:16px 28px"><span class="chip y" data-s="2" data-w="एक बिंदु" data-fx="pop">a point: <span class="v">a</span> = 5î + 2ĵ − 4k̂</span></div>
+  <div class="col" style="padding:16px 28px"><span class="chip y" data-s="2" data-w="दिशा बताने वाला" data-fx="pop">a direction: <span class="v">b</span> = 3î + 2ĵ − 8k̂</span></div>
+ </div>
+ <div class="line math" data-s="2" data-w="वेक्टर समीकरण है" style="font-size:40px;margin-top:20px">Vector form: <span class="mk" data-s="2" data-fx="mark" data-w="आर बराबर ए प्लस लैम्डा बी"><span class="v">r</span> = <span class="v">a</span> + λ<span class="v">b</span></span></div>
+ <div class="line math" data-s="3" style="font-size:40px"><span class="v">r</span> = <span class="mk" data-s="3" data-fx="mark" data-w="पाँच आई कैप">(5î + 2ĵ − 4k̂)</span> + <span class="mk" data-s="3" data-fx="mark" data-w="प्लस लैम्डा गुणा">λ(3î + 2ĵ − 8k̂)</span></div>
+ <div class="line math" data-s="4" style="font-size:42px">Cartesian: <span class="mk" data-s="4" data-fx="mark" data-w="एक्स माइनस पाँच बटा तीन"><span class="fr"><span>x − 5</span><span>3</span></span></span> = <span class="mk" data-s="4" data-fx="mark" data-w="वाई माइनस दो बटा दो"><span class="fr"><span>y − 2</span><span>2</span></span></span> = <span class="glw" data-s="4" data-w="ज़ेड प्लस चार बटा माइनस आठ" data-fx="glow" style="padding:2px 10px;border-radius:10px"><span class="fr"><span>z + 4</span><span>−8</span></span></span></div>
+ <div class="callout" data-s="5" data-fx="pop">⚠ <span class="mk" data-s="5" data-fx="mark" data-w="माइनस चार है">z₁ = −4</span> → write <span class="mk" data-s="5" data-fx="mark" data-w="ज़ेड प्लस चार">z + 4</span>, not z − 4</div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>3D Geometry · <b>Class 12 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0;padding:22px 40px"><span class="tag">⊥ lines</span>Find the value of <b class="mk" data-s="0" data-fx="mark" data-w="पी का मान">p</b> so that the following lines are <span class="mk" data-s="0" data-fx="mark" data-w="लंब हैं">at right angles</span>:<div class="math" style="font-size:38px;margin-top:8px;display:flex;gap:70px;justify-content:center"><span><span class="fr"><span>1 − x</span><span>3</span></span> = <span class="fr"><span>7y − 14</span><span>2p</span></span> = <span class="fr"><span>z − 3</span><span>2</span></span></span><span><span class="fr"><span>7 − 7x</span><span>3p</span></span> = <span class="fr"><span>y − 5</span><span>1</span></span> = <span class="fr"><span>6 − z</span><span>5</span></span></span></div></div>
+ <div class="callout" data-s="1" data-fx="pop" style="margin-top:18px">⚠ <span class="mk" data-s="1" data-fx="mark" data-w="स्टैंडर्ड रूप में नहीं">Not in standard form</span> — make the coefficient of x, y, z <b data-s="1" data-w="प्लस एक बनाइए" data-fx="pop" style="display:inline-block">+1</b> first</div>
+ <div class="cols" style="margin-top:20px">
+  <div class="col" data-s="2" style="padding:18px 28px"><h3 style="font-size:30px">Line 1</h3><div class="math" style="font-size:36px"><span class="mk" data-s="2" data-fx="mark" data-w="माइनस, एक्स माइनस एक"><span class="fr"><span>x − 1</span><span>−3</span></span></span> = <span class="mk" data-s="2" data-fx="mark" data-w="सात गुणा वाई माइनस दो"><span class="fr"><span>y − 2</span><span>2p/7</span></span></span> = <span class="fr"><span>z − 3</span><span>2</span></span></div><div class="chip y" data-s="2" data-w="और दो।" data-fx="pop">a₁, b₁, c₁ = −3, 2p/7, 2</div></div>
+  <div class="col" data-s="3" style="padding:18px 28px"><h3 style="font-size:30px">Line 2</h3><div class="math" style="font-size:36px"><span class="mk" data-s="3" data-fx="mark" data-w="माइनस सात गुणा, एक्स माइनस एक"><span class="fr"><span>x − 1</span><span>−3p/7</span></span></span> = <span class="fr"><span>y − 5</span><span>1</span></span> = <span class="mk" data-s="3" data-fx="mark" data-w="माइनस, ज़ेड माइनस छह"><span class="fr"><span>z − 6</span><span>−5</span></span></span></div><div class="chip y" data-s="3" data-w="और माइनस पाँच" data-fx="pop">a₂, b₂, c₂ = −3p/7, 1, −5</div></div>
+ </div>
+ <div class="line math" data-s="4" style="font-size:38px;margin-top:20px">⊥ ⇔ <span class="mk" data-s="4" data-fx="mark" data-w="ए-वन ए-टू">a₁a₂</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस बी-वन बी-टू">b₁b₂</span> + <span class="mk" data-s="4" data-fx="mark" data-w="प्लस सी-वन सी-टू">c₁c₂</span> = 0 &nbsp;⇒&nbsp; <span data-s="5"><span class="mk" data-s="5" data-fx="mark" data-w="नौ पी बटा सात">9p/7</span> + <span class="mk" data-s="5" data-fx="mark" data-w="प्लस दो पी बटा सात">2p/7</span> − <span class="mk" data-s="5" data-fx="mark" data-w="माइनस दस">10</span> = 0</span></div>
+ <div class="line math" data-s="5" data-w="यानी ग्यारह" style="font-size:38px">11p/7 = 10</div>
+ <div class="ans math" data-s="6" data-fx="pop" style="font-size:48px;font-family:'Latin Modern Roman',Lora,serif;margin-top:10px">p = <span class="glw" data-s="6" data-w="सत्तर बटा ग्यारह" data-fx="glow" style="padding:2px 12px;border-radius:10px">70/11</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>3D Geometry · <b>Class 12 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag" data-s="0" data-w="शॉर्टेस्ट डिस्टेंस" data-fx="pop">Shortest distance</span>Find the <span class="mk" data-s="0" data-fx="mark" data-w="न्यूनतम दूरी">shortest distance</span> <span class="mk" data-s="0" data-fx="mark" data-w="दो रेखाओं">between the lines</span><br><span class="math" style="font-size:38px"><span class="v">r</span> = (î + 2ĵ + 3k̂) + λ(î − 3ĵ + 2k̂)</span> &nbsp;and&nbsp; <span class="math" style="font-size:38px"><span class="v">r</span> = (4î + 5ĵ + 6k̂) + μ(2î + 3ĵ + k̂)</span></div>
+ <div class="ans" data-s="1" data-w="तीन बटा रूट उन्नीस" data-fx="pop">Answer: SD = 3/√19 units</div>
+ <div class="key math" data-s="2" style="margin-top:22px;font-size:38px;font-family:'Latin Modern Roman',Lora,serif">d = <span class="fr"><span class="mk" data-s="2" data-fx="mark" data-w="का मॉड्यूलस">| (<span class="v">a</span>₂ − <span class="v">a</span>₁) · (<span class="v">b</span>₁ × <span class="v">b</span>₂) |</span><span class="mk" data-s="2" data-fx="mark" data-w="बी-वन क्रॉस बी-टू का परिमाण">| <span class="v">b</span>₁ × <span class="v">b</span>₂ |</span></span></div>
+ <div class="line math" data-s="3" style="font-size:38px;margin-top:18px"><span class="v">a</span>₂ − <span class="v">a</span>₁ = <span class="mk" data-s="3" data-fx="mark" data-w="तीन आई कैप प्लस तीन जे कैप">3î + 3ĵ + 3k̂</span></div>
+ <div class="line math" data-s="4" style="font-size:38px"><span class="v">b</span>₁ × <span class="v">b</span>₂ = <span class="mk" data-s="4" data-fx="mark" data-w="माइनस नौ आई कैप">−9î + 3ĵ + 9k̂</span>, &nbsp; |<span class="v">b</span>₁ × <span class="v">b</span>₂| = <span class="mk" data-s="4" data-fx="mark" data-w="रूट एक सौ इकहत्तर">√171</span> = <b style="color:var(--gold);display:inline-block" data-s="4" data-w="तीन रूट उन्नीस" data-fx="pop">3√19</b></div>
+ <div class="line math" data-s="5" style="font-size:38px">(<span class="v">a</span>₂ − <span class="v">a</span>₁) · (<span class="v">b</span>₁ × <span class="v">b</span>₂) = <span class="mk" data-s="5" data-fx="mark" data-w="माइनस सत्ताईस, प्लस नौ">−27 + 9</span> <span class="mk" data-s="5" data-fx="mark" data-w="प्लस सत्ताईस">+ 27</span> = <b style="color:var(--gold);display:inline-block" data-s="5" data-w="बराबर नौ" data-fx="pop">9</b></div>
+ <div class="res math" data-s="6" style="font-size:44px">d = 9 / (3√19) = <span class="glw" data-s="6" data-w="यानी तीन बटा रूट उन्नीस" data-fx="glow" style="padding:2px 12px;border-radius:10px">3/√19 units</span> <span class="chip r" data-s="6" data-w="मॉड्यूलस ज़रूर" data-fx="pop" style="font-family:Inter;vertical-align:8px">distance ≥ 0 → use | |</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>3D Geometry · <b>Class 12 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0;padding:24px 40px"><span class="tag">Foot of ⊥</span>Find the <span class="mk" data-s="0" data-fx="mark" data-w="लंब का पाद">foot of the perpendicular</span> from <b class="mk" data-s="0" data-fx="mark" data-w="एक, छह, तीन">P(1, 6, 3)</b> to the line <span class="math" style="font-size:36px"><span class="fr"><span>x</span><span>1</span></span> = <span class="fr"><span>y − 1</span><span>2</span></span> = <span class="fr"><span>z − 2</span><span>3</span></span></span>. Also find the <span class="mk" data-s="0" data-fx="mark" data-w="प्रतिबिंब">image of P</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="लंब की लंबाई">length of the perpendicular</span>.</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Think</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: how do you write <span class="mk" data-s="1" data-fx="mark" data-w="कोई भी बिंदु">any point</span> on this line?</div>
+ <div style="display:flex;gap:40px;margin-top:22px;align-items:flex-start">
+  <div style="flex:1.5;min-width:0">
+   <div class="line math" data-s="2" style="font-size:36px">Each fraction = <span class="mk" data-s="2" data-fx="mark" data-w="लैम्डा के बराबर">λ</span> ⇒ Q = <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="लैम्डा, दो लैम्डा प्लस एक">(λ, 2λ + 1, 3λ + 2)</b></div>
+   <div class="line math" data-s="3" style="font-size:36px">DRs of PQ: <span class="mk" data-s="3" data-fx="mark" data-w="लैम्डा माइनस एक, दो लैम्डा">λ − 1, 2λ − 5, 3λ − 1</span></div>
+   <div class="line math" data-s="4" style="font-size:36px">PQ ⊥ line: <span class="mk" data-s="4" data-fx="mark" data-w="एक, दो, तीन के साथ">1(λ − 1) + 2(2λ − 5) + 3(3λ − 1) = 0</span></div>
+   <div class="line math" data-s="4" data-w="चौदह लैम्डा" style="font-size:36px">14λ − 14 = 0 ⇒ <b style="color:var(--gold);display:inline-block" data-s="4" data-w="लैम्डा बराबर एक" data-fx="pop">λ = 1</b></div>
+   <table style="font-size:34px;margin-top:10px">
+    <tr data-s="5"><td>Foot Q</td><td class="big glw" data-s="5" data-w="एक, तीन, पाँच" data-fx="glow">(1, 3, 5)</td></tr>
+    <tr data-s="6"><td>Image P′ = 2Q − P <span style="color:var(--mute);font-size:28px" data-s="6" data-w="मध्य-बिंदु" data-fx="pop">(Q is the midpoint)</span></td><td class="big" data-s="6" data-w="एक, शून्य, सात" data-fx="pop">(1, 0, 7)</td></tr>
+    <tr data-s="7"><td>PQ = √(0 + 9 + 4)</td><td class="big" data-s="7" data-w="रूट तेरह" data-fx="pop">√13 units</td></tr>
+   </table>
+  </div>
+  <svg viewBox="0 0 420 380" style="flex:1;max-width:520px" data-s="2" data-fx="pop">
+   <line x1="20" y1="300" x2="400" y2="120" stroke="#6aa8ff" stroke-width="7" stroke-linecap="round"/>
+   <line x1="150" y1="40" x2="220" y2="205" stroke="#f2b544" stroke-width="5" stroke-dasharray="12 8" data-s="4" data-fx="pop"/>
+   <line x1="220" y1="205" x2="290" y2="370" stroke="#c99bff" stroke-width="5" stroke-dasharray="12 8" data-s="6" data-fx="pop"/>
+   <path d="M220,205 L241,195 L251,218 L230,228" fill="none" stroke="#f4f1e8" stroke-width="3" data-s="4" data-fx="pop"/>
+   <circle cx="150" cy="40" r="14" fill="#f2b544"/><text x="172" y="40" font-family="Poppins" font-weight="700" font-size="28" fill="#ffd27a">P(1, 6, 3)</text>
+   <g data-s="5" data-fx="pop"><circle cx="220" cy="205" r="11" fill="#f4f1e8"/><text x="70" y="200" font-family="Poppins" font-weight="700" font-size="28" fill="#f4f1e8">Q(1, 3, 5)</text></g>
+   <g data-s="6" data-fx="pop"><circle cx="290" cy="365" r="12" fill="#c99bff"/><text x="70" y="370" font-family="Poppins" font-weight="700" font-size="28" fill="#c99bff">P′(1, 0, 7)</text></g>
+  </svg>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>3D Geometry · <b>Class 12 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>DRs from a non-standard form</h4><div class="w" data-s="1" data-w="सीधे हर से"><span class="math">(1 − x)/3</span> → DR = 3</div><div class="c" data-s="1" data-w="माइनस तीन है" data-fx="pop">(x − 1)/(−3) → <span class="mk" data-s="1" data-fx="mark" data-w="माइनस तीन है">DR = −3</span></div></div>
+  <div class="m" data-s="2"><h4>DRs ≠ DCs</h4><div class="w" data-s="2" data-w="एक नहीं हैं">DCs = 3, −2, 8</div><div class="c" data-s="2" data-w="रूट सतहत्तर से भाग" data-fx="pop">DCs = 3/√77, −2/√77, 8/√77 <div style="font-weight:400;font-size:28px;margin-top:6px">since l² + m² + n² = 1</div></div></div>
+  <div class="m" data-s="3"><h4>Shortest distance formula</h4><div class="w" data-s="3" data-w="ए-वन और ए-टू का नहीं"><span class="v">a</span>₁ × <span class="v">a</span>₂ in the formula</div><div class="c" data-s="3" data-w="दिशा वाले वेक्टर" data-fx="pop"><span class="mk" data-s="3" data-fx="mark" data-w="बी-वन और बी-टू"><span class="v">b</span>₁ × <span class="v">b</span>₂</span>, and <span class="mk" data-s="3" data-fx="mark" data-w="मॉड्यूलस लगाइए">| … |</span> on top</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> for the foot of the perpendicular, write <span class="mk" data-s="2" data-fx="mark" data-w="कोई भी बिंदु">any point of the line in λ</span>, then use the <span class="mk" data-s="2" data-fx="mark" data-w="लंब की शर्त">⊥ condition</span> to find λ</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>

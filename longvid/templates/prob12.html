@@ -1,0 +1,247 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;line-height:1.18}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 8px 2px}.fr>span:last-child{padding:2px 8px 0}
+.scene>.ans{align-self:flex-start}
+.lab2{display:inline-block;min-width:70px;font:700 34px Poppins;color:var(--gold);margin-right:10px}
+.ss{position:relative;display:inline-flex;align-items:center;justify-content:center;width:110px;height:72px;margin-right:14px;border-radius:12px;background:#163257;border:3px solid #8fb2e0;font:700 36px Poppins;vertical-align:middle}
+.ss .x{position:absolute;inset:-6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:76px;color:var(--red)}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">8</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from this one chapter</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">P(A|B) = P(A∩B) / P(A)</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">… / P(B) ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">independent ⇒ P(A∩B) = 0</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">P(A∩B) = P(A)·P(B) ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">P(A∩B) = P(A)·P(B) always</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">only if A, B independent ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="कंडीशनल">Conditional probability</span><span data-s="1" data-w="इंडिपेंडेंट">Independent events</span><span data-s="1" data-w="बेयस">Bayes' theorem</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Probability</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g stroke="#f2b544" stroke-width="5" fill="none" stroke-linecap="round"><line x1="70" y1="260" x2="230" y2="130"/><line x1="70" y1="260" x2="230" y2="390"/><line x1="270" y1="130" x2="430" y2="70"/><line x1="270" y1="130" x2="430" y2="190"/><line x1="270" y1="390" x2="430" y2="330"/><line x1="270" y1="390" x2="430" y2="450"/></g>
+  <circle cx="60" cy="260" r="26" fill="#f2b544"/>
+  <g fill="#6aa8ff"><circle cx="250" cy="130" r="30"/><circle cx="250" cy="390" r="30"/></g>
+  <g fill="#4fbf8a"><circle cx="455" cy="70" r="26"/><circle cx="455" cy="190" r="26"/><circle cx="455" cy="330" r="26"/><circle cx="455" cy="450" r="26"/></g>
+  <g font-family="Poppins" font-weight="700" font-size="24" fill="#0c1d33" text-anchor="middle"><text x="250" y="139">E₁</text><text x="250" y="399">E₂</text><text x="455" y="79">A</text><text x="455" y="199">A′</text><text x="455" y="339">A</text><text x="455" y="459">A′</text></g>
+  <g font-family="Poppins" font-weight="600" font-size="22" fill="#c9d6ea" text-anchor="middle"><text x="130" y="178">P(E₁)</text><text x="130" y="362">P(E₂)</text><text x="335" y="80">P(A|E₁)</text><text x="335" y="460">P(A′|E₂)</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Probability · <b>Class 12 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Conditional</span>A family has <span class="mk" data-s="0" data-fx="mark" data-w="दो बच्चे">two children</span>. Find the probability that <b class="mk" data-s="0" data-fx="mark" data-w="दोनों के लड़के">both are boys</b>, given that <b class="mk" data-s="0" data-fx="mark" data-w="कम से कम एक लड़का">at least one of them is a boy</b>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause and guess: is the answer <span class="mk" data-s="1" data-fx="mark" data-w="एक बटा दो है">1/2</span> or <span class="mk" data-s="1" data-fx="mark" data-w="या एक बटा तीन">1/3</span>?</div>
+ <div class="sol" style="margin-top:28px">
+  <div class="line" data-s="2"><span class="lab2">S =</span><span class="ss" data-s="2" data-w="बी-बी," data-fx="pop">BB</span><span class="ss" data-s="2" data-w="बी-जी," data-fx="pop">BG</span><span class="ss" data-s="2" data-w="जी-बी और" data-fx="pop">GB</span><span class="ss" data-s="2" data-w="जी-जी।" data-fx="pop">GG<i class="x" data-s="3" data-w="जी-जी अब" data-fx="pop">✗</i></span><span class="chip" data-s="2" data-w="बराबर संभावना" data-fx="pop">4 equally likely outcomes</span></div>
+  <div class="line" data-s="3"><span class="lab2">F</span>= at least one boy = <span class="mk" data-s="3" data-fx="mark" data-w="तीन परिणाम">{BB, BG, GB}</span> &nbsp;<b style="color:var(--gold);display:inline-block" data-s="3" data-w="तीन परिणाम" data-fx="pop">n(F) = 3</b></div>
+  <div class="line" data-s="4"><span class="lab2">E</span>= both boys &nbsp;·&nbsp; E ∩ F = <span class="mk" data-s="4" data-fx="mark" data-w="सिर्फ़ एक परिणाम">{BB}</span> &nbsp;<b style="color:var(--gold);display:inline-block" data-s="4" data-w="बी-बी।" data-fx="pop">n(E ∩ F) = 1</b></div>
+  <div class="ans math" data-s="5" style="font-family:'Latin Modern Roman',Lora,serif;font-size:46px">P(E|F) = <span class="fr"><span>n(E ∩ F)</span><span>n(F)</span></span> = <span class="glw" data-s="5" data-w="एक बटा तीन," data-fx="glow" style="padding:2px 12px;border-radius:10px">1/3</span></div>
+  <span class="chip r" data-s="5" data-w="एक बटा दो नहीं" data-fx="pop" style="margin-left:24px;vertical-align:14px">not 1/2</span>
+  <span class="chip y" data-s="5" data-w="छोटा होकर" data-fx="pop" style="vertical-align:14px">sample space shrinks to F</span>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Probability · <b>Class 12 Maths</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Multiplication theorem</span>Two cards are drawn <b class="mk" data-s="0" data-fx="mark" data-w="बिना वापस रखे">successively without replacement</b> from a well-shuffled pack of <span class="mk" data-s="0" data-fx="mark" data-w="बावन पत्तों">52 cards</span>. Find the probability that <b class="mk" data-s="0" data-fx="mark" data-w="दोनों इक्के">both are aces</b>.</div>
+ <div class="key" data-s="1" style="margin-top:30px;font-size:36px"><b>Multiplication theorem:</b> <span class="math" style="font-size:40px"><span class="mk" data-s="1" data-fx="mark" data-w="पी ऑफ़ ई इंटरसेक्शन एफ़">P(E ∩ F)</span> = <span class="mk" data-s="1" data-fx="mark" data-w="पी ऑफ़ ई गुणा">P(E)</span> · <span class="mk" data-s="1" data-fx="mark" data-w="पी ऑफ़ एफ़ गिवन ई">P(F|E)</span></span> <span style="font-size:28px;color:var(--mute)">&nbsp;E: 1st card ace · F: 2nd card ace</span></div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>1st card: ace</h3><div style="font-size:32px;color:#c9d6ea"><span data-s="2" data-w="बावन में से" data-fx="pop" style="display:inline-block">52 cards</span> · <span data-s="2" data-w="चार।" data-fx="pop" style="display:inline-block">4 aces</span></div><div class="math" style="margin-top:10px">P(E) = <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="चार बटा बावन">4/52</b></div></div>
+  <div class="col" data-s="3"><h3>2nd card: ace, given 1st was an ace</h3><div style="font-size:32px;color:#c9d6ea"><span class="mk" data-s="3" data-fx="mark" data-w="इक्यावन पत्ते">51 cards left</span> · <span class="mk" data-s="3" data-fx="mark" data-w="सिर्फ़ तीन">3 aces left</span></div><div class="math" style="margin-top:10px">P(F|E) = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="तीन बटा इक्यावन">3/51</b></div></div>
+ </div>
+ <div class="ans math" data-s="4" style="font-family:'Latin Modern Roman',Lora,serif;font-size:46px">P(both aces) = <span class="mk" data-s="4" data-fx="mark" data-w="चार बटा बावन गुणा">4/52 × 3/51</span> = <span class="glw" data-s="4" data-w="एक बटा दो सौ इक्कीस" data-fx="glow" style="padding:2px 12px;border-radius:10px">1/221</span></div>
+ <div><div class="callout" data-s="5" data-fx="pop">⚠ Without replacement: <span class="mk" data-s="5" data-fx="mark" data-w="ऊपर और नीचे">numerator and denominator</span>&nbsp;can both change at each draw</div></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Probability · <b>Class 12 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Independent events</span>The probabilities of A and B <span class="mk" data-s="0" data-fx="mark" data-w="हल कर पाने">solving a problem</span> <span class="mk" data-s="0" data-fx="mark" data-w="इंडिपेंडेंटली">independently</span> are <b class="mk" data-s="0" data-fx="mark" data-w="एक बटा दो और">1/2</b> and <b class="mk" data-s="0" data-fx="mark" data-w="एक बटा तीन है">1/3</b> respectively. If both try, find the probability that <span class="mk" data-s="1" data-fx="mark" data-w="सवाल हल होने">(i) the problem is solved</span>, <span class="mk" data-s="1" data-fx="mark" data-w="ठीक एक">(ii) exactly one of them solves it</span>.</div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">🤔</span>Think: what does <span class="mk" data-s="2" data-fx="mark" data-w="असली मतलब">"the problem is solved"</span> really mean?</div>
+ <div class="cols" style="margin-top:30px">
+  <div class="col" data-s="3"><h3>(i) Solved = <span class="mk" data-s="3" data-fx="mark" data-w="कम से कम एक">at least one</span> solves</h3>
+   <div style="font-size:30px;color:#c9d6ea">opposite: <span class="mk" data-s="3" data-fx="mark" data-w="कोई भी हल न">neither solves</span></div>
+   <div class="math" style="font-size:35px;margin-top:10px;white-space:nowrap" data-s="4">P(neither) = P(A′)·P(B′) = <span class="mk" data-s="4" data-fx="mark" data-w="एक बटा दो, और">1/2</span> × <span class="mk" data-s="4" data-fx="mark" data-w="दो बटा तीन।">2/3</span> = <b style="color:var(--gold);display:inline-block" data-s="4" data-w="सीधे गुणा" data-fx="pop">1/3</b></div>
+   <div class="math" style="font-size:40px;margin-top:10px" data-s="5">P(solved) = 1 − 1/3 = <span class="glw" data-s="5" data-w="यानी दो बटा तीन" data-fx="glow" style="padding:2px 12px;border-radius:10px">2/3</span></div>
+  </div>
+  <div class="col" data-s="6"><h3>(ii) Exactly one</h3>
+   <div class="math" style="font-size:36px" data-s="6" data-w="पहला">A, not B: <span class="mk" data-s="6" data-fx="mark" data-w="ए हल करे">P(A)·P(B′)</span> = 1/2 × 2/3 = <b style="color:var(--gold);display:inline-block" data-s="6" data-w="यानी एक बटा तीन" data-fx="pop">1/3</b></div>
+   <div class="math" style="font-size:36px;margin-top:8px" data-s="7">B, not A: <span class="mk" data-s="7" data-fx="mark" data-w="बी हल करे">P(A′)·P(B)</span> = 1/2 × 1/3 = <b style="color:var(--gold);display:inline-block" data-s="7" data-w="एक बटा छह" data-fx="pop">1/6</b></div>
+   <div class="math" style="font-size:40px;margin-top:10px" data-s="7" data-w="दोनों का जोड़">P(exactly one) = 1/3 + 1/6 = <span class="glw" data-s="7" data-w="एक बटा दो।" data-fx="glow" style="padding:2px 12px;border-radius:10px">1/2</span></div>
+  </div>
+ </div>
+ <div class="cta" data-s="8" data-fx="pop"><span>More questions + full Maths mock papers — <span class="mk" data-s="8" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="8" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="8" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Probability · <b>Class 12 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Bayes' theorem</span>A man is known to speak the truth <b class="mk" data-s="0" data-fx="mark" data-w="चार में से तीन">3 out of 4 times</b>. He throws a die and <span class="mk" data-s="0" data-fx="mark" data-w="बताता है कि छक्का">reports that it is a six</span>. Find the probability that <b class="mk" data-s="0" data-fx="mark" data-w="सच में छक्का">it is actually a six</b>.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count"><b>3</b><i>Your guess?</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Guess first: is the answer <span class="mk" data-s="1" data-fx="mark" data-w="तीन बटा चार है">3/4</span>?</div>
+ <div class="ans" data-s="2" data-w="तीन बटा आठ," data-fx="pop" style="align-self:flex-start">Answer: 3/8 <span style="color:#ffaaa4;font-size:34px;display:inline-block" data-s="2" data-w="तीन बटा चार नहीं" data-fx="pop">&nbsp;(not 3/4)</span></div>
+ <div class="key" data-s="3" style="margin-top:22px;font-size:31px"><span class="chip y" data-s="3" data-w="ई-वन" data-fx="pop">E₁: it is a six</span><span class="chip" data-s="3" data-w="ई-टू" data-fx="pop">E₂: it is not a six</span><span class="chip g" data-s="3" data-w="और ए" data-fx="pop">A: he reports a six</span></div>
+ <table style="font-size:32px;margin-top:14px">
+  <tr data-s="4"><th>Event</th><th>P(Eᵢ)</th><th>P(A | Eᵢ)</th><th>P(Eᵢ) · P(A | Eᵢ)</th></tr>
+  <tr data-s="4"><td>E₁ six</td><td class="big" data-s="4" data-w="एक बटा छह" data-fx="pop">1/6</td><td class="big" data-s="5" data-w="सच बोलकर" data-fx="pop">3/4 (truth)</td><td class="big" data-s="6" data-w="यानी तीन बटा चौबीस" data-fx="pop">3/24</td></tr>
+  <tr data-s="4" data-w="पी ऑफ़ ई-टू"><td>E₂ not six</td><td class="big" data-s="4" data-w="पाँच बटा छह" data-fx="pop">5/6</td><td class="big" data-s="5" data-w="झूठ बोलकर" data-fx="pop">1/4 (lie)</td><td class="big" data-s="6" data-w="प्लस पाँच बटा चौबीस" data-fx="pop">5/24</td></tr>
+ </table>
+ <div class="chip g" data-s="4" data-w="जोड़ एक है" data-fx="pop" style="align-self:flex-start;margin-top:12px">P(E₁) + P(E₂) = 1 ✓</div>
+ <div class="res math" data-s="6" data-w="बेयस थ्योरम में" style="margin-top:18px;font-size:42px">P(E₁|A) = <span class="fr"><span class="mk" data-s="6" data-fx="mark" data-w="ऊपर">3/24</span><span class="mk" data-s="6" data-fx="mark" data-w="नीचे">3/24 + 5/24</span></span> = <span class="mk" data-s="6" data-fx="mark" data-w="कुल आठ बटा चौबीस"><span class="fr"><span>3/24</span><span>8/24</span></span></span> = <span class="glw" data-s="7" data-w="जवाब — तीन बटा आठ" data-fx="glow" style="padding:2px 12px;border-radius:10px">3/8</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Probability · <b>Class 12 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="4" style="transform-origin:50% 0;font-size:31px"><span class="tag">Total probability + Bayes</span>A doctor visits a patient by <span class="mk" data-s="0" data-fx="mark" data-w="ट्रेन, बस, स्कूटर">train, bus, scooter</span> or <span class="mk" data-s="0" data-fx="mark" data-w="किसी और साधन">other means</span> with probabilities <b class="mk" data-s="1" data-fx="mark" data-w="तीन बटा दस, एक बटा पाँच">3/10, 1/5, 1/10 and 2/5</b> respectively. The probabilities that he is late are <b class="mk" data-s="2" data-fx="mark" data-w="ट्रेन से एक बटा चार">1/4, 1/3 and 1/12</b> respectively by train, bus and scooter; by other means <span class="mk" data-s="2" data-fx="mark" data-w="कभी देर नहीं">he is never late</span>. Find <span class="mk" data-s="3" data-fx="mark" data-w="कुल प्रोबेबिलिटी">(i) the probability that he is late</span>; <span class="mk" data-s="3" data-fx="mark" data-w="अगर वह देर">(ii) if he arrives late</span>, <span class="mk" data-s="3" data-fx="mark" data-w="ट्रेन से आया">the probability that he came by train</span>.</div>
+ <table style="font-size:31px;margin-top:22px">
+  <tr data-s="1"><th>Eᵢ (how he came)</th><th>P(Eᵢ)</th><th>P(L | Eᵢ)</th><th><span class="mk" data-s="5" data-fx="mark" data-w="दोनों प्रोबेबिलिटी गुणा">P(Eᵢ) · P(L | Eᵢ)</span></th></tr>
+  <tr data-s="1"><td><span class="mk" data-s="5" data-fx="mark" data-w="ट्रेन — तीन">E₁ train</span></td><td class="big" data-s="1" data-w="तीन बटा दस," data-fx="pop">3/10</td><td class="big" data-s="2" data-w="ट्रेन से एक बटा चार" data-fx="pop">1/4</td><td class="big glw" data-s="5" data-w="तीन बटा चालीस" data-fx="glow"><span data-s="5" data-w="यानी तीन बटा चालीस" data-fx="pop" style="display:inline-block">3/40 = <span data-s="5" data-w="तो नौ बटा" data-fx="pop" style="display:inline-block">9/120</span></span></td></tr>
+  <tr data-s="1"><td>E₂ bus</td><td class="big" data-s="1" data-w="एक बटा पाँच," data-fx="pop">1/5</td><td class="big" data-s="2" data-w="बस से एक बटा तीन" data-fx="pop">1/3</td><td class="big" data-s="6" data-w="एक बटा पंद्रह" data-fx="pop">1/15 = <span data-s="6" data-w="मतलब आठ" data-fx="pop" style="display:inline-block">8/120</span></td></tr>
+  <tr data-s="1"><td>E₃ scooter</td><td class="big" data-s="1" data-w="एक बटा दस," data-fx="pop">1/10</td><td class="big" data-s="2" data-w="स्कूटर से एक बटा बारह" data-fx="pop">1/12</td><td class="big" data-s="6" data-w="स्कूटर — एक बटा" data-fx="pop">1/120</td></tr>
+  <tr data-s="1"><td>E₄ other</td><td class="big" data-s="1" data-w="दो बटा पाँच" data-fx="pop">2/5</td><td class="big" data-s="2" data-w="कभी देर नहीं" data-fx="pop">0</td><td class="big" data-s="6" data-w="शून्य" data-fx="pop">0</td></tr>
+ </table>
+ <div class="line" style="margin:12px 0 0"><span class="chip g" data-s="4" data-w="पार्टीशन" data-fx="pop">E₁…E₄ form a partition</span><span class="chip g" data-s="4" data-w="जोड़ एक है" data-fx="pop">3/10 + 1/5 + 1/10 + 2/5 = 1 ✓</span><span class="chip y" data-s="5" data-w="सबका हर एक सौ बीस" data-fx="pop">common denominator 120</span></div>
+ <div class="cols" style="margin-top:16px">
+  <div class="col" data-s="7" style="padding:14px 26px"><div style="font:600 26px Poppins;color:var(--mute)" data-s="7" data-w="टोटल प्रोबेबिलिटी" data-fx="pop">(i) Total probability</div><div class="math" style="font-size:40px">P(L) = Σ P(Eᵢ) P(L|Eᵢ) = <span class="mk" data-s="7" data-fx="mark" data-w="अठारह बटा">18/120</span> = <b style="color:var(--gold);display:inline-block" data-s="7" data-w="यानी तीन बटा बीस" data-fx="pop">3/20</b></div></div>
+  <div class="col" data-s="8" style="padding:14px 26px"><div style="font:600 26px Poppins;color:var(--mute)" data-s="8" data-w="अब बेयस" data-fx="pop">(ii) Bayes' theorem</div><div class="math" style="font-size:40px">P(E₁|L) = <span class="mk" data-s="8" data-fx="mark" data-w="ट्रेन वाला हिस्सा">(9/120) ÷ (18/120)</span> = <span class="glw" data-s="8" data-w="यानी एक बटा दो" data-fx="glow" style="padding:2px 12px;border-radius:10px">1/2</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Probability · <b>Class 12 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Wrong denominator</h4><div class="w" data-s="1" data-w="पी ऑफ़ ए नहीं" data-fx="pop">P(A|B) = P(A ∩ B) / P(A)</div><div class="c" data-s="1" data-w="नीचे पी ऑफ़ बी" data-fx="pop">P(A|B) = P(A ∩ B) / <span class="mk" data-s="1" data-fx="mark" data-w="जो इवेंट पता है">P(B)</span> — the given event B goes in the denominator</div></div>
+  <div class="m" data-s="2"><h4>Independent ≠ exclusive</h4><div class="w" data-s="2" data-w="समझ लेना" data-fx="pop">independent ⇒ P(A ∩ B) = 0</div><div class="c" data-s="2" data-w="इंडिपेंडेंट इवेंट्स में" data-fx="pop">independent: <span class="mk" data-s="2" data-fx="mark" data-w="बराबर पी ऑफ़ ए गुणा" style="white-space:nowrap">P(A ∩ B) = P(A)·P(B)</span></div></div>
+  <div class="m" data-s="3"><h4>Multiplying every time</h4><div class="w" data-s="3" data-w="सीधे गुणा" data-fx="pop">P(A ∩ B) = P(A) · P(B) always</div><div class="c" data-s="3" data-w="इंडिपेंडेंट हों" data-fx="pop">only if independent; otherwise <span class="mk" data-s="3" data-fx="mark" data-w="वरना">P(A) · P(B|A)</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in a Bayes question, first <span class="mk" data-s="2" data-fx="mark" data-w="शब्दों में">define E₁, E₂, … and A in words</span>, then check that <span class="mk" data-s="2" data-fx="mark" data-w="जोड़ एक" style="white-space:nowrap">P(E₁) + P(E₂) + … = 1</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
