@@ -1,0 +1,311 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.tt{font-family:'DejaVu Sans Mono',monospace}
+.q .tt{font-size:31px}
+.sub{display:inline-block;font:500 26px Inter;color:var(--mute);margin-left:8px}
+table.tk td{padding:10px 18px;font-size:30px;vertical-align:middle}
+table.tk svg{width:150px;height:80px;display:block}
+.gbar{height:60px;border-radius:10px;background:linear-gradient(90deg,#000,#fff);margin:18px 0 12px;border:2px solid #4a6a96}
+table.rgb{margin-top:8px;font-size:30px}table.rgb td{padding:10px 12px}
+.sw{display:inline-block;width:64px;height:44px;border-radius:8px;border:2px solid #4a6a96;vertical-align:middle}
+.cv{display:flex;align-items:center;gap:22px;margin-top:34px}
+.cv .cap{font:600 24px Poppins;color:var(--mute);margin-bottom:10px;text-align:center}
+.cv .op{font:700 54px Poppins;color:var(--gold)}
+.gwrap{position:relative}
+.g4,.g3,.g2,.g1{display:grid;gap:8px}
+.g4{grid-template-columns:repeat(4,80px)}.g3{grid-template-columns:repeat(3,66px)}.g2{grid-template-columns:repeat(2,80px)}.g1{grid-template-columns:80px}
+.g4 span,.g3 span,.g2 span,.g1 span{height:80px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#163257;border:2px solid #2f5585;font:700 36px 'DejaVu Sans Mono',monospace;color:#f4f1e8}
+.g3 span{height:66px;font-size:30px;background:#2a2410;border-color:#7a5a12;color:#ffe2a0}.g3 .c4{color:var(--gold)}
+.g2 span,.g1 span{color:var(--gold)}
+.g2 .z.ok{background:rgba(79,191,138,.28);color:#b8f5d6}
+.fr{position:absolute;width:268px;height:268px;border:6px solid var(--gold);border-radius:12px;background:rgba(242,181,68,.12);pointer-events:none}
+.work{position:relative;margin-top:30px;height:70px;font-size:32px}
+.work>div{position:absolute;left:0;top:0}
+.work .math{font-size:40px}
+.cnn{display:flex;align-items:stretch;gap:14px;margin-top:40px}
+.cnn .ar{align-self:center;font:700 46px Poppins;color:var(--gold)}
+.ly{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:22px 22px;display:flex;flex-direction:column;gap:12px;position:relative}
+.ly.in{flex:.55;align-items:center;justify-content:center}
+.ly i{font:700 24px Poppins;font-style:normal;color:#14213a;background:var(--gold);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ly b{font:700 36px Poppins}.ly span{font-size:28px;line-height:1.35;color:#dbe6f5}
+.ly .out{font-weight:700;color:#8fe3b8;border-radius:10px;padding:4px 8px}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">4</span><span class="t" data-s="0" data-d=".4">marks from Computer Vision<br>in the Part B theory paper</span></div>
+ <div class="wr">
+  <div data-s="0" data-w="ये तीन" data-d=".2"><div class="w">detection = one label for the image</div><div class="c" data-s="0" data-w="गलतियाँ" data-fx="pop">detection = a box on every object ✓</div></div>
+  <div data-s="0" data-w="ये तीन" data-d=".6"><div class="w">pixel values 0 to 256</div><div class="c" data-s="0" data-w="अक्सर" data-fx="pop">pixel values 0 to 255 ✓</div></div>
+  <div data-s="0" data-w="ये तीन" data-d="1"><div class="w">4×4 image ⊛ 3×3 kernel → 4×4</div><div class="c" data-s="0" data-w="कटवाती" data-fx="pop">output = 2×2 ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="सी-वी टास्क">CV tasks</span><span data-s="1" data-w="पिक्सेल और">Pixels &amp; resolution</span><span data-s="1" data-w="आर-जी-बी">Grayscale vs RGB</span><span data-s="1" data-w="कन्वोल्यूशन">Convolution</span><span data-s="1" data-w="सी-एन-एन">CNN layers</span></div>
+ <div class="score" data-s="1" data-w="स्कोर बताइए" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Artificial Intelligence · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Computer<br>Vision</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:280px">
+  <rect x="20" y="20" width="480" height="480" rx="28" fill="#16345c" stroke="#2b4d7b" stroke-width="4"/>
+  <g font-family="DejaVu Sans Mono" font-weight="700" font-size="44" text-anchor="middle" fill="#dbe6f5">
+   <text x="80" y="104">12</text><text x="200" y="104">40</text><text x="320" y="104">40</text><text x="440" y="104">9</text>
+   <text x="80" y="224">35</text><text x="200" y="224">255</text><text x="320" y="224">250</text><text x="440" y="224">30</text>
+   <text x="80" y="344">38</text><text x="200" y="344">248</text><text x="320" y="344">255</text><text x="440" y="344">33</text>
+   <text x="80" y="464">10</text><text x="200" y="464">36</text><text x="320" y="464">39</text><text x="440" y="464">11</text>
+  </g>
+  <rect x="140" y="150" width="240" height="230" rx="10" fill="none" stroke="#f2b544" stroke-width="7"/>
+  <rect x="140" y="112" width="150" height="40" rx="6" fill="#f2b544"/><text x="215" y="142" font-family="Poppins" font-weight="700" font-size="28" text-anchor="middle" fill="#14213a">object</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Computer Vision · <b>Class 10 AI</b></span><span>Question <b>1</b> / 5 · 4 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">CV tasks</span>Name the <span class="mk" data-s="0" data-fx="mark" data-w="कौन-सा कंप्यूटर विज़न टास्क">computer vision task</span> <span class="mk" data-s="0" data-fx="mark" data-w="हर स्थिति">in each case</span>:<br>(1) An app <span class="mk" data-s="1" data-fx="mark" data-w="पूरी फ़ोटो">looks at the whole photo</span> and only says <b class="mk" data-s="1" data-fx="mark" data-w="'बिल्ली'">“cat”</b>. (2) An app says <b class="mk" data-s="1" data-fx="mark" data-w="'कुत्ता'">“dog”</b> and <span class="mk" data-s="1" data-fx="mark" data-w="एक बॉक्स">draws one box around it</span>.<br>(3) A self-driving car draws a box on <span class="mk" data-s="2" data-fx="mark" data-w="हर कार और हर इंसान">every car and every person</span>. (4) Each person's <span class="mk" data-s="2" data-fx="mark" data-w="पिक्सेल-दर-पिक्सेल">full outline is coloured pixel by pixel</span>, a different colour for each.</div>
+ <div class="count" data-s="3" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="3" data-until="4"><span class="ic">❚❚</span>Pause the video — write the names of all four tasks</div>
+ <table class="tk" style="margin-top:26px">
+  <tr data-s="4" data-w="पहला"><td><svg viewBox="0 0 150 80"><rect x="3" y="3" width="144" height="74" rx="8" fill="#16345c" stroke="#4a6a96" stroke-width="3"/><circle cx="75" cy="44" r="20" fill="#f2b544"/><path d="M58 30 l6 -14 l8 12z M92 30 l-6 -14 l-8 12z" fill="#f2b544"/><rect x="8" y="8" width="44" height="22" rx="5" fill="#4fbf8a"/><text x="30" y="25" font-size="16" font-weight="700" text-anchor="middle" fill="#0c1d33">cat</text></svg></td><td>(1) one label for the whole image</td><td><span class="chip y glw" data-s="4" data-w="इमेज क्लासिफ़िकेशन" data-fx="glow">Image classification</span> <span class="sub" data-s="4" data-w="जगह नहीं" data-fx="pop">no location</span></td></tr>
+  <tr data-s="5" data-w="दूसरा"><td><svg viewBox="0 0 150 80"><rect x="3" y="3" width="144" height="74" rx="8" fill="#16345c" stroke="#4a6a96" stroke-width="3"/><ellipse cx="75" cy="48" rx="26" ry="18" fill="#6aa8ff"/><rect x="42" y="22" width="66" height="50" rx="4" fill="none" stroke="#f2b544" stroke-width="4"/></svg></td><td>(2) one object: name + box</td><td><span class="chip y glw" data-s="5" data-w="क्लासिफ़िकेशन प्लस लोकलाइज़ेशन" data-fx="glow">Classification + Localisation</span> <span class="sub" data-s="5" data-w="उसकी जगह भी" data-fx="pop">one object</span></td></tr>
+  <tr data-s="6" data-w="तीसरा"><td><svg viewBox="0 0 150 80"><rect x="3" y="3" width="144" height="74" rx="8" fill="#16345c" stroke="#4a6a96" stroke-width="3"/><rect x="14" y="40" width="40" height="22" rx="5" fill="#6aa8ff"/><circle cx="84" cy="34" r="7" fill="#f4f1e8"/><rect x="79" y="42" width="10" height="22" fill="#f4f1e8"/><rect x="104" y="44" width="34" height="18" rx="5" fill="#6aa8ff"/><g fill="none" stroke="#f2b544" stroke-width="3"><rect x="10" y="35" width="48" height="31"/><rect x="74" y="24" width="20" height="44"/><rect x="100" y="39" width="42" height="27"/></g></svg></td><td>(3) many objects: each named + boxed</td><td><span class="chip y glw" data-s="6" data-w="ऑब्जेक्ट डिटेक्शन" data-fx="glow">Object detection</span> <span class="sub" data-s="6" data-w="कई ऑब्जेक्ट" data-fx="pop">many objects</span></td></tr>
+  <tr data-s="7" data-w="चौथा"><td><svg viewBox="0 0 150 80"><rect x="3" y="3" width="144" height="74" rx="8" fill="#16345c" stroke="#4a6a96" stroke-width="3"/><circle cx="52" cy="26" r="10" fill="#e0645c"/><path d="M36 72 q16 -40 32 0z" fill="#e0645c"/><circle cx="98" cy="26" r="10" fill="#4fbf8a"/><path d="M82 72 q16 -40 32 0z" fill="#4fbf8a"/></svg></td><td>(4) every pixel labelled, each person apart</td><td><span class="chip y glw" data-s="7" data-w="इंस्टेंस सेगमेंटेशन" data-fx="glow">Instance segmentation</span> <span class="sub" data-s="7" data-w="हर पिक्सेल" data-fx="pop">pixel-level</span></td></tr>
+ </table>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Computer Vision · <b>Class 10 AI</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Pixels</span>A <span class="mk" data-s="0" data-fx="mark" data-w="आर-जी-बी इमेज">colour (RGB) image</span> has a resolution of <b class="mk" data-s="0" data-fx="mark" data-w="बारह सौ अस्सी गुणा सात सौ बीस">1280 × 720</b>. (a) <span class="mk" data-s="1" data-fx="mark" data-w="कितने पिक्सेल">How many pixels does it have?</span> (b) <span class="mk" data-s="1" data-fx="mark" data-w="कुल कितनी पिक्सेल वैल्यू">How many pixel values are stored</span>, and <span class="mk" data-s="1" data-fx="mark" data-w="रेंज क्या है">what is the range of each value?</span></div>
+ <div class="cols" style="margin-top:34px;align-items:stretch">
+  <div style="flex:1.55;min-width:0">
+   <div class="line math" data-s="2"><span class="mk" data-s="2" data-fx="mark" data-w="चौड़ाई में पिक्सेल">Resolution = width × height</span> <span style="font-family:Inter;font-size:28px;color:var(--mute)">(in pixels)</span></div>
+   <div class="line math" data-s="2" data-w="बारह सौ अस्सी गुणा">Pixels = 1280 × 720 = <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="नौ लाख">9,21,600</b></div>
+   <div class="line math" data-s="3" data-w="तीन मान">Values = 3 × 9,21,600 = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="सत्ताईस लाख">27,64,800</b> <span class="chip" data-s="3" data-w="रेड, ग्रीन" data-fx="pop" style="font-family:Inter">R, G, B per pixel</span></div>
+   <div class="line math" data-s="4">1 byte = <span class="mk" data-s="4" data-fx="mark" data-w="आठ बिट">8 bits</span> → <span class="mk" data-s="4" data-fx="mark" data-w="दो की घात आठ">2⁸ = 256 values</span> → <b class="chip g glw" data-s="4" data-w="शून्य से दो सौ पचपन" data-fx="glow" style="font-family:Poppins;font-size:38px;margin:0">0 to 255</b></div>
+   <div class="line" data-s="4" data-w="बाइट इमेज" data-fx="pop"><span class="flab s" style="margin-left:0">BYTE IMAGE</span></div>
+  </div>
+  <svg viewBox="0 0 400 360" style="flex:1;max-height:360px" data-s="3" data-w="रेड, ग्रीन और ब्लू" data-fx="pop">
+   <rect x="110" y="20" width="250" height="200" rx="14" fill="#2b5fae" opacity=".9"/>
+   <rect x="75" y="70" width="250" height="200" rx="14" fill="#2f9e6a" opacity=".92"/>
+   <rect x="40" y="120" width="250" height="200" rx="14" fill="#c8453e" opacity=".95"/>
+   <g font-family="Poppins" font-weight="700" font-size="34" fill="#fff"><text x="300" y="60">B</text><text x="265" y="110">G</text><text x="60" y="170">R</text></g>
+   <text x="165" y="260" font-family="DejaVu Sans Mono" font-weight="700" font-size="30" fill="#fff" text-anchor="middle">1280 × 720</text>
+  </svg>
+ </div>
+ <div class="cta" data-s="5" data-fx="pop"><span>More questions + full AI mock papers — <span class="mk" data-s="5" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="5" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="5" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Computer Vision · <b>Class 10 AI</b></span><span>Question <b>3</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Grayscale vs RGB</span>(a) In a <span class="mk" data-s="0" data-fx="mark" data-w="ग्रेस्केल इमेज">grayscale image</span>, what do pixel values <b class="mk" data-s="0" data-fx="mark" data-w="शून्य और दो सौ पचपन">0 and 255</b> show? (b) Name the colour of the RGB pixels <span class="tt mk" data-s="0" data-fx="mark" data-w="ये तीन पिक्सेल">(255, 0, 0)</span>, <span class="tt mk" data-s="0" data-fx="mark" data-w="तीन पिक्सेल किस">(255, 255, 0)</span> and <span class="tt mk" data-s="0" data-fx="mark" data-w="किस रंग">(255, 255, 255)</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: which channels are <span class="mk" data-s="1" data-fx="mark" data-w="दो सौ पचपन, शून्य, शून्य">full</span> and which are <span class="mk" data-s="1" data-fx="mark" data-w="दो सौ पचपन, दो सौ पचपन, शून्य">zero</span>?</div>
+ <div class="cols" style="margin-top:34px">
+  <div class="col" data-s="2"><h3>Grayscale <span class="flab s" data-s="2" data-w="एक ही प्लेन" data-fx="pop">1 PLANE</span></h3>
+   <div class="gbar"></div>
+   <div style="display:flex;justify-content:space-between;font-size:32px;font-weight:700"><span data-s="2" data-w="शून्य मतलब पूरा काला" data-fx="pop">0 = black</span><span data-s="3" data-w="ग्रे के अलग-अलग शेड" data-fx="pop" style="color:var(--mute)">1–254 = shades of grey</span><span data-s="2" data-w="मतलब पूरा सफ़ेद" data-fx="pop">255 = white</span></div>
+   <div class="line" data-s="3" data-w="जितना बड़ा" data-fx="pop" style="font-size:31px;margin-top:22px"><span class="mk" data-s="3" data-fx="mark" data-w="उतना चमकीला">bigger value → brighter pixel</span></div>
+  </div>
+  <div class="col" data-s="4"><h3>RGB <span class="flab s" data-s="4" data-w="तीन प्लेन" data-fx="pop">3 PLANES</span></h3>
+   <table class="rgb">
+    <tr data-s="4" data-w="पहले पिक्सेल"><td class="tt">(255, 0, 0)</td><td><span class="sw" style="background:#ff0000"></span></td><td><span class="chip y glw" data-s="4" data-w="रंग लाल" data-fx="glow">red</span></td></tr>
+    <tr data-s="5"><td class="tt">(255, 255, 0)</td><td><span class="sw" style="background:#ffff00"></span></td><td><span class="chip y glw" data-s="5" data-w="पीला" data-fx="glow">yellow</span> <span class="sub" data-s="5" data-w="लाल और हरा" data-fx="pop">red + green light</span></td></tr>
+    <tr data-s="6"><td class="tt">(255, 255, 255)</td><td><span class="sw" style="background:#ffffff"></span></td><td><span class="chip y glw" data-s="6" data-w="सफ़ेद" data-fx="glow">white</span></td></tr>
+    <tr data-s="6" data-w="तीनों शून्य"><td class="tt">(0, 0, 0)</td><td><span class="sw" style="background:#000;border-color:#8fb2e0"></span></td><td><span class="chip" data-s="6" data-w="काला" data-fx="pop">black</span></td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Computer Vision · <b>Class 10 AI</b></span><span>Question <b>4</b> / 5 · numerical · practical + viva</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0;padding:22px 36px"><span class="tag">Numerical</span>Convolve the <span class="mk" data-s="0" data-fx="mark" data-w="चार-बाय-चार इमेज">4 × 4 image</span> with the <span class="mk" data-s="0" data-fx="mark" data-w="तीन-बाय-तीन कर्नेल">3 × 3 kernel</span> (no padding). Then apply <span class="mk" data-s="0" data-fx="mark" data-w="रेलू">ReLU</span> and <span class="mk" data-s="0" data-fx="mark" data-w="दो-बाय-दो मैक्स पूलिंग">2 × 2 max pooling</span>.</div>
+ <div class="count" data-s="1" data-d=".5" data-fx="count" style="bottom:170px"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause — what will the size of the output be?</div>
+ <div class="cv">
+  <div><div class="cap">Image</div>
+   <div class="gwrap"><div class="g4">
+    <span>1</span><span>2</span><span>1</span><span>0</span>
+    <span>0</span><span>3</span><span>2</span><span>1</span>
+    <span>1</span><span>2</span><span>4</span><span>1</span>
+    <span>0</span><span>1</span><span>1</span><span>2</span>
+   </div>
+   <div class="fr" style="left:-6px;top:-6px" data-s="3" data-w="ऊपरी बाएँ" data-until="5"></div>
+   <div class="fr" style="left:82px;top:-6px" data-s="5" data-w="दाएँ खिसकाइए" data-until="6"></div>
+   <div class="fr" style="left:-6px;top:82px;background:none" data-s="6" data-w="बाएँ वाली" data-until="7"></div>
+   <div class="fr" style="left:82px;top:82px;background:none;border-color:#6aa8ff" data-s="6" data-w="दाएँ वाली" data-until="7"></div>
+   </div>
+  </div>
+  <div class="op">⊛</div>
+  <div><div class="cap">Kernel</div>
+   <div class="g3"><span>0</span><span>−1</span><span>0</span><span>−1</span><span class="c4">4</span><span>−1</span><span>0</span><span>−1</span><span>0</span></div>
+  </div>
+  <div class="op">=</div>
+  <div data-s="3" data-w="गुणा कीजिए"><div class="cap">Feature map</div>
+   <div class="g2"><span data-s="4" data-w="यानी छह" data-fx="pop">6</span><span data-s="5" data-w="यानी माइनस एक" data-fx="pop">−1</span><span data-s="6" data-w="माइनस एक, और" data-fx="pop">−1</span><span data-s="6" data-w="पर दस" data-fx="pop">10</span></div>
+  </div>
+  <div class="op" data-s="8">→</div>
+  <div data-s="8"><div class="cap">ReLU</div>
+   <div class="g2"><span>6</span><span class="z" data-s="8" data-w="शून्य बन जाता" data-fx="glow">0</span><span class="z" data-s="8" data-w="शून्य, शून्य" data-fx="glow">0</span><span>10</span></div>
+  </div>
+  <div class="op" data-s="9">→</div>
+  <div data-s="9"><div class="cap">Max pool</div>
+   <div class="g1"><span class="glw" data-s="9" data-w="सबसे बड़ा मान" data-fx="glow">10</span></div>
+  </div>
+ </div>
+ <div class="ans" data-s="2" data-w="फ़ीचर मैप है" data-fx="pop" data-until="3" style="position:absolute;left:96px;bottom:150px">Answer: feature map <span class="mk" data-s="2" data-fx="mark" data-w="छह, माइनस एक">[6, −1; −1, 10]</span> → ReLU → max pool = <span class="mk" data-s="2" data-fx="mark" data-w="संख्या — दस">10</span> <span data-s="2" data-w="अब तरीका" data-fx="pop" style="display:inline-block;font-size:30px;color:#8fe3b8">· now the method ↓</span></div>
+ <div class="work">
+  <div data-s="3" data-w="हर कर्नेल मान" data-until="4">Multiply each kernel value by the pixel under it, then <span class="mk" data-s="3" data-fx="mark" data-w="सबको जोड़िए">add them all</span></div>
+  <div class="math" data-s="4" data-until="5">4 × <span class="mk" data-s="4" data-fx="mark" data-w="चार गुणा तीन">3</span> = 12 <span data-s="4" data-w="घटाइए" data-fx="pop" style="display:inline-block">&nbsp;− (2 + 0 + 2 + 2)</span> <b data-s="4" data-w="बारह माइनस छह" data-fx="pop" style="display:inline-block;color:var(--gold)">&nbsp;= 12 − 6 = 6</b></div>
+  <div class="math" data-s="5" data-until="6">4 × <span class="mk" data-s="5" data-fx="mark" data-w="बीच में दो">2</span> − (1 + 3 + 1 + 4) <b data-s="5" data-w="आठ माइनस नौ" data-fx="pop" style="display:inline-block;color:var(--gold)">&nbsp;= 8 − 9 = −1</b></div>
+  <div class="math" data-s="6" data-until="7"><span data-s="6" data-w="बाएँ वाली" data-fx="pop" style="display:inline-block">8 − (3 + 1 + 4 + 1) = −1</span> <span data-s="6" data-w="दाएँ वाली" data-fx="pop" style="display:inline-block;color:var(--gold)">&nbsp;·&nbsp; 16 − (2 + 2 + 1 + 1) = 10</span></div>
+  <div class="callout" data-s="7" data-fx="pop" data-until="8" style="margin:0">⚠ Output size = <span class="mk" data-s="7" data-fx="mark" data-w="दो-बाय-दो जगहों">(4 − 3 + 1) × (4 − 3 + 1)</span> = <b data-s="7" data-w="नहीं, दो-बाय-दो" data-fx="pop" style="display:inline-block">&nbsp;2 × 2</b></div>
+  <div data-s="8" data-until="9"><span class="chip" data-s="8" data-w="नेगेटिव मान" data-fx="pop">ReLU: negative → 0</span> <span class="chip g" data-s="8" data-w="छह, शून्य, शून्य, दस" data-fx="pop">6, 0, 0, 10</span></div>
+  <div data-s="9"><span class="chip y" data-s="9" data-w="चारों में से" data-fx="pop">max(6, 0, 0, 10) = 10</span> <span class="chip g" data-s="9" data-w="फ़ीचर मैप छोटा हुआ" data-fx="pop">smaller map</span> <span class="chip g" data-s="9" data-w="सबसे मज़बूत फ़ीचर" data-fx="pop">strongest feature kept</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Computer Vision · <b>Class 10 AI</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">CNN</span>Name the <span class="mk" data-s="0" data-fx="mark" data-w="लेयर क्रम से">layers of a Convolutional Neural Network (CNN) in order</span> and give <span class="mk" data-s="0" data-fx="mark" data-w="हर एक का काम">one function of each</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">💡</span>Hint: the <span class="mk" data-s="1" data-fx="mark" data-w="चौथे सवाल">steps of Question 4</span> are the layers of a CNN</div>
+ <div class="cnn">
+  <div class="ly in" data-s="2"><b>Input</b><span>image</span></div><div class="ar" data-s="2">→</div>
+  <div class="ly" data-s="2"><i>1</i><b class="mk" data-s="2" data-fx="mark" data-w="कन्वोल्यूशन लेयर">Convolution</b><span data-s="2" data-w="फ़ीचर निकालता" data-fx="pop">kernel extracts features (edges, shapes)</span><span class="out" data-s="2" data-w="फ़ीचर मैप बनाता" data-fx="pop">→ feature map</span></div><div class="ar" data-s="3">→</div>
+  <div class="ly" data-s="3"><i>2</i><b class="mk" data-s="3" data-fx="mark" data-w="रेलू लेयर">ReLU</b><span data-s="3" data-w="रेक्टिफ़ाइड" data-fx="pop">Rectified Linear Unit</span><span class="out" data-s="3" data-w="नेगेटिव मान शून्य" data-fx="pop">negative values → 0</span></div><div class="ar" data-s="4">→</div>
+  <div class="ly" data-s="4"><i>3</i><b class="mk" data-s="4" data-fx="mark" data-w="पूलिंग लेयर">Pooling</b><span data-s="4" data-w="साइज़ घटाती" data-fx="pop">shrinks the feature map, keeps key features</span><span class="out" data-s="4" data-w="मैक्स पूलिंग और" data-fx="pop">max · average</span></div><div class="ar" data-s="5">→</div>
+  <div class="ly" data-s="5"><i>4</i><b class="mk" data-s="5" data-fx="mark" data-w="फ़ुली कनेक्टेड लेयर">Fully connected</b><span data-s="5" data-w="सारे फ़ीचर जोड़कर" data-fx="pop">combines all features to classify</span><span class="out glw" data-s="5" data-w="बिल्ली या कुत्ता" data-fx="glow">“cat” or “dog”</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Computer Vision · <b>Class 10 AI</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Detection ≠ classification</h4><div class="w" data-s="1" data-w="क्लासिफ़िकेशन लिख देना">many boxed objects → “classification”</div><div class="c" data-s="1" data-w="एक लेबल देता" data-fx="pop">classification = one label for the image</div><div class="c" data-s="1" data-w="बॉक्स बनाता" data-fx="pop" style="margin-top:10px">detection = <span class="mk" data-s="1" data-fx="mark" data-w="हर ऑब्जेक्ट को ढूँढकर">find every object + box</span> ✓</div></div>
+  <div class="m" data-s="2"><h4>Pixel range 0–256</h4><div class="w" data-s="2" data-w="दो सौ छप्पन लिखना">pixel value: 0 to 256</div><div class="c" data-s="2" data-w="सही है" data-fx="pop">0 to <span class="mk" data-s="2" data-fx="mark" data-w="शून्य से दो सौ पचपन">255</span> = 256 values ✓</div><div class="c" data-s="2" data-w="शून्य काला है" data-fx="pop" style="margin-top:10px">grayscale: 0 = black, 255 = white</div></div>
+  <div class="m" data-s="3"><h4>Same size after convolution</h4><div class="w" data-s="3" data-w="साइज़ वही">4×4 ⊛ 3×3 → 4×4</div><div class="c" data-s="3" data-w="आउटपुट दो-बाय-दो" data-fx="pop">4×4 ⊛ 3×3 → <span class="mk" data-s="3" data-fx="mark" data-w="दो-बाय-दो आता">2×2</span> ✓</div><div class="c" data-s="3" data-w="आता है" data-fx="pop" style="margin-top:10px;font-size:30px">(n − k + 1), no padding</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in a convolution question, <span class="mk" data-s="2" data-fx="mark" data-w="गुणा और जोड़">write the multiply-and-add for every position</span> — <span class="mk" data-s="2" data-fx="mark" data-w="सिर्फ़ जवाब नहीं">not just the answer</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 AI playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
