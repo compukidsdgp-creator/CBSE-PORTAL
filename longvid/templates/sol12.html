@@ -1,0 +1,255 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">7</span><span class="t" data-s="0" data-d=".4">marks in the Board<br>from the Solutions unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">m = mol ÷ kg of solution</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">kg of solvent ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">larger K<sub>H</sub> → more soluble</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">larger K<sub>H</sub> → less soluble ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">π = CRT with mL and °C</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">V in L, T in K ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="राउल्ट">Raoult's law</span><span data-s="1" data-w="डेविएशन">Deviations</span><span data-s="1" data-w="फ़्रीज़िंग">ΔT<sub>f</sub></span><span data-s="1" data-w="ऑस्मोटिक">Osmotic pressure</span><span data-s="1" data-w="वैंट हॉफ़">van't Hoff factor</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Chemistry · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Solutions</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g stroke="#9fb0c8" stroke-width="5"><line x1="70" y1="40" x2="70" y2="450"/><line x1="70" y1="450" x2="490" y2="450"/></g>
+  <line x1="70" y1="360" x2="480" y2="130" stroke="#6aa8ff" stroke-width="5" stroke-dasharray="14 10"/>
+  <path d="M70 360 C 200 120, 330 90, 480 130" fill="none" stroke="#f2b544" stroke-width="9" stroke-linecap="round"/>
+  <path d="M70 360 C 220 380, 360 300, 480 130" fill="none" stroke="#e0645c" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  <text x="280" y="495" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#9fb0c8">mole fraction x₂ →</text>
+  <text x="40" y="250" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="28" fill="#9fb0c8" transform="rotate(-90 40 250)">vapour pressure</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Solutions · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Raoult's law</span>At <span class="mk" data-s="0" data-fx="mark" data-w="दो सौ अट्ठानवे">298 K</span> the vapour pressures of pure <b class="mk" data-s="0" data-fx="mark" data-w="बारह दशमलव आठ">benzene = 12.8 kPa</b> and <b class="mk" data-s="0" data-fx="mark" data-w="तीन दशमलव आठ पाँच">toluene = 3.85 kPa</b>. A solution has <span class="mk" data-s="1" data-fx="mark" data-w="एक मोल बेंज़ीन">1 mol benzene and 3 mol toluene</span>. Assuming ideal behaviour, find the <span class="mk" data-s="1" data-fx="mark" data-w="कुल वेपर प्रेशर">total vapour pressure</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="वाष्प में बेंज़ीन">mole fraction of benzene in the vapour</span>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — find p<sub>total</sub> yourself first</div>
+ <div class="sol" style="margin-top:26px">
+  <div class="key" data-s="3">Total = <b>4 mol</b> → x<sub>benzene</sub> = <span class="mk" data-s="3" data-fx="mark" data-w="शून्य दशमलव दो पाँच">1/4 = 0.25</span> &nbsp;·&nbsp; x<sub>toluene</sub> = <span class="mk" data-s="3" data-fx="mark" data-w="शून्य दशमलव सात पाँच">0.75</span> &nbsp;·&nbsp; <span data-s="4" data-w="राउल्ट का नियम" data-fx="pop" style="display:inline-block;color:var(--gold);font-weight:700">Raoult: p = p° x</span></div>
+  <table>
+   <tr data-s="4" data-w="आंशिक दाब"><th>Component</th><th>p° / kPa</th><th>x (liquid)</th><th>p = p° x / kPa</th></tr>
+   <tr data-s="5"><td>Benzene</td><td>12.8</td><td>0.25</td><td class="big" data-s="5" data-w="तीन दशमलव दो शून्य" data-fx="pop">3.20</td></tr>
+   <tr data-s="5" data-w="टॉलुईन का दो"><td>Toluene</td><td>3.85</td><td>0.75</td><td class="big" data-s="5" data-w="दो दशमलव आठ नौ" data-fx="pop">2.89</td></tr>
+   <tr data-s="5" data-w="जोड़ने पर"><td><b>Total</b></td><td></td><td></td><td class="big" data-s="5" data-w="छह दशमलव शून्य नौ" data-fx="pop">6.09</td></tr>
+  </table>
+  <div class="res math" data-s="6">y<sub>benzene</sub> = p<sub>benzene</sub> / p<sub>total</sub> = <span class="mk" data-s="6" data-fx="mark" data-w="तीन दशमलव दो बटा">3.20 / 6.09</span> ≈ <span class="mk" data-s="6" data-fx="mark" data-w="शून्य दशमलव पाँच तीन">0.53</span></div>
+  <div class="callout" data-s="7" data-fx="pop" style="background:#14352a;border-color:#2f9e6a;color:#c9f5df">Liquid: <span class="mk" data-s="7" data-fx="mark" data-w="एक चौथाई">0.25</span> &nbsp;→&nbsp; vapour: <span class="mk" data-s="7" data-fx="mark" data-w="आधे से ज़्यादा">0.53</span> · vapour is <span class="mk" data-s="7" data-fx="mark" data-w="द्रव से हमेशा">richer</span> in the <b data-s="7" data-w="ज़्यादा वाष्पशील" data-fx="pop" style="display:inline-block">more volatile</b> liquid</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Solutions · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Deviations</span>What are <b class="mk" data-s="0" data-fx="mark" data-w="पॉज़िटिव">positive</b> and <b class="mk" data-s="0" data-fx="mark" data-w="नेगेटिव डेविएशन">negative deviations</b> from Raoult's law? Give one example of each, the <span class="mk" data-s="0" data-fx="mark" data-w="चिह्न">sign of Δ<sub>mix</sub>H</span>, and the <span class="mk" data-s="0" data-fx="mark" data-w="एज़ियोट्रोप का प्रकार">type of azeotrope</span> each forms.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: ethanol + acetone — does the vapour pressure go <span class="mk" data-s="1" data-fx="mark" data-w="बढ़ेगा">up</span> or <span class="mk" data-s="1" data-fx="mark" data-w="घटेगा">down</span>?</div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>Positive deviation <span class="flab w" data-s="2" data-w="कमज़ोर" data-fx="pop">A–B WEAKER</span></h3>
+   <svg viewBox="0 0 560 200" style="width:100%;height:170px">
+    <g stroke="#6f86a8" stroke-width="3"><line x1="30" y1="10" x2="30" y2="190"/><line x1="30" y1="190" x2="545" y2="190"/></g>
+    <line x1="30" y1="150" x2="540" y2="60" stroke="#9fb0c8" stroke-width="3" stroke-dasharray="10 8"/>
+    <path d="M30 150 C 180 40, 380 20, 540 60" fill="none" stroke="#f2b544" stroke-width="6" data-s="2" data-w="उम्मीद से ज़्यादा" data-fx="draw"/>
+    <text x="300" y="120" fill="#9fb0c8" font-family="Inter" font-size="20">ideal (dashed)</text><text x="200" y="38" fill="#ffd27a" font-family="Poppins" font-weight="600" font-size="22">p higher than ideal</text>
+   </svg>
+   <div><span class="chip" data-s="3" data-w="एथेनॉल और ऐसीटोन" data-fx="pop">ethanol + acetone</span><span class="chip r" data-s="3" data-w="हाइड्रोजन बॉन्ड तोड़" data-fx="pop">breaks H-bonds</span><span class="chip y" data-s="3" data-w="धनात्मक" data-fx="pop">Δ<sub>mix</sub>H &gt; 0</span><span data-s="4" data-w="मिनिमम बॉयलिंग" data-fx="pop" style="display:inline-block"><span class="chip glw" data-s="4" data-w="मिनिमम बॉयलिंग" data-fx="glow">minimum-boiling azeotrope (e.g. ethanol–water)</span></span></div>
+  </div>
+  <div class="col" data-s="5"><h3>Negative deviation <span class="flab s" data-s="5" data-w="मज़बूत" data-fx="pop">A–B STRONGER</span></h3>
+   <svg viewBox="0 0 560 200" style="width:100%;height:170px">
+    <g stroke="#6f86a8" stroke-width="3"><line x1="30" y1="10" x2="30" y2="190"/><line x1="30" y1="190" x2="545" y2="190"/></g>
+    <line x1="30" y1="150" x2="540" y2="60" stroke="#9fb0c8" stroke-width="3" stroke-dasharray="10 8"/>
+    <path d="M30 150 C 200 180, 400 150, 540 60" fill="none" stroke="#6aa8ff" stroke-width="6" data-s="5" data-w="उम्मीद से कम" data-fx="draw"/>
+    <text x="120" y="80" fill="#9fb0c8" font-family="Inter" font-size="20">ideal (dashed)</text><text x="250" y="182" fill="#a9cbff" font-family="Poppins" font-weight="600" font-size="22">p lower than ideal</text>
+   </svg>
+   <div><span class="chip" data-s="6" data-w="क्लोरोफ़ॉर्म और ऐसीटोन" data-fx="pop">chloroform + acetone</span><span class="chip" data-s="6" data-w="ऑक्सीजन से" data-fx="pop">Cl₃C–H···O=C</span><span class="chip y" data-s="6" data-w="ऋणात्मक" data-fx="pop">Δ<sub>mix</sub>H &lt; 0</span><span data-s="7" data-w="मैक्सिमम बॉयलिंग" data-fx="pop" style="display:inline-block"><span class="chip glw" data-s="7" data-w="मैक्सिमम बॉयलिंग" data-fx="glow">maximum-boiling azeotrope (e.g. HNO₃–water)</span></span></div>
+  </div>
+ </div>
+ <div class="line" data-s="8" style="font-size:32px;margin-top:22px" data-until="9">Memory hook: <span class="mk" data-s="8" data-fx="mark" data-w="वेपर प्रेशर ज़्यादा, तो">higher p → lower b.p. → minimum-boiling</span> &nbsp;·&nbsp; <span class="mk" data-s="8" data-fx="mark" data-w="वेपर प्रेशर कम, तो">lower p → maximum-boiling</span></div>
+ <div class="cta" data-s="9" data-fx="pop"><span>More questions + full Chemistry mock papers — <span class="mk" data-s="9" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="9" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="9" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Solutions · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Numerical</span><b class="mk" data-s="0" data-fx="mark" data-w="एक ग्राम">1.00 g</b> of a non-electrolyte dissolved in <b class="mk" data-s="0" data-fx="mark" data-w="पचास ग्राम">50 g of benzene</b> lowers its freezing point by <b class="mk" data-s="0" data-fx="mark" data-w="शून्य दशमलव चार शून्य">0.40 K</b>. <span class="mk" data-s="1" data-fx="mark" data-w="पाँच दशमलव एक दो">K<sub>f</sub> (benzene) = 5.12 K kg mol⁻¹</span>. Find the <span class="mk" data-s="1" data-fx="mark" data-w="मोलर मास">molar mass of the solute</span>.</div>
+ <div class="ans" data-s="2" data-w="दो सौ छप्पन" data-fx="pop">Answer: M₂ = 256 g mol⁻¹</div>
+ <div class="sol" style="margin-top:20px">
+  <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="के-एफ़ गुणा">ΔT<sub>f</sub> = K<sub>f</sub> × m</span>, &nbsp; <span class="mk" data-s="3" data-fx="mark" data-w="विलायक का द्रव्यमान">m = (w₂ / M₂) ÷ (w₁ / 1000)</span></div>
+  <div class="line math" data-s="4">⇒ <span class="mk" data-s="4" data-fx="mark" data-w="एम-टू बराबर">M₂ =</span> <span class="mk" data-s="4" data-fx="mark" data-w="एक हज़ार गुणा">(1000 × w₂ × K<sub>f</sub>)</span> / <span class="mk" data-s="4" data-fx="mark" data-w="बटा डेल्टा">(ΔT<sub>f</sub> × w₁)</span></div>
+  <div class="line math" data-s="5">M₂ = (1000 × 1.00 × 5.12) / (0.40 × 50) = <span class="mk" data-s="5" data-fx="mark" data-w="पाँच हज़ार एक सौ बीस">5120</span> / <span class="mk" data-s="5" data-fx="mark" data-w="यानी बीस">20</span></div>
+  <div class="res math" data-s="6">M₂ = <span class="mk" data-s="6" data-fx="mark" data-w="दो सौ छप्पन">256 g mol⁻¹</span></div>
+  <div class="callout" data-s="7" data-fx="pop">⚠ the 1000 is there because w₁ is in <span class="mk" data-s="7" data-fx="mark" data-w="ग्राम में">grams</span>, not kg</div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Solutions · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Osmotic pressure</span><b class="mk" data-s="0" data-fx="mark" data-w="शून्य दशमलव पाँच ग्राम">0.50 g of a polymer</b> dissolved in <b class="mk" data-s="0" data-fx="mark" data-w="सौ मिलीलीटर">100 mL</b> of solution has an osmotic pressure of <b class="mk" data-s="1" data-fx="mark" data-w="तीन गुणा दस">3.0 × 10⁻³ bar</b> at <span class="mk" data-s="1" data-fx="mark" data-w="सत्ताईस डिग्री">27 °C</span>. <span class="mk" data-s="2" data-fx="mark" data-w="मोलर मास निकालिए">Find the molar mass</span> of the polymer. <span class="mk" data-s="2" data-fx="mark" data-w="क्यों बेहतर">Why is osmotic pressure preferred</span> for such substances? (R = 0.083 L bar mol⁻¹ K⁻¹)</div>
+ <div class="count" data-s="3" data-d=".5" data-fx="count"><b>3</b><i>Think first</i></div>
+ <div class="prompt" data-s="3" data-until="4"><span class="ic">🤔</span>Before the formula: which units for T and V?</div>
+ <div class="sol" style="margin-top:22px">
+  <div data-s="4"><span class="chip y" data-s="4" data-w="तीन सौ केल्विन" data-fx="pop">T = 27 + 273 = 300 K</span><span class="chip y" data-s="4" data-w="शून्य दशमलव एक लीटर" data-fx="pop">V = 0.100 L</span><span class="chip y" data-s="4" data-w="शून्य दशमलव शून्य आठ तीन" data-fx="pop">R = 0.083 L bar mol⁻¹ K⁻¹</span></div>
+  <div class="line math" data-s="5"><span class="mk" data-s="5" data-fx="mark" data-w="सी-आर-टी">π = CRT</span>, &nbsp; C = w / (M V) &nbsp; ⇒ &nbsp; <span class="mk" data-s="5" data-fx="mark" data-w="डब्ल्यू-आर-टी">M = wRT / (πV)</span></div>
+  <div class="line math" data-s="6">M = (0.50 × 0.083 × 300) / (3.0 × 10⁻³ × 0.100) = <span class="mk" data-s="6" data-fx="mark" data-w="बारह दशमलव चार पाँच">12.45</span> / <span class="mk" data-s="6" data-fx="mark" data-w="माइनस चार">3.0 × 10⁻⁴</span></div>
+  <div class="ans" data-s="6" data-w="मोलर मास लगभग" data-fx="pop" style="margin-top:6px">M ≈ <span class="mk" data-s="6" data-fx="mark" data-w="इकतालीस हज़ार">4.15 × 10⁴ g mol⁻¹</span> (41 500)</div>
+  <div style="margin-top:18px"><span data-s="7" data-w="बेहतर क्यों" data-fx="pop" style="display:inline-block;font:700 30px Poppins;color:var(--gold);margin-right:10px">Why π?</span><span class="chip g" data-s="7" data-w="कमरे के तापमान" data-fx="pop">✓ measured at room temperature</span><span class="chip g" data-s="7" data-w="प्रोटीन और पॉलिमर" data-fx="pop">✓ proteins / polymers not damaged</span><span class="chip g" data-s="8" data-w="बहुत पतले" data-fx="pop">✓ <span class="mk" data-s="8" data-fx="mark" data-w="नापने लायक">measurable</span> even when very dilute</span><span class="chip r" data-s="8" data-w="इतना छोटा" data-fx="pop">ΔT<sub>f</sub> too small to measure well</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Solutions · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.04" data-until="2" style="transform-origin:50% 0;font-size:31px;padding:24px 36px"><span class="tag">van't Hoff factor</span>(a) <span class="mk" data-s="0" data-fx="mark" data-w="पाँच दशमलव आठ पाँच">5.85 g NaCl</span> in <span class="mk" data-s="0" data-fx="mark" data-w="पाँच सौ ग्राम">500 g water</span>: find the freezing point (complete dissociation, K<sub>f</sub> = 1.86 K kg mol⁻¹). (b) <span class="mk" data-s="1" data-fx="mark" data-w="एक दशमलव दो शून्य">1.20 g CH₃COOH</span> in <span class="mk" data-s="1" data-fx="mark" data-w="सौ ग्राम बेंज़ीन">100 g benzene</span> lowers the freezing point by <span class="mk" data-s="1" data-fx="mark" data-w="शून्य दशमलव पाँच पाँच">0.55 K</span> (K<sub>f</sub> = 5.12 K kg mol⁻¹). Find <span class="mk" data-s="1" data-fx="mark" data-w="आई और">i</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="एसोसिएशन की डिग्री">degree of association</span>.</div>
+ <div class="key" data-s="2" style="margin-top:20px"><b>i</b> = <span class="mk" data-s="2" data-fx="mark" data-w="नॉर्मल मोलर मास">normal molar mass</span> / <span class="mk" data-s="2" data-fx="mark" data-w="एब्नॉर्मल">abnormal molar mass</span> &nbsp;·&nbsp; <span data-s="2" data-w="डिसोसिएशन में" data-fx="pop" style="display:inline-block">dissociation: i &gt; 1</span> &nbsp;·&nbsp; <span data-s="2" data-w="एसोसिएशन में" data-fx="pop" style="display:inline-block">association: i &lt; 1</span></div>
+ <div class="cols" style="margin-top:20px">
+  <div class="col" data-s="3" style="padding:18px 26px"><h3>(a) NaCl in water</h3>
+   <div class="line math" style="font-size:33px;margin:6px 0">n = 5.85 / 58.5 = 0.100 mol · <span class="mk" data-s="3" data-fx="mark" data-w="मोलैलिटी शून्य दशमलव दो">m = 0.200 mol kg⁻¹</span></div>
+   <div class="line math" style="font-size:33px;margin:6px 0" data-s="3" data-w="दो आयन">NaCl → Na⁺ + Cl⁻ ⇒ <b style="color:var(--gold)">i = 2</b></div>
+   <div class="line math" style="font-size:33px;margin:6px 0" data-s="4">ΔT<sub>f</sub> = iK<sub>f</sub>m = <span class="mk" data-s="4" data-fx="mark" data-w="दो गुणा एक दशमलव">2 × 1.86 × 0.200</span> = <span class="mk" data-s="4" data-fx="mark" data-w="सात चार चार">0.744 K</span></div>
+   <span class="line math" style="font-size:33px;display:inline-block;margin:6px 14px 0 0" data-s="5" data-w="दो सौ तिहत्तर" data-fx="pop">T<sub>f</sub> = 273.15 <span class="mk" data-s="5" data-fx="mark" data-w="इसमें से घटाइए">− 0.744</span></span><span data-s="5" data-w="दो सौ बहत्तर" data-fx="pop" style="display:inline-block"><span class="chip glw" data-s="5" data-w="दो सौ बहत्तर" data-fx="glow" style="font-size:30px">≈ 272.41 K</span></span>
+  </div>
+  <div class="col" data-s="6" style="padding:18px 26px"><h3>(b) CH₃COOH in benzene</h3>
+   <div class="line math" style="font-size:33px;margin:6px 0">M<sub>obs</sub> = (1000 × 1.20 × 5.12) / (0.55 × 100)</div><div class="line math" style="font-size:33px;margin:6px 0">= <span class="mk" data-s="6" data-fx="mark" data-w="एक सौ ग्यारह दशमलव सात">111.7 g mol⁻¹</span> · <span class="mk" data-s="6" data-fx="mark" data-w="असली मोलर मास साठ">normal M = 60</span></div>
+   <div class="line math" style="font-size:33px;margin:6px 0" data-s="7">i = 60 / 111.7 = <span class="mk" data-s="7" data-fx="mark" data-w="पाँच तीन सात">0.537</span> <span class="chip r" data-s="7" data-w="डाइमर" data-fx="pop" style="font-family:Inter">&lt; 1 → dimers</span></div>
+   <div class="line math" style="font-size:33px;margin:6px 0" data-s="8"><span class="mk" data-s="8" data-fx="mark" data-w="आई बराबर एक माइनस">i = 1 − α/2</span> ⇒ <span class="mk" data-s="8" data-fx="mark" data-w="तो अल्फ़ा बराबर">α = 2</span><span class="mk" data-s="8" data-fx="mark" data-w="एक माइनस शून्य">(1 − 0.537)</span></div>
+   <span data-s="8" data-w="नौ दो छह" data-fx="pop" style="display:inline-block"><div class="chip glw" data-s="8" data-w="नौ दो छह" data-fx="glow" style="font-size:30px">α ≈ 0.926</div></span>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Solutions · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Molality denominator</h4><div class="w" data-s="1" data-w="पूरे घोल">m = moles ÷ kg of solution</div><div class="c" data-s="1" data-w="विलायक के किलोग्राम" data-fx="pop">m = moles ÷ <span class="mk" data-s="1" data-fx="mark" data-w="विलायक के किलोग्राम">kg of SOLVENT</span><br><span style="font-weight:500;color:#c9d6ea" data-s="1" data-w="मोलैरिटी में">(molarity uses L of solution)</span></div></div>
+  <div class="m" data-s="2"><h4>Reading K<sub>H</sub> backwards</h4><div class="w" data-s="2" data-w="उल्टा">larger K<sub>H</sub> → more soluble</div><div class="c" data-s="2" data-w="उतनी ही कम" data-fx="pop">x = p / K<sub>H</sub> → <span class="mk" data-s="2" data-fx="mark" data-w="उतनी ही कम">larger K<sub>H</sub>, LESS soluble</span></div></div>
+  <div class="m" data-s="3"><h4>Units in π = CRT</h4><div class="w" data-s="3" data-w="मिलीलीटर या">V in mL, T in °C</div><div class="c" data-s="3" data-w="आयतन लीटर" data-fx="pop"><span class="mk" data-s="3" data-fx="mark" data-w="आयतन लीटर">V in L</span>, <span class="mk" data-s="3" data-fx="mark" data-w="तापमान केल्विन">T in K</span>, R = 0.083 L bar mol⁻¹ K⁻¹</div><div data-s="3" data-w="पूरा जवाब" data-fx="pop" style="color:#ffaaa4;font-size:28px;margin-top:12px">✗ mL or °C → the whole answer is wrong</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> write the <span class="mk" data-s="2" data-fx="mark" data-w="इकाइयाँ">units first</span> — <span class="mk" data-s="2" data-fx="mark" data-w="ग्राम, किलोग्राम">g, kg, L, K</span> — and for an electrolyte never forget <span class="mk" data-s="2" data-fx="mark" data-w="वैंट हॉफ़ फ़ैक्टर">the van't Hoff factor i</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Chemistry playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
