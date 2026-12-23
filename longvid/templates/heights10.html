@@ -1,0 +1,315 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.sol{font-size:38px}.sol .line{margin:20px 0}.math{font-size:44px}.chip{font-size:30px}.key{font-size:34px}
+.fig{flex:none}
+.fig text{font-family:Poppins;font-weight:700}
+.fr{font-family:'Latin Modern Roman','Lora',serif}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">12</span><span class="t" data-s="0" data-d=".4">marks: the Trigonometry unit<br><span style="color:#c9d6ea;font-size:50px">Heights and distances is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d="1"><div class="w">30° marked from the vertical</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">measure from the horizontal ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">tan 30° = distance / height</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">tan 30° = height / distance ✓</div></div>
+  <div data-s="0" data-d="1.6"><div class="w">chimney = 28.5 m (eye height missed)</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">28.5 + 1.5 = 30 m ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="पतंग" data-fx="pop">Kite</span><span data-s="1" data-w="पेड़" data-fx="pop">Broken tree</span><span data-s="1" data-w="परछाईं" data-fx="pop">Shadow</span><span data-s="1" data-w="मूर्ति" data-fx="pop">Statue</span><span data-s="1" data-w="और टावर" data-fx="pop">Cable tower</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Some Applications<br>of Trigonometry</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1" style="top:250px">
+  <line x1="20" y1="460" x2="500" y2="460" stroke="#6f86a8" stroke-width="5"/>
+  <rect x="400" y="120" width="56" height="340" fill="rgba(106,168,255,.18)" stroke="#6aa8ff" stroke-width="6"/>
+  <line x1="70" y1="460" x2="400" y2="120" stroke="#f2b544" stroke-width="5" stroke-dasharray="14 10"/>
+  <path d="M175,460 A105,105 0 0 0 143,385" fill="none" stroke="#f2b544" stroke-width="7"/>
+  <circle cx="70" cy="460" r="12" fill="#f4f1e8"/>
+  <text x="190" y="430" font-family="Poppins" font-weight="700" font-size="40" fill="#f2b544">θ</text>
+  <text x="230" y="270" font-family="Poppins" font-weight="700" font-size="28" fill="#ffd27a" transform="rotate(-46 230 270)">line of sight</text>
+  <text x="380" y="300" font-family="Poppins" font-weight="700" font-size="32" fill="#c9d6ea" text-anchor="end">h</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Some Applications of Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Kite</span>A kite is flying at a <b class="mk" data-s="0" data-fx="mark" data-w="साठ मीटर">height of 60 m</b> above the ground. The string attached to the kite is tied to a point on the ground and is <b class="mk" data-s="0" data-fx="mark" data-w="साठ डिग्री का कोण">inclined at 60°</b> to the ground. Find the <span class="mk" data-s="0" data-fx="mark" data-w="कितनी लंबी">length of the string</span>, assuming there is no slack.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — draw the figure: which side is given, which is needed?</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="fig" viewBox="0 0 520 440" style="width:560px" data-s="2">
+   <line x1="40" y1="390" x2="500" y2="390" stroke="#6f86a8" stroke-width="4"/>
+   <path d="M180,390 L380,390 L380,44" fill="none" stroke="#6aa8ff" stroke-width="6" stroke-dasharray="12 8"/>
+   <line x1="180" y1="390" x2="380" y2="44" stroke="#f4f1e8" stroke-width="5"/>
+   <path d="M352,390 L352,362 L380,362" fill="none" stroke="#c9d6ea" stroke-width="3"/>
+   <path d="M240,390 A60,60 0 0 0 210,338" fill="none" stroke="#f2b544" stroke-width="5"/>
+   <path d="M380,14 L404,44 L380,80 L356,44 Z" fill="#e0645c" stroke="#fff" stroke-width="3"/>
+   <text x="250" y="375" font-size="28" fill="#f2b544">60°</text>
+   <text x="165" y="425" font-size="28" fill="#f4f1e8">A</text><text x="385" y="425" font-size="28" fill="#f4f1e8">B</text><text x="418" y="60" font-size="28" fill="#f4f1e8">C</text>
+   <g data-s="2" data-w="लंब" data-fx="pop"><text x="395" y="225" font-size="34" fill="#8fe3b8">60 m</text><text x="395" y="262" font-size="26" fill="#8fe3b8">(opp.)</text></g>
+   <text x="255" y="190" font-size="32" fill="#ffd27a" text-anchor="end" data-s="2" data-w="वह कर्ण है" data-fx="pop">string = hyp.</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="line" data-s="3"><span class="chip y" data-s="3" data-w="लंब और कर्ण" data-fx="pop">opp. + hyp. → sin</span></div>
+   <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="साइन साठ बराबर">sin 60°</span> = <span class="mk" data-s="3" data-fx="mark" data-w="साठ बटा डोरी">60 / AC</span></div>
+   <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="रूट तीन बटा दो है">√3/2</span> = 60 / AC ⇒ AC = <span class="mk" data-s="4" data-fx="mark" data-w="साठ गुणा दो">(60 × 2)/√3</span> = <span class="mk" data-s="4" data-fx="mark" data-w="एक सौ बीस बटा रूट तीन">120/√3</span></div>
+   <div class="line math" data-s="5"><span class="mk" data-s="5" data-fx="mark" data-w="रूट तीन से गुणा">= 120√3 / 3</span> = <b style="color:var(--gold);display:inline-block" data-s="5" data-w="चालीस रूट तीन" data-fx="pop">40√3 m</b></div>
+   <div class="ans" data-s="5" data-w="यही जवाब" data-fx="pop">Length of string = 40√3 m</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Some Applications of Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Broken tree</span>A tree breaks due to a storm and the broken part bends so that the <span class="mk" data-s="0" data-fx="mark" data-w="ऊपरी सिरा">top of the tree</span> touches the ground making an <b class="mk" data-s="0" data-fx="mark" data-w="तीस डिग्री">angle of 30°</b> with it. The distance between the foot of the tree and the point where the top touches the ground is <b class="mk" data-s="1" data-fx="mark" data-w="आठ मीटर">8 m</b>. Find the <span class="mk" data-s="1" data-fx="mark" data-w="पूरी ऊँचाई">height of the tree</span>.</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="fig" viewBox="0 0 520 400" style="width:540px" data-s="2">
+   <line x1="20" y1="360" x2="500" y2="360" stroke="#6f86a8" stroke-width="4"/>
+   <line x1="400" y1="360" x2="400" y2="187" stroke="#c98a4a" stroke-width="14" stroke-linecap="round"/>
+   <line x1="400" y1="187" x2="100" y2="360" stroke="#7fcf8f" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="110" cy="345" r="22" fill="#4fbf8a" opacity=".8"/><circle cx="135" cy="335" r="18" fill="#4fbf8a" opacity=".8"/>
+   <path d="M372,360 L372,332 L400,332" fill="none" stroke="#c9d6ea" stroke-width="3"/>
+   <path d="M165,360 A65,65 0 0 0 157,328" fill="none" stroke="#f2b544" stroke-width="5"/>
+   <text x="175" y="345" font-size="28" fill="#f2b544">30°</text>
+   <text x="80" y="392" font-size="28" fill="#f4f1e8">C</text><text x="410" y="392" font-size="28" fill="#f4f1e8">B</text><text x="412" y="180" font-size="28" fill="#f4f1e8">A</text>
+   <text x="250" y="392" font-size="30" fill="#c9d6ea" text-anchor="middle">8 m</text>
+   <text x="418" y="280" font-size="32" fill="#8fe3b8" data-s="3" data-w="आठ बटा रूट तीन मीटर" data-fx="pop">8/√3</text>
+   <text x="235" y="245" font-size="32" fill="#ffd27a" text-anchor="end" data-s="4" data-w="सोलह बटा रूट तीन मीटर" data-fx="pop">16/√3</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="key" data-s="2"><span class="mk" data-s="2" data-fx="mark" data-w="टूटा हुआ हिस्सा कर्ण">broken part AC = hypotenuse</span>, <span class="mk" data-s="2" data-fx="mark" data-w="खड़ा हिस्सा लंब">standing part AB = opposite</span>. Height = <b class="mk" data-s="2" data-fx="mark" data-w="दोनों का जोड़">AB + AC</b></div>
+   <div class="line math" data-s="3"><span class="mk" data-s="3" data-fx="mark" data-w="टैन तीस बराबर">tan 30°</span> = AB/8 ⇒ AB = <span class="mk" data-s="3" data-fx="mark" data-w="आठ बटा रूट तीन">8/√3 m</span></div>
+   <div class="line math" data-s="4"><span class="mk" data-s="4" data-fx="mark" data-w="कॉस तीस बराबर">cos 30°</span> = 8/AC ⇒ AC = <span class="mk" data-s="4" data-fx="mark" data-w="सोलह बटा रूट तीन">16/√3 m</span></div>
+   <div class="line math" data-s="5">AB + AC = <span class="mk" data-s="5" data-fx="mark" data-w="चौबीस बटा रूट तीन">24/√3</span> = <b style="color:var(--gold);display:inline-block" data-s="5" data-w="आठ रूट तीन मीटर" data-fx="pop">8√3 m</b></div>
+  </div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Some Applications of Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Shadow</span>The shadow of a tower standing on level ground is found to be <b class="mk" data-s="0" data-fx="mark" data-w="चालीस मीटर ज़्यादा लंबी">40 m longer</b> when the Sun's altitude is <b class="mk" data-s="0" data-fx="mark" data-w="सूरज तीस डिग्री">30°</b> than when it is <b class="mk" data-s="0" data-fx="mark" data-w="साठ डिग्री की तुलना">60°</b>. Find the <span class="mk" data-s="0" data-fx="mark" data-w="मीनार की ऊँचाई">height of the tower</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: a <span class="mk" data-s="1" data-fx="mark" data-w="सूरज नीचे">lower Sun</span> gives a shorter shadow or a <span class="mk" data-s="1" data-fx="mark" data-w="या लंबी">longer one</span>?</div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <svg class="fig" viewBox="0 0 540 420" style="width:600px" data-s="2">
+   <line x1="20" y1="380" x2="520" y2="380" stroke="#6f86a8" stroke-width="4"/>
+   <line x1="460" y1="380" x2="460" y2="172" stroke="#6aa8ff" stroke-width="12"/>
+   <line x1="340" y1="380" x2="460" y2="172" stroke="#f2b544" stroke-width="4" stroke-dasharray="12 8" data-s="3" data-w="टैन साठ" data-fx="pop"/>
+   <line x1="100" y1="380" x2="460" y2="172" stroke="#e0645c" stroke-width="4" stroke-dasharray="12 8" data-s="2" data-w="छोटा कोण" data-fx="pop"/>
+   <path d="M432,380 L432,352 L460,352" fill="none" stroke="#c9d6ea" stroke-width="3"/>
+   <path d="M385,380 A45,45 0 0 0 362,341" fill="none" stroke="#f2b544" stroke-width="5"/>
+   <path d="M170,380 A70,70 0 0 0 161,345" fill="none" stroke="#e0645c" stroke-width="5"/>
+   <text x="386" y="352" font-size="24" fill="#f2b544">60°</text>
+   <text x="180" y="365" font-size="26" fill="#ffaaa4">30°</text>
+   <text x="470" y="150" font-size="28" fill="#f4f1e8">A</text><text x="470" y="410" font-size="28" fill="#f4f1e8">B</text><text x="330" y="412" font-size="28" fill="#f4f1e8">C</text><text x="90" y="412" font-size="28" fill="#f4f1e8">D</text>
+   <text x="478" y="285" font-size="32" fill="#8fe3b8" data-s="3" data-w="ऊँचाई एच" data-fx="pop">h</text>
+   <text x="400" y="412" font-size="28" fill="#8fe3b8" text-anchor="middle" data-s="3" data-w="परछाईं एक्स" data-fx="pop">x</text>
+   <text x="220" y="412" font-size="28" fill="#c9d6ea" text-anchor="middle">40 m</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:36px">
+   <div class="line" data-s="2"><span class="chip r" data-s="2" data-w="लंबी परछाईं" data-fx="pop">smaller angle → longer shadow</span><span class="chip" data-s="2" data-w="ज़्यादा दूर" data-fx="pop">D (30°) is farther</span></div>
+   <div class="line math" data-s="3" style="font-size:40px">△ABC: <span class="mk" data-s="3" data-fx="mark" data-w="एच बटा एक्स">tan 60° = h/x</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="3" data-w="रूट तीन एक्स" data-fx="pop">h = √3 x</b></div>
+   <div class="line math" data-s="4" style="font-size:40px">△ABD: <span class="mk" data-s="4" data-fx="mark" data-w="एक्स प्लस चालीस। तो">tan 30° = h/(x + 40)</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="4" data-w="रूट तीन एच" data-fx="pop">x + 40 = √3 h</b></div>
+   <div class="line math" data-s="5" style="font-size:40px"><span class="mk" data-s="5" data-fx="mark" data-w="बराबर तीन एक्स">x + 40 = 3x</span> ⇒ <span class="mk" data-s="5" data-fx="mark" data-w="टू-एक्स बराबर चालीस">2x = 40</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="5" data-w="एक्स बीस मीटर" data-fx="pop">x = 20 m</b></div>
+   <div class="ans" data-s="6" data-w="बीस रूट तीन" data-fx="pop">Height of the tower = 20√3 m</div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Some Applications of Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Two angles</span>A <b class="mk" data-s="0" data-fx="mark" data-w="एक दशमलव छह मीटर">1.6 m tall statue</b> stands on the top of a pedestal. From a point on the ground, the angle of elevation of the <span class="mk" data-s="1" data-fx="mark" data-w="मूर्ति के ऊपरी सिरे">top of the statue</span> is <b class="mk" data-s="1" data-fx="mark" data-w="साठ डिग्री है">60°</b> and from the same point the angle of elevation of the <span class="mk" data-s="1" data-fx="mark" data-w="चबूतरे के ऊपरी सिरे">top of the pedestal</span> is <b class="mk" data-s="1" data-fx="mark" data-w="पैंतालीस डिग्री">45°</b>. Find the <span class="mk" data-s="0" data-fx="mark" data-w="चबूतरे की ऊँचाई">height of the pedestal</span>.</div>
+ <div class="ans" data-s="2" data-w="शून्य दशमलव आठ" data-fx="pop" style="margin-top:20px">Answer: pedestal = 0.8(√3 + 1) m</div>
+ <div class="cols" style="align-items:center;margin-top:6px">
+  <svg class="fig" viewBox="0 0 520 430" style="width:560px" data-s="3">
+   <line x1="20" y1="400" x2="500" y2="400" stroke="#6f86a8" stroke-width="4"/>
+   <rect x="300" y="181" width="80" height="219" fill="rgba(106,168,255,.18)" stroke="#6aa8ff" stroke-width="5"/>
+   <line x1="300" y1="181" x2="300" y2="21" stroke="#ffd27a" stroke-width="10"/><circle cx="300" cy="28" r="14" fill="#ffd27a"/>
+   <line x1="80" y1="400" x2="300" y2="181" stroke="#f2b544" stroke-width="4" stroke-dasharray="12 8"/>
+   <line x1="80" y1="400" x2="300" y2="21" stroke="#e0645c" stroke-width="4" stroke-dasharray="12 8" data-s="4" data-w="बड़ा त्रिभुज" data-fx="pop"/>
+   <path d="M150,400 A70,70 0 0 0 130,350" fill="none" stroke="#f2b544" stroke-width="5"/>
+   <path d="M115,400 A35,35 0 0 0 98,370" fill="none" stroke="#e0645c" stroke-width="5"/>
+   <text x="160" y="385" font-size="26" fill="#f2b544">45°</text><text x="95" y="345" font-size="26" fill="#ffaaa4">60°</text>
+   <text x="60" y="428" font-size="28" fill="#f4f1e8">P</text><text x="286" y="428" font-size="28" fill="#f4f1e8">B</text><text x="268" y="185" font-size="28" fill="#f4f1e8">D</text><text x="268" y="30" font-size="28" fill="#f4f1e8">C</text>
+   <text x="390" y="300" font-size="32" fill="#8fe3b8" data-s="3" data-w="ऊँचाई एच मानिए" data-fx="pop">h</text>
+   <text x="315" y="110" font-size="30" fill="#ffd27a">1.6 m</text>
+   <text x="190" y="428" font-size="30" fill="#8fe3b8" text-anchor="middle" data-s="3" data-w="दूरी भी एच" data-fx="pop">h</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:36px">
+   <div class="line math" data-s="3" style="font-size:40px">△PBD: <span class="mk" data-s="3" data-fx="mark" data-w="टैन एक होता है">tan 45° = 1</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="3" data-w="दूरी भी एच" data-fx="pop">PB = h</b></div>
+   <div class="line math" data-s="4" style="font-size:40px">△PBC: <span class="mk" data-s="4" data-fx="mark" data-w="टैन साठ बराबर">tan 60°</span> = <span class="mk" data-s="4" data-fx="mark" data-w="बटा एच">(h + 1.6)/h</span> = <span class="mk" data-s="4" data-fx="mark" data-w="यानी रूट तीन">√3</span></div>
+   <div class="line math" data-s="5" style="font-size:40px"><span class="mk" data-s="5" data-fx="mark" data-w="तो रूट तीन एच">√3 h = h + 1.6</span> ⇒ <span class="mk" data-s="5" data-fx="mark" data-w="रूट तीन माइनस एक">h(√3 − 1) = 1.6</span></div>
+   <div class="line math" data-s="6" style="font-size:40px">h = 1.6/(√3 − 1) = <span class="mk" data-s="6" data-fx="mark" data-w="बटा दो">1.6(√3 + 1)/2</span> = <b style="color:var(--gold);display:inline-block" data-s="6" data-w="यानी शून्य दशमलव आठ" data-fx="pop">0.8(√3 + 1) m</b></div>
+   <div class="callout" data-s="7" data-fx="pop">⚠ Put √3 = 1.73 <span class="mk" data-s="7" data-fx="mark" data-w="सवाल में दिया हो">only if the question gives it</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Some Applications of Trigonometry · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Elevation + depression</span>From the top of a <b class="mk" data-s="0" data-fx="mark" data-w="सात मीटर ऊँची इमारत">7 m high building</b>, the angle of elevation of the <span class="mk" data-s="0" data-fx="mark" data-w="केबल टावर का ऊपरी सिरा">top of a cable tower</span> is <b class="mk" data-s="0" data-fx="mark" data-w="साठ डिग्री के उन्नयन">60°</b> and the <span class="mk" data-s="1" data-fx="mark" data-w="निचले सिरे का अवनमन">angle of depression of its foot</span> is <b class="mk" data-s="1" data-fx="mark" data-w="पैंतालीस डिग्री है">45°</b>. Determine the <span class="mk" data-s="1" data-fx="mark" data-w="टावर की ऊँचाई">height of the tower</span> and the <span class="mk" data-s="1" data-fx="mark" data-w="बीच की दूरी">distance between them</span>.</div>
+ <div class="count" data-s="2" data-d=".6" data-fx="count"><b>3</b><i>Your move?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Think first: which line from the roof gives two right triangles?</div>
+ <div class="cols" style="align-items:center;margin-top:10px">
+  <svg class="fig" viewBox="0 0 520 560" style="width:500px" data-s="3">
+   <line x1="20" y1="530" x2="500" y2="530" stroke="#6f86a8" stroke-width="4"/>
+   <rect x="20" y="362" width="60" height="168" fill="rgba(106,168,255,.18)" stroke="#6aa8ff" stroke-width="5"/>
+   <line x1="248" y1="530" x2="248" y2="71" stroke="#c9d6ea" stroke-width="10"/>
+   <line x1="80" y1="362" x2="248" y2="362" stroke="#f4f1e8" stroke-width="4" stroke-dasharray="10 8" data-s="3" data-w="क्षैतिज रेखा" data-fx="pop"/>
+   <line x1="80" y1="362" x2="248" y2="71" stroke="#f2b544" stroke-width="4"/>
+   <line x1="80" y1="362" x2="248" y2="530" stroke="#e0645c" stroke-width="4"/>
+   <path d="M140,362 A60,60 0 0 0 110,310" fill="none" stroke="#f2b544" stroke-width="5"/>
+   <path d="M135,362 A55,55 0 0 1 119,401" fill="none" stroke="#e0645c" stroke-width="5"/>
+   <path d="M200,530 A48,48 0 0 1 214,496" fill="none" stroke="#e0645c" stroke-width="5" data-s="4" data-w="एकांतर कोणों" data-fx="pop"/>
+   <text x="145" y="330" font-size="26" fill="#f2b544">60°</text><text x="140" y="410" font-size="26" fill="#ffaaa4">45°</text>
+   <text x="160" y="505" font-size="26" fill="#ffaaa4" data-s="4" data-w="एकांतर कोणों" data-fx="pop">45°</text>
+   <text x="72" y="350" font-size="28" fill="#f4f1e8">A</text><text x="72" y="560" font-size="28" fill="#f4f1e8">B</text><text x="262" y="80" font-size="28" fill="#f4f1e8">C</text><text x="262" y="372" font-size="28" fill="#f4f1e8">E</text><text x="262" y="556" font-size="28" fill="#f4f1e8">D</text>
+   <text x="28" y="455" font-size="28" fill="#f4f1e8">7 m</text>
+   <text x="262" y="455" font-size="30" fill="#8fe3b8" data-s="3" data-w="यानी सात मीटर" data-fx="pop">ED = 7</text>
+   <text x="262" y="230" font-size="30" fill="#ffd27a" data-s="5" data-w="सात रूट तीन मीटर" data-fx="pop">CE = 7√3</text>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:35px">
+   <div class="line" data-s="3"><span class="chip y" data-s="3" data-w="ए-ई खींचिए" data-fx="pop">draw AE ⊥ CD</span><span class="chip" data-s="3" data-w="इमारत जितना" data-fx="pop">ED = AB = 7 m</span></div>
+   <div class="line math" data-s="4" style="font-size:38px"><span class="mk" data-s="4" data-fx="mark" data-w="एकांतर कोणों">∠ADB = ∠EAD = 45°</span> <span data-s="4" data-w="बिंदु डी का कोण" data-fx="pop" style="display:inline-block">(alternate)</span> ⇒ <span class="mk" data-s="4" data-fx="mark" data-w="बी-डी बराबर इमारत">tan 45° = 7/BD</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="4" data-w="सात मीटर।" data-fx="pop">BD = 7 m</b></div>
+   <div class="line math" data-s="5" style="font-size:38px"><span class="mk" data-s="5" data-fx="mark" data-w="ए-ई भी बी-डी">AE = BD = 7 m</span> · △AEC: <span class="mk" data-s="5" data-fx="mark" data-w="सी-ई बटा सात">tan 60° = CE/7</span> ⇒ <b style="color:var(--gold);display:inline-block" data-s="5" data-w="सात रूट तीन मीटर" data-fx="pop">CE = 7√3 m</b></div>
+   <div class="line math" data-s="6" style="font-size:38px">CD = <span class="mk" data-s="6" data-fx="mark" data-w="सी-ई प्लस ई-डी">CE + ED</span> = <span class="mk" data-s="6" data-fx="mark" data-w="सात रूट तीन प्लस सात">7√3 + 7</span></div>
+   <div class="line" data-s="6"><span class="chip g glw" data-s="6" data-w="रूट तीन प्लस एक, मीटर" data-fx="glow" style="font-size:36px">Tower = 7(√3 + 1) m</span><span class="chip g glw" data-s="6" data-w="दूरी सात मीटर" data-fx="glow" style="font-size:36px">Distance = 7 m</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Some Applications of Trigonometry · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Angle from the vertical</h4><div class="w" data-s="1" data-w="खड़ी रेखा से" data-fx="pop">depression marked between the tower and the line of sight</div><div class="c" data-s="1" data-w="क्षैतिज रेखा से" data-fx="pop">measure from the <span class="mk" data-s="1" data-fx="mark" data-w="क्षैतिज रेखा से">horizontal</span>, then use <span class="mk" data-s="1" data-fx="mark" data-w="एकांतर कोण">alternate angles</span></div></div>
+  <div class="m" data-s="2"><h4>Ratio upside down</h4><div class="w" data-s="2" data-w="दूरी बटा ऊँचाई नहीं" data-fx="pop">tan 30° = distance / height</div><div class="c" data-s="2" data-w="लंब बटा आधार" data-fx="pop">tan θ = <span class="mk" data-s="2" data-fx="mark" data-w="ऊँचाई बटा दूरी">height / distance</span></div></div>
+  <div class="m" data-s="3"><h4>Observer's height missed</h4><div class="w" data-s="3" data-w="भूल जाना" data-fx="pop">chimney = <span class="mk" data-s="3" data-fx="mark" data-w="साढ़े अट्ठाईस">28.5 m</span></div><div class="c" data-s="3" data-w="आँख से" data-fx="pop">line of sight starts at the eye: <span class="mk" data-s="3" data-fx="mark" data-w="डेढ़ मीटर जोड़िए">28.5 + 1.5</span> = <b data-s="3" data-w="चिमनी तीस" data-fx="pop" style="display:inline-block">30 m</b></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> at <span class="mk" data-s="2" data-fx="mark" data-w="पैंतालीस डिग्री पर">45°, height = distance</span>; at <span class="mk" data-s="2" data-fx="mark" data-w="साठ पर">60°, height is more</span>; at <span class="mk" data-s="2" data-fx="mark" data-w="तीस पर कम">30°, less</span> — <span class="mk" data-s="2" data-fx="mark" data-w="इसी से जाँचिए">check your answer with it</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
