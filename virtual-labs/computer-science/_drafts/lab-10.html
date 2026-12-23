@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Build a Logic Circuit from a Boolean Expression — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Wire 74LS logic gates on a breadboard to build a Boolean expression, test all 8 input rows twice and model the circuit in real Python. CBSE Class 11 CS lab.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-10.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Build a logic circuit from a Boolean expression — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-10.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Logic circuits","Logic gates NOT, AND, OR, NAND, NOR, XOR","Truth tables","Enrichment (not assessed): minterms and canonical SOP","NAND as a universal gate","Modelling a logic circuit in Python"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab code{background:#1d2c45;color:#ffe9a8}
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 200px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:#93a6bf}
+.py{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#c9d6e6;background:#101a2b;border:1px solid #23344d;border-radius:99px;padding:5px 12px}
+.py i{width:9px;height:9px;border-radius:50%;background:#6b7a90;display:inline-block}
+.py.load i{background:#e8cc6a;animation:blink 1s infinite}.py.ok i{background:#4cc2a4}.py.bad i{background:#ff8a80}
+@keyframes blink{50%{opacity:.25}}
+.row2{display:grid;grid-template-columns:1fr 340px;gap:12px}
+.row3{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2,.row3{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel h4 .mono{text-transform:none;letter-spacing:0;color:#ffe9a8}
+/* trainer */
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#board{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#board .hot{cursor:pointer}#board .hot:focus{outline:none}#board .hot:focus-visible .hitr{stroke:#e8cc6a;stroke-width:3}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:6px 2px 0}
+@media(max-width:700px){#board{min-width:680px}.swipe{display:block}}
+#ledView{display:block;width:100%;max-width:240px;margin:0 auto;aspect-ratio:1}
+.ledcap{font-size:.82rem;color:#b5c4d8;text-align:center;margin-top:6px;min-height:1.3em}
+.swbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swb{cursor:pointer;font:700 15px 'JetBrains Mono',monospace;min-height:52px;border-radius:12px;border:1.5px solid #33496a;background:#182a45;color:#e8eef6;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.swb small{font:600 12px Inter,sans-serif;color:#93a6bf}
+.swb[aria-checked="true"]{background:#3a2f0b;border-color:var(--gold);color:#ffe9a8}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px;align-items:center;font-size:.82rem;color:#93a6bf}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 14px;border-radius:99px;min-height:42px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.combo{font:700 14px 'JetBrains Mono',monospace;color:#ffe9a8}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+/* editor + console */
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+.ed textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+#code{min-height:330px}#code2{min-height:300px}
+.ed:focus-within{border-color:var(--gold)}
+.con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:80px;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.con .err{color:#ffab9e}.con .dim{color:#7d8fa8}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+/* trace */
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button:hover{background:#21385c}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}}
+.cv{overflow-x:auto;max-height:380px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.cv li.cur::before{color:var(--gold2);font-weight:700}
+.locals{width:100%;border-collapse:collapse;font:14px/1.5 'JetBrains Mono',monospace;margin-top:4px}
+.locals td{border-top:1px solid #1e2d44;padding:6px 8px;color:#dfe8f3}
+.locals td:first-child{color:#8fc1ff;width:45%}
+.stepinfo{font-size:.84rem;color:#c9d6e6;margin:6px 0}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table.obs{border-collapse:collapse;width:100%;min-width:700px;font-size:.88rem}
+table.obs.sm{min-width:560px}
+.obs th,.obs td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:1rem;text-align:center;width:58px;padding:7px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .rec{font-size:.78rem;color:var(--muted);display:block}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:16/9}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.98rem;overflow-x:auto}
+.mtab{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}.mtab td,.mtab th{border-bottom:1px solid var(--border);padding:6px 8px;text-align:center}.mtab th{background:var(--soft)}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two>div{min-width:0}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .lvC{animation:lv 2s infinite}.sceneB .lvB{animation:lv 4s infinite}.sceneB .lvA{animation:lv 8s infinite}
+@keyframes lv{0%,49.9%{transform:none}50%,100%{transform:translateY(-22px)}}
+.sceneB .inC{animation:inl 2s infinite}.sceneB .inB{animation:inl 4s infinite}.sceneB .inA{animation:inl 8s infinite}
+@keyframes inl{0%,49.9%{opacity:.12}50%,100%{opacity:1}}
+.sceneB .yOn{animation:yOn 8s infinite}
+@keyframes yOn{0%,12.4%{opacity:.06}12.5%,24.9%{opacity:1}25%,37.4%{opacity:.06}37.5%,49.9%{opacity:1}50%,62.4%{opacity:.06}62.5%,100%{opacity:1}}
+.sceneB .rowH{animation:rowH 8s steps(8) infinite}
+@keyframes rowH{from{transform:translateY(0)}to{transform:translateY(184px)}}
+@media(prefers-reduced-motion:reduce){.sceneB .lvA,.sceneB .lvB,.sceneB .lvC,.sceneB .inA,.sceneB .inB,.sceneB .inC,.sceneB .yOn,.sceneB .rowH,.py.load i{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+ #record img{width:90%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.labbar,.note,.tab small,.hv .chips span,.crumb,.obs th,.obs .rec,.swb small{font-size:12px}
+ .ed textarea,.obs input,.numin{font-size:16px}.gut{font-size:16px}code{font-size:max(12px,.9em)}.ctrl button{font-size:.8rem}}
+/* ── Level 2: predict · set-up · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;min-width:48px;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2 code{background:transparent;padding:0}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* ── lab 10: header scene + breadboard builder ── */
+.sceneB .sig{stroke-dasharray:6 26;animation:flowS 1.8s linear infinite}@keyframes flowS{to{stroke-dashoffset:-32}}
+.sceneB .glowB{animation:pulseS 1.6s ease-in-out infinite alternate}@keyframes pulseS{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.sceneB .sig,.sceneB .glowB{animation:none}}
+.jobcard{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#1a2235;border:1px solid #33496a;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:.9rem;color:#d8e2ef}
+.jobcard b.ex{font:700 1.15rem 'JetBrains Mono',monospace;color:#ffe9a8}
+.jobcard .jn{font:700 .85rem 'JetBrains Mono',monospace;color:#93a6bf}
+#board .slot{cursor:pointer}#board .slot:focus{outline:none}#board .slot:focus-visible .hitr{stroke:#e8cc6a;stroke-width:3}
+.blbl{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#93a6bf;margin:10px 0 2px}
+.chip.mono{font-family:'JetBrains Mono',monospace}
+.chip[disabled]{opacity:.45;cursor:not-allowed}
+.cstat{font-size:.86rem;color:#c9d6e6;background:#0b1320;border:1px solid #23344d;border-radius:10px;padding:8px 12px;margin-top:10px}
+.cstat b{color:#ffe9a8}.cstat .bad{color:#ffab9e}.cstat .ok{color:#7fe0b8}
+.ledpair{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+.ledpair figure{flex:1;max-width:220px;text-align:center}
+.ledpair figcaption{font-size:.8rem;color:#b5c4d8}
+#ledView2{display:block;width:100%;max-width:150px;margin:0 auto;aspect-ratio:1}
+.obs input.hand{width:62px}
+.enr{display:inline-block;font:700 12px Inter,sans-serif;color:var(--text);background:var(--soft);border:1px solid var(--gold);border-radius:99px;padding:2px 10px;vertical-align:middle;letter-spacing:0;text-transform:none;line-height:1.4}
+.swipe2{display:none;font-size:12px;color:var(--muted);margin:0 2px 6px}
+.cv{position:relative}
+.nandbox{margin-top:12px}
+#nandBoard{display:block;width:100%;height:auto}
+.nlist{font:13px/1.6 "JetBrains Mono",monospace;color:#dfe8f3;margin-top:8px;columns:2 220px;column-gap:18px}
+.nlist li{list-style:none;break-inside:avoid}
+@media(max-width:700px){.swipe2{display:block}table.obs{min-width:640px}.obs th,.obs td{padding:6px 4px}
+ .obs th:nth-child(-n+4),.obs td:nth-child(-n+4){position:sticky;z-index:1;background:var(--card);background-clip:padding-box;box-shadow:inset 0 -1px 0 var(--border)}.obs th:nth-child(-n+4){background:var(--soft)}
+ .obs th:nth-child(1),.obs td:nth-child(1){left:0;width:38px;min-width:38px}
+ .obs th:nth-child(2),.obs td:nth-child(2){left:38px;width:28px;min-width:28px}
+ .obs th:nth-child(3),.obs td:nth-child(3){left:66px;width:28px;min-width:28px}
+ .obs th:nth-child(4),.obs td:nth-child(4){left:94px;width:28px;min-width:28px;box-shadow:inset 0 -1px 0 var(--border),inset -1px 0 0 var(--border)}
+ #nandBoard{min-width:560px}.nlist{font-size:12px}}
+@media(max-width:700px){#board{min-width:760px}.blbl,.cstat,.ledpair figcaption,.jobcard .jn{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › Build a logic circuit</nav>
+   <div class="eyebrow">Experiment · Breadboard + 74LS gate ICs + Python</div>
+   <h1><span class="g1">Build a Logic Circuit</span><span class="g2">from a Boolean expression to a glowing LED</span></h1>
+   <p>Your job card gives an expression such as F = A·B′ + C. Place NOT, AND, OR, NAND, NOR and XOR gates on the breadboard, wire them to switches A, B and C, then test all eight rows twice and model the same circuit gate by gate in real Python.</p>
+   <div class="chips"><span>Class 11 · CS 083 · Boolean logic</span><span>Practical file: logic circuit + truth table</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Start wiring ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4250"/><stop offset="1" stop-color="#1b1f26"/></linearGradient>
+ <linearGradient id="b-bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#d8d3c4"/></linearGradient>
+ <linearGradient id="b-sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c8592"/><stop offset=".5" stop-color="#e3e8ee"/><stop offset="1" stop-color="#6a737f"/></linearGradient>
+ <radialGradient id="b-led" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff1ec"/><stop offset=".35" stop-color="#ff5a46"/><stop offset="1" stop-color="#b3140a"/></radialGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#ff6a4d" stop-opacity=".75"/><stop offset=".4" stop-color="#ff3b1f" stop-opacity=".25"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+ <pattern id="b-holes" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="3.5" y="3.5" width="3" height="3" rx=".6" fill="#8d8878"/></pattern>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<rect x="14" y="40" width="732" height="262" rx="14" fill="url(#b-case)" stroke="#59626e"/>
+<!-- breadboard -->
+<rect x="150" y="62" width="500" height="222" rx="8" fill="url(#b-bb)"/>
+<rect x="150" y="62" width="500" height="222" rx="8" fill="url(#b-holes)" opacity=".8"/>
+<rect x="150" y="168" width="500" height="10" fill="#cfc9b8"/>
+<path d="M158 72 H642" stroke="#d0453a" stroke-width="2"/><path d="M158 276 H642" stroke="#3b6fb8" stroke-width="2"/>
+<!-- three DIP ICs straddling the centre channel -->
+<g font-family="JetBrains Mono,monospace" font-size="12" text-anchor="middle" fill="#c9ced6">
+ <g transform="translate(200 150)"><rect width="100" height="46" rx="3" fill="#1b1d22"/><path d="M0 16 a7 7 0 0 1 0 14" fill="#3b3f47"/><text x="50" y="28">74LS04</text></g>
+ <g transform="translate(350 150)"><rect width="100" height="46" rx="3" fill="#1b1d22"/><path d="M0 16 a7 7 0 0 1 0 14" fill="#3b3f47"/><text x="50" y="28">74LS08</text></g>
+ <g transform="translate(500 150)"><rect width="100" height="46" rx="3" fill="#1b1d22"/><path d="M0 16 a7 7 0 0 1 0 14" fill="#3b3f47"/><text x="50" y="28">74LS32</text></g>
+</g>
+<g fill="#b9c1cc"><path d="M206 144h6v6h-6zM220 144h6v6h-6zM234 144h6v6h-6zM248 144h6v6h-6zM262 144h6v6h-6zM276 144h6v6h-6zM290 144h6v6h-6zM356 144h6v6h-6zM370 144h6v6h-6zM384 144h6v6h-6zM398 144h6v6h-6zM412 144h6v6h-6zM426 144h6v6h-6zM440 144h6v6h-6zM506 144h6v6h-6zM520 144h6v6h-6zM534 144h6v6h-6zM548 144h6v6h-6zM562 144h6v6h-6zM576 144h6v6h-6zM590 144h6v6h-6zM206 196h6v6h-6zM220 196h6v6h-6zM234 196h6v6h-6zM248 196h6v6h-6zM262 196h6v6h-6zM276 196h6v6h-6zM290 196h6v6h-6zM356 196h6v6h-6zM370 196h6v6h-6zM384 196h6v6h-6zM398 196h6v6h-6zM412 196h6v6h-6zM426 196h6v6h-6zM440 196h6v6h-6zM506 196h6v6h-6zM520 196h6v6h-6zM534 196h6v6h-6zM548 196h6v6h-6zM562 196h6v6h-6zM576 196h6v6h-6zM590 196h6v6h-6z"/></g>
+<!-- switches A B C -->
+<g font-family="JetBrains Mono,monospace" font-weight="700" font-size="15" fill="#e8eef6" text-anchor="middle">
+ <g transform="translate(60 98)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="-12" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="url(#b-led)"/><text x="-32" y="10">A</text></g>
+ <g transform="translate(60 176)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="4" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="#5a1010"/><text x="-32" y="10">B</text></g>
+ <g transform="translate(60 254)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="-12" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="url(#b-led)"/><text x="-32" y="10">C</text></g>
+</g>
+<!-- jumper wires with signals flowing -->
+<g fill="none" stroke-width="4" stroke-linecap="round">
+ <path d="M90 98 C130 98 160 120 213 144" stroke="#e04b3a"/>
+ <path d="M90 176 C150 176 170 120 227 144" stroke="#e8cc6a"/>
+ <path d="M90 254 C200 254 330 240 534 202" stroke="#4d9bff"/>
+ <path d="M241 144 C260 110 340 110 363 144" stroke="#a77bd6"/>
+ <path d="M391 202 C420 240 480 240 520 202" stroke="#4cc2a4"/>
+ <path d="M548 144 C580 100 640 110 690 150" stroke="#ff9d2e"/>
+</g>
+<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" class="sig" opacity=".75">
+ <path d="M90 98 C130 98 160 120 213 144"/><path d="M90 254 C200 254 330 240 534 202"/><path d="M241 144 C260 110 340 110 363 144"/><path d="M391 202 C420 240 480 240 520 202"/><path d="M548 144 C580 100 640 110 690 150"/>
+</g>
+<!-- output LED -->
+<g transform="translate(700 160)"><circle class="glowB" r="40" fill="url(#b-glow)"/><path d="M-4 10v24M4 10v30" stroke="#b9c1cc" stroke-width="2.5"/><circle r="12" fill="url(#b-led)"/><ellipse cx="-4" cy="-5" rx="4" ry="3" fill="#fff" opacity=".55"/></g>
+<text x="60" y="56" class="tB">SWITCHES</text><text x="400" y="56" class="tB">GATE ICs ON A BREADBOARD</text><text x="700" y="112" class="tB">LED F</text>
+<text x="400" y="330" fill="#ffe9a8" font-family="JetBrains Mono,monospace" font-size="16" font-weight="700" text-anchor="middle">F = A·B′ + C</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Wire the gates</li><li><b>2</b>Test 8 rows × 2 passes</li><li><b>3</b>Model it in Python</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Safety and set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I will switch off the 5 V supply before I insert or pull out an IC or move a jumper wire, and I will put each IC in with its notch (pin 1 end) the right way round.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>Every 74LS chip I use gets +5 V on pin 14 and ground (0 V) on pin 7, and I will never join two gate outputs together.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>Every gate input I use will go to a switch or to another gate's output — an unconnected (floating) TTL input behaves like a 1 and gives wrong rows.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would push 74LS ICs into a breadboard on a trainer kit and wire them with jumper wires; a chip wired backwards or with two outputs joined gets hot. Here the supply pins are pre-wired, gates are drawn as symbols instead of pin numbers, and each gate is an ideal JavaScript model with no propagation delay (a real 74LS gate takes about 10 ns to switch). A floating input reads as 1, as it usually does on real TTL. Your Python code really runs in your browser (Pyodide, Python 3.12).</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> Two students build different circuits (different gates, different wiring) that are both correct for the same expression. Their truth tables will be…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">the same in every row</button><button class="opt2" type="button" data-v="b">different: more gates give more 1s</button><button class="opt2" type="button" data-v="c">the same only if they used the same ICs</button></div></div>
+    <div class="qq"><p><b>P2.</b> In pass 2 you set the eight combinations in reverse order (1 1 1 down to 0 0 0). For each combination, the LED will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">show the same as in pass 1</button><button class="opt2" type="button" data-v="b">sometimes differ, because the circuit remembers the previous row</button><button class="opt2" type="button" data-v="c">show the opposite of pass 1</button></div></div>
+    <p class="note">You will compare these with your own observations at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Breadboard with logic gates, Python editor and trace">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="build" role="tab" type="button" aria-selected="true"><b>Step 1 · Wire the gates</b><small>Place gates in sockets, connect every input</small></button>
+   <button class="tab" data-mode="test" role="tab" type="button" aria-selected="false"><b>Step 2 · Test the circuit</b><small>8 combinations, read the LED, 2 passes</small></button>
+   <button class="tab" data-mode="code" role="tab" type="button" aria-selected="false"><b>Step 3 · Model it in Python</b><small>One line per gate, run, compare, trace</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labbar"><span class="py" id="py"><i></i><span id="pyTxt">Python not loaded yet</span></span><label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label></div>
+  <div class="jobcard"><span class="jn" id="jobNo">Job card J-?</span><span>Build <b class="ex" id="jobEx">F = ?</b></span><span class="note" style="color:#93a6bf">3 inputs · up to 5 gates · 74LS chips</span></div>
+
+  <div id="boardMode">
+   <div class="benchbox">
+    <div class="benchscroll" id="boardScroll"><svg id="board" viewBox="0 0 900 380" role="img" aria-label="Breadboard: switches A, B and C, five gate sockets G1 to G5 and output LED F"></svg></div>
+   </div>
+   <div class="swipe">⟷ swipe the breadboard sideways · tap a socket to select it</div>
+   <div class="panel nandbox" id="nandBox" hidden>
+    <h4><span>Investigate · second board: your circuit rebuilt from NAND gates only</span><span id="nandHead" class="mono"></span></h4>
+    <div class="benchbox"><div class="benchscroll"><svg id="nandBoard" viewBox="0 0 900 300" role="img" aria-label="Second board: the NAND-only version of your circuit and its own LED"></svg></div></div>
+    <div class="swipe">⟷ swipe this board sideways</div>
+    <p class="note" style="color:#93a6bf;margin-top:6px">With “Show readings (helper)” on, wires at 1 turn orange and wires at 0 stay blue, and each gate shows its output. With the helper off, read the NAND-only LED yourself.</p>
+    <ol class="nlist" id="nandList" aria-label="NAND-only netlist"></ol>
+   </div>
+   <div class="row3">
+    <div class="panel">
+     <h4><span>Output LED F (close-up)</span><span id="ledTag" class="mono"></span></h4>
+     <div class="ledpair">
+      <figure><svg id="ledView" viewBox="0 0 200 200" aria-label="Close-up of output LED F"></svg><figcaption>your circuit</figcaption></figure>
+      <figure id="nandFig" hidden><svg id="ledView2" viewBox="0 0 200 200" aria-label="Close-up of the NAND-only LED"></svg><figcaption>NAND-only board</figcaption></figure>
+     </div>
+     <div class="ledcap" id="ledCap" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="buildPanel">
+     <h4><span>Build</span><span>tap a socket on the board, or choose here</span></h4>
+     <div class="blbl">Socket</div>
+     <div class="sel" id="slotSel"></div>
+     <div class="blbl">Gate in this socket</div>
+     <div class="sel" id="typeSel"></div>
+     <div class="blbl" id="inAlbl">Input 1 comes from</div>
+     <div class="sel" id="inASel"></div>
+     <div id="inBwrap"><div class="blbl">Input 2 comes from</div><div class="sel" id="inBSel"></div></div>
+     <div class="blbl">LED F is driven by</div>
+     <div class="sel" id="outSel"></div>
+     <div class="cstat" id="cstat" aria-live="polite"></div>
+     <div class="tools">
+      <button class="btn ghost" id="clearBoard" type="button">⌫ Clear the board</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="newJob" type="button">↺ New job card</button>
+     </div>
+    </div>
+    <div class="panel" id="testPanel" hidden>
+     <h4><span>Switches</span><span>tap to flip · keys A, B, C</span></h4>
+     <div class="swbtns" id="swbtns">
+      <button class="swb" type="button" role="switch" data-i="0" aria-checked="false">A = 0<small>input A</small></button>
+      <button class="swb" type="button" role="switch" data-i="1" aria-checked="false">B = 0<small>input B</small></button>
+      <button class="swb" type="button" role="switch" data-i="2" aria-checked="false">C = 0<small>input C</small></button>
+     </div>
+     <div class="sel"><span>Recording</span><button class="chip on" type="button" data-p="1">Pass 1</button><button class="chip" type="button" data-p="2">Pass 2</button><span>now set: <b class="combo" id="combo">A B C = 0 0 0</b></span></div>
+     <div class="tools" style="margin-top:4px">
+      <button class="btn gold" id="recBtn" type="button">＋ Record this row</button>
+      <span class="note" style="color:#93a6bf">then type the LED reading (0 or 1) in the table below</span>
+     </div>
+     <div class="tools">
+      <label class="sw"><input type="checkbox" id="inv"> Investigate: build a NAND-only version (74LS00 chips)</label>
+     </div>
+     <div class="cstat" id="nandStat" hidden aria-live="polite"></div>
+    </div>
+   </div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+
+  <div id="codeMode" hidden>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>circuit_model.py — your program</span><span>edit freely</span></h4>
+     <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea></div>
+     <div class="tools">
+      <button class="btn gold" id="runBtn" type="button">▶ Run program</button>
+      <button class="btn ghost" id="hintBtn" type="button">💡 Hint</button>
+      <button class="btn ghost" id="resetCode" type="button">↺ Reset code</button>
+     </div>
+     <div class="hintbox" id="hints" hidden aria-live="polite"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Console output</span><span id="runTag">not run</span></h4>
+     <pre class="con" id="out" aria-live="polite"></pre>
+     <h4 style="margin-top:12px"><span>Test bench</span></h4>
+     <ul class="tests" id="tests" aria-live="polite"></ul>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:12px">
+    <h4><span>Trace the run line by line</span><span id="stepNow">step 0 / 0</span></h4>
+    <div class="ctrl"><button type="button" data-t="first" aria-label="First step">⏮</button><button type="button" data-t="prev" aria-label="Previous step">◀</button><button type="button" class="play" data-t="play" aria-label="Play or pause">▶</button><button type="button" data-t="next" aria-label="Next step">▶|</button><button type="button" data-t="last" aria-label="Last step">⏭</button></div>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Trace position">
+    <p class="stepinfo" id="stepInfo">Run the program to record a trace.</p>
+    <div class="tgrid">
+     <div class="cv" id="cv"><ol id="cvl"></ol></div>
+     <div>
+      <h4 style="font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf"><span>Variables now (inputs and gate outputs)</span></h4>
+      <table class="locals"><tbody id="vars"></tbody></table>
+      <h4 style="margin-top:10px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf"><span>Output so far</span></h4>
+      <pre class="con" id="outSoFar" style="min-height:60px;max-height:200px"></pre>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 8 rows</span></h2>
+  <p class="lead">Job card <b class="mono" id="jobNo2">J-?</b>: <b class="mono" id="jobEx2">F = ?</b>. First work out F from the expression by hand for each row. Then read the LED of your circuit: type <b>1</b> if it was lit and <b>0</b> if it was dark. Pass 2 repeats every row, best in reverse order.</p>
+  <p class="swipe2">⟷ swipe the table sideways to see every column · Row, A, B and C stay in view</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Row</th><th>A</th><th>B</th><th>C</th><th>F by hand<br>(from expression)</th><th>LED<br>pass 1</th><th>LED<br>pass 2</th><th>F of circuit<br>(agreed)</th><th>Circuit =<br>expression?</th><th>Minterm<br>(if F = 1)<br><span class="enr">Enrichment – not assessed</span></th><th>F printed by<br>your program</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card graphs">
+  <h2>Timing diagram</h2>
+  <p class="lead">Your table drawn as waveforms, as a logic analyser would show them while the inputs count 000 → 111. It appears when every row has a hand value and both passes agree.</p>
+  <figure><canvas id="g1" width="900" height="506"></canvas><figcaption><b>Timing diagram.</b> C changes every slot, B every 2 slots and A every 4, like a 3-bit counter. Slots where the circuit and the expression disagree are shaded and marked ✗; slots where F is 1 are marked with their row number. High = 1, low = 0. <span id="gRead"></span></figcaption></figure>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Expression on the job card</small><b id="rJob">—</b></div>
+   <div class="rbox"><small>Your circuit as an expression</small><b id="rCirc">—</b></div>
+   <div class="rbox"><small>Gates and ICs used</small><b id="rGates">—</b></div>
+   <div class="rbox"><small>Rows where F = 1 (your table)</small><b id="rOnes">—</b><small style="margin-top:8px">Canonical SOP from your table</small> <span class="enr">Enrichment – not assessed</span><b id="rM" style="display:block;margin-top:4px">—</b></div>
+   <div class="rbox"><small>Circuit vs expression</small><b id="rMatch">—</b></div>
+   <div class="rbox"><small>Python model vs breadboard</small><b id="rPy">—</b></div>
+   <div class="rbox"><small>Rows with F = 1 (two passes) ±</small><b id="rU">—</b></div>
+   <div class="rbox"><small>NAND-only version</small><b id="rNand">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Model answer circuit</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the model answer</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">A settled digital output has no measurement uncertainty: it is exactly 0 or 1. The spread shown is half the difference between the number of 1s you read in pass 1 and in pass 2, so it comes only from reading errors. A good result has a spread of ± 0 and the true count inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your readings show. These questions use <b>your</b> circuit and <b>your</b> table.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To design and build a logic circuit for a given Boolean expression using logic gates, to verify it with a truth table, and to model the same circuit in a Python program.</p>
+    <h3>Requirements</h3>
+    <p>A digital logic trainer kit or breadboard with a 5 V supply, three input switches and an output LED; 74LS-series ICs: 7404 (six NOT gates), 7408 (four 2-input AND), 7432 (four 2-input OR), 7400 (four 2-input NAND), 7402 (four 2-input NOR) and 7486 (four 2-input XOR); jumper wires; a computer with Python 3 (here Python 3.12 runs in the browser).</p>
+    <h3>Theory</h3>
+    <p>A <b>logic gate</b> takes binary inputs (0 or 1) and gives one binary output. A <b>logic circuit</b> is made by joining gates so that the output of one gate becomes an input of another.</p>
+    <div class="tbl"><table class="mtab"><thead><tr><th>Gate</th><th>Expression</th><th>Python model</th><th>Output is 1 when…</th></tr></thead><tbody>
+     <tr><td>NOT</td><td>X′</td><td><code>1 - x</code></td><td>X is 0</td></tr>
+     <tr><td>AND</td><td>X·Y</td><td><code>x &amp; y</code></td><td>both are 1</td></tr>
+     <tr><td>OR</td><td>X + Y</td><td><code>x | y</code></td><td>at least one is 1</td></tr>
+     <tr><td>NAND</td><td>(X·Y)′</td><td><code>1 - (x &amp; y)</code></td><td>not both are 1</td></tr>
+     <tr><td>NOR</td><td>(X + Y)′</td><td><code>1 - (x | y)</code></td><td>both are 0</td></tr>
+     <tr><td>XOR</td><td>X ⊕ Y</td><td><code>x ^ y</code></td><td>exactly one is 1</td></tr>
+    </tbody></table></div>
+    <p><b>From expression to circuit:</b> follow the order of operations. Brackets first, then NOT (the bar or ′), then AND (·), then OR (+). Each operation becomes one gate, and each gate's output feeds the next. For F = A·B′ + C: a NOT gate makes B′, an AND gate makes A·B′, and an OR gate adds C.</p>
+    <p class="eq">F = A·B′ + C &nbsp;→&nbsp; G1 = NOT(B), G2 = AND(A, G1), F = G3 = OR(G2, C)</p>
+    <p>With 3 inputs there are 2³ = 8 combinations. Writing them in binary counting order (A as the most significant bit) makes the row number equal to 4A + 2B + C.</p>
+    <p><span class="enr">Enrichment – not assessed</span> Each row with F = 1 gives one <b>minterm</b> (an AND of all three variables, plain or complemented), and F = Σm(rows where F = 1) is called the canonical sum of products.</p>
+    <p>A circuit like this has no memory: its output depends only on the present inputs. It is called a <b>combinational circuit</b>. <b>NAND</b> and <b>NOR</b> are <b>universal gates</b>, because NOT, AND and OR — and so any circuit — can be built from NAND gates alone (or NOR gates alone).</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Read the expression on the job card and decide which gates you need, in the order of operations.</li>
+     <li>With the power off, place one gate in each socket you need (G1, G2, …). A gate may take its inputs only from the switches or from a gate in an earlier socket.</li>
+     <li>Connect every input of every gate. Connect the last gate to the output LED F.</li>
+     <li>Work out F by hand for all 8 rows of the truth table.</li>
+     <li>Switch on. For each of the 8 combinations set A, B, C, wait for the LED to settle, read it and record it (pass 1, 000 to 111).</li>
+     <li>Repeat all 8 rows in reverse order (pass 2). If the LED disagrees with your hand-worked F in any row, switch off, find the wrong or missing wire, and test again.</li>
+     <li>Write the circuit as a Python program with one line per gate, run it and compare its truth table with your LED readings.</li>
+    </ol>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Switch off the supply before inserting ICs or changing wires.</li>
+     <li>Give every IC its supply: pin 14 to +5 V and pin 7 to ground.</li>
+     <li>Never leave a used gate input unconnected, and never join two gate outputs.</li>
+     <li>Read the LED only after it has settled, and check that each switch is where the row says.</li>
+     <li>Take the rows in binary order so that no combination is missed or repeated.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li><b>Floating input:</b> a missing or loose jumper leaves an input unconnected; a TTL input then usually behaves like 1, so some rows come out wrong.</li>
+     <li><b>Wrong order of operations:</b> wiring OR before AND, for example building (A + B)·C for A + B·C.</li>
+     <li><b>Switch bounce:</b> a mechanical switch makes and breaks contact a few times when flipped, so the LED can flicker for a moment.</li>
+     <li><b>Wrong row:</b> a switch is not in the position written in the table.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>The gates are ideal models: a real 74LS gate takes about 10 ns to switch (propagation delay) and real logic levels are voltage ranges, not exact 0 and 1. This page does not show those effects.</li>
+     <li>Only 2-input gates (and NOT) and at most five sockets are available; larger circuits are first simplified with Boolean algebra.</li>
+     <li>The first Python run downloads Python (a few megabytes), so it needs an internet connection. A run is stopped after a few thousand steps so an endless loop cannot freeze the page.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about logic circuits. Try to answer before you open each one.</p>
+  <details class="q"><summary>1. What is a logic circuit?</summary><p>A circuit made by connecting logic gates, so that the output of one gate becomes an input of another, to produce an output that follows a Boolean expression.</p></details>
+  <details class="q"><summary>2. In F = A + B·C, which gate acts first, and why?</summary><p>The AND gate (B·C), because AND has a higher precedence than OR. Its output then goes into the OR gate with A. Without that rule the circuit would be (A + B)·C, which is a different function.</p></details>
+  <details class="q"><summary>3. How many gates do you need for F = A·B′ + C?</summary><p>Three: a NOT gate for B′, an AND gate for A·B′ and an OR gate to add C.</p></details>
+  <details class="q"><summary>4. Why are NAND and NOR called universal gates?</summary><p>Because NOT, AND and OR — and so any logic circuit — can be built using only NAND gates (or only NOR gates).</p></details>
+  <details class="q"><summary>5. How do you make a NOT gate from a NAND gate?</summary><p>Join both inputs of the NAND gate together. Then (X·X)′ = X′.</p></details>
+  <details class="q"><summary>6. What happens to an unconnected input of a TTL gate?</summary><p>It "floats" and usually behaves like a logic 1. This is unreliable, so every used input must be connected to a switch, a gate output or a fixed level.</p></details>
+  <details class="q"><summary>7. What is a combinational circuit?</summary><p>A circuit whose output depends only on its present inputs, with no memory of earlier inputs. The circuit in this practical is combinational.</p></details>
+  <details class="q"><summary>8. How do you check that your circuit is correct?</summary><p>Make its truth table for all 2ⁿ input combinations and compare it, row by row, with the truth table of the expression. If every row agrees, the circuit is correct.</p></details>
+  <details class="q"><summary>9. How many NAND gates are needed to make an OR gate? Explain.</summary><p>Three. Two NAND gates with joined inputs make A′ and B′, and a third NAND gives (A′·B′)′ = A + B, by De Morgan's law.</p></details>
+  <details class="q"><summary>10. Which IC would you use for AND gates, and how many gates does it contain?</summary><p>The 7408 (74LS08). It has four 2-input AND gates in a 14-pin package, with +5 V on pin 14 and ground on pin 7.</p></details>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../virtual-labs/computer-science/lab-07.html">🧪 Logic gates and truth tables (Lab 07)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-08.html">🧪 Truth table explorer (Lab 08)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/lab-09.html">🧪 De Morgan transformation (Lab 09)</a></li>
+   <li><a href="../../../resources/cs-xii.html">📘 Class 12 CS notes (for next year)</a></li>
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 Class 12 CS mock papers (for next year)</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+<script type="text/x-python" id="pyh">
+import sys, io, json, re, traceback
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() is not needed in this lab: the loops supply A, B and C")
+
+def _err(e, fname="<lab>"):
+    if isinstance(e, SyntaxError):
+        return {"msg": "SyntaxError: %s (line %s)" % (e.msg, e.lineno), "line": e.lineno}
+    tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == fname]
+    ln = tb[-1].lineno if tb else None
+    return {"msg": "%s: %s" % (type(e).__name__, e) + (" (line %d)" % ln if ln else ""), "line": ln}
+
+_SHOW = re.compile(r"^(A|B|C|x|y|g\d+)$")
+
+def run_prog(src, limit=4000):
+    ev = []
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    try:
+        code = compile(src, "<lab>", "exec")
+    except SyntaxError as e:
+        return json.dumps({"ok": False, "err": _err(e), "ev": [], "out": "", "fs": None})
+
+    def snap(frame, kind, arg=None):
+        fn = frame.f_code.co_name
+        src_vars = frame.f_globals if fn == "<module>" else frame.f_locals
+        v = []
+        for k in sorted(src_vars, key=lambda s: (len(s) > 1, s)):
+            if _SHOW.match(k) and isinstance(src_vars[k], (int, bool)):
+                v.append([k, repr(src_vars[k])[:24]])
+        e = {"l": frame.f_lineno, "k": kind, "f": fn, "v": v, "o": len(out.getvalue())}
+        if kind == "return":
+            e["r"] = repr(arg)[:30]
+        ev.append(e)
+        if len(ev) > limit:
+            raise RuntimeError("stopped after %d steps: check for an endless loop" % limit)
+
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line" or (event == "return" and frame.f_code.co_name != "<module>"):
+            snap(frame, event, arg)
+        return tr
+
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    sys.settrace(tr)
+    try:
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    fs = None
+    f = g.get("F")
+    if err is None and callable(f):
+        try:
+            fs = []
+            for a in (0, 1):
+                for b in (0, 1):
+                    for c in (0, 1):
+                        r = f(a, b, c)
+                        fs.append(int(r) if isinstance(r, (int, bool)) and r in (0, 1) else -1)
+        except BaseException:
+            fs = None
+    return json.dumps({"ok": err is None, "err": err, "ev": ev, "out": out.getvalue()[-6000:], "fs": fs})
+</script>
+<script>
+(function(){
+'use strict';
+/* ───────── setup ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';   // pinned Python 3.12 runtime
+var KEY='cbse-lab-cs10-l2';
+var BOUNCE_MIN=280,BOUNCE_MAX=520;   // ms of contact bounce after a switch is flipped
+var NSLOT=5;
+var STARTER=[
+'# Model your breadboard circuit gate by gate — Class XI practical',
+'def NOT(x):     return 1 - x',
+'def AND(x, y):  return x & y',
+'def OR(x, y):   return x | y',
+'def NAND(x, y): return 1 - (x & y)',
+'def NOR(x, y):  return 1 - (x | y)',
+'def XOR(x, y):  return x ^ y',
+'',
+'def F(A, B, C):',
+'    g1 = ___            # socket G1, for example AND(A, B)',
+'    # one line per gate: g2 = ..., g3 = ...',
+'    return g1           # the gate that drives the LED',
+'',
+'print("A B C | F")',
+'for A in (0, 1):',
+'    for B in (0, 1):',
+'        for C in (0, 1):',
+'            print(A, B, C, "|", F(A, B, C))'].join('\n');
+/* gate types: inputs, IC, gates per IC, function */
+var TYPES={
+ NOT:{n:1,ic:'7404',per:6,f:function(a){return 1-a}},
+ AND:{n:2,ic:'7408',per:4,f:function(a,b){return a&b}},
+ OR:{n:2,ic:'7432',per:4,f:function(a,b){return a|b}},
+ NAND:{n:2,ic:'7400',per:4,f:function(a,b){return 1-(a&b)}},
+ NOR:{n:2,ic:'7402',per:4,f:function(a,b){return 1-(a|b)}},
+ XOR:{n:2,ic:'7486',per:4,f:function(a,b){return a^b}}};
+var TORDER=['NOT','AND','OR','NAND','NOR','XOR'];
+/* hidden unknown: one job card per session */
+var POOL=[
+ {e:'A·B + C',f:function(a,b,c){return (a&b)|c},ref:[['AND','A','B'],['OR','G1','C']]},
+ {e:'A·B′ + C',f:function(a,b,c){return (a&(1-b))|c},ref:[['NOT','B'],['AND','A','G1'],['OR','G2','C']]},
+ {e:'(A + B)·C′',f:function(a,b,c){return (a|b)&(1-c)},ref:[['OR','A','B'],['NOT','C'],['AND','G1','G2']]},
+ {e:'(A ⊕ B) + C',f:function(a,b,c){return (a^b)|c},ref:[['XOR','A','B'],['OR','G1','C']]},
+ {e:'(A·B)′·C',f:function(a,b,c){return (1-(a&b))&c},ref:[['NAND','A','B'],['AND','G1','C']]},
+ {e:'A′·B + B·C',f:function(a,b,c){return ((1-a)&b)|(b&c)},ref:[['NOT','A'],['AND','G1','B'],['AND','B','C'],['OR','G2','G3']]},
+ {e:'(A + B′)·(B + C)',f:function(a,b,c){return (a|(1-b))&(b|c)},ref:[['NOT','B'],['OR','A','G1'],['OR','B','C'],['AND','G2','G3']]},
+ {e:'A·B + B·C + C·A',f:function(a,b,c){return (a&b)|(b&c)|(c&a)},ref:[['AND','A','B'],['AND','B','C'],['AND','C','A'],['OR','G1','G2'],['OR','G4','G3']]},
+ {e:'(A + B)′ + C',f:function(a,b,c){return (1-(a|b))|c},ref:[['NOR','A','B'],['OR','G1','C']]},
+ {e:'A ⊕ B ⊕ C',f:function(a,b,c){return a^b^c},ref:[['XOR','A','B'],['XOR','G1','C']]},
+ {e:'A + B·C′',f:function(a,b,c){return a|(b&(1-c))},ref:[['NOT','C'],['AND','B','G1'],['OR','A','G2']]}];
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function bits(k){return [(k>>2)&1,(k>>1)&1,k&1]}
+function emptyRows(){var r=[];for(var k=0;k<8;k++)r.push({h:'',p1:'',p2:'',t1:null,t2:null});return r}
+function emptySlots(){var r=[];for(var i=0;i<NSLOT;i++)r.push({t:'',a:'',b:''});return r}
+var S={job:null,jobNo:0,slots:emptySlots(),out:'',sel:0,sw:[0,0,0],pass:1,rows:emptyRows(),code:STARTER,prog:null,revealed:false,hint:0,mode:'build',
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',invTried:0}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&typeof sv.job==='number'&&sv.job>=0&&sv.job<POOL.length&&sv.rows&&sv.rows.length===8&&sv.slots&&sv.slots.length===NSLOT){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+if(S.job===null)newJob(true);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function job(){return POOL[S.job]}
+function expr(k){var b=bits(k);return job().f(b[0],b[1],b[2])}
+function newJob(silent){var c;do{c=ri(0,POOL.length-1)}while(c===S.job&&POOL.length>1);
+ S.job=c;S.jobNo=ri(101,999);S.rows=emptyRows();S.slots=emptySlots();S.out='';S.sel=0;S.sw=[0,0,0];S.revealed=false;
+ if(S.prog)S.prog.stale=true;
+ if(S.l2){S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.invTried=0}save();
+ if(!silent){renderAll();say('A new job card is on the bench and the board has been cleared. Build the new expression.','ok')}}
+
+/* ───────── circuit model (ideal 74LS gates; a floating TTL input reads as 1) ───────── */
+function srcValid(s,i){if(s==='A'||s==='B'||s==='C')return true;if(s&&s[0]==='G'){var j=+s.slice(1)-1;return j>=0&&j<i&&!!S.slots[j].t}return false}
+function evalNet(k){var v=bits(k),outs=[];
+ function val(s,i){if(s==='A')return v[0];if(s==='B')return v[1];if(s==='C')return v[2];if(srcValid(s,i))return outs[+s.slice(1)-1];return 1}
+ for(var i=0;i<NSLOT;i++){var sl=S.slots[i];if(!sl.t){outs.push(null);continue}var T=TYPES[sl.t];outs.push(T.n===1?T.f(val(sl.a,i)):T.f(val(sl.a,i),val(sl.b,i)))}
+ var led=0;if(S.out){var j=+S.out.slice(1)-1;if(outs[j]!==null&&outs[j]!==undefined)led=outs[j]}
+ return {outs:outs,led:led}}
+function circ(k){return evalNet(k).led}
+function sig(){return JSON.stringify([S.slots.map(function(s){return s.t?[s.t,s.a,TYPES[s.t].n===2?s.b:'']:0}),S.out&&S.slots[+S.out.slice(1)-1].t?S.out:''])}
+function opens(){var r=[];S.slots.forEach(function(sl,i){if(!sl.t)return;var n=TYPES[sl.t].n;if(!srcValid(sl.a,i))r.push('G'+(i+1)+(n===2?' input 1':' input'));if(n===2&&!srcValid(sl.b,i))r.push('G'+(i+1)+' input 2')});return r}
+function ledOk(){return !!S.out&&!!S.slots[+S.out.slice(1)-1].t}
+function cone(){var used={};function walk(s){if(!s||s[0]!=='G')return;var j=+s.slice(1)-1;if(used[j]||!S.slots[j].t)return;used[j]=1;var sl=S.slots[j];if(srcValid(sl.a,j))walk(sl.a);if(TYPES[sl.t].n===2&&srcValid(sl.b,j))walk(sl.b)}if(ledOk())walk(S.out);return used}
+function nPlaced(){return S.slots.filter(function(s){return s.t}).length}
+function icCount(list){var c={},n=0;list.forEach(function(t){c[t]=(c[t]||0)+1});var parts=[];TORDER.forEach(function(t){if(c[t]){var k=Math.ceil(c[t]/TYPES[t].per);n+=k;parts.push('74LS'+TYPES[t].ic.slice(2)+' ×'+k)}});return {n:n,parts:parts}}
+function gatesText(){var list=S.slots.filter(function(s){return s.t}).map(function(s){return s.t}),ic=icCount(list);return list.length?list.length+' gate'+(list.length===1?'':'s')+' in '+ic.n+' IC'+(ic.n===1?'':'s')+' ('+ic.parts.join(', ')+')':'no gates yet'}
+function netLine(sl,i){var n=TYPES[sl.t].n;return 'G'+(i+1)+' = '+sl.t+'('+(sl.a||'?')+(n===2?', '+(sl.b||'?'):'')+')'}
+function netlist(){var L=[];S.slots.forEach(function(sl,i){if(sl.t)L.push(netLine(sl,i))});if(ledOk())L.push('LED F ← '+S.out);return L}
+/* the circuit written back as an expression */
+function infix(s,i,seen){if(s==='A'||s==='B'||s==='C')return {s:s,op:'atom'};if(!srcValid(s,i))return {s:'1 (open)',op:'atom',fl:true};
+ var j=+s.slice(1)-1,sl=S.slots[j],T=TYPES[sl.t];var a=infix(sl.a,j),b=T.n===2?infix(sl.b,j):null;
+ function w(x,low){return low.indexOf(x.op)>=0?'('+x.s+')':x.s}
+ switch(sl.t){
+  case 'NOT':return {s:a.op==='atom'?a.s+'′':'('+a.s+')′',op:'atom'};
+  case 'AND':return {s:w(a,['OR','XOR'])+'·'+w(b,['OR','XOR']),op:'AND'};
+  case 'OR':return {s:w(a,['XOR'])+' + '+w(b,['XOR']),op:'OR'};
+  case 'NAND':return {s:'('+w(a,['OR','XOR'])+'·'+w(b,['OR','XOR'])+')′',op:'atom'};
+  case 'NOR':return {s:'('+w(a,['XOR'])+' + '+w(b,['XOR'])+')′',op:'atom'};
+  case 'XOR':return {s:w(a,['AND','OR'])+' ⊕ '+w(b,['AND','OR']),op:'XOR'}}}
+function circExpr(){if(!ledOk())return '';return 'F = '+infix(S.out,NSLOT).s}
+/* Investigate: the same circuit rebuilt from NAND gates only (standard substitutions) */
+function nandNet(){var N=[],map={};function add(x,y){N.push([x,y]);return 'n'+(N.length-1)}
+ S.slots.forEach(function(sl,i){if(!sl.t)return;var n=TYPES[sl.t].n;function sg(s){if(s==='A'||s==='B'||s==='C')return s;if(srcValid(s,i))return map[s];return '1'}
+  var x=sg(sl.a),y=n===2?sg(sl.b):null,o,t;
+  switch(sl.t){case 'NOT':o=add(x,x);break;case 'AND':t=add(x,y);o=add(t,t);break;case 'OR':o=add(add(x,x),add(y,y));break;case 'NAND':o=add(x,y);break;
+   case 'NOR':t=add(add(x,x),add(y,y));o=add(t,t);break;case 'XOR':t=add(x,y);o=add(add(x,t),add(y,t));break}
+  map['G'+(i+1)]=o});
+ var outSig=ledOk()?map[S.out]:null,used={};
+ function walk(s){if(!s||s[0]!=='n'||used[s])return;used[s]=1;var g=N[+s.slice(1)];walk(g[0]);walk(g[1])}walk(outSig);
+ return {N:N,out:outSig,count:Object.keys(used).length}}
+function nandEval(k,net){if(!net.out)return 0;var v=bits(k),val=[];
+ function sv(s){return s==='A'?v[0]:s==='B'?v[1]:s==='C'?v[2]:s==='1'?1:val[+s.slice(1)]}
+ for(var i=0;i<net.N.length;i++)val.push(1-(sv(net.N[i][0])&sv(net.N[i][1])));return val[+net.out.slice(1)]}
+
+/* ───────── breadboard drawing ───────── */
+var NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+var board=$('board');
+el('defs',{},board).innerHTML=
+ '<linearGradient id="t-case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4250"/><stop offset="1" stop-color="#1b1f26"/></linearGradient>'+
+ '<linearGradient id="t-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#2e1d10"/></linearGradient>'+
+ '<linearGradient id="t-bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#ddd8c8"/></linearGradient>'+
+ '<pattern id="t-holes" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="3.6" y="3.6" width="2.8" height="2.8" rx=".6" fill="#a29c8a"/></pattern>'+
+ '<linearGradient id="t-sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c8592"/><stop offset=".5" stop-color="#eef1f5"/><stop offset="1" stop-color="#6a737f"/></linearGradient>'+
+ '<radialGradient id="t-led" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff1ec"/><stop offset=".35" stop-color="#ff5a46"/><stop offset="1" stop-color="#b3140a"/></radialGradient>'+
+ '<radialGradient id="t-off" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#9a4a44"/><stop offset=".5" stop-color="#5a1712"/><stop offset="1" stop-color="#2d0906"/></radialGradient>'+
+ '<radialGradient id="t-glow"><stop offset="0" stop-color="#ff6a4d" stop-opacity=".8"/><stop offset=".45" stop-color="#ff3b1f" stop-opacity=".22"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="t-gin"><stop offset="0" stop-color="#ff8f6b" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>';
+el('rect',{x:0,y:0,width:900,height:380,fill:'#070b12'},board);
+el('rect',{x:0,y:350,width:900,height:30,fill:'url(#t-wood)'},board);
+el('rect',{x:8,y:10,width:884,height:344,rx:14,fill:'url(#t-case)',stroke:'#59626e'},board);
+el('rect',{x:150,y:40,width:610,height:304,rx:8,fill:'url(#t-bb)'},board);
+el('rect',{x:150,y:40,width:610,height:304,rx:8,fill:'url(#t-holes)',opacity:.75},board);
+el('path',{d:'M160 50 H750',stroke:'#d0453a','stroke-width':2},board);el('path',{d:'M160 334 H750',stroke:'#3b6fb8','stroke-width':2},board);
+function txt(x,y,s,attrs,parent){var t=el('text',Object.assign({x:x,y:y,'font-family':'Inter,sans-serif','font-size':12,'font-weight':700,fill:'#9fd8c6','text-anchor':'middle'},attrs||{}),parent||board);t.textContent=s;return t}
+txt(455,32,'BREADBOARD  ·  +5 V rail (red) · ground rail (blue) pre-wired to every IC',{fill:'#c9d6e6','font-size':12});
+txt(78,32,'INPUTS',{fill:'#c9d6e6'});txt(826,32,'OUTPUT',{fill:'#c9d6e6'});
+var SWY=[110,200,290],SWX=78,SRCX=128;
+var SLOTP=[{x:190,y:115},{x:310,y:265},{x:430,y:115},{x:550,y:265},{x:665,y:190}];
+var LEDP={x:826,y:150},LED2P={x:826,y:290};
+var WCOL={A:'#e04b3a',B:'#d4a915',C:'#3b82f6',G1:'#8b5cf6',G2:'#16a34a',G3:'#ea7a12',G4:'#db2777',G5:'#0891b2'};
+function srcPt(s){if(s==='A'||s==='B'||s==='C')return {x:SRCX,y:SWY['ABC'.indexOf(s)]};var p=SLOTP[+s.slice(1)-1];return {x:p.x+90,y:p.y}}
+function pinPts(i){var p=SLOTP[i],sl=S.slots[i];if(!sl.t)return [];return TYPES[sl.t].n===1?[{x:p.x,y:p.y}]:[{x:p.x,y:p.y-15},{x:p.x,y:p.y+15}]}
+var gWires=el('g',{},board),gSlots=el('g',{},board),gFloat=el('g',{},board);
+// switches
+var SW=[];
+['A','B','C'].forEach(function(n,i){var g=el('g',{class:'slot',tabindex:0,role:'switch','aria-checked':'false','aria-label':'Switch '+n,transform:'translate('+SWX+' '+SWY[i]+')'},board);
+ el('rect',{x:-62,y:-42,width:124,height:84,rx:10,fill:'#000',opacity:0,class:'hitr',stroke:'none'},g);
+ el('rect',{x:-20,y:-30,width:40,height:60,rx:7,fill:'#20262f',stroke:'#59626e'},g);
+ el('circle',{cx:0,cy:0,r:11,fill:'#3a414b',stroke:'#59626e'},g);
+ var lever=el('rect',{x:-6,y:-24,width:12,height:26,rx:6,fill:'url(#t-sw)',stroke:'#4a525d'},g);
+ txt(-38,7,n,{fill:'#fff','font-size':20,'font-family':'JetBrains Mono,monospace'},g);
+ el('circle',{cx:34,cy:-18,r:7,fill:'#3a0a07'},g);var led=el('circle',{cx:34,cy:-18,r:7,fill:'url(#t-led)',opacity:0},g);
+ var st=txt(34,24,'',{fill:'#e8cc6a','font-size':12,'font-family':'JetBrains Mono,monospace'},g);
+ el('rect',{x:44,y:-5,width:8,height:10,rx:2,fill:'#c9a227'},g);el('path',{d:'M20 0 H46',stroke:'#c9a227','stroke-width':3},g);
+ SW.push({g:g,lever:lever,led:led,st:st});
+ g.addEventListener('click',function(){flip(i)});
+ g.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();flip(i)}})});
+// sockets
+var SL=[];
+SLOTP.forEach(function(p,i){var g=el('g',{class:'slot',tabindex:0,role:'button',transform:'translate('+p.x+' '+p.y+')'},gSlots);
+ el('rect',{x:-8,y:-50,width:106,height:100,rx:10,fill:'#000',opacity:0,class:'hitr',stroke:'none'},g);
+ var sock=el('rect',{x:0,y:-40,width:90,height:80,rx:6,fill:'rgba(255,255,255,.35)',stroke:'#8d8878','stroke-width':1.5,'stroke-dasharray':'5 4'},g);
+ var selR=el('rect',{x:-4,y:-44,width:98,height:88,rx:8,fill:'none',stroke:'#c9a227','stroke-width':3,opacity:0},g);
+ var body=el('g',{},g);
+ var name=txt(45,-48,'G'+(i+1),{fill:'#1d2633','font-size':13},g);
+ var lvl=txt(100,-10,'',{fill:'#0f5132','font-size':13,'font-family':'JetBrains Mono,monospace','text-anchor':'start'},g);
+ SL.push({g:g,sock:sock,selR:selR,body:body,lvl:lvl});
+ g.addEventListener('click',function(){selectSlot(i,true)});
+ g.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();selectSlot(i,true)}})});
+var SHAPE={
+ AND:'<path d="M24 -22 H46 A22 22 0 0 1 46 22 H24 Z"/>',
+ NAND:'<path d="M22 -22 H44 A22 22 0 0 1 44 22 H22 Z"/><circle cx="70" cy="0" r="4"/>',
+ OR:'<path d="M20 -22 Q40 -22 52 -12 Q62 -5 70 0 Q62 5 52 12 Q40 22 20 22 Q30 0 20 -22 Z"/>',
+ NOR:'<path d="M16 -22 Q36 -22 48 -12 Q58 -5 66 0 Q58 5 48 12 Q36 22 16 22 Q26 0 16 -22 Z"/><circle cx="70" cy="0" r="4"/>',
+ XOR:'<path d="M24 -22 Q42 -22 54 -12 Q63 -5 70 0 Q63 5 54 12 Q42 22 24 22 Q34 0 24 -22 Z"/><path d="M17 -22 Q27 0 17 22" fill="none"/>',
+ NOT:'<path d="M26 -18 L62 0 L26 18 Z"/><circle cx="66" cy="0" r="4"/>'};
+function drawSlot(i){var sl=S.slots[i],o=SL[i],p=SLOTP[i];
+ o.selR.setAttribute('opacity',S.sel===i&&S.mode==='build'?1:0);
+ if(!sl.t){o.sock.setAttribute('fill','rgba(255,255,255,.35)');o.sock.setAttribute('stroke-dasharray','5 4');o.body.innerHTML='<text x="45" y="5" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#6b6555">empty</text>';
+  o.g.setAttribute('aria-label','Socket G'+(i+1)+': empty. Press to select it.');return}
+ var T=TYPES[sl.t];o.sock.setAttribute('fill','#1b1d22');o.sock.removeAttribute('stroke-dasharray');
+ var pins=T.n===1?'<path d="M0 0 H26"/>':'<path d="M0 -15 H'+(sl.t==='OR'||sl.t==='NOR'||sl.t==='XOR'?(sl.t==='NOR'?22:26):24)+' M0 15 H'+(sl.t==='OR'||sl.t==='NOR'||sl.t==='XOR'?(sl.t==='NOR'?22:26):24)+'"/>';
+ var outx=sl.t==='AND'?68:sl.t==='OR'||sl.t==='XOR'?70:74;
+ o.body.innerHTML='<g fill="#2b3140" stroke="#e8eef6" stroke-width="2.2" stroke-linejoin="round">'+SHAPE[sl.t]+'</g><g stroke="#c9d1db" stroke-width="2.2" fill="none">'+pins+'<path d="M'+outx+' 0 H90"/></g>'+
+  '<text x="45" y="34" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#c9ced6">74LS'+T.ic.slice(2)+'</text>'+
+  '<text x="45" y="-28" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#e8cc6a">'+sl.t+'</text>';
+ o.g.setAttribute('aria-label','Socket G'+(i+1)+': '+netLine(sl,i)+'. Press to select it.')}
+function wirePath(P,Q){var dx=Math.max(40,Math.abs(Q.x-P.x)*.45);return 'M'+P.x+' '+P.y+' C'+(P.x+dx)+' '+P.y+' '+(Q.x-dx)+' '+Q.y+' '+Q.x+' '+Q.y}
+/* wire to LED F: G5 goes straight; others run in a lane above or below the sockets so they never cross another socket */
+function ledPath(P){var Q={x:LEDP.x-34,y:LEDP.y};if(P.x>=740)return wirePath(P,Q);var lane=P.y<LEDP.y?58:322;
+ return 'M'+P.x+' '+P.y+' C'+(P.x+30)+' '+P.y+' '+(P.x+30)+' '+lane+' '+(P.x+60)+' '+lane+' H770 C784 '+lane+' 780 '+Q.y+' '+Q.x+' '+Q.y}
+function drawWires(){gWires.innerHTML='';gFloat.innerHTML='';
+ S.slots.forEach(function(sl,i){if(!sl.t)return;var pins=pinPts(i),srcs=[sl.a,sl.b];
+  pins.forEach(function(q,j){var s=srcs[j];if(srcValid(s,i)){var P=srcPt(s);el('path',{d:wirePath(P,q),fill:'none',stroke:WCOL[s],'stroke-width':4.5,'stroke-linecap':'round',opacity:.95},gWires);el('circle',{cx:q.x,cy:q.y,r:3.5,fill:WCOL[s]},gWires)}
+   else{el('circle',{cx:q.x,cy:q.y,r:7,fill:'none',stroke:'#b3261e','stroke-width':2.5},gFloat);txt(q.x-10,q.y+4,'open',{fill:'#b3261e','font-size':12,'text-anchor':'end'},gFloat)}})});
+ if(ledOk()){var P=srcPt(S.out);el('path',{d:ledPath(P),fill:'none',stroke:WCOL[S.out],'stroke-width':4.5,'stroke-linecap':'round','stroke-linejoin':'round'},gWires)}
+ drawNandBoard()}
+// output LED(s)
+function ledGroup(p,label){var g=el('g',{transform:'translate('+p.x+' '+p.y+')'},board);
+ var glow=el('circle',{r:58,fill:'url(#t-glow)',opacity:0},g);
+ el('path',{d:'M-34 0 H-14',stroke:'#c9a227','stroke-width':4,'stroke-linecap':'round'},g);
+ el('path',{d:'M-5 18v28M5 18v34',stroke:'#b9c1cc','stroke-width':3},g);
+ el('rect',{x:-20,y:12,width:40,height:8,rx:2,fill:'#7a1a12'},g);
+ el('path',{d:'M-17 14 V-6 A17 17 0 0 1 17 -6 V14 Z',fill:'url(#t-off)'},g);
+ var on=el('path',{d:'M-17 14 V-6 A17 17 0 0 1 17 -6 V14 Z',fill:'url(#t-led)',opacity:0},g);
+ el('ellipse',{cx:-7,cy:-10,rx:5,ry:7,fill:'#fff',opacity:.4},g);
+ txt(0,-34,label,{fill:'#c9d6e6','font-size':13},g);
+ var tag=txt(0,72,'',{fill:'#e8cc6a','font-size':13,'font-family':'JetBrains Mono,monospace'},g);
+ return {g:g,glow:glow,on:on,tag:tag}}
+var L1=ledGroup(LEDP,'LED F');
+var L2=null;
+var noLedT=txt(LEDP.x,LEDP.y+96,'',{fill:'#ffab9e','font-size':12},board);
+
+/* ───────── Investigate: second board with the NAND-only circuit ───────── */
+function nandUsed(net){var used={},order=[];function walk(s){if(!s||s[0]!=='n'||used[s])return;used[s]=1;var g=net.N[+s.slice(1)];walk(g[0]);walk(g[1]);order.push(s)}walk(net.out);
+ order.sort(function(a,b){return +a.slice(1)-+b.slice(1)});var name={};order.forEach(function(s,i){name[s]='N'+(i+1)});return {order:order,name:name}}
+function drawNandBoard(){var box=$('nandBox'),on=$('inv').checked&&S.mode==='test';box.hidden=!on;if(!on)return;var svg=$('nandBoard');svg.innerHTML='';
+ if(!ledOk()){$('nandList').innerHTML='<li>Connect LED F to your circuit first.</li>';$('nandHead').textContent='';return}
+ var net=nandNet(),U=nandUsed(net),ev=[],v=bits(combo()),h=$('helper').checked;
+ function sv(s){return s==='A'?v[0]:s==='B'?v[1]:s==='C'?v[2]:s==='1'?1:ev[+s.slice(1)]}
+ for(var i=0;i<net.N.length;i++)ev.push(1-(sv(net.N[i][0])&sv(net.N[i][1])));
+ // depth of every used gate (inputs are depth 0)
+ var dep={};function d(s){if(s==='A'||s==='B'||s==='C'||s==='1')return 0;if(dep[s]!=null)return dep[s];var g=net.N[+s.slice(1)];return dep[s]=1+Math.max(d(g[0]),d(g[1]))}
+ var cols=[];U.order.forEach(function(s){var k=d(s);(cols[k]=cols[k]||[]).push(s)});
+ var nc=cols.length-1,maxRows=1;cols.forEach(function(c){if(c&&c.length>maxRows)maxRows=c.length});
+ var W=Math.max(900,180+nc*120+150),H=Math.max(300,maxRows*62+70);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.minWidth=(window.innerWidth<=700?W*0.845:(W>1000?W*0.62:0))+'px';
+ el('rect',{x:0,y:0,width:W,height:H,rx:12,fill:'#1b1f26'},svg);el('rect',{x:70,y:14,width:W-170,height:H-28,rx:8,fill:'url(#t-bb)'},svg);el('rect',{x:70,y:14,width:W-170,height:H-28,rx:8,fill:'url(#t-holes)',opacity:.6},svg);
+ var pos={},inY={A:H/2-70,B:H/2,C:H/2+70};['A','B','C'].forEach(function(n){pos[n]={x:44,y:inY[n]};var t=el('text',{x:20,y:inY[n]+6,'font-family':'JetBrains Mono,monospace','font-size':18,'font-weight':700,fill:'#fff','text-anchor':'middle'},svg);t.textContent=n;
+  el('circle',{cx:44,cy:inY[n],r:7,fill:v['ABC'.indexOf(n)]?'#e8cc6a':'#3a414b',stroke:'#c9a227','stroke-width':2},svg)});
+ pos['1']={x:44,y:24};
+ for(var c=1;c<=nc;c++){var list=cols[c]||[],x0=110+(c-1)*120;list.forEach(function(s,j){var y=(H-(list.length*62))/2+31+j*62;pos[s]={x:x0,y:y}})}
+ var gw=el('g',{fill:'none','stroke-width':2.6,'stroke-linecap':'round'},svg),gg=el('g',{},svg);
+ U.order.forEach(function(s){var p=pos[s],g=net.N[+s.slice(1)];
+  [g[0],g[1]].forEach(function(src,k){var q=pos[src]||pos['1'],ox=src[0]==='n'?q.x+66:q.x,ty=p.y+(k?9:-9),dx=Math.max(24,(p.x-ox)*.5);
+   el('path',{d:'M'+ox+' '+q.y+' C'+(ox+dx)+' '+q.y+' '+(p.x-dx)+' '+ty+' '+p.x+' '+ty,stroke:src==='1'?'#b3261e':!h?'#4f6b94':sv(src)?'#e8a33a':'#5a7fb0'},gw)});
+  var t=el('g',{transform:'translate('+p.x+' '+p.y+')'},gg);
+  t.innerHTML='<path d="M0 -9 H8 M0 9 H8" stroke="#2b3140" stroke-width="2.2"/><path d="M8 -20 H34 A20 20 0 0 1 34 20 H8 Z" fill="#2b3140" stroke="#e8eef6" stroke-width="2"/><circle cx="58" cy="0" r="4" fill="#2b3140" stroke="#e8eef6" stroke-width="2"/><path d="M62 0 H66" stroke="#2b3140" stroke-width="2.2"/>'+
+   '<text x="30" y="5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#ffe9a8">'+U.name[s]+'</text>'+(h?'<text x="60" y="-10" font-family="JetBrains Mono,monospace" font-size="12" fill="#0f5132">'+ev[+s.slice(1)]+'</text>':'')});
+ // its own LED, fed by the last NAND gate
+ var po=pos[net.out],lx=W-60,ly=H/2,lit=now()>=settleUntil?ev[+net.out.slice(1)]:0;
+ el('path',{d:'M'+(po.x+66)+' '+po.y+' C'+(po.x+110)+' '+po.y+' '+(lx-70)+' '+ly+' '+(lx-22)+' '+ly,stroke:!h?'#4f6b94':lit?'#e8a33a':'#5a7fb0','stroke-width':3,fill:'none'},svg);
+ var lg=el('g',{transform:'translate('+lx+' '+ly+')'},svg);
+ lg.innerHTML='<circle r="46" fill="url(#t-glow)" opacity="'+(lit?1:0)+'"/><path d="M-4 16v22M4 16v26" stroke="#b9c1cc" stroke-width="3"/><path d="M-15 14 V-4 A15 15 0 0 1 15 -4 V14 Z" fill="url(#'+(lit?'t-led':'t-off')+')"/><text y="-28" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#c9d6e6">NAND-only F</text>';
+ $('nandHead').textContent=U.order.length+' NAND gates · '+Math.ceil(U.order.length/4)+' × 74LS00';
+ $('nandList').innerHTML=U.order.map(function(s){var g=net.N[+s.slice(1)];function nm(x){return x[0]==='n'?U.name[x]:x==='1'?'1 (open)':x}return '<li>'+U.name[s]+' = NAND('+nm(g[0])+', '+nm(g[1])+')</li>'}).join('')+'<li>NAND-only LED ← '+U.name[net.out]+'</li>'}
+
+/* ───────── LED close-ups ───────── */
+function ledSVG(id,p){$(id).innerHTML='<defs><radialGradient id="'+p+'-led" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff4ef"/><stop offset=".3" stop-color="#ff6a52"/><stop offset="1" stop-color="#a5120a"/></radialGradient>'+
+ '<radialGradient id="'+p+'-off" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#a0544c"/><stop offset=".5" stop-color="#5c1812"/><stop offset="1" stop-color="#260705"/></radialGradient>'+
+ '<radialGradient id="'+p+'-glow"><stop offset="0" stop-color="#ff6a4d" stop-opacity=".85"/><stop offset=".5" stop-color="#ff3b1f" stop-opacity=".25"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient></defs>'+
+ '<rect width="200" height="200" rx="14" fill="#0a1a17"/><circle id="'+p+'Glow" cx="100" cy="92" r="96" fill="url(#'+p+'-glow)" opacity="0"/>'+
+ '<path d="M88 150v44M112 150v50" stroke="#b9c1cc" stroke-width="6"/><rect x="56" y="140" width="88" height="16" rx="4" fill="#7a1a12"/>'+
+ '<path d="M62 144 V82 A38 38 0 0 1 138 82 V144 Z" fill="url(#'+p+'-off)"/><path id="'+p+'On" d="M62 144 V82 A38 38 0 0 1 138 82 V144 Z" fill="url(#'+p+'-led)" opacity="0"/>'+
+ '<path d="M80 60 q-8 18 -6 50" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".35"/>'}
+ledSVG('ledView','z');ledSVG('ledView2','w');
+
+/* ───────── switching, bounce, reading ───────── */
+var settleUntil=0,bounceT=null;
+function now(){return performance.now()}
+function combo(){return 4*S.sw[0]+2*S.sw[1]+S.sw[2]}
+function flip(i){S.sw[i]=1-S.sw[i];settleUntil=now()+BOUNCE_MIN+Math.random()*(BOUNCE_MAX-BOUNCE_MIN);
+ if($('inv').checked&&ledOk()){S.l2.invTried=(S.l2.invTried|0)|(1<<combo());renderResult()}
+ save();renderBoard();clearInterval(bounceT);
+ bounceT=setInterval(function(){if(now()>=settleUntil){clearInterval(bounceT);bounceT=null;paintLed();drawNandBoard();return}var r=Math.random()<.5?1:0;paintLed(r,true)},45)}
+function paintLed(force,bouncing){var k=combo(),y=bouncing?force:circ(k),net=$('inv').checked?nandNet():null,y2=net?(bouncing?force:nandEval(k,net)):0;
+ [[L1,y,'z'],[L2,y2,'w']].forEach(function(a){if(a[0]){a[0].on.setAttribute('opacity',a[1]?1:0);a[0].glow.setAttribute('opacity',a[1]?1:0)}$(a[2]+'On').setAttribute('opacity',a[1]?1:0);$(a[2]+'Glow').setAttribute('opacity',a[1]?1:0)});
+ var h=$('helper').checked;
+ L1.tag.textContent=h&&!bouncing&&ledOk()?'F = '+y:'';if(L2)L2.tag.textContent=h&&!bouncing?'F = '+y2:'';
+ $('ledTag').textContent=h&&!bouncing&&ledOk()?'F = '+y:'';
+ $('ledCap').textContent=!ledOk()?'The LED is not connected to a gate yet.':bouncing?'Flickering… wait for it to settle.':(h?(y?'Lit → reading 1':'Dark → reading 0'):'Lit = 1, dark = 0. Read it yourself.')}
+function renderBoard(){var h=$('helper').checked,ev=evalNet(combo());
+ for(var i=0;i<3;i++){var s=SW[i],v=S.sw[i];
+  s.lever.setAttribute('y',v?-24:-2);s.led.setAttribute('opacity',v);s.g.setAttribute('aria-checked',v?'true':'false');s.st.textContent=h?'= '+v:'';
+  var b=document.querySelectorAll('.swb')[i];b.setAttribute('aria-checked',v?'true':'false');b.firstChild.nodeValue=['A','B','C'][i]+' = '+v}
+ $('combo').textContent='A B C = '+S.sw.join(' ');
+ for(i=0;i<NSLOT;i++){drawSlot(i);SL[i].lvl.textContent=h&&S.slots[i].t?String(ev.outs[i]):''}
+ drawWires();
+ noLedT.textContent=ledOk()?'':'not connected';
+ $('jobNo').textContent='Job card J-'+S.jobNo;$('jobEx').textContent='F = '+job().e;$('jobNo2').textContent='J-'+S.jobNo;$('jobEx2').textContent='F = '+job().e;
+ if(!bounceT)paintLed();
+ renderStatus()}
+document.querySelectorAll('.swb').forEach(function(b){b.onclick=function(){flip(+b.dataset.i)}});
+document.addEventListener('keydown',function(e){if(S.mode==='code'||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;var k=(e.key||'').toLowerCase(),i='abc'.indexOf(k);if(i>=0&&k.length===1)flip(i)});
+$('helper').onchange=function(){renderBoard()};
+var msgEl=$('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+
+/* ───────── build panel ───────── */
+function chipBtn(label,on,data,dis){return '<button class="chip mono'+(on?' on':'')+'" type="button" aria-pressed="'+(on?'true':'false')+'"'+(dis?' disabled':'')+' '+data+'>'+label+'</button>'}
+function srcChoices(i){var c=['A','B','C'];for(var j=0;j<i;j++)if(S.slots[j].t)c.push('G'+(j+1));return c}
+function renderBuild(){var i=S.sel,sl=S.slots[i];
+ $('slotSel').innerHTML=S.slots.map(function(s,j){return chipBtn('G'+(j+1)+(s.t?' · '+s.t:''),j===i,'data-slot="'+j+'"')}).join('');
+ $('typeSel').innerHTML=chipBtn('— empty',!sl.t,'data-type=""')+TORDER.map(function(t){return chipBtn(t,sl.t===t,'data-type="'+t+'"')}).join('');
+ var ch=srcChoices(i),n=sl.t?TYPES[sl.t].n:2;
+ function srcRow(key){var cur=sl[key];return chipBtn('— none',!cur,'data-in="'+key+'" data-src=""',!sl.t)+ch.map(function(s){return chipBtn(s,cur===s,'data-in="'+key+'" data-src="'+s+'"',!sl.t)}).join('')+(cur&&!srcValid(cur,i)?'<span class="note" style="color:#ffab9e">'+cur+' is empty: this input is floating</span>':'')}
+ $('inAlbl').textContent=n===1?'Input comes from':'Input 1 comes from';
+ $('inASel').innerHTML=srcRow('a');$('inBwrap').hidden=n===1;$('inBSel').innerHTML=srcRow('b');
+ var outs=[];for(var j=0;j<NSLOT;j++)if(S.slots[j].t)outs.push('G'+(j+1));
+ $('outSel').innerHTML=chipBtn('— none',!ledOk(),'data-out=""')+outs.map(function(s){return chipBtn(s,S.out===s,'data-out="'+s+'"')}).join('')}
+function renderStatus(){var op=opens(),c=cone(),unused=[],h='';
+ S.slots.forEach(function(s,i){if(s.t&&!c[i])unused.push('G'+(i+1))});
+ h+='<b>'+esc(gatesText())+'</b><br>';
+ h+=ledOk()?'Your circuit: <b>'+esc(circExpr())+'</b>':'<span class="bad">✗ LED F is not connected to a gate.</span>';
+ if(op.length)h+='<br><span class="bad">✗ Open (floating) input'+(op.length>1?'s':'')+': '+op.join(', ')+' — a TTL input left open behaves like 1.</span>';
+ if(unused.length)h+='<br><span class="note" style="color:#e8dcae">Not connected to the LED: '+unused.join(', ')+'.</span>';
+ if(ledOk()&&!op.length)h+='<br><span class="ok">✓ Every used input is connected.</span>';
+ $('cstat').innerHTML=h;
+ var ns=$('nandStat');ns.hidden=!$('inv').checked;
+ if($('inv').checked){if(!ledOk())ns.innerHTML='<span class="bad">Connect the LED to your circuit first.</span>';else{var N=nandNet();ns.innerHTML='NAND-only version of your circuit: <b>'+N.count+' NAND gate'+(N.count===1?'':'s')+'</b> in <b>'+Math.ceil(N.count/4)+'</b> 74LS00 chip'+(Math.ceil(N.count/4)===1?'':'s')+' (NOT → NAND with joined inputs; AND → NAND + NOT; OR → NOT each input, then NAND). Each gate is replaced on its own, so two NOTs in a row are kept; since X′′ = X, cancelling them would save gates. The second board below shows every NAND gate; flip the switches and compare the two LEDs.'}}}
+function selectSlot(i,fromBoard){S.sel=i;if(S.mode!=='build')setMode('build');save();renderBuild();renderBoard();
+ if(!fromBoard){var sc=$('boardScroll'),w=board.getBoundingClientRect().width;if(sc.scrollWidth>sc.clientWidth+2){sc.scrollLeft=Math.max(0,(SLOTP[i].x+45)/900*w-sc.clientWidth/2)}}}
+function changed(){if(S.prog)S.prog.stale=true;save();renderBuild();renderBoard();renderTable();renderExplain()}
+$('buildPanel').addEventListener('click',function(e){var b=e.target.closest('button.chip');if(!b||b.disabled)return;var sl=S.slots[S.sel];
+ if(b.dataset.slot!=null){selectSlot(+b.dataset.slot);return}
+ if(b.dataset.type!=null){sl.t=b.dataset.type;if(!sl.t){sl.a=sl.b='';if(S.out==='G'+(S.sel+1))S.out=''}else if(TYPES[sl.t].n===1)sl.b='';
+  say(sl.t?'G'+(S.sel+1)+' is now a '+sl.t+' gate (74LS'+TYPES[sl.t].ic.slice(2)+'). Connect its input'+(TYPES[sl.t].n===2?'s':'')+'.':'G'+(S.sel+1)+' is empty now.','ok');changed();return}
+ if(b.dataset.in!=null){sl[b.dataset.in]=b.dataset.src;changed();return}
+ if(b.dataset.out!=null){S.out=b.dataset.out;say(S.out?'LED F is now driven by '+S.out+'.':'LED F is disconnected.','ok');changed()}});
+$('clearBoard').onclick=function(){if(nPlaced()&&!confirmInline(this,'⌫ Clear the board','Tap again to remove every gate'))return;S.slots=emptySlots();S.out='';S.sel=0;say('The board is empty. Readings taken before this no longer count.','ok');changed()};
+$('newJob').onclick=function(){var any=S.rows.some(function(r){return r.h||r.p1||r.p2})||nPlaced();if(any&&!confirmInline(this,'↺ New job card','Tap again to clear board and table'))return;newJob()};
+function confirmInline(btn,txt0,ask){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=txt0;return true}
+ btn.dataset.sure=1;btn.textContent=ask;setTimeout(function(){delete btn.dataset.sure;btn.textContent=txt0},3500);return false}
+
+/* ───────── test panel ───────── */
+$('inv').onchange=function(){if(this.checked&&ledOk()){S.l2.invTried=(S.l2.invTried|0)|(1<<combo());save()}
+ if(this.checked)say(ledOk()?'Investigate: the second board below the breadboard holds your circuit rebuilt from NAND gates only, with its own LED. Flip the switches and compare LED F with the NAND-only LED.':'Connect LED F to your circuit first; then the NAND-only version can be built from it.','ok');else say('NAND-only board removed.','ok');$('nandFig').hidden=!this.checked;renderBoard();renderResult()};
+document.querySelectorAll('#testPanel .sel .chip').forEach(function(c){c.onclick=function(){S.pass=+c.dataset.p;paintPass();save()}});
+function paintPass(){document.querySelectorAll('#testPanel .sel .chip').forEach(function(c){c.classList.toggle('on',+c.dataset.p===S.pass);c.setAttribute('aria-pressed',+c.dataset.p===S.pass?'true':'false')})}
+$('recBtn').onclick=function(){
+ if(b4count()<5){say('First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!ledOk()){say('LED F is not connected to any gate, so there is nothing to read. Finish wiring in Step 1.','bad');return}
+ var k=combo(),settled=now()>=settleUntil;
+ S.rows[k]['t'+S.pass]={y:circ(k),s:settled,sig:sig()};save();renderTable();
+ say('Row '+k+' (A B C = '+S.sw.join(' ')+') recorded for pass '+S.pass+'. Type the LED reading, 0 or 1, in the table.','ok');
+ var inp=document.querySelector('#tb tr[data-k="'+k+'"] input[data-p="'+S.pass+'"]');if(inp){inp.focus({preventScroll:true});inp.select()}};
+
+/* ───────── observation table ───────── */
+var NM=['A','B','C'];
+function mintermName(k){return bits(k).map(function(v,i){return NM[i]+(v?'':'′')}).join('·')}
+function agreed(r){return (r.p1==='0'||r.p1==='1')&&r.p1===r.p2?+r.p1:null}
+function handOk(k){return S.rows[k].h===String(expr(k))}
+function rowGood(k){var r=S.rows[k],sg=sig();if(!handOk(k))return false;return [1,2].every(function(p){var t=r['t'+p];return t&&t.s&&t.sig===sg&&r['p'+p]===String(t.y)&&t.y===expr(k)})}
+function goodCount(){var n=0;for(var k=0;k<8;k++)if(rowGood(k))n++;return n}
+function progRows(){return S.prog&&S.prog.rows&&!S.prog.stale?S.prog.rows:null}
+function cmpCell(r){var y=agreed(r);if(y===null||(r.h!=='0'&&r.h!=='1'))return '–';return y===+r.h?'✓ yes':'✗ no'}
+function renderTable(){
+ var tb=$('tb'),pr=progRows(),h='';
+ for(var k=0;k<8;k++){var r=S.rows[k],b=bits(k),y=agreed(r);
+  h+='<tr data-k="'+k+'"><td>'+k+'</td><td class="n">'+b[0]+'</td><td class="n">'+b[1]+'</td><td class="n">'+b[2]+'</td>'+
+   '<td><input class="hand" data-p="h" value="'+esc(r.h)+'" inputmode="numeric" maxlength="1" aria-label="Row '+k+' F worked out by hand"></td>'+
+   [1,2].map(function(p){return '<td><input data-p="'+p+'" value="'+esc(r['p'+p])+'" inputmode="numeric" maxlength="1" aria-label="Row '+k+' LED reading pass '+p+'"><span class="rec">'+(r['t'+p]?'recorded':'not set yet')+'</span></td>'}).join('')+
+   '<td class="n">'+(y===null?((r.p1&&r.p2)?'≠ ?':'–'):y)+'</td><td class="n">'+cmpCell(r)+'</td><td class="n">'+(y===1?'m'+k+' = '+mintermName(k):'–')+'</td><td class="n">'+(pr?pr[k]:'–')+'</td></tr>'}
+ tb.innerHTML=h;
+ tb.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){var k=+inp.closest('tr').dataset.k,v=inp.value.trim();if(v!==''&&v!=='0'&&v!=='1'){inp.value=v=v.slice(-1)==='1'?'1':v.slice(-1)==='0'?'0':''}
+  var key=inp.dataset.p==='h'?'h':'p'+inp.dataset.p;S.rows[k][key]=v;inp.classList.remove('bad','good');save();refreshRow(k)}});
+ countRows();drawGraph();renderResult()}
+function countRows(){var done=S.rows.filter(function(r){return agreed(r)!==null}).length;$('nObs').textContent=done+' / 8 rows'}
+function refreshRow(k){var tr=document.querySelector('#tb tr[data-k="'+k+'"]'),r=S.rows[k],y=agreed(r),td=tr.querySelectorAll('td.n'),pr=progRows();
+ td[3].textContent=y===null?((r.p1&&r.p2)?'≠ ?':'–'):y;td[4].textContent=cmpCell(r);td[5].textContent=y===1?'m'+k+' = '+mintermName(k):'–';td[6].textContent=pr?pr[k]:'–';
+ countRows();drawGraph();renderResult()}
+function termHint(k){var b=bits(k);return 'with A B C = '+b.join(' ')+', F = '+job().e.replace(/A/g,b[0]).replace(/B/g,b[1]).replace(/C/g,b[2])+' = '+expr(k)}
+$('check').onclick=function(){
+ var fb=[],rows=$('tb').querySelectorAll('tr'),sg=sig(),op=opens(),wrongCirc=[];
+ for(var k=0;k<8;k++){var r=S.rows[k],b=bits(k),msgs=[];
+  var hi=rows[k].querySelector('input[data-p="h"]');
+  if(r.h===''){msgs.push('F by hand: not worked out yet');hi.classList.remove('good','bad')}
+  else if(!handOk(k)){msgs.push('F by hand is wrong — '+termHint(k)+' (brackets first, then NOT, then AND, then OR)');hi.classList.add('bad');hi.classList.remove('good')}
+  else{hi.classList.add('good');hi.classList.remove('bad')}
+  [1,2].forEach(function(p){var inp=rows[k].querySelector('input[data-p="'+p+'"]'),t=r['t'+p],v=r['p'+p],ok=false;
+   if(v===''){msgs.push('pass '+p+': no reading typed')}
+   else if(!t){msgs.push('pass '+p+': you never set A B C = '+b.join(' ')+' and pressed Record in this pass')}
+   else if(t.sig!==sg){msgs.push('pass '+p+': you changed the wiring after this reading — set the row again and record it with the circuit as it is now')}
+   else if(!t.s){msgs.push('pass '+p+': recorded while the LED was still flickering (switch bounce) — record again once it is steady')}
+   else if(v!==String(t.y)){msgs.push('pass '+p+': misread — the LED was '+(t.y?'lit (1)':'dark (0)')+' for this combination')}
+   else{ok=true;if(t.y!==expr(k)&&wrongCirc.indexOf(k)<0)wrongCirc.push(k)}
+   inp.classList.toggle('good',ok&&t.y===expr(k));inp.classList.toggle('bad',v!==''&&(!ok||t.y!==expr(k)))});
+  if(r.p1&&r.p2&&r.p1!==r.p2)msgs.push('your two passes disagree');
+  if(wrongCirc.indexOf(k)>=0)msgs.push('your reading is right, but the circuit gives '+circ(k)+' where the expression gives '+expr(k)+' — the circuit is wired wrongly for this input');
+  rows[k].classList.toggle('flag',msgs.length>0);
+  if(msgs.length)fb.push('Row '+k+' ('+b.join(' ')+'): '+msgs.join('; ')+'.')}
+ if(wrongCirc.length){fb.push('Your circuit disagrees with the expression in '+wrongCirc.length+' row'+(wrongCirc.length===1?'':'s')+' ('+wrongCirc.map(function(k){return bits(k).join('')}).join(', ')+'). '+(op.length?'You have open (floating) inputs: '+op.join(', ')+'. A floating TTL input behaves like 1 — connect it. ':'')+'Compare each gate with the order of operations in F = '+job().e+', fix the wiring in Step 1, then test those rows again.')}
+ var g=goodCount();
+ if(g<8)fb.push('Rows complete and correct: '+g+' / 8. A row counts when F by hand is right, both passes were read correctly with the present circuit, and the circuit matches the expression.');
+ else fb.unshift('✓ All 8 rows are correct: your circuit matches F = '+job().e+' in both passes. See the timing diagram and the result below.');
+ save();showFb(fb);renderResult()};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
+
+/* ───────── Python (Pyodide, really runs) ───────── */
+var py=null,pyP=null;
+function setPy(c,t){$('py').className='py '+c;$('pyTxt').textContent=t}
+function loadPy(){
+ if(pyP)return pyP;
+ setPy('load','Loading Python 3.12 (a few MB, first time only)…');
+ pyP=new Promise(function(res,rej){if(window.loadPyodide)return res();var s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=function(){res()};s.onerror=function(){s.remove();rej(new Error('download'))};document.head.appendChild(s)})
+  .then(function(){return window.loadPyodide({indexURL:PYO})})
+  .then(function(p){py=p;p.runPython($('pyh').textContent);setPy('ok','Python 3.12 ready (runs in your browser)');return p})
+  .catch(function(e){pyP=null;setPy('bad','Python could not load. Check your internet connection and try again.');throw e});
+ return pyP}
+function callPy(fn){var f=py.globals.get(fn),a=[].slice.call(arguments,1);try{return JSON.parse(f.apply(null,a))}finally{if(f&&f.destroy)f.destroy()}}
+function gutter(ta,gu,errLine){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gu.innerHTML=h;gu.scrollTop=ta.scrollTop}
+(function(ta,gu){ta.value=S.code;gutter(ta,gu);
+ ta.addEventListener('input',function(){S.code=ta.value;save();gutter(ta,gu)});
+ ta.addEventListener('scroll',function(){gu.scrollTop=ta.scrollTop});
+ ta.addEventListener('keydown',function(e){if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();var s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}})})($('code'),$('gut'));
+$('resetCode').onclick=function(){$('code').value=S.code=STARTER;gutter($('code'),$('gut'));save()};
+function HINTS(){var nl=netlist();return [
+ 'Write one line per gate, in the same order as your sockets, using the gate functions defined at the top. Socket G1 = AND(A, B) becomes   g1 = AND(A, B)',
+ 'A gate that takes another gate\'s output uses that gate\'s variable, for example   g2 = OR(g1, C).   NOT takes one input:   g1 = NOT(B).   Finally return the variable of the gate that drives the LED.',
+ nl.length?'Your breadboard right now is:  '+nl.join(' ;  ')+'.  Copy it line by line, with g1, g2, … in small letters.':'Wire your breadboard in Step 1 first, then copy it here line by line.']}
+$('hintBtn').onclick=function(){S.hint=Math.min(3,(S.hint||0)+1);paintHints();save()};
+function paintHints(){var hb=$('hints');if(!S.hint){hb.hidden=true;return}hb.hidden=false;hb.innerHTML=HINTS().slice(0,S.hint).map(function(h,i){return '<p>'+(i+1)+'. '+esc(h)+'</p>'}).join('')}
+var TR=null,tPos=0,tTimer=null;
+function parseRows(out){var re=/^\s*([01])\s+([01])\s+([01])\s*\|\s*([01])\s*$/,rows=[];out.split('\n').forEach(function(l){var m=l.match(re);if(m)rows.push([+m[1],+m[2],+m[3],+m[4]])});return rows}
+$('runBtn').onclick=function(){var btn=this;btn.disabled=true;$('runTag').textContent='running…';
+ loadPy().then(function(){var src=S.code.replace(/\s+$/,'')+'\n';var r=callPy('run_prog',src);
+  var o=$('out');o.innerHTML=esc(r.out)+(r.err?'<span class="err">'+esc(r.err.msg)+'</span>':'')+(r.out||r.err?'':'<span class="dim">(no output)</span>');
+  gutter($('code'),$('gut'),r.err?r.err.line:null);
+  var rows=parseRows(r.out),orderOk=rows.length===8&&rows.every(function(x,k){var b=bits(k);return x[0]===b[0]&&x[1]===b[1]&&x[2]===b[2]});
+  S.prog={rows:orderOk?rows.map(function(x){return x[3]}):null,ok:r.ok,fs:r.fs,stale:false,sig:sig()};
+  TR={ev:r.ev,out:r.out,src:src.split('\n'),err:r.err};tPos=0;buildTrace();
+  $('runTag').textContent=r.ok?'ran OK':'error';save();renderTests(r,rows,orderOk);renderTable();renderExplain()})
+ .catch(function(){$('runTag').textContent='Python not available'})
+ .then(function(){btn.disabled=false})};
+function renderTests(r,rows,orderOk){var T=[],pr=progRows();
+ T.push(r.ok?{ok:1,t:'The program runs without an error.'}:{ok:0,t:'The program stopped with an error.',w:r.err.msg+(/___/.test(S.code)?' — replace ___ with a gate call such as AND(A, B).':'')});
+ T.push(orderOk?{ok:1,t:'It prints 8 rows, 000 to 111, in binary order.'}:{ok:0,t:'It should print 8 rows “A B C | F” in binary order.',w:'Found '+rows.length+' row(s) in that format. Keep the three nested loops and the print line.'});
+ if(orderOk&&r.fs){var bad01=r.fs.some(function(v){return v<0}),same=r.fs.every(function(v,k){return v===pr[k]});
+  T.push(!bad01&&same?{ok:1,t:'F returns only 0 or 1, and the printed column equals F(A, B, C).'}:{ok:0,t:'F should return 0 or 1 for every row.',w:'Use the gate functions (NOT, AND, OR …) on 0/1 values, and return one gate variable.'})}
+ if(orderOk){
+  if(!ledOk())T.push({ok:0,t:'Compare with your breadboard.',w:'LED F is not connected on the breadboard yet (Step 1).'});
+  else{var m=0,diff=[];for(var k=0;k<8;k++){if(pr[k]===circ(k))m++;else diff.push(bits(k).join(''))}
+   T.push(m===8?{ok:1,t:'Matches your breadboard circuit on 8 / 8 rows.'}:{ok:0,t:'Matches your breadboard circuit on '+m+' / 8 rows.',w:'Rows that differ: '+diff.join(', ')+'. Make each gN line copy socket GN exactly (use 💡 Hint 3).'})}
+  var e=0;for(var k2=0;k2<8;k2++)if(pr[k2]===expr(k2))e++;
+  T.push(e===8?{ok:1,t:'Matches the job-card expression F = '+job().e+' on 8 / 8 rows.'}:{ok:0,t:'Matches the job-card expression on '+e+' / 8 rows.',w:'If the model matches your breadboard but not the expression, the breadboard itself is wired wrongly — fix it in Step 1.'});
+  var full=S.rows.every(function(x){return agreed(x)!==null});
+  if(full){var t=0;for(var k3=0;k3<8;k3++)if(pr[k3]===agreed(S.rows[k3]))t++;T.push(t===8?{ok:1,t:'Matches your LED readings on 8 / 8 rows.'}:{ok:0,t:'Matches your LED readings on '+t+' / 8 rows.',w:'Re-read those rows on the breadboard, or fix the model.'})}}
+ $('tests').innerHTML=T.map(function(x){return '<li class="'+(x.ok?'ok':'no')+'">'+esc(x.t)+(x.w?'<small>'+esc(x.w)+'</small>':'')+'</li>'}).join('')}
+function buildTrace(){var cvl=$('cvl');if(!TR){cvl.innerHTML='';return}
+ cvl.innerHTML=TR.src.map(function(l){return '<li>'+(esc(l)||' ')+'</li>'}).join('');
+ $('scrub').max=Math.max(0,TR.ev.length-1);showStep()}
+function showStep(){if(!TR||!TR.ev.length){$('stepInfo').textContent=TR&&TR.err?'The program stopped before it ran: '+TR.err.msg:'Run the program to record a trace.';$('vars').innerHTML='';$('outSoFar').textContent='';$('stepNow').textContent='step 0 / 0';return}
+ var e=TR.ev[tPos];$('scrub').value=tPos;$('stepNow').textContent='step '+(tPos+1)+' / '+TR.ev.length;
+ document.querySelectorAll('#cvl li').forEach(function(li,i){li.classList.toggle('cur',i+1===e.l)});
+ var cur=document.querySelector('#cvl li.cur'),cv=$('cv');if(cur){var top=cur.getBoundingClientRect().top-cv.getBoundingClientRect().top+cv.scrollTop,hgt=cur.offsetHeight;if(top<cv.scrollTop+4||top+hgt>cv.scrollTop+cv.clientHeight-4)cv.scrollTop=Math.max(0,top-cv.clientHeight/2+hgt/2)}
+ var rows=e.v.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'}).join('');
+ if(e.k==='return')rows+='<tr><td>'+esc(e.f)+' returns</td><td>'+esc(e.r)+'</td></tr>';
+ $('vars').innerHTML=rows||'<tr><td colspan="2">no inputs yet</td></tr>';
+ $('stepInfo').textContent=(e.f==='<module>'?'Main program':'Inside '+e.f+'()')+' · line '+e.l+(e.k==='return'?' · returning '+e.r:'');
+ $('outSoFar').textContent=TR.out.slice(0,e.o)}
+document.querySelectorAll('.ctrl button').forEach(function(b){b.onclick=function(){if(!TR||!TR.ev.length)return;var t=b.dataset.t,n=TR.ev.length;
+ if(t==='play'){if(tTimer){clearInterval(tTimer);tTimer=null;b.textContent='▶';return}b.textContent='⏸';tTimer=setInterval(function(){if(tPos>=n-1){clearInterval(tTimer);tTimer=null;b.textContent='▶';return}tPos++;showStep()},260);return}
+ tPos=t==='first'?0:t==='last'?n-1:t==='prev'?Math.max(0,tPos-1):Math.min(n-1,tPos+1);showStep()}});
+$('scrub').oninput=function(){tPos=+this.value;showStep()};
+
+/* ───────── modes ───────── */
+var TASKS={
+ build:'<b>Step 1.</b> Read the job card. Tap a socket (G1 … G5), choose its gate, then choose where each input comes from: a switch (A, B, C) or an earlier gate. Finally choose which gate drives LED F. Leave no input open.',
+ test:'<b>Step 2.</b> Work out F by hand in the table first. Then set the switches to a combination, wait for the LED to stop flickering, read it, press <b>Record this row</b> and type 0 or 1. Do all 8 rows (pass 1, 000 → 111), then all 8 again in reverse order (pass 2).',
+ code:'<b>Step 3.</b> Write your breadboard as Python: one line per gate (g1 = …, g2 = …) using the gate functions at the top, and return the gate that drives the LED. Run it: the test bench compares the printed table with your breadboard, the expression and your readings. Then step through the run.'};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+ $('boardMode').hidden=m==='code';$('codeMode').hidden=m!=='code';$('buildPanel').hidden=m!=='build';$('testPanel').hidden=m!=='test';$('task').innerHTML=TASKS[m];
+ if(m!=='test'&&$('inv').checked){$('inv').checked=false;$('nandFig').hidden=true;$('nandBox').hidden=true}
+ if(m==='code'){loadPy().catch(function(){});paintHints()}
+ save();if(m!=='code')renderBoard()}
+
+/* ───────── timing diagram ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w*9/16;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+var GRAPH_OK=false;
+function tableFull(){return S.rows.every(function(r){return agreed(r)!==null&&(r.h==='0'||r.h==='1')})}
+function drawGraph(){var g=canvas('g1'),x=g.x,ys=S.rows.map(agreed),n=S.rows.filter(function(r){return agreed(r)!==null&&(r.h==='0'||r.h==='1')}).length;GRAPH_OK=false;
+ x.clearRect(0,0,g.w,g.h);var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',red=css('--red')||'#b3261e';
+ $('gRead').textContent='';
+ if(n<8){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs all 8 rows: F by hand and both passes agreeing ('+n+' so far)',g.w/2,g.h/2);return}
+ GRAPH_OK=true;var pr=progRows(),hs=S.rows.map(function(r){return +r.h});
+ var lanes=[['A',function(k){return bits(k)[0]},'#3b6fb8'],['B',function(k){return bits(k)[1]},'#3b6fb8'],['C',function(k){return bits(k)[2]},'#3b6fb8'],['F hand',function(k){return hs[k]},'#8b6bc2'],['F LED',function(k){return ys[k]},gold]];
+ if(pr)lanes.push(['F prog',function(k){return pr[k]},'#2b9a80']);
+ var L=Math.min(96,Math.max(70,g.w*.2)),R=12,T=26,B=24,W=g.w-L-R,LH=(g.h-T-B)/lanes.length,sw=W/8;
+ x.font='12px Inter, sans-serif';x.textAlign='center';
+ for(var k=0;k<=8;k++){var px=L+k*sw;x.strokeStyle=bd;x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(px,T-6);x.lineTo(px,g.h-B);x.stroke();x.setLineDash([])}
+ for(k=0;k<8;k++){x.fillStyle=mut;x.fillText(bits(k).join(''),L+(k+.5)*sw,T-10)}
+ for(k=0;k<8;k++)if(ys[k]!==hs[k]){x.fillStyle='rgba(192,57,43,.14)';x.fillRect(L+k*sw,T-4,sw,g.h-T-B+4);x.fillStyle=red;x.font='700 13px Inter, sans-serif';x.fillText('✗',L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
+  else if(ys[k]===1){x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';x.fillText('row '+k,L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
+ lanes.forEach(function(ln,i){var y0=T+i*LH,hi=y0+LH*.22,lo=y0+LH*.78;
+  x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='right';x.fillText(ln[0],L-8,(hi+lo)/2+4);
+  x.strokeStyle=ln[2];x.lineWidth=2.4;x.beginPath();var prev=null;
+  for(var k=0;k<8;k++){var v=ln[1](k),yy=v?hi:lo,xa=L+k*sw,xb=xa+sw;if(prev===null)x.moveTo(xa,yy);else if(prev!==v)x.lineTo(xa,yy);x.lineTo(xb,yy);prev=v}
+  x.stroke()});
+ x.textAlign='center';
+ var l=onesList();$('gRead').innerHTML='Read from the diagram: F LED is high in row'+(l.length===1?'':'s')+' '+(l.length?l.join(', '):'none')+'. '+'<span class="enr">Enrichment – not assessed</span> In minterm notation F = Σm('+l.join(', ')+').'}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
+
+/* ───────── result ───────── */
+function onesList(){var r=[];for(var k=0;k<8;k++)if(agreed(S.rows[k])===1)r.push(k);return r}
+function sopOf(list){if(!list.length)return '0';if(list.length===8)return '1';return list.map(function(k){return bits(k).map(function(v,i){return NM[i]+(v?'':'′')}).join('')}).join(' + ')}
+function uncert(){if(!S.rows.every(function(r){return (r.p1==='0'||r.p1==='1')&&(r.p2==='0'||r.p2==='1')}))return null;
+ var n1=S.rows.filter(function(r){return r.p1==='1'}).length,n2=S.rows.filter(function(r){return r.p2==='1'}).length,ag=S.rows.filter(function(r){return r.p1===r.p2}).length;
+ return {m:(n1+n2)/2,d:Math.abs(n1-n2)/2,ag:ag,n1:n1,n2:n2}}
+function fmt(v){return (Math.round(v*10)/10).toString()}
+function refText(){var r=job().ref,c=icCount(r.map(function(g){return g[0]}));return r.map(function(g,i){return 'G'+(i+1)+' = '+g[0]+'('+g.slice(1).join(', ')+')'}).join(', ')+'; LED ← G'+r.length+' · '+r.length+' gates in '+c.n+' ICs'}
+function nandText(){if(!ledOk())return '—';if(!(S.l2.invTried|0))return 'not tried yet';var N=nandNet(),same=true;for(var k=0;k<8;k++)if(nandEval(k,N)!==circ(k))same=false;return N.count+' NAND gates in '+Math.ceil(N.count/4)+' × 74LS00 · '+(same?'same F in all 8 rows ✓':'differs ✗')}
+function renderResult(){var full=tableFull(),list=onesList(),pr=progRows();
+ $('rJob').textContent='F = '+job().e;
+ $('rCirc').textContent=ledOk()?circExpr():'—';
+ $('rGates').textContent=gatesText();
+ $('rOnes').textContent=full?(list.length?list.join(', '):'none'):'—';$('rM').textContent=full?'Σm('+list.join(', ')+') = '+sopOf(list):'—';
+ if(full){var m=0;for(var k=0;k<8;k++)if(agreed(S.rows[k])===+S.rows[k].h)m++;$('rMatch').textContent=m+' / 8 rows agree '+(m===8?'✓':'✗')}else $('rMatch').textContent='—';
+ if(pr&&ledOk()){var c=0;for(var k2=0;k2<8;k2++)if(pr[k2]===circ(k2))c++;$('rPy').textContent=c+' / 8 rows '+(c===8?'✓':'✗')}else $('rPy').textContent=S.prog&&S.prog.stale?'run again: the circuit changed':'—';
+ var U=uncert();$('rU').textContent=U?fmt(U.m)+' ± '+fmt(U.d)+' (passes agree on '+U.ag+' / 8)':'—';
+ $('rNand').textContent=nandText();
+ $('trueBox').hidden=!S.revealed;var ones=[0,1,2,3,4,5,6,7].filter(expr);$('rTrue').innerHTML=esc(refText())+' · F = 1 in rows '+(ones.length?ones.join(', '):'none')+'<br><span class="enr">Enrichment – not assessed</span> Σm('+ones.join(', ')+')';
+ var e=$('err');e.textContent='';
+ if(S.revealed){var wrong=0;for(var k3=0;k3<8;k3++)if(circ(k3)!==expr(k3))wrong++;
+  var nT=[0,1,2,3,4,5,6,7].filter(expr).length,np=nPlaced(),nr=job().ref.length;
+  e.textContent='Your circuit differs from the expression in '+wrong+' of 8 rows: error = '+(wrong/8*100).toFixed(1)+'%. It uses '+np+' gate'+(np===1?'':'s')+'; the model answer uses '+nr+(np===nr?' — the same number.':np>nr?' — yours works but has more gates than needed.':' — yours is even shorter.')+(U?(Math.abs(U.m-nT)<=U.d?' ✓ The true number of 1s ('+nT+') lies inside your range '+fmt(U.m)+' ± '+fmt(U.d)+'.':' ✗ The true number of 1s ('+nT+') lies outside your range — some readings were wrong.'):'')}
+ renderExplain()}
+$('reveal').onclick=function(){if(goodCount()<8){$('err').textContent='Complete all 8 rows correctly first (press “Check my table”).';return}
+ S.revealed=true;save();renderResult()};
+
+/* ───────── Level 2: set-up, predict, explain ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'the same in every row',b:'different: more gates give more 1s',c:'the same only if they used the same ICs'},p2:{a:'show the same as in pass 1',b:'sometimes differ (memory)',c:'show the opposite of pass 1'}};
+function invCount(){var m=S.l2.invTried|0,c=0;for(var k=0;k<8;k++)if(m&(1<<k))c++;return c}
+function invTried(){return invCount()>=2}
+function invSame(){if(!ledOk())return false;var m=S.l2.invTried|0,N=nandNet();for(var k=0;k<8;k++)if((m&(1<<k))&&nandEval(k,N)!==circ(k))return false;return true}
+function parseList(s){var m=String(s||'').match(/\d+/g)||[],r=[];m.forEach(function(x){var v=+x;if(v>=0&&v<=7&&r.indexOf(v)<0)r.push(v)});return r.sort(function(a,b){return a-b})}
+var EX=[
+ {k:'e1',txt:true,q:'Use your own table. Type the row numbers where your LED read 1 (your “F of circuit” column), separated by commas.',
+  right:function(a){var l=onesList(),p=parseList(a);return p.length===l.length&&p.every(function(v,i){return v===l[i]})},
+  why:function(){var l=onesList();return 'Your circuit gives F = 1 in row'+(l.length===1?' ':'s ')+(l.length?l.join(', '):'none')+' (row = 4A + 2B + C) and 0 in every other row. These are exactly the rows where the job-card expression is 1, so the circuit is correct. <span class="enr">Enrichment – not assessed</span> Each of these rows gives one minterm, so F = Σm('+l.join(', ')+') = '+esc(sopOf(l))+', the canonical SOP.'},
+  bad:'List the row numbers (row = 4A + 2B + C) where your “F of circuit” column is 1, separated by commas.'},
+ {k:'e2',q:'A student forgets one jumper wire, so one gate input is left unconnected. In some rows the LED now shows 1 where the expression gives 0. The most likely reason is…',o:{a:'an unconnected (floating) TTL input behaves like a 1',b:'the LED is faulty and should be replaced',c:'the truth table must be started from 1 1 1',d:'the gates need a few seconds to warm up'},ans:'a',
+  why:'A floating TTL input usually reads as logic 1, so the gate behaves as if that input were 1 in every row. That is why every used input must be wired, and why the board marks an unconnected pin as “open”.'},
+ {k:'e3',q:'In pass 2 you set the rows in a different order, yet each row gave the same LED as in pass 1. This shows that…',o:{a:'the output depends only on the present inputs — the circuit is combinational and has no memory',b:'the circuit remembers the previous row but forgets it quickly',c:'it was luck; another order could change the outputs'},ans:'a',
+  why:function(){var U=uncert();return 'Logic gates have no memory, so F depends only on the present A, B and C. '+(U?'Your two passes agreed on '+U.ag+' / 8 rows. ':'')+'Circuits whose output depends on earlier inputs as well (flip-flops) are called sequential circuits.'}},
+ {k:'e4',inv:true,q:'Investigate: in the NAND-only version of your circuit, how is each NOT gate made from a NAND gate?',o:{a:'both inputs of the NAND gate are joined to the same signal',b:'one input of the NAND gate is connected to 0',c:'it cannot be done — a 74LS04 is always needed for NOT'},ans:'a',
+  why:function(){var N=ledOk()?nandNet():{count:0};return 'With both inputs joined, (X·X)′ = X′, so a NAND gate acts as NOT (a NAND with one input tied to 0 always gives 1). Using NOT-from-NAND, AND = NAND then NOT, and OR = NAND of the inverted inputs, your circuit needed '+N.count+' NAND gate'+(N.count===1?'':'s')+' ('+Math.ceil(N.count/4)+' × 74LS00, by replacing each gate on its own)'+(invSame()?' and gave the same F in every combination you tried — NAND is a universal gate.':'. In some combinations you tried the two LEDs differed — check those rows again.')}}];
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.txt)return x.right(a);return a===x.ans}
+function val(f){return typeof f==='function'?f():f}
+function renderExplain(){var body=$('exBody');if(!body)return;var good=goodCount(),h='',n=0;
+ if(good<8){body.innerHTML='<p class="locked">🔒 This opens when all 8 rows are correct (circuit matches the expression, both passes read correctly). Record your readings and press “Check my table”. You have '+good+' so far.</p>';$('exPill').textContent='0 / 4';return}
+ var U=uncert(),ic=invCount(),N=nandNet();
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. '+(ic?'Your circuit ('+nPlaced()+' gates) and its NAND-only version ('+N.count+' NAND gates, different chips) '+(invSame()?'lit their LEDs the same way in all '+ic+' combination'+(ic===1?'':'s')+' you tried.':'did not agree in every combination you tried.'):'Try “Investigate” in Step 2 to compare a second, different circuit for the same F.')+' Your circuit also agrees with the hand-worked expression in 8 / 8 rows. '+(S.l2.p1==='a'?'✓ Your prediction matches your data.':'✗ Different correct circuits for the same expression always have the same truth table.')+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said the LED would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your two passes agreed on '+(U?U.ag:'—')+' / 8 rows. '+(S.l2.p2==='a'?'✓ Your prediction was right.':'✗ A logic circuit like this has no memory: the same inputs always give the same output.')+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
+  var lock=x.inv&&!invTried();
+  if(lock)h+='<p class="locked">Try it on the breadboard first: in Step 2 tick “Investigate: build a NAND-only version”, flip through at least two combinations and compare the two LEDs, then come back.</p>';
+  else if(x.txt)h+='<div class="opts"><input class="numin" style="width:170px" data-k="'+x.k+'" inputmode="text" placeholder="e.g. 1, 3, 5" aria-label="Your answer to question '+(i+1)+'" value="'+esc(a||'')+'"><button class="btn navy" type="button" data-go="'+x.k+'">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.txt&&!r?esc(x.bad):val(x.why))+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;$('exPill').textContent=n+' / 4'}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(b){S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain();return}
+ var g=e.target.closest('[data-go]');if(g){var inp=document.querySelector('#exBody input[data-k="'+g.dataset.go+'"]');S.l2[g.dataset.go]=inp.value.trim();save();renderExplain()}});
+
+/* ───────── printable record ───────── */
+function buildRecord(){var list=onesList(),pr=progRows(),U=uncert(),nl=netlist(),full=tableFull(),allGood=goodCount()===8;
+ var rows=S.rows.map(function(r,k){var b=bits(k),y=agreed(r);return '<tr><td>'+k+'</td><td>'+b.join('</td><td>')+'</td><td>'+esc(r.h)+'</td><td>'+esc(r.p1)+'</td><td>'+esc(r.p2)+'</td><td>'+(y===null?'':y)+'</td><td>'+(y===1?'m'+k+' = '+mintermName(k):'')+'</td><td>'+(pr?pr[k]:'')+'</td></tr>'}).join('');
+ var img='';try{if(GRAPH_OK)img='<img src="'+$('g1').toDataURL()+'" alt="Timing diagram">'}catch(e){}
+ $('record').innerHTML='<h2 class="rh">Experiment: Building a logic circuit for a Boolean expression</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Job card: J-'+S.jobNo+'</p>'+
+  '<h2>Aim</h2><p>To design and build a logic circuit for F = '+esc(job().e)+' using logic gates, verify it with a truth table, and model it in Python.</p>'+
+  '<h2>Requirements</h2><p>Breadboard / trainer kit with 5 V supply, switches A, B, C and an output LED; 74LS-series gate ICs; jumper wires; computer with Python 3.</p>'+
+  '<h2>Theory</h2><p>Each operation of the expression becomes one gate, taken in the order brackets, NOT, AND, OR. With 3 inputs there are 2³ = 8 rows, and the row number is 4A + 2B + C. NAND is a universal gate. (Enrichment – not assessed: each row with F = 1 gives a minterm.)</p>'+
+  '<h2>Circuit</h2><p>'+(nl.length?esc(nl.join('; ')):'(draw your circuit)')+'</p><p>Gates used: '+esc(gatesText())+'. Circuit expression: '+esc(circExpr()||'____')+'.</p>'+
+  '<h2>Observations</h2><table><tr><th>Row</th><th>A</th><th>B</th><th>C</th><th>F by hand</th><th>LED pass 1</th><th>LED pass 2</th><th>F (agreed)</th><th>Minterm (enrichment – not assessed)</th><th>F (program)</th></tr>'+rows+'</table>'+
+  '<h2>Timing diagram</h2>'+(img||'<p>(Draw the waveforms of A, B, C and F for the 8 rows.)</p>')+
+  '<h2>Program</h2><pre>'+esc(S.code)+'</pre><h2>Output</h2><pre>'+esc(TR?TR.out:'(run the program and paste its output)')+'</pre>'+
+  '<h2>Result</h2>'+(full?'<p>The circuit gives F = 1 in rows '+(list.length?list.join(', '):'(none)')+' and F = 0 in the other rows. (Enrichment – not assessed: F = Σm('+list.join(', ')+') = '+esc(sopOf(list))+'.) Circuit vs expression: '+esc($('rMatch').textContent)+'.</p>':'<p>The circuit gives F = 1 in rows ________________ and F = 0 in the other rows. Circuit vs expression: ____ / 8 rows agree.</p>')+'<p>Python model vs breadboard: '+(pr&&ledOk()?esc($('rPy').textContent):'____ / 8 rows')+'.</p><p><b>Rows with F = 1 over two passes: '+(U?fmt(U.m)+' ± '+fmt(U.d):'____')+'</b> (passes agree on '+(U?U.ag:'__')+' / 8 rows). NAND-only version: '+(invTried()?esc(nandText()):'________________')+'.</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that two different correct circuits for the same expression would give truth tables that are '+(PTXT.p1[S.l2.p1]||'______')+', and that in pass 2 the LED would '+(PTXT.p2[S.l2.p2]||'______')+'. '+(allGood?'My observations show that my circuit agrees with the expression in every row, and that both passes gave the same readings because a combinational circuit has no memory.':'My observations show that ________________________________________________.')+' '+(invTried()?(invSame()?'With Investigate on, my circuit and its NAND-only version lit the LED the same way in every combination I tried ('+invCount()+' of 8).':'With Investigate on, my circuit and its NAND-only version did not agree in every combination I tried.'):'Investigate (NAND-only version): ________________________________________________.')+'</p>'+
+  '<h2>Precautions</h2><ol><li>Power off before inserting ICs or changing wires.</li><li>Pin 14 to +5 V and pin 7 to ground on every IC.</li><li>No used input left open; no two outputs joined.</li><li>Read the LED only after it settles; take rows in binary order.</li></ol>'+
+  '<h2>Sources of error / limitations</h2><ol><li>Floating (unconnected) inputs.</li><li>Wrong order of operations in the wiring.</li><li>Switch bounce; switch not in the position written.</li><li>Ideal-gate model: no propagation delay shown.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function renderAll(){renderBuild();renderBoard();paintPass();renderTable();paintB4();paintHints();renderExplain()}
+if(/[?&]debug/.test(location.search))window.__lab={S:S,expr:expr,job:job,circ:circ,flip:flip,settle:function(){settleUntil=0},goodCount:goodCount,nandNet:nandNet,nandEval:nandEval,POOL:POOL,sig:sig,renderAll:renderAll,save:save};
+renderAll();setMode(S.mode||'build');
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
