@@ -1,0 +1,269 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.fc{display:flex;flex-wrap:nowrap;align-items:center;gap:14px;margin-top:20px}
+.fbox{background:var(--card);color:var(--cardink);border-radius:14px;padding:12px 22px;font:700 32px Poppins;text-align:center}
+.fbox small{display:block;font:600 22px Inter;color:#5a6b85}
+.dd .fbox{flex:1;min-width:0;font-size:28px;padding:14px 10px}.dd .fbox small.v{font:800 28px Poppins;color:#8a5a00;margin-top:4px}
+.farr{font:600 30px Poppins;color:var(--mute)}
+.step{background:var(--bg2);border:2px solid #23446f;border-radius:16px;padding:14px 22px;margin:14px 0;font-size:29px;line-height:1.4}
+.step b{font:600 30px Poppins}
+.pz{display:flex;gap:50px;align-items:center;margin-top:30px}
+.pyr{flex:none;width:820px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lv{height:92px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:700 28px Poppins;color:#0c1d33}
+.lv b{font:800 34px Poppins;padding:2px 10px;border-radius:8px}
+.lv.l1{width:820px;background:#4fbf8a}.lv.l2{width:680px;background:#9bd36a}.lv.l3{width:540px;background:#f2b544}.lv.l4{width:420px;background:#ef8a4c}
+.pside{flex:1;min-width:0}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">5</span><span class="t" data-s="0" data-d=".4">marks: this chapter is the<br>whole Natural Resources unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">deer → grass</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">grass → deer (food → eater) ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">Energy is recycled</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">Energy flows one way ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">CO₂ destroys the ozone layer</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">CFCs destroy ozone ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="कचरा">Waste</span><span data-s="1" data-w="ऊर्जा का प्रवाह">Energy flow</span><span data-s="1" data-w="इकोसिस्टम">Ecosystem</span><span data-s="1" data-w="बायोमैग्निफ़िकेशन">Biomagnification</span><span data-s="1" data-w="ओज़ोन">Ozone</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Science · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Our<br>Environment</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <circle cx="450" cy="70" r="44" fill="#f2b544"/>
+  <polygon points="40,470 480,470 425,380 95,380" fill="#4fbf8a"/>
+  <polygon points="105,370 415,370 360,280 160,280" fill="#f2b544"/>
+  <polygon points="160,270 360,270 310,180 210,180" fill="#ef8a4c"/>
+  <polygon points="230,170 290,170 260,110" fill="#e0645c"/>
+  <g font-family="Poppins" font-weight="700" font-size="24" fill="#0c1d33" text-anchor="middle"><text x="260" y="434">Producers</text><text x="260" y="334">Herbivores</text><text x="260" y="234">Carnivores</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Our Environment · <b>Class 10</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Waste</span>What are <b class="mk" data-s="0" data-fx="mark" data-w="बायोडिग्रेडेबल और">biodegradable</b> and <b class="mk" data-s="0" data-fx="mark" data-w="नॉन-बायोडिग्रेडेबल पदार्थ">non-biodegradable</b> substances? <span class="mk" data-s="0" data-fx="mark" data-w="दो समूहों">Classify the items below</span> and explain <span class="mk" data-s="0" data-fx="mark" data-w="टूटते क्यों नहीं">why some substances are not broken down</span>.
+  <div style="margin-top:12px"><span class="chip" data-s="1" data-fx="pop">vegetable peels</span><span class="chip" data-s="1" data-d=".2" data-fx="pop">polythene bag</span><span class="chip" data-s="1" data-d=".4" data-fx="pop">paper</span><span class="chip" data-s="1" data-d=".6" data-fx="pop">glass bottle</span><span class="chip" data-s="1" data-d=".8" data-fx="pop">cotton cloth</span><span class="chip" data-s="1" data-d="1" data-fx="pop">DDT</span></div></div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — sort the six items into two groups</div>
+ <div class="cols">
+  <div class="col" data-s="2" style="border-color:#2f9e6a"><h3><span class="mk" data-s="2" data-fx="mark" data-w="बायोडिग्रेडेबल कहलाते">Biodegradable</span> <span class="flab s" style="background:#4fbf8a" data-s="2" data-w="हानिरहित" data-fx="pop">BREAKS DOWN</span></h3>
+   <div style="font-size:29px;color:#c9d6ea">broken down by <span class="mk" data-s="2" data-fx="mark" data-w="डीकंपोज़र्स">decomposers (bacteria, fungi)</span> into <span class="mk" data-s="2" data-fx="mark" data-w="सरल और">simple, harmless substances</span></div>
+   <div><span class="chip g" data-s="3" data-w="छिलके" data-fx="pop">vegetable peels</span><span class="chip g" data-s="3" data-w="कागज़" data-fx="pop">paper</span><span class="chip g" data-s="3" data-w="सूती कपड़ा" data-fx="pop">cotton cloth</span></div>
+  </div>
+  <div class="col" data-s="4" style="border-color:#8a3a35"><h3>Non-biodegradable <span class="flab w" data-s="4" data-w="नहीं टूटते" data-fx="pop">PERSISTS</span></h3>
+   <div style="font-size:29px;color:#c9d6ea">not broken down by biological processes — <span class="mk" data-s="4" data-fx="mark" data-w="लंबे समय तक">stays for a long time</span></div>
+   <div><span class="chip r" data-s="4" data-w="पॉलीथीन" data-fx="pop">polythene bag</span><span class="chip r" data-s="4" data-w="काँच की बोतल" data-fx="pop">glass bottle</span><span class="chip r" data-s="4" data-w="डी-डी-टी" data-fx="pop">DDT</span></div>
+  </div>
+ </div>
+ <div class="key" data-s="5" style="margin-top:30px">Why? Decomposers act through <span class="mk" data-s="5" data-fx="mark" data-w="एंज़ाइम से">enzymes</span>, and enzymes are <b class="mk" data-s="5" data-fx="mark" data-w="विशिष्ट">specific in action</b> — <span class="mk" data-s="5" data-fx="mark" data-w="कोई एंज़ाइम">decomposers have no enzyme that acts on plastic</span>.</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Our Environment · <b>Class 10</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Numerical</span>In the food chain <b class="mk" data-s="0" data-fx="mark" data-w="घास, टिड्डा">grass → grasshopper → frog → snake</b>, the grass traps <b class="mk" data-s="0" data-fx="mark" data-w="बीस हज़ार">20,000 J</b> of energy. How much energy reaches the <span class="mk" data-s="1" data-fx="mark" data-w="साँप तक">snake</span>? Name the <span class="mk" data-s="1" data-fx="mark" data-w="कौन-सा नियम">law</span> used. Why do food chains have <span class="mk" data-s="1" data-fx="mark" data-w="तीन-चार स्तर">only 3–4 trophic levels</span>?</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Count first</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Count first: which trophic level is the snake on?</div>
+ <div class="pz">
+  <div class="pyr">
+   <div class="lv l4" data-s="6" data-w="चौथे लेवल" data-fx="pop"><span>Snake · T₄</span><b class="glw" data-s="6" data-w="यानी बीस जूल" data-fx="glow">20 J</b></div>
+   <div class="lv l3" data-s="5" data-w="मेंढक" data-fx="pop"><span>Frog · T₃</span><b>200 J</b></div>
+   <div class="lv l2" data-s="5" data-w="टिड्डे" data-fx="pop"><span>Grasshopper · T₂</span><b>2,000 J</b></div>
+   <div class="lv l1" data-s="5" data-w="घास पहला" data-fx="pop"><span>Grass · T₁</span><b>20,000 J</b></div>
+  </div>
+  <div class="pside">
+   <div class="ans" data-s="3" data-w="सिर्फ़ बीस जूल" data-fx="pop" style="margin-top:0">Answer: 20 J</div>
+   <div class="key" data-s="4" style="margin-top:22px"><b class="mk" data-s="4" data-fx="mark" data-w="अंग्रेज़ी नाम">10 per cent law:</b> on average <span class="mk" data-s="4" data-fx="mark" data-w="दसवाँ हिस्सा">only 1/10 of the energy</span> passes to the next level</div>
+   <div class="line math" data-s="6" style="font-size:36px">E₄ = 20,000 × (1/10)³ = <span class="mk" data-s="6" data-fx="mark" data-w="यानी बीस">20 J</span></div>
+   <div class="chip r" data-s="7" data-fx="pop" style="font-size:28px">rest: used in <span data-s="7" data-w="जीवन क्रियाओं">life processes</span> + <span class="mk" data-s="7" data-fx="mark" data-w="गर्मी">lost as heat</span></div>
+   <div class="key" data-s="8" style="margin-top:20px;font-size:29px"><span class="mk" data-s="8" data-fx="mark" data-w="अगला स्तर">After 4 levels</span> <b class="mk" data-s="8" data-fx="mark" data-w="इतनी कम ऊर्जा">too little energy is left</b> → food chains have <span class="mk" data-s="8" data-fx="mark" data-w="तीन या चार">3 or 4 levels</span></div>
+  </div>
+ </div>
+ <div class="cta" data-s="9" data-fx="pop"><span>More questions + full Science mock tests — <span class="mk" data-s="9" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="9" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="9" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Our Environment · <b>Class 10</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Ecosystem</span>(a) What will happen if we <span class="mk" data-s="0" data-fx="mark" data-w="सारे शाकाहारी">kill all the herbivores</span> in a grassland ecosystem?<br>(b) Why does an <b class="mk" data-s="1" data-fx="mark" data-w="एक्वेरियम">aquarium</b> need regular cleaning, while a <b class="mk" data-s="1" data-fx="mark" data-w="तालाब या झील">pond or lake</b> does not?</div>
+ <div class="cols">
+  <div class="col" data-s="2"><h3>(a) Herbivores removed</h3>
+   <div class="fc" style="margin-top:6px"><div class="fbox">Grass</div><div class="farr">⟶</div><div class="fbox" style="text-decoration:line-through;text-decoration-color:#e0645c;text-decoration-thickness:4px" data-s="2" data-w="दूसरे ट्रॉफ़िक" data-fx="pulse">Herbivores<small>T₂</small></div><div class="farr">⟶</div><div class="fbox">Carnivores</div></div>
+   <div class="step" data-s="2" data-w="भोजन नहीं" data-fx="pop"><b class="mk" data-s="2" data-fx="mark" data-w="मांसाहारी">Carnivores:</b> no food → <span class="mk" data-s="2" data-fx="mark" data-w="संख्या घटेगी">decline</span> or <span class="mk" data-s="2" data-fx="mark" data-w="कहीं और">move away</span></div>
+   <div class="step" data-s="3" data-fx="pop"><b>Grass:</b> <span class="mk" data-s="3" data-fx="mark" data-w="बेरोकटोक">grows unchecked</span> → <span class="mk" data-s="3" data-fx="mark" data-w="होड़">competition</span> for space, light, nutrients</div>
+   <div data-s="4"><span class="flab w" style="margin-left:0" data-s="4" data-w="संतुलन बिगड़" data-fx="pop">ECOSYSTEM UNBALANCED</span> <span class="chip y" data-s="4" data-w="ऊपर और नीचे" data-fx="pop">levels above and below both hit</span></div>
+  </div>
+  <div class="col" data-s="5"><h3>(b) Aquarium vs pond</h3>
+   <div class="step" data-s="5" style="border-color:#8a3a35"><b>Aquarium:</b> <span class="mk" data-s="5" data-fx="mark" data-w="बहुत कम">very few decomposers</span> → fish waste, leftover food and dead matter <span class="mk" data-s="5" data-fx="mark" data-w="जमा होते">pile up</span> → must be cleaned</div>
+   <div class="step glw" data-s="6" data-w="भरपूर" data-fx="glow"><b class="mk" data-s="6" data-fx="mark" data-w="तालाब और झील">Pond / lake:</b> <span data-s="6" data-w="भरपूर" data-fx="pop" style="display:inline-block">plenty of decomposers</span> (bacteria, fungi) → waste broken down, <span class="mk" data-s="6" data-fx="mark" data-w="पोषक तत्व वापस">nutrients returned</span> → <span data-s="6" data-w="अपने आप" data-fx="pop" style="display:inline-block">self-cleaning</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Our Environment · <b>Class 10</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Food chain</span>What is <b class="mk" data-s="0" data-fx="mark" data-w="बायोलॉजिकल मैग्निफ़िकेशन">biological magnification</b>? Will its level be <span class="mk" data-s="0" data-fx="mark" data-w="स्तर अलग">different at different trophic levels</span>? Explain with an <span class="mk" data-s="0" data-fx="mark" data-w="उदाहरण">example</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: who in this chain carries <span class="mk" data-s="1" data-fx="mark" data-w="सबसे ज़्यादा">the most DDT</span>?</div>
+ <div class="fc dd" data-s="1" style="margin-top:34px">
+  <div class="fbox">Water<small class="v" data-s="5" data-w="शून्य दशमलव" data-fx="pop">0.000003 ppm</small></div><div class="farr">⟶</div>
+  <div class="fbox">Zooplankton<small class="v" data-s="4" data-w="सांद्रता बढ़ती" data-fx="pop">0.04 ppm</small></div><div class="farr">⟶</div>
+  <div class="fbox">Small fish<small class="v" data-s="4" data-w="सांद्रता बढ़ती" data-d=".5" data-fx="pop">0.5 ppm</small></div><div class="farr">⟶</div>
+  <div class="fbox">Large fish<small class="v" data-s="4" data-w="सांद्रता बढ़ती" data-d="1" data-fx="pop">2 ppm</small></div><div class="farr">⟶</div>
+  <div class="fbox" style="box-shadow:0 0 0 5px #e0645c"><span class="mk" data-s="5" data-fx="mark" data-w="पक्षियों">Fish-eating birds</span><small class="v" data-s="5" data-w="पच्चीस" data-fx="pop" style="color:#b8242a">25 ppm</small></div>
+ </div>
+ <div style="font:600 24px Inter;color:var(--mute);margin-top:8px" data-s="4" data-w="सांद्रता बढ़ती"><span class="mk" data-s="5" data-fx="mark" data-w="एक उदाहरण">Example values:</span> DDT concentration <span class="mk" data-s="5" data-fx="mark" data-w="पी-पी-एम है">(ppm)</span> rises at every step of the chain ↑</div>
+ <div style="margin-top:22px"><span class="chip r" data-s="2" data-w="नॉन-बायोडिग्रेडेबल" data-fx="pop">DDT: non-biodegradable</span><span class="chip" data-s="2" data-w="पौधों में" data-fx="pop">water, soil → plants → animals</span><span class="chip y" data-s="3" data-w="न टूटते" data-fx="pop">not broken down · not easily excreted</span><span class="chip y" data-s="3" data-w="जमा होते" data-fx="pop">accumulates in the body</span></div>
+ <div class="key" data-s="4" style="margin-top:26px"><b class="mk" data-s="4" data-fx="mark" data-w="इसी को">Biological magnification:</b> the <span class="mk" data-s="4" data-fx="mark" data-w="हर स्तर पर">progressive increase in concentration</span> of a harmful non-biodegradable chemical at <span class="mk" data-s="4" data-fx="mark" data-w="बढ़ती जाती">successive trophic levels</span></div>
+ <div class="res" data-s="6" style="margin-top:22px;font-size:36px">Yes — <span class="mk" data-s="6" data-fx="mark" data-w="मात्रा अलग">it differs at each level</span>, <span class="mk" data-s="6" data-fx="mark" data-w="सबसे ज़्यादा">highest at the top</span>. <span data-s="7" data-w="हम इंसान" data-fx="pop" style="display:inline-block;color:#ffaaa4">Humans, at the top of many chains, <span class="mk" data-s="7" data-fx="mark" data-w="सबसे ज़्यादा जमा">collect the most</span>.</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Our Environment · <b>Class 10</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Ozone</span>(a) How is <b class="mk" data-s="0" data-fx="mark" data-w="ओज़ोन कैसे">ozone formed</b> in the upper atmosphere? Write the <span class="mk" data-s="0" data-fx="mark" data-w="समीकरण">equations</span>. (b) Why is the ozone layer <span class="mk" data-s="0" data-fx="mark" data-w="क्यों ज़रूरी">important</span>? (c) What is the <span class="mk" data-s="1" data-fx="mark" data-w="मुख्य कारण">main cause of its depletion</span>, and what <span class="mk" data-s="1" data-fx="mark" data-w="कौन-सा कदम">international step</span> was taken?</div>
+ <div class="cols">
+  <div class="col" data-s="2" style="flex:.9"><h3>(a) Formation</h3>
+   <div style="font-size:30px">Ozone = <b class="mk" data-s="2" data-fx="mark" data-w="तीन परमाणुओं">3 oxygen atoms</b> · <span class="math" style="font-size:38px" data-s="2" data-w="ओ-थ्री" data-fx="pop">O₃</span></div>
+   <div class="line math" data-s="3" style="font-size:38px">O₂ <span style="font-size:26px;font-family:Inter;color:var(--gold)" data-s="3" data-w="अल्ट्रावायलेट" data-fx="pop">—UV→</span> <span class="mk" data-s="3" data-fx="mark" data-w="दो मुक्त">O + O</span></div>
+   <div class="line math" data-s="4" style="font-size:38px"><span class="mk" data-s="4" data-fx="mark" data-w="एक ऑक्सीजन अणु">O + O₂</span> → <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="बराबर ओ-थ्री">O₃ (ozone)</b></div>
+   <div class="key" data-s="5" style="font-size:28px;margin-top:20px"><b>(b)</b> shields the Earth from the Sun's <span class="mk" data-s="5" data-fx="mark" data-w="हानिकारक अल्ट्रावायलेट">harmful UV radiation</span> → UV causes <span class="mk" data-s="5" data-fx="mark" data-w="त्वचा का कैंसर">skin cancer</span></div>
+  </div>
+  <div class="col" data-s="6"><h3>(b) Shield · (c) Depletion</h3>
+   <div class="callout" data-s="6" data-fx="pop" style="margin-top:0;font-size:28px;display:block;line-height:1.4">⚠ At ground level O₃ is a <span class="mk" data-s="6" data-fx="mark" data-w="घातक ज़हर">deadly poison</span> — up high it is a <span class="mk" data-s="6" data-fx="mark" data-w="ढाल">shield</span></div>
+   <div class="step" data-s="7"><b>Since the <span data-s="7" data-w="अस्सी के दशक" data-fx="pop" style="display:inline-block">1980s</span>:</b> ozone falling sharply. Main cause → <span class="chip r glw" data-s="7" data-w="क्लोरोफ़्लोरोकार्बन" data-fx="glow">CFCs (chlorofluorocarbons)</span> used as <span class="mk" data-s="7" data-fx="mark" data-w="फ़्रिज में">refrigerants</span> and in <span class="mk" data-s="7" data-fx="mark" data-w="आग बुझाने">fire extinguishers</span></div>
+   <div class="step" data-s="8"><b class="mk" data-s="8" data-fx="mark" data-w="यू-एन-ई-पी">UNEP, 1987:</b> freeze CFC production at <span class="mk" data-s="8" data-fx="mark" data-w="छियासी के स्तर">1986 levels</span> → <span data-s="8" data-w="सी-एफ़-सी-मुक्त" data-fx="pop" style="display:inline-block;color:#8fe3b8">CFC-free refrigerators now compulsory</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Our Environment · <b>Class 10</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Food-chain arrows reversed</h4><div class="w" data-s="1" data-w="उलटा" data-fx="pop">deer → grass</div><div class="c" data-s="1" data-w="भोजन से खाने" data-fx="pop"><span class="mk" data-s="1" data-fx="mark" data-w="घास से हिरण">grass → deer</span>: the arrow goes <span class="mk" data-s="1" data-fx="mark" data-w="खाने वाले की ओर">from food to eater</span></div></div>
+  <div class="m" data-s="2"><h4>"Energy is recycled"</h4><div class="w" data-s="2" data-w="रीसायकल होती" data-fx="pop">energy cycles in an ecosystem</div><div class="c" data-s="2" data-w="एक ही दिशा" data-fx="pop">nutrients recycle — <span class="mk" data-s="2" data-fx="mark" data-w="वापस नहीं">energy flow is one-way</span></div></div>
+  <div class="m" data-s="3"><h4>Wrong cause of ozone loss</h4><div class="w" data-s="3" data-w="कार्बन डाइऑक्साइड" data-fx="pop">CO₂ / smoke destroys ozone</div><div class="c" data-s="3" data-w="सी-एफ़-सी हैं" data-fx="pop">main cause: <span class="mk" data-s="3" data-fx="mark" data-w="यही नाम">CFCs</span> (as in NCERT)</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> in energy numericals write <span class="mk" data-s="2" data-fx="mark" data-w="अलग लाइन">each trophic level on its own line</span> and <span class="mk" data-s="2" data-fx="mark" data-w="नियम का नाम">name the law</span> — 20,000 → 2,000 → 200 → 20 J (10 per cent law)</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Science playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
