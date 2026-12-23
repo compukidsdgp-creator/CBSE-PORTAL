@@ -1,369 +1,902 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CBSEMOCK | Dispersion of White Light Virtual Lab</title><style>
-:root{--navy:#101c2d;--panel:#17283c;--panel2:#20364d;--line:#35516b;--cyan:#42d5e8;--green:#75dc75;--amber:#ffc85b;--red:#ff7777;--muted:#9db1c5;--white:#edf5fb}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#294967 0,#101b2b 50%,#0b1421 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--white);min-height:100vh}
-header{padding:18px 24px;border-bottom:1px solid #31475e;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#0c1725cc}
-.brand{font-weight:800;letter-spacing:1.5px}.brand span{color:var(--cyan)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.tag{border:1px solid #3e617e;padding:7px 11px;border-radius:20px;color:#b9d9ee;font-size:12px}
-main{max-width:1440px;margin:auto;padding:20px}.topline{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;flex-wrap:wrap}h1{font-size:clamp(22px,3vw,32px);margin:0 0 5px}.intro{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:300px minmax(340px,1fr) 300px;gap:14px;align-items:stretch}
-.panel{background:linear-gradient(160deg,#1b2d42,#142235);border:1px solid #344e67;border-radius:15px;box-shadow:0 12px 30px #0004;overflow:hidden}.panelhead{padding:13px 15px;border-bottom:1px solid #314a63;font-size:12px;letter-spacing:1px;color:#bdd0e1;text-transform:uppercase;display:flex;justify-content:space-between}.panelbody{padding:15px}
-.formula{font-size:30px;text-align:center;font-weight:800;letter-spacing:2px;padding:12px 5px;color:#e8f5ff}.formula b:nth-child(1){color:#61b6ff}.formula b:nth-child(2){color:var(--green)}.formula b:nth-child(3){color:var(--amber)}
-.control{margin:15px 0 20px}.controltop{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:9px}.controltop strong{font-size:15px;color:var(--amber)}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}.limits{display:flex;justify-content:space-between;color:#8299ae;font-size:11px;margin-top:3px}
-.switchrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #31475d;font-size:13px}.toggle{width:48px;height:26px;border:0;border-radius:20px;background:#516276;position:relative;cursor:pointer}.toggle:after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.toggle.on{background:#229c77}.toggle.on:after{left:26px}
-.bench{padding:12px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;min-height:370px;position:relative;overflow:hidden;color:#18212a}
-.bench:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#8e938f 1px,transparent 1.5px);background-size:13px 13px;opacity:.55}
-.benchlabel{position:relative;z-index:1;font-size:11px;font-weight:800;color:#36434b;letter-spacing:1px}
-.circuit{position:relative;z-index:1;width:100%;height:320px;display:block}
-.readings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.meter{background:#0c1722;border:2px solid #41566b;border-radius:9px;padding:10px;text-align:center;box-shadow:inset 0 0 12px #0008}.meter small{display:block;color:#a9bfd2;font-size:11px;letter-spacing:1px}.meter strong{font:700 clamp(20px,2.4vw,28px)/1.5 ui-monospace,monospace;color:var(--green);text-shadow:0 0 10px #69d96a55}.meter.volt strong{color:#59b7ff}.meter em{font-style:normal;font-size:12px;color:#9eb1c2}
-.graphwrap{background:#0c1725;border:1px solid #324b64;border-radius:10px;padding:10px;margin-top:14px}.graphtitle{display:flex;justify-content:space-between;font-size:12px;color:#b9cede;margin-bottom:6px}.graph{width:100%;height:190px;display:block}
-.insight{background:#102b36;border:1px solid #236072;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5;color:#c7e8ef}.insight b{color:#71e1e8}
-.steps{padding-left:19px;margin:0;color:#c7d6e4;font-size:13px;line-height:1.7}.steps li{margin-bottom:8px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid #47647e;background:#243d55;color:#edf7ff;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:650;font-size:12px}.btn.primary{background:#087f88;border-color:#13a4ad}.btn:hover{filter:brightness(1.15)}
-.quiz{margin-top:14px;border-top:1px solid #31475d;padding-top:13px}.quiz p{font-size:13px;line-height:1.5}.quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405a73;background:#1b3046;color:#dcebf7;cursor:pointer}.feedback{font-size:12px;min-height:18px;color:var(--green);margin-top:7px}
-footer{text-align:center;color:#7f95aa;font-size:11px;padding:18px}
-
-.ad-slot{border:1px dashed #58718a;background:linear-gradient(135deg,#14263a,#1b3046);color:#9eb5c9;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
-.ad-slot:before{content:"ADVERTISEMENT";position:absolute;top:7px;left:10px;font-size:9px;letter-spacing:1.2px;color:#7892aa}
-.ad-slot .ad-copy{font-size:12px;line-height:1.5;padding:18px 10px;color:#b8cadd}
-.ad-slot strong{display:block;color:#d7e8f5;font-size:13px;margin-bottom:3px}
-.ad-top,.ad-bottom{max-width:970px;min-height:100px;margin:16px auto}
-.ad-rail{position:fixed;top:190px;width:150px;height:600px;z-index:5}
-.ad-left{left:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-right{right:max(8px,calc((100vw - 1440px)/2 - 164px))}
-.ad-rail .ad-copy{writing-mode:horizontal-tb}
-.ad-bottom{margin-top:18px;min-height:90px}
-@media(max-width:1650px){.ad-rail{width:120px;height:500px}.ad-left{left:8px}.ad-right{right:8px}}
-/* Reserve a dedicated gutter for the fixed side advertisements.
-   This keeps the experiment workspace fully visible instead of sitting underneath them. */
-@media(min-width:1251px){
-  main{width:calc(100% - 300px);max-width:1140px;margin-left:auto;margin-right:auto}
-  .ad-top,.ad-bottom{width:100%;max-width:970px}
-}
-@media(max-width:1250px){.ad-rail{display:none}main{width:auto;max-width:1440px}}
-@media(max-width:700px){.ad-top{min-height:76px;margin:10px 12px}.ad-bottom{min-height:76px;margin:14px 12px}.ad-top .ad-copy,.ad-bottom .ad-copy{font-size:11px}}
-@media print{.ad-slot{display:none!important}}
-
-
-.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
-.learning-card{background:linear-gradient(155deg,#1b3047,#142438);border:1px solid #38546e;border-radius:13px;overflow:hidden}
-.learning-head{padding:12px 15px;border-bottom:1px solid #38546e;color:#c7d9e8;font-size:12px;text-transform:uppercase;letter-spacing:1px}
-.learning-body{padding:14px}.progress-track{height:8px;background:#0b1724;border-radius:20px;overflow:hidden;margin:9px 0}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#32c5d5,#75df9a);transition:width .2s}
-.step-item{display:flex;gap:9px;background:#102238;border:1px solid #344f68;border-radius:8px;padding:9px;margin:6px 0;font-size:13px;color:#c8d8e6}
-.step-item.done{border-color:#3d987c;background:#102d2b}.hintbox{display:none;background:#3a2f19;border:1px solid #8c7136;color:#ffe6a6;border-radius:9px;padding:11px;font-size:13px;margin-top:10px}
-.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match-item,.match-target{border:1px solid #3c5a73;background:#102238;padding:10px;border-radius:8px;font-size:12px;text-align:center;color:#d8e8f4;cursor:pointer}
-.match-item.selected{outline:2px solid #4bd7df}.match-target{border-style:dashed;cursor:pointer}.match-target.correct{border-color:#65d99a;background:#12342c}
-.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;background:#1a3046;border:1px solid #405b73;color:#e8f2fa;padding:10px;border-radius:8px;cursor:pointer}
-.quiz-option.correct{border-color:#61d99a;background:#12392e}.quiz-option.wrong{border-color:#ff8888;background:#402626}
-.lab-notes{width:100%;min-height:90px;background:#0b1927;color:#eaf5ff;border:1px solid #405b73;border-radius:8px;padding:10px}
-@media(max-width:760px){.learning-grid{grid-template-columns:1fr}}@media print{.learning-card{break-inside:avoid}}
-
-@media(max-width:1050px){.grid{grid-template-columns:280px 1fr}.right{grid-column:1/-1}.right .panelbody{display:grid;grid-template-columns:1fr 1fr;gap:18px}.right .panelbody>div{min-width:0}}
-@media(max-width:700px){main{padding:12px}.grid{grid-template-columns:1fr}.right{grid-column:auto}.right .panelbody{display:block}.bench{min-height:300px}.circuit{height:260px}.panelbody{padding:13px}.formula{font-size:26px}}
-
-.lab-specific{min-height:300px;background:linear-gradient(135deg,#d9d3c6,#b6b4aa);border-radius:12px;padding:18px;color:#18212a;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.lab-specific svg{width:100%;height:300px;max-width:760px}
-.lab-readout{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
-.lab-readout .meter{min-width:0}
-.lab-control{margin:14px 0}.lab-control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.lab-control strong{color:#ffc85b}
-.lab-steps label{display:flex;gap:8px;margin:8px 0;color:#c7d6e4;font-size:13px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.lab-specific{min-height:260px}.lab-specific svg{height:250px}}
-
-.v4-studio{margin:18px 0;border:1px solid #41627b;border-radius:15px;background:#102237;overflow:hidden}
-.v4-head{padding:15px 18px;background:linear-gradient(100deg,#17364b,#1b2b45);border-bottom:1px solid #3b5a73}
-.v4-head h2{font-size:18px;margin:0 0 4px}.v4-head p{font-size:12px;color:#aec3d5;margin:0}
-.v4-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:15px}
-.v4-card{background:#0d1d2e;border:1px solid #36546c;border-radius:11px;padding:13px;min-width:0}
-.v4-card h3{font-size:14px;margin:0 0 8px;color:#e8f4fc}.v4-help{font-size:11px;color:#a9bfd0;line-height:1.55}
-.v4-field{width:100%;padding:9px;background:#091827;color:#eef7ff;border:1px solid #47647c;border-radius:7px;margin:5px 0 9px}
-.v4-btn{padding:8px 11px;border-radius:8px;border:1px solid #4b6c85;background:#203e58;color:#f1f8ff;font-size:11px;font-weight:700;cursor:pointer;margin:3px}
-.v4-btn.primary{background:#087f88;border-color:#16a7ad}
-.v4-feedback{font-size:11px;color:#91e5bd;min-height:20px;margin-top:8px;line-height:1.5}
-.v4-box{background:#091827;border:1px solid #304c63;border-radius:8px;padding:10px;font-size:11px;color:#c7e6ec;line-height:1.65;margin:8px 0}
-.v4-options button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:8px;border:1px solid #405b73;background:#1a3046;color:#e8f2fa;cursor:pointer;font-size:11px}
-.v4-options button.correct{border-color:#61d99a;background:#12392e}.v4-options button.wrong{border-color:#ff8888;background:#402626}
-.v4-canvas{width:100%;height:auto;background:#091827;border:1px solid #2f4d64;border-radius:8px}
-.v4-table{width:100%;border-collapse:collapse;font-size:11px;color:#d8e9f5}.v4-table th,.v4-table td{padding:7px;border-bottom:1px solid #29445b;text-align:right}.v4-table th:first-child,.v4-table td:first-child{text-align:left}
-.v4-rubric{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:11px;color:#d2e4f0;padding:7px 0;border-bottom:1px solid #29445b}
-@media(max-width:760px){.v4-body{grid-template-columns:1fr}}
-@media print{.v4-studio{break-inside:avoid}.v4-btn{display:none}}
-
-
-/* ── SHARE BUTTONS FAB (injected) ── */
-.share-fab-wrap{
-  position:fixed;bottom:28px;right:16px;z-index:1000;
-  display:flex;flex-direction:column;gap:10px;
-  align-items:center;
-}
-.share-fab{
-  display:flex;align-items:center;justify-content:center;
-  width:48px;height:48px;border-radius:50%;border:none;
-  cursor:pointer;text-decoration:none;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-  transition:transform .18s,box-shadow .18s;
-  font-size:1.35rem;
-}
-.share-fab:hover{transform:scale(1.12);box-shadow:0 6px 20px rgba(0,0,0,.45);}
-.share-fab.wa{background:#25D366;}
-.share-fab.fb{background:#1877F2;}
-.share-fab .fab-tooltip{
-  position:absolute;right:58px;
-  background:rgba(20,20,40,.85);color:#fff;
-  font-size:.7rem;font-weight:600;white-space:nowrap;
-  padding:4px 9px;border-radius:6px;
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-}
-.share-fab:hover .fab-tooltip{opacity:1;}
-/* On desktop shift up so it doesn't overlap news FAB */
-@media(min-width:768px){
-  .share-fab-wrap{bottom:28px;right:20px;}
-}
-</style><link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/20-dispersion-of-white-light.html">
-<meta name="description" content="Explore this interactive Dispersion of White Light virtual lab for CBSE students. Which colour generally deviates most in a glass prism?">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="author" content="CBSE Board Exam Hub">
-<meta name="keywords" content="CBSE, CBSE board exam preparation, CBSEMOCK, Dispersion, White, Light, Virtual, Lab, mock tests, practice papers">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="CBSE Board Exam Hub">
-<meta property="og:url" content="https://cbsemock.org.in/virtual-labs/physics/20-dispersion-of-white-light.html">
-<meta property="og:title" content="CBSEMOCK | Dispersion of White Light Virtual Lab">
-<meta property="og:description" content="Explore this interactive Dispersion of White Light virtual lab for CBSE students. Which colour generally deviates most in a glass prism?">
-<meta property="og:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta property="og:image:alt" content="CBSE Board Exam Hub — CBSE study resources and mock tests">
-<meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CBSEMOCK | Dispersion of White Light Virtual Lab">
-<meta name="twitter:description" content="Explore this interactive Dispersion of White Light virtual lab for CBSE students. Which colour generally deviates most in a glass prism?">
-<meta name="twitter:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta name="theme-color" content="#17345f">
-<!-- CBSEMOCK SEO STRUCTURED DATA -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LearningResource",
-  "name": "CBSEMOCK | Dispersion of White Light Virtual Lab",
-  "description": "Explore this interactive Dispersion of White Light virtual lab for CBSE students. Which colour generally deviates most in a glass prism?",
-  "url": "https://cbsemock.org.in/virtual-labs/physics/20-dispersion-of-white-light.html",
-  "inLanguage": "en-IN",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://cbsemock.org.in/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Virtual Labs",
-      "item": "https://cbsemock.org.in/virtual-labs/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Physics",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "CBSEMOCK | Dispersion of White Light Virtual Lab",
-      "item": "https://cbsemock.org.in/virtual-labs/physics/20-dispersion-of-white-light.html"
-    }
-  ]
-}
-</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2810600896966939" crossorigin="anonymous"></script>
-<style>.pp-leader{display:flex;justify-content:center;padding:10px 0;}</style>
-
-<!-- Google tag (gtag.js) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Dispersion of White Light by a Glass Prism — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Split white light with a glass prism, read the deviation of red and violet light, plot i–δ curves and find the refractive index of the glass for each colour.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/physics/20-dispersion-of-white-light.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Dispersion of white light by a glass prism — virtual lab","url":"https://cbsemock.org.in/virtual-labs/physics/20-dispersion-of-white-light.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 10","Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Dispersion of white light","Spectrum of white light","Refractive index depends on colour","Angle of minimum deviation","i–δ graph","Recombination of the spectrum"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
-</head><body>
-<!-- Vendor: Top Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-top" style="width:100%;max-width:728px;"></div></div>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;--vio:#6a3fd1;--rd:#c62828;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80;--vio:#b39dff;--rd:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
-<header><div><div class="brand">CBSE<span>MOCK</span> <span style="color:#dceaf5">| PHYSICS STUDIO</span></div><div class="sub">Realistic interactive virtual laboratory · CBSE Physics</div></div><div class="tag">EXPERIMENT 20 / 40</div></header>
-<div class="ad-slot ad-top"><div class="ad-copy"><strong>Top banner placement</strong>Reserved advertising space · responsive leaderboard</div></div>
-<aside class="ad-slot ad-rail ad-left"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside><aside class="ad-slot ad-rail ad-right"><div class="ad-copy"><strong>Side ad</strong>Reserved placement<br>160 × 600</div></aside>
-<main><div class="topline"><div><h1>Dispersion of White Light</h1><div class="intro">Explore the separation of white light into its constituent colours.</div></div><div class="tag">Different wavelengths have different refractive indices</div></div>
-<div class="grid"><section class="panel"><div class="panelhead">Experiment controls <span>20</span></div><div class="panelbody"><div class="formula">Different wavelengths have different refractive indices</div><div class="lab-control"><label for="index"><span>Mean refractive index</span><strong id="indexVal">1.5 n</strong></label><input id="index" type="range" min="1.3" max="1.8" step="0.1" value="1.5" data-unit="n"></div><div class="lab-control"><label for="angle"><span>Prism angle</span><strong id="angleVal">45 °</strong></label><input id="angle" type="range" min="20" max="70" step="0.1" value="45" data-unit="°"></div><div class="switchrow"><span>Simulation power / activity</span><button id="power" class="toggle on" aria-label="Toggle activity"></button></div><div class="btnrow"><button class="btn primary" id="record">Record observation</button><button class="btn" id="reset">Reset controls</button></div><div class="insight" id="insight"><b>Observation:</b> Adjust a variable and examine the model response.</div></div></section>
-<section class="panel"><div class="panelhead">Experimental workbench <span id="status">● ACTIVE</span></div><div class="panelbody"><div class="lab-specific"><svg viewBox="0 0 760 330"><rect x="190" y="85" width="380" height="170" rx="18" fill="#e8e5d8" stroke="#59636a" stroke-width="7"/><path d="M220 125H540M220 165H540M220 205H540" stroke="#8b9696" stroke-width="3"/><circle cx="300" cy="165" r="24" fill="#4a9eb2"/><circle cx="460" cy="165" r="24" fill="#e3a44a"/><text x="380" y="45" text-anchor="middle" fill="#26343d" font-size="18" font-weight="bold">Dispersion of White Light</text><text x="380" y="295" text-anchor="middle" fill="#26343d" font-size="15">Experimental apparatus · interactive model</text></svg></div><div class="lab-readout"><div class="meter"><small>LIVE MODEL VALUE</small><strong id="liveA">—</strong><em>Calculated response</em></div><div class="meter volt"><small>CONTROL SUMMARY</small><strong id="liveB">—</strong><em>Current settings</em></div></div><div class="graphwrap"><div class="graphtitle"><span>LIVE RESPONSE PROFILE</span><span id="graphLabel">Model view</span></div><svg id="graph" class="graph" viewBox="0 0 320 190"></svg></div></div></section>
-<section class="panel right"><div class="panelhead">Live analysis <span>03</span></div><div class="panelbody"><div class="insight"><b>Governing relationship</b><br>Different wavelengths have different refractive indices</div><h3 style="font-size:14px">Guided procedure</h3><ol class="steps"><li>Identify the apparatus and the variables.</li><li>Start with the default settings and note the readings.</li><li>Change one variable at a time.</li><li>Record observations and compare the trend.</li><li>Explain the result using the governing relationship.</li></ol><div class="quiz"><b style="font-size:13px">Challenge</b><p>Which colour generally deviates most in a glass prism?</p><button class="btn" id="showChallenge">Reveal a thinking prompt</button><div class="feedback" id="challengeOut"></div></div></div></section></div>
-<section class="panel" style="margin-top:14px"><div class="panelhead">Observation notebook <span id="count">0 readings recorded</span></div><div class="panelbody"><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:430px"><thead><tr style="text-align:left"><th>Trial</th><th>Settings</th><th>Model response</th></tr></thead><tbody id="records"><tr><td colspan="3">No observations recorded yet.</td></tr></tbody></table></div></div></section>
-<section class="learning-grid"><div class="learning-card"><div class="learning-head">Guided experiment · progress tracker</div><div class="learning-body"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div id="progressText">0 / 5 completed</div><div id="stages"><label class="step-item"><input class="stage-check" type="checkbox"> Read the aim and principle</label><label class="step-item"><input class="stage-check" type="checkbox"> Identify apparatus and variables</label><label class="step-item"><input class="stage-check" type="checkbox"> Change a control and observe</label><label class="step-item"><input class="stage-check" type="checkbox"> Record at least two readings</label><label class="step-item"><input class="stage-check" type="checkbox"> Complete the challenge</label></div><div class="btnrow"><button class="btn" id="showHint">Show hint</button><button class="btn" id="resetStages">Reset progress</button></div><div class="hintbox" id="hintText">Change one variable at a time. Compare readings while keeping other conditions constant.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical method · drag or tap matching</div><div class="learning-body"><div class="match-grid"><div class="match-item" draggable="true" data-match="0">Control variable</div><div class="match-target" data-target="0">Kept unchanged for a fair comparison</div><div class="match-item" draggable="true" data-match="1">Measured quantity</div><div class="match-target" data-target="1">Value read from an instrument or model</div><div class="match-item" draggable="true" data-match="2">Observation record</div><div class="match-target" data-target="2">A written record of what happened</div></div><div id="matchFeedback" class="feedback">0 / 3 matched</div></div></div>
-<div class="learning-card"><div class="learning-head">Knowledge check</div><div class="learning-body"><p style="font-size:13px">Why should only one independent variable be changed at a time?</p><button class="quiz-option" data-q="wrong">To make the experiment longer</button><button class="quiz-option" data-q="right">To identify which change caused the result</button><button class="quiz-option" data-q="wrong">To avoid recording observations</button><div id="quizFeedback" class="feedback">Choose an answer.</div></div></div>
-<div class="learning-card"><div class="learning-head">Practical notebook · export notes</div><div class="learning-body"><textarea id="labNotes" class="lab-notes" placeholder="Write your observations, calculations and conclusion..."></textarea><div class="btnrow"><button class="btn primary" id="downloadNotebook">Download practical record</button><button class="btn" onclick="window.print()">Print lab sheet</button></div></div></div></section>
-<section class="v4-studio" id="v4Studio">
- <div class="v4-head"><h2>Physics V4 · Dispersion of White Light — Investigation & Assessment Studio</h2>
- <p>Geometrical optics · Experiment-specific investigation, evidence log, graph analysis and teacher review.</p></div>
- <div class="v4-body">
-  <div class="v4-card">
-   <h3>1 · Investigation mission</h3>
-   <p class="v4-help"><b>Objective:</b> Explore dispersion of white light into its constituent colours.</p>
-   <div class="v4-box"><b>Prediction question</b><br>In ordinary glass, which colour usually deviates most?</div>
-   <div class="v4-options" id="v4Options"><button type="button" data-choice="0">Red</button><button type="button" data-choice="1">Violet</button><button type="button" data-choice="2">Green</button></div>
-   <div class="v4-feedback" id="v4QuizFeedback">Choose an answer and submit your prediction.</div>
-   <button class="v4-btn primary" id="v4SubmitPrediction">Check prediction</button>
-   <div class="v4-box"><b>Scientific principle</b><br>Different wavelengths experience different refractive indices, separating white light into a spectrum.</div>
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.benchbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1f2d42;background:#05080e}
+#bench{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#bench .up{cursor:grab;touch-action:none}#bench .up.drag{cursor:grabbing}
+.benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){#bench{min-width:820px;touch-action:pan-x}.hint{display:none}.benchbox::after{content:'⟷ swipe · drag the table or telescope';white-space:nowrap;position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 8px;border-radius:99px;pointer-events:none}}
+.hint{position:absolute;left:12px;top:10px;font-size:.74rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
+.row2{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+#readout{text-transform:none;letter-spacing:0;text-align:right}
+#eye{display:block;width:100%;max-width:276px;margin:0 auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 6px #2a2f38,0 0 0 7px #3b4250,0 10px 24px rgba(0,0,0,.5)}
+.scrcap{font-size:.76rem;color:#8ea2bd;text-align:center;margin-top:12px}
+#mag{display:block;width:100%;height:auto;border-radius:10px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.sel .lbl{font-size:.78rem;color:#93a6bf;align-self:center;margin-right:2px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:40px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nudge button{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;min-height:42px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff}
+.nudge button:hover{background:#21385c}.nudge button:active{transform:translateY(1px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:4px 0;min-height:40px}
+.sw input{width:18px;height:18px;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.rough{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:.88rem}
+.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:16px;width:90px;padding:7px 8px;border-radius:8px;border:1.5px solid #3a5276}
+.msg{font-size:.85rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:540px;font-size:.88rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{background:var(--card);color:var(--text);border-color:var(--border);width:90px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;padding:4px 8px;min-width:40px;min-height:40px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.cl{font-weight:700;white-space:nowrap}.cl.r{color:var(--rd)}.cl.v{color:var(--vio)}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr;gap:16px;max-width:820px}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small .nt{text-transform:none}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1.02rem}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+/* B — lab scene */
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.62);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em;text-transform:uppercase}
+.sceneB .beamW{stroke-dasharray:10 8;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.sceneB .fan{animation:shimmer 2.6s ease-in-out infinite alternate}@keyframes shimmer{from{opacity:.62}to{opacity:.95}}
+.sceneB .glowB{animation:pulse 1.6s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.sceneB .beamW,.sceneB .fan,.sceneB .glowB{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt;margin-bottom:6pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:80%;margin:1% 10%;border:1px solid #bbb}
+ #record ol,#record ul{padding-left:20pt}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.tab small,.hint,.note,.scrcap,.sel .lbl,.obs th{font-size:12px}.sw input{width:22px;height:22px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:120px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+sub{font-size:max(12px,.75em)}
+</style>
+</head>
+<body>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../index.html">Home</a> › <a href="../../virtual-labs/index.html">Virtual Labs</a> › Physics › Dispersion of white light</nav>
+   <div class="eyebrow">Experiment · Glass Prism &amp; Spectrometer Table</div>
+   <h1><span class="g1">Dispersion</span><span class="g2">of White Light by a Prism</span></h1>
+   <p>Send a narrow beam of white light through a glass prism and catch the spectrum. Then measure how much the prism bends red light and violet light, and find the refractive index of the glass for each colour.</p>
+   <div class="chips"><span>Class 10 · dispersion by a prism</span><span>Class 12 · i–δ curve &amp; refractive index</span><span>⏱ about 30 min</span></div>
+   <a class="go" href="#lab">Split the light ↓</a>
   </div>
-  <div class="v4-card">
-   <h3>2 · Fault-finding challenge</h3>
-   <p class="v4-help">A student performs this experiment but obtains an unexpected result. Identify the most likely issue.</p>
-   <div class="v4-box">Shorter wavelengths such as violet are refracted more strongly in ordinary glass.</div>
-   <select id="v4FaultChoice" class="v4-field"><option value="">Select a possible cause…</option><option value="0">Colour order reversed</option><option value="1">White light is used</option><option value="2">Prism has two faces</option></select>
-   <button class="v4-btn primary" id="v4CheckFault">Check diagnosis</button>
-   <div class="v4-feedback" id="v4FaultFeedback">Diagnose the experimental setup.</div>
-  </div>
-  <div class="v4-card">
-   <h3>3 · Observation notebook & graph</h3>
-   <p class="v4-help">Use the original simulation controls to perform a trial, then enter the observed values. This table records student-entered observations; it does not claim to read every legacy simulation's internal sensors.</p>
-   <label class="v4-help">Wavelength / colour<input id="v4X" type="number" step="any" class="v4-field" placeholder="Enter wavelength / colour"></label>
-   <label class="v4-help">Deviation (°)<input id="v4Y" type="number" step="any" class="v4-field" placeholder="Enter deviation (°)"></label>
-   <button class="v4-btn primary" id="v4AddReading">Record observation</button><button class="v4-btn" id="v4ClearReadings">Clear observations</button>
-   <canvas id="v4Graph" class="v4-canvas" width="560" height="280" aria-label="Deviation (°) plotted against Wavelength / colour"></canvas>
-   <div class="v4-box" id="v4GraphAnalysis">Record at least two observations to analyse the trend.</div>
-   <table class="v4-table"><thead><tr><th>Trial</th><th>Wavelength / colour</th><th>Deviation (°)</th></tr></thead><tbody id="v4Rows"></tbody></table>
-  </div>
-  <div class="v4-card">
-   <h3>4 · Practical reflection & report</h3>
-   <label class="v4-help">Student name<input id="v4Student" class="v4-field" placeholder="Student name"></label>
-   <label class="v4-help">Class / section<input id="v4Class" class="v4-field" placeholder="Class / section"></label>
-   <label class="v4-help">Observation and inference<textarea id="v4Inference" class="v4-field" rows="3" placeholder="Describe the pattern in your observations and explain it using the scientific principle."></textarea></label>
-   <label class="v4-help">Precautions / possible errors<textarea id="v4Precautions" class="v4-field" rows="3" placeholder="List precautions and possible sources of error."></textarea></label>
-   <label class="v4-help">Conclusion<textarea id="v4Conclusion" class="v4-field" rows="3" placeholder="Write your conclusion based on evidence."></textarea></label>
-   <button class="v4-btn primary" id="v4DownloadReport">Download practical report</button>
-   <div class="v4-feedback" id="v4ReportFeedback">Your report includes the objective, entered observations, analysis and reflection.</div>
-  </div>
-  <div class="v4-card">
-   <h3>5 · Teacher assessment rubric</h3>
-   <label class="v4-help">Teacher feedback<textarea id="v4Teacher" class="v4-field" rows="2" placeholder="Feedback and next steps"></textarea></label>
-   <div class="v4-rubric"><span>Conceptual prediction</span><b id="v4RubricConcept">0 / 20</b></div>
-   <div class="v4-rubric"><span>Fault diagnosis</span><b id="v4RubricFault">0 / 20</b></div>
-   <div class="v4-rubric"><span>Observation quality (2+ readings)</span><b id="v4RubricData">0 / 20</b></div>
-   <div class="v4-rubric"><span>Graph / trend analysis</span><b id="v4RubricGraph">0 / 20</b></div>
-   <div class="v4-rubric"><span>Inference and conclusion</span><b id="v4RubricReflect">0 / 20</b></div>
-   <div class="v4-box" id="v4Score">Assessment score: 0 / 100</div>
-   <button class="v4-btn" id="v4DownloadAssessment">Download assessment summary</button>
-  </div>
-  <div class="v4-card">
-   <h3>6 · Guided experimental procedure</h3>
-   <p class="v4-help">Follow the sequence below and use the original experiment controls above to change one variable at a time.</p>
-   <ol class="v4-help"><li>Read the objective and identify the independent and dependent variables.</li><li>Inspect the apparatus and reset the simulation to its initial state.</li><li>Change only the independent variable while keeping other conditions controlled.</li><li>Record at least three observations in the notebook.</li><li>Plot the dependent variable against the independent variable and describe the trend.</li><li>Answer the prediction and fault-finding questions, then write an evidence-based conclusion.</li></ol>
-   <div class="v4-box"><b>Experimental discipline</b><br>Use consistent units, avoid changing multiple variables at once, and distinguish measured observations from theoretical predictions.</div>
-  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#fff6dc" stop-opacity=".8"/><stop offset=".4" stop-color="#ffe9a8" stop-opacity=".25"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#8a939f"/><stop offset="1" stop-color="#47505b"/></linearGradient>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeeff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#8fcdf5" stop-opacity=".5"/></linearGradient>
+ <linearGradient id="b-card" x1="0" x2="1"><stop offset="0" stop-color="#d9d3c2"/><stop offset=".5" stop-color="#fbf8ef"/><stop offset="1" stop-color="#c4bdab"/></linearGradient>
+ <linearGradient id="b-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2a1a"/><stop offset=".17" stop-color="#ff8c00"/><stop offset=".33" stop-color="#ffe600"/><stop offset=".5" stop-color="#2fd24a"/><stop offset=".67" stop-color="#1e8bff"/><stop offset=".83" stop-color="#4b3bff"/><stop offset="1" stop-color="#9a2cff"/></linearGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<!-- angle disc of the prism table, seen at a slant -->
+<ellipse cx="380" cy="282" rx="230" ry="34" fill="#2a3039" stroke="#59626e"/>
+<ellipse cx="380" cy="278" rx="230" ry="34" fill="url(#b-steel)" opacity=".55"/>
+<path d="M170 286l-4 7M215 300l-3 7M265 309l-2 7M320 313l-1 7M380 314v7M440 313l1 7M495 309l2 7M545 300l3 7M590 286l4 7" stroke="#e8e3d2" stroke-width="1.6"/>
+<!-- lamp and collimator with slit -->
+<circle class="glowB" cx="58" cy="196" r="58" fill="url(#b-glow)"/>
+<rect x="24" y="168" width="58" height="66" rx="8" fill="#3a414b" stroke="#59626e"/><rect x="82" y="188" width="8" height="18" fill="#c9ced6"/>
+<rect x="90" y="184" width="150" height="26" rx="4" fill="url(#b-steel)"/><rect x="232" y="180" width="12" height="34" rx="2" fill="#5b636e"/>
+<rect x="150" y="210" width="10" height="64" fill="#5b636e"/>
+<!-- white beam -->
+<line class="beamW" x1="244" y1="197" x2="352" y2="197" stroke="#fffbea" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+<!-- prism on its table -->
+<ellipse cx="380" cy="252" rx="62" ry="12" fill="#5b636e"/>
+<path d="M380 120 L436 244 L324 244 Z" fill="url(#b-glass)" stroke="#d6f0ff" stroke-width="2"/>
+<path d="M380 120 L436 244" stroke="#fff" stroke-width="2.5" opacity=".55"/>
+<path d="M352 197 L404 202" stroke="#fffbea" stroke-width="5" opacity=".7"/>
+<!-- spectrum fan to the card -->
+<polygon class="fan" points="404,199 404,205 640,206 640,282" fill="url(#b-spec)" opacity=".85"/>
+<rect x="636" y="170" width="70" height="122" rx="3" fill="url(#b-card)"/>
+<rect x="640" y="206" width="9" height="76" fill="url(#b-spec)"/>
+<rect x="666" y="290" width="8" height="18" fill="#8a939f"/><rect x="650" y="300" width="40" height="8" rx="2" fill="#3a414b"/>
+<text x="140" y="150" class="tB">lamp · slit</text><text x="380" y="104" class="tB">glass prism</text><text x="672" y="158" class="tB">spectrum</text>
+<text x="716" y="214" style="fill:#ff6b5a;font:700 12px Inter,sans-serif">R</text><text x="716" y="286" style="fill:#c7a6ff;font:700 12px Inter,sans-serif">V</text>
+</svg></div>
  </div>
-</section>
+ <ol class="hsteps"><li><b>1</b>See the spectrum</li><li><b>2</b>i–δ for red &amp; violet</li><li><b>3</b>Minimum deviation &amp; graph</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
 
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Safety and set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>The lamp housing gets hot. I will switch the lamp on and off with its switch, keep my hands off the hood, and never look straight into the lamp or the slit.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I will hold the prism by its rough (ground) top and bottom faces only, so that the polished faces stay clean, and set it down gently so the glass edges do not chip.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>The slit is narrow and vertical, and the telescope reads 0° on the direct (undeviated) image of the slit, so its reading gives the angle of deviation directly.</span></label>
+    <p class="reallab"><b>In the real lab:</b> dispersion is usually shown with a ray box or a beam of sunlight through a slit and a white screen. Measuring the deviation of a single colour needs a spectrometer, which must first be focused for parallel light and levelled, and its circular scale has a vernier (least count 1′). This virtual table is already focused and levelled, its plain scale reads to 0.5°, and the inner scale of the prism table reads the angle of incidence directly.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> White light passes through the glass prism. Which colour do you expect to be bent (deviated) the most?</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">red</button><button class="opt2" type="button" data-v="b">violet</button><button class="opt2" type="button" data-v="c">all colours equally</button></div></div>
+    <div class="qq"><p><b>P2.</b> The prism is turned so that the angle of incidence increases steadily from about 45° to 75°. The angle of deviation will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">keep increasing</button><button class="opt2" type="button" data-v="b">keep decreasing</button><button class="opt2" type="button" data-v="c">first decrease, then increase</button></div></div>
+    <p class="note">You will compare these with your own observations at the end.</p>
+   </div>
+  </div>
+ </section>
+ <section class="lab" id="lab" aria-label="Prism on a spectrometer table">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="spec" role="tab"><b>Step 1 · See the spectrum</b><small>White light through the prism</small></button>
+   <button class="tab" data-mode="id" role="tab"><b>Step 2 · i–δ readings</b><small>Red and violet filters, 5 or more each</small></button>
+   <button class="tab" data-mode="min" role="tab"><b>Step 3 · Minimum deviation</b><small>Find the turning point: 3 trials per colour</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="benchbox">
+   <div class="benchscroll" id="benchScroll"><svg id="bench" viewBox="0 0 1000 600" role="img" aria-label="Top view of a prism on a spectrometer table with a lamp, slit, collimator, telescope and circular angle scale"></svg></div>
+   <span class="hint" id="hint">Drag the prism table or the telescope, or select one and use the fine-adjust buttons</span>
+  </div>
+  <div class="row2">
+   <div class="panel">
+    <h4><span>Through the telescope</span><span id="prismTag">Prism P-?</span></h4>
+    <svg id="eye" viewBox="-130 -130 260 260" aria-label="View through the telescope eyepiece with a cross-wire"></svg>
+    <div class="scrcap" id="eyecap">Swing the telescope until the cross-wire sits on the <b>centre</b> of the slit image.</div>
+   </div>
+   <div class="panel">
+    <h4><span>Scale under the selected index (zoomed)</span><span id="readout" class="mono"></span></h4>
+    <svg id="mag" viewBox="0 0 640 120" aria-label="Zoomed angle scale"></svg>
+    <div class="sel" id="sel"></div>
+    <div class="nudge"><button type="button" data-d="-1">−1°</button><button type="button" data-d="-0.1">−0.1°</button><button type="button" data-d="0.1">+0.1°</button><button type="button" data-d="1">+1°</button></div>
+    <div class="sel" id="filt"></div>
+    <div class="tools">
+     <label class="sw"><input type="checkbox" id="labels"> Show readings (helper)</label>
+     <label class="sw"><input type="checkbox" id="inv"> Investigate: add a second, inverted prism</label>
+     <span style="flex:1"></span>
+     <button class="btn ghost" id="newPrism" type="button">↺ New prism</button>
+    </div>
+    <div id="idBox" class="rough" hidden>
+     <button class="btn gold" id="recBtn" type="button">＋ Record this observation</button>
+     <span class="note" style="color:#93a6bf">Then type ∠i and ∠δ into Table 1 below.</span>
+    </div>
+    <div id="minBox" class="rough" hidden>
+     <button class="btn gold" id="trialBtn" type="button">＋ Record this trial</button>
+     <span class="note" style="color:#93a6bf">Then type ∠δ<sub>m</sub> into Table 2 below.</span>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">red 0 · violet 0</span></h2>
+  <p class="lead">Angle of the prism A = 60°. Least count of the circular scale = 0.5°. The telescope reads 0° on the direct image, so its reading is the angle of deviation δ. ∠e is worked out from δ = i + e − A.</p>
+  <h3>Table 1 · Angle of incidence and angle of deviation</h3>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>S. No.</th><th>Filter (colour)</th><th>Angle of incidence<br>∠i (°)</th><th>Angle of deviation<br>∠δ (°)</th><th>Angle of emergence<br>∠e = δ + A − i (°)</th><th></th></tr></thead>
+   <tbody id="tb"><tr><td colspan="6" class="note" style="padding:16px">No observations yet. Go to Step 2, put in a filter, centre the cross-wire on the slit image and press “Record this observation”.</td></tr></tbody>
+  </table></div>
+  <h3>Table 2 · Angle of minimum deviation (turning-point method)</h3>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Trial</th><th>Filter (colour)</th><th>Telescope reading at the turning point<br>∠δ<sub>m</sub> (°)</th><th></th></tr></thead>
+   <tbody id="tb2"><tr><td colspan="4" class="note" style="padding:16px">No trials yet. Go to Step 3.</td></tr></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my tables</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graph</h2>
+  <p class="lead">It appears after 5 correct readings for each colour in Table 1. Both axes use a false origin, as you would on graph paper.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="760" height="570"></canvas><figcaption><b>i–δ curves.</b> ● red light, ▲ violet light. Each curve falls, reaches a lowest point (the angle of minimum deviation δ<sub>m</sub>) and rises again. The violet curve lies above the red one. The smooth curve through each set of points is the prism relation (A = 60°) fitted to your own readings, with one refractive index per colour; δ<sub>m</sub> is read at its lowest point.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small><span class="nt">δ<sub>m</sub></span> (red) from the graph</small><b id="rGr">—</b></div>
+   <div class="rbox"><small><span class="nt">δ<sub>m</sub></span> (violet) from the graph</small><b id="rGv">—</b></div>
+   <div class="rbox"><small><span class="nt">δ<sub>m</sub></span> (red) from Table 2</small><b id="rUr">—</b></div>
+   <div class="rbox"><small><span class="nt">δ<sub>m</sub></span> (violet) from Table 2</small><b id="rUv">—</b></div>
+   <div class="rbox"><small>Refractive index for red, <span class="nt">n<sub>r</sub></span></small><b id="rNr">—</b></div>
+   <div class="rbox"><small>Refractive index for violet, <span class="nt">n<sub>v</sub></span></small><b id="rNv">—</b></div>
+   <div class="rbox"><small>Angular dispersion <span class="nt">δ<sub>m,v</sub> − δ<sub>m,r</sub></span> <span class="nt">(Enrichment – not assessed)</span></small><b id="rAD">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual values for this prism</small><b id="rTrue" style="font-size:1rem">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual refractive indices</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">n = sin((A + δ<sub>m</sub>)/2) / sin(A/2), with δ<sub>m</sub> from Table 2. Least count of the scale = 0.5°. The uncertainty in δ<sub>m</sub> is half the spread of your trials (never less than the least count); the uncertainty in n follows from it. A good result is one where the actual value lies inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your readings show. These questions use <b>your</b> tables.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>(a) To observe the dispersion of white light by a glass prism and note the order of colours in the spectrum. (b) To find the angle of minimum deviation of the prism for red light and for violet light from i–δ graphs, and hence the refractive index of the glass for each colour.</p>
+    <h3>Apparatus</h3>
+    <p>A lamp giving white light, a narrow adjustable slit, red and violet colour filters, an equilateral glass prism (A = 60°), a prism table with a circular angle scale, a telescope with a cross-wire on a swinging arm (a simple spectrometer), and a white card for viewing the spectrum.</p>
+    <h3>Theory</h3>
+    <p>White light is a mixture of colours with wavelengths from about 400 nm (violet) to about 700 nm (red). The refractive index of glass is not the same for all colours: it is larger for shorter wavelengths. Since v = c/n, violet light travels more slowly in glass than red light and is bent more at each face. The colours therefore leave the prism in slightly different directions and spread into a <b>spectrum</b>: violet, indigo, blue, green, yellow, orange, red (VIBGYOR), with violet nearest the base of the prism. This splitting is called <b>dispersion</b>.</p>
+    <p class="eq">r₁ + r₂ = A &nbsp;·&nbsp; δ = i + e − A</p>
+    <p>As ∠i increases, δ first decreases, becomes least (δ<sub>m</sub>) and then increases. At minimum deviation i = e, r₁ = r₂ = A/2 and the ray inside the prism is parallel to the base, which gives the prism formula:</p>
+    <p class="eq">n = sin((A + δ<sub>m</sub>)/2) / sin(A/2)</p>
+    <p>Because n<sub>v</sub> &gt; n<sub>r</sub>, δ<sub>m</sub> for violet is larger than for red. The difference δ<sub>m,v</sub> − δ<sub>m,r</sub> is called the angular dispersion of the prism <i>(Enrichment – not assessed: the 2026–27 Class 12 syllabus covers refraction through a prism, not angular dispersion)</i>.</p>
+    <p>If a second identical prism is placed upside down after the first, it deviates each colour by the same amount in the opposite direction. The colours come out parallel again and overlap to give white light. Newton used this to show that the prism does not make the colours: white light already contains them.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Switch on the lamp and make the slit narrow and vertical. With no prism on the table, check that the telescope reads 0° on the direct image of the slit.</li>
+     <li>Place the prism at the centre of the table with face AB towards the slit. The inner scale of the table now reads the angle of incidence on face AB.</li>
+     <li><b>Spectrum:</b> with white light, swing the telescope to find the band of colours. Note the order of colours and which colour is deviated the most.</li>
+     <li><b>i–δ readings:</b> put in the red filter. Set ∠i (start at about 50°) and swing the telescope until the cross-wire is on the centre of the red slit image. Read ∠i and ∠δ.</li>
+     <li>Without turning the prism, change to the violet filter, centre the cross-wire on the violet image and read ∠δ again.</li>
+     <li>Repeat for ∠i from about 45° to 75°, so that you have at least 5 readings for each colour, some on each side of the lowest point.</li>
+     <li>Plot ∠δ against ∠i for both colours on the same axes and read δ<sub>m</sub> for each from the lowest point of its curve.</li>
+     <li><b>Turning-point method:</b> with one filter in place, watch the image while you turn the prism table slowly. The image moves towards the direct position, stops, and then turns back. At the turning point, set the cross-wire on the image and read δ<sub>m</sub>. Turn the table away and repeat: 3 trials for each colour.</li>
+     <li>Calculate n<sub>r</sub> and n<sub>v</sub> from the prism formula.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Hold the prism by its ground faces; keep the polished refracting faces clean.</li>
+     <li>Keep the slit narrow and vertical so that the slit image is sharp and thin.</li>
+     <li>Set the cross-wire on the centre of the slit image, not on one edge.</li>
+     <li>Turn the prism table slowly near the turning point.</li>
+     <li>Read the scale with your eye directly in front of the index to avoid parallax.</li>
+     <li>Do not touch the hot lamp housing and never look straight into the lamp.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li>The slit image has a width (the slit is not infinitely narrow and each filter lets through a small band of wavelengths), so its centre has to be judged.</li>
+     <li>The scale can be read only to its least count of 0.5°.</li>
+     <li>The angle of the prism may not be exactly 60°.</li>
+     <li>The telescope may not read exactly 0° on the direct image (zero error).</li>
+     <li>Near the turning point the image hardly moves, so the exact position of minimum deviation is hard to judge.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about this experiment. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../notes/class-10/science/the-human-eye-and-the-colourful-world.html">📘 Notes: The Human Eye and the Colourful World (Class 10)</a></li>
+   <li><a href="../../notes/class-12/physics/ray-optics-and-optical-instruments.html">📘 Notes: Ray optics (Class 12)</a></li>
+   <li><a href="../../chapters/ray-optics-12.html">📝 Quiz: Ray optics MCQs</a></li>
+   <li><a href="../../virtual-labs/physics/19-refraction-through-a-prism.html">🔬 Lab: Refraction through a prism (i–δ curve)</a></li>
+   <li><a href="../../cbse-class-10-science-mock-tests.html">📄 Class 10 Science mock tests</a></li>
+   <li><a href="../../cbse-class-12-physics-mock-papers.html">📄 Class 12 Physics mock papers</a></li>
+  </ul>
+ </section>
 </main>
-<div class="ad-slot ad-bottom"><div class="ad-copy"><strong>Bottom banner placement</strong>Reserved advertising space · responsive banner</div></div><footer>CBSEMOCK Physics Studio · Interactive educational model. Refer to a supervised physical practical for real measurements.</footer>
-<script>
-const cfg={"id": 20, "title": "Dispersion of White Light", "chapter": "Optics", "kind": "prism", "description": "Explore the separation of white light into its constituent colours.", "formula": "Different wavelengths have different refractive indices", "params": [{"key": "index", "label": "Mean refractive index", "min": 1.3, "max": 1.8, "value": 1.5, "unit": "n"}, {"key": "angle", "label": "Prism angle", "min": 20, "max": 70, "value": 45, "unit": "°"}], "challenge": "Which colour generally deviates most in a glass prism?"};const $=id=>document.getElementById(id);let active=true,rows=[];
-const inputs=cfg.params.map(p=>$(p.key)).filter(Boolean);
-function values(){return inputs.map(i=>({label:i.previousElementSibling.querySelector('span').textContent,value:+i.value,unit:i.dataset.unit}))}
-function calc(v){let nums=v.map(x=>x.value),kind=cfg.kind.toLowerCase();let result;
-if(kind.includes('circuit')||kind.includes('electric')||kind.includes('magnet')){let V=nums[0]||0,R=nums[1]||1;result=active?V/Math.max(R,.01):0;return {value:result.toFixed(3)+' A',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-if(kind.includes('thermal')||kind.includes('heat')){result=nums.reduce((a,b)=>a*b,1);return {value:result.toFixed(2)+' (model units)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-result=nums.reduce((a,b)=>a+b,0)/(nums.length||1);return {value:result.toFixed(2)+' (model index)',summary:nums.map(n=>n.toFixed(1)).join(' · '),raw:result}}
-function draw(raw){let svg=$('graph'),s='<rect width="320" height="190" fill="#0c1725"/>';for(let n=0;n<5;n++){let y=18+n*35;s+=`<path d="M34 ${y}H306" stroke="#294158"/>`}let pts=[];for(let n=0;n<=10;n++){let y=155-Math.min(120,Math.abs(raw)*n/(10||1)*8);pts.push((35+n*26)+','+y)}s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#54d9a0" stroke-width="3"/>`;svg.innerHTML=s}
-function update(){let v=values(),r=calc(v);$('liveA').textContent=r.value;$('liveB').textContent=r.summary||'No controls';$('insight').innerHTML='<b>Observation:</b> '+(active?'The model response is updating as you adjust the controls.':'Activity paused. Switch it on to continue.');$('status').textContent=active?'● ACTIVE':'○ PAUSED';draw(r.raw)}
-inputs.forEach(i=>i.addEventListener('input',()=>{$(i.id+'Val').textContent=i.value+' '+i.dataset.unit;update()}));
-$('power').onclick=()=>{active=!active;$('power').classList.toggle('on',active);update()};$('reset').onclick=()=>{inputs.forEach(i=>{let p=cfg.params.find(x=>x.key===i.id);i.value=p.value;$(i.id+'Val').textContent=p.value+' '+p.unit});active=true;$('power').classList.add('on');update()};
-$('record').onclick=()=>{let v=values(),r=calc(v);rows.push({v,r});$('count').textContent=rows.length+' readings recorded';$('records').innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x.v.map(a=>a.label+': '+a.value+' '+a.unit).join('; ')}</td><td>${x.r.value}</td></tr>`).join('')};
-$('showChallenge').onclick=()=>$('challengeOut').textContent=cfg.challenge;
-$('showHint').onclick=()=>$('hintText').style.display=$('hintText').style.display==='block'?'none':'block';
-const checks=[...document.querySelectorAll('.stage-check')];function progress(){let n=checks.filter(c=>c.checked).length;$('progressText').textContent=n+' / 5 completed';$('progressFill').style.width=n*20+'%';checks.forEach(c=>c.closest('label').classList.toggle('done',c.checked))}checks.forEach(c=>c.onchange=progress);$('resetStages').onclick=()=>{checks.forEach(c=>c.checked=false);progress()};
-let chosen=null,matched=new Set();document.querySelectorAll('.match-item').forEach(i=>{i.ondragstart=()=>chosen=i;i.onclick=()=>{chosen=i;i.classList.add('selected')}});document.querySelectorAll('.match-target').forEach(t=>{t.ondragover=e=>e.preventDefault();t.ondrop=e=>{e.preventDefault();match(t)};t.onclick=()=>match(t)});function match(t){if(!chosen)return;if(chosen.dataset.match===t.dataset.target){matched.add(t.dataset.target);t.classList.add('correct');t.textContent='✓ '+t.textContent;chosen.style.opacity='.35';chosen.draggable=false;$('matchFeedback').textContent=matched.size+' / 3 matched'}else $('matchFeedback').textContent='Try another match.';chosen=null}
-document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{let ok=b.dataset.q==='right';$('quizFeedback').textContent=ok?'Correct. Changing one variable at a time helps isolate cause and effect.':'Try again. Think about a fair test.';if(ok){checks[4].checked=true;progress()}});
-$('downloadNotebook').onclick=()=>{let text='CBSEMOCK PHYSICS PRACTICAL RECORD\n'+cfg.title+'\nAim: '+cfg.description+'\nPrinciple: '+cfg.formula+'\n\nOBSERVATIONS\n'+rows.map((x,i)=>'Trial '+(i+1)+': '+x.v.map(a=>a.label+'='+a.value+a.unit).join(', ')+'; response='+x.r.value).join('\n')+'\n\nStudent notes\n'+$('labNotes').value;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download='Physics_Practical_20.txt';a.click();URL.revokeObjectURL(u)};
-update();
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../about.html">About Us</a> · <a href="../../privacy.html">Privacy Policy</a> · <a href="../../contact.html">Contact</a></footer>
 
-// Physics V4 experiment-specific assessment and practical notebook.
-(()=>{
- const $=id=>document.getElementById(id);
- const correct=1, faultCorrect=0;
- let selected=null,predictionDone=false,faultDone=false,readings=[],graphReviewed=false,reflectionDone=false;
- $('v4Options').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.choice);$('v4Options').querySelectorAll('button').forEach(x=>x.style.outline=x===b?'2px solid #42d5e8':'none');$('v4QuizFeedback').textContent='Prediction selected. Submit it to check your understanding.'});
- function updateScore(){
-  const a=predictionDone?20:0,b=faultDone?20:0,c=readings.length>=3?20:readings.length>=2?12:readings.length?5:0,d=graphReviewed&&readings.length>=2?20:0,e=reflectionDone?20:0,total=a+b+c+d+e;
-  $('v4RubricConcept').textContent=a+' / 20';$('v4RubricFault').textContent=b+' / 20';$('v4RubricData').textContent=c+' / 20';$('v4RubricGraph').textContent=d+' / 20';$('v4RubricReflect').textContent=e+' / 20';$('v4Score').textContent='Assessment score: '+total+' / 100';
- }
- $('v4SubmitPrediction').onclick=()=>{if(selected===null){$('v4QuizFeedback').textContent='Select an answer first.';return}if(selected===correct){predictionDone=true;$('v4QuizFeedback').textContent="Correct. Different wavelengths experience different refractive indices, separating white light into a spectrum.";}else $('v4QuizFeedback').textContent='Not quite. Revisit the scientific principle and try again.';updateScore()};
- $('v4CheckFault').onclick=()=>{let v=$('v4FaultChoice').value;if(v===''){$('v4FaultFeedback').textContent='Select a diagnosis first.';return}if(Number(v)===faultCorrect){faultDone=true;$('v4FaultFeedback').textContent="Correct diagnosis. Different wavelengths experience different refractive indices, separating white light into a spectrum.";}else $('v4FaultFeedback').textContent='That is not the most likely cause. Recheck the experimental conditions.';updateScore()};
- function draw(){
-  const c=$('v4Graph'),ctx=c.getContext('2d'),w=c.width,h=c.height,L=52,R=18,T=18,B=42,pw=w-L-R,ph=h-T-B;
-  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#29485f';ctx.lineWidth=1;
-  for(let i=0;i<=5;i++){let x=L+pw*i/5,y=T+ph*i/5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke()}
-  ctx.fillStyle='#c8dbea';ctx.font='12px sans-serif';ctx.fillText('Wavelength / colour',w/2-40,h-10);ctx.save();ctx.translate(14,h/2+25);ctx.rotate(-Math.PI/2);ctx.fillText('Deviation (°)',0,0);ctx.restore();
-  if(readings.length){let xmin=Math.min(0,...readings.map(p=>p.x)),xmax=Math.max(...readings.map(p=>p.x)),ymin=Math.min(0,...readings.map(p=>p.y)),ymax=Math.max(...readings.map(p=>p.y));if(xmax===xmin)xmax=xmin+1;if(ymax===ymin)ymax=ymin+1;
-   ctx.fillStyle='#45d9df';readings.forEach(p=>{let x=L+(p.x-xmin)/(xmax-xmin)*pw,y=T+ph-(p.y-ymin)/(ymax-ymin)*ph;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()});
-   $('v4GraphAnalysis').textContent=readings.length>=2?'Recorded '+readings.length+' observations. Compare the plotted trend with the expected relationship: Different wavelengths experience different refractive indices, separating white light into a spectrum.':'Add at least one more observation to compare the trend.';
-  }else $('v4GraphAnalysis').textContent='Record at least two observations to analyse the trend.';
-  $('v4Rows').innerHTML=readings.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+p.x+'</td><td>'+p.y+'</td></tr>').join('');updateScore();
- }
- $('v4AddReading').onclick=()=>{let x=Number($('v4X').value),y=Number($('v4Y').value);if($('v4X').value===''||$('v4Y').value===''||!Number.isFinite(x)||!Number.isFinite(y)){$('v4GraphAnalysis').textContent='Enter valid numeric values for both variables.';return}readings.push({x,y});$('v4X').value='';$('v4Y').value='';graphReviewed=false;draw()};
- $('v4ClearReadings').onclick=()=>{readings=[];graphReviewed=false;draw()};
- $('v4Graph').addEventListener('click',()=>{if(readings.length>=2){graphReviewed=true;updateScore();$('v4GraphAnalysis').textContent+=' Graph reviewed — describe this pattern in your inference.'}});
- function val(id){return $(id).value||''}
- function reportText(){
-  let rows=readings.length?readings.map((p,i)=>(i+1)+'\t'+p.x+'\t'+p.y).join('\n'):'No readings recorded.';
-  let controls=[...document.querySelectorAll('input[type=range]')].map(x=>x.id+': '+x.value+(x.dataset.unit||'')).join('\n');
-  return `CBSEMOCK PHYSICS VIRTUAL LAB — Dispersion of White Light\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n\nOBJECTIVE\nExplore dispersion of white light into its constituent colours.\n\nSCIENTIFIC PRINCIPLE\nDifferent wavelengths experience different refractive indices, separating white light into a spectrum.\n\nEXPERIMENT CONTROLS AT REPORT TIME\n${controls||'See simulation controls.'}\n\nOBSERVATIONS\nTrial\tWavelength / colour\tDeviation (°)\n${rows}\n\nANALYSIS / INFERENCE\n${val('v4Inference')}\n\nPRECAUTIONS / ERRORS\n${val('v4Precautions')}\n\nCONCLUSION\n${val('v4Conclusion')}\n\nASSESSMENT\n${$('v4Score').textContent}\nPrediction: ${predictionDone?'Correct':'Not completed'}\nFault diagnosis: ${faultDone?'Correct':'Not completed'}\nTeacher feedback: ${val('v4Teacher')}\n`;
- }
- function download(name,txt){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- $('v4DownloadReport').onclick=()=>{reflectionDone=!!(val('v4Inference').trim()&&val('v4Conclusion').trim());updateScore();download('CBSEMOCK_20-dispersion-of-white-light_Practical_Report.txt',reportText());$('v4ReportFeedback').textContent='Practical report downloaded.'};
- $('v4DownloadAssessment').onclick=()=>download('CBSEMOCK_20-dispersion-of-white-light_Teacher_Assessment.txt',`Dispersion of White Light\nStudent: ${val('v4Student')}\nClass: ${val('v4Class')}\n${$('v4Score').textContent}\n${$('v4RubricConcept').textContent} Concept\n${$('v4RubricFault').textContent} Fault diagnosis\n${$('v4RubricData').textContent} Data\n${$('v4RubricGraph').textContent} Graph\n${$('v4RubricReflect').textContent} Reflection\nTeacher feedback: ${val('v4Teacher')}`);
- draw();
-})();
+<div id="record"></div>
 
-</script>
-<!-- Vendor: Bottom Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-bottom" style="width:100%;max-width:728px;"></div></div>
-
-<script src="../../ads.js"></script>
-<script src="../../portal-shell.js"></script>
-<!-- Google AdSense Auto Ads -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-2810600896966939"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<!-- end AdSense -->
-<!-- Share FABs -->
-<div class="share-fab-wrap">
-  <a class="share-fab wa" id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.5-1.75A13.94 13.94 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5a11.44 11.44 0 01-5.84-1.6l-.42-.25-4.45 1.04 1.06-4.33-.28-.45A11.46 11.46 0 014.5 16C4.5 9.6 9.6 4.5 16 4.5S27.5 9.6 27.5 16 22.4 27.5 16 27.5zm6.3-8.56c-.34-.17-2.02-1-2.33-1.11-.32-.11-.55-.17-.78.17-.23.34-.89 1.11-1.09 1.34-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.01-1.9-2.35-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.78-1.88-1.07-2.57-.28-.67-.57-.58-.78-.59h-.67c-.23 0-.6.09-.91.43-.32.34-1.2 1.17-1.2 2.86s1.23 3.32 1.4 3.55c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.31-1.62.28-.8.28-1.48.2-1.62-.09-.14-.32-.23-.66-.4z"/></svg>
-    <span class="fab-tooltip">Share on WhatsApp</span>
-  </a>
-  <a class="share-fab fb" id="shareFb" href="#" target="_blank" rel="noopener" aria-label="Share on Facebook">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M29 16C29 8.82 23.18 3 16 3S3 8.82 3 16c0 6.49 4.75 11.87 10.97 12.84V19.7H10.4V16h3.57v-3.1c0-3.52 2.1-5.47 5.31-5.47 1.54 0 3.14.28 3.14.28v3.46h-1.77c-1.74 0-2.28 1.08-2.28 2.19V16h3.89l-.62 3.7h-3.27v9.14C24.25 27.87 29 22.49 29 16z"/></svg>
-    <span class="fab-tooltip">Share on Facebook</span>
-  </a>
-</div>
 <script>
 (function(){
-  var url = encodeURIComponent(window.location.href);
-  var title = encodeURIComponent(document.title);
-  var wa = document.getElementById('shareWa');
-  var fb = document.getElementById('shareFb');
-  if(wa) wa.href = 'https://wa.me/?text=' + title + '%20' + url;
-  if(fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+'use strict';
+/* ───────── physics + state ───────── */
+var NS='http://www.w3.org/2000/svg',RAD=Math.PI/180;
+var APR=60;                 // angle of the prism (deg)
+var LR=0.650,LV=0.420;      // filter centre wavelengths (µm)
+var READ_TOL=0.3;           // allowed scale-reading error (deg); least count 0.5°
+var ALIGN=0.2;              // cross-wire within this of the image centre (deg)
+var TURN=0.1;               // δ within this of δm counts as "at the turning point" (deg)
+var LC=0.5;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function r1(x){return Math.round(x*10)/10}
+var S={B:null,C:null,no:0,mode:'spec',sel:'tel',i:50,arm:40,filt:'w',labels:false,rows:[],trials:[],revealed:false,
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false,tried:false}};
+try{var sv=JSON.parse(localStorage.getItem('cbse-lab-dispersion-l2')||'null');if(sv&&sv.B){S.B=sv.B;S.C=sv.C;S.no=sv.no;S.rows=sv.rows||[];S.trials=sv.trials||[];if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];S.l2.inv=false}}catch(e){}
+if(!S.B)newPrism(true);
+function save(){try{localStorage.setItem('cbse-lab-dispersion-l2',JSON.stringify({B:S.B,C:S.C,no:S.no,rows:S.rows,trials:S.trials,l2:S.l2}))}catch(e){}}
+function newPrism(silent){S.B=Math.round(rnd(1.580,1.620)*10000)/10000;S.C=Math.round(rnd(0.0085,0.0115)*100000)/100000;S.no=Math.floor(rnd(101,999));
+ S.rows=[];S.trials=[];S.revealed=false;if(S.l2){S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=false}save();
+ if(!silent){renderTables();say('A new prism of a different glass is on the table. Its refractive indices are unknown: start again.','ok')}}
+function nOf(l){return S.B+S.C/(l*l)}                 // refractive index of this glass at wavelength l (µm)
+function devA(i,n){var r1_=Math.asin(Math.sin(i*RAD)/n),s=n*Math.sin(APR*RAD-r1_);if(s>=1)return null;return i+Math.asin(s)/RAD-APR}
+function dmin(n){return 2*Math.asin(n*Math.sin(APR/2*RAD))/RAD-APR}
+function nFrom(dm){return Math.sin((APR+dm)/2*RAD)/Math.sin(APR/2*RAD)}
+function iAtMin(n){return (dmin(n)+APR)/2}
+var LAM={r:LR,v:LV},CNAME={r:'Red',v:'Violet'};
+
+/* ───────── 2-D ray trace through the prism(s) ───────── */
+var OX=430,OY=250,SIDE=84;
+function rot(p,a){var c=Math.cos(a*RAD),s=Math.sin(a*RAD);return [p[0]*c-p[1]*s,p[0]*s+p[1]*c]}
+function prisms(){var h=SIDE/Math.sqrt(3),psi=S.i-30;
+ var P=[[0,-h],[-SIDE/2,h/2],[SIDE/2,h/2]].map(function(p){var q=rot(p,psi);return [OX+q[0],OY+q[1]]});   // A, B, C
+ var out=[P];
+ if(S.l2.inv){var C_=P[2],A_=P[0],mx=(C_[0]+A_[0])/2,my=(C_[1]+A_[1])/2,dx=A_[0]-C_[0],dy=A_[1]-C_[1],L=Math.hypot(dx,dy),nx=dy/L,ny=-dx/L;
+  // outward normal of face CA (pointing away from B)
+  if((P[1][0]-mx)*nx+(P[1][1]-my)*ny>0){nx=-nx;ny=-ny}
+  var M=[mx+nx*3,my+ny*3];out.push(P.map(function(p){return [2*M[0]-p[0],2*M[1]-p[1]]}))}
+ return out}
+function entryPoint(P,f){var A_=P[0],B_=P[1];f=f==null?0.62:f;return [B_[0]+f*(A_[0]-B_[0]),B_[1]+f*(A_[1]-B_[1])]}
+function hit(o,d,p,q){var ex=q[0]-p[0],ey=q[1]-p[1],den=d[0]*ey-d[1]*ex;if(Math.abs(den)<1e-12)return null;
+ var t=((p[0]-o[0])*ey-(p[1]-o[1])*ex)/den,u=((p[0]-o[0])*d[1]-(p[1]-o[1])*d[0])/den;if(t>1e-6&&u>=0&&u<=1)return t;return null}
+function trace(lam,fr){var n=nOf(lam),polys=prisms(),P=entryPoint(polys[0],fr),o=[OX-100,P[1]],d=[1,0],pts=[o.slice()],ev=[],inside=-1,last=null;
+ for(var step=0;step<10;step++){var best=null;
+  polys.forEach(function(poly,k){if(inside>=0&&k!==inside)return;for(var f=0;f<3;f++){if(inside===k&&last&&last.k===k&&last.f===f)continue;var t=hit(o,d,poly[f],poly[(f+1)%3]);if(t!==null&&(!best||t<best.t))best={t:t,k:k,f:f}}});
+  if(!best)break;
+  var p=[o[0]+d[0]*best.t,o[1]+d[1]*best.t],a=polys[best.k][best.f],b=polys[best.k][(best.f+1)%3],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey),nn=[ey/L,-ex/L];
+  if(nn[0]*d[0]+nn[1]*d[1]>0)nn=[-nn[0],-nn[1]];
+  var n1=inside<0?1:n,n2=inside<0?n:1,eta=n1/n2,ci=-(nn[0]*d[0]+nn[1]*d[1]),kk=1-eta*eta*(1-ci*ci);
+  pts.push(p);
+  if(kk<0){d=[d[0]+2*ci*nn[0],d[1]+2*ci*nn[1]];ev.push({k:best.k,f:best.f,t:'tir'})}
+  else{var c2=Math.sqrt(kk);d=[eta*d[0]+(eta*ci-c2)*nn[0],eta*d[1]+(eta*ci-c2)*nn[1]];ev.push({k:best.k,f:best.f,t:inside<0?'in':'out'});inside=inside<0?best.k:-1}
+  var dl=Math.hypot(d[0],d[1]);d=[d[0]/dl,d[1]/dl];o=p;last={k:best.k,f:best.f};
+  if(inside<0&&ev.length&&ev[ev.length-1].t==='out'&&best.k===polys.length-1)break}
+ var dev=Math.atan2(d[1],d[0])/RAD;
+ var simple=ev.length===2&&ev[0].k===0&&ev[0].f===0&&ev[1].k===0&&ev[1].f===2&&ev[1].t==='out';
+ return {pts:pts,end:o,d:d,dev:dev,ok:inside<0&&ev.length>=2&&ev[ev.length-1].t==='out',simple:simple}}
+function devNow(lam){var t=trace(lam);return t.ok?t.dev:null}
+// The collimated beam is broad and fills face AB; all its rays leave parallel. For the drawing, pick the ray of the beam
+// whose emergent path runs along the line through the table centre, i.e. the telescope axis when the telescope is on it.
+function aimF(lam){function off(f){var t=trace(lam,f);return t.ok?(OX-t.end[0])*t.d[1]-(OY-t.end[1])*t.d[0]:null}
+ var a=off(0.3),b=off(0.8);if(a===null||b===null||Math.abs(b-a)<1e-9)return 0.62;var f=0.3-a*(0.5)/(b-a);
+ f=Math.min(0.94,Math.max(0.06,f));var P=entryPoint(prisms()[0],f);if(Math.abs(P[1]-OY)>26)return 0.62;var t=trace(lam,f);return t.ok?f:0.62}
+
+/* ───────── colour of a wavelength ───────── */
+function wl(nm){var r=0,g=0,b=0;
+ if(nm<440){r=-(nm-440)/40;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=-(nm-510)/20}else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=-(nm-645)/65}else{r=1}
+ var f=nm<420?0.35+0.65*(nm-380)/40:nm>680?0.35+0.65*(730-nm)/50:1;
+ function c(x){return Math.round(255*Math.pow(Math.max(0,x)*f,0.8))}
+ return 'rgb('+c(r)+','+c(g)+','+c(b)+')'}
+
+/* ───────── bench drawing ───────── */
+var bench=document.getElementById('bench');
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function defs(svg,html){var d=el('defs',{},svg);d.innerHTML=html;return d}
+function pol(r,deg){return [OX+r*Math.cos(deg*RAD),OY+r*Math.sin(deg*RAD)]}
+defs(bench,
+ '<linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f18"/><stop offset="1" stop-color="#121822"/></linearGradient>'+
+ '<radialGradient id="disc" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a414b"/><stop offset=".85" stop-color="#2b3139"/><stop offset="1" stop-color="#1c2027"/></radialGradient>'+
+ '<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dee5"/><stop offset=".35" stop-color="#a7afba"/><stop offset=".55" stop-color="#7c8592"/><stop offset="1" stop-color="#4a525d"/></linearGradient>'+
+ '<radialGradient id="tbl" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#c9ced6"/><stop offset="1" stop-color="#6b737e"/></radialGradient>'+
+ '<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeeff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".18"/><stop offset="1" stop-color="#8fcdf5" stop-opacity=".45"/></linearGradient>'+
+ '<radialGradient id="glow"><stop offset="0" stop-color="#fff6dc" stop-opacity=".7"/><stop offset=".4" stop-color="#ffe9a8" stop-opacity=".2"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>'+
+ '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>');
+el('rect',{x:0,y:0,width:1000,height:600,fill:'url(#room)'},bench);
+// spectrometer base disc with the circular deviation scale (0° = direct beam, increasing clockwise)
+el('circle',{cx:OX,cy:OY,r:236,fill:'url(#disc)',stroke:'#59626e','stroke-width':1.5},bench);
+el('circle',{cx:OX,cy:OY,r:233,fill:'none',stroke:'#e9e3cf','stroke-width':1,opacity:.5},bench);
+(function(){var p='',lab=el('g',{'font-family':'Inter','font-size':13,'font-weight':700,fill:'#e9e3cf','text-anchor':'middle'},bench);
+ for(var k=-40;k<=200;k++){var a=k/2,len=k%20===0?20:k%10===0?15:k%2===0?10:6,q1=pol(232,a),q2=pol(232-len,a);p+='M'+q1[0].toFixed(1)+' '+q1[1].toFixed(1)+'L'+q2[0].toFixed(1)+' '+q2[1].toFixed(1);
+  if(k%20===0){var q=pol(250,a),t=el('text',{x:q[0].toFixed(1),y:(q[1]+5).toFixed(1)},lab);t.textContent=a+'°'}}
+ el('path',{d:p,stroke:'#e9e3cf','stroke-width':.8},bench);
+ var t2=el('text',{x:OX+150,y:OY-196,'font-family':'Inter','font-size':12,fill:'#8ea2bd','text-anchor':'middle'},bench);t2.textContent='DEVIATION SCALE (°)';})();
+// collimator: lamp, slit, tube
+var gCol=el('g',{},bench);
+gCol.innerHTML='<circle cx="44" cy="'+OY+'" r="52" fill="url(#glow)"/><rect x="14" y="'+(OY-34)+'" width="58" height="68" rx="8" fill="#3a414b" stroke="#59626e"/>'+
+ '<rect x="72" y="'+(OY-10)+'" width="8" height="20" fill="#c9ced6"/><rect x="80" y="'+(OY-34)+'" width="8" height="68" rx="2" fill="#5b636e"/><rect x="83" y="'+(OY-12)+'" width="2" height="24" fill="#fff8e0"/>'+
+ '<rect x="88" y="'+(OY-30)+'" width="'+(OX-100-88)+'" height="60" rx="5" fill="url(#steel)" opacity=".9"/><rect x="'+(OX-108)+'" y="'+(OY-34)+'" width="8" height="68" rx="2" fill="#5b636e"/>'+
+ '<text x="44" y="'+(OY+56)+'" fill="#8ea2bd" font-size="12" font-family="Inter" text-anchor="middle">lamp</text><text x="84" y="'+(OY-44)+'" fill="#8ea2bd" font-size="12" font-family="Inter" text-anchor="middle">slit</text>'+
+ '<text x="'+((88+OX-100)/2)+'" y="'+(OY+48)+'" fill="#8ea2bd" font-size="12" font-family="Inter" text-anchor="middle">collimator</text>';
+// prism table (rotates) with its inner scale for ∠i
+var gScaleI=el('g',{},bench);
+(function(){var p='',lab=el('g',{'font-family':'Inter','font-size':11,'font-weight':700,fill:'#e9e3cf','text-anchor':'middle'},gScaleI);
+ el('path',{d:(function(){var a=pol(96,198),b=pol(96,262);return 'M'+a[0]+' '+a[1]+' A96 96 0 0 1 '+b[0]+' '+b[1]})(),stroke:'#4a525d','stroke-width':18,fill:'none'},gScaleI);
+ for(var k=60;k<=180;k++){var a=200+(k/2-30),len=k%20===0?12:k%2===0?8:5,q1=pol(105,a),q2=pol(105-len,a);p+='M'+q1[0].toFixed(1)+' '+q1[1].toFixed(1)+'L'+q2[0].toFixed(1)+' '+q2[1].toFixed(1);
+  if(k%20===0){var q=pol(116,a),t=el('text',{x:q[0].toFixed(1),y:(q[1]+4).toFixed(1)},lab);t.textContent=k/2}}
+ el('path',{d:p,stroke:'#e9e3cf','stroke-width':.8},gScaleI);
+ var q=pol(150,246),t=el('text',{x:q[0],y:q[1],'font-family':'Inter','font-size':12,fill:'#8ea2bd','text-anchor':'middle'},gScaleI);t.textContent='∠i scale';})();
+var gTable=el('g',{class:'up','data-id':'table',tabindex:0,role:'slider','aria-label':'Prism table: angle of incidence','aria-valuemin':30,'aria-valuemax':88},bench);
+el('circle',{cx:OX,cy:OY,r:76,fill:'transparent'},gTable);              // large touch area
+el('circle',{cx:OX,cy:OY,r:70,fill:'url(#tbl)',stroke:'#3b424c','stroke-width':2},gTable);
+var gTableRot=el('g',{},gTable);
+[90,210,330].forEach(function(a){var q=[Math.cos(a*RAD)*58,Math.sin(a*RAD)*58];el('circle',{cx:OX+q[0],cy:OY+q[1],r:5,fill:'#3a414b',stroke:'#9aa3ae'},gTableRot)});
+(function(){var a=pol(68,197),b=pol(68,203),c=pol(88,200);el('path',{d:'M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1]+' L'+c[0]+' '+c[1]+' Z',fill:'#d22',stroke:'#7a0000','stroke-width':.8},gTableRot)})(); // index of the table: reads ∠i on the inner scale
+var tableHL=el('circle',{cx:OX,cy:OY,r:80,fill:'none',stroke:'#e8cc6a','stroke-width':1.5,'stroke-dasharray':'4 4',opacity:0},gTable);
+var gPrism=el('g',{},bench);       // prisms and beam (redrawn)
+var gRays=el('g',{},bench);
+// telescope on its arm (rotates about the table centre)
+var gTel=el('g',{class:'up','data-id':'tel',tabindex:0,role:'slider','aria-label':'Telescope: angle of deviation','aria-valuemin':-15,'aria-valuemax':95},bench);
+el('rect',{x:OX+80,y:OY-26,width:280,height:52,fill:'transparent'},gTel);  // large touch area
+el('rect',{x:OX+80,y:OY-7,width:112,height:14,rx:3,fill:'#4a525d',stroke:'#2a2f36'},gTel);
+el('rect',{x:OX+236,y:OY-7,width:30,height:14,fill:'#4a525d',stroke:'#2a2f36'},gTel);
+el('rect',{x:OX+244,y:OY-15,width:96,height:30,rx:5,fill:'url(#steel)'},gTel);
+el('rect',{x:OX+238,y:OY-18,width:10,height:36,rx:2,fill:'#5b636e'},gTel);
+el('rect',{x:OX+338,y:OY-10,width:18,height:20,rx:3,fill:'#2d333c',stroke:'#59626e'},gTel);
+el('path',{d:'M'+(OX+201)+' '+(OY-7)+' L'+(OX+201)+' '+(OY+7)+' L'+(OX+216)+' '+OY+' Z',fill:'#d22',stroke:'#7a0000','stroke-width':.8},gTel);
+el('rect',{x:OX+192,y:OY-2,width:10,height:4,fill:'#4a525d'},gTel);
+var telLab=el('text',{x:OX+296,y:OY-24,'text-anchor':'middle','font-family':'Inter','font-size':12,fill:'#8ea2bd'},gTel);telLab.textContent='telescope';
+var telHL=el('rect',{x:OX+76,y:OY-30,width:288,height:60,rx:12,fill:'none',stroke:'#e8cc6a','stroke-width':1.5,'stroke-dasharray':'4 4',opacity:0},gTel);
+var helpI=el('text',{'font-family':'JetBrains Mono','font-size':13,fill:'#e8cc6a',opacity:0,'text-anchor':'middle'},bench);
+var helpD=el('text',{'font-family':'JetBrains Mono','font-size':13,fill:'#e8cc6a',opacity:0,'text-anchor':'middle'},bench);
+
+/* ───────── eyepiece view ───────── */
+var eye=document.getElementById('eye');
+defs(eye,'<clipPath id="fov"><circle r="124"/></clipPath><filter id="eb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>');
+el('circle',{r:130,fill:'#020306'},eye);
+var gField=el('g',{'clip-path':'url(#fov)'},eye);
+var gImg=el('g',{filter:'url(#eb)'},gField);
+el('g',{},eye).innerHTML='<path d="M0 -124V124M-124 0H124" stroke="#d8dde4" stroke-width="1" opacity=".85"/><circle r="124" fill="none" stroke="#2a2f38" stroke-width="3"/>';
+var KE=38;   // px per degree in the eyepiece
+
+/* ───────── zoomed scale ───────── */
+var mag=document.getElementById('mag');
+defs(mag,'<linearGradient id="mscale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f4e8"/><stop offset="1" stop-color="#dcd5bf"/></linearGradient>'+
+ '<radialGradient id="lensv" cx=".5" cy=".5" r=".6"><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>');
+var magG=el('g',{},mag);
+
+/* ───────── interaction ───────── */
+var NAMES={table:'Prism table (∠i)',tel:'Telescope (∠δ)'};
+var selBox=document.getElementById('sel'),filtBox=document.getElementById('filt');
+function buildSel(){selBox.innerHTML='<span class="lbl">Adjust:</span>';['table','tel'].forEach(function(k){
+ var b=document.createElement('button');b.type='button';b.className='chip'+(S.sel===k?' on':'');b.textContent=NAMES[k];b.setAttribute('aria-pressed',S.sel===k);
+ b.onclick=function(){S.sel=k;buildSel();render()};selBox.appendChild(b)});
+ filtBox.innerHTML='<span class="lbl">Light:</span>';[['w','White light'],['r','Red filter'],['v','Violet filter']].forEach(function(f){
+ var b=document.createElement('button');b.type='button';b.className='chip'+(S.filt===f[0]?' on':'');b.textContent=f[1];b.setAttribute('aria-pressed',S.filt===f[0]);
+ b.onclick=function(){S.filt=f[0];buildSel();render()};filtBox.appendChild(b)})}
+function clampI(x){return Math.min(88,Math.max(30,r1(x)))}
+function clampA(x){return Math.min(95,Math.max(-15,r1(x)))}
+function move(k,x){if(k==='table')S.i=clampI(x);else S.arm=clampA(x);render()}
+function cur(k){return k==='table'?S.i:S.arm}
+document.querySelectorAll('.nudge button').forEach(function(b){b.onclick=function(){move(S.sel,cur(S.sel)+parseFloat(b.dataset.d))}});
+var drag=null;
+function ang(evt){var pt=bench.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;var q=pt.matrixTransform(bench.getScreenCTM().inverse());return Math.atan2(q.y-OY,q.x-OX)/RAD}
+function unwrap(a,ref){while(a-ref>180)a-=360;while(a-ref<-180)a+=360;return a}
+[['table',gTable],['tel',gTel]].forEach(function(pair){var k=pair[0],g=pair[1];
+ g.addEventListener('pointerdown',function(e){S.sel=k;buildSel();var a=ang(e);drag={k:k,a0:a,v0:cur(k)};g.classList.add('drag');g.setPointerCapture(e.pointerId);render();e.preventDefault()});
+ g.addEventListener('pointermove',function(e){if(!drag||drag.k!==k)return;var a=unwrap(ang(e),drag.a0);move(k,drag.v0+(a-drag.a0))});
+ g.addEventListener('pointerup',function(){drag=null;g.classList.remove('drag')});
+ g.addEventListener('pointercancel',function(){drag=null;g.classList.remove('drag')});
+ g.addEventListener('keydown',function(e){var d=e.shiftKey?1:0.1;if(e.key==='ArrowLeft'||e.key==='ArrowDown'){move(k,cur(k)-d);e.preventDefault()}if(e.key==='ArrowRight'||e.key==='ArrowUp'){move(k,cur(k)+d);e.preventDefault()}});
+ g.addEventListener('focus',function(){S.sel=k;buildSel();render()});
+});
+document.getElementById('labels').onchange=function(){S.labels=this.checked;render()};
+document.getElementById('inv').onchange=function(){S.l2.inv=this.checked;if(this.checked){S.l2.tried=true;save();say('A second, identical prism now stands upside down just after the first. Use white light and look through the telescope near 0°: what has happened to the colours?','ok')}else say('');render();renderExplain()};
+document.getElementById('newPrism').onclick=function(){if((S.rows.length||S.trials.length)&&!confirmInline(this))return;newPrism(true);setMode('spec');renderTables();say('A new prism of a different glass is on the table. Its refractive indices are unknown: start again.','ok')};
+function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New prism';return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to clear readings';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New prism'},3500);return false}
+var msgEl=document.getElementById('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+ if(m==='spec'){S.i=50;S.arm=40;S.filt='w';S.sel='tel'}
+ else if(m==='id'){S.i=50;S.arm=45;S.filt='r';S.sel='tel'}
+ else{S.i=clampI(iAtMin(nOf(LR))-9-Math.round(rnd(0,4)));S.arm=45;S.filt='r';S.sel='table'}
+ document.getElementById('idBox').hidden=m!=='id';document.getElementById('minBox').hidden=m!=='min';
+ document.getElementById('task').innerHTML=m==='spec'
+  ?'<b>Step 1.</b> White light from the slit passes through the prism. Swing the <b>telescope</b> slowly through the band of colours and note their order. Which colour is deviated the most? Then try <b>Investigate</b>: add a second prism upside down.'
+  :m==='id'?'<b>Step 2.</b> Put in the <b>red filter</b>, set ∠i with the prism table and swing the telescope until the cross-wire is on the centre of the slit image. Record, then type ∠i and ∠δ. Change to the <b>violet filter</b> at the same ∠i and do the same. Take at least 5 values of ∠i between about 45° and 75° for each colour.'
+  :'<b>Step 3.</b> With one filter in, turn the <b>prism table</b> slowly while you watch the slit image. It moves towards 0°, stops and turns back. At that turning point, centre the cross-wire on it and record ∠δ<sub>m</sub>. 3 trials for red and 3 for violet.';
+ say('');buildSel();render()}
+
+function canRecord(){
+ if(b4count()<5){say('First finish “Before you start” above the table: tick the three safety checks and make your two predictions.','bad');document.getElementById('before').scrollIntoView({behavior:'smooth',block:'start'});return false}
+ if(S.l2.inv){say('Take the second prism away (switch off Investigate) before you take readings.','bad');return false}
+ if(S.filt==='w'){say('With white light the slit image is a spread-out band of colours, so there is no single δ. Put in the red or the violet filter.','bad');return false}
+ var t=trace(LAM[S.filt]);
+ if(!t.simple){say('No '+CNAME[S.filt].toLowerCase()+' light leaves face AC: it is totally internally reflected inside the prism. Increase ∠i.','bad');return false}
+ return true}
+document.getElementById('recBtn').onclick=function(){
+ if(!canRecord())return;
+ if(S.rows.length>=16){say('Sixteen observations is plenty. Delete one to add another.','bad');return}
+ var lam=LAM[S.filt],d=devA(S.i,nOf(lam));
+ S.rows.push({c:S.filt,t:{i:S.i,d:Math.round(d*1000)/1000,arm:S.arm},i:'',d:''});save();renderTables();
+ say('Observation '+S.rows.length+' ('+CNAME[S.filt].toLowerCase()+' light) recorded. Type ∠i and ∠δ into Table 1.','ok');
+ var ins=document.querySelectorAll('#tb tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
+document.getElementById('trialBtn').onclick=function(){
+ if(!canRecord())return;
+ if(S.trials.length>=10){say('Ten trials is plenty. Delete one to add another.','bad');return}
+ var n=nOf(LAM[S.filt]),d=devA(S.i,n);
+ S.trials.push({c:S.filt,t:{i:S.i,d:Math.round(d*1000)/1000,arm:S.arm,dm:Math.round(dmin(n)*1000)/1000},v:''});save();renderTables();
+ var away=(Math.random()<.5?-1:1)*Math.round(rnd(7,11));S.i=clampI(S.i+away);if(Math.abs(S.i-iAtMin(n))<5)S.i=clampI(S.i+(away>0?6:-6));
+ render();
+ say('Trial '+S.trials.length+' ('+CNAME[S.filt].toLowerCase()+') recorded. Type the reading into Table 2. The prism table has been turned away: find the turning point again for the next trial.','ok');
+ var ins=document.querySelectorAll('#tb2 tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
+
+/* ───────── render bench + views ───────── */
+function render(){
+ gTableRot.setAttribute('transform','rotate('+(S.i-30)+' '+OX+' '+OY+')');
+ gTel.setAttribute('transform','rotate('+S.arm+' '+OX+' '+OY+')');
+ gTable.setAttribute('aria-valuenow',S.i);gTel.setAttribute('aria-valuenow',S.arm);
+ tableHL.setAttribute('opacity',S.sel==='table'?1:0);telHL.setAttribute('opacity',S.sel==='tel'?1:0);
+ drawPrisms();drawRays();drawEye();drawMag();
+ var hi=pol(146,200+(S.i-30)),hd=pol(380,S.arm);hd[1]=Math.min(588,hd[1]);
+ helpI.setAttribute('x',hi[0]);helpI.setAttribute('y',hi[1]);helpI.textContent='i = '+S.i.toFixed(1)+'°';helpI.setAttribute('opacity',S.labels?1:0);
+ helpD.setAttribute('x',hd[0]);helpD.setAttribute('y',hd[1]);helpD.textContent=S.arm.toFixed(1)+'°';helpD.setAttribute('opacity',S.labels?1:0);
+ document.getElementById('prismTag').textContent='Prism P-'+S.no;
+ var bs=document.getElementById('benchScroll');if(bs.scrollWidth>bs.clientWidth+4&&!drag){var x=S.sel==='table'?OX:pol(280,S.arm)[0],px=x/1000*bs.scrollWidth;if(px<bs.scrollLeft+40||px>bs.scrollLeft+bs.clientWidth-40)bs.scrollLeft=px-bs.clientWidth/2}
+ document.getElementById('readout').textContent=S.labels?NAMES[S.sel]+': '+cur(S.sel).toFixed(1)+'°':NAMES[S.sel];
+}
+function drawPrisms(){var polys=prisms(),h='';
+ polys.forEach(function(P,k){var pts=P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
+  h+='<polygon points="'+pts+'" fill="url(#glass)" stroke="#d6f0ff" stroke-width="1.6"/>';
+  h+='<line x1="'+P[2][0].toFixed(1)+'" y1="'+P[2][1].toFixed(1)+'" x2="'+P[1][0].toFixed(1)+'" y2="'+P[1][1].toFixed(1)+'" stroke="#9aa6b4" stroke-width="3" opacity=".7"/>'; // ground base
+  if(k===0){var nm=['A','B','C'];P.forEach(function(p,j){var dx=p[0]-OX,dy=p[1]-OY,L=Math.hypot(dx,dy);h+='<text x="'+(p[0]+dx/L*13).toFixed(1)+'" y="'+(p[1]+dy/L*13+4).toFixed(1)+'" font-family="Inter" font-size="12" font-weight="700" fill="#cfe6ff" text-anchor="middle">'+nm[j]+'</text>'})}});
+ // the broad beam from the collimator up to face AB
+ var P0=polys[0],top=null,bot=null;[OY-26,OY+26].forEach(function(y,j){var best=null;for(var f=0;f<3;f++){var t=hit([OX-100,y],[1,0],P0[f],P0[(f+1)%3]);if(t!==null&&(best===null||t<best))best=t}if(j===0)top=best;else bot=best});
+ if(top!==null&&bot!==null)h+='<polygon points="'+(OX-100)+','+(OY-26)+' '+(OX-100+top).toFixed(1)+','+(OY-26)+' '+(OX-100+bot).toFixed(1)+','+(OY+26)+' '+(OX-100)+','+(OY+26)+'" fill="'+(S.filt==='w'?'#fff8e0':S.filt==='r'?'#ff5a40':'#8f5cff')+'" opacity=".12"/>';
+ gPrism.innerHTML=h}
+function lamList(){if(S.filt==='w'){var a=[];for(var l=400;l<=700;l+=50)a.push(l);return a}return [S.filt==='r'?650:420]}
+function drawRays(){var h='',fr=aimF(S.filt==='w'?0.55:LAM[S.filt]),t0=trace(0.55,fr),inc=S.filt==='w'?'#fffbea':(S.filt==='r'?'#ff3b2a':'#9b5cff');
+ h+='<line x1="'+t0.pts[0][0].toFixed(1)+'" y1="'+t0.pts[0][1].toFixed(1)+'" x2="'+t0.pts[1][0].toFixed(1)+'" y2="'+t0.pts[1][1].toFixed(1)+'" stroke="'+inc+'" stroke-width="2.4" opacity=".95"/>';
+ lamList().forEach(function(nm){var t=trace(nm/1000,fr),c=S.filt==='w'?wl(nm):(S.filt==='r'?'#ff3b2a':'#9b5cff'),p=t.pts.slice(1).map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)});
+  var len=t.ok?420:60;if(t.ok&&Math.abs(t.dev-S.arm)<3.3){var ex=t.end[0]-OX,ey=t.end[1]-OY,bq=ex*t.d[0]+ey*t.d[1],cq=ex*ex+ey*ey-244*244;len=Math.max(0,-bq+Math.sqrt(Math.max(0,bq*bq-cq)))} // enters the telescope objective
+  var e=[t.end[0]+t.d[0]*len,t.end[1]+t.d[1]*len];p.push(e[0].toFixed(1)+','+e[1].toFixed(1));
+  h+='<polyline points="'+p.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+(S.filt==='w'?1.6:2.2)+'" stroke-linejoin="round" opacity=".9" style="mix-blend-mode:screen"/>'});
+ gRays.innerHTML=h}
+function drawEye(){var h='',list=[];
+ if(S.filt==='w'){for(var nm=400;nm<=700;nm+=4)list.push([nm,1])}
+ else{var c=S.filt==='r'?650:420,sg=S.filt==='r'?15:10;for(var nm2=c-2.5*sg;nm2<=c+2.5*sg;nm2+=2)list.push([nm2,Math.exp(-Math.pow((nm2-c)/sg,2)/2)])}
+ var seen=0;
+ list.forEach(function(q){var d=devNow(q[0]/1000);if(d===null)return;var x=(d-S.arm)*KE;if(Math.abs(x)>140)return;seen++;
+  h+='<rect x="'+(x-2.2).toFixed(2)+'" y="-110" width="4.4" height="220" fill="'+(S.filt==='w'?wl(q[0]):(S.filt==='r'?'#ff3b2a':'#a070ff'))+'" opacity="'+(q[1]*(S.filt==='w'?.55:.8)).toFixed(2)+'" style="mix-blend-mode:screen"/>'});
+ gImg.innerHTML=h;
+ var tip=seen?'Swing the telescope until the cross-wire sits on the <b>centre</b> of the slit image.':'No light in view. Swing the telescope (or turn the prism table) to find the image.';
+ document.getElementById('eyecap').innerHTML=tip}
+function drawMag(){
+ var c=cur(S.sel),PXM=70,W=(mag.clientWidth&&mag.clientWidth<520)?420:640,mid=W/2,lo=S.sel==='table'?30:-20,hi=S.sel==='table'?90:100;magG.innerHTML='';mag.setAttribute('viewBox','0 0 '+W+' 120');
+ el('rect',{x:0,y:0,width:W,height:120,fill:'#20262f'},magG);
+ el('rect',{x:0,y:22,width:W,height:80,fill:'url(#mscale)'},magG);
+ var p='',from=Math.floor((c-W/140-0.3)*2),to=Math.ceil((c+W/140+0.3)*2);
+ for(var k=from;k<=to;k++){if(k<lo*2||k>hi*2)continue;var x=mid+(k/2-c)*PXM,h=k%10===0?40:k%2===0?30:16;p+='M'+x.toFixed(2)+' 22v'+h;
+  if(k%2===0){var t=el('text',{x:x,y:88,'text-anchor':'middle','font-family':'Inter','font-weight':700,'font-size':20,fill:'#1d1d1d'},magG);t.textContent=k/2}}
+ el('path',{d:p,stroke:'#1d1d1d','stroke-width':1.3},magG);
+ var u=el('text',{x:W-10,y:100,'text-anchor':'end','font-family':'Inter','font-size':12,fill:'#555'},magG);u.textContent='degrees';
+ el('rect',{x:mid-70,y:0,width:140,height:22,fill:'#2d333c',stroke:'#59626e'},magG);
+ el('path',{d:'M'+(mid-9)+' 22 L'+(mid+9)+' 22 L'+mid+' 42 Z',fill:'#d22',stroke:'#7a0000','stroke-width':.8},magG);
+ el('line',{x1:mid,y1:22,x2:mid,y2:62,stroke:'#d22','stroke-width':1.6},magG);
+ var nm=el('text',{x:mid,y:15,'text-anchor':'middle','font-family':'Inter','font-size':12,'font-weight':700,fill:'#e8cc6a'},magG);nm.textContent=S.sel==='table'?'TABLE INDEX · ∠i':'TELESCOPE INDEX · ∠δ';
+ el('rect',{x:0,y:0,width:W,height:120,fill:'url(#lensv)'},magG);
+}
+
+/* ───────── tables ───────── */
+var tb=document.getElementById('tb'),tb2=document.getElementById('tb2');
+function num(x){var v=parseFloat(x);return isNaN(v)?null:v}
+function cl(c){return '<span class="cl '+c+'">'+(c==='r'?'● Red':'▲ Violet')+'</span>'}
+function renderTables(){
+ var nr=goodRows('r').length,nv=goodRows('v').length;
+ document.getElementById('nObs').textContent='red '+nr+' · violet '+nv;
+ if(!S.rows.length)tb.innerHTML='<tr><td colspan="6" class="note" style="padding:16px">No observations yet. Go to Step 2, put in a filter, centre the cross-wire on the slit image and press “Record this observation”.</td></tr>';
+ else{tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td>'+cl(r.c)+'</td><td><input data-k="i" value="'+r.i+'" inputmode="decimal" aria-label="angle of incidence, observation '+(i+1)+'"></td><td><input data-k="d" value="'+r.d+'" inputmode="decimal" aria-label="angle of deviation, observation '+(i+1)+'"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete observation '+(i+1)+'">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraphs();renderResult()}});
+  tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTables()};
+  fill(tr,r);tb.appendChild(tr)})}
+ if(!S.trials.length)tb2.innerHTML='<tr><td colspan="4" class="note" style="padding:16px">No trials yet. Go to Step 3.</td></tr>';
+ else{tb2.innerHTML='';S.trials.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td>'+cl(r.c)+'</td><td><input data-k="v" value="'+r.v+'" inputmode="decimal" aria-label="minimum deviation, trial '+(i+1)+'"></td><td><button class="del" type="button" aria-label="Delete trial '+(i+1)+'">✕</button></td>';
+  var inp=tr.querySelector('input');inp.oninput=function(){r.v=inp.value.trim();inp.classList.remove('bad','good');save();renderResult()};
+  tr.querySelector('.del').onclick=function(){S.trials.splice(i,1);save();renderTables()};tb2.appendChild(tr)})}
+ drawGraphs();renderResult()}
+function fill(tr,r){var i=num(r.i),d=num(r.d),td=tr.querySelector('td.n');td.textContent=(i===null||d===null)?'–':(d+APR-i).toFixed(1)}
+function rowOk(r){var i=num(r.i),d=num(r.d);return i!==null&&d!==null&&Math.abs(i-r.t.i)<=READ_TOL&&Math.abs(d-r.t.arm)<=READ_TOL&&Math.abs(r.t.arm-r.t.d)<=ALIGN}
+function dupOf(idx){var r=S.rows[idx];for(var j=0;j<idx;j++){var q=S.rows[j];if(q.c===r.c&&Math.abs(q.t.i-r.t.i)<0.3&&rowOk(q))return j}return -1}
+function goodRows(c){return S.rows.filter(function(r,idx){return r.c===c&&rowOk(r)&&dupOf(idx)<0}).map(function(r){return {i:num(r.i),d:num(r.d)}})}
+function trialOk(r){var v=num(r.v);return v!==null&&Math.abs(v-r.t.arm)<=READ_TOL&&Math.abs(r.t.arm-r.t.d)<=ALIGN&&Math.abs(r.t.d-r.t.dm)<=TURN}
+function goodTrials(c){return S.trials.filter(function(r){return r.c===c&&trialOk(r)}).map(function(r){return num(r.v)})}
+function validTrials(c){return S.trials.filter(function(r){return r.c===c&&num(r.v)!==null}).map(function(r){return num(r.v)})}
+function sides(c){var im=iAtMin(nOf(LAM[c])),g=goodRows(c);return g.some(function(r){return r.i<im-2})&&g.some(function(r){return r.i>im+2})}
+function complete(){return goodRows('r').length>=5&&goodRows('v').length>=5&&goodTrials('r').length>=3&&goodTrials('v').length>=3}
+document.getElementById('check').onclick=function(){
+ var fb=[],rows=tb.querySelectorAll('tr'),rows2=tb2.querySelectorAll('tr');
+ if(!S.rows.length&&!S.trials.length){showFb(['Record some observations first (Step 2 and Step 3).']);return}
+ S.rows.forEach(function(r,idx){var tr=rows[idx],msgs=[],bad=[];
+  [['i','∠i'],['d','∠δ']].forEach(function(kk){var inp=tr.querySelector('input[data-k="'+kk[0]+'"]'),v=num(r[kk[0]]),ref=kk[0]==='i'?r.t.i:r.t.arm;
+   var ok=v!==null&&Math.abs(v-ref)<=READ_TOL;inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);if(!ok)bad.push(kk[1])});
+  if(bad.length)msgs.push('✗ re-read '+bad.join(' and ')+' on the zoomed scale (type a number in degrees)');
+  if(Math.abs(r.t.arm-r.t.d)>ALIGN)msgs.push('✗ the cross-wire was not on the centre of the slit image (off by '+Math.abs(r.t.arm-r.t.d).toFixed(1)+'°) — take this reading again');
+  var dj=dupOf(idx);if(dj>=0&&!msgs.length)msgs.push('✗ this repeats observation '+(dj+1)+' at the same ∠i — choose a different angle of incidence');
+  tr.classList.toggle('flag',msgs.length>0);
+  if(msgs.length)fb.push('Table 1, observation '+(idx+1)+' ('+CNAME[r.c].toLowerCase()+'): '+msgs.join('; ')+'.')});
+ S.trials.forEach(function(r,idx){var tr=rows2[idx],msgs=[],inp=tr.querySelector('input'),v=num(r.v),ok=v!==null&&Math.abs(v-r.t.arm)<=READ_TOL;
+  inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);if(!ok)msgs.push('✗ re-read the telescope scale');
+  if(Math.abs(r.t.arm-r.t.d)>ALIGN)msgs.push('✗ the cross-wire was not on the centre of the slit image (off by '+Math.abs(r.t.arm-r.t.d).toFixed(1)+'°)');
+  else if(Math.abs(r.t.d-r.t.dm)>TURN)msgs.push('✗ the prism was not at the turning point — the image could still move '+(r.t.d-r.t.dm).toFixed(1)+'° nearer to 0°; turn the table slowly until the image stops and turns back');
+  tr.classList.toggle('flag',msgs.length>0);
+  if(msgs.length)fb.push('Table 2, trial '+(idx+1)+' ('+CNAME[r.c].toLowerCase()+'): '+msgs.join('; ')+'.')});
+ ['r','v'].forEach(function(c){var g=goodRows(c).length,t=goodTrials(c).length,nm=CNAME[c].toLowerCase();
+  if(g<5)fb.push('You need at least 5 correct readings for '+nm+' light in Table 1 (now '+g+').');
+  else if(!sides(c))fb.push('For '+nm+' light, take some readings with ∠i below and some above the angle that gives the least deviation, so the curve shows its lowest point.');
+  if(t<3)fb.push('You need 3 correct turning-point trials for '+nm+' light in Table 2 (now '+t+').')});
+ if(!fb.length)fb.push('✓ All readings are correct and every one was taken in the right condition. Well done — see your graph and result below.');
+ showFb(fb);renderTables()};
+function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+
+/* ───────── graph ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||760),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function fitN(pts){ // least-squares fit of the prism relation δ(i; n), A = 60°, one n per colour
+ if(pts.length<3)return null;
+ function E(n){var e=0;for(var k=0;k<pts.length;k++){var d=devA(pts[k].i,n);e+=d===null?1e4:(d-pts[k].d)*(d-pts[k].d)}return e}
+ var lo=1.40,hi=1.90,best=lo,be=Infinity;for(var n=lo;n<=hi;n+=0.002){var e=E(n);if(e<be){be=e;best=n}}
+ lo=best-0.002;hi=best+0.002;var g=(Math.sqrt(5)-1)/2;
+ for(var it=0;it<60;it++){var a1=hi-g*(hi-lo),b1=lo+g*(hi-lo);if(E(a1)<E(b1))hi=b1;else lo=a1}
+ var nf=(lo+hi)/2;return {n:nf,f:function(i){return devA(i,nf)},i:iAtMin(nf),d:dmin(nf)}}
+var FIT={};
+function drawGraphs(){
+ var g=canvas('g1'),x=g.x,R=goodRows('r'),V=goodRows('v'),LBL=[],FITN={};FIT={};
+ if(R.length<5||V.length<5){x.clearRect(0,0,g.w,g.h);x.fillStyle=css('--muted')||'#777';x.font='14px Inter, sans-serif';x.textAlign='center';
+  x.fillText('Needs 5 correct readings for each colour',g.w/2,g.h/2-10);x.fillText('(red '+R.length+', violet '+V.length+' so far)',g.w/2,g.h/2+12);return}
+ var all=R.concat(V),imin=Math.floor(Math.min.apply(null,all.map(function(p){return p.i}))/5)*5-5,imax=Math.ceil(Math.max.apply(null,all.map(function(p){return p.i}))/5)*5+5;
+ var dlo=Math.floor(Math.min.apply(null,all.map(function(p){return p.d}))-2),dhi=Math.ceil(Math.max.apply(null,all.map(function(p){return p.d}))+2);
+ var L=58,B=62,Rm=16,T=16,W=g.w-L-Rm,H=g.h-T-B,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ function P(i,d){return [L+(i-imin)/(imax-imin)*W,T+H-(d-dlo)/(dhi-dlo)*H]}
+ x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
+ var xs=(imax-imin)>30?10:5;for(var v=imin;v<=imax;v+=xs){var q=P(v,dlo);x.strokeStyle=bd;x.beginPath();x.moveTo(q[0],T);x.lineTo(q[0],T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(v,q[0],T+H+16)}
+ var ys=(dhi-dlo)>12?2:1;for(v=dlo;v<=dhi;v+=ys){q=P(imin,v);x.strokeStyle=bd;x.beginPath();x.moveTo(L,q[1]);x.lineTo(L+W,q[1]);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(v,L-6,q[1]+4)}
+ x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+ x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('Angle of incidence ∠i (°)  — false origin',L+W/2,g.h-28);
+ x.save();x.translate(14,T+H/2);x.rotate(-Math.PI/2);x.fillText('Angle of deviation ∠δ (°)',0,0);x.restore();
+ var cols={r:css('--rd')||'#c62828',v:css('--vio')||'#6a3fd1'};
+ [['r',R],['v',V]].forEach(function(s,si){var c=s[0],pts=s[1],fit=fitN(pts),col=cols[c];
+  if(fit&&fit.i>imin&&fit.i<imax){FIT[c]=fit.d;FITN[c]=fit.n;
+   var lo=Math.min.apply(null,pts.map(function(p){return p.i})),hi=Math.max.apply(null,pts.map(function(p){return p.i}));
+   x.strokeStyle=col;x.lineWidth=2;x.beginPath();for(var k=0;k<=120;k++){var ii=lo+(hi-lo)*k/120,dv=fit.f(ii);if(dv===null)continue;var qq=P(ii,dv);if(k)x.lineTo(qq[0],qq[1]);else x.moveTo(qq[0],qq[1])}x.stroke();
+   var m=P(fit.i,fit.d);x.setLineDash([3,4]);x.lineWidth=1.2;x.beginPath();x.moveTo(m[0],m[1]);x.lineTo(L,m[1]);x.moveTo(m[0],m[1]);x.lineTo(m[0],T+H);x.stroke();x.setLineDash([]);
+   LBL.push({t:(c==='r'?'red':'violet')+': δm ≈ '+fit.d.toFixed(1)+'°',col:col,m:m})}
+  pts.forEach(function(p){var q=P(p.i,p.d);x.fillStyle=col;x.strokeStyle=txt;x.lineWidth=.8;x.beginPath();
+   if(c==='r')x.arc(q[0],q[1],4.5,0,7);else{x.moveTo(q[0],q[1]-6);x.lineTo(q[0]+5.5,q[1]+4);x.lineTo(q[0]-5.5,q[1]+4);x.closePath()}x.fill();x.stroke()})});
+ // obstacles: every data point, both curves and the dashed construction lines
+ var OB=[];function ob(px,py,r){OB.push([px,py,r])}
+ [R,V].forEach(function(pts){pts.forEach(function(p){var q=P(p.i,p.d);ob(q[0],q[1],8)})});
+ ['r','v'].forEach(function(c){var pts=c==='r'?R:V,nf=FITN[c];if(nf==null)return;var lo=Math.min.apply(null,pts.map(function(p){return p.i})),hi=Math.max.apply(null,pts.map(function(p){return p.i}));
+  for(var k=0;k<=160;k++){var ii=lo+(hi-lo)*k/160,dv=devA(ii,nf);if(dv!==null){var q=P(ii,dv);ob(q[0],q[1],3)}}});
+ LBL.forEach(function(lb){for(var xx=L;xx<=lb.m[0];xx+=4)ob(xx,lb.m[1],2);for(var yy=lb.m[1];yy<=T+H;yy+=4)ob(lb.m[0],yy,2)});
+ x.font='700 12px Inter, sans-serif';var placed=[];
+ LBL.forEach(function(lb){var w=x.measureText(lb.t).width+10,h=18,best=null;
+  for(var yy=T+2;yy+h<=T+H-2&&!best;yy+=3){for(var xx=L+4;xx+w<=L+W-2;xx+=3){var ok=true;
+   for(var k=0;k<OB.length&&ok;k++){var o=OB[k];if(o[0]+o[2]>xx&&o[0]-o[2]<xx+w&&o[1]+o[2]>yy&&o[1]-o[2]<yy+h)ok=false}
+   for(k=0;k<placed.length&&ok;k++){var pq=placed[k];if(xx<pq[0]+pq[2]+4&&xx+w+4>pq[0]&&yy<pq[1]+pq[3]+2&&yy+h+2>pq[1])ok=false}
+   if(ok){best=[xx,yy,w,h];break}}}
+  if(!best)best=[L+4,T+2+placed.length*(h+3),w,h];placed.push(best);
+  x.fillStyle=css('--card')||'#fff';x.globalAlpha=.92;x.fillRect(best[0],best[1],best[2],best[3]);x.globalAlpha=1;
+  x.strokeStyle=lb.col;x.lineWidth=1;x.strokeRect(best[0]+.5,best[1]+.5,best[2]-1,best[3]-1);
+  x.fillStyle=lb.col;x.textAlign='left';x.fillText(lb.t,best[0]+5,best[1]+13)});
+ // legend below the x-axis title, outside the plot area
+ var ly=g.h-8,lx=L+W/2;x.font='600 12px Inter, sans-serif';x.textAlign='left';
+ var t1='red',t2='violet',w1=x.measureText(t1).width,w2=x.measureText(t2).width,tot=14+w1+22+14+w2,sx=lx-tot/2;
+ x.fillStyle=cols.r;x.strokeStyle=txt;x.lineWidth=.8;x.beginPath();x.arc(sx+5,ly-4,4.5,0,7);x.fill();x.stroke();x.fillStyle=txt;x.fillText(t1,sx+14,ly);
+ sx+=14+w1+22;x.fillStyle=cols.v;x.beginPath();x.moveTo(sx+5,ly-10);x.lineTo(sx+10.5,ly);x.lineTo(sx-.5,ly);x.closePath();x.fill();x.stroke();x.fillStyle=txt;x.fillText(t2,sx+14,ly);
+}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── result ───────── */
+function uncert(c){var v=validTrials(c);if(v.length<2)return null;var m=v.reduce(function(a,b){return a+b},0)/v.length;
+ var d=Math.max(LC,Math.round((Math.max.apply(null,v)-Math.min.apply(null,v))/2*10)/10);
+ var n=nFrom(m),dn=(nFrom(m+d)-nFrom(m-d))/2;return {m:m,d:d,n:n,dn:dn}}
+function renderResult(){
+ document.getElementById('rGr').textContent=FIT.r!=null?FIT.r.toFixed(1)+'°':'—';
+ document.getElementById('rGv').textContent=FIT.v!=null?FIT.v.toFixed(1)+'°':'—';
+ var ur=uncert('r'),uv=uncert('v');
+ document.getElementById('rUr').textContent=ur?ur.m.toFixed(1)+' ± '+ur.d.toFixed(1)+'°':'—';
+ document.getElementById('rUv').textContent=uv?uv.m.toFixed(1)+' ± '+uv.d.toFixed(1)+'°':'—';
+ document.getElementById('rNr').textContent=ur?ur.n.toFixed(3)+' ± '+ur.dn.toFixed(3):'—';
+ document.getElementById('rNv').textContent=uv?uv.n.toFixed(3)+' ± '+uv.dn.toFixed(3):'—';
+ document.getElementById('rAD').textContent=ur&&uv?(uv.m-ur.m).toFixed(1)+'°':'—';
+ var nr=nOf(LR),nv=nOf(LV),tbx=document.getElementById('trueBox');tbx.hidden=!S.revealed;
+ document.getElementById('rTrue').innerHTML='n<sub>r</sub> = '+nr.toFixed(3)+' · n<sub>v</sub> = '+nv.toFixed(3)+'<br>δ<sub>m</sub>: red '+dmin(nr).toFixed(1)+'°, violet '+dmin(nv).toFixed(1)+'°';
+ var e=document.getElementById('err');e.textContent='';
+ if(S.revealed&&ur&&uv){var s='';[['red',ur,nr],['violet',uv,nv]].forEach(function(q){var inside=Math.abs(q[1].n-q[2])<=q[1].dn+0.0005;
+  s+='For '+q[0]+' light your n differs from the actual value by '+(Math.abs(q[1].n-q[2])/q[2]*100).toFixed(2)+'% — '+(inside?'✓ the actual value lies inside your range '+q[1].n.toFixed(3)+' ± '+q[1].dn.toFixed(3)+'. ':'✗ the actual value lies outside your range: re-check your turning-point trials. ')});e.textContent=s}
+ renderExplain()}
+document.getElementById('reveal').onclick=function(){
+ if(!complete()){document.getElementById('err').textContent='First complete 5 correct readings for each colour in Table 1 and 3 correct trials for each colour in Table 2 (press “Check my tables”).';return}
+ S.revealed=true;renderResult()};
+
+/* ───────── Level 2: safety, predict, explain ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){document.getElementById('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+document.getElementById('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+document.getElementById('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'red',b:'violet',c:'all colours equally'},p2:{a:'keep increasing',b:'keep decreasing',c:'first decrease, then increase'}};
+var EX=[
+ {k:'e1',num:true,q:'Use your own mean δ<sub>m</sub> for violet light from Table 2 and A = 60°. What is the refractive index of the glass for violet light? (give 3 decimal places)',
+  why:'n = sin((A + δm)/2) / sin(A/2). With A = 60°, sin 30° = 0.5, so n = 2 sin((60° + δm)/2).'},
+ {k:'e2',q:'At the same ∠i, your violet readings of δ are larger than your red ones. The reason is that…',o:{a:'glass has a larger refractive index for violet light than for red light',b:'violet light has a longer wavelength than red light',c:'the prism adds violet colour to the light',d:'red light travels more slowly in glass than violet light'},ans:'a',
+  why:'The refractive index of glass is larger for shorter wavelengths. Violet (about 400–450 nm) has the shortest wavelength, travels most slowly in glass (v = c/n) and is bent most at each face. Red has the longest wavelength and travels fastest in glass, so it is deviated least.'},
+ {k:'e3',q:'Your three trials for one colour are close but may not be exactly equal. The main reason is that…',o:{a:'the refractive index of the glass changes when the prism is turned',b:'the slit image has a width, so its centre has to be judged on a scale that reads only to 0.5°',c:'the angle of the prism changes with the colour of the light',d:'light travels at different speeds in air for different colours'},ans:'b',
+  why:'The slit is not infinitely narrow and each filter passes a small band of wavelengths, so the image has a width; setting the cross-wire on its centre and reading a 0.5° scale both involve judgement. The refractive index and the prism angle are fixed, and in air all colours travel at practically the same speed.'},
+ {k:'e4',inv:true,q:'Investigate: with white light, add the second, inverted prism and look through the telescope near 0°. What do you see?',o:{a:'a wider spectrum than before',b:'the colours in the reverse order',c:'a white slit image, in the direction of the original beam',d:'no light at all'},ans:'c',
+  why:'The second prism is identical and upside down, so it deviates every colour by the same amount in the opposite direction. All colours come out parallel to the original beam and overlap again, giving white light. This is Newton’s experiment: the prism does not create the colours, white light is made of them.'}];
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var u=uncert('v');if(!u)return null;return Math.abs(parseFloat(a)-u.n)<=0.005}return a===x.ans}
+function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var h='',n=0;
+ if(!complete()){body.innerHTML='<p class="locked">🔒 This opens after 5 correct readings for each colour in Table 1 and 3 correct trials for each colour in Table 2. Record your readings and press “Check my tables”. You have red '+goodRows('r').length+', violet '+goodRows('v').length+' in Table 1; red '+goodTrials('r').length+', violet '+goodTrials('v').length+' in Table 2.</p>';document.getElementById('exPill').textContent='0 / 4';return}
+ var ur=uncert('r'),uv=uncert('v'),R=goodRows('r').slice().sort(function(a,b){return a.i-b.i}),lo=R[0],hi=R[R.length-1],mn=R.reduce(function(a,b){return b.d<a.d?b:a},R[0]);
+ var mid=mn!==lo&&mn!==hi;
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the colour bent most would be <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your Table 2 gives δ<sub>m</sub> = '+uv.m.toFixed(1)+'° for violet and '+ur.m.toFixed(1)+'° for red. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show that violet is deviated the most and red the least.')+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said δ would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your red readings: δ = '+lo.d.toFixed(1)+'° at ∠i = '+lo.i.toFixed(1)+'°, least δ = '+mn.d.toFixed(1)+'° at ∠i = '+mn.i.toFixed(1)+'°, and '+hi.d.toFixed(1)+'° at ∠i = '+hi.i.toFixed(1)+'°. '+(S.l2.p2==='c'?'✓ Your prediction matches your data.':'✗ Your data show that δ first decreases, reaches a minimum and then increases.')+(mid?'':' (Take readings on both sides of the lowest point to see this clearly.)')+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
+  if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it on the table first: tick “Investigate: add a second, inverted prism” in the lab, then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="n" aria-label="Refractive index for violet light" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!(x.inv&&!S.l2.tried))h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+x.why+(x.num?' With your δm = '+uv.m.toFixed(1)+'°, n = 2 sin('+((60+uv.m)/2).toFixed(2)+'°) = '+uv.n.toFixed(3)+'.':'')+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;document.getElementById('exPill').textContent=n+' / 4';
+ var go=document.getElementById('exNumGo');if(go)go.onclick=function(){S.l2.e1=document.getElementById('exNum').value.trim();save();renderExplain()}}
+document.getElementById('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain()});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is dispersion of light?','The splitting of white light into its component colours when it passes through a transparent medium such as a glass prism.'],
+ ['Which colour is deviated the most by a glass prism, and which the least? Why?','Violet is deviated the most and red the least, because the refractive index of glass is greatest for violet light (shortest wavelength) and least for red light (longest wavelength).'],
+ ['What is a spectrum? Name its colours in order.','The band of colours obtained when white light is dispersed: violet, indigo, blue, green, yellow, orange and red (VIBGYOR). Violet lies nearest the base of the prism.'],
+ ['Why does a rectangular glass slab not give a spectrum?','Its two faces are parallel, so every colour emerges parallel to the incident ray. The colours overlap again (with only a tiny sideways shift), so the light still looks white.'],
+ ['What did Newton show with two prisms?','A second identical prism placed upside down after the first recombines the spectrum into white light. So the prism does not make the colours; white light is a mixture of them.'],
+ ['What is the angle of minimum deviation? What is special about it?','The least value of the angle of deviation as the angle of incidence is changed. At minimum deviation i = e, r₁ = r₂ = A/2, and the ray inside the prism is parallel to its base.'],
+ ['Write the prism formula.','n = sin((A + δm)/2) / sin(A/2), where A is the angle of the prism and δm the angle of minimum deviation.'],
+ ['Which colour travels fastest in glass?','Red, because the refractive index of glass is smallest for red light and the speed in glass is v = c/n.'],
+ ['Do all colours travel at the same speed in vacuum?','Yes, at 3 × 10⁸ m/s. That is why there is no dispersion in vacuum.'],
+ ['How is a rainbow formed?','Tiny water droplets in the air act like small prisms. Sunlight is refracted and dispersed as it enters a droplet, is reflected inside it, and is refracted again as it comes out. A rainbow is always seen in the direction opposite to the Sun.'],
+ ['Why do we use a colour filter when measuring the deviation?','White light gives a spread-out band, so it has no single angle of deviation. A filter lets through a narrow band of one colour, giving a thin slit image whose deviation can be read.'],
+ ['Does the angle of minimum deviation depend on the colour of light?','Yes. Since n for violet is larger than n for red, δm for violet is larger than δm for red, as your own Table 2 shows.']];
+document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){
+ var rows=S.rows.map(function(r,i){var a=num(r.i),d=num(r.d);return '<tr><td>'+(i+1)+'</td><td>'+CNAME[r.c]+'</td><td>'+(r.i||'')+'</td><td>'+(r.d||'')+'</td><td>'+(a!==null&&d!==null?(d+APR-a).toFixed(1):'')+'</td></tr>'}).join('');
+ var rows2=S.trials.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+CNAME[r.c]+'</td><td>'+(r.v||'')+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'" alt="i–δ graph">'}catch(e){}
+ var t=function(id){return document.getElementById(id).textContent};
+ document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Dispersion of white light by a glass prism</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Prism: P-'+S.no+'</p>'+
+  '<h2>Aim</h2><p>(a) To observe the dispersion of white light by a glass prism. (b) To find the angle of minimum deviation for red and for violet light from i–δ graphs, and hence the refractive index of the glass for each colour.</p>'+
+  '<h2>Apparatus</h2><p>Lamp, narrow slit, red and violet filters, equilateral glass prism (A = 60°), prism table with circular scale, telescope with cross-wire (simple spectrometer), white card.</p>'+
+  '<h2>Theory</h2><p>The refractive index of glass is larger for shorter wavelengths, so violet is deviated most and red least: white light spreads into a spectrum (VIBGYOR). δ = i + e − A; at minimum deviation n = sin((A + δm)/2) / sin(A/2).</p>'+
+  '<h2>Observations</h2><p>Angle of prism A = 60°. Least count of the scale = 0.5°. Order of colours from the least deviated: red, orange, yellow, green, blue, indigo, violet.</p>'+
+  '<p><b>Table 1</b></p><table><tr><th>S. No.</th><th>Colour</th><th>∠i (°)</th><th>∠δ (°)</th><th>∠e (°)</th></tr>'+rows+'</table>'+
+  '<p><b>Table 2 — minimum deviation (turning-point method)</b></p><table><tr><th>Trial</th><th>Colour</th><th>∠δm (°)</th></tr>'+rows2+'</table>'+
+  '<h2>Graph</h2>'+(FIT.r!=null&&FIT.v!=null?img:'<p>(Plot ∠δ against ∠i for red and violet light on the same axes.)</p>')+
+  '<h2>Result</h2><p>From the graph: δm (red) = '+t('rGr')+', δm (violet) = '+t('rGv')+'.</p><p><b>From Table 2: δm (red) = '+t('rUr')+', δm (violet) = '+t('rUv')+'.</b></p><p><b>Refractive index of the glass: n (red) = '+t('rNr')+'; n (violet) = '+t('rNv')+'.</b> Angular dispersion (enrichment – not assessed) = '+t('rAD')+'. (Least count of the scale 0.5°.)</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the colour bent most would be '+(PTXT.p1[S.l2.p1]||'______')+', and that as ∠i increases the deviation would '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that violet light is deviated more than red light at every angle of incidence, so the glass has a larger refractive index for violet than for red; and that δ first decreases, reaches a minimum and then increases. A second, inverted prism recombines the colours into white light.</p>'+
+  '<h2>Precautions</h2><ol><li>Hold the prism by its ground faces; keep the refracting faces clean.</li><li>Keep the slit narrow and vertical.</li><li>Set the cross-wire on the centre of the slit image.</li><li>Turn the prism table slowly near the turning point.</li><li>Read the scale without parallax.</li></ol>'+
+  '<h2>Sources of error</h2><ol><li>The slit image has a width, so its centre must be judged.</li><li>The scale reads only to 0.5°.</li><li>The prism angle may not be exactly 60°.</li><li>Zero error of the telescope.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+document.getElementById('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,trace:trace,devA:devA,dmin:dmin,nOf:nOf,nFrom:nFrom,iAtMin:iAtMin,move:move,render:render,setMode:setMode,uncert:uncert,FIT:function(){return FIT}};
+setMode('spec');renderTables();paintB4();renderExplain();
 })();
 </script>
-</body></html>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>

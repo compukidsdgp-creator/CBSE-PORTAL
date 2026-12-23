@@ -1,0 +1,288 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">16</span><span class="t" data-s="0" data-d=".4">marks in the Board from<br>the Reproduction unit</span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">anther is tetrathecous</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">dithecous, tetrasporangiate ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">tender coconut water = cellular</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">free-nuclear endosperm ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">coleoptile covers radicle</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">coleorhiza covers radicle ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="मीयोसिस">Meiosis count</span><span data-s="1" data-w="एम्ब्रियो">Embryo sac</span><span data-s="1" data-w="डबल">Double fertilisation</span><span data-s="1" data-w="आउटब्रीडिंग">Outbreeding</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Biology · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Sexual Reproduction<br>in Flowering Plants</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" style="top:330px;right:90px;width:460px;height:460px" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g transform="translate(260 250)">
+   <g fill="#f2b544" opacity=".95"><ellipse rx="70" ry="150" transform="rotate(0) translate(0 -130)"/><ellipse rx="70" ry="150" transform="rotate(72) translate(0 -130)"/><ellipse rx="70" ry="150" transform="rotate(144) translate(0 -130)"/><ellipse rx="70" ry="150" transform="rotate(216) translate(0 -130)"/><ellipse rx="70" ry="150" transform="rotate(288) translate(0 -130)"/></g>
+   <g stroke="#14213a" stroke-width="5" stroke-linecap="round"><line x1="0" y1="0" x2="-55" y2="-95"/><line x1="0" y1="0" x2="55" y2="-95"/><line x1="0" y1="0" x2="-100" y2="-20"/><line x1="0" y1="0" x2="100" y2="-20"/><line x1="0" y1="0" x2="-60" y2="80"/><line x1="0" y1="0" x2="60" y2="80"/></g>
+   <g fill="#6aa8ff"><ellipse cx="-55" cy="-100" rx="13" ry="18"/><ellipse cx="55" cy="-100" rx="13" ry="18"/><ellipse cx="-106" cy="-20" rx="13" ry="18"/><ellipse cx="106" cy="-20" rx="13" ry="18"/><ellipse cx="-64" cy="86" rx="13" ry="18"/><ellipse cx="64" cy="86" rx="13" ry="18"/></g>
+   <circle r="34" fill="#4fbf8a"/><circle r="16" fill="#14213a"/>
+  </g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Sexual Reproduction in Flowering Plants · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Meiosis</span>(a) How many <b class="mk" data-s="0" data-fx="mark" data-w="मीयोसिस विभाजन">meiotic divisions</b> are needed to form <b class="mk" data-s="0" data-fx="mark" data-w="सौ बीज">100 seeds</b>? (b) A meiocyte has <b class="mk" data-s="1" data-fx="mark" data-w="चौबीस">24 chromosomes</b>. Give the number in the <span class="mk" data-s="1" data-fx="mark" data-w="माइक्रोस्पोर">microspore</span>, <span class="mk" data-s="1" data-fx="mark" data-w="न्यूसेलस">nucellus</span>, egg, <span class="mk" data-s="1" data-fx="mark" data-w="एंडोस्पर्म">endosperm</span>, synergid and <span class="mk" data-s="1" data-fx="mark" data-w="ज़ाइगोट">zygote</span>.</div>
+ <div class="count" data-s="2" data-d=".4" data-fx="count"><b>3</b><i>Pause &amp; count</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Pause the video — count the meioses yourself first</div>
+ <div class="ans" data-s="3" data-w="एक सौ पच्चीस" data-fx="pop">Answer: 125 meiotic divisions</div>
+ <div class="cols" style="margin-top:22px">
+  <div class="col" data-s="4"><h3>(a) 100 seeds = <span class="mk" data-s="4" data-fx="mark" data-w="ओव्यूल और एक पोलन">100 ovules + 100 pollen</span></h3>
+   <table style="margin-top:6px;font-size:31px">
+    <tr data-s="4"><td>Ovules: <span class="mk" data-s="4" data-fx="mark" data-w="मेगास्पोर मदर सेल">1 MMC</span> → <span class="mk" data-s="4" data-fx="mark" data-w="सिर्फ़ एक काम का">1 functional megaspore</span></td><td class="big" data-s="4" data-w="सौ ओव्यूल के लिए सौ" data-fx="pop">100</td></tr>
+    <tr data-s="5"><td>Pollen: 1 PMC → <span class="mk" data-s="5" data-fx="mark" data-w="चार पोलन">4 pollen grains</span> · 100 ÷ 4</td><td class="big" data-s="5" data-w="पच्चीस मीयोसिस" data-fx="pop">25</td></tr>
+    <tr data-s="6"><td><b>Total</b></td><td class="big glw" data-s="6" data-w="एक सौ पच्चीस" data-fx="glow" style="border-radius:10px">125</td></tr>
+   </table>
+  </div>
+  <div class="col" data-s="7"><h3>(b) meiocyte 2n = 24 → <span class="mk" data-s="7" data-fx="mark" data-w="बारह।">n = 12</span></h3>
+   <div><span class="chip y" data-s="7" data-w="माइक्रोस्पोर," data-fx="pop">microspore (n) 12</span><span class="chip y" data-s="7" data-w="अंडा और" data-fx="pop">egg (n) 12</span><span class="chip y" data-s="7" data-w="सिनर्जिड हैप्लॉइड" data-fx="pop">synergid (n) 12</span></div>
+   <div><span class="chip g" data-s="8" data-w="स्पोरोफ़ाइटिक" data-fx="pop">nucellus (2n) 24</span><span class="chip g" data-s="8" data-w="ज़ाइगोट डिप्लॉइड" data-fx="pop">zygote (2n) 24</span></div>
+   <div data-s="8" data-w="एंडोस्पर्म ट्रिप्लॉइड"><span class="chip r glw" data-s="8" data-w="छत्तीस" data-fx="glow">endosperm (3n) 36</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Sexual Reproduction in Flowering Plants · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Anther</span>Name the <b class="mk" data-s="0" data-fx="mark" data-w="दीवार की परतें">wall layers of a microsporangium</b> from <span class="mk" data-s="0" data-fx="mark" data-w="बाहर से अंदर">outside to inside</span>, and state the function of the <b class="mk" data-s="0" data-fx="mark" data-w="टैपीटम">tapetum</b>.</div>
+ <div class="line" data-s="1" style="margin-top:22px;font-size:33px">Anther: <span class="chip" data-s="1" data-w="बाइलोब्ड" data-fx="pop">bilobed</span><span class="chip y" data-s="1" data-w="डाइथीकस" data-fx="pop">dithecous</span><span class="chip y" data-s="1" data-w="चारों कोनों" data-fx="pop">tetrasporangiate (4 microsporangia)</span></div>
+ <div style="display:flex;gap:44px;align-items:center;margin-top:16px">
+  <svg viewBox="0 0 420 420" style="width:420px;height:420px;flex:none" data-s="2">
+   <circle cx="210" cy="210" r="200" fill="#4d7cc0" data-s="2" data-w="एपिडर्मिस" data-fx="pop" style="transform-box:fill-box;transform-origin:center"/>
+   <circle cx="210" cy="210" r="172" fill="#3a8f6d" data-s="2" data-w="एंडोथीशियम" data-fx="pop" style="transform-box:fill-box;transform-origin:center"/>
+   <circle cx="210" cy="210" r="144" fill="#6f6aa8" data-s="2" data-w="मिडिल" data-fx="pop" style="transform-box:fill-box;transform-origin:center"/>
+   <circle cx="210" cy="210" r="112" fill="#f2b544" data-s="2" data-w="टैपीटम" data-fx="pop" style="transform-box:fill-box;transform-origin:center"/>
+   <g data-s="5" data-fx="pop" style="transform-box:fill-box;transform-origin:center"><circle cx="210" cy="210" r="86" fill="#f4f1e8"/>
+    <g fill="#c9d6ea" stroke="#9fb0c8" stroke-width="2"><circle cx="180" cy="180" r="22"/><circle cx="240" cy="180" r="22"/><circle cx="180" cy="240" r="22"/><circle cx="240" cy="240" r="22"/><circle cx="210" cy="140" r="18"/><circle cx="210" cy="280" r="18"/><circle cx="140" cy="210" r="18"/><circle cx="280" cy="210" r="18"/></g></g>
+  </svg>
+  <div style="flex:1;min-width:0">
+   <table style="margin-top:0;font-size:31px">
+    <tr data-s="2"><td style="width:60px;color:#8fb2e0">1</td><td data-s="2" data-w="एपिडर्मिस" data-fx="pop" style="color:#a9c6f0">Epidermis</td><td rowspan="3" data-s="3" style="color:#dbe6f5;font-size:29px;vertical-align:middle"><span class="mk" data-s="3" data-fx="mark" data-w="सुरक्षा">protection</span> + help in <span class="mk" data-s="3" data-fx="mark" data-w="फटने">dehiscence</span> of the anther</td></tr>
+    <tr data-s="2" data-w="एंडोथीशियम"><td style="color:#8fe3b8">2</td><td style="color:#8fe3b8">Endothecium</td></tr>
+    <tr data-s="2" data-w="मिडिल"><td style="color:#c3bff0">3</td><td style="color:#c3bff0">Middle layers</td></tr>
+    <tr data-s="2" data-w="सबसे अंदर"><td style="color:var(--gold)">4</td><td class="big">Tapetum</td><td data-s="4" style="font-size:29px"><span class="mk" data-s="4" data-fx="mark" data-w="पोषण देता">nourishes developing pollen</span> · <span data-s="4" data-w="घना" data-fx="pop" style="display:inline-block">dense cytoplasm, often multinucleate</span></td></tr>
+    <tr data-s="5"><td style="color:var(--mute)">◦</td><td>Sporogenous tissue (centre)</td><td style="font-size:29px">each cell → <span class="mk" data-s="5" data-fx="mark" data-w="पोलन मदर सेल">pollen mother cell</span></td></tr>
+   </table>
+  </div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Biology mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Sexual Reproduction in Flowering Plants · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Embryo sac</span>Describe <b class="mk" data-s="0" data-fx="mark" data-w="मेगास्पोरोजेनेसिस">megasporogenesis</b> and the development of the <b class="mk" data-s="0" data-fx="mark" data-w="परिपक्व एम्ब्रियो सैक">mature embryo sac</b>. Draw a <span class="mk" data-s="0" data-fx="mark" data-w="नामांकित चित्र">labelled diagram</span>.</div>
+ <div style="display:flex;gap:40px;margin-top:26px;align-items:flex-start">
+  <div style="width:560px;flex:none;font-size:30px;line-height:1.35">
+   <div class="key" data-s="1" style="padding:12px 20px"><span class="mk" data-s="1" data-fx="mark" data-w="माइक्रोपाइलर हिस्से">MMC (2n)</span> in the micropylar part of the nucellus</div>
+   <div data-s="2" style="margin-top:14px">↓ <b data-s="2" data-w="मीयोसिस" data-fx="pop" style="display:inline-block;color:var(--gold)">meiosis</b> → 4 megaspores (n)</div>
+   <div data-s="2" data-w="तीन नष्ट" style="margin-top:8px"><span class="chip r">3 degenerate</span><span class="chip g glw" data-s="2" data-w="मोनोस्पोरिक" data-fx="glow">1 functional · monosporic</span></div>
+   <div data-s="3" style="margin-top:14px">↓ <b style="color:var(--gold)">3 mitoses</b> (free-nuclear)</div>
+   <div class="orbs" data-s="3" style="margin-top:6px"><div class="o" data-s="3" data-w="दो, फिर" data-fx="pop" style="width:auto;padding:0 12px;font-size:28px">2</div><span class="lab">→</span><div class="o" data-s="3" data-w="चार, फिर" data-fx="pop" style="width:auto;padding:0 12px;font-size:28px">4</div><span class="lab">→</span><div class="o h" data-s="3" data-w="आठ केंद्रक" data-fx="pop" style="width:auto;padding:0 12px;font-size:28px">8 nuclei</div></div>
+   <div data-s="3" data-w="दीवार नहीं" data-fx="pop" style="font-size:27px;color:var(--mute)">no walls between nuclei yet</div>
+   <div class="res" data-s="6" style="margin-top:22px;font-size:38px"><span class="glw" data-s="6" data-w="आठ केंद्रक" data-fx="glow" style="padding:4px 12px;border-radius:10px">8 nuclei</span> · <span class="glw" data-s="6" data-w="सात कोशिकाएँ" data-fx="glow" style="padding:4px 12px;border-radius:10px">7 cells</span></div>
+  </div>
+  <svg viewBox="0 0 1100 560" style="flex:1;min-width:0;height:auto" data-s="3" data-w="दो, फिर">
+   <ellipse cx="560" cy="270" rx="450" ry="200" fill="#163257" stroke="#8fb2e0" stroke-width="5"/>
+   <g data-s="5" data-w="बड़ी सेंट्रल सेल" data-fx="pulse"><ellipse cx="560" cy="270" rx="250" ry="170" fill="rgba(79,191,138,.12)" stroke="#4fbf8a" stroke-width="3" stroke-dasharray="10 8"/></g>
+   <g data-s="4" data-w="दो सिनर्जिड" data-fx="pop" style="transform-box:fill-box;transform-origin:center">
+    <ellipse cx="215" cy="200" rx="95" ry="52" fill="#3b3217" stroke="#f2b544" stroke-width="4"/><circle cx="240" cy="200" r="16" fill="#f2b544"/>
+    <ellipse cx="215" cy="340" rx="95" ry="52" fill="#3b3217" stroke="#f2b544" stroke-width="4"/><circle cx="240" cy="340" r="16" fill="#f2b544"/>
+   </g>
+   <g data-s="4" data-w="फ़िलिफ़ॉर्म" data-fx="pop" stroke="#ffd27a" stroke-width="4"><line x1="122" y1="188" x2="146" y2="188"/><line x1="122" y1="200" x2="150" y2="200"/><line x1="122" y1="212" x2="146" y2="212"/><line x1="122" y1="328" x2="146" y2="328"/><line x1="122" y1="340" x2="150" y2="340"/><line x1="122" y1="352" x2="146" y2="352"/></g>
+   <g data-s="4" data-w="अंडा कोशिका" data-fx="pop" style="transform-box:fill-box;transform-origin:center"><ellipse cx="300" cy="270" rx="70" ry="58" fill="#5a2a44" stroke="#ff8fb8" stroke-width="4"/><circle cx="318" cy="270" r="20" fill="#ff8fb8"/></g>
+   <g data-s="5" data-w="तीन एंटीपोडल" data-fx="pop" style="transform-box:fill-box;transform-origin:center" fill="#1d3a62" stroke="#6aa8ff" stroke-width="4"><circle cx="940" cy="190" r="48"/><circle cx="960" cy="290" r="48"/><circle cx="900" cy="370" r="44"/></g>
+   <g data-s="5" data-w="तीन एंटीपोडल" fill="#6aa8ff"><circle cx="940" cy="190" r="13"/><circle cx="960" cy="290" r="13"/><circle cx="900" cy="370" r="13"/></g>
+   <g data-s="5" data-w="पोलर न्यूक्लियाई" data-fx="pop" style="transform-box:fill-box;transform-origin:center" fill="#4fbf8a"><circle cx="535" cy="270" r="22"/><circle cx="590" cy="270" r="22"/></g>
+   <g font-family="Poppins" font-weight="600" font-size="30" fill="#f4f1e8">
+    <text x="20" y="530" data-s="4" data-w="माइक्रोपाइलर सिरे">← micropylar end</text>
+    <text x="820" y="530" data-s="5" data-w="चैलाज़ल">chalazal end →</text>
+    <text x="40" y="92" data-s="4" data-w="दो सिनर्जिड" fill="#ffd27a">synergids (2)</text>
+    <text x="0" y="278" data-s="4" data-w="फ़िलिफ़ॉर्म" fill="#ffd27a" font-size="24">filiform</text>
+    <text x="300" y="490" data-s="4" data-w="अंडा कोशिका" fill="#ff8fb8">egg cell</text>
+    <text x="820" y="100" data-s="5" data-w="तीन एंटीपोडल" fill="#a9c6f0">antipodals (3)</text>
+    <text x="440" y="230" data-s="5" data-w="पोलर न्यूक्लियाई" fill="#8fe3b8">polar nuclei (2)</text>
+    <text x="470" y="400" data-s="5" data-w="बड़ी सेंट्रल सेल" fill="#8fe3b8">central cell</text>
+   </g>
+   <line x1="330" y1="460" x2="305" y2="330" stroke="#ff8fb8" stroke-width="3" data-s="4" data-w="अंडा कोशिका"/>
+  </svg>
+ </div>
+ <div class="callout" data-s="7" data-fx="pop">✎ Label <span class="mk" data-s="7" data-fx="mark" data-w="दोनों सिरे">both ends</span> + <span class="mk" data-s="7" data-fx="mark" data-w="एंटीपोडल">antipodals</span>, central cell, <span class="mk" data-s="7" data-fx="mark" data-w="पोलर">polar nuclei</span>, <span class="mk" data-s="7" data-fx="mark" data-w="अंडा,">egg</span>, <span class="mk" data-s="7" data-fx="mark" data-w="सिनर्जिड और">synergids</span>, <span class="mk" data-s="7" data-fx="mark" data-w="फ़िलिफ़ॉर्म">filiform apparatus</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Sexual Reproduction in Flowering Plants · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Fertilisation</span>What is <b class="mk" data-s="0" data-fx="mark" data-w="डबल फ़र्टिलाइज़ेशन">double fertilisation</b>? Describe the <span class="mk" data-s="0" data-fx="mark" data-w="दोनों संलयन">two fusions</span>, naming the products and their <span class="mk" data-s="0" data-fx="mark" data-w="प्लॉइडी">ploidy</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: is the endosperm <span class="mk" data-s="1" data-fx="mark" data-w="डिप्लॉइड है">2n</span> or <span class="mk" data-s="1" data-fx="mark" data-w="ट्रिप्लॉइड?">3n</span>? Why?</div>
+ <div class="line" data-s="2" style="margin-top:30px;font-size:32px">Pollen tube: <span class="chip" data-s="2" data-w="माइक्रोपाइल से" data-fx="pop">enters via micropyle</span><span class="chip y" data-s="2" data-w="फ़िलिफ़ॉर्म" data-fx="pop">→ synergid (filiform apparatus)</span><span class="chip g" data-s="2" data-w="दो नर युग्मक" data-fx="pop">→ releases 2 male gametes</span></div>
+ <div class="cols">
+  <div class="col" data-s="3"><h3>Syngamy <span class="flab s" data-s="3" data-w="सिनगैमी" data-fx="pop">FUSION 1</span></h3>
+   <div class="math" style="font-size:38px;margin-top:10px">♂ gamete (n) + <span class="mk" data-s="3" data-fx="mark" data-w="अंडे से">egg (n)</span></div>
+   <div class="math" style="font-size:38px;margin-top:6px">→ <b class="glw" data-s="3" data-w="डिप्लॉइड ज़ाइगोट" data-fx="glow" style="padding:2px 12px;border-radius:10px">zygote (2n)</b> <span data-s="3" data-w="भ्रूण" data-fx="pop" style="display:inline-block">→ embryo</span></div>
+  </div>
+  <div class="col" data-s="4" style="flex:1.25"><h3>Triple fusion <span class="flab w" data-s="4" data-w="ट्रिपल फ़्यूज़न" data-fx="pop">FUSION 2</span></h3>
+   <div class="math" style="font-size:38px;margin-top:10px">♂ gamete (n) + <span class="mk" data-s="4" data-fx="mark" data-w="दो पोलर">2 polar nuclei (n + n)</span></div>
+   <div class="math" style="font-size:38px;margin-top:6px">→ <b class="glw" data-s="4" data-w="ट्रिप्लॉइड प्राइमरी" data-fx="glow" style="padding:2px 12px;border-radius:10px">PEN (3n)</b> <span data-s="4" data-w="जिससे एंडोस्पर्म" data-fx="pop" style="display:inline-block">→ endosperm</span></div>
+  </div>
+ </div>
+ <div class="res" data-s="5" style="font-size:36px">2 fusions in <span class="mk" data-s="5" data-fx="mark" data-w="एक ही एम्ब्रियो सैक">one embryo sac</span> = double fertilisation · <span class="mk" data-s="5" data-fx="mark" data-w="सिर्फ़ एंजियोस्पर्म">only in angiosperms</span></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Sexual Reproduction in Flowering Plants · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0"><span class="tag">Pollination</span>Explain <b class="mk" data-s="0" data-fx="mark" data-w="तीन उपाय">three devices</b> that discourage <span class="mk" data-s="0" data-fx="mark" data-w="सेल्फ़-पॉलिनेशन">self-pollination</span>. Why does a <b class="mk" data-s="1" data-fx="mark" data-w="मोनोशियस पौधा">monoecious plant</b> prevent autogamy but <span class="mk" data-s="1" data-fx="mark" data-w="गाइटोनोगैमी क्यों">not geitonogamy</span>?</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your answer?</i></div>
+ <div class="prompt" data-s="2" data-until="3" style="font-size:32px"><span class="ic">❚❚</span><span><span class="mk" data-s="2" data-fx="mark" data-w="मक्का मोनोशियस">Maize is monoecious</span> — can <span class="mk" data-s="2" data-fx="mark" data-w="नर फूल">male-flower pollen</span> reach a female flower on the <span class="mk" data-s="2" data-fx="mark" data-w="उसी पौधे">same plant</span>?</span></div>
+ <table style="font-size:31px">
+  <tr data-s="3"><th>Outbreeding device</th><th>How it works</th></tr>
+  <tr data-s="3"><td class="big" data-s="3" data-w="नॉन-सिंक्रोनी" data-fx="pop">1 · Non-synchrony</td><td>pollen released <span class="mk" data-s="3" data-fx="mark" data-w="पहले या बाद">before or after</span> the stigma is receptive</td></tr>
+  <tr data-s="4"><td class="big">2 · Different positions</td><td>anther and stigma placed apart — <span class="mk" data-s="4" data-fx="mark" data-w="अपना पोलन">own pollen can't land</span> on the stigma</td></tr>
+  <tr data-s="5"><td class="big">3 · Self-incompatibility</td><td><span class="mk" data-s="5" data-fx="mark" data-w="आनुवंशिक तंत्र">genetic mechanism</span> blocks self-pollen <span data-s="5" data-w="अंकुरित" data-fx="pop" style="display:inline-block">germination or tube growth</span></td></tr>
+ </table>
+ <div class="cols" style="margin-top:22px">
+  <div class="col" data-s="6" style="padding:18px 28px"><h3>Monoecious <span style="font:500 28px Inter;color:var(--mute)" data-s="6" data-w="अरंडी और मक्का" data-fx="pop">castor, maize</span></h3>
+   <div><span class="chip g" data-s="6" data-w="ऑटोगैमी नहीं" data-fx="pop">autogamy ✗ prevented</span><span data-s="7" data-w="पर पोलन" style="display:inline-block"><span class="chip r glw" data-s="7" data-w="यही गाइटोनोगैमी" data-fx="glow">geitonogamy ✓ still possible</span></span></div></div>
+  <div class="col" data-s="8" style="padding:18px 28px"><h3>Dioecious <span style="font:500 28px Inter;color:var(--mute)" data-s="8" data-w="पपीता" data-fx="pop">papaya</span></h3>
+   <div><span class="chip g" data-s="8" data-w="दोनों को रोकते" data-fx="pop">autogamy ✗</span><span class="chip g" data-s="8" data-w="दोनों को रोकते" data-d=".3" data-fx="pop">geitonogamy ✗</span><span class="chip y" data-s="8" data-w="अलग-अलग पौधों" data-fx="pop">♂ and ♀ on different plants</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Sexual Reproduction in Flowering Plants · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Anther terms</h4><div class="w" data-s="1" data-w="टेट्राथीकस">anther is tetrathecous</div><div class="c" data-s="1" data-w="डाइथीकस है" data-fx="pop">bilobed, dithecous — but <span class="mk" data-s="1" data-fx="mark" data-w="टेट्रास्पोरेंजिएट">tetrasporangiate</span> (4 microsporangia)</div></div>
+  <div class="m" data-s="2"><h4>Coconut endosperm</h4><div class="w" data-s="2" data-w="सेल्युलर एंडोस्पर्म नहीं">tender coconut water = cellular</div><div class="c" data-s="2" data-w="पानी फ़्री-न्यूक्लियर" data-fx="pop">water = <span class="mk" data-s="2" data-fx="mark" data-w="फ़्री-न्यूक्लियर">free-nuclear</span> · white kernel = cellular</div></div>
+  <div class="m" data-s="3"><h4>Coleoptile vs coleorhiza</h4><div class="w" data-s="3" data-w="अदला-बदली">coleoptile covers the radicle</div><div class="c" data-s="3" data-w="शूट एपेक्स" data-fx="pop">coleoptile → <span class="mk" data-s="3" data-fx="mark" data-w="शूट एपेक्स">shoot apex</span> · coleorhiza → <span class="mk" data-s="3" data-fx="mark" data-w="रेडिकल">radicle + root cap</span></div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1600px;display:inline-block"><b>Tip:</b> write the <span class="mk" data-s="2" data-fx="mark" data-w="प्लॉइडी">ploidy</span> next to every structure — <span class="mk" data-s="2" data-fx="mark" data-w="एन, टू-एन">n, 2n or 3n</span> — e.g. egg (n), zygote (2n), PEN (3n)</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Biology playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
