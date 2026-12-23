@@ -1,0 +1,287 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.gr{width:1000px;height:680px;flex:none}
+.sol{font-size:40px}.sol .line{margin:24px 0}.math{font-size:48px}.chip{font-size:30px}.key{font-size:36px}
+.fr{font-family:'Latin Modern Roman','Lora',serif}
+.chk td{font-size:34px}
+.chk td.ok{color:var(--green);font-weight:700}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">10</span><span class="t" data-s="0" data-d=".4">marks: the Mensuration unit<br><span style="color:#c9d6ea;font-size:50px">Surface Areas and Volumes is part of it</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".8"><div class="w">2 cubes: 96 + 96 = 192 cm²</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">hidden faces → 160 cm² ✓</div></div>
+  <div data-s="0" data-d="1.1"><div class="w">CSA of cone = πrh</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">πrl (slant height) ✓</div></div>
+  <div data-s="0" data-d="1.4"><div class="w">cm³ → m³: ÷ 100</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">÷ 10⁶ ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="जुड़े हुए ठोस" data-fx="pop">Combined solids</span><span data-s="1" data-w="सरफ़ेस एरिया" data-fx="pop">Surface area</span><span data-s="1" data-w="आयतन" data-fx="pop">Volume</span><span data-s="1" data-w="यूनिट" data-fx="pop">Units</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 10 Maths · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Surface Areas<br>and Volumes</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <path d="M100,300 A160,160 0 0 0 420,300 Z" fill="rgba(242,181,68,.25)" stroke="#f2b544" stroke-width="7"/>
+  <path d="M100,300 L420,300 L260,30 Z" fill="rgba(106,168,255,.18)" stroke="#6aa8ff" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="260" cy="300" rx="160" ry="28" fill="none" stroke="#c9d6ea" stroke-width="4" stroke-dasharray="12 9"/>
+  <line x1="260" y1="30" x2="260" y2="300" stroke="#c9d6ea" stroke-width="4" stroke-dasharray="10 8"/>
+  <line x1="260" y1="300" x2="420" y2="300" stroke="#f2b544" stroke-width="5"/>
+  <g font-family="Poppins" font-weight="700" font-size="40"><text x="335" y="290" fill="#ffd27a">r</text><text x="355" y="160" fill="#8fe3b8">l</text><text x="228" y="190" fill="#c9d6ea">h</text></g>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Surface Areas and Volumes · <b>Class 10 Maths</b></span><span>Question <b>1</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Combined solids</span><b class="mk" data-s="0" data-fx="mark" data-w="दो घन">2 cubes</b>, each of volume <b class="mk" data-s="0" data-fx="mark" data-w="चौंसठ घन सेंटीमीटर">64 cm³</b>, are <span class="mk" data-s="0" data-fx="mark" data-w="सिरे से सिरा">joined end to end</span>. Find the <span class="mk" data-s="0" data-fx="mark" data-w="सरफ़ेस एरिया निकालिए">surface area of the resulting cuboid</span>.</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — find the side of each cube first</div>
+ <div class="cols" style="align-items:center;margin-top:20px">
+  <svg viewBox="0 0 560 360" style="flex:none;width:640px" data-s="2">
+   <g stroke="#6aa8ff" stroke-width="5" stroke-linejoin="round">
+    <path d="M60,140 L220,140 L220,300 L60,300 Z" fill="rgba(106,168,255,.18)"/>
+    <path d="M60,140 L120,80 L280,80 L220,140 Z" fill="rgba(106,168,255,.30)"/>
+    <path d="M220,140 L280,80 L280,240 L220,300 Z" fill="rgba(106,168,255,.42)" data-s="2" data-until="3"/>
+    <path d="M220,140 L380,140 L380,300 L220,300 Z" fill="rgba(106,168,255,.18)" data-s="3" data-w="जोड़ने पर" data-fx="pop"/>
+    <path d="M220,140 L280,80 L440,80 L380,140 Z" fill="rgba(106,168,255,.30)" data-s="3" data-w="जोड़ने पर" data-fx="pop"/>
+    <path d="M380,140 L440,80 L440,240 L380,300 Z" fill="rgba(106,168,255,.42)" data-s="3" data-w="जोड़ने पर" data-fx="pop"/>
+   </g>
+   <line x1="220" y1="140" x2="220" y2="300" stroke="#e0645c" stroke-width="8" data-s="6" data-w="जुड़े हुए दो फ़ेस" data-fx="pulse"/>
+   <g font-family="Poppins" font-weight="700" font-size="30" text-anchor="middle"><text x="140" y="340" fill="#8fe3b8" data-s="2" data-w="चार सेंटीमीटर" data-fx="pop">4</text><text x="300" y="340" fill="#8fe3b8" data-s="3" data-w="जोड़ने पर" data-fx="pop">4</text><text x="220" y="40" fill="#ffd27a" data-s="3" data-w="लंबाई आठ" data-fx="pop">l = 8 cm</text><text x="480" y="180" fill="#8fe3b8" data-s="3" data-w="ऊँचाई चार" data-fx="pop">4</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="line math" data-s="2">a³ = 64 ⇒ <b style="color:var(--gold);display:inline-block" data-s="2" data-w="भुजा चार" data-fx="pop">a = 4 cm</b></div>
+   <div class="line" data-s="3"><span class="chip" data-s="3" data-w="लंबाई आठ" data-fx="pop">l = 8</span><span class="chip" data-s="3" data-w="चौड़ाई चार" data-fx="pop">b = 4</span><span class="chip" data-s="3" data-w="ऊँचाई चार" data-fx="pop">h = 4</span></div>
+   <div class="line math" data-s="4" style="font-size:40px">SA = <span class="mk" data-s="4" data-fx="mark" data-w="एल-बी प्लस बी-एच प्लस एच-एल">2(lb + bh + hl)</span> = <span class="mk" data-s="4" data-fx="mark" data-w="बत्तीस प्लस सोलह प्लस बत्तीस">2(32 + 16 + 32)</span> = <span class="mk" data-s="4" data-fx="mark" data-w="दो गुणा अस्सी">2 × 80</span></div>
+   <div class="ans" data-s="5" data-w="एक सौ साठ" data-fx="pop">Answer: 160 cm²</div>
+   <div class="callout" data-s="6" data-fx="pop">⚠ 96 + 96 = <span class="mk" data-s="6" data-fx="mark" data-w="एक सौ बानवे">192</span> ✗ — <span class="mk" data-s="6" data-fx="mark" data-w="अंदर छिप जाते">2 joined faces are hidden</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Surface Areas and Volumes · <b>Class 10 Maths</b></span><span>Question <b>2</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">TSA</span>A <span class="mk" data-s="0" data-fx="mark" data-w="एक खिलौना">toy</span> is a <b class="mk" data-s="0" data-fx="mark" data-w="उसी त्रिज्या का शंकु">cone</b> of <b class="mk" data-s="0" data-fx="mark" data-w="त्रिज्या तीन दशमलव पाँच">radius 3.5 cm</b> mounted on a <b class="mk" data-s="0" data-fx="mark" data-w="अर्धगोले के ऊपर">hemisphere of the same radius</b>. The <span class="mk" data-s="1" data-fx="mark" data-w="कुल ऊँचाई पंद्रह दशमलव पाँच">total height of the toy is 15.5 cm</span>. Find the <span class="mk" data-s="1" data-fx="mark" data-w="कुल सरफ़ेस एरिया">total surface area</span> of the toy.</div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">🤔</span>Think: the cone's height is <span class="mk" data-s="2" data-fx="mark" data-w="पूरी पंद्रह दशमलव पाँच">not the full 15.5 cm</span> — so what is it?</div>
+ <div class="cols" style="align-items:center;margin-top:16px">
+  <svg viewBox="0 0 440 470" style="flex:none;width:460px" data-s="3">
+   <path d="M70,300 A150,150 0 0 0 370,300 Z" fill="rgba(242,181,68,.22)" stroke="#f2b544" stroke-width="6"/>
+   <path d="M70,300 L370,300 L220,30 Z" fill="rgba(106,168,255,.16)" stroke="#6aa8ff" stroke-width="6" stroke-linejoin="round"/>
+   <line x1="220" y1="30" x2="220" y2="300" stroke="#c9d6ea" stroke-width="3" stroke-dasharray="9 7"/>
+   <line x1="220" y1="300" x2="370" y2="300" stroke="#c9d6ea" stroke-width="3"/>
+   <g font-family="Poppins" font-weight="700" font-size="28"><text x="295" y="290" text-anchor="middle" fill="#c9d6ea">3.5</text><text x="232" y="380" fill="#ffd27a" data-s="3" data-w="ऊँचाई उसकी त्रिज्या" data-fx="pop">3.5</text><text x="150" y="190" text-anchor="end" fill="#8fe3b8" data-s="3" data-w="बारह सेंटीमीटर" data-fx="pop">h = 12</text><text x="310" y="150" fill="#ffd27a" data-s="4" data-w="बारह दशमलव पाँच सेंटीमीटर" data-fx="pop">l = 12.5</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:36px">
+   <div class="line math" data-s="3" style="font-size:40px">h = <span class="mk" data-s="3" data-fx="mark" data-w="पंद्रह दशमलव पाँच माइनस तीन दशमलव पाँच">15.5 − 3.5</span> = <b style="color:var(--gold)">12 cm</b></div>
+   <div class="line math" data-s="4" style="font-size:40px">l = <span class="mk" data-s="4" data-fx="mark" data-w="बारह का स्क्वेयर प्लस तीन दशमलव पाँच का स्क्वेयर">√(12² + 3.5²)</span> = <span class="mk" data-s="4" data-fx="mark" data-w="एक सौ छप्पन">√156.25</span> = <b style="color:var(--gold);display:inline-block" data-s="4" data-w="बारह दशमलव पाँच सेंटीमीटर" data-fx="pop">12.5 cm</b></div>
+   <div class="line" data-s="5"><span class="chip y" data-s="5" data-w="पाई-आर-एल" data-fx="pop">cone CSA = πrl</span><span class="chip y" data-s="5" data-w="टू-पाई-आर-स्क्वेयर" data-fx="pop">hemisphere CSA = 2πr²</span></div>
+   <div class="line math" data-s="6" style="font-size:40px">TSA = <span class="mk" data-s="6" data-fx="mark" data-w="एल प्लस टू-आर">πr(l + 2r)</span> = <span class="mk" data-s="6" data-fx="mark" data-w="यानी ग्यारह">(22/7 × 3.5)</span> × <span class="mk" data-s="6" data-fx="mark" data-w="उन्नीस दशमलव पाँच">19.5</span> = 11 × 19.5</div>
+   <div class="ans" data-s="6" data-w="दो सौ चौदह" data-fx="pop" style="margin-top:10px">Answer: 214.5 cm²</div>
+  </div>
+ </div>
+ <div class="cta" data-s="7" data-fx="pop"><span>More questions + full Maths mock tests — <span class="mk" data-s="7" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="7" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="7" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Surface Areas and Volumes · <b>Class 10 Maths</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Volume</span>A solid iron pole is a <b class="mk" data-s="0" data-fx="mark" data-w="दो सौ बीस सेंटीमीटर ऊँचा">cylinder of height 220 cm</b> and <b class="mk" data-s="0" data-fx="mark" data-w="व्यास चौबीस">base diameter 24 cm</b>, surmounted by a cylinder of <b class="mk" data-s="1" data-fx="mark" data-w="साठ सेंटीमीटर ऊँचा">height 60 cm</b> and <b class="mk" data-s="1" data-fx="mark" data-w="आठ सेंटीमीटर त्रिज्या">radius 8 cm</b>. <span class="mk" data-s="1" data-fx="mark" data-w="खंभे का द्रव्यमान">Find the mass of the pole</span>, given <span class="mk" data-s="1" data-fx="mark" data-w="आठ ग्राम का">1 cm³ of iron has mass 8 g</span> (<span class="mk" data-s="1" data-fx="mark" data-w="पाई तीन दशमलव एक चार">π = 3.14</span>).</div>
+ <div class="ans" data-s="2" data-w="आठ सौ बानवे" data-fx="pop" style="align-self:flex-start">Answer: ≈ 892.26 kg</div>
+ <div class="cols" style="align-items:center;margin-top:10px">
+  <svg viewBox="0 0 300 470" style="flex:none;width:300px" data-s="3">
+   <rect x="70" y="120" width="160" height="330" rx="6" fill="rgba(106,168,255,.18)" stroke="#6aa8ff" stroke-width="5"/>
+   <rect x="100" y="20" width="100" height="100" rx="5" fill="rgba(242,181,68,.25)" stroke="#f2b544" stroke-width="5"/>
+   <g font-family="Poppins" font-weight="700" font-size="26" text-anchor="middle"><text x="150" y="295" fill="#8fe3b8" data-s="3" data-w="त्रिज्या बारह" data-fx="pop">r = 12</text><text x="150" y="330" fill="#c9d6ea">h = 220</text><text x="150" y="65" fill="#ffd27a">r = 8</text><text x="150" y="98" fill="#ffd27a">h = 60</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <div class="callout" data-s="3" data-fx="pop" style="margin-top:0">⚠ diameter 24 → <span class="mk" data-s="3" data-fx="mark" data-w="त्रिज्या बारह">r = 12 cm</span></div>
+   <table class="chk" style="margin-top:14px">
+    <tr data-s="4"><th>Part</th><th>Volume = πr²h</th><th>Result</th></tr>
+    <tr data-s="4"><td>Lower cylinder</td><td class="fr">π × <span class="mk" data-s="4" data-fx="mark" data-w="बारह का स्क्वेयर">12²</span> × <span class="mk" data-s="4" data-fx="mark" data-w="दो सौ बीस">220</span></td><td class="big" data-s="4" data-w="इकतीस हज़ार" data-fx="pop">31680π</td></tr>
+    <tr data-s="5"><td>Upper cylinder</td><td class="fr">π × <span class="mk" data-s="5" data-fx="mark" data-w="आठ का स्क्वेयर">8²</span> × <span class="mk" data-s="5" data-fx="mark" data-w="गुणा साठ">60</span></td><td class="big" data-s="5" data-w="तीन हज़ार आठ सौ चालीस" data-fx="pop">3840π</td></tr>
+    <tr data-s="6"><td>Total</td><td class="fr"><span class="mk" data-s="6" data-fx="mark" data-w="पैंतीस हज़ार">35520π</span> = 35520 × 3.14</td><td class="big" data-s="6" data-w="एक लाख ग्यारह" data-fx="pop">111532.8 cm³</td></tr>
+   </table>
+   <div class="line math" data-s="7" style="font-size:40px">Mass = 111532.8 × <span class="mk" data-s="7" data-fx="mark" data-w="आठ ग्राम से गुणा">8 g</span> = <span class="mk" data-s="7" data-fx="mark" data-w="आठ लाख बानवे हज़ार">892262.4 g</span> = <b class="mk" style="color:var(--gold)" data-s="7" data-fx="mark" data-w="यानी आठ सौ बानवे">892.26 kg</b></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Surface Areas and Volumes · <b>Class 10 Maths</b></span><span>Question <b>4</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">TSA</span>From a <span class="mk" data-s="0" data-fx="mark" data-w="ठोस बेलन">solid cylinder</span> of <b class="mk" data-s="0" data-fx="mark" data-w="दो दशमलव चार सेंटीमीटर ऊँचे">height 2.4 cm</b> and <b class="mk" data-s="0" data-fx="mark" data-w="एक दशमलव चार सेंटीमीटर व्यास">diameter 1.4 cm</b>, a <span class="mk" data-s="0" data-fx="mark" data-w="उसी ऊँचाई और व्यास का शंकु">conical cavity of the same height and diameter</span> is <span class="mk" data-s="0" data-fx="mark" data-w="खोदकर निकाल">hollowed out</span>. Find the total surface area of the remaining solid <span class="mk" data-s="1" data-fx="mark" data-w="निकटतम वर्ग सेंटीमीटर">to the nearest cm²</span>.</div>
+ <div class="count" data-s="2" data-d=".5" data-fx="count"><b>3</b><i>Your move?</i></div>
+ <div class="prompt" data-s="2" data-until="3"><span class="ic">❚❚</span>Think first: which surfaces does the remaining solid have?</div>
+ <div class="cols" style="align-items:center;margin-top:16px">
+  <svg viewBox="0 0 470 480" style="flex:none;width:440px" data-s="3">
+   <ellipse cx="180" cy="60" rx="130" ry="34" fill="rgba(242,181,68,.3)" stroke="#f2b544" stroke-width="5" data-s="3" data-w="ऊपर का गोल आधार" data-fx="pulse"/>
+   <path d="M50,60 L50,400 A130,34 0 0 0 310,400 L310,60" fill="rgba(106,168,255,.16)" stroke="#6aa8ff" stroke-width="5" data-s="3" data-w="बेलन का वक्र पृष्ठ" data-fx="pulse"/>
+   <path d="M50,400 L180,60 L310,400" fill="rgba(224,100,92,.22)" stroke="#e0645c" stroke-width="5" stroke-dasharray="12 8" data-s="3" data-w="शंकु का अंदर वाला" data-fx="pulse"/>
+   <g font-family="Poppins" font-weight="700" font-size="26"><text x="320" y="240" fill="#c9d6ea" data-s="3" data-w="बेलन का वक्र पृष्ठ" data-fx="pop">h = 2.4</text><text x="180" y="470" text-anchor="middle" fill="#c9d6ea" data-s="3" data-w="बेलन का वक्र पृष्ठ" data-fx="pop">r = 0.7</text><text x="70" y="250" fill="#ffd27a" data-s="4" data-w="दो दशमलव पाँच सेंटीमीटर" data-fx="pop">l = 2.5</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0;font-size:36px">
+   <div class="line" data-s="3"><span class="chip g" data-s="3" data-w="बेलन का वक्र पृष्ठ" data-fx="pop">✓ cylinder CSA 2πrh</span><span class="chip g" data-s="3" data-w="ऊपर का गोल आधार" data-fx="pop">✓ top circle πr²</span><span class="chip g" data-s="3" data-w="शंकु का अंदर वाला" data-fx="pop">✓ cone CSA πrl</span><span class="chip r" data-s="3" data-w="अब नहीं बचा" data-fx="pop">✗ bottom circle</span></div>
+   <div class="line math" data-s="4" style="font-size:40px">l = <span class="mk" data-s="4" data-fx="mark" data-w="दो दशमलव चार का स्क्वेयर प्लस शून्य दशमलव सात का स्क्वेयर">√(2.4² + 0.7²)</span> = <span class="mk" data-s="4" data-fx="mark" data-w="रूट छह दशमलव दो पाँच">√6.25</span> = <b style="color:var(--gold)">2.5 cm</b></div>
+   <div class="line math" data-s="5" style="font-size:40px">TSA = <span class="mk" data-s="5" data-fx="mark" data-w="टू-एच प्लस आर प्लस एल">πr(2h + r + l)</span> = <span class="mk" data-s="5" data-fx="mark" data-w="यानी दो दशमलव दो">2.2</span> × <span class="mk" data-s="5" data-fx="mark" data-w="गुणा आठ">(4.8 + 0.7 + 2.5)</span></div>
+   <div class="line math" data-s="6" style="font-size:40px">= <span class="mk" data-s="6" data-fx="mark" data-w="सत्रह दशमलव छह">17.6 cm²</span> <span class="ans glw" data-s="6" data-w="अठारह वर्ग" data-fx="glow" style="margin-top:0;margin-left:16px;font-size:38px">≈ 18 cm²</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Surface Areas and Volumes · <b>Class 10 Maths</b></span><span>Question <b>5</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="3" style="transform-origin:50% 0;font-size:31px"><span class="tag">Volume</span>A solid in the shape of a <b class="mk" data-s="0" data-fx="mark" data-w="एक सौ बीस सेंटीमीटर ऊँचाई का ठोस शंकु">cone of height 120 cm</b> and radius 60 cm stands on a <b class="mk" data-s="0" data-fx="mark" data-w="ठोस अर्धगोले पर">hemisphere of radius 60 cm</b>. It is placed upright in a <span class="mk" data-s="1" data-fx="mark" data-w="पानी से भरे">right circular cylinder full of water</span> so that it <span class="mk" data-s="1" data-fx="mark" data-w="तली को छूता">touches the bottom</span>. The cylinder has <b class="mk" data-s="2" data-fx="mark" data-w="त्रिज्या साठ, और ऊँचाई एक सौ अस्सी">radius 60 cm and height 180 cm</b>. Find the <span class="mk" data-s="2" data-fx="mark" data-w="घन मीटर में">volume of water left, in m³</span>.</div>
+ <div class="ans" data-s="3" data-w="एक दशमलव एक तीन एक" data-fx="pop" style="margin-top:18px;align-self:flex-start">Answer: ≈ 1.131 m³</div>
+ <div class="cols" style="align-items:center;margin-top:10px">
+  <svg viewBox="0 0 320 400" style="flex:none;width:340px" data-s="4">
+   <rect x="40" y="20" width="240" height="360" fill="rgba(79,170,255,.22)" stroke="#6aa8ff" stroke-width="5" data-s="6" data-w="बेलन का आयतन" data-fx="pulse"/>
+   <path d="M40,260 A120,120 0 0 0 280,260 Z" fill="rgba(242,181,68,.45)" stroke="#f2b544" stroke-width="5" data-s="5" data-w="अर्धगोले का आयतन" data-fx="pop"/>
+   <path d="M40,260 L280,260 L160,20 Z" fill="rgba(224,100,92,.40)" stroke="#e0645c" stroke-width="5" stroke-linejoin="round" data-s="4" data-w="शंकु का आयतन" data-fx="pop"/>
+   <g font-family="Poppins" font-weight="700" font-size="24" text-anchor="middle" fill="#fff"><text x="160" y="200" data-s="4" data-w="शंकु का आयतन" data-fx="pop">120</text><text x="160" y="320" data-s="5" data-w="अर्धगोले का आयतन" data-fx="pop">60</text></g>
+  </svg>
+  <div class="sol" style="flex:1;margin-top:0">
+   <table class="chk" style="margin-top:0">
+    <tr data-s="4"><th>Solid</th><th>Formula</th><th>Volume (cm³)</th></tr>
+    <tr data-s="4"><td>Cone</td><td class="fr"><span class="mk" data-s="4" data-fx="mark" data-w="एक बटा तीन पाई">⅓π</span> × 60² × 120</td><td class="big" data-s="4" data-w="एक लाख चवालीस हज़ार" data-fx="pop">144000π</td></tr>
+    <tr data-s="5"><td>Hemisphere</td><td class="fr"><span class="mk" data-s="5" data-fx="mark" data-w="दो बटा तीन पाई">⅔π</span> × <span class="mk" data-s="5" data-fx="mark" data-w="साठ का क्यूब">60³</span></td><td class="big" data-s="5" data-w="यह भी" data-fx="pop">144000π</td></tr>
+    <tr data-s="6"><td>Cylinder</td><td class="fr">π × <span class="mk" data-s="6" data-fx="mark" data-w="साठ का स्क्वेयर">60²</span> × <span class="mk" data-s="6" data-fx="mark" data-w="गुणा एक सौ अस्सी">180</span></td><td class="big" data-s="6" data-w="छह लाख अड़तालीस" data-fx="pop">648000π</td></tr>
+   </table>
+   <div class="line math" data-s="7" style="font-size:38px"><span class="mk" data-s="7" data-fx="mark" data-w="अर्धगोला घटाइए">Water left</span> = <span class="mk" data-s="7" data-fx="mark" data-w="छह लाख अड़तालीस हज़ार पाई">648000π</span> − <span class="mk" data-s="7" data-fx="mark" data-w="माइनस दो लाख अठासी हज़ार">288000π</span> = <b style="color:var(--gold);display:inline-block" data-s="7" data-w="तीन लाख साठ हज़ार" data-fx="pop">360000π cm³</b></div>
+   <div class="line math" data-s="8" style="font-size:38px">= 360000 × <span class="mk" data-s="8" data-fx="mark" data-w="बाईस बटा सात">22/7</span> ≈ <span class="mk" data-s="8" data-fx="mark" data-w="ग्यारह लाख इकतीस हज़ार">1131429 cm³</span></div>
+   <div class="line math" data-s="9" style="font-size:38px"><span class="callout" data-s="9" data-fx="pop" style="margin-top:0;font-family:Poppins">⚠ 1 m³ = <span class="mk" data-s="9" data-fx="mark" data-w="दस लाख घन सेंटीमीटर">10⁶ cm³</span></span> &nbsp;÷ 10⁶ = <b class="mk" style="color:var(--gold)" data-s="9" data-fx="mark" data-w="जवाब — एक दशमलव">1.131 m³</b></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Surface Areas and Volumes · <b>Class 10 Maths</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Adding every full area</h4><div class="w" data-s="1" data-w="पूरा सरफ़ेस एरिया जोड़" data-fx="pop">2 cubes: 96 + 96 = <span class="mk" data-s="1" data-fx="mark" data-w="एक सौ बानवे नहीं">192 cm²</span></div><div class="c" data-s="1" data-w="एक सौ साठ" data-fx="pop">160 cm² — <span class="mk" data-s="1" data-fx="mark" data-w="जुड़े फ़ेस छिप">joined faces are hidden</span></div></div>
+  <div class="m" data-s="2"><h4>Height in place of slant height</h4><div class="w" data-s="2" data-w="सीधी ऊँचाई" data-fx="pop">CSA of cone = πrh (h = 12)</div><div class="c" data-s="2" data-w="सूत्र पाई-आर-एल" data-fx="pop">πrl with <span class="mk" data-s="2" data-fx="mark" data-w="बारह दशमलव पाँच">l = √(h² + r²) = 12.5</span></div></div>
+  <div class="m" data-s="3"><h4>cm³ → m³</h4><div class="w" data-s="3" data-w="सौ से नहीं" data-fx="pop">1131429 cm³ ÷ 100</div><div class="c" data-s="3" data-w="दस लाख से भाग" data-fx="pop"><span class="mk" data-s="3" data-fx="mark" data-w="दस लाख से भाग">÷ 10⁶</span> = 1.131 m³ (1 m = 100 cm, so 1 m³ = 100³ cm³)</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — <span class="mk" data-s="0" data-fx="mark" data-w="शून्य से पाँच">0, 1, 2, 3, 4 or 5</span></p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> <span class="mk" data-s="2" data-fx="mark" data-w="पहले चित्र बनाइए">draw the figure first</span>, then <span class="mk" data-s="2" data-fx="mark" data-w="टिक लगाइए">tick only the exposed surfaces</span> (a cavity's inner surface counts) before adding areas</div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 10 Maths playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>

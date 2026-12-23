@@ -1,0 +1,294 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0c1d33;--bg2:#12294a;--ink:#f4f1e8;--mute:#9fb0c8;--gold:#f2b544;--card:#fbfaf6;--cardink:#14213a;--red:#e0645c;--green:#4fbf8a;--blue:#6aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1400px 900px at 20% 0%,#16345c 0%,var(--bg) 60%);font-family:Inter,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:110px 96px 90px}
+.bar{position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center;font:600 26px Poppins;color:var(--mute);letter-spacing:.3px}
+.bar b{color:var(--gold);font-weight:600}
+.wm{position:absolute;right:96px;bottom:34px;font:600 24px Poppins;color:#6f86a8}
+.wm i{font-style:normal;color:var(--gold)}
+.q{margin-top:0;background:var(--card);color:var(--cardink);border-radius:18px;padding:30px 40px;font-size:33px;line-height:1.42;border-left:12px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.q .tag{display:inline-block;font:700 22px Poppins;color:#8a5a00;background:#ffe6ad;border-radius:8px;padding:3px 12px;margin-right:12px;vertical-align:4px}
+.sol{margin-top:34px;font-size:35px;line-height:1.5}
+.line{margin:16px 0}
+.key{background:rgba(242,181,68,.12);border:2px solid rgba(242,181,68,.55);border-radius:14px;padding:16px 26px;font-size:31px}
+.key b{color:var(--gold)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:33px;margin-top:24px}
+th{font:600 24px Poppins;color:var(--mute);text-align:left;padding:10px 18px;border-bottom:2px solid #2c4a75}
+td{padding:16px 18px;border-bottom:1px solid #22406a}
+td.big{color:var(--gold);font-weight:700;font-size:34px}
+.cols{display:flex;gap:40px;margin-top:26px}
+.col{flex:1;min-width:0;background:var(--bg2);border:2px solid #23446f;border-radius:18px;padding:24px 30px}
+.col h3{font:600 34px Poppins;margin-bottom:12px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:7px 18px;border-radius:30px;font:600 27px Inter;background:#1d3a62;color:#dbe6f5}
+.chip.g{background:rgba(79,191,138,.18);color:#8fe3b8}.chip.r{background:rgba(224,100,92,.2);color:#ffaaa4}.chip.y{background:rgba(242,181,68,.2);color:#ffd27a}
+.orbs{display:flex;flex-wrap:nowrap;gap:7px;align-items:flex-end;margin:12px 0}
+.orbs .lab{font:600 22px Inter;color:var(--mute);margin:0 4px 0 6px;align-self:center}
+.o{width:54px;height:54px;flex:none;border:3px solid #8fb2e0;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 34px 'DejaVu Sans';color:#fff;background:#163257}
+.o.e{opacity:.55}.o.h{border-color:var(--gold);background:#3b3217}
+.gapx{width:10px}
+.res{margin-top:30px;font-size:40px;font-weight:700;color:var(--gold)}
+.math{font-family:'Latin Modern Roman','Lora',serif;font-size:42px}
+.split{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.lvl{display:flex;gap:10px;align-items:center}
+.lvl span.n{font:600 22px Inter;color:var(--mute);width:60px;text-align:right;margin-right:6px}
+.spectrum{height:34px;border-radius:8px;background:linear-gradient(90deg,#7b2cbf,#3a0ca3,#4361ee,#4cc9f0,#57cc99,#f9c74f,#f8961e,#f94144);position:relative;margin:18px 0 8px}
+.spectrum .mark{position:absolute;left:38%;top:-10px;bottom:-10px;width:6px;background:#fff;border-radius:3px}
+.mist{display:flex;gap:30px;margin-top:40px}
+.m{flex:1;background:var(--bg2);border-radius:18px;padding:36px 34px;min-height:330px;border-top:8px solid var(--red)}
+.m h4{font:600 38px Poppins;margin-bottom:26px}
+.m .w{color:#ffaaa4;font-size:33px;text-decoration:line-through;margin-bottom:12px}
+.m .c{color:#8fe3b8;font-size:34px;font-weight:600;line-height:1.35}
+.title{position:relative}
+.title .k{font:600 34px Poppins;color:var(--gold);margin-bottom:18px}
+.title h1{font:700 96px/1.05 Poppins;letter-spacing:-1px}
+.title h2{font:500 44px Poppins;color:#c9d6ea;margin-top:22px}
+.pills{margin-top:46px;display:flex;gap:16px}
+.pills span{font:600 28px Inter;padding:12px 24px;border-radius:40px;background:#16345c;color:#dbe6f5;border:2px solid #2b4d7b}
+.big-o{position:absolute;right:120px;top:210px;width:520px;height:520px}
+.caret::after{content:"▏";color:var(--gold)}
+.end{text-align:center}
+.end h1{font:700 84px Poppins}.end h1 i{font-style:normal;color:var(--gold)}
+.end p{font:500 40px Poppins;color:#c9d6ea;margin-top:24px}
+.wa{display:inline-flex;gap:16px;align-items:center;margin-top:46px;padding:18px 36px;border-radius:60px;background:#1fa855;font:700 36px Poppins;color:#fff}
+.mk{background:linear-gradient(transparent 64%,rgba(242,181,68,.5) 64%) no-repeat;background-size:calc(var(--m,0)*100%) 100%;border-radius:4px}
+.math .mk{background-image:linear-gradient(transparent 74%,rgba(242,181,68,.5) 74%)}
+.q .mk{background-image:linear-gradient(transparent 60%,rgba(242,181,68,.6) 60%)}
+.zm{transform-origin:50% 50%;will-change:transform}
+.count{position:absolute;right:150px;bottom:230px;width:190px;height:190px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#23446f 0);display:flex;align-items:center;justify-content:center;z-index:5}
+.count::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.count b{position:relative;font:700 96px Poppins;color:var(--gold)}
+.count i{position:absolute;bottom:-52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 26px Poppins;color:var(--ink);font-style:normal}
+.prompt{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:18px;background:#2a2410;border:2px solid #7a5a12;font:600 36px Poppins;color:#ffe2a0;z-index:4}
+.prompt .ic{font-size:44px}
+.cta{position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-radius:18px;background:#0f3b2a;border:2px solid #2f9e6a;font:600 34px Poppins;color:#c9f5df;z-index:4}
+.cta b{color:#fff}
+.glw{transition:none}.glw.ok{background:rgba(79,191,138,.28)!important;color:#b8f5d6!important;box-shadow:0 0 0 calc(var(--g,0)*6px) rgba(79,191,138,.35)}
+.flab{display:inline-block;font:700 30px Poppins;padding:6px 18px;border-radius:10px;margin-left:10px;vertical-align:6px}
+.flab.s{background:#f2b544;color:#1a1400}.flab.w{background:#e0645c;color:#fff}
+.hook{align-items:flex-start}
+.hook .marks{display:flex;align-items:baseline;gap:26px}
+.hook .marks .n{font:800 230px/0.9 Poppins;color:var(--gold)}
+.hook .marks .t{font:700 64px/1.1 Poppins}
+.wr{display:flex;gap:26px;margin-top:46px;width:100%}
+.wr>div{flex:1;background:var(--bg2);border-radius:16px;padding:24px 28px;border-top:7px solid var(--red)}
+.wr .w{color:#ffaaa4;font-size:32px;text-decoration:line-through;text-decoration-thickness:3px}
+.wr .c{color:#8fe3b8;font-size:34px;font-weight:700;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:16px 30px;border-radius:50px;background:#3b3217;border:2px solid #7a5a12;font:700 40px Poppins;color:#ffd27a}
+.ans{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:16px;background:rgba(79,191,138,.16);border:2px solid #2f9e6a;font:700 44px Poppins;color:#b8f5d6}
+.callout{display:inline-flex;gap:16px;align-items:center;margin-top:22px;padding:14px 26px;border-radius:14px;background:#3a1c1a;border:2px solid var(--red);font:600 32px Poppins;color:#ffc9c4}
+.ec{display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;margin-top:40px}
+.slot{height:420px;border-radius:22px;border:3px dashed #4a6a96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font:600 34px Poppins}
+.slot b{color:var(--ink);font-size:44px}
+.links{display:flex;gap:30px;justify-content:center;margin-top:44px}
+.links span{padding:16px 32px;border-radius:50px;font:700 36px Poppins}
+.svgbox{display:flex;justify-content:center;align-items:center}
+</style><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"></head><body>
+
+<!-- HOOK (before the sting) -->
+<div class="scene hook" data-scene="hook">
+ <div class="marks"><span class="n" data-s="0" data-fx="pop" data-d=".1">12</span><span class="t" data-s="0" data-d=".4">marks in the Board<br><span style="font-size:44px;color:#c9d6ea">Dual Nature + Atoms &amp; Nuclei units</span></span></div>
+ <div class="wr">
+  <div data-s="0" data-d=".7"><div class="w">large b → large θ</div><div class="c" data-s="0" data-w="तीन गलतियाँ" data-fx="pop">large b → small θ ✓</div></div>
+  <div data-s="0" data-d="1"><div class="w">ionisation energy = 10.2 eV</div><div class="c" data-s="0" data-w="सबसे ज़्यादा" data-fx="pop">ionisation energy = 13.6 eV ✓</div></div>
+  <div data-s="0" data-d="1.3"><div class="w">λ = (6.63×10⁻³⁴ × 3×10⁸) / 12.75</div><div class="c" data-s="0" data-w="नंबर कटवाती" data-fx="pop">eV → J first ✓</div></div>
+ </div>
+ <div class="pills" style="margin-top:40px"><span data-s="1" data-w="क्लोज़ेस्ट">Closest approach</span><span data-s="1" data-w="एनर्जी लेवल">Energy levels</span><span data-s="1" data-w="बोर मॉडल">Bohr model</span><span data-s="1" data-w="डी-ब्रॉगली">de Broglie</span></div>
+ <div class="score" data-s="1" data-w="स्कोर" data-fx="pop">Your score: __ / 5</div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- INTRO -->
+<div class="scene" data-scene="intro">
+ <div class="title">
+  <div class="k" data-s="0">CBSE Class 12 Physics · Board Exam</div>
+  <h1 data-s="0" data-d=".2">Atoms</h1>
+  <h2 data-s="0" data-d=".5">5 Board questions + 3 common mistakes</h2>
+  <div class="pills"><span data-s="1" data-w="रुककर" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">❚❚ Pause</span><span data-s="1" data-w="खुद हल" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">✍ Try it yourself</span><span data-s="1" data-w="फिर तरीका" data-fx="pop" style="background:#3b3217;border-color:#7a5a12;color:#ffd27a">▶ Then watch the method</span></div>
+ </div>
+ <svg class="big-o" viewBox="0 0 520 520" data-s="0" data-d=".3" data-fx="pop" data-dur="1">
+  <g fill="none" stroke="#6aa8ff" stroke-width="4" opacity=".8"><circle cx="260" cy="260" r="80"/><circle cx="260" cy="260" r="160"/><circle cx="260" cy="260" r="240"/></g>
+  <circle cx="260" cy="260" r="44" fill="#e0645c"/><text x="260" y="276" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="44" fill="#fff">+</text>
+  <circle cx="373" cy="147" r="20" fill="#6aa8ff"/><text x="373" y="155" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="24" fill="#0c1d33">e</text>
+  <text x="400" y="128" font-family="Poppins" font-weight="700" font-size="34" fill="#f2b544">n = 2</text>
+ </svg>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q1 -->
+<div class="scene" data-scene="q1">
+ <div class="bar"><span>Atoms · <b>Class 12</b></span><span>Question <b>1</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">α-scattering</span>An α-particle of kinetic energy <b class="mk" data-s="0" data-fx="mark" data-w="सात दशमलव सात">7.7 MeV</b> approaches a <span class="mk" data-s="0" data-fx="mark" data-w="सोने के नाभिक">gold nucleus</span> (<b class="mk" data-s="0" data-fx="mark" data-w="उन्यासी">Z = 79</b>) head-on. Find the <span class="mk" data-s="0" data-fx="mark" data-w="निकटतम पहुँच">distance of closest approach</span>. What does it tell us about the <span class="mk" data-s="0" data-fx="mark" data-w="नाभिक के आकार">size of the nucleus</span>? What happens to it if the kinetic energy is <span class="mk" data-s="0" data-fx="mark" data-w="दोगुनी हो">doubled</span>?</div>
+ <div class="count" data-s="1" data-d=".6" data-fx="count"><b>3</b><i>Pause &amp; try</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">❚❚</span>Pause the video — write the <span class="mk" data-s="1" data-fx="mark" data-w="ऊर्जा संरक्षण">energy-conservation</span> equation yourself</div>
+ <div class="ans" data-s="2" data-w="तीन गुणा" data-fx="pop" style="margin-top:22px;align-self:flex-start">Answer: d ≈ 3.0 × 10⁻¹⁴ m <span style="font-size:34px;font-weight:600" data-s="2" data-w="तीस फ़ेम्टो" data-fx="pop">(≈ 30 fm)</span></div>
+ <div class="cols" style="align-items:center;margin-top:18px">
+  <div style="flex:1.25;min-width:0">
+   <div class="key" data-s="3">At closest approach: <span class="mk" data-s="3" data-fx="mark" data-w="पूरी गतिज ऊर्जा">all K</span> → <span class="mk" data-s="3" data-fx="mark" data-w="कूलॉम्ब स्थितिज">Coulomb PE</span></div>
+   <div class="line math" data-s="4" style="font-size:38px">K = <span class="mk" data-s="4" data-fx="mark" data-w="टू-ज़ेड ई-स्क्वेयर्ड बटा डी">(1/4πε₀)·2Ze²/d</span> ⇒ <b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="यानी डी बराबर">d = 2Ze² / </b><b class="mk" style="color:var(--gold)" data-s="4" data-fx="mark" data-w="गुणा गतिज ऊर्जा।">(4πε₀K)</b></div>
+   <div class="callout" data-s="5" data-fx="pop" style="margin-top:6px">⚡ K in MeV → <span class="mk" data-s="5" data-fx="mark" data-w="कट जाता">one e cancels</span></div>
+   <div class="line math" data-s="6" style="font-size:36px">d = <span class="mk" data-s="6" data-fx="mark" data-w="नौ गुणा दस">9×10⁹</span> × <span class="mk" data-s="6" data-fx="mark" data-w="एक सौ अट्ठावन">158</span> × <span class="mk" data-s="6" data-fx="mark" data-w="एक दशमलव छह">1.6×10⁻¹⁹</span> / <span class="mk" data-s="6" data-fx="mark" data-w="सात दशमलव सात गुणा">7.7×10⁶</span></div>
+   <div class="line math" data-s="7" style="font-size:40px">d = <b class="mk" style="color:var(--gold)" data-s="7" data-fx="mark" data-w="दो दशमलव नौ पाँच">2.95 × 10⁻¹⁴ m</b></div>
+   <div><span class="chip g glw" data-s="8" data-w="त्रिज्या इस दूरी से कम" data-fx="glow">R(nucleus) &lt; d</span><span class="chip y" data-s="9" data-w="आधी हो जाती" data-fx="pop">K × 2 ⇒ d ÷ 2 ≈ 1.5 × 10⁻¹⁴ m</span><span class="chip" data-s="9" data-w="व्युत्क्रमानुपाती" data-fx="pop">d ∝ 1/K</span></div>
+  </div>
+  <div class="svgbox" data-s="3" style="flex:.75"><svg viewBox="0 0 560 300" width="560" height="300">
+   <circle cx="470" cy="150" r="46" fill="#e0645c"/><text x="470" y="164" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#fff">Au</text>
+   <path d="M20,150 L250,150" fill="none" stroke="#f2b544" stroke-width="6" stroke-dasharray="230" data-len="230" data-s="3" data-fx="draw" data-dur="1.2"/>
+   <g data-s="3" data-w="रुक जाता" data-fx="pop"><circle cx="262" cy="150" r="16" fill="#6aa8ff"/><text x="262" y="118" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="26" fill="#6aa8ff">α</text></g>
+   <path d="M250,170 L40,170" fill="none" stroke="#6aa8ff" stroke-width="4" stroke-dasharray="10 8" data-s="8" data-fx="pop"/>
+   <g data-s="4" data-w="यानी डी" data-fx="pop"><line x1="262" y1="225" x2="470" y2="225" stroke="#f2b544" stroke-width="4"/><path d="M262,225 l14,-9 v18 Z M470,225 l-14,-9 v18 Z" fill="#f2b544"/><text x="366" y="270" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="32" fill="#f2b544">d</text></g>
+  </svg></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q2 -->
+<div class="scene" data-scene="q2">
+ <div class="bar"><span>Atoms · <b>Class 12</b></span><span>Question <b>2</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Bohr energy</span>The total energy of the electron in an <span class="mk" data-s="0" data-fx="mark" data-w="उत्तेजित अवस्था">excited state</span> of hydrogen is <b class="mk" data-s="0" data-fx="mark" data-w="माइनस तीन दशमलव चार">−3.4 eV</b>. Find its <span class="mk" data-s="0" data-fx="mark" data-w="गतिज ऊर्जा,">kinetic energy</span>, <span class="mk" data-s="0" data-fx="mark" data-w="स्थितिज ऊर्जा और">potential energy</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="क्वांटम संख्या">quantum number n</span>.</div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: can kinetic energy ever be <span class="mk" data-s="1" data-fx="mark" data-w="ऋणात्मक">negative</span>?</div>
+ <div class="cols" style="align-items:flex-start">
+  <div style="flex:1.4;min-width:0">
+   <div class="key" data-s="2" style="font-size:36px">In a Bohr orbit: <b class="mk" data-s="2" data-fx="mark" data-w="माइनस गतिज ऊर्जा">E = −K</b> &nbsp;·&nbsp; <b class="mk" data-s="2" data-fx="mark" data-w="दोगुनी">U = 2E</b></div>
+   <table>
+    <tr data-s="3"><th>Quantity</th><th>Working</th><th>Value</th></tr>
+    <tr data-s="3"><td>Kinetic energy K</td><td>K = −E</td><td class="big" data-s="3" data-w="प्लस तीन" data-fx="pop">+3.4 eV</td></tr>
+    <tr data-s="3" data-w="और स्थितिज"><td>Potential energy U</td><td>U = 2E</td><td class="big" data-s="3" data-w="माइनस छह" data-fx="pop">−6.8 eV</td></tr>
+    <tr data-s="4"><td>Check</td><td><span class="mk" data-s="4" data-fx="mark" data-w="का जोड़">K + U = 3.4 − 6.8</span></td><td class="big glw" data-s="4" data-w="बिल्कुल सही" data-fx="glow">−3.4 eV ✓</td></tr>
+    <tr data-s="5"><td>Quantum number</td><td><span class="mk" data-s="5" data-fx="mark" data-w="तेरह दशमलव छह बटा">−13.6/n² = −3.4</span> ⇒ <span data-s="5" data-w="एन-स्क्वेयर्ड चार" data-fx="pop" style="display:inline-block">n² = 4</span></td><td class="big" data-s="5" data-w="एन बराबर दो" data-fx="pop">n = 2</td></tr>
+   </table>
+  </div>
+  <div class="svgbox" data-s="2" style="flex:.6"><svg viewBox="0 0 420 470" width="420" height="470">
+   <g stroke="#8fb2e0" stroke-width="5"><line x1="40" y1="30" x2="300" y2="30" stroke-dasharray="10 8"/><line x1="40" y1="110" x2="300" y2="110"/><line x1="40" y1="170" x2="300" y2="170"/><line x1="40" y1="440" x2="300" y2="440"/></g>
+   <g font-family="Inter" font-weight="600" font-size="24" fill="#9fb0c8"><text x="310" y="38">0 (n = ∞)</text><text x="310" y="118">−1.51</text><text x="310" y="448">−13.6</text><text x="40" y="100">n = 3</text><text x="40" y="430">n = 1</text></g>
+   <g data-s="5" data-w="एन बराबर दो" data-fx="pop"><line x1="40" y1="170" x2="300" y2="170" stroke="#f2b544" stroke-width="9"/><text x="40" y="160" font-family="Poppins" font-weight="700" font-size="28" fill="#f2b544">n = 2</text><text x="310" y="178" font-family="Poppins" font-weight="700" font-size="26" fill="#f2b544">−3.4 eV</text></g>
+   <text x="170" y="320" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="24" fill="#9fb0c8">E (eV), not to scale</text>
+  </svg></div>
+ </div>
+ <div class="cta" data-s="6" data-fx="pop"><span>More questions + full Physics mock papers — <span class="mk" data-s="6" data-fx="mark" data-w="मुफ़्त">free</span></span><b><span class="mk" data-s="6" data-fx="mark" data-w="सीबीएसई मॉक">cbsemock.org.in</span> <span data-s="6" data-w="डिस्क्रिप्शन" data-fx="pop" style="display:inline-block">↓ link in description</span></b></div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q3 -->
+<div class="scene" data-scene="q3">
+ <div class="bar"><span>Atoms · <b>Class 12</b></span><span>Question <b>3</b> / 5 · 3 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">Spectrum</span>A hydrogen atom in its <span class="mk" data-s="0" data-fx="mark" data-w="ग्राउंड स्टेट">ground state</span> absorbs a photon and is excited to <b class="mk" data-s="0" data-fx="mark" data-w="एन बराबर चार">n = 4</b>. Find the <span class="mk" data-s="0" data-fx="mark" data-w="तरंगदैर्घ्य निकालिए">wavelength of the photon</span>. How many <span class="mk" data-s="1" data-fx="mark" data-w="अलग-अलग लाइनें">different spectral lines</span> can a large number of such atoms emit on returning to the ground state?</div>
+ <div class="count" data-s="1" data-d=".8" data-fx="count" style="right:700px"><b>3</b><i>Count them!</i></div>
+ <div class="prompt" data-s="1" data-until="2" style="right:640px"><span class="ic">❚❚</span>Pause — <span class="mk" data-s="1" data-fx="mark" data-w="खुद गिनिए">count the lines yourself</span></div>
+ <div style="position:absolute;right:96px;top:402px;width:560px;height:590px;display:flex;justify-content:flex-end">
+  <svg viewBox="0 0 540 860" width="440" height="590">
+   <g stroke="#8fb2e0" stroke-width="5"><line x1="20" y1="40" x2="420" y2="40" stroke-dasharray="10 8"/><line x1="20" y1="110" x2="420" y2="110"/><line x1="20" y1="200" x2="420" y2="200"/><line x1="20" y1="360" x2="420" y2="360"/><line x1="20" y1="800" x2="420" y2="800"/></g>
+   <g font-family="Inter" font-weight="600" font-size="30" fill="#9fb0c8"><text x="430" y="48">0</text><text x="430" y="118">−0.85</text><text x="430" y="208">−1.51</text><text x="430" y="368">−3.40</text><text x="430" y="808">−13.6 eV</text></g>
+   <g font-family="Poppins" font-weight="700" font-size="30" fill="#dbe6f5"><text x="20" y="100">n = 4</text><text x="20" y="190">n = 3</text><text x="20" y="350">n = 2</text><text x="20" y="790">n = 1</text><text x="20" y="32" fill="#9fb0c8">n = ∞</text></g>
+   <path d="M110,800 L110,118" fill="none" stroke="#6aa8ff" stroke-width="8" stroke-dasharray="690" data-len="690" data-s="0" data-w="सोखकर" data-fx="draw" data-dur="1.2"/>
+   <path d="M96,132 L110,108 L124,132 Z" fill="#6aa8ff" data-s="0" data-w="पहुँचता" data-fx="pop"/>
+   <text x="122" y="600" font-family="Poppins" font-weight="700" font-size="32" fill="#6aa8ff" data-s="3" data-w="बारह दशमलव" data-fx="pop">12.75 eV</text>
+   <g fill="none" stroke="#f2b544" stroke-width="6" marker-end="url(#ah)">
+    <path d="M190,110 L190,192" stroke-dasharray="90" data-len="90" data-s="7" data-fx="draw"/>
+    <path d="M230,110 L230,352" stroke-dasharray="250" data-len="250" data-s="7" data-d=".5" data-fx="draw"/>
+    <path d="M270,110 L270,792" stroke-dasharray="690" data-len="690" data-s="7" data-d="1" data-fx="draw"/>
+    <path d="M310,200 L310,352" stroke-dasharray="160" data-len="160" data-s="7" data-w="तीन से दो" data-fx="draw"/>
+    <path d="M350,200 L350,792" stroke-dasharray="600" data-len="600" data-s="7" data-w="तीन से दो" data-d=".6" data-fx="draw"/>
+    <path d="M390,360 L390,792" stroke-dasharray="440" data-len="440" data-s="7" data-w="और दो से एक" data-fx="draw"/>
+   </g>
+   <defs><marker id="ah" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#f2b544"/></marker></defs>
+   <path d="M190,110 L190,192" fill="none" stroke="#4fbf8a" stroke-width="14" stroke-dasharray="90" data-len="90" data-s="7" data-w="सबसे छोटी" data-fx="draw"/>
+   <text x="200" y="88" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#8fe3b8" data-s="7" data-w="सबसे छोटी" data-fx="pop">longest λ</text>
+  </svg>
+ </div>
+ <div style="width:1080px">
+  <div class="ans" data-s="2" data-w="सत्तानवे" data-fx="pop" style="margin-top:20px">λ ≈ 97.5 nm (UV) <span data-s="2" data-w="छह लाइनें" data-fx="pop" style="display:inline-block">· 6 lines</span></div>
+  <div class="line math" data-s="3" style="font-size:36px">ΔE = <span class="mk" data-s="3" data-fx="mark" data-w="ई-फ़ोर माइनस">E₄ − E₁</span> = <span class="mk" data-s="3" data-fx="mark" data-w="शून्य दशमलव आठ">−0.85 − (−13.6)</span> = <b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="बारह दशमलव">12.75 eV</b></div>
+  <div class="line math" data-s="4" style="font-size:36px">= 12.75 × <span class="mk" data-s="4" data-fx="mark" data-w="एक दशमलव छह">1.6 × 10⁻¹⁹</span> = <span class="mk" data-s="4" data-fx="mark" data-w="दो दशमलव शून्य चार">2.04 × 10⁻¹⁸ J</span></div>
+  <div class="line math" data-s="5" style="font-size:36px">λ = <span class="mk" data-s="5" data-fx="mark" data-w="एच-सी बटा">hc/ΔE</span> = (6.63×10⁻³⁴ × 3×10⁸)/(2.04×10⁻¹⁸)</div>
+  <div class="line math" data-s="5" data-w="नौ दशमलव" style="font-size:38px">= 9.75 × 10⁻⁸ m = <b class="mk" style="color:var(--gold)" data-s="5" data-fx="mark" data-w="यानी सत्तानवे">97.5 nm</b></div>
+  <div class="line math" data-s="6" style="font-size:38px">Lines = <span class="mk" data-s="6" data-fx="mark" data-w="एन गुणा एन">n(n − 1)/2</span> = 4 × 3 / 2 = <b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="यानी छह">6</b> <span class="chip r" data-s="6" data-w="तीन नहीं" data-fx="pop" style="font-family:Inter">not 3!</span></div>
+  <div data-s="7"><span class="chip" data-s="7" data-fx="pop">4→3, 4→2, 4→1</span><span class="chip" data-s="7" data-w="तीन से दो" data-fx="pop">3→2, 3→1</span><span class="chip" data-s="7" data-w="और दो से एक" data-fx="pop">2→1</span><span class="chip g glw" data-s="7" data-w="सबसे छोटी" data-fx="glow">longest λ: 4 → 3</span></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q4 -->
+<div class="scene" data-scene="q4">
+ <div class="bar"><span>Atoms · <b>Class 12</b></span><span>Question <b>4</b> / 5 · 5 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="1" style="transform-origin:50% 0"><span class="tag">Derivation</span>State <span class="mk" data-s="0" data-fx="mark" data-w="तीन पोस्टुलेट्स">Bohr's postulates</span> for the hydrogen atom. Using them, derive expressions for the <span class="mk" data-s="0" data-fx="mark" data-w="त्रिज्या">radius</span> and the <span class="mk" data-s="0" data-fx="mark" data-w="कुल ऊर्जा">total energy</span> of the electron in the <b>n</b>th orbit.</div>
+ <div class="cols" style="margin-top:24px;gap:24px">
+  <div class="col" data-s="1" style="padding:18px 24px"><h3 style="font-size:28px">① Stationary orbits</h3><div style="font-size:28px">revolves in <span class="mk" data-s="1" data-fx="mark" data-w="स्थायी कक्षाओं">certain stable orbits</span> — <span class="mk" data-s="1" data-fx="mark" data-w="विकिरित नहीं">no radiation</span></div></div>
+  <div class="col" data-s="2" style="padding:18px 24px"><h3 style="font-size:28px">② Quantised L</h3><div class="math" style="font-size:34px"><span class="mk" data-s="2" data-fx="mark" data-w="पूर्णांक गुणज">L = n(h/2π)</span> ⇒ <b class="mk" style="color:var(--gold)" data-s="2" data-fx="mark" data-w="एन-एच बटा टू-पाई">mvr = nh/2π</b></div></div>
+  <div class="col" data-s="3" style="padding:18px 24px"><h3 style="font-size:28px">③ Frequency condition</h3><div class="math" style="font-size:34px"><b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="एच-न्यू">hν = E<sub>i</sub> − E<sub>f</sub></b></div></div>
+ </div>
+ <div class="cols" style="margin-top:22px;gap:30px">
+  <div class="col" data-s="4" style="padding:18px 28px"><h3 style="font-size:30px;color:var(--gold)">Radius rₙ</h3>
+   <div class="line math" data-s="4" data-w="एम-वी-स्क्वेयर्ड" style="font-size:33px;margin:8px 0"><span class="mk" data-s="4" data-fx="mark" data-w="अभिकेंद्र">mv²/r</span> = <span class="mk" data-s="4" data-fx="mark" data-w="बराबर ई-स्क्वेयर्ड">e²/(4πε₀r²)</span> … (1)</div>
+   <div class="line math" data-s="5" style="font-size:33px;margin:8px 0">v = <span class="mk" data-s="5" data-fx="mark" data-w="टू-पाई एम-आर">nh/(2πmr)</span> → put in (1)</div>
+   <div class="line math" data-s="6" style="font-size:36px;margin:8px 0"><b class="mk" style="color:var(--gold)" data-s="6" data-fx="mark" data-w="पाई एम ई-स्क्वेयर्ड">rₙ = n²h²ε₀ / (πme²)</b></div>
+   <span class="chip y" data-s="6" data-w="अनुपात में" data-fx="pop">rₙ ∝ n²</span>
+  </div>
+  <div class="col" data-s="7" style="padding:18px 28px;flex:1.15"><h3 style="font-size:30px;color:var(--gold)">Energy Eₙ</h3>
+   <div class="line math" data-s="7" style="font-size:31px;margin:8px 0">K = <span class="mk" data-s="7" data-fx="mark" data-w="गतिज ऊर्जा,">e²/(8πε₀r)</span>, &nbsp;<span class="mk" data-s="7" data-fx="mark" data-w="दोगुनी, ऋणात्मक">U = −e²/(4πε₀r)</span></div>
+   <div class="line math" data-s="7" data-w="जोड़ने पर" style="font-size:31px;margin:8px 0">E = K + U = <span class="mk" data-s="7" data-fx="mark" data-w="माइनस ई-स्क्वेयर्ड">−e²/(8πε₀r)</span></div>
+   <div class="line math" data-s="8" style="font-size:34px;margin:8px 0"><b class="mk" style="color:var(--gold)" data-s="8" data-fx="mark" data-w="ई की घात चार">Eₙ = −me⁴</b><b class="mk" style="color:var(--gold)" data-s="8" data-fx="mark" data-w="एप्सिलॉन-नॉट-स्क्वेयर्ड"> / (8n²ε₀²h²)</b> = <b class="mk" style="color:var(--gold)" data-s="8" data-fx="mark" data-w="तेरह दशमलव छह">−13.6/n² eV</b></div>
+   <span class="chip y" data-s="9" data-fx="pop">Eₙ &lt; 0</span><span class="chip g glw" data-s="9" data-w="बँधा हुआ" data-fx="glow">electron is bound</span><span class="chip" data-s="9" data-w="बाहर से ऊर्जा" data-fx="pop">supply |Eₙ| to free it</span>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- Q5 -->
+<div class="scene" data-scene="q5">
+ <div class="bar"><span>Atoms · <b>Class 12</b></span><span>Question <b>5</b> / 5 · 2 marks</span></div>
+ <div class="q zm" data-s="0" data-fx="zoom" data-z="1.05" data-until="2" style="transform-origin:50% 0"><span class="tag">de Broglie</span>Using <span class="mk" data-s="0" data-fx="mark" data-w="डी-ब्रॉगली की परिकल्पना">de Broglie's hypothesis</span>, explain <span class="mk" data-s="0" data-fx="mark" data-w="दूसरा पोस्टुलेट">Bohr's second postulate</span> of quantisation of angular momentum.</div>
+ <div class="count" data-s="1" data-d=".4" data-fx="count"><b>3</b><i>Think!</i></div>
+ <div class="prompt" data-s="1" data-until="2"><span class="ic">🤔</span>Think: why only <span class="mk" data-s="1" data-fx="mark" data-w="एन-एच बटा टू-पाई">L = nh/2π</span>?</div>
+ <div class="cols" style="align-items:center;margin-top:30px">
+  <div class="svgbox" data-s="2" style="flex:.8"><svg viewBox="0 0 520 520" width="520" height="520">
+   <circle cx="260" cy="260" r="170" fill="none" stroke="#4a6a96" stroke-width="3" stroke-dasharray="8 8"/>
+   <circle cx="260" cy="260" r="30" fill="#e0645c"/><text x="260" y="272" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="32" fill="#fff">+</text>
+   <path id="sw" fill="none" stroke="#f2b544" stroke-width="7" stroke-dasharray="1300" data-len="1300" data-s="3" data-fx="draw" data-dur="2.2" d="M430.0,260.0 L430.8,261.5 L431.5,263.0 L432.2,264.5 L433.0,266.0 L433.7,267.6 L434.3,269.1 L435.0,270.7 L435.6,272.3 L436.3,273.9 L436.8,275.5 L437.4,277.1 L438.0,278.7 L438.5,280.3 L439.0,282.0 L439.5,283.6 L439.9,285.3 L440.3,286.9 L440.7,288.6 L441.0,290.3 L441.3,292.0 L441.6,293.7 L441.9,295.4 L442.1,297.0 L442.3,298.7 L442.4,300.4 L442.5,302.1 L442.6,303.8 L442.6,305.5 L442.6,307.2 L442.6,308.9 L442.5,310.6 L442.4,312.3 L442.3,314.0 L442.1,315.7 L441.8,317.3 L441.6,319.0 L441.3,320.7 L440.9,322.3 L440.5,323.9 L440.1,325.6 L439.6,327.2 L439.1,328.8 L438.6,330.3 L438.0,331.9 L437.4,333.5 L436.7,335.0 L436.0,336.5 L435.3,338.0 L434.5,339.5 L433.7,341.0 L432.9,342.5 L432.0,343.9 L431.1,345.3 L430.1,346.7 L429.1,348.0 L428.1,349.4 L427.1,350.7 L426.0,352.0 L424.9,353.3 L423.7,354.5 L422.6,355.8 L421.4,357.0 L420.1,358.1 L418.9,359.3 L417.6,360.4 L416.3,361.5 L415.0,362.6 L413.6,363.6 L412.2,364.6 L410.8,365.6 L409.4,366.6 L408.0,367.5 L406.5,368.4 L405.1,369.3 L403.6,370.2 L402.1,371.0 L400.6,371.8 L399.1,372.6 L397.5,373.4 L396.0,374.1 L394.4,374.8 L392.9,375.5 L391.3,376.2 L389.7,376.8 L388.2,377.4 L386.6,378.0 L385.0,378.6 L383.4,379.2 L381.8,379.7 L380.2,380.2 L378.6,380.7 L377.0,381.2 L375.4,381.6 L373.9,382.1 L372.3,382.5 L370.7,382.9 L369.1,383.3 L367.6,383.7 L366.0,384.1 L364.4,384.5 L362.9,384.8 L361.4,385.2 L359.8,385.5 L358.3,385.8 L356.8,386.1 L355.3,386.5 L353.8,386.8 L352.3,387.1 L350.9,387.4 L349.4,387.7 L348.0,388.0 L346.5,388.3 L345.1,388.6 L343.7,388.9 L342.3,389.2 L340.9,389.5 L339.5,389.8 L338.2,390.1 L336.8,390.4 L335.5,390.7 L334.1,391.1 L332.8,391.4 L331.5,391.7 L330.2,392.1 L329.0,392.5 L327.7,392.8 L326.4,393.2 L325.2,393.6 L323.9,394.0 L322.7,394.4 L321.5,394.9 L320.2,395.3 L319.0,395.8 L317.8,396.2 L316.6,396.7 L315.4,397.2 L314.3,397.8 L313.1,398.3 L311.9,398.8 L310.7,399.4 L309.6,400.0 L308.4,400.6 L307.2,401.2 L306.1,401.8 L304.9,402.4 L303.7,403.1 L302.6,403.7 L301.4,404.4 L300.2,405.1 L299.1,405.8 L297.9,406.5 L296.7,407.3 L295.5,408.0 L294.3,408.8 L293.1,409.5 L291.9,410.3 L290.7,411.1 L289.5,411.9 L288.3,412.7 L287.1,413.5 L285.8,414.3 L284.6,415.1 L283.3,416.0 L282.0,416.8 L280.8,417.6 L279.5,418.5 L278.2,419.3 L276.8,420.2 L275.5,421.0 L274.2,421.9 L272.8,422.7 L271.4,423.5 L270.1,424.4 L268.7,425.2 L267.2,426.0 L265.8,426.8 L264.4,427.6 L262.9,428.4 L261.5,429.2 L260.0,430.0 L258.5,430.8 L257.0,431.5 L255.5,432.2 L254.0,433.0 L252.4,433.7 L250.9,434.3 L249.3,435.0 L247.7,435.6 L246.1,436.3 L244.5,436.8 L242.9,437.4 L241.3,438.0 L239.7,438.5 L238.0,439.0 L236.4,439.5 L234.7,439.9 L233.1,440.3 L231.4,440.7 L229.7,441.0 L228.0,441.3 L226.3,441.6 L224.6,441.9 L223.0,442.1 L221.3,442.3 L219.6,442.4 L217.9,442.5 L216.2,442.6 L214.5,442.6 L212.8,442.6 L211.1,442.6 L209.4,442.5 L207.7,442.4 L206.0,442.3 L204.3,442.1 L202.7,441.8 L201.0,441.6 L199.3,441.3 L197.7,440.9 L196.1,440.5 L194.4,440.1 L192.8,439.6 L191.2,439.1 L189.7,438.6 L188.1,438.0 L186.5,437.4 L185.0,436.7 L183.5,436.0 L182.0,435.3 L180.5,434.5 L179.0,433.7 L177.5,432.9 L176.1,432.0 L174.7,431.1 L173.3,430.1 L172.0,429.1 L170.6,428.1 L169.3,427.1 L168.0,426.0 L166.7,424.9 L165.5,423.7 L164.2,422.6 L163.0,421.4 L161.9,420.1 L160.7,418.9 L159.6,417.6 L158.5,416.3 L157.4,415.0 L156.4,413.6 L155.4,412.2 L154.4,410.8 L153.4,409.4 L152.5,408.0 L151.6,406.5 L150.7,405.1 L149.8,403.6 L149.0,402.1 L148.2,400.6 L147.4,399.1 L146.6,397.5 L145.9,396.0 L145.2,394.4 L144.5,392.9 L143.8,391.3 L143.2,389.7 L142.6,388.2 L142.0,386.6 L141.4,385.0 L140.8,383.4 L140.3,381.8 L139.8,380.2 L139.3,378.6 L138.8,377.0 L138.4,375.4 L137.9,373.9 L137.5,372.3 L137.1,370.7 L136.7,369.1 L136.3,367.6 L135.9,366.0 L135.5,364.4 L135.2,362.9 L134.8,361.4 L134.5,359.8 L134.2,358.3 L133.9,356.8 L133.5,355.3 L133.2,353.8 L132.9,352.3 L132.6,350.9 L132.3,349.4 L132.0,348.0 L131.7,346.5 L131.4,345.1 L131.1,343.7 L130.8,342.3 L130.5,340.9 L130.2,339.5 L129.9,338.2 L129.6,336.8 L129.3,335.5 L128.9,334.1 L128.6,332.8 L128.3,331.5 L127.9,330.2 L127.5,329.0 L127.2,327.7 L126.8,326.4 L126.4,325.2 L126.0,323.9 L125.6,322.7 L125.1,321.5 L124.7,320.2 L124.2,319.0 L123.8,317.8 L123.3,316.6 L122.8,315.4 L122.2,314.3 L121.7,313.1 L121.2,311.9 L120.6,310.7 L120.0,309.6 L119.4,308.4 L118.8,307.2 L118.2,306.1 L117.6,304.9 L116.9,303.7 L116.3,302.6 L115.6,301.4 L114.9,300.2 L114.2,299.1 L113.5,297.9 L112.7,296.7 L112.0,295.5 L111.2,294.3 L110.5,293.1 L109.7,291.9 L108.9,290.7 L108.1,289.5 L107.3,288.3 L106.5,287.1 L105.7,285.8 L104.9,284.6 L104.0,283.3 L103.2,282.0 L102.4,280.8 L101.5,279.5 L100.7,278.2 L99.8,276.8 L99.0,275.5 L98.1,274.2 L97.3,272.8 L96.5,271.4 L95.6,270.1 L94.8,268.7 L94.0,267.2 L93.2,265.8 L92.4,264.4 L91.6,262.9 L90.8,261.5 L90.0,260.0 L89.2,258.5 L88.5,257.0 L87.8,255.5 L87.0,254.0 L86.3,252.4 L85.7,250.9 L85.0,249.3 L84.4,247.7 L83.7,246.1 L83.2,244.5 L82.6,242.9 L82.0,241.3 L81.5,239.7 L81.0,238.0 L80.5,236.4 L80.1,234.7 L79.7,233.1 L79.3,231.4 L79.0,229.7 L78.7,228.0 L78.4,226.3 L78.1,224.6 L77.9,223.0 L77.7,221.3 L77.6,219.6 L77.5,217.9 L77.4,216.2 L77.4,214.5 L77.4,212.8 L77.4,211.1 L77.5,209.4 L77.6,207.7 L77.7,206.0 L77.9,204.3 L78.2,202.7 L78.4,201.0 L78.7,199.3 L79.1,197.7 L79.5,196.1 L79.9,194.4 L80.4,192.8 L80.9,191.2 L81.4,189.7 L82.0,188.1 L82.6,186.5 L83.3,185.0 L84.0,183.5 L84.7,182.0 L85.5,180.5 L86.3,179.0 L87.1,177.5 L88.0,176.1 L88.9,174.7 L89.9,173.3 L90.9,172.0 L91.9,170.6 L92.9,169.3 L94.0,168.0 L95.1,166.7 L96.3,165.5 L97.4,164.2 L98.6,163.0 L99.9,161.9 L101.1,160.7 L102.4,159.6 L103.7,158.5 L105.0,157.4 L106.4,156.4 L107.8,155.4 L109.2,154.4 L110.6,153.4 L112.0,152.5 L113.5,151.6 L114.9,150.7 L116.4,149.8 L117.9,149.0 L119.4,148.2 L120.9,147.4 L122.5,146.6 L124.0,145.9 L125.6,145.2 L127.1,144.5 L128.7,143.8 L130.3,143.2 L131.8,142.6 L133.4,142.0 L135.0,141.4 L136.6,140.8 L138.2,140.3 L139.8,139.8 L141.4,139.3 L143.0,138.8 L144.6,138.4 L146.1,137.9 L147.7,137.5 L149.3,137.1 L150.9,136.7 L152.4,136.3 L154.0,135.9 L155.6,135.5 L157.1,135.2 L158.6,134.8 L160.2,134.5 L161.7,134.2 L163.2,133.9 L164.7,133.5 L166.2,133.2 L167.7,132.9 L169.1,132.6 L170.6,132.3 L172.0,132.0 L173.5,131.7 L174.9,131.4 L176.3,131.1 L177.7,130.8 L179.1,130.5 L180.5,130.2 L181.8,129.9 L183.2,129.6 L184.5,129.3 L185.9,128.9 L187.2,128.6 L188.5,128.3 L189.8,127.9 L191.0,127.5 L192.3,127.2 L193.6,126.8 L194.8,126.4 L196.1,126.0 L197.3,125.6 L198.5,125.1 L199.8,124.7 L201.0,124.2 L202.2,123.8 L203.4,123.3 L204.6,122.8 L205.7,122.2 L206.9,121.7 L208.1,121.2 L209.3,120.6 L210.4,120.0 L211.6,119.4 L212.8,118.8 L213.9,118.2 L215.1,117.6 L216.3,116.9 L217.4,116.3 L218.6,115.6 L219.8,114.9 L220.9,114.2 L222.1,113.5 L223.3,112.7 L224.5,112.0 L225.7,111.2 L226.9,110.5 L228.1,109.7 L229.3,108.9 L230.5,108.1 L231.7,107.3 L232.9,106.5 L234.2,105.7 L235.4,104.9 L236.7,104.0 L238.0,103.2 L239.2,102.4 L240.5,101.5 L241.8,100.7 L243.2,99.8 L244.5,99.0 L245.8,98.1 L247.2,97.3 L248.6,96.5 L249.9,95.6 L251.3,94.8 L252.8,94.0 L254.2,93.2 L255.6,92.4 L257.1,91.6 L258.5,90.8 L260.0,90.0 L261.5,89.2 L263.0,88.5 L264.5,87.8 L266.0,87.0 L267.6,86.3 L269.1,85.7 L270.7,85.0 L272.3,84.4 L273.9,83.7 L275.5,83.2 L277.1,82.6 L278.7,82.0 L280.3,81.5 L282.0,81.0 L283.6,80.5 L285.3,80.1 L286.9,79.7 L288.6,79.3 L290.3,79.0 L292.0,78.7 L293.7,78.4 L295.4,78.1 L297.0,77.9 L298.7,77.7 L300.4,77.6 L302.1,77.5 L303.8,77.4 L305.5,77.4 L307.2,77.4 L308.9,77.4 L310.6,77.5 L312.3,77.6 L314.0,77.7 L315.7,77.9 L317.3,78.2 L319.0,78.4 L320.7,78.7 L322.3,79.1 L323.9,79.5 L325.6,79.9 L327.2,80.4 L328.8,80.9 L330.3,81.4 L331.9,82.0 L333.5,82.6 L335.0,83.3 L336.5,84.0 L338.0,84.7 L339.5,85.5 L341.0,86.3 L342.5,87.1 L343.9,88.0 L345.3,88.9 L346.7,89.9 L348.0,90.9 L349.4,91.9 L350.7,92.9 L352.0,94.0 L353.3,95.1 L354.5,96.3 L355.8,97.4 L357.0,98.6 L358.1,99.9 L359.3,101.1 L360.4,102.4 L361.5,103.7 L362.6,105.0 L363.6,106.4 L364.6,107.8 L365.6,109.2 L366.6,110.6 L367.5,112.0 L368.4,113.5 L369.3,114.9 L370.2,116.4 L371.0,117.9 L371.8,119.4 L372.6,120.9 L373.4,122.5 L374.1,124.0 L374.8,125.6 L375.5,127.1 L376.2,128.7 L376.8,130.3 L377.4,131.8 L378.0,133.4 L378.6,135.0 L379.2,136.6 L379.7,138.2 L380.2,139.8 L380.7,141.4 L381.2,143.0 L381.6,144.6 L382.1,146.1 L382.5,147.7 L382.9,149.3 L383.3,150.9 L383.7,152.4 L384.1,154.0 L384.5,155.6 L384.8,157.1 L385.2,158.6 L385.5,160.2 L385.8,161.7 L386.1,163.2 L386.5,164.7 L386.8,166.2 L387.1,167.7 L387.4,169.1 L387.7,170.6 L388.0,172.0 L388.3,173.5 L388.6,174.9 L388.9,176.3 L389.2,177.7 L389.5,179.1 L389.8,180.5 L390.1,181.8 L390.4,183.2 L390.7,184.5 L391.1,185.9 L391.4,187.2 L391.7,188.5 L392.1,189.8 L392.5,191.0 L392.8,192.3 L393.2,193.6 L393.6,194.8 L394.0,196.1 L394.4,197.3 L394.9,198.5 L395.3,199.8 L395.8,201.0 L396.2,202.2 L396.7,203.4 L397.2,204.6 L397.8,205.7 L398.3,206.9 L398.8,208.1 L399.4,209.3 L400.0,210.4 L400.6,211.6 L401.2,212.8 L401.8,213.9 L402.4,215.1 L403.1,216.3 L403.7,217.4 L404.4,218.6 L405.1,219.8 L405.8,220.9 L406.5,222.1 L407.3,223.3 L408.0,224.5 L408.8,225.7 L409.5,226.9 L410.3,228.1 L411.1,229.3 L411.9,230.5 L412.7,231.7 L413.5,232.9 L414.3,234.2 L415.1,235.4 L416.0,236.7 L416.8,238.0 L417.6,239.2 L418.5,240.5 L419.3,241.8 L420.2,243.2 L421.0,244.5 L421.9,245.8 L422.7,247.2 L423.5,248.6 L424.4,249.9 L425.2,251.3 L426.0,252.8 L426.8,254.2 L427.6,255.6 L428.4,257.1 L429.2,258.5 L430.0,260.0 Z"/>
+   <text x="260" y="500" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#f2b544" data-s="3" data-w="टू-पाई-आर" data-fx="pop">n = 4: four whole waves</text>
+  </svg></div>
+  <div style="flex:1.2;min-width:0">
+   <div class="key" data-s="2">Electron in orbit = <span class="mk" data-s="2" data-fx="mark" data-w="एक तरंग">a matter wave</span> · like a <span class="mk" data-s="2" data-fx="mark" data-w="स्टैंडिंग वेव">standing wave</span> on a string fixed at both ends</div>
+   <div class="line" data-s="3" style="font-size:33px;margin-top:26px">The wave survives only if it <span class="mk" data-s="3" data-fx="mark" data-w="अपने आप से जुड़">joins itself</span> after one round:</div>
+   <div class="line math" data-s="3" data-w="टू-पाई-आर" style="font-size:44px"><b class="mk" style="color:var(--gold)" data-s="3" data-fx="mark" data-w="एन लैम्डा">2πr = nλ</b></div>
+   <div class="line math" data-s="4" style="font-size:40px"><span class="mk" data-s="4" data-fx="mark" data-w="एच बटा एम-वी रखिए">λ = h/mv</span> ⇒ 2πr = nh/mv</div>
+   <div class="ans glw" data-s="4" data-w="यानी एम-वी-आर" data-fx="glow" style="font-family:'Latin Modern Roman','Lora',serif">mvr = nh/2π <span style="font-family:Poppins;font-size:30px;display:inline-block" data-s="4" data-w="यही बोर" data-fx="pop">— Bohr's 2nd postulate</span></div>
+  </div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- MISTAKES -->
+<div class="scene" data-scene="mistakes">
+ <div class="bar"><span>Atoms · <b>Class 12</b></span><span>Avoid these</span></div>
+ <h1 data-s="0" style="font:700 72px Poppins">3 common mistakes</h1>
+ <div class="mist">
+  <div class="m" data-s="1"><h4>Impact parameter reversed</h4><div class="w" data-s="1" data-w="उलटा">large b → large θ</div><div class="c" data-s="1" data-w="विक्षेपण छोटा" data-fx="pop">large b → small θ</div><div class="c" data-s="1" data-w="शून्य हो" data-fx="pop" style="margin-top:10px">b = 0 → <span class="mk" data-s="1" data-fx="mark" data-w="एक सौ अस्सी">θ = 180°</span></div></div>
+  <div class="m" data-s="2"><h4>Ionisation vs excitation</h4><div class="w" data-s="2" data-w="समझ लेना">ionisation energy = 10.2 eV</div><div class="c" data-s="2" data-w="एक से दो" data-fx="pop">10.2 eV: n = 1 → 2 only</div><div class="c" data-s="2" data-w="तेरह दशमलव छह" data-fx="pop" style="margin-top:10px">ionisation (1 → ∞) = <span class="mk" data-s="2" data-fx="mark" data-w="तेरह दशमलव छह">13.6 eV</span></div></div>
+  <div class="m" data-s="3"><h4>eV not changed to J</h4><div class="w" data-s="3" data-w="सीधे भाग">λ = (6.63×10⁻³⁴ × 3×10⁸) / 12.75</div><div class="c" data-s="3" data-w="पहले एक दशमलव" data-fx="pop">ΔE × <span class="mk" data-s="3" data-fx="mark" data-w="माइनस उन्नीस">1.6 × 10⁻¹⁹</span> → J, then λ = hc/ΔE</div><div class="c" data-s="3" data-w="बारह सौ चालीस" data-fx="pop" style="margin-top:10px">or hc = 1240 eV·nm</div></div>
+ </div>
+ <div class="wm">cbse<i>mock</i>.org.in</div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" data-scene="outro">
+ <div class="end">
+  <h1 data-s="0">Your score: <i>__ / 5</i></h1>
+  <p data-s="0" data-w="कमेंट" data-fx="pop" style="display:inline-block">💬 Comment it below — 0, 1, 2, 3, 4 or 5</p>
+  <div class="links"><span data-s="1" data-w="लाइक" data-fx="pop" style="background:#16345c;border:2px solid #2b4d7b;color:#fff">👍 Like if this helped</span><span class="wa" data-s="1" data-w="व्हाट्सऐप" data-fx="pop" style="margin-top:0">Follow on WhatsApp</span></div>
+  <div class="key" data-s="2" style="margin-top:50px;text-align:left;max-width:1400px;display:inline-block"><b>Tip:</b> Bohr model ratios — <span class="mk" data-s="2" data-fx="mark" data-w="त्रिज्या">rₙ ∝ n²</span> · <span class="mk" data-s="2" data-fx="mark" data-w="वेग">vₙ ∝ 1/n</span> · <span class="mk" data-s="2" data-fx="mark" data-w="ऊर्जा एक बटा">|Eₙ| ∝ 1/n²</span></div>
+ </div>
+</div>
+
+<!-- END CARD (YouTube end-screen elements sit on the two dashed slots) -->
+<div class="scene" data-scene="endcard">
+ <div class="end" style="width:100%">
+  <h1 data-s="0" style="font-size:64px">Keep going — next up</h1>
+  <div class="ec"><div class="slot"><b>Next video</b>Class 12 Physics playlist</div><div class="slot"><b>Subscribe</b>New Board videos every week</div></div>
+  <div class="links"><span style="background:#16345c;border:2px solid #2b4d7b;color:#fff">cbse<i style="font-style:normal;color:var(--gold)">mock</i>.org.in</span><span class="wa" style="margin-top:0">WhatsApp channel</span></div>
+ </div>
+</div>
+<script src="/share-fab.js" defer></script>
+</body></html>
