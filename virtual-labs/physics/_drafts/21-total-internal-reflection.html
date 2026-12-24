@@ -567,7 +567,11 @@ var drag=null;
 function svgPt(evt){var pt=bench.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;return pt.matrixTransform(bench.getScreenCTM().inverse())}
 gBox.addEventListener('pointerdown',function(e){drag=true;S.sel='box';buildSel();gBox.classList.add('drag');gBox.setPointerCapture(e.pointerId);render();e.preventDefault()});
 gBox.addEventListener('pointermove',function(e){if(!drag)return;var p=svgPt(e),dx=OX-p.x,dy=p.y-OY;if(dy<-20)return;setI(Math.atan2(dx,dy)/DEG)});
-gBox.addEventListener('pointerup',function(){drag=null;gBox.classList.remove('drag')});
+function endDrag(){drag=null;gBox.classList.remove('drag')}
+gBox.addEventListener('pointerup',endDrag);gBox.addEventListener('pointercancel',endDrag);gBox.addEventListener('lostpointercapture',endDrag);
+// phones: the board pans sideways (touch-action:pan-x), so a finger held on the ray box must not start a pan
+function noPan(e){if(e.cancelable)e.preventDefault()}
+gBox.addEventListener('touchstart',noPan,{passive:false});gBox.addEventListener('touchmove',noPan,{passive:false});
 gBox.addEventListener('keydown',function(e){var d=e.shiftKey?1:0.1;if(e.key==='ArrowLeft'||e.key==='ArrowUp'){setI(S.i+d);e.preventDefault()}if(e.key==='ArrowRight'||e.key==='ArrowDown'){setI(S.i-d);e.preventDefault()}});
 gBox.addEventListener('focus',function(){S.sel='box';buildSel();render()});
 document.getElementById('labels').onchange=function(){S.labels=this.checked;render()};
@@ -763,7 +767,7 @@ function dot(x,q,col){x.fillStyle=col;x.strokeStyle='#5c4600';x.lineWidth=1;x.be
 function drawGraphs(){
  var g1=canvas('g1'),g2=canvas('g2'),rows=good1();FIT=null;
  if(rows.length<5){var t='Needs 5 correct readings in Table 1 ('+rows.length+' so far)';empty(g1,t);empty(g2,t);return}
- var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b';
+ var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b',redT=css('--red')||'#b3261e';
  // sin r = n sin i, least-squares line through the origin
  var sxy=0,sxx=0;rows.forEach(function(c){sxy+=c.si*c.sr;sxx+=c.si*c.si});var n=sxy/sxx,sC=1/n,Cg=Math.asin(Math.min(1,sC))/DEG;
  var P=axes(g1,1,1.05,'sin i','sin r',0.1,0.1,function(v){return v.toFixed(1)},function(v){return v.toFixed(1)}),x=g1.x;
@@ -774,7 +778,7 @@ function drawGraphs(){
  var xa=0.2,xb=0.5,pa=P(xa,n*xa),pb=P(xb,n*xa),pc=P(xb,n*xb);x.strokeStyle=gold;x.lineWidth=1.2;x.beginPath();x.moveTo(pa[0],pa[1]);x.lineTo(pb[0],pb[1]);x.lineTo(pc[0],pc[1]);x.stroke();
  rows.forEach(function(c){dot(x,P(c.si,c.sr),gold)});
  // labels in the empty top-left corner, above the line and below sin r = 1
- tag(x,[['n = slope = '+n.toFixed(3),css('--text')||'#222'],['sin C = '+sC.toFixed(3),red],['C = '+Cg.toFixed(1)+'°',red]],P(0,1)[0]+8,P(0,1)[1]+8,P(0,0)[0],P(1,0)[0]);
+ tag(x,[['n = slope = '+n.toFixed(3),css('--text')||'#222'],['sin C = '+sC.toFixed(3),redT],['C = '+Cg.toFixed(1)+'°',redT]],P(0,1)[0]+8,P(0,1)[1]+8,P(0,0)[0],P(1,0)[0]);
  // r against i with the curve from the fitted n
  var Q=axes(g2,90,90,'i (°)','r (°)',10,10,function(v){return String(Math.round(v))},function(v){return String(Math.round(v))}),y=g2.x;
  y.strokeStyle=navy;y.lineWidth=2;y.beginPath();var first=true;for(var ii=0;ii<=Cg;ii+=0.25){var s=n*Math.sin(ii*DEG);if(s>1)break;var q=Q(ii,Math.asin(s)/DEG);if(first){y.moveTo(q[0],q[1]);first=false}else y.lineTo(q[0],q[1])}y.lineTo(Q(Cg,90)[0],Q(Cg,90)[1]);y.stroke();
@@ -782,7 +786,7 @@ function drawGraphs(){
  y.fillStyle=css('--muted')||'#666';y.font='12px Inter, sans-serif';y.textAlign='right';y.fillText('r = i (no bending)',Q(90,0)[0]-6,Q(0,40)[1]);
  var g2t=good2(),Cm=g2t.length>=3?sum(g2t.map(function(c){return c.c}))/g2t.length:null;
  if(Cm!==null){var k=Q(Cm,90);y.strokeStyle=red;y.setLineDash([3,4]);y.lineWidth=1.2;y.beginPath();y.moveTo(k[0],k[1]);y.lineTo(k[0],Q(0,0)[1]);y.stroke();y.setLineDash([]);
-  y.fillStyle=red;y.beginPath();y.arc(k[0],k[1],5,0,7);y.fill();y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('C = '+(Math.round(Cm*10)/10).toFixed(1)+'°',k[0]+6,Q(0,16)[1]);y.fillText('(Table 2)',k[0]+6,Q(0,16)[1]+15)}
+  y.fillStyle=red;y.beginPath();y.arc(k[0],k[1],5,0,7);y.fill();y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillStyle=redT;y.fillText('C = '+(Math.round(Cm*10)/10).toFixed(1)+'°',k[0]+6,Q(0,16)[1]);y.fillText('(Table 2)',k[0]+6,Q(0,16)[1]+15)}
  rows.forEach(function(c){dot(y,Q(c.i,c.r),gold)});
  FIT={n:n,C:Cg}}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();render()},150)});
