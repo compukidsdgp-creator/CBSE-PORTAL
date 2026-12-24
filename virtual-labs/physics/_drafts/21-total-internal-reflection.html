@@ -38,8 +38,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -467,6 +467,17 @@ function beamAt(I,nn){var tot=0,T=0,R=0,sub=[];
  var spread=r!==null?S.n*Math.cos(I*DEG)/(nn*Math.max(0.02,Math.cos(r*DEG)))*SIG:null;
  var re=null,bw=-1;sub.forEach(function(s){if(s.w>bw){bw=s.w;re=s.r}});if(r!==null)re=r;
  return {T:T/tot,R:R/tot,sub:sub,r:r,spread:spread,re:re}}
+// the emergent beam drawn as ONE continuous smear: the same Gaussian beam as beamAt(), sampled finely (241 sub-rays).
+// For each transmitted sub-ray: its emergent angle r and the beam's brightness there, d = fraction of the beam per degree of r
+// (intensity per unit spread divided by how fast r changes across the beam), so the brightness varies smoothly across the smear.
+function fan(){var nn=n2(),N=240,dk=4/N,tot=0,pts=[],out=[];
+ for(var j=0;j<=N;j++){var k=-2+j*dk,w=Math.exp(-k*k/2),f=fres(S.n,nn,Math.max(0,(S.i+k*SIG)*DEG));tot+=w;pts.push({w:w*f.T,r:f.t===null?null:f.t/DEG})}
+ for(j=0;j<=N;j++){var p=pts[j];if(p.r===null)continue;var a=pts[Math.max(0,j-1)],c=pts[Math.min(N,j+1)];
+  var ra=a.r===null?90:a.r,rc=c.r===null?90:c.r,drdk=Math.abs(rc-ra)/((Math.min(N,j+1)-Math.max(0,j-1))*dk);
+  out.push({r:p.r,d:(p.w/tot/dk)/Math.max(drdk,1e-3)})}
+ out.sort(function(x,y){return x.r-y.r});
+ return {pts:out,lo:out.length?out[0].r:0,hi:out.length?out[out.length-1].r:0}}
+function fanOp(d){return Math.min(.95,1-Math.exp(-1.6*Math.pow(d,0.75)))}
 // the ray-box setting (0.1° steps) at which the emergent ray into AIR first disappears from view for this block
 var VC={n:null,v:null};
 function vanishC(){if(VC.n===S.n)return VC.v;var a=Math.floor((Math.asin(1/S.n)/DEG-3)*10)/10;while(a<85&&beamAt(a,1).T>=VIS)a=Math.round((a+0.1)*10)/10;VC={n:S.n,v:a};return a}
@@ -577,7 +588,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(
 function ready(){if(b4count()<5){say('First finish “Before you start” above the bench: tick the three safety checks and make your two predictions.','bad');document.getElementById('before').scrollIntoView({behavior:'smooth',block:'start'});return false}
  if(S.l2.water){say('Take the water trough off first (switch off Investigate): the tables are for the glass–air boundary.','bad');return false}return true}
 document.getElementById('recBtn').onclick=function(){if(!ready())return;var b=beam();
- if(S.i<8){say('The angles are too small to read accurately. Use an angle of incidence of at least 10°.','bad');return}
+ if(S.i<10){say('The angles are too small to read accurately. Use an angle of incidence of at least 10°.','bad');return}
  if(b.T<VIS){say('There is no emergent ray at this angle: it is beyond the critical angle, so all the light is totally internally reflected back into the glass. Take Table 1 readings at smaller angles (about 10° to 35°).','bad');return}
  if(b.T<FAINT||b.r===null){say('The emergent ray is too faint and spread out to read accurately here. Take Table 1 readings at smaller angles; this region is for Step 2.','bad');return}
  if(S.rows.length>=10){say('Ten readings is plenty. Delete one to add another.','bad');return}
@@ -593,6 +604,19 @@ document.getElementById('trialBtn').onclick=function(){if(!ready())return;
 /* ───────── render ───────── */
 var RED='#e0322a';
 function line(g,a,b,attrs){var o={x1:a[0].toFixed(1),y1:a[1].toFixed(1),x2:b[0].toFixed(1),y2:b[1].toFixed(1)};for(var k in attrs)o[k]=attrs[k];return el('line',o,g)}
+// draws the emergent beam from point O out to radius R: a single line while it is narrower than the line width,
+// otherwise a continuous filled wedge whose brightness follows the beam's intensity at each emergent angle
+var fanId=0;
+function drawFan(g,O,R,lw,at,b){var F=fan();if(F.pts.length<2)return;var minDeg=lw/R/DEG;
+ if(F.hi-F.lo<=minDeg){line(g,O,at(b.re,R),{stroke:RED,'stroke-width':lw,opacity:(1-Math.exp(-3.4*b.T)).toFixed(3)});return}
+ // one wedge, O to the arc from the lowest to the highest emergent angle, filled with a gradient across it (no seams, no separate rays)
+ var A=at(F.lo,R),B=at(F.hi,R),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;if(L2<1e-6)return;
+ var gid='fan'+(++fanId),lg=el('linearGradient',{id:gid,gradientUnits:'userSpaceOnUse',x1:A[0].toFixed(2),y1:A[1].toFixed(2),x2:B[0].toFixed(2),y2:B[1].toFixed(2)},g);
+ var d='M'+O[0].toFixed(1)+' '+O[1].toFixed(1),last=-1;
+ F.pts.forEach(function(q){var m=at(q.r,R),off=Math.max(0,Math.min(1,((m[0]-A[0])*dx+(m[1]-A[1])*dy)/L2));
+  if(off<last)off=last;last=off;el('stop',{offset:off.toFixed(4),'stop-color':RED,'stop-opacity':fanOp(q.d).toFixed(3)},lg);
+  d+='L'+m[0].toFixed(2)+' '+m[1].toFixed(2)});
+ d+='Z';el('path',{d:d,fill:'url(#'+gid+')'},g)}
 function render(){
  var b=beam();
  gWater.setAttribute('display',S.l2.water?'':'none');zt1.textContent=S.l2.water?'WATER':'AIR';zWater.setAttribute('opacity',S.l2.water?.45:0);
@@ -607,7 +631,7 @@ function render(){
  var re=pRefl(S.i,268);
  line(gRays,O,re,{stroke:RED,'stroke-width':7,opacity:(.3*b.R).toFixed(3),filter:'url(#glow)'});line(gRays,O,re,{stroke:RED,'stroke-width':2.2,opacity:(.12+.83*b.R).toFixed(3)});
  // emergent sub-rays
- if(b.T>=VIS)b.sub.forEach(function(s){var e=pAir(s.r,268),op=Math.min(1,s.w*3.2);if(op<0.01)return;line(gRays,O,e,{stroke:RED,'stroke-width':2.4,opacity:op.toFixed(3)})});
+ if(b.T>=VIS)drawFan(gRays,O,268,2.4,function(a,rad){return pAir(a,rad)},b);
  if(b.T>=VIS&&b.re!==null){var e0=pAir(b.re,268);line(gRays,O,e0,{stroke:RED,'stroke-width':8,opacity:(.25*b.T).toFixed(3),filter:'url(#glow)'})}
  boxLab.setAttribute('opacity',S.labels?1:0);var lp=pBox(Math.min(S.i+16,96),185);boxLab.setAttribute('x',lp[0].toFixed(1));boxLab.setAttribute('y',(lp[1]+5).toFixed(1));boxLab.textContent='i = '+S.i.toFixed(1)+'°';
  refrLab.setAttribute('opacity',S.labels&&b.T>=VIS?1:0);if(b.re!==null){var rp=pAir(b.re>66?b.re-16:b.re+16,185);refrLab.setAttribute('x',rp[0].toFixed(1));refrLab.setAttribute('y',(rp[1]+5).toFixed(1));refrLab.textContent=b.r!==null?'r = '+b.r.toFixed(1)+'°':'r ≈ 90° (grazing)'}
@@ -623,7 +647,7 @@ function drawZoom(b){zRays.innerHTML='';var L=96;
  var inc=[-L*Math.sin(S.i*DEG),L*Math.cos(S.i*DEG)],ref=[L*Math.sin(S.i*DEG),L*Math.cos(S.i*DEG)];
  zl(inc,{stroke:RED,'stroke-width':8,opacity:.3,filter:'url(#zg)'});zl(inc,{stroke:RED,'stroke-width':3});
  zl(ref,{stroke:RED,'stroke-width':8,opacity:(.3*b.R).toFixed(3),filter:'url(#zg)'});zl(ref,{stroke:RED,'stroke-width':3,opacity:(.12+.83*b.R).toFixed(3)});
- if(b.T>=VIS)b.sub.forEach(function(s){var op=Math.min(1,s.w*3.2);if(op<0.01)return;zl([L*Math.sin(s.r*DEG),-L*Math.cos(s.r*DEG)],{stroke:RED,'stroke-width':3,opacity:op.toFixed(3)})});
+ if(b.T>=VIS)drawFan(zRays,[0,0],L,3,function(a,rad){return [rad*Math.sin(a*DEG),-rad*Math.cos(a*DEG)]},b);
  el('circle',{cx:0,cy:0,r:3,fill:'#fff3c4',stroke:'#7a2a20','stroke-width':.8},zRays)}
 function drawMag(b){
  var W=window.innerWidth<700?360:640,mid=W/2,PXM=40,c,hasRay=true,half=W/2/PXM+0.5;magG.innerHTML='';mag.setAttribute('viewBox','0 0 '+W+' 120');
@@ -645,10 +669,16 @@ function drawMag(b){
   var tx=el('text',{x:mid,y:58,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':700,fill:'#ffd0c8'},magG);tx.textContent='No emergent ray:';
   var tx2=el('text',{x:mid,y:77,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':700,fill:'#ffd0c8'},magG);tx2.textContent='total internal reflection';
  }else{ // the light streak where the ray crosses the scale
-  var rays=S.sel==='emer'?b.sub:[{r:S.i,w:b.R}];
-  rays.forEach(function(s){var op=S.sel==='emer'?Math.min(1,s.w*3.2):(.15+.8*s.w);if(op<0.01)return;var x=mid+(s.r-c)*PXM;
+  if(S.sel==='emer'){ // continuous smear: one strip per 0.05° of emergent angle, brightness from the beam's intensity there
+   var F=fan();if(F.pts.length>1){var X0=mid+(F.lo-c)*PXM,X1=mid+(F.hi-c)*PXM;
+    if(X1-X0<6){var xm=(X0+X1)/2;X0=xm-3;X1=xm+3;el('rect',{x:X0.toFixed(2),y:22,width:6,height:80,fill:RED,opacity:(.55*Math.min(1,3.2*b.T)).toFixed(3),filter:'url(#mg)'},magG)}
+    else{var gid='magfan'+(++fanId),last=0,lg=el('linearGradient',{id:gid,gradientUnits:'userSpaceOnUse',x1:X0.toFixed(2),y1:0,x2:X1.toFixed(2),y2:0},magG);
+     F.pts.forEach(function(q){var off=Math.max(last,(q.r-F.lo)/(F.hi-F.lo));last=off;el('stop',{offset:off.toFixed(4),'stop-color':RED,'stop-opacity':(fanOp(q.d)*.6).toFixed(3)},lg)});
+     el('rect',{x:X0.toFixed(2),y:22,width:(X1-X0).toFixed(2),height:80,fill:'url(#'+gid+')',filter:'url(#mg)'},magG)}}
+   if(F.hi-F.lo<0.3){var xc=mid+(b.re-c)*PXM;el('rect',{x:(xc-10).toFixed(1),y:22,width:20,height:80,fill:RED,opacity:(.35*Math.min(1,3.2*b.T)).toFixed(3),filter:'url(#mg)'},magG)}
+  }else{var x=mid,op=.15+.8*b.R;
    el('rect',{x:(x-10).toFixed(1),y:22,width:20,height:80,fill:RED,opacity:(op*.35).toFixed(3),filter:'url(#mg)'},magG);
-   el('rect',{x:(x-3).toFixed(1),y:22,width:6,height:80,fill:RED,opacity:(op*.55).toFixed(3),filter:'url(#mg)'},magG)});
+   el('rect',{x:(x-3).toFixed(1),y:22,width:6,height:80,fill:RED,opacity:(op*.55).toFixed(3),filter:'url(#mg)'},magG)}
   var nm2=el('text',{x:mid,y:15,'text-anchor':'middle','font-family':'Inter','font-size':12,'font-weight':700,fill:'#e8cc6a'},magG);nm2.textContent=S.sel==='emer'&&b.r===null?'EMERGENT RAY · FAINT, GRAZING NEAR 90°':(S.sel==='emer'?'EMERGENT':'REFLECTED')+' RAY · READ ITS CENTRE';
  }
  el('rect',{x:0,y:0,width:W,height:120,fill:'url(#lensv)'},magG);
