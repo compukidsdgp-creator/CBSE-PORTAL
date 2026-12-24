@@ -1,0 +1,86 @@
+name: Long videos — review copies
+
+# Owner (24 Dec 2026): see each long video before approving it. Every built video is rendered here and copied to
+# his Google Drive ("CBSEMock Reels/00 Long Videos (review)/"); the admin Long videos tab links "▶ Watch".
+# Runs when a build is pushed (finish.py stamps the spec) and can be started by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["longvid/specs/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: longvid-preview
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.c.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: echo "chunks=$(python3 longvid/preview.py chunks 6)" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    if: needs.plan.outputs.chunks != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        ids: ${{ fromJson(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter fonts-lmodern fonts-freefont-ttf fonts-dejavu-core >/dev/null
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          mkdir -p ~/.local/share/fonts && cp longvid/assets/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f >/dev/null
+          pip install --quiet playwright numpy soundfile
+          python3 -m playwright install --with-deps chromium >/dev/null
+      - name: Render and copy to Drive
+        env:
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: |
+          echo '{}' > longvid/previews.json
+          python3 longvid/preview.py make ${{ matrix.ids }} || true
+          cp longvid/previews.json part.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ strategy.job-index }}
+          path: part.json
+          retention-days: 2
+  save:
+    needs: render
+    if: always() && needs.render.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Save the Drive links
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main
+            python3 longvid/preview.py merge parts/*/part.json
+            git add longvid/previews.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "longvid: review copies in Drive [skip ci]"
+            git push -q && break
+            git reset -q --hard HEAD~1; sleep 5
+          done
