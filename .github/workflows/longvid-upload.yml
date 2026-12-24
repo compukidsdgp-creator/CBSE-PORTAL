@@ -1,0 +1,105 @@
+name: Long videos — YouTube upload
+
+# Owner's request (22–23 Dec 2026): every long video he has approved ("approved": true in its spec) is rendered here
+# from the repo (the MP4 is not stored), uploaded PRIVATE and scheduled to go public at its slot in longvid/plan.json,
+# with the default bold thumbnail, Hindi captions and its class + subject playlist. See longvid/upload.py.
+# Scheduled runs upload only once longvid/UPLOAD_ON exists (until then they just list what is waiting).
+on:
+  schedule:
+    - cron: "17 14 * * *"      # ~19:47 IST daily
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run = render + checks, nothing on YouTube (files kept as an artifact) · upload = real scheduled upload · channel = is the channel verified?"
+        default: dry-run
+        type: choice
+        options: [dry-run, upload, channel]
+      spec:
+        description: "only this spec id (optional)"
+        default: ""
+      max:
+        description: "at most this many videos (YouTube quota allows ~4 a day)"
+        default: "3"
+permissions:
+  contents: write
+concurrency:
+  group: longvid-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: What is waiting
+        id: plan
+        run: |
+          python3 longvid/upload.py due | tee due.txt
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          if [ "$MODE" = "auto" ]; then
+            if [ -f longvid/UPLOAD_ON ]; then MODE=upload; else MODE=list; fi
+          fi
+          if grep -q "^nothing to do" due.txt && [ "$MODE" != "channel" ]; then MODE=list; fi
+          echo "mode=$MODE" >> $GITHUB_OUTPUT
+          echo "mode: $MODE"
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.mode == 'upload' || steps.plan.outputs.mode == 'dry-run'
+        with:
+          python-version: "3.11"
+      - name: Install renderer
+        if: steps.plan.outputs.mode == 'upload' || steps.plan.outputs.mode == 'dry-run'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter fonts-lmodern fonts-freefont-ttf fonts-dejavu-core >/dev/null
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          mkdir -p ~/.local/share/fonts && cp longvid/assets/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f >/dev/null
+          pip install --quiet playwright numpy soundfile openpyxl
+          python3 -m playwright install --with-deps chromium >/dev/null
+          fc-match Inter; fc-match "Latin Modern Roman"; fc-match Lora; fc-match Poppins
+      - name: Render and upload
+        if: steps.plan.outputs.mode != 'list'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_MANAGE_REFRESH_TOKEN: ${{ secrets.YT_MANAGE_REFRESH_TOKEN }}
+          YT_MANAGE_CLIENT_ID: ${{ secrets.YT_MANAGE_CLIENT_ID }}
+          YT_MANAGE_CLIENT_SECRET: ${{ secrets.YT_MANAGE_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+          RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+        run: |
+          MODE="${{ steps.plan.outputs.mode }}"
+          SPEC="${{ github.event.inputs.spec }}"; MAX="${{ github.event.inputs.max || '3' }}"
+          ARGS="--max $MAX"; [ -n "$SPEC" ] && ARGS="$ARGS --spec $SPEC"
+          case "$MODE" in
+            channel) python3 longvid/upload.py channel ;;
+            dry-run) python3 longvid/upload.py run $ARGS --dry-run ;;
+            upload)  python3 longvid/upload.py run $ARGS ;;
+          esac
+      - name: Keep the dry-run files
+        if: steps.plan.outputs.mode == 'dry-run' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: longvid-dry-run
+          path: |
+            longvid/build/*/*.mp4
+            longvid/build/*/thumb.jpg
+            longvid/build/*/short_*.mp4
+            longvid/build/*/*.hi.srt
+            longvid/build/*/youtube.txt
+          retention-days: 7
+      - name: Save youtube ids
+        if: steps.plan.outputs.mode == 'upload' && always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add longvid/plan.json longvid/playlists.json longvid/shorts_ledger.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "longvid: uploaded to YouTube (scheduled) [skip ci]"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && break; sleep 5; done

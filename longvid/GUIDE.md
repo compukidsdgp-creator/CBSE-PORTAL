@@ -1,0 +1,84 @@
+# Long-video format (CBSEMock)
+
+Every long video follows this shape. `meta.py` checks the script against it, and the renderer warns when the screen
+stays still too long. It comes from the owner's review of the first video (22 Dec 2026).
+
+## Order of scenes
+
+1. **hook** (before the branded intro, 12–15 s). Open with the stake and a visual straight away: marks the chapter
+   carries (official CBSE weightage only) and a wrong-vs-right example. Promise what the video delivers and say the
+   viewer will score themselves out of N. Never invent statistics ("70% of students…"); `meta.py` flags percentages.
+2. *(sting is inserted here by `render.py --sting`)*
+3. **intro**: the greeting in the owner's own voice (`{"me": "…"}`), then one line on how to use the video
+   (pause, try, then watch the method).
+4. **questions**: one scene each. Add 2–3 pause or think cues across the video ("वीडियो रोकिए…", "सोचिए…",
+   "रुकिए…"), shown with the countdown ring (`data-fx="count"`) and a prompt bar. For numericals, give the final
+   answer first, then the working. Unit warnings are a short call-out, not a long line.
+5. **mid-video call to action**: around the middle, one line pointing to cbsemock.org.in (link in description).
+   Only promise what exists today: notes pages are mentioned only once they are published.
+6. **mistakes**: the 3 common mistakes (teased in the hook).
+7. **outro**: ask for the score in the comments ("0 to N"), ask for a like, mention the WhatsApp channel, and end
+   with the owner's tip in his own voice.
+8. **endcard**: silent, `"hold": 16`, two dashed slots for YouTube's end-screen elements (next video and
+   subscribe). End screens are added in YouTube Studio, not by upload: use "Import from video" after the first one.
+
+## On screen
+
+- Nothing stays still for more than about 5 seconds while narration runs (`render.py` warns above 6 s).
+- Light up the key number or word as it is spoken. Use `data-w="<words from the line>"` with `data-fx="mark"`
+  (highlighter), `pop`, `glow` (the right answer turns green) or `pulse`.
+- Build orbital boxes and table rows one at a time (`data-w` or `data-d` steps).
+- Use `data-fx="zoom"` (about 1.05) to bring the question card forward while it is read, and `data-until` to let go.
+- Strong/weak field and similar contrasts use the large `.flab` labels.
+
+## Packaging
+
+- Title: the searched keyword first, then the hook ("+ 3 Mistakes"), then "CBSE Board". No exam year anywhere
+  visible (title, thumbnail, first description line, hashtags). Hidden tags may carry the year.
+- Thumbnail: the "bold" style (`"style": "bold"` in the spec's thumb block, owner's pick 22 Dec 2026): 3D two-line
+  subject title, a giant number on a red brush stroke ("5 HIGH-YIELD QUESTIONS"), a "⚠ 3 Common Mistakes" badge, a
+  glossy visual, a red "CBSE BOARD" stamp and one `hook` bubble with a real question from the video
+  ("μ = 0 or 4.90?"). No feature checklists or slogans: they can't be read at phone size. No ® on the logo.
+  Upload two versions to YouTube Studio's Test & Compare and keep the winner.
+- Chapters come from scene labels. Leave the intro and end card unlabelled.
+
+## Voices
+
+Clips are named by voice + text (`clips.py`), so editing a line only re-voices that line:
+run "Long video samples — Hindi voice (Rohit)" then "save voice clips" for Rohit's lines, and
+"Long video — own-voice lines (IndicF5)" for the `me` lines.
+
+## Upload thumbnail (owner, 23 Dec 2026)
+
+The YouTube thumbnail is the default bold thumbnail — the one shown in the admin build feed
+(`longvid/thumbs/<id>.jpg` is its 480 px preview). The upload automation regenerates it full size with
+`python3 longvid/thumb.py <id>` (1280 × 720 JPEG, under YouTube's 2 MB limit) and sets it with thumbnails.set.
+No other design is uploaded unless the owner asks for a specific video.
+
+## Shorts cut from each video (owner, 24 Dec 2026)
+
+Every video carries a `"shorts"` block with exactly two entries, written with the script and checked by the same
+independent checker. `shorts.py` cuts them after upload; they join the Shorts pool (lane "Long Video Shorts", 3 PM
+IST, never before the day after the long video airs) and link back to the full video.
+
+    "shorts": [
+      {"kind": "mistakes", "scene": "mistakes", "from": 1, "screen": "<on-screen hook>", "say": ["<spoken hook>"],
+       "title": "<Shorts title> #shorts"},
+      {"kind": "question", "scene": "q<n>", "from": 0, "screen": "...", "say": ["..."], "title": "... #shorts"}]
+
+- **The hook is the first thing a student sees and hears, so it must make them stay.** One spoken Hindi line in the
+  video's narrator voice, about 5 seconds (≤ 14 words), built from THIS clip's own content: the surprising fact,
+  the trap, or the question itself ("दोनों में चार लिगैंड — फिर एक पैरामैग्नेटिक और दूसरा डायामैग्नेटिक क्यों?").
+  Never generic ("आज का वीडियो बहुत ज़रूरी है"), never a promise the clip does not keep, never a statistic, never
+  "this will come in the exam", never an exam year. Do not give the answer away in a question hook.
+- `screen`: 3–7 English words, the hook in the words students type, shown big on the opening card and above the
+  clip ("Same 4 ligands. Opposite magnetism?", "3 α–β slips that cost marks").
+- `scene`: the mistakes scene, from line 1 (skips "अब तीन आम गलतियाँ…" — the hook replaces it); and one question
+  scene, from line 0, whose hook + clip stays under about 75 seconds — pick the question with the most visible
+  "aha" (a colour change, a surprising result, a classic trap).
+- **Never a repeat (owner, 24 Dec).** A Short must not teach what one of our reels already teaches or is planned to
+  (Mistake Bank, WHY, JEE-NEET WHY, Formula, campaign, PYQ reels and the PYQ master bank, the YouTube Shorts plan).
+  `python3 longvid/dedupe.py <id>` must say no REPEAT; read any "close" match and judge it. If the question Short
+  repeats, pick another question scene; if the mistakes Short repeats, use a second question Short instead
+  (`"kind": "question2"`). The upload run refuses a repeat.
+- `title`: keyword-first, what the clip actually shows, ≤ 100 characters, ends with `#shorts`, no year.
