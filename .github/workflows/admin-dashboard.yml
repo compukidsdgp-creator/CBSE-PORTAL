@@ -1,0 +1,56 @@
+name: Admin dashboard data
+
+on:
+  schedule:
+    - cron: '20 */3 * * *'    # every 3 hours (monitor panel + dashboard); GitHub may run it a little late
+  workflow_dispatch:          # "Refresh data" button in the admin panel
+
+concurrency:
+  group: admin-dashboard
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Previous monitor state
+        run: |
+          # The vault and monitor state live on the single-commit branch "admin-data", not in main's history
+          # (owner, 24 Dec 2026: the vault was re-committed ~40×/day and grew the repository ~14 MB a week).
+          git fetch -q --depth=1 origin admin-data 2>/dev/null && git show FETCH_HEAD:monitor_state.json > admin/data/monitor_state.json 2>/dev/null || true
+      - name: Install dependencies
+        run: pip install --quiet cryptography google-auth requests numpy
+      - name: Build and encrypt dashboard data
+        env:
+          ADMIN_PASSWORD:           ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_GH_TOKEN:           ${{ secrets.ADMIN_GH_TOKEN }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_PROPERTY:             ${{ vars.GSC_PROPERTY }}
+          GA4_PROPERTY_ID:          ${{ vars.GA4_PROPERTY_ID }}
+          GITHUB_TOKEN:             ${{ secrets.GITHUB_TOKEN }}
+          FB_PAGE_ACCESS_TOKEN:     ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN:   ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          HF_TOKEN:                 ${{ secrets.HF_TOKEN }}
+          TELEGRAM_BOT_TOKEN:       ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID:       ${{ secrets.SEO_REPORT_CHAT_ID }}
+          MONITOR_ALERT:            "1"
+        run: python3 build_admin_data.py
+      - name: Save (replace the one commit on branch admin-data)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name  "cbse-bot"
+          git config user.email "bot@cbsemock.org.in"
+          d=$(mktemp -d); cp admin/data/vault.json admin/data/monitor_state.json "$d"/ 2>/dev/null || true
+          git checkout -q --orphan admin-data-new
+          git rm -rqf --cached .
+          cp "$d"/* . && git add vault.json monitor_state.json 2>/dev/null
+          git commit -q -m "admin dashboard data $(date -u +%FT%TZ)"
+          git push -qf origin admin-data-new:admin-data
+          gh workflow run pages-deploy.yml || true
