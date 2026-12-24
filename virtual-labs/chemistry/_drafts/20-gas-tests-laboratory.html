@@ -171,7 +171,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 .opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
 .opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
 .opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
-@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]:not(.ok):not(.no){border-color:var(--gold2);background:rgba(232,204,106,.12)}}
 .why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
 .numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
 .locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
@@ -724,7 +724,7 @@ function renderTable(){tb.innerHTML='';
   tr.querySelector('.del').onclick=function(){S.strips[j]=[];r.p=['','',''];delete S.done[j].ui;save();renderTable();say('Strips of jar '+L+' cleared. Take three new strips.','ok')};
   fill(tr,j);tb.appendChild(tr)});
  after()}
-function after(){setTask();drawGraph();renderResult();render()}
+function after(){document.getElementById('nObs').textContent=nGood()+' / 5 jars';setTask();drawGraph();renderResult();render()}
 function nums(j){return S.rows[j].p.map(parseFloat).filter(function(x){return !isNaN(x)})}
 function fill(tr,j){var v=nums(j);tr.querySelector('td.n').textContent=v.length?(v.reduce(function(a,b){return a+b},0)/v.length).toFixed(1):'–'}
 function stripOK(j,i){var s=S.strips[j][i],e=parseFloat(S.rows[j].p[i]);return !!s&&s.ok&&!isNaN(e)&&Math.abs(e-s.v)<=READ_TOL}
@@ -757,7 +757,7 @@ document.getElementById('check').onclick=function(){var fb=[],trs=tb.querySelect
   if(m.length)fb.push('Jar '+L+': '+m.join('; ')+'.')});
  if(!fb.length)fb.push('✓ Every observation is correct and each gas is proved by its test. Well done — see your graph and result below.');
  document.getElementById('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('');
- document.getElementById('nObs').textContent=nGood()+' / 5 jars';after();renderExplain()};
+ after();renderExplain()};
 
 /* ───────── graph ───────── */
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
@@ -768,14 +768,17 @@ function graphJars(){return JARS.map(function(L,j){return j}).filter(function(j)
 function drawGraph(){var g=canvas('g1'),x=g.x,list=graphJars(),txtc=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
  x.clearRect(0,0,g.w,g.h);
  if(!list.length){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs 3 correct, fully developed strips for a jar',g.w/2,g.h/2);return}
- var L=48,B=50,R=14,T=16,W=g.w-L-R,H=g.h-T-B,Y=function(p){return T+H-p/14*H};
+ x.font='700 12px Inter, sans-serif';var LEG=['▲ basic','neutral','pH 7','▼ acidic'],gut=Math.ceil(Math.max.apply(null,LEG.map(function(t){return x.measureText(t).width})))+14;
+ var L=48,B=50,R=gut,T=34,W=g.w-L-R,H=g.h-T-B,Y=function(p){return T+H-p/14*H};
  x.font='11px Inter, sans-serif';x.lineWidth=1;
  for(var p=0;p<=14;p+=2){x.strokeStyle=bd;x.beginPath();x.moveTo(L,Y(p));x.lineTo(L+W,Y(p));x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(p),L-6,Y(p)+4)}
  x.strokeStyle=txtc;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
  x.save();x.translate(14,T+H/2);x.rotate(-Math.PI/2);x.fillStyle=txtc;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('pH of moist indicator',0,0);x.restore();
  // neutral line
  x.strokeStyle=css('--gold')||'#c9a227';x.setLineDash([7,5]);x.lineWidth=2;x.beginPath();x.moveTo(L,Y(7));x.lineTo(L+W,Y(7));x.stroke();x.setLineDash([]);
- x.fillStyle=mut;x.font='700 12px Inter, sans-serif';x.textAlign='right';x.fillText('neutral, pH 7',L+W-4,Y(7)-6);x.fillText('▲ basic',L+W-4,Y(13.2));x.fillText('▼ acidic',L+W-4,Y(0.8));
+ // legends live in the right gutter (x > L+W), never inside the plot area
+ var gx=L+W+10;x.fillStyle=mut;x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('neutral',gx,Y(7)-3);x.fillText('pH 7',gx,Y(7)+13);x.fillText('▲ basic',gx,Y(11));x.fillText('▼ acidic',gx,Y(3));
+ x.strokeStyle=css('--gold')||'#c9a227';x.lineWidth=2;x.setLineDash([4,3]);x.beginPath();x.moveTo(L+W,Y(7));x.lineTo(gx-3,Y(7));x.stroke();x.setLineDash([]);
  var bw=W/5*.56;
  JARS.forEach(function(Lt,j){var cx=L+W/5*(j+.5);x.fillStyle=txtc;x.textAlign='center';x.font='700 13px Inter, sans-serif';x.fillText('Jar '+Lt,cx,T+H+18);
   var id=S.rows[j].id;x.font='12px Inter, sans-serif';x.fillStyle=mut;x.fillText(id?G[id].f:'',cx,T+H+34);
@@ -783,7 +786,8 @@ function drawGraph(){var g=canvas('g1'),x=g.x,list=graphJars(),txtc=css('--text'
   x.fillStyle=uiCol(u.m);x.strokeStyle='#333';x.lineWidth=1;x.fillRect(cx-bw/2,Y(u.m),bw,Y(0)-Y(u.m));x.strokeRect(cx-bw/2,Y(u.m),bw,Y(0)-Y(u.m));
   x.strokeStyle=txtc;x.lineWidth=1.6;x.beginPath();x.moveTo(cx,Y(Math.min(14,u.m+u.d)));x.lineTo(cx,Y(Math.max(0,u.m-u.d)));
   x.moveTo(cx-8,Y(Math.min(14,u.m+u.d)));x.lineTo(cx+8,Y(Math.min(14,u.m+u.d)));x.moveTo(cx-8,Y(Math.max(0,u.m-u.d)));x.lineTo(cx+8,Y(Math.max(0,u.m-u.d)));x.stroke();
-  x.fillStyle=txtc;x.font='700 12px Inter, sans-serif';x.fillText(u.m.toFixed(1)+' ± '+u.d,cx,Y(Math.min(14,u.m+u.d))-6)})}
+  x.fillStyle=txtc;x.font='700 12px Inter, sans-serif';var lab=u.m.toFixed(1)+' ± '+u.d,ty=Y(Math.min(14,u.m+u.d))-6;
+  if(x.measureText(lab).width>W/5-6){x.fillText('± '+u.d,cx,ty);x.fillText(u.m.toFixed(1),cx,ty-14)}else x.fillText(lab,cx,ty)})}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
 
 /* ───────── result ───────── */
@@ -795,7 +799,7 @@ function renderResult(){var h='';
  document.getElementById('resBoxes').innerHTML=h;
  var e=document.getElementById('err');
  if(S.revealed){var errs=JARS.map(function(L,j){var u=uncert(j),a=S.sess.ph[gasOf(j)];return u?Math.abs(u.m-a)/a*100:null}).filter(function(v){return v!==null});
-  e.textContent=errs.length?'Mean percentage error of your pH values: '+(errs.reduce(function(a,b){return a+b},0)/errs.length).toFixed(1)+'%. All five gases identified correctly.':''}
+  e.textContent=errs.length?'Mean percentage error of your pH values: '+(errs.reduce(function(a,b){return a+b},0)/errs.length).toFixed(1)+'%. '+(allGood()?'All five gases identified correctly.':'Gases identified correctly: '+JARS.filter(function(L,j){return S.rows[j].id===gasOf(j)}).length+' / 5 — '+(5-nGood())+' jar'+(5-nGood()===1?'':'s')+' still need'+(5-nGood()===1?'s':'')+' a correct gas, observations or strips.'):''}
  else e.textContent='';
  renderExplain()}
 document.getElementById('reveal').onclick=function(){
