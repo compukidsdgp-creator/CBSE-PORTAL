@@ -78,14 +78,14 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
 /* table */
 .tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
-table.obs{border-collapse:collapse;width:100%;min-width:1480px;font-size:.88rem}
+table.obs{border-collapse:collapse;width:100%;min-width:1900px;font-size:.88rem}
 .obs th,.obs td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:center}
 .obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
 .obs td.n{font-family:'JetBrains Mono',monospace;min-width:70px}
 .obs td.jn{font-weight:800;font-size:1rem}
 .obs select,.obs input{font:inherit;font-size:16px;min-height:42px;padding:6px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text)}
-.obs select{width:150px}.obs select.gas{width:176px}
-.obs input{width:64px;font-family:'JetBrains Mono',monospace;text-align:center}
+.obs select{width:196px}.obs select.gas{width:222px}
+.obs input{width:96px;font-family:'JetBrains Mono',monospace;text-align:center}
 .obs .bad{border-color:var(--red);background:rgba(179,38,30,.08)}
 .obs .good{border-color:var(--green)}
 .obs .del{cursor:pointer;border:1px solid var(--border);border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:.8rem;min-height:42px;min-width:42px;padding:4px 8px}
@@ -159,6 +159,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
  #record table{border-collapse:collapse;width:100%;font-size:8.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
  #record img{width:70%;margin:1%;border:1px solid #bbb}
+ #record ol{padding-left:22pt;margin:2pt 0}#record ol li{margin:2pt 0}
 }
 @media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.tab small,.hint{font-size:12px}.obs th{font-size:12px}}
 
@@ -788,8 +789,7 @@ function drawGraph(){var g=canvas('g1'),x=g.x,list=graphJars(),txtc=css('--text'
   x.moveTo(cx-8,Y(Math.min(14,u.m+u.d)));x.lineTo(cx+8,Y(Math.min(14,u.m+u.d)));x.moveTo(cx-8,Y(Math.max(0,u.m-u.d)));x.lineTo(cx+8,Y(Math.max(0,u.m-u.d)));x.stroke();
   x.font='700 12px Inter, sans-serif';var lab=u.m.toFixed(1)+' ± '+u.d,ty=Y(Math.min(14,u.m+u.d))-6,two=x.measureText(lab).width>W/5-6,
    lw=two?Math.max(x.measureText('± '+u.d).width,x.measureText(u.m.toFixed(1)).width):x.measureText(lab).width,top=ty-(two?26:12),y7=Y(7);
-  // keep the value label clear of the dashed pH 7 line
-  if(top-3<=y7+3&&ty+4>=y7-3){var hh=ty-top,capY=ty+6;if(y7+6+hh<=capY-3){top=y7+6;ty=top+hh}else{ty=y7-6;top=ty-hh}}
+  // label sits directly above its own error-bar cap; its opaque box covers the dashed pH 7 line if they meet
   x.fillStyle=css('--card')||'#fff';x.fillRect(cx-lw/2-3,top-3,lw+6,ty-top+7);
   x.fillStyle=txtc;if(two){x.fillText('± '+u.d,cx,ty);x.fillText(u.m.toFixed(1),cx,ty-14)}else x.fillText(lab,cx,ty)})}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
@@ -838,7 +838,7 @@ function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var d=e1ans();if
 function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var good=nGood(),h='',n=0;
  if(!allGood()){body.innerHTML='<p class="locked">🔒 This opens when all five jars are identified with correct observations and 3 correct strips each. Fill in your table and press “Check my table”. Done so far: '+good+' / 5.</p>';document.getElementById('exPill').textContent='0 / 4';return}
  var jO=jarOf('O2');
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the glowing splint would relight in <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. In your tests it relit only in jar '+JARS[jO]+', which you proved is oxygen. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Oxygen supports burning; hydrogen burns but gives a pop with a burning splint and puts a glowing one out.')+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the glowing splint would relight in <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. In your tests it relit only in jar '+JARS[jO]+', which you proved is oxygen. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Oxygen supports burning. '+({a:'Hydrogen burns itself with a pop when a burning splint is brought near, but it puts a glowing splint out.',c:'Carbon dioxide does not burn and does not support burning, so the glowing splint goes out.',d:'Ammonia does not burn in air and does not support burning, so the glowing splint goes out.'}[S.l2.p1]||''))+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said limewater shaken with CO₂ for a long time would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. '+invP2()+(S.l2.p2==='b'?(invHas('CO2')||!invHas('SO2')?'✓ Your prediction was right.':'✓ Your prediction agrees with the chemistry: excess CO₂ also dissolves the precipitate again.'):'✗ Excess CO₂ dissolves the precipitate again.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
