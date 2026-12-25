@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>ASCII, ISCII and Unicode Explorer: Read the Bytes — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Read real UTF-8 bytes in a hex dump, find code points with Python, look up ISCII codes and decode a mystery file. CBSE Class 11 CS encoding practical.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/computer-science/lab-12.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ASCII, ISCII and Unicode explorer: read UTF-8 bytes and decode a mystery file — virtual lab","url":"https://cbsemock.org.in/virtual-labs/computer-science/lab-12.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Encoding schemes","ASCII","ISCII","Unicode code points","UTF-8 and UTF-32","ord(), encode() and decode() in Python"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.hero p{color:rgba(255,255,255,.86);max-width:780px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab code{background:#1d2c45;color:#ffe9a8}
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 200px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#93a6bf}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:#93a6bf}
+.py{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#c9d6e6;background:#101a2b;border:1px solid #23344d;border-radius:99px;padding:5px 12px}
+.py i{width:9px;height:9px;border-radius:50%;background:#6b7a90;display:inline-block}
+.py.load i{background:#e8cc6a;animation:blink 1s infinite}.py.ok i{background:#4cc2a4}.py.bad i{background:#ff8a80}
+@keyframes blink{50%{opacity:.25}}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;margin-top:12px}
+@media(max-width:820px){.row2,.row3{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel h4 .mono{text-transform:none;letter-spacing:0;color:#ffe9a8}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:#c9d6e6;cursor:pointer;padding:9px 0;min-height:40px}
+.sw input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.msg{font-size:.86rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.hintbox{font-size:.84rem;color:#e8dcae;background:#1a2235;border-radius:10px;padding:8px 12px;margin-top:8px}
+.dimnote{font-size:.8rem;color:#93a6bf}
+/* editor + console */
+.ed{display:flex;border:1px solid #2b3e5a;border-radius:12px;overflow:hidden;background:#0a101b}
+.gut{flex:0 0 40px;padding:12px 6px 12px 0;text-align:right;font:14px/1.6 'JetBrains Mono',monospace;color:#56688a;background:#0d1524;overflow:hidden;white-space:pre;user-select:none}
+.gut .e{color:#ff8a80;font-weight:700}
+.ed textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;background:transparent;color:#e6edf3;font:14px/1.6 'JetBrains Mono',monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;caret-color:#e8cc6a}
+#code{min-height:290px}#code2{min-height:300px}
+.ed:focus-within{border-color:var(--gold)}
+.con{font:14px/1.55 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:12px;padding:10px 12px;min-height:80px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.con .err{color:#ffab9e}.con .dim{color:#7d8fa8}
+.tests{list-style:none;margin-top:10px;font-size:.86rem}
+.tests li{padding:7px 0 7px 26px;border-top:1px solid #1e2d44;position:relative}
+.tests li::before{position:absolute;left:2px;top:6px;font-weight:800}
+.tests li.ok::before{content:'✓';color:#7fe0b8}.tests li.no::before{content:'✗';color:#ffab9e}
+.tests li small{display:block;color:#ffcfc4;font-size:.8rem}
+/* trace + memory */
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ctrl button{cursor:pointer;font:inherit;font-weight:800;font-size:.84rem;min-height:44px;border-radius:10px;border:1px solid #33496a;background:#182a45;color:#fff;padding:4px 6px}
+.ctrl button:hover{background:#21385c}
+.ctrl button.play{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+#scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}}
+.cv{overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid #2b3e5a;border-radius:12px;background:#0a101b;-webkit-overflow-scrolling:touch}
+.cv ol{list-style:none;counter-reset:ln;font:14px/1.6 'JetBrains Mono',monospace;padding:8px 0;min-width:max-content}
+.cv li{counter-increment:ln;padding:0 14px 0 52px;position:relative;white-space:pre;color:#d7e1ee}
+.cv li::before{content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#56688a}
+.cv li.cur{background:rgba(232,204,106,.2);box-shadow:inset 4px 0 0 var(--gold);color:#fff}
+.cv li.cur::before{color:var(--gold2);font-weight:700}
+.locals{width:100%;border-collapse:collapse;font:14px/1.5 'JetBrains Mono',monospace;margin-top:4px;table-layout:fixed}
+.locals td{border-top:1px solid #1e2d44;padding:6px 8px;color:#dfe8f3;word-break:break-all}
+.locals td:first-child{color:#8fc1ff;width:30%}
+.stepinfo{font-size:.84rem;color:#c9d6e6;margin:6px 0}
+.mem{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:70px}
+.mb{background:#0a101b;border:1.5px solid #2b3e5a;border-radius:10px;padding:6px 8px;text-align:center;min-width:92px}
+.mb b{display:block;font:700 16px 'JetBrains Mono',monospace;color:#ffe9a8}
+.mb span{display:block;font:13px 'JetBrains Mono',monospace;color:#cfe3d5;letter-spacing:.06em}
+.mb span i{font-style:normal;color:#ff9d2e;font-weight:700}
+.mb small{display:block;font-size:12px;color:#93a6bf}
+/* ISCII chart */
+.chartwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #2b3e5a;border-radius:12px;background:#fbf8ef}
+table.isc{border-collapse:collapse;width:100%;min-width:760px;font-size:13px;color:#1d2633}
+table.isc th{background:#ece4cf;font:700 12px 'JetBrains Mono',monospace;padding:4px;border:1px solid #d6ccb2;color:#4a3d1f}
+table.isc td{border:1px solid #e1d8c2;text-align:center;padding:2px;width:42px;height:44px;vertical-align:middle}
+table.isc td b{display:block;font-size:19px;line-height:1.1;font-weight:600}
+table.isc td small{display:block;font:12px 'JetBrains Mono',monospace;color:#6b5a3a}
+table.isc td.no{color:#b5aa90;background:#f3eee2}
+table.isc td.hit{background:#ffe9a8;box-shadow:inset 0 0 0 2px #c9a227}
+/* hex dump */
+.hexwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#05080e;border:1px solid #1f2d42;border-radius:12px;padding:10px}
+.hexhead,.hr{display:flex;align-items:center;gap:4px;min-width:max-content}
+.hexhead{font:12px 'JetBrains Mono',monospace;color:#56688a;margin-bottom:4px}
+.hexhead span,.hr .off{width:50px;flex:none}
+.hexhead i{width:40px;text-align:center;font-style:normal;flex:none}
+.hr{margin:3px 0}
+.hr .off{font:13px 'JetBrains Mono',monospace;color:#56688a}
+.bt{width:40px;height:40px;flex:none;cursor:pointer;border-radius:8px;border:1.5px solid #23344d;background:#0f1828;color:#e6edf3;font:700 14px 'JetBrains Mono',monospace;padding:0}
+.bt:hover{border-color:#4b6488}
+.bt.sel{border-color:var(--gold);background:#3a2f0b;color:#ffe9a8}
+.bt.h0{background:#16324f}.bt.h1{background:#3b2a12}.bt.h2{background:#173d33}.bt.h3{background:#3a1f3f}
+.bt.h0.sel,.bt.h1.sel,.bt.h2.sel,.bt.h3.sel{border-color:var(--gold)}
+.hr .asc{font:14px 'JetBrains Mono',monospace;color:#7fe0b8;margin-left:10px;letter-spacing:.08em;white-space:pre}
+.swipe{display:none;font-size:.75rem;color:#e8cc6a;margin:6px 2px 0}
+@media(max-width:820px){.swipe{display:block}}
+.mag{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}
+.mag div{background:#0a101b;border:1.5px solid #2b3e5a;border-radius:8px;text-align:center;font:700 20px 'JetBrains Mono',monospace;padding:8px 0;color:#e6edf3}
+.mag div small{display:block;font:12px Inter,sans-serif;color:#56688a}
+.magtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:14px 'JetBrains Mono',monospace;color:#ffe9a8}
+.magcap{font-size:.85rem;color:#c9d6e6;min-height:2.6em}
+table.key{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+table.key td{border-top:1px solid #1e2d44;padding:5px 6px;color:#cfdbe9}
+table.key td:first-child{font-family:'JetBrains Mono',monospace;color:#ffe9a8;white-space:nowrap}
+select.sel2{font:inherit;font-size:16px;min-height:42px;border-radius:10px;border:1.5px solid #33496a;background:#182a45;color:#fff;padding:6px 10px}
+pre.inv{font:13px/1.5 'JetBrains Mono',monospace;color:#9fb3cc;background:#0a101b;border:1px dashed #2b3e5a;border-radius:10px;padding:8px 10px;white-space:pre-wrap;margin-top:8px}
+/* tables */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table.obs{border-collapse:collapse;width:100%;min-width:900px;font-size:.88rem}
+table.obs.f2{min-width:560px}
+.obs th,.obs td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.ch{font-size:1.35rem;line-height:1.1}
+.obs td.l{text-align:left}
+.obs input{font:inherit;font-family:'JetBrains Mono',monospace;font-size:1rem;text-align:center;width:90px;padding:7px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+.obs input.w2{width:150px}.obs input.w0{width:58px}.obs input.w1{width:70px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+table.obs:not(.f2) th:first-child,table.obs:not(.f2) td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--border)}table.obs:not(.f2) th:first-child{background:var(--soft)}
+.note{font-size:.8rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs .gg{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.graphs .gg{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:var(--navy);word-break:break-word}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.95rem;overflow-x:auto}
+.mtab{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}.mtab td,.mtab th{border-bottom:1px solid var(--border);padding:6px 8px;text-align:center}.mtab th{background:var(--soft)}
+.mtab td.m{font-family:'JetBrains Mono',monospace}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two>div{min-width:0}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.7);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.8)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.6);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .hl{opacity:0;animation:hl 8s infinite}
+.sceneB .k1{animation-delay:2s}.sceneB .k2{animation-delay:4s}.sceneB .k3{animation-delay:6s}
+@keyframes hl{0%,23%{opacity:1}25%,100%{opacity:0}}
+.sceneB .flow{stroke-dasharray:5 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-28}}
+.sceneB .cur{animation:blink 1.1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.sceneB .hl,.sceneB .flow,.sceneB .cur,.py.load i{animation:none}.sceneB .hl.k0{opacity:1}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record p{margin:3pt 0}
+ #record ol{padding-left:20pt;margin:3pt 0}#record ol li{list-style:decimal outside;margin:2pt 0}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
+ #record img{width:46%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.labbar,.note,.tab small,.hv .chips span,.crumb,.obs th,.swipe,.dimnote,.hexhead,table.isc th,table.isc td small{font-size:12px}
+ .ed textarea,.obs input,.numin,select.sel2{font-size:16px}.gut{font-size:16px}code{font-size:max(12px,.9em)}.ctrl button{font-size:.8rem}.mag div{font-size:17px}}
+/* ── Level 2: predict · set-up · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;min-width:48px;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2 code{background:transparent;padding:0}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.swipe2{display:none;font-size:12px;color:var(--muted);margin:0 2px 6px}@media(max-width:820px){.swipe2{display:block}}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/computer-science/index.html">Computer Science</a> › ASCII, ISCII and Unicode</nav>
+   <div class="eyebrow">Experiment · Python + hex dump + code charts</div>
+   <h1><span class="g1">ASCII, ISCII &amp; Unicode</span><span class="g2">read the bytes · decode a mystery file</span></h1>
+   <p>Every letter you type is stored as numbers. Run real Python to find the code point and the UTF-8 bytes of eight characters, look up a Hindi letter in the ISCII chart, then read a hex dump byte by byte to decode a mystery file nobody has told you about.</p>
+   <div class="chips"><span>Class 11 · CS 083 · Encoding schemes</span><span>Practical file: character codes</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Open the encoding bench ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4250"/><stop offset="1" stop-color="#15191f"/></linearGradient>
+ <linearGradient id="b-scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1b2e"/><stop offset="1" stop-color="#070c16"/></linearGradient>
+ <linearGradient id="b-pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14503f"/><stop offset="1" stop-color="#0a2a22"/></linearGradient>
+ <linearGradient id="b-stand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2f37"/><stop offset=".5" stop-color="#59626e"/><stop offset="1" stop-color="#2a2f37"/></linearGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#e8cc6a" stop-opacity=".55"/><stop offset="1" stop-color="#e8cc6a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<!-- monitor -->
+<rect x="18" y="44" width="384" height="222" rx="14" fill="url(#b-bez)" stroke="#59626e"/>
+<rect x="32" y="58" width="356" height="190" rx="4" fill="url(#b-scr)"/>
+<rect x="32" y="58" width="356" height="22" fill="#1b2a42"/>
+<circle cx="46" cy="69" r="4" fill="#ff6b5b"/><circle cx="60" cy="69" r="4" fill="#e8cc6a"/><circle cx="74" cy="69" r="4" fill="#4cc2a4"/>
+<text x="210" y="73" fill="#93a6bf" font-family="JetBrains Mono,monospace" font-size="12" text-anchor="middle">mystery.txt — UTF-8</text>
+<g><rect class="hl k0" x="50" y="100" width="70" height="78" rx="8" fill="#e8cc6a" opacity=".2"/><rect class="hl k1" x="130" y="100" width="76" height="78" rx="8" fill="#e8cc6a"/><rect class="hl k2" x="216" y="100" width="70" height="78" rx="8" fill="#e8cc6a"/><rect class="hl k3" x="296" y="100" width="80" height="78" rx="8" fill="#e8cc6a"/></g>
+<g font-size="52" text-anchor="middle" fill="#f4f1e8" font-family="Inter,'Noto Sans Devanagari','Noto Color Emoji',sans-serif">
+ <text x="85" y="158">A</text><text x="168" y="158">क</text><text x="251" y="158">₹</text><text x="336" y="158">😀</text>
+</g>
+<rect class="cur" x="378" y="114" width="3" height="52" fill="#e8cc6a"/>
+<g font-family="JetBrains Mono,monospace" font-size="12" fill="#9fd8c6" text-anchor="middle">
+ <text x="85" y="200">U+0041</text><text x="168" y="200">U+0915</text><text x="251" y="200">U+20B9</text><text x="336" y="200">U+1F600</text>
+</g>
+<text x="210" y="234" fill="#56688a" font-family="Inter,sans-serif" font-size="12" text-anchor="middle">4 characters · 11 bytes</text>
+<rect x="186" y="266" width="48" height="26" fill="url(#b-stand)"/><ellipse cx="210" cy="298" rx="78" ry="8" fill="#20262f"/>
+<!-- bits flowing to memory -->
+<path class="flow" d="M388 150 C420 150 410 118 440 118" fill="none" stroke="#e8cc6a" stroke-width="3"/>
+<!-- memory chip with byte cells -->
+<rect x="424" y="84" width="320" height="108" rx="8" fill="url(#b-pcb)" stroke="#2f6d5a"/>
+<g fill="#c9a227"><rect x="436" y="192" width="8" height="10"/><rect x="456" y="192" width="8" height="10"/><rect x="476" y="192" width="8" height="10"/><rect x="496" y="192" width="8" height="10"/><rect x="516" y="192" width="8" height="10"/><rect x="536" y="192" width="8" height="10"/><rect x="556" y="192" width="8" height="10"/><rect x="576" y="192" width="8" height="10"/><rect x="596" y="192" width="8" height="10"/><rect x="616" y="192" width="8" height="10"/><rect x="636" y="192" width="8" height="10"/><rect x="656" y="192" width="8" height="10"/><rect x="676" y="192" width="8" height="10"/><rect x="696" y="192" width="8" height="10"/><rect x="716" y="192" width="8" height="10"/></g>
+<g><rect class="hl k0" x="434" y="110" width="30" height="40" rx="5" fill="#e8cc6a"/><rect class="hl k1" x="466" y="110" width="88" height="40" rx="5" fill="#e8cc6a"/><rect class="hl k2" x="556" y="110" width="88" height="40" rx="5" fill="#e8cc6a"/><rect class="hl k3" x="646" y="110" width="88" height="40" rx="5" fill="#e8cc6a" opacity=".9"/></g>
+<g font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#e8eef6">
+ <rect x="437" y="114" width="24" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="449" y="135">41</text>
+ <rect x="469" y="114" width="26" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="482" y="135">E0</text><rect x="497" y="114" width="26" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="510" y="135">A4</text><rect x="525" y="114" width="26" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="538" y="135">95</text>
+ <rect x="559" y="114" width="26" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="572" y="135">E2</text><rect x="587" y="114" width="26" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="600" y="135">82</text><rect x="615" y="114" width="26" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="628" y="135">B9</text>
+ <rect x="649" y="114" width="20" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="659" y="135">F0</text><rect x="670" y="114" width="20" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="680" y="135">9F</text><rect x="691" y="114" width="20" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="701" y="135">98</text><rect x="712" y="114" width="20" height="32" rx="3" fill="#0b1320" opacity=".85"/><text x="722" y="135">80</text>
+</g>
+<g font-family="Inter,sans-serif" font-size="12" fill="#9fd8c6" text-anchor="middle"><text x="449" y="170">1 B</text><text x="510" y="170">3 bytes</text><text x="600" y="170">3 bytes</text><text x="690" y="170">4 bytes</text></g>
+<!-- code chart card -->
+<g transform="rotate(-2 590 252)">
+ <rect x="440" y="208" width="300" height="88" rx="6" fill="#fbf8ef" stroke="#cfc8b6"/>
+ <g font-family="JetBrains Mono,'Noto Sans Devanagari',monospace" font-size="13" fill="#1d2633">
+  <text x="454" y="230">ASCII   A  = 41</text><text x="454" y="250">ISCII   क  = B3</text><text x="454" y="270">UTF-8   ₹  = E2 82 B9</text><text x="454" y="290">UTF-32  😀 = 00 01 F6 00</text>
+ </g>
+</g>
+<text x="210" y="32" class="tB">TEXT ON SCREEN</text><text x="584" y="72" class="tB">BYTES IN MEMORY (UTF-8)</text><text x="724" y="226" fill="#8a7a55" font-family="Inter,sans-serif" font-size="11" font-weight="700" letter-spacing="1" text-anchor="end" transform="rotate(-2 590 252)">CODE CHART</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Inspect 8 characters in Python</li><li><b>2</b>Read the hex dump</li><li><b>3</b>Decode mystery.txt</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I will read and save text with the encoding named every time, for example <code>open(f, encoding="utf-8")</code>, and never trust the computer's default.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I will keep two kinds of value apart: a <code>str</code> holds characters (code points) and a <code>bytes</code> object holds bytes, so <code>len()</code> of each can be different.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will copy hexadecimal bytes in pairs (two digits per byte) and write code points in decimal in the decimal column, not the U+ hex value.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would run Python (IDLE or a terminal) on the school computer, open <code>mystery.txt</code> in a hex editor or with <code>xxd</code>, and type Hindi with the InScript keyboard (its layout comes from ISCII). Here the Python really runs in your browser (Pyodide, Python 3.12), and <code>mystery.txt</code> is a real file written into Python's own file system. Python has no ISCII codec, so ISCII codes are read from a printed chart, exactly as you would in the lab.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> How many bytes does the Hindi letter <b>क</b> take when it is saved in UTF-8?</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">1 byte</button><button class="opt2" type="button" data-v="b">2 bytes</button><button class="opt2" type="button" data-v="c">3 bytes</button><button class="opt2" type="button" data-v="d">4 bytes</button></div></div>
+    <div class="qq"><p><b>P2.</b> ASCII gives the letter A the code 65. What number does Unicode give it?</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">a new, larger number</button><button class="opt2" type="button" data-v="b">65 again (U+0041)</button><button class="opt2" type="button" data-v="c">none: Unicode is only for other scripts and emoji</button></div></div>
+    <p class="note">You will compare these with your own readings at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Encoding bench: Python editor, hex dump and code charts">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="ins" role="tab" type="button" aria-selected="true"><b>Step 1 · Inspect 8 characters</b><small>Run Python, read the ISCII chart</small></button>
+   <button class="tab" data-mode="hex" role="tab" type="button" aria-selected="false"><b>Step 2 · Read the hex dump</b><small>Size of mystery.txt, lead bytes</small></button>
+   <button class="tab" data-mode="dec" role="tab" type="button" aria-selected="false"><b>Step 3 · Decode mystery.txt</b><small>decode() in Python · Investigate</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labbar"><span class="py" id="py"><i></i><span id="pyTxt">Python not loaded yet</span></span><label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label><span>Sample <b class="mono" id="sid" style="color:#e8cc6a">S-?</b></span></div>
+
+  <!-- Step 1 -->
+  <div id="insMode">
+   <div class="row2">
+    <div class="panel">
+     <h4><span>inspect.py — your program</span><span>fill the blank, fix the bug</span></h4>
+     <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor for inspect.py"></textarea></div>
+     <div class="tools">
+      <button class="btn gold" id="runBtn" type="button">▶ Run program</button>
+      <button class="btn ghost" id="hintBtn" type="button">💡 Hint</button>
+      <button class="btn ghost" id="resetCode" type="button">↺ Reset code</button>
+     </div>
+     <div class="hintbox" id="hints" hidden aria-live="polite"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Console output</span><span id="runTag">not run</span></h4>
+     <pre class="con" id="out" aria-live="polite"></pre>
+     <h4 style="margin-top:12px"><span>Test bench</span></h4>
+     <ul class="tests" id="tests" aria-live="polite"></ul>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:12px">
+    <h4><span>Trace the run line by line · memory view</span><span id="stepNow">step 0 / 0</span></h4>
+    <div class="ctrl"><button type="button" data-t="first" aria-label="First step">⏮</button><button type="button" data-t="prev" aria-label="Previous step">◀</button><button type="button" class="play" data-t="play" aria-label="Play or pause">▶</button><button type="button" data-t="next" aria-label="Next step">▶|</button><button type="button" data-t="last" aria-label="Last step">⏭</button></div>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Trace position">
+    <p class="stepinfo" id="stepInfo">Run the program to record a trace.</p>
+    <div class="tgrid">
+     <div class="cv" id="cv"><ol id="cvl"></ol></div>
+     <div>
+      <h4 style="font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf"><span>Variables now</span></h4>
+      <table class="locals"><tbody id="vars"></tbody></table>
+      <h4 style="margin-top:10px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#93a6bf"><span>u8 in memory (one box per byte)</span></h4>
+      <div class="mem" id="mem"></div>
+      <p class="dimnote">Orange bits are the UTF-8 marker bits; the white bits carry the code point.</p>
+     </div>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:12px">
+    <h4><span>ISCII-91 code chart · Devanagari (IS 13194:1991)</span><span>row = first hex digit · column = second</span></h4>
+    <div class="chartwrap"><table class="isc" id="isc" aria-label="ISCII-91 code chart for Devanagari, codes A0 to DF"></table></div>
+    <div class="swipe">⟷ swipe the chart sideways</div>
+    <p class="dimnote" style="margin-top:6px">Codes 00–7F (not shown) are the same as ASCII. Cells marked · hold other ISCII letters and signs that this lab does not use. Example: क is in row B, column 3, so its ISCII code is <span class="mono">B3</span>.</p>
+   </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div id="hexMode" hidden>
+   <div class="row3">
+    <div class="panel">
+     <h4><span>mystery.txt — hex dump</span><span id="hexTag" class="mono"></span></h4>
+     <div class="hexwrap" id="hexwrap"><div id="hex"></div></div>
+     <div class="swipe">⟷ swipe the dump sideways · tap a byte to magnify it</div>
+     <p class="dimnote" style="margin-top:6px">Each row shows <span id="perRow">8</span> bytes. The left column is the offset (position) of the first byte in the row, in hex. The right column is how a plain ASCII viewer shows each byte: a dot means “not a printable ASCII character”.</p>
+    </div>
+    <div class="panel">
+     <h4><span>Byte magnifier</span><span id="magOff" class="mono"></span></h4>
+     <div class="magtop"><span id="magHex">—</span><span id="magDec"></span></div>
+     <div class="mag" id="mag"></div>
+     <div class="magcap" id="magCap" aria-live="polite">Tap a byte in the dump, or use ← → on the keyboard.</div>
+     <table class="key"><tbody>
+      <tr><td>0xxxxxxx</td><td>00–7F · a whole 1-byte character (ASCII)</td></tr>
+      <tr><td>110xxxxx</td><td>C2–DF · first byte of a 2-byte character</td></tr>
+      <tr><td>1110xxxx</td><td>E0–EF · first byte of a 3-byte character</td></tr>
+      <tr><td>11110xxx</td><td>F0–F4 · first byte of a 4-byte character</td></tr>
+      <tr><td>10xxxxxx</td><td>80–BF · continuation byte, never starts a character</td></tr>
+     </tbody></table>
+     <div class="tools"><button class="btn ghost" id="newSample" type="button">↺ New sample &amp; file</button></div>
+     <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="decMode" hidden>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>decode.py</span><span>fill the two blanks</span></h4>
+     <div class="ed"><div class="gut" id="gut2" aria-hidden="true">1</div><textarea id="code2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor for decode.py"></textarea></div>
+     <div class="tools">
+      <button class="btn gold" id="runBtn2" type="button">▶ Run program</button>
+      <button class="btn ghost" id="resetCode2" type="button">↺ Reset code</button>
+     </div>
+    </div>
+    <div class="panel">
+     <h4><span>Console output</span><span id="runTag2">not run</span></h4>
+     <pre class="con" id="out2" aria-live="polite"></pre>
+     <h4 style="margin-top:12px"><span>Test bench</span></h4>
+     <ul class="tests" id="tests2" aria-live="polite"></ul>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:12px">
+    <h4><span>Investigate: open the file with a different encoding</span><span>real Python, same bytes</span></h4>
+    <div class="tools" style="margin-top:0"><label for="encSel" class="dimnote">Open mystery.txt as</label>
+     <select id="encSel" class="sel2"><option value="utf-8">UTF-8</option><option value="ascii">ASCII</option><option value="latin-1">Latin-1 (ISO-8859-1)</option></select>
+     <button class="btn navy" id="invBtn" type="button">▶ Investigate</button></div>
+    <pre class="inv" id="invSrc"></pre>
+    <pre class="con" id="invOut" aria-live="polite" style="margin-top:8px"></pre>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · eight characters <span class="pill" id="nObs">0 / 8 rows</span></h2>
+  <p class="lead">Sample <b class="mono" id="sid2">S-?</b>. Copy the readings from <b>your own program's output</b> (Step 1). Type the code point in decimal and the UTF-8 bytes as hex pairs, for example <span class="mono">E0 A4 95</span>. For the Devanagari letter, read its ISCII code from the chart. Shaded columns fill in by themselves.</p>
+  <p class="swipe2">⟷ swipe the table sideways to see every column</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>No.</th><th>Character</th><th>Code point<br>(decimal)</th><th>Unicode<br>U+hex</th><th>Fits in<br>ASCII?</th><th>UTF-8 bytes<br>(hex)</th><th>UTF-8<br>byte count</th><th>UTF-32<br>byte count</th><th>ISCII code<br>(hex)</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <h3 style="margin-top:18px">Observation table 2 · mystery.txt (from Steps 2 and 3)</h3>
+  <p class="note">Count from the hex dump: every character starts with exactly one lead byte, so count the lead bytes of each kind.</p>
+  <div class="tbl" style="margin-top:8px"><table class="obs f2">
+   <thead><tr><th>Quantity</th><th>How you find it</th><th>Your reading</th></tr></thead>
+   <tbody id="tb2"></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my tables</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card graphs">
+  <h2>Graphs</h2>
+  <p class="lead">Graph 1 appears when all 8 rows of table 1 have their UTF-8 bytes; graph 2 when table 2 has your counts.</p>
+  <div class="gg">
+   <figure><canvas id="g1" width="640" height="480"></canvas><figcaption><b>Graph 1. UTF-8 bytes against code point.</b> The x-axis is doubling (2, 4, 8 … ), so equal steps mean one more bit. The step line is the UTF-8 rule; your 8 characters are the dots (✓ on the line, ✗ off it). The dashed line is UTF-32, always 4 bytes.</figcaption></figure>
+   <figure><canvas id="g2" width="640" height="480"></canvas><figcaption><b>Graph 2. Size of mystery.txt in each encoding</b>, from your counts: UTF-8 = your file size, UTF-32 = 4 × characters. ASCII can store the file only if every character is 1 byte.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>UTF-8 bytes per character (your 8) ±</small><b id="rB">—</b></div>
+   <div class="rbox"><small>UTF-8 length rule (read from graph 1)</small><b id="rRule">—</b></div>
+   <div class="rbox"><small>Your Devanagari letter</small><b id="rDev">—</b></div>
+   <div class="rbox"><small>mystery.txt size (UTF-8 → UTF-32)</small><b id="rS">—</b></div>
+   <div class="rbox"><small>Characters in mystery.txt (dump count vs program) ±</small><b id="rC">—</b></div>
+   <div class="rbox"><small>Can mystery.txt be saved in ASCII?</small><b id="rA">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>mystery.txt opened in a text editor</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Open mystery.txt (reveal)</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">A count of characters or bytes is exact, so its least count is 1 and a careful count has no spread. The ± comes from repeating the measurement in two ways: counting lead bytes in the dump by hand and letting Python count with <code>len(msg)</code>; it is half the difference between the two. For bytes per character, the ± is half the range over your 8 different characters, because UTF-8 is a variable-length code.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your readings show. These questions use <b>your</b> tables.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To find the code point, the UTF-8 bytes and the UTF-32 size of different characters using Python, to read the ISCII code of a Devanagari letter, and to decode an unknown UTF-8 file by reading its bytes.</p>
+    <h3>Requirements</h3>
+    <p>A computer with Python 3 (here Python 3.12 runs in the browser), a hex dump of the file <code>mystery.txt</code>, and an ISCII-91 code chart.</p>
+    <h3>Theory</h3>
+    <p>A computer stores only numbers. An <b>encoding scheme</b> is an agreed table that gives every character a number (its <b>code</b>) and says how that number is stored as bytes.</p>
+    <p><b>ASCII</b> (American Standard Code for Information Interchange) is a 7-bit code, so it has 2⁷ = 128 codes, 0 to 127. Codes 0–31 and 127 are control codes, 32 is the space, 48–57 are the digits 0–9, 65–90 are A–Z and 97–122 are a–z. A lowercase letter is 32 more than its capital: ord('a') − ord('A') = 97 − 65 = 32. ASCII has no Indian letters, no ₹ and no emoji.</p>
+    <p><b>ISCII</b> (Indian Script Code for Information Interchange, IS 13194:1991 of the Bureau of Indian Standards) is an 8-bit code with 256 codes. Codes 0–127 are the same as ASCII; codes 128–255 hold the letters, vowel signs and digits of the Indian scripts. One common table serves Devanagari, Bengali, Assamese, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada and Malayalam: क is B3 in every script, and a special attribute code chooses which script is meant. Because only one script table is active at a time and there is no room for other world scripts, ISCII has been replaced by Unicode.</p>
+    <p><b>Unicode</b> gives every character of every script one number, its <b>code point</b>, written U+ followed by at least four hex digits. Code points run from U+0000 to U+10FFFF (1,114,112 values). The first 128 are exactly ASCII (A = U+0041 = 65), and the Devanagari block U+0900–U+097F was laid out following ISCII. In Python, <code>ord(ch)</code> gives the code point and <code>chr(n)</code> the character.</p>
+    <p>Unicode itself is only the numbering; <b>UTF-8</b> and <b>UTF-32</b> say how a code point is stored:</p>
+    <div class="tbl"><table class="mtab"><thead><tr><th>Code points</th><th>Bits needed</th><th>UTF-8 bytes</th><th>Byte pattern</th></tr></thead><tbody>
+     <tr><td class="m">U+0000–U+007F</td><td>up to 7</td><td>1</td><td class="m">0xxxxxxx</td></tr>
+     <tr><td class="m">U+0080–U+07FF</td><td>up to 11</td><td>2</td><td class="m">110xxxxx 10xxxxxx</td></tr>
+     <tr><td class="m">U+0800–U+FFFF</td><td>up to 16</td><td>3</td><td class="m">1110xxxx 10xxxxxx 10xxxxxx</td></tr>
+     <tr><td class="m">U+10000–U+10FFFF</td><td>up to 21</td><td>4</td><td class="m">11110xxx 10xxxxxx ×3</td></tr>
+    </tbody></table></div>
+    <p>UTF-8 is a <b>variable-length</b> code (1 to 4 bytes) and every ASCII file is already valid UTF-8. UTF-32 is a <b>fixed-length</b> code: every character takes exactly 4 bytes (32 bits), the code point itself.</p>
+    <p class="eq">size in UTF-8 = n₁ + 2n₂ + 3n₃ + 4n₄ bytes &nbsp;&nbsp; size in UTF-32 = 4 × (n₁ + n₂ + n₃ + n₄) bytes</p>
+    <p>Example: क = U+0915 = 0000 1001 0001 0101. In the 3-byte pattern: 1110<u>0000</u> 10<u>100100</u> 10<u>010101</u> = E0 A4 95.</p>
+    <p>In Python, <code>ch.encode("utf-8")</code> turns a <code>str</code> into <code>bytes</code>, and <code>data.decode("utf-8")</code> turns bytes back into a <code>str</code>. <code>len()</code> of a <code>str</code> counts code points, while <code>len()</code> of <code>bytes</code> counts bytes. Python's plain <code>"utf-32"</code> codec puts a 4-byte <b>byte order mark</b> (BOM) in front, so use <code>"utf-32-be"</code> to count only the character. A Hindi syllable you see as one letter can be several code points: स्ते is स + ् + त + े, four code points.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Tick the set-up checks and make your two predictions.</li>
+     <li>In Step 1, complete the blank in <code>inspect.py</code> so that <code>u8</code> holds the UTF-8 bytes of <code>ch</code>, and run the program.</li>
+     <li>Compare the UTF-32 count with the theory. If it is wrong, find and fix the cause, and run again.</li>
+     <li>Copy the code point, the UTF-8 bytes and the UTF-32 count of each of your 8 characters into observation table 1.</li>
+     <li>Find your Devanagari letter in the ISCII-91 chart and write its code.</li>
+     <li>Trace the run line by line and watch the bytes of <code>u8</code> in memory for one character of each length.</li>
+     <li>In Step 2, find the size of <code>mystery.txt</code> from the last offset of the hex dump. Magnify the bytes and count the lead bytes of each kind.</li>
+     <li>In Step 3, complete <code>decode.py</code>, run it and note the number of characters it prints. Then use Investigate to open the same file as ASCII and as Latin-1.</li>
+     <li>Press “Check my tables”, study the graphs and complete the result and the questions.</li>
+    </ol>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Always name the encoding when you open, save, encode or decode text.</li>
+     <li>Copy hex bytes in pairs and check easily confused digits such as B and 8, or 0 and D.</li>
+     <li>Write code points in decimal in the decimal column; U+0915 is 2325, not 915.</li>
+     <li>Count characters by their lead bytes; never count continuation bytes (80–BF).</li>
+     <li>Use <code>"utf-32-be"</code> (or <code>"utf-32-le"</code>) when you want the size of a character without the BOM.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Sources of error</h3>
+    <ul>
+     <li><b>Continuation bytes counted as characters:</b> bytes 80–BF belong to the character before them, so counting them gives too many characters.</li>
+     <li><b>Hex read as decimal:</b> the U+ value is hexadecimal; typing 915 for U+0915 is wrong by a large amount.</li>
+     <li><b>The BOM:</b> plain <code>"utf-32"</code> adds 4 bytes, so a single character seems to need 8.</li>
+     <li><b>Visible letters versus code points:</b> matras and the halant (्) are separate code points, so counting what you see on screen gives too few characters.</li>
+     <li><b>Wrong encoding:</b> opening a UTF-8 file as ASCII raises an error, and as Latin-1 it gives garbled text (mojibake).</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>Python has no built-in ISCII codec, so the ISCII code is read from the chart, not computed. The chart shows only the part needed here.</li>
+     <li>Some phones may not have a font for every character and show an empty box (□). The bytes and code points are still correct.</li>
+     <li>Only UTF-8 and UTF-32 are measured; UTF-16, which uses 2 or 4 bytes, is not part of this practical.</li>
+     <li>The first run downloads Python (a few megabytes), so it needs an internet connection. A run is stopped after a few thousand steps so that an endless loop cannot freeze the page.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about encoding schemes. Try to answer before you open each one.</p>
+  <details class="q"><summary>1. What is an encoding scheme? Why is it needed?</summary><p>An agreed rule that assigns a unique number (code) to each character and says how it is stored as bits. It is needed because a computer can store only numbers, and two computers can exchange text correctly only if they use the same scheme.</p></details>
+  <details class="q"><summary>2. How many characters can ASCII represent, and why?</summary><p>128, because ASCII is a 7-bit code and 2⁷ = 128 (codes 0 to 127).</p></details>
+  <details class="q"><summary>3. What are the ASCII codes of 'A', 'a' and '0'?</summary><p>65, 97 and 48. A lowercase letter is 32 more than its capital.</p></details>
+  <details class="q"><summary>4. What is ISCII? Why was it developed?</summary><p>Indian Script Code for Information Interchange, an 8-bit code (IS 13194:1991) whose first 128 codes are ASCII and whose upper 128 codes hold the letters of Indian scripts. It was developed so that Indian languages could be used on computers with one common table for the Brahmi-based scripts.</p></details>
+  <details class="q"><summary>5. What is Unicode? What is a code point?</summary><p>Unicode is a single character set that gives every character of every writing system a unique number. That number is its code point, written like U+0915 (क).</p></details>
+  <details class="q"><summary>6. Differentiate between UTF-8 and UTF-32.</summary><p>UTF-8 is variable-length: 1 to 4 bytes per character, and ASCII text is stored unchanged in 1 byte per character. UTF-32 is fixed-length: every character takes exactly 4 bytes. UTF-8 usually makes smaller files; UTF-32 makes it easy to jump to the n-th character.</p></details>
+  <details class="q"><summary>7. How many bytes does the rupee sign ₹ take in UTF-8?</summary><p>Three. Its code point is U+20B9, which lies in the range U+0800–U+FFFF; the bytes are E2 82 B9.</p></details>
+  <details class="q"><summary>8. Why is UTF-8 said to be backward compatible with ASCII?</summary><p>Because the code points 0–127 are stored in UTF-8 as the same single bytes as in ASCII. An old ASCII file is therefore already a correct UTF-8 file.</p></details>
+  <details class="q"><summary>9. In Python, what do <code>len("नमस्ते")</code> and <code>len("नमस्ते".encode("utf-8"))</code> give?</summary><p>6 and 18. The word has 6 code points (न म स ् त े) and each Devanagari code point takes 3 bytes in UTF-8.</p></details>
+  <details class="q"><summary>10. What happens if a UTF-8 file containing Hindi is opened as ASCII?</summary><p>Python raises a UnicodeDecodeError at the first byte above 7F, because ASCII has no meaning for bytes 80–FF. Opened as Latin-1 it does not fail, but each byte becomes a separate wrong character (mojibake).</p></details>
+  <details class="q"><summary>11. What is a byte order mark (BOM)?</summary><p>A special code (U+FEFF) written at the start of a file to show the byte order of UTF-16 or UTF-32 text. Python's "utf-32" codec writes it as 4 extra bytes, FF FE 00 00 on a little-endian computer.</p></details>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../virtual-labs/computer-science/lab-11.html">🧪 Number system conversion (Lab 11)</a></li>
+   <li><a href="../../../resources/cs-xii.html">📘 Class 11 &amp; 12 CS portal</a></li>
+   <li><a href="../../../cbse-class-12-computer-science-mock-papers.html">📄 CS mock papers</a></li>
+   <li><a href="../../../virtual-labs/computer-science/index.html">🔬 All Computer Science labs</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script type="text/x-python" id="pyh">
+import sys, io, json, traceback
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() is not needed in this lab: the text is already in the program")
+
+def _err(e, fname="<lab>"):
+    if isinstance(e, SyntaxError):
+        return {"msg": "SyntaxError: %s (line %s)" % (e.msg, e.lineno), "line": e.lineno}
+    tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == fname]
+    ln = tb[-1].lineno if tb else None
+    return {"msg": "%s: %s" % (type(e).__name__, e) + (" (line %d)" % ln if ln else ""), "line": ln}
+
+def _show(v):
+    if isinstance(v, (bytes, bytearray)):
+        return [repr(bytes(v))[:44], bytes(v).hex(" ").upper()]
+    return [repr(v)[:30], None]
+
+def run_prog(src, limit=4000):
+    ev = []
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    try:
+        code = compile(src, "<lab>", "exec")
+    except SyntaxError as e:
+        return json.dumps({"ok": False, "err": _err(e), "ev": [], "out": ""})
+
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line":
+            vs = frame.f_globals
+            v = []
+            for k in ("ch", "cp", "u8", "n32"):
+                if k in vs:
+                    v.append([k] + _show(vs[k]))
+            ev.append({"l": frame.f_lineno, "v": v, "o": len(out.getvalue())})
+            if len(ev) > limit:
+                raise RuntimeError("stopped after %d steps: check for an endless loop" % limit)
+        return tr
+
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    sys.settrace(tr)
+    try:
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    return json.dumps({"ok": err is None, "err": err, "ev": ev, "out": out.getvalue()[-8000:]})
+
+def run_plain(src):
+    out = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    cnt = [0]
+
+    def guard(frame, event, arg):
+        if frame.f_code.co_filename != "<lab>":
+            return None
+        if event == "line":
+            cnt[0] += 1
+            if cnt[0] > 20000:
+                raise RuntimeError("stopped after 20000 steps: check for an endless loop")
+        return guard
+    err = None
+    old = sys.stdout
+    sys.stdout = out
+    try:
+        code = compile(src, "<lab>", "exec")
+        sys.settrace(guard)
+        exec(code, g)
+    except BaseException as e:
+        err = _err(e)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    return json.dumps({"ok": err is None, "err": err, "out": out.getvalue()[-8000:]})
+</script>
+<script>
+(function(){
+'use strict';
+/* ───────── setup ───────── */
+var PYO='https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';   // pinned Python 3.12 runtime
+var KEY='cbse-lab-cs12-l2';
+/* ISCII-91 (IS 13194:1991) Devanagari codes, checked against the Mac OS Devanagari table (based on ISCII-91) */
+var ISC={0x901:'A1',0x902:'A2',0x903:'A3',0x905:'A4',0x906:'A5',0x907:'A6',0x908:'A7',0x909:'A8',0x90A:'A9',0x90B:'AA',0x90F:'AC',0x910:'AD',0x913:'B0',0x914:'B1',
+ 0x915:'B3',0x916:'B4',0x917:'B5',0x918:'B6',0x91A:'B8',0x91B:'B9',0x91C:'BA',0x91D:'BB',0x91F:'BD',0x920:'BE',0x921:'BF',0x922:'C0',0x923:'C1',0x924:'C2',0x925:'C3',
+ 0x926:'C4',0x927:'C5',0x928:'C6',0x92A:'C8',0x92B:'C9',0x92C:'CA',0x92D:'CB',0x92E:'CC',0x92F:'CD',0x930:'CF',0x932:'D1',0x935:'D4',0x936:'D5',0x937:'D6',0x938:'D7',0x939:'D8',0x93E:'DA',0x93F:'DB'};
+var DEVPOOL=[0x905,0x906,0x907,0x915,0x916,0x917,0x91A,0x91C,0x91F,0x924,0x926,0x928,0x92A,0x92C,0x92E,0x92F,0x930,0x932,0x935,0x936,0x938,0x939];
+var POOLS=[
+ {k:'up',c:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')},
+ {k:'lo',c:'abcdefghijkmnopqrstuvwxyz'.split('')},
+ {k:'dg',c:'0123456789'.split('')},
+ {k:'sy',c:'@#$%&*+?'.split('')},
+ {k:'l2',c:['\u00E9','\u00F1','\u00FC','\u03C0','\u00A3','\u00A9','\u03A9']},
+ {k:'dv',c:DEVPOOL.map(function(n){return String.fromCodePoint(n)})},
+ {k:'s3',c:['\u20B9','\u20AC','\u2713','\u221E']},
+ {k:'e4',c:['\u{1F600}','\u{1F3CF}','\u{1F64F}','\u{1F389}','\u{1F680}']}];
+/* hidden unknown: one mystery file per session (UTF-8) */
+var MSGS=['Chai \u20B910 \u2615','\u0928\u092E\u0938\u094D\u0924\u0947 India \u{1F64F}','Diwali \u{1F386} \u0936\u0941\u092D','Caf\u00E9 \u20B9250 \u{1F60B}',
+ '\u092E\u0948\u091A \u{1F3CF} \u091C\u0940\u0924!','Pi \u2248 3.14 \u2713','Holi \u{1F3A8} \u0930\u0902\u0917','R\u00E9sum\u00E9 \u2013 Class XI'];
+var STARTER_TAIL=[
+'',
+'print("ch | code | U+ | UTF-8 bytes | n8 | n32")',
+'for ch in text:',
+'    cp = ord(ch)                      # code point (a number)',
+'    u8 = ___                          # the bytes of ch in UTF-8',
+'    n32 = len(ch.encode("utf-32"))    # bytes in UTF-32 (check with the theory!)',
+'    print(ch, cp, "U+%04X" % cp, u8.hex(" ").upper(), len(u8), n32, sep=" | ")'];
+function starter(){return ['# Encoding inspector — Class XI practical (CS 083)','text = "'+S.sample.join('')+'"     # your 8 sample characters'].concat(STARTER_TAIL).join('\n')}
+var STARTER2=[
+'# Decode mystery.txt — Class XI practical (CS 083)',
+'with open("mystery.txt", "rb") as f:   # "rb" = read the raw bytes',
+'    data = f.read()',
+'',
+'print("Bytes in file :", len(data))',
+'msg = data.decode(___)                 # which encoding was it saved in?',
+'print("Text          :", msg)',
+'print("Characters    :", len(___))',
+'for ch in msg:',
+'    b = ch.encode("utf-8")',
+'    print("U+%04X" % ord(ch), b.hex(" ").upper(), sep=" | ")'].join('\n');
+var HINTS=[
+ 'u8 must be a bytes object. A str has the method encode(): ch.encode("utf-8") gives the UTF-8 bytes of ch.',
+ 'Look at n32: UTF-32 should be 4 bytes for every character. If your program prints 8, the extra 4 bytes are not part of the character.',
+ 'Print ch.encode("utf-32") for one character: the first 4 bytes, ff fe 00 00, are the byte order mark (BOM). The codec "utf-32-be" writes no BOM.'];
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+var TE=new TextEncoder();
+function u8of(s){return Array.from(TE.encode(s))}
+function hx(n){return n.toString(16).toUpperCase().padStart(2,'0')}
+function u8hex(ch){return u8of(ch).map(hx).join(' ')}
+function cpOf(ch){return ch.codePointAt(0)}
+function uplus(n){return 'U+'+n.toString(16).toUpperCase().padStart(4,'0')}
+function isDev(ch){var c=cpOf(ch);return c>=0x900&&c<=0x97F}
+function emptyRows(){var r=[];for(var k=0;k<8;k++)r.push({cp:'',u8:'',u32:'',isc:''});return r}
+var S={sample:null,sid:0,msg:0,rows:emptyRows(),f:{size:'',n1:'',n2:'',n3:'',n4:''},code:'',code2:STARTER2,run1:null,run2:null,inv:null,revealed:false,hint:0,mode:'ins',sel:0,
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:0}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.sample&&sv.sample.length===8&&sv.rows&&sv.rows.length===8&&typeof sv.msg==='number'&&sv.msg>=0&&sv.msg<MSGS.length){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+if(!S.sample)newSample(true);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=ri(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+function newSample(silent){
+ S.sample=shuffle(POOLS.map(function(p){return pick(p.c)}));
+ var m;do{m=ri(0,MSGS.length-1)}while(m===S.msg&&!silent);S.msg=m;
+ S.sid=ri(101,999);S.rows=emptyRows();S.f={size:'',n1:'',n2:'',n3:'',n4:''};S.run1=null;S.run2=null;S.inv=null;S.revealed=false;S.sel=0;
+ S.code=S.code?S.code.replace(/^text = .*$/m,'text = "'+S.sample.join('')+'"     # your 8 sample characters'):starter();
+ if(S.code.indexOf(S.sample.join(''))<0)S.code=starter();
+ S.l2.e1=S.l2.e2=S.l2.e4='';S.l2.inv=0;save();
+ if(!silent){TR=null;renderAll();say('New sample: 8 new characters and a new mystery.txt. The text line of inspect.py has been updated — run it again.','ok')}}
+function MSG(){return MSGS[S.msg]}
+function FB(){return u8of(MSG())}
+function fileTruth(){var ch=Array.from(MSG()),n=[0,0,0,0];ch.forEach(function(c){n[u8of(c).length-1]++});return {size:FB().length,n:n,chars:ch.length}}
+
+/* ───────── ISCII chart ───────── */
+(function(){var h='<thead><tr><th></th>';for(var c=0;c<16;c++)h+='<th>'+c.toString(16).toUpperCase()+'</th>';h+='</tr></thead><tbody>';
+ var REV={};for(var k in ISC)REV[ISC[k]]=+k;
+ ['A','B','C','D'].forEach(function(r){h+='<tr><th>'+r+'</th>';for(var c=0;c<16;c++){var code=r+c.toString(16).toUpperCase(),u=REV[code];
+  if(u){var ch=String.fromCodePoint(u),sign=u===0x901||u===0x902||u===0x903||u===0x93E||u===0x93F;h+='<td data-c="'+code+'"><b>'+(sign?'\u25CC'+ch:ch)+'</b><small>'+code+'</small></td>'}
+  else h+='<td class="no">·</td>'}h+='</tr>'});
+ $('isc').innerHTML=h+'</tbody>'})();
+function paintChart(){var dv=S.sample.filter(isDev)[0],hc=$('helper').checked&&dv?ISC[cpOf(dv)]:'';
+ document.querySelectorAll('#isc td[data-c]').forEach(function(td){td.classList.toggle('hit',td.dataset.c===hc)})}
+
+/* ───────── hex dump + magnifier ───────── */
+function byteRoles(){var b=FB(),r=[],ci=0;for(var i=0;i<b.length;){var x=b[i],n=x<0x80?1:x>=0xF0?4:x>=0xE0?3:2;for(var j=0;j<n;j++)r.push({ci:ci,lead:j===0,len:n});i+=n;ci++}return r}
+function perRow(){return window.matchMedia&&matchMedia('(max-width:560px)').matches?4:8}
+var PR=perRow();
+function renderHex(){var b=FB(),R=byteRoles(),W=PR=perRow(),h='<div class="hexhead"><span>offset</span>';for(var c=0;c<W;c++)h+='<i>+'+c+'</i>';h+='</div>';$('perRow').textContent=W;
+ var help=$('helper').checked;
+ for(var o=0;o<b.length;o+=W){h+='<div class="hr"><span class="off">'+o.toString(16).toUpperCase().padStart(4,'0')+'</span>';var asc='';
+  for(var j=o;j<Math.min(o+W,b.length);j++){h+='<button type="button" class="bt'+(help?' h'+(R[j].ci%4):'')+(j===S.sel?' sel':'')+'" data-i="'+j+'" aria-label="Byte at offset '+j+': '+hx(b[j])+'">'+hx(b[j])+'</button>';asc+=b[j]>=32&&b[j]<127?String.fromCharCode(b[j]):'.'}
+  h+='<span class="asc">'+esc(asc)+'</span></div>'}
+ $('hex').innerHTML=h;$('hexTag').textContent='mystery.txt · file F-'+S.sid;paintMag()}
+function paintMag(){var b=FB();if(S.sel>=b.length)S.sel=0;var x=b[S.sel],bits=x.toString(2).padStart(8,'0'),R=byteRoles()[S.sel];
+ var mark=x<0x80?1:x>=0xF0?5:x>=0xE0?4:x>=0xC0?3:2;
+ $('mag').innerHTML=bits.split('').map(function(d,i){return '<div style="'+(i<mark?'border-color:#ff9d2e;color:#ff9d2e':'')+'">'+d+'<small>b'+(7-i)+'</small></div>'}).join('');
+ $('magOff').textContent='offset '+S.sel+' (0x'+S.sel.toString(16).toUpperCase().padStart(4,'0')+')';
+ $('magHex').textContent='hex '+hx(x);$('magDec').textContent='decimal '+x;
+ $('magCap').textContent=$('helper').checked?(R.lead?(R.len===1?'Helper: a whole 1-byte (ASCII) character.':'Helper: first byte of a '+R.len+'-byte character.'):'Helper: continuation byte of the character before it.')+' This is character number '+(R.ci+1)+'.':'Compare the leftmost bits with the pattern key below to decide what kind of byte this is.'}
+$('hex').addEventListener('click',function(e){var bt=e.target.closest('.bt');if(!bt)return;S.sel=+bt.dataset.i;save();document.querySelectorAll('#hex .bt').forEach(function(x){x.classList.toggle('sel',+x.dataset.i===S.sel)});paintMag()});
+$('hex').addEventListener('keydown',function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();var n=FB().length;S.sel=Math.max(0,Math.min(n-1,S.sel+(e.key==='ArrowRight'?1:-1)));save();
+ document.querySelectorAll('#hex .bt').forEach(function(x){x.classList.toggle('sel',+x.dataset.i===S.sel)});var t=document.querySelector('#hex .bt[data-i="'+S.sel+'"]');if(t)t.focus();paintMag()});
+var msgEl=$('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+$('newSample').onclick=function(){var any=S.rows.some(function(r){return r.cp||r.u8||r.u32||r.isc})||S.f.size;if(any&&!confirmInline(this))return;newSample()};
+function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New sample & file';return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to clear your tables';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New sample & file'},3500);return false}
+$('helper').onchange=function(){renderHex();paintChart()};
+
+/* ───────── observation tables ───────── */
+function normHex(v){var t=String(v||'').toUpperCase().replace(/0X/g,' ').replace(/[^0-9A-F]/g,' ').trim();if(!t)return [];var p=t.split(/\s+/),o=[];
+ p.forEach(function(x){if(x.length>2&&x.length%2===0){for(var i=0;i<x.length;i+=2)o.push(x.slice(i,i+2))}else o.push(x.length===1?'0'+x:x)});return o}
+function cpInt(v){return /^\s*\d+\s*$/.test(v)?parseInt(v,10):null}
+function printed(ch){return S.run1&&S.run1.rows?S.run1.rows[ch]||null:null}
+function rowState(k){var ch=S.sample[k],r=S.rows[k],cp=cpOf(ch),tru=u8hex(ch).split(' '),m=[],ok={cp:false,u8:false,u32:false,isc:true};
+ var P=printed(ch);
+ if(!P)m.push(S.run1?'this character did not appear in your last run of inspect.py — put it back in text and run again':'run inspect.py first (Step 1): your readings must come from your own program');
+ var c=cpInt(r.cp);
+ if(r.cp==='')m.push('no code point typed');
+ else if(c===cp)ok.cp=true;
+ else if(c!==null&&String(c)===cp.toString(16).toUpperCase())m.push('code point: you typed the hex digits of '+uplus(cp)+' as a decimal number — the decimal column needs the code value from your output');
+ else m.push('code point: '+esc(r.cp)+' is not the code your program printed for this character — read the “code” column again');
+ var h=normHex(r.u8);
+ if(!h.length)m.push('no UTF-8 bytes typed');
+ else if(h.join(' ')===tru.join(' '))ok.u8=true;
+ else if(h.length!==tru.length)m.push('UTF-8: '+uplus(cp)+' lies in the range that needs '+tru.length+' byte'+(tru.length>1?'s':'')+', but you typed '+h.length);
+ else if(h[0]!==tru[0])m.push('UTF-8: the first byte is misread — compare it with your output digit by digit');
+ else m.push('UTF-8: a continuation byte is misread — compare each pair with your output');
+ var u=cpInt(r.u32);
+ if(r.u32==='')m.push('no UTF-32 count typed');
+ else if(u===4)ok.u32=true;
+ else if(u===8)m.push('UTF-32: 8 includes the 4-byte byte order mark (BOM) that Python\'s "utf-32" codec puts in front; the character itself takes 4 bytes — fix the program with "utf-32-be"');
+ else m.push('UTF-32: every character takes the same number of bytes in UTF-32 — check the theory');
+ if(isDev(ch)){var t=ISC[cp],iv=normHex(r.isc).join('');ok.isc=iv===t;
+  if(!iv)m.push('ISCII: read the code of '+ch+' from the ISCII-91 chart');
+  else if(!ok.isc){if(iv===cp.toString(16).toUpperCase().padStart(4,'0')||iv===cp.toString(16).toUpperCase().slice(-2))m.push('ISCII: that is from the Unicode code point, not the ISCII chart');
+   else if(iv===tru[0]||iv===tru.join(''))m.push('ISCII: that is the UTF-8 byte; ISCII uses one byte from its own chart');
+   else m.push('ISCII: misread the chart — find '+ch+' and take its row letter and column digit')}}
+ return {ok:!!P&&ok.cp&&ok.u8&&ok.u32&&ok.isc,f:ok,m:m}}
+function goodCount(){var n=0;for(var k=0;k<8;k++)if(rowState(k).ok)n++;return n}
+function renderTable(){var h='';
+ for(var k=0;k<8;k++){var ch=S.sample[k],r=S.rows[k],dv=isDev(ch),cp=cpOf(ch);
+  h+='<tr data-k="'+k+'"><td>'+(k+1)+'</td><td class="ch">'+esc(ch)+'</td>'+
+   '<td><input class="w1" data-f="cp" value="'+esc(r.cp)+'" inputmode="numeric" aria-label="Row '+(k+1)+' code point in decimal"></td>'+
+   '<td class="n" data-d="up"></td><td class="n" data-d="as"></td>'+
+   '<td><input class="w2" data-f="u8" value="'+esc(r.u8)+'" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Row '+(k+1)+' UTF-8 bytes in hex"></td>'+
+   '<td class="n" data-d="n8"></td>'+
+   '<td><input class="w0" data-f="u32" value="'+esc(r.u32)+'" inputmode="numeric" aria-label="Row '+(k+1)+' UTF-32 byte count"></td>'+
+   '<td class="n">'+(dv?'<input class="w0" data-f="isc" value="'+esc(r.isc)+'" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Row '+(k+1)+' ISCII code in hex">':(cp<128?hx(cp)+' <span class="note">(= ASCII)</span>':'<span class="note">no code</span>'))+'</td></tr>'}
+ $('tb').innerHTML=h;
+ $('tb').querySelectorAll('input').forEach(function(inp){inp.addEventListener('focus',gateFocus);inp.oninput=function(){var k=+inp.closest('tr').dataset.k;S.rows[k][inp.dataset.f]=inp.value.trim();inp.classList.remove('bad','good');save();refreshRow(k);drawAll()}});
+ for(var k2=0;k2<8;k2++)refreshRow(k2);
+ renderT2();drawAll()}
+function refreshRow(k){var tr=document.querySelector('#tb tr[data-k="'+k+'"]'),r=S.rows[k],c=cpInt(r.cp),h=normHex(r.u8);
+ tr.querySelector('[data-d="up"]').textContent=c!==null?uplus(c):'–';
+ tr.querySelector('[data-d="as"]').textContent=c!==null?(c<=127?'yes':'no'):'–';
+ tr.querySelector('[data-d="n8"]').textContent=h.length?h.length:'–';
+ var n=S.rows.filter(function(x){return x.cp&&x.u8&&x.u32}).length;$('nObs').textContent=n+' / 8 rows'}
+var T2=[
+ ['size','Size of mystery.txt (bytes)','last offset + 1'],
+ ['n1','1-byte characters','lead bytes 00–7F'],
+ ['n2','2-byte characters','lead bytes C2–DF'],
+ ['n3','3-byte characters','lead bytes E0–EF'],
+ ['n4','4-byte characters','lead bytes F0–F4']];
+function fInt(k){return cpInt(S.f[k])}
+function counts(){var n=['n1','n2','n3','n4'].map(fInt);return n.every(function(x){return x!==null})?n:null}
+function renderT2(){var h='';
+ T2.forEach(function(t){h+='<tr><td class="l">'+t[1]+'</td><td class="l note">'+t[2]+'</td><td><input class="w1" data-g="'+t[0]+'" value="'+esc(S.f[t[0]])+'" inputmode="numeric" aria-label="'+t[1]+'"></td></tr>'});
+ h+='<tr><td class="l">Characters counted in the dump</td><td class="l note">n₁ + n₂ + n₃ + n₄</td><td class="n" id="dC">–</td></tr>'+
+  '<tr><td class="l">Bytes accounted for</td><td class="l note">n₁ + 2n₂ + 3n₃ + 4n₄</td><td class="n" id="dB">–</td></tr>'+
+  '<tr><td class="l">Characters printed by decode.py</td><td class="l note">len(msg), from Step 3</td><td class="n" id="dP">–</td></tr>'+
+  '<tr><td class="l">Size if saved in UTF-32</td><td class="l note">4 × characters</td><td class="n" id="d32">–</td></tr>';
+ $('tb2').innerHTML=h;
+ $('tb2').querySelectorAll('input').forEach(function(inp){inp.addEventListener('focus',gateFocus);inp.oninput=function(){S.f[inp.dataset.g]=inp.value.trim();inp.classList.remove('bad','good');save();refreshT2();drawAll()}});
+ refreshT2()}
+function refreshT2(){var n=counts();
+ $('dC').textContent=n?n[0]+n[1]+n[2]+n[3]:'–';$('dB').textContent=n?n[0]+2*n[1]+3*n[2]+4*n[3]:'–';
+ $('dP').textContent=progChars()!==null?progChars():'–';$('d32').textContent=n?4*(n[0]+n[1]+n[2]+n[3]):'–'}
+function progChars(){return S.run2&&S.run2.ok&&S.run2.textOk&&S.run2.chars!==null?S.run2.chars:null}
+function t2State(){var T=fileTruth(),m=[],ok={};
+ var s=fInt('size');ok.size=s===T.size;
+ if(S.f.size==='')m.push('File size: not typed yet. Read the offset of the last row and count the bytes in it.');
+ else if(!ok.size)m.push('File size: '+esc(S.f.size)+' is not right. '+(s===T.size-1?'Off by one: offsets start at 0, so size = offset of the last byte + 1.':'The offset of a row is in hex: size = (offset of the last row, in decimal) + (bytes in the last row).'));
+ var n=counts();
+ [1,2,3,4].forEach(function(L){var v=fInt('n'+L);ok['n'+L]=v===T.n[L-1];
+  if(S.f['n'+L]==='')m.push(L+'-byte characters: not typed yet.');
+  else if(!ok['n'+L])m.push(L+'-byte characters: '+esc(S.f['n'+L])+' is not right — look again for lead bytes of the pattern '+['0xxxxxxx (00–7F)','110xxxxx (C2–DF)','1110xxxx (E0–EF)','11110xxx (F0–F4)'][L-1]+'.')});
+ if(n){var bytes=n[0]+2*n[1]+3*n[2]+4*n[3];if(s!==null&&bytes!==s)m.push('Your counts account for '+bytes+' bytes but you found the file has '+s+'. Every byte must belong to exactly one character.');
+  if(n[0]+n[1]+n[2]+n[3]>T.chars)m.push('You counted more characters than there are: continuation bytes (10xxxxxx, 80–BF) never start a character.')}
+ return {all:ok.size&&ok.n1&&ok.n2&&ok.n3&&ok.n4,ok:ok,m:m}}
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function gate(where){if(b4count()>=5)return true;
+ var t='First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.';
+ if(where)where(t);$('before').scrollIntoView({behavior:'smooth',block:'start'});return false}
+function gateFocus(e){if(b4count()<5){e.target.blur();showFb(['First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.']);gate()}}
+$('check').onclick=function(){var fb=[],rows=$('tb').querySelectorAll('tr');
+ for(var k=0;k<8;k++){var st=rowState(k),tr=rows[k];
+  ['cp','u8','u32','isc'].forEach(function(f){var inp=tr.querySelector('input[data-f="'+f+'"]');if(!inp)return;inp.classList.toggle('good',st.f[f]);inp.classList.toggle('bad',!st.f[f]&&inp.value!=='')});
+  tr.classList.toggle('flag',!st.ok);
+  if(!st.ok)fb.push('Row '+(k+1)+' (“'+S.sample[k]+'”): '+st.m.join('; ')+'.')}
+ var g=goodCount();
+ var t2=t2State(),ins=$('tb2').querySelectorAll('input');ins.forEach(function(inp){var o=t2.ok[inp.dataset.g];inp.classList.toggle('good',!!o);inp.classList.toggle('bad',!o&&inp.value!=='')});
+ fb=fb.concat(t2.m);
+ if(g===8&&t2.all)fb.unshift('✓ All 8 rows of table 1 and every reading of table 2 are correct.');
+ else fb.unshift('Table 1: '+g+' / 8 rows correct. Table 2: '+(t2.all?'all correct ✓':'needs attention ✗')+'.');
+ if(t2.all&&!progChars())fb.push('Run decode.py in Step 3 so that its character count can be compared with yours.');
+ S.checked=true;save();showFb(fb);renderResult()};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+
+/* ───────── Python (Pyodide, really runs) ───────── */
+var py=null,pyP=null;
+function setPy(c,t){$('py').className='py '+c;$('pyTxt').textContent=t}
+function loadPy(){
+ if(pyP)return pyP;
+ setPy('load','Loading Python 3.12 (a few MB, first time only)…');
+ pyP=new Promise(function(res,rej){if(window.loadPyodide)return res();var s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=function(){res()};s.onerror=function(){s.remove();rej(new Error('download'))};document.head.appendChild(s)})
+  .then(function(){return window.loadPyodide({indexURL:PYO})})
+  .then(function(p){py=p;p.runPython($('pyh').textContent);setPy('ok','Python 3.12 ready (runs in your browser)');return p})
+  .catch(function(e){pyP=null;setPy('bad','Python could not load. Check your internet connection and try again.');throw e});
+ return pyP}
+function callPy(fn){var f=py.globals.get(fn),a=[].slice.call(arguments,1);try{return JSON.parse(f.apply(null,a))}finally{if(f&&f.destroy)f.destroy()}}
+function writeFile(){py.FS.writeFile('mystery.txt',new Uint8Array(FB()))}
+
+function gutter(ta,gu,errLine){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gu.innerHTML=h;gu.scrollTop=ta.scrollTop}
+function editor(ta,gu,keyName){ta.value=S[keyName];gutter(ta,gu);
+ ta.addEventListener('input',function(){S[keyName]=ta.value;save();gutter(ta,gu)});
+ ta.addEventListener('scroll',function(){gu.scrollTop=ta.scrollTop});
+ ta.addEventListener('keydown',function(e){if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();var s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}})}
+editor($('code'),$('gut'),'code');editor($('code2'),$('gut2'),'code2');
+$('resetCode').onclick=function(){$('code').value=S.code=starter();gutter($('code'),$('gut'));save()};
+$('resetCode2').onclick=function(){$('code2').value=S.code2=STARTER2;gutter($('code2'),$('gut2'));save()};
+$('hintBtn').onclick=function(){S.hint=Math.min(HINTS.length,(S.hint||0)+1);paintHints();save()};
+function paintHints(){var hb=$('hints');if(!S.hint){hb.hidden=true;return}hb.hidden=false;hb.innerHTML=HINTS.slice(0,S.hint).map(function(h,i){return '<p>'+(i+1)+'. '+esc(h)+'</p>'}).join('')}
+
+/* Step 1 */
+var TR=null,tPos=0,tTimer=null;
+function parse1(out){var rows={},n=0;out.split('\n').forEach(function(l){var p=l.split(' | ');if(p.length!==6||p[0]==='ch')return;
+  if(/^\d+$/.test(p[1])&&/^U\+[0-9A-F]{4,6}$/.test(p[2])){rows[p[0]]=[+p[1],p[3].trim(),+p[4],+p[5]];n++}});return {rows:rows,n:n}}
+$('runBtn').onclick=function(){if(!gate(function(t){$('runTag').textContent='not run';$('out').textContent=t}))return;var btn=this;btn.disabled=true;$('runTag').textContent='running…';
+ loadPy().then(function(){var src=S.code.replace(/\s+$/,'')+'\n';var r=callPy('run_prog',src);
+  var o=$('out');o.innerHTML=esc(r.out)+(r.err?'<span class="err">'+esc(r.err.msg)+(/___/.test(S.code)?' — replace ___ with an expression.':'')+'</span>':'')+(r.out||r.err?'':'<span class="dim">(no output)</span>');
+  gutter($('code'),$('gut'),r.err?r.err.line:null);
+  var P=parse1(r.out);S.run1={ok:r.ok,rows:P.rows,n:P.n,out:r.out};
+  TR={ev:r.ev,out:r.out,src:src.split('\n'),err:r.err};tPos=0;buildTrace();
+  $('runTag').textContent=r.ok?'ran OK':'error';save();renderTests1(r,P);renderTable();renderResult()})
+ .catch(function(){$('runTag').textContent='Python not available'})
+ .then(function(){btn.disabled=false})};
+function renderTests1(r,P){var T=[];
+ T.push(r.ok?{ok:1,t:'The program runs without an error.'}:{ok:0,t:'The program stopped with an error.',w:r.err.msg+(/___/.test(S.code)?' — replace ___ with the UTF-8 bytes of ch.':'')});
+ var inSample=S.sample.filter(function(c){return P.rows[c]}).length;
+ T.push(inSample===8?{ok:1,t:'It prints a row for each of your 8 sample characters.'}:{ok:0,t:'It should print one row “ch | code | U+ | UTF-8 bytes | n8 | n32” for each sample character.',w:'Found '+inSample+' of 8. Keep the text line and the print line as they are.'});
+ if(inSample){var bad8=S.sample.filter(function(c){var p=P.rows[c];return p&&(p[1]!==u8hex(c)||p[2]!==u8of(c).length)});
+  T.push(!bad8.length?{ok:1,t:'u8 holds the correct UTF-8 bytes of every character.'}:{ok:0,t:'u8 is not the UTF-8 encoding for: '+bad8.join(' '),w:'Use ch.encode("utf-8").'});
+  var n32=S.sample.map(function(c){return P.rows[c]?P.rows[c][3]:null}).filter(function(x){return x!==null});
+  T.push(n32.every(function(x){return x===4})?{ok:1,t:'n32 is 4 for every character, as UTF-32 should be.'}:{ok:0,t:'n32 is '+n32[0]+', but UTF-32 uses exactly 4 bytes per character.',w:n32[0]===8?'The extra 4 bytes are the BOM that the "utf-32" codec adds. See the Hint button.':'Check how n32 is calculated.'})}
+ $('tests').innerHTML=T.map(function(x){return '<li class="'+(x.ok?'ok':'no')+'">'+esc(x.t)+(x.w?'<small>'+esc(x.w)+'</small>':'')+'</li>'}).join('')}
+function buildTrace(){var cvl=$('cvl');if(!TR){cvl.innerHTML='';showStep();return}
+ cvl.innerHTML=TR.src.map(function(l){return '<li>'+(esc(l)||' ')+'</li>'}).join('');
+ $('scrub').max=Math.max(0,TR.ev.length-1);showStep()}
+function showStep(){if(!TR||!TR.ev.length){$('stepInfo').textContent=TR&&TR.err?'The program stopped before it ran: '+TR.err.msg:'Run the program to record a trace.';$('vars').innerHTML='';$('mem').innerHTML='';$('stepNow').textContent='step 0 / 0';return}
+ var e=TR.ev[tPos];$('scrub').value=tPos;$('stepNow').textContent='step '+(tPos+1)+' / '+TR.ev.length;
+ document.querySelectorAll('#cvl li').forEach(function(li,i){li.classList.toggle('cur',i+1===e.l)});
+ var cur=document.querySelector('#cvl li.cur'),cv=$('cv');if(cur){var top=cur.offsetTop;if(top<cv.scrollTop+10||top>cv.scrollTop+cv.clientHeight-40)cv.scrollTop=top-cv.clientHeight/2}
+ $('vars').innerHTML=e.v.map(function(p){return '<tr><td>'+p[0]+'</td><td>'+esc(p[1])+'</td></tr>'}).join('')||'<tr><td colspan="2">no variables yet</td></tr>';
+ var u=e.v.filter(function(p){return p[0]==='u8'&&p[2]})[0];
+ if(u){var bs=u[2].split(' ');$('mem').innerHTML=bs.map(function(b,i){var x=parseInt(b,16),bits=x.toString(2).padStart(8,'0'),m=x<0x80?1:x>=0xF0?5:x>=0xE0?4:x>=0xC0?3:2;
+   return '<div class="mb"><b>'+b+'</b><span><i>'+bits.slice(0,m)+'</i>'+bits.slice(m)+'</span><small>'+(i===0?(bs.length===1?'whole char':'lead byte'):'continuation')+'</small></div>'}).join('')}
+ else $('mem').innerHTML='<p class="dimnote">u8 has not been made yet.</p>';
+ $('stepInfo').textContent='line '+e.l+(e.v.length?' · ch = '+(e.v.filter(function(p){return p[0]==='ch'})[0]||['',''])[1]:'')}
+document.querySelectorAll('.ctrl button').forEach(function(b){b.onclick=function(){if(!TR||!TR.ev.length)return;var t=b.dataset.t,n=TR.ev.length;
+ if(t==='play'){if(tTimer){clearInterval(tTimer);tTimer=null;b.textContent='▶';return}b.textContent='⏸';tTimer=setInterval(function(){if(tPos>=n-1){clearInterval(tTimer);tTimer=null;b.textContent='▶';return}tPos++;showStep()},300);return}
+ tPos=t==='first'?0:t==='last'?n-1:t==='prev'?Math.max(0,tPos-1):Math.min(n-1,tPos+1);showStep()}});
+$('scrub').oninput=function(){tPos=+this.value;showStep()};
+
+/* Step 3 */
+function parse2(out){var g=function(re){var m=out.match(re);return m?m[1]:null};var b=g(/^Bytes in file :\s*(\d+)\s*$/m),c=g(/^Characters\s*:\s*(\d+)\s*$/m),t=out.match(/^Text\s*: (.*)$/m);
+ return {bytes:b===null?null:+b,chars:c===null?null:+c,text:t?t[1]:null}}
+$('runBtn2').onclick=function(){if(!gate(function(t){$('out2').textContent=t}))return;var btn=this;btn.disabled=true;$('runTag2').textContent='running…';
+ loadPy().then(function(){writeFile();var r=callPy('run_plain',S.code2.replace(/\s+$/,'')+'\n');
+  $('out2').innerHTML=esc(r.out)+(r.err?'<span class="err">'+esc(r.err.msg)+(/___/.test(S.code2)?' — replace each ___ first.':'')+'</span>':'');
+  gutter($('code2'),$('gut2'),r.err?r.err.line:null);
+  var P=parse2(r.out),T=fileTruth();
+  S.run2={ok:r.ok,bytes:P.bytes,chars:P.chars,textOk:P.text===MSG(),out:r.out,err:r.err?r.err.msg:null};
+  var X=[];
+  X.push(r.ok?{ok:1,t:'The program runs without an error.'}:{ok:0,t:'The program stopped with an error.',w:/UnicodeDecodeError/.test(r.err.msg)?'A UnicodeDecodeError means these bytes are not valid in the encoding you chose. Look at the lead bytes in Step 2: which encoding uses patterns like 1110xxxx?':r.err.msg});
+  X.push(P.bytes===T.size?{ok:1,t:'It reads all '+T.size+' bytes of mystery.txt.'}:{ok:0,t:'It should print “Bytes in file : …” with len(data).'});
+  if(r.ok)X.push(S.run2.textOk?{ok:1,t:'The text is decoded correctly.'}:{ok:0,t:'The decoded text is not what was saved.',w:'Decode with the encoding the file was written in.'});
+  if(r.ok)X.push(P.chars===T.chars?{ok:1,t:'It counts the characters with len(msg).'}:{ok:0,t:'The character count is not right.',w:P.chars===T.size?'You printed len(data): that counts bytes, not characters.':'Count the characters of the decoded str.'});
+  $('tests2').innerHTML=X.map(function(x){return '<li class="'+(x.ok?'ok':'no')+'">'+esc(x.t)+(x.w?'<small>'+esc(x.w)+'</small>':'')+'</li>'}).join('');
+  $('runTag2').textContent=r.ok?'ran OK':'error';save();refreshT2();drawAll();renderResult()})
+ .catch(function(){$('runTag2').textContent='Python not available'})
+ .then(function(){btn.disabled=false})};
+function invSrc(enc){return ['ENC = "'+enc+'"','try:','    with open("mystery.txt", encoding=ENC) as f:','        t = f.read()','    print("Opened as", ENC, "->", len(t), "characters")','    print(repr(t))','except UnicodeDecodeError as e:','    print("UnicodeDecodeError:", e)'].join('\n')}
+$('encSel').onchange=function(){$('invSrc').textContent=invSrc(this.value)};
+$('invBtn').onclick=function(){if(!gate(function(t){$('invOut').textContent=t}))return;var btn=this,enc=$('encSel').value;if(['utf-8','ascii','latin-1'].indexOf(enc)<0)return;btn.disabled=true;
+ loadPy().then(function(){writeFile();var r=callPy('run_plain',invSrc(enc)+'\n');$('invOut').innerHTML=esc(r.out)+(r.err?'<span class="err">'+esc(r.err.msg)+'</span>':'');
+  var m=r.out.match(/-> (\d+) characters/);S.inv=S.inv||{};S.inv[enc]=m?{n:+m[1]}:{err:/UnicodeDecodeError/.test(r.out)};
+  S.l2.inv=(S.l2.inv|0)|({'utf-8':1,'ascii':2,'latin-1':4}[enc]);save();renderResult()})
+ .catch(function(){$('invOut').textContent='Python not available'})
+ .then(function(){btn.disabled=false})};
+
+/* ───────── modes ───────── */
+var TASKS={
+ ins:'<b>Step 1.</b> Replace <code>___</code> so that <code>u8</code> holds the UTF-8 bytes of <code>ch</code>, then run. One line has a bug: compare <b>n32</b> with the theory and fix it. Copy each row into table 1, and read the ISCII code of your Devanagari letter from the chart.',
+ hex:'<b>Step 2.</b> This is the hex dump of <b>mystery.txt</b>. Find its size from the last offset. Tap bytes to magnify them and count the lead bytes of each kind (1-, 2-, 3- and 4-byte characters). Type your counts in table 2.',
+ dec:'<b>Step 3.</b> Fill the two blanks in <code>decode.py</code>, run it and compare its character count with your count from the dump. Then <b>Investigate</b>: open the same file as ASCII and as Latin-1 and see what happens.'};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+ $('insMode').hidden=m!=='ins';$('hexMode').hidden=m!=='hex';$('decMode').hidden=m!=='dec';$('task').innerHTML=TASKS[m];
+ if(m!=='hex')loadPy().catch(function(){});save()}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||640),h=w*3/4;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+var G1OK=false,G2OK=false;
+function wait(g,t){var x=g.x;x.fillStyle=css('--muted')||'#666';x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText(t,g.w/2,g.h/2)}
+function drawG1(){var g=canvas('g1'),x=g.x;G1OK=false;x.clearRect(0,0,g.w,g.h);
+ var pts=S.rows.map(function(r,k){var h=normHex(r.u8);return h.length?{k:k,cp:cpOf(S.sample[k]),n:h.length,ok:h.join(' ')===u8hex(S.sample[k])}:null});
+ var n=pts.filter(Boolean).length;if(n<8){wait(g,'Needs UTF-8 bytes in all 8 rows ('+n+' so far)');return}
+ G1OK=true;var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',red=css('--red')||'#b3261e',grn=css('--green')||'#237d69';
+ var L=44,R=14,T=18,B=48,W=g.w-L-R,H=g.h-T-B,X=function(b){return L+b/21*W},Y=function(v){return T+H-v/5*H};
+ x.font='12px Inter, sans-serif';x.strokeStyle=bd;x.lineWidth=1;x.fillStyle=mut;x.textAlign='right';
+ for(var v=0;v<=5;v++){x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillText(v,L-6,Y(v)+4)}
+ x.textAlign='center';[0,7,11,16,21].forEach(function(b){x.beginPath();x.moveTo(X(b),T);x.lineTo(X(b),T+H);x.stroke();x.fillText('2'+(b===0?'⁰':b===7?'⁷':b===11?'¹¹':b===16?'¹⁶':'²¹'),X(b),T+H+16)});
+ x.fillText('code point + 1 (doubling scale)',L+W/2,T+H+34);
+ x.save();x.translate(12,T+H/2);x.rotate(-Math.PI/2);x.fillText('bytes',0,0);x.restore();
+ // UTF-32 line
+ x.strokeStyle=mut;x.setLineDash([6,5]);x.lineWidth=1.6;x.beginPath();x.moveTo(X(0),Y(4));x.lineTo(X(21),Y(4));x.stroke();x.setLineDash([]);x.fillStyle=mut;x.textAlign='left';x.fillText('UTF-32',X(.3),Y(4)-6);
+ // UTF-8 step rule
+ x.strokeStyle=gold;x.lineWidth=2.6;x.beginPath();[[0,7,1],[7,11,2],[11,16,3],[16,21,4]].forEach(function(s,i){if(i===0)x.moveTo(X(s[0]),Y(s[2]));else x.lineTo(X(s[0]),Y(s[2]));x.lineTo(X(s[1]),Y(s[2]))});x.stroke();
+ x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='center';
+ [['≤ 7F',3.5,1],['≤ 7FF',9,2],['≤ FFFF',13.5,3],['≤ 10FFFF',18.5,4]].forEach(function(s){x.fillText(s[0],X(s[1]),Y(s[2])+(s[2]===4?16:-8))});
+ pts.forEach(function(p){var bx=Math.log2(p.cp+1),px=X(bx),py=Y(p.n);x.fillStyle=p.ok?grn:red;x.beginPath();x.arc(px,py,6,0,7);x.fill();x.fillStyle='#fff';x.font='700 10px Inter, sans-serif';x.fillText(p.ok?'✓':'✗',px,py+3.5)});
+ x.textAlign='left'}
+function drawG2(){var g=canvas('g2'),x=g.x;G2OK=false;x.clearRect(0,0,g.w,g.h);var n=counts(),s=fInt('size');
+ if(!n||s===null){wait(g,'Needs your file size and the four counts in table 2');return}
+ G2OK=true;var C=n[0]+n[1]+n[2]+n[3],ascOK=n[1]+n[2]+n[3]===0,bars=[['ASCII',ascOK?C:null],['UTF-8',s],['UTF-32',4*C]];
+ var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',red=css('--red')||'#b3261e',grn=css('--green')||'#237d69';
+ var L=44,R=14,T=24,B=40,W=g.w-L-R,H=g.h-T-B,mx=Math.max(4*C,s,1)*1.15,Y=function(v){return T+H-v/mx*H};
+ var step=mx>80?20:mx>40?10:5;x.font='12px Inter, sans-serif';x.textAlign='right';x.strokeStyle=bd;x.fillStyle=mut;
+ for(var v=0;v<=mx;v+=step){x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+W,Y(v));x.stroke();x.fillText(v,L-6,Y(v)+4)}
+ x.save();x.translate(12,T+H/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('bytes',0,0);x.restore();
+ var bw=W/3*.56;bars.forEach(function(b,i){var cx=L+W/3*(i+.5);x.textAlign='center';x.fillStyle=txt;x.font='700 13px Inter, sans-serif';x.fillText(b[0],cx,T+H+18);
+  if(b[1]===null){x.strokeStyle=red;x.setLineDash([5,4]);x.strokeRect(cx-bw/2,Y(C),bw,H-(Y(C)-T));x.setLineDash([]);x.fillStyle=red;x.font='700 12px Inter, sans-serif';x.fillText('✗ cannot',cx,Y(C)-20);x.fillText('store it',cx,Y(C)-6);return}
+  x.fillStyle=i===1?gold:i===2?'#3b6fb8':grn;x.fillRect(cx-bw/2,Y(b[1]),bw,T+H-Y(b[1]));x.fillStyle=txt;x.font='700 13px JetBrains Mono, monospace';x.fillText(b[1]+' B',cx,Y(b[1])-6)});
+ x.textAlign='left'}
+function drawAll(){drawG1();drawG2();renderResult()}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawG1();drawG2();if(perRow()!==PR)renderHex()},150)});
+
+/* ───────── result ───────── */
+function fmt(v){return (Math.round(v*10)/10).toString()}
+function bpc(){var L=S.rows.map(function(r){return normHex(r.u8).length});if(L.some(function(v){return !v}))return null;var mn=Math.min.apply(0,L),mx=Math.max.apply(0,L),m=L.reduce(function(a,b){return a+b},0)/8;return {m:m,d:(mx-mn)/2,mn:mn,mx:mx}}
+function charU(){var n=counts(),p=progChars();if(!n||p===null)return null;var a=n[0]+n[1]+n[2]+n[3];return {a:a,p:p,m:(a+p)/2,d:Math.abs(a-p)/2}}
+function canReveal(){return goodCount()===8&&counts()&&fInt('size')!==null&&progChars()!==null}
+function renderResult(){var B=bpc();$('rB').textContent=B?fmt(B.m)+' ± '+fmt(B.d)+' bytes (range '+B.mn+' – '+B.mx+')':'—';
+ $('rRule').textContent=G1OK?'1 B to U+007F · 2 B to U+07FF · 3 B to U+FFFF · 4 B to U+10FFFF':'—';
+ var dk=S.sample.findIndex(isDev),dr=S.rows[dk],dst=rowState(dk);
+ $('rDev').textContent=dst.ok?S.sample[dk]+' = '+uplus(cpOf(S.sample[dk]))+' = UTF-8 '+u8hex(S.sample[dk])+' · ISCII '+ISC[cpOf(S.sample[dk])]:'—';
+ var n=counts(),s=fInt('size');$('rS').textContent=n&&s!==null?s+' B → '+4*(n[0]+n[1]+n[2]+n[3])+' B':'—';
+ var U=charU();$('rC').textContent=U?fmt(U.m)+' ± '+fmt(U.d)+' (dump '+U.a+', program '+U.p+')':'—';
+ $('rA').textContent=n?(n[1]+n[2]+n[3]===0?'yes, all 1-byte':'no — '+(n[1]+n[2]+n[3])+' character'+(n[1]+n[2]+n[3]===1?'':'s')+' need more than 7 bits'):'—';
+ var T=fileTruth();$('trueBox').hidden=!S.revealed;$('rTrue').textContent='“'+MSG()+'” · '+T.chars+' characters · '+T.size+' bytes · '+T.n.map(function(v,i){return v+'×'+(i+1)+'B'}).join(', ');
+ var e=$('err');e.textContent='';
+ if(S.revealed&&U){var pe=Math.abs(U.a-T.chars)/T.chars*100;e.textContent='Your count from the dump: '+U.a+' characters; actual: '+T.chars+'. Error = '+pe.toFixed(1)+'%. '+(Math.abs(U.m-T.chars)<=U.d?'✓ The actual count lies inside your range '+fmt(U.m)+' ± '+fmt(U.d)+'.':'✗ The actual count lies outside your range '+fmt(U.m)+' ± '+fmt(U.d)+' — recount the lead bytes.')}
+ renderExplain()}
+$('reveal').onclick=function(){if(!canReveal()){$('err').textContent='First get all 8 rows of table 1 correct (press “Check my tables”), fill in table 2 and run decode.py successfully.';return}
+ S.revealed=true;save();renderResult()};
+
+/* ───────── Level 2: set-up, predict, explain ───────── */
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'1 byte',b:'2 bytes',c:'3 bytes',d:'4 bytes'},p2:{a:'a new, larger number',b:'65 again (U+0041)',c:'none: Unicode is only for other scripts and emoji'}};
+function explainOpen(){return goodCount()===8&&t2State().all&&progChars()!==null}
+function upperRow(){return S.sample.findIndex(function(c){return /^[A-Z]$/.test(c)})}
+var EX=[
+ {k:'e1',num:true,q:function(){return 'Your mystery.txt has '+progChars()+' characters. How many bytes would it need if it were saved in UTF-32 (without a BOM)?'},
+  ans:function(){return 4*progChars()},why:function(){var c=progChars(),s=fileTruth().size;return 'UTF-32 uses 4 bytes for every character: 4 × '+c+' = '+4*c+' bytes. In UTF-8 your file needs only '+s+' bytes, so UTF-8 saves '+(4*c-s)+' bytes ('+Math.round((4*c-s)/(4*c)*100)+'%) here, because most of its characters need fewer than 4 bytes.'},bad:'UTF-32 is a fixed-length code. Multiply your number of characters by the bytes each one takes.'},
+ {k:'e2',q:function(){var k=upperRow(),c=S.sample[k];return 'Your letter '+c+' is '+cpOf(c)+' in Unicode and its UTF-8 byte is '+hx(cpOf(c))+'. Why is this the same as its ASCII code and its ISCII code?'},
+  o:{a:'the first 128 codes of ISCII and of Unicode/UTF-8 were made identical to ASCII, so old English text stays valid',b:'it is a coincidence for this particular letter',c:'UTF-8 first converts every character to ASCII'},ans:'a',
+  why:'ISCII keeps codes 0–127 for ASCII and uses only 128–255 for Indian letters; Unicode starts with the same 128 characters, and UTF-8 stores them as the same single bytes. This backward compatibility is why every ASCII file is also a valid UTF-8 file.'},
+ {k:'e3',q:'Reading a hex dump of a Hindi file, a student counted more characters than Python\'s len(msg). What is the most likely mistake?',
+  o:{a:'Python\'s len() is not reliable for Hindi text',b:'the student counted continuation bytes (10xxxxxx, 80–BF) as new characters',c:'the file changed while it was being read',d:'Hindi letters are always 2 bytes'},ans:'b',
+  why:'Each character begins with exactly one lead byte; the bytes 80–BF only continue the character before them. Counting them as characters gives too many. len() of a str counts code points exactly, so it is the reliable check — that is why you measured in both ways.'},
+ {k:'e4',inv:true,q:'Investigate: when you opened mystery.txt as Latin-1 instead of UTF-8, how many characters did Python get?',
+  o:function(){var s=fileTruth().size,c=fileTruth().chars;return {a:c+' — the same as with UTF-8',b:s+' — one character for every byte, so the text came out garbled',c:'none: Python raised a UnicodeDecodeError, as with ASCII'}},ans:'b',
+  why:function(){var s=fileTruth().size,a=S.inv&&S.inv.ascii;return 'Latin-1 is a 1-byte code with a character for all 256 byte values, so it never fails: each of the '+s+' bytes became one character, and the multi-byte UTF-8 characters turned into 2, 3 or 4 wrong ones (mojibake). '+(a&&a.err?'ASCII, which has no meaning for bytes above 7F, stopped with a UnicodeDecodeError instead. ':'')+'The bytes on the disk were the same every time — only the encoding used to read them changed.'}}];
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num)return parseFloat(a)===x.ans();return a===x.ans}
+function invTried(){return ((S.l2.inv|0)&4)!==0}
+function renderExplain(){var body=$('exBody');if(!body)return;var h='',n=0;
+ if(!explainOpen()){body.innerHTML='<p class="locked">🔒 This opens after all 8 rows of table 1 and all readings of table 2 are correct (press “Check my tables”) and decode.py has run correctly. Table 1 so far: '+goodCount()+' / 8.</p>';$('exPill').textContent='0 / 4';return}
+ var dk=S.sample.findIndex(isDev),dch=S.sample[dk],dn=normHex(S.rows[dk].u8).length,uk=upperRow(),uch=S.sample[uk];
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i> for क. Your Devanagari letter '+esc(dch)+' ('+uplus(cpOf(dch))+') took '+dn+' bytes in your table, and every letter of the Devanagari block U+0900–U+097F needs 3. '+(S.l2.p1==='c'?'✓ Your prediction matches your data.':'✗ Your data shows 3 bytes: Devanagari code points need 12 bits, more than the 11 bits a 2-byte UTF-8 code can hold.')+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your letter '+esc(uch)+' has code point '+cpOf(uch)+' ('+uplus(cpOf(uch))+') in your table, the same as its ASCII code. '+(S.l2.p2==='b'?'✓ Your prediction matches your data.':'✗ Unicode kept all 128 ASCII codes unchanged, so A is still 65.')+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;var q=typeof x.q==='function'?x.q():x.q;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+esc(q)+'</p>';
+  var lock=x.inv&&!invTried();
+  if(lock)h+='<p class="locked">Try it first: in Step 3, choose “Latin-1” under Investigate and run it (try ASCII too), then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" data-k="'+x.k+'" inputmode="numeric" placeholder="bytes" aria-label="Your answer to question '+(i+1)+'" value="'+esc(a||'')+'"><button class="btn navy" type="button" data-go="'+x.k+'">Check</button></div>';
+  else{var O=typeof x.o==='function'?x.o():x.o;h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(O).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+esc(O[k])+'</button>'}).join('')+'</div>'}
+  if(a&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+esc(x.num?(r?x.why():x.bad):(typeof x.why==='function'?x.why():x.why))+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;$('exPill').textContent=n+' / 4'}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(b){S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain();return}
+ var g=e.target.closest('[data-go]');if(g){var inp=document.querySelector('#exBody input[data-k="'+g.dataset.go+'"]');S.l2[g.dataset.go]=inp.value.trim();save();renderExplain()}});
+
+/* ───────── printable record ───────── */
+function buildRecord(){var B=bpc(),U=charU(),n=counts(),s=fInt('size');
+ var rows=S.rows.map(function(r,k){var ch=S.sample[k],c=cpInt(r.cp),h=normHex(r.u8);return '<tr><td>'+(k+1)+'</td><td>'+esc(ch)+'</td><td>'+esc(r.cp)+'</td><td>'+(c!==null?uplus(c):'')+'</td><td>'+(c!==null?(c<=127?'yes':'no'):'')+'</td><td>'+esc(h.join(' '))+'</td><td>'+(h.length||'')+'</td><td>'+esc(r.u32)+'</td><td>'+(isDev(ch)?esc(r.isc):(cpOf(ch)<128?hx(cpOf(ch)):'no code'))+'</td></tr>'}).join('');
+ var t2='<tr><td>Size (bytes)</td><td>'+esc(S.f.size)+'</td></tr><tr><td>1-byte characters</td><td>'+esc(S.f.n1)+'</td></tr><tr><td>2-byte characters</td><td>'+esc(S.f.n2)+'</td></tr><tr><td>3-byte characters</td><td>'+esc(S.f.n3)+'</td></tr><tr><td>4-byte characters</td><td>'+esc(S.f.n4)+'</td></tr><tr><td>Characters counted in the dump</td><td>'+(n?n[0]+n[1]+n[2]+n[3]:'')+'</td></tr><tr><td>Characters printed by decode.py</td><td>'+(progChars()!==null?progChars():'')+'</td></tr><tr><td>Size in UTF-32</td><td>'+(n?4*(n[0]+n[1]+n[2]+n[3]):'')+'</td></tr>';
+ var img='';try{if(G1OK)img+='<img src="'+$('g1').toDataURL()+'" alt="Graph 1: UTF-8 bytes against code point">';if(G2OK)img+='<img src="'+$('g2').toDataURL()+'" alt="Graph 2: size of mystery.txt">'}catch(e){}
+ var dk=S.sample.findIndex(isDev),dch=S.sample[dk],uch=S.sample[upperRow()],li=S.inv&&S.inv['latin-1'];
+ $('record').innerHTML='<h2 class="rh">Experiment: ASCII, ISCII and Unicode — code points, UTF-8 bytes and decoding a file</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Sample: S-'+S.sid+'</p>'+
+  '<h2>Aim</h2><p>To find the code point, UTF-8 bytes and UTF-32 size of different characters using Python, to read the ISCII code of a Devanagari letter, and to decode an unknown UTF-8 file by reading its bytes.</p>'+
+  '<h2>Requirements</h2><p>Computer with Python 3, hex dump of mystery.txt, ISCII-91 code chart.</p>'+
+  '<h2>Theory</h2><p>ASCII is a 7-bit code (128 characters). ISCII (IS 13194:1991) is an 8-bit code whose codes 0–127 are ASCII and 128–255 are Indian script letters. Unicode gives every character a code point U+0000 to U+10FFFF. UTF-8 stores a code point in 1 to 4 bytes (1 byte up to U+007F, 2 up to U+07FF, 3 up to U+FFFF, 4 above); UTF-32 always uses 4 bytes. Size in UTF-8 = n₁ + 2n₂ + 3n₃ + 4n₄; size in UTF-32 = 4 × characters.</p>'+
+  '<h2>Observation table 1</h2><table><tr><th>No.</th><th>Char</th><th>Code point</th><th>U+hex</th><th>ASCII?</th><th>UTF-8 bytes</th><th>UTF-8 count</th><th>UTF-32 count</th><th>ISCII</th></tr>'+rows+'</table>'+
+  '<h2>Observation table 2 (mystery.txt)</h2><table>'+t2+'</table>'+
+  '<h2>Graphs</h2>'+(img||'<p>(Draw graph 1: UTF-8 bytes against code point, and graph 2: size of the file in ASCII, UTF-8 and UTF-32.)</p>')+
+  '<h2>Programs</h2><pre>'+esc(S.code)+'</pre><pre>'+esc(S.code2)+'</pre><h2>Output</h2><pre>'+esc(S.run1&&S.run1.out?S.run1.out:'(run inspect.py and paste its output)')+'</pre><pre>'+esc(S.run2&&S.run2.out?S.run2.out:'(run decode.py and paste its output)')+'</pre>'+
+  '<h2>Result</h2><p>UTF-8 bytes per character for my 8 characters: <b>'+(B?fmt(B.m)+' ± '+fmt(B.d)+' bytes (range '+B.mn+' to '+B.mx+')':'________')+'</b>; UTF-32: 4 bytes for every character.</p><p>Devanagari letter '+esc(dch)+': '+(rowState(dk).ok?uplus(cpOf(dch))+', UTF-8 '+u8hex(dch)+', ISCII '+ISC[cpOf(dch)]:'________')+'.</p>'+
+  '<p>mystery.txt: '+(s!==null?s:'____')+' bytes in UTF-8, '+(n?4*(n[0]+n[1]+n[2]+n[3]):'____')+' bytes in UTF-32. <b>Characters: '+(U?fmt(U.m)+' ± '+fmt(U.d):'____')+'</b> (dump count '+(U?U.a:'__')+', program '+(U?U.p:'__')+').'+(S.revealed?' Actual text: “'+esc(MSG())+'”, '+fileTruth().chars+' characters.':'')+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that क takes '+(PTXT.p1[S.l2.p1]||'____')+' in UTF-8 and that Unicode gives A '+(PTXT.p2[S.l2.p2]?'“'+PTXT.p2[S.l2.p2]+'”':'______')+'. '+(goodCount()===8?'My readings show that the Devanagari letter '+esc(dch)+' takes 3 bytes in UTF-8 and that my capital letter '+esc(uch)+' keeps its ASCII code '+cpOf(uch)+' in Unicode.':'My readings show that ________________________________________.')+' UTF-8 used between '+(B?B.mn:'__')+' and '+(B?B.mx:'__')+' bytes per character, while UTF-32 always used 4. '+(li&&li.n?'When I opened the same file as Latin-1 (Investigate), Python got '+li.n+' characters, one per byte, and the text was garbled; the encoding used to read a file must be the one it was saved in.':'Investigate (opening the file as Latin-1): ________________________________________.')+'</p>'+
+  '<h2>Precautions</h2><ol><li>Name the encoding when opening, saving, encoding or decoding text.</li><li>Copy hex bytes in pairs and check digits such as B and 8.</li><li>Write code points in decimal in the decimal column.</li><li>Count characters by their lead bytes, not continuation bytes.</li><li>Use "utf-32-be" to measure UTF-32 without the BOM.</li></ol>'+
+  '<h2>Sources of error / limitations</h2><ol><li>Continuation bytes counted as characters.</li><li>U+ hex value read as decimal.</li><li>BOM added by the "utf-32" codec.</li><li>Visible letters counted instead of code points (matras, halant).</li><li>No ISCII codec in Python: ISCII read from a chart.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+function renderAll(){$('sid').textContent='S-'+S.sid;$('sid2').textContent='S-'+S.sid;$('code').value=S.code;gutter($('code'),$('gut'));$('code2').value=S.code2;gutter($('code2'),$('gut2'));
+ renderHex();paintChart();renderTable();paintB4();paintHints();buildTrace();$('invSrc').textContent=invSrc($('encSel').value);renderExplain()}
+if(/[?&]debug/.test(location.search))window.__lab={S:S,MSG:MSG,fileTruth:fileTruth,u8hex:u8hex,ISC:ISC,goodCount:goodCount,t2State:t2State,renderAll:renderAll};
+renderAll();setMode(S.mode||'ins');
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
