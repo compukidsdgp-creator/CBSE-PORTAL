@@ -35,8 +35,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -204,8 +204,15 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  <radialGradient id="b-pop"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffe08a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
 </defs>
 <rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
-<!-- jar 1: hydrogen, held mouth-down, burning splint gives a pop -->
+<!-- jar 1: hydrogen, held mouth-down in a clamp on a retort stand, burning splint gives a pop -->
 <g>
+ <rect x="8" y="290" width="92" height="10" rx="3" fill="#3a414b"/>
+ <rect x="26" y="112" width="8" height="180" rx="3" fill="#9aa5b1"/>
+ <rect x="30" y="184" width="34" height="8" rx="2" fill="#9aa5b1"/>
+ <rect x="22" y="180" width="16" height="16" rx="3" fill="#5d6773"/>
+ <path d="M70 176 h-8 v24 h8" fill="none" stroke="#5d6773" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M64 176 C64 166 172 166 172 176 V200 C172 210 64 210 64 200" fill="none" stroke="#5d6773" stroke-width="3" opacity=".6"/>
+ <path d="M166 176 h8 v24 h-8" fill="none" stroke="#5d6773" stroke-width="5" stroke-linejoin="round"/>
  <rect x="70" y="120" width="96" height="150" rx="6" fill="url(#b-glass)" stroke="#cfeaff" stroke-opacity=".7" stroke-width="2"/>
  <rect x="62" y="112" width="112" height="12" rx="3" fill="#8b98a6" opacity=".8"/>
  <ellipse cx="118" cy="272" rx="50" ry="6" fill="none" stroke="#cfeaff" stroke-width="2" opacity=".8"/>
@@ -237,7 +244,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  <circle class="bub b2" cx="500" cy="188" r="2.4" fill="#fff"/><circle class="bub b4" cx="520" cy="186" r="2" fill="#fff"/>
  <rect x="474" y="212" width="76" height="86" fill="none"/>
 </g>
-<text x="118" y="100" class="tB">HYDROGEN · POP</text><text x="338" y="110" class="tB">OXYGEN · RELIGHTS</text><text x="660" y="100" class="tB">LIMEWATER</text><text x="512" y="232" class="tB">CO₂</text>
+<text x="118" y="100" class="tB">HYDROGEN · POP</text><text x="318" y="40" class="tB">OXYGEN · RELIGHTS</text><text x="660" y="334" class="tB">LIMEWATER</text><text x="512" y="232" class="tB">CO₂</text>
 </svg></div>
  </div>
  <ol class="hsteps"><li><b>1</b>Splint tests</li><li><b>2</b>Limewater &amp; papers</li><li><b>3</b>pH strips</li><li><b>4</b>Identify &amp; viva</li></ol>
@@ -537,6 +544,7 @@ TOK.addEventListener('pointerdown',function(e){drag={x:svgX(e)};TOK.classList.ad
 TOK.addEventListener('pointermove',function(e){if(!drag)return;drag.x=Math.max(60,Math.min(870,svgX(e)));TOK.setAttribute('transform','translate('+drag.x+',58)');var n=nearJar(drag.x);J.forEach(function(o,i){o.hl.setAttribute('opacity',i===n?1:0)})});
 function endDrag(){if(!drag)return;var n=nearJar(drag.x);drag=null;TOK.classList.remove('drag');pickJar(n)}
 TOK.addEventListener('pointerup',endDrag);TOK.addEventListener('pointercancel',endDrag);
+['touchstart','touchmove'].forEach(function(ev){TOK.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
 
 /* ───────── close-up ───────── */
 var Z=document.getElementById('zoom');
@@ -686,8 +694,8 @@ document.getElementById('recStrip').onclick=function(){var r=S.run;
  var inp=document.querySelector('#tb tr[data-j="'+j+'"] input[data-i="'+(S.strips[j].length-1)+'"]');if(inp)inp.focus({preventScroll:true});render()};
 function finishRun(){var r=S.run;if(!r)return;var simT=r.tool==='lw'?(r.inv?120:10):r.dur;
  S.last={tool:r.tool,jar:r.jar,gas:r.gas,t:simT,inv:!!r.inv};
- if(r.tool==='lw'&&r.inv){var lwm=truth(r.jar,'lw')==='milky';if(lwm){S.l2.invTried=true;var sn=(S.l2.invSeen||'').split(',').filter(function(q){return q==='CO2'||q==='SO2'});if(sn.indexOf(r.gas)<0)sn.push(r.gas);S.l2.invSeen=sn.join(',')}
-  say(lwm?'After 2 minutes of shaking: the limewater turned milky first and then became clear again. (For the table, record the result of the normal 10-second test.)':'After 2 minutes of shaking, nothing has happened: this gas does not affect limewater at all.','ok');renderExplain()}
+ if(r.tool==='lw'&&r.inv){S.l2.inv=false;var lwm=truth(r.jar,'lw')==='milky';if(lwm){S.l2.invTried=true;var sn=(S.l2.invSeen||'').split(',').filter(function(q){return q==='CO2'||q==='SO2'});if(sn.indexOf(r.gas)<0)sn.push(r.gas);S.l2.invSeen=sn.join(',')}
+  say(lwm?'After 2 minutes of shaking: the limewater turned milky first and then became clear again. (Investigate is now switched off, so the next limewater test is the normal 10-second test for the table.)':'After 2 minutes of shaking, nothing has happened: this gas does not affect limewater at all. (Investigate is now switched off; the next limewater test is the normal 10-second one.)','ok');renderExplain()}
  else{S.done[r.jar][r.tool]=true;say('Done. Choose what you saw for jar '+JARS[r.jar]+' in the table ('+TNAME[r.tool]+' column).','ok')}
  S.run=null;save();render()}
 
