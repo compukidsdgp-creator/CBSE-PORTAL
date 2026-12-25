@@ -781,7 +781,7 @@ function render(){
  drawZoom();renderTask()}
 var lastTask='';
 function renderTask(){var h;
- if(S.mode==='foods'){var t=cur(),i=S.sel,n=i+1,nm=FD[S.set[i]].n;
+ if(S.mode==='foods'){var t=cur(),i=S.sel,n=i+1,nm=FD[S.set[i]].n;$('aPrep').textContent=solid(i)?'① Grind with 10 mL water, pour 2 mL':'① Pour 2 mL into the tube';
   if(!t.f)h='<b>Tube '+n+' · '+nm+'.</b> '+(solid(i)?'Press ① to grind about 1 g with 10 mL of water and pour 2 mL of the extract into the tube.':'Press ① to pour 2 mL of the liquid into the tube.');
   else if(solid(i)&&!t.boiled&&t.loc!=='bath'&&t.d===0)h='<b>Tube '+n+'.</b> Boil the extract in the water bath (②) so that the starch grains burst and the starch spreads through the water.';
   else if(t.loc==='bath'&&S.bathT<90)h='<b>Tube '+n+' is warming in water at '+S.bathT+' °C.</b> '+(cOf(i)>0.2?'Watch the colour fade, then cool it in cold water (③) and watch it return.':'This tube has no starch, so there is no blue colour to lose. Cool it (③) and try a blue-black tube, such as the positive control.');
@@ -873,7 +873,7 @@ function renderTable(){
 function calc3(r){var m=parseFloat(r.m),c=parseFloat(r.c);if(isNaN(m)||isNaN(c)||m<=0)return null;var ce=c*r.t.dil;return {ce:ce,p:ce*100/m}}
 function fill3(tr,r){var c=calc3(r),td=tr.querySelectorAll('td.n');td[2].textContent=c?c.ce.toFixed(3):'–';td[3].textContent=c?c.p.toFixed(2):'–'}
 function rowIssues1(r){var m=[],t=r.t,ci=CK.indexOf(r.col),ii=IK.indexOf(r.inf);
- if(t.T>45)m.push('it was tested hot ('+t.T+' °C). The blue starch–iodine colour does not form above about 50 °C, so a hot tube can look negative. Cool it and test again');
+ if(t.T>45)m.push('the tube was still warm ('+t.T+' °C). The blue starch–iodine colour weakens as the tube warms and is gone above about 50 °C, so a warm tube can look paler or even negative. Cool it to room temperature and test again');
  if(!t.boiled)m.push('the extract was not boiled, so the starch grains stayed whole and settled as specks. Boil, cool and test again');
  if(t.d>4)m.push(t.d+' drops is too many: the excess iodine turns the liquid dark brown and can hide a weak blue. Use 2–3 drops');
  if(t.d<2)m.push('one drop may be too little iodine to show a faint result. Use 2–3 drops');
@@ -917,35 +917,39 @@ function stdsOK(){return S.std.every(function(v,i){return Math.abs(parseFloat(v)
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
-function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
+/* PAL: null = screen theme colours; a fixed light palette is used when the graphs are copied into the printed record */
+var PAL=null,PRINT_PAL={'--text':'#1a1a1a','--muted':'#444444','--border':'#c8c8c8','--green':'#1d6b59','--red':'#b3261e','--gold':'#c9a227'};
+function gc(v,fb){return PAL?(PAL[v]||fb):(css(v)||fb)}
+function bg(g){g.x.clearRect(0,0,g.w,g.h);if(PAL){g.x.fillStyle='#ffffff';g.x.fillRect(0,0,g.w,g.h)}}
+function empty(g,t){bg(g);g.x.fillStyle=gc('--muted','#777');g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
 var SWC={yb:[0,0.55],lb:[0.22,0.45],db:[0.52,0.25],bb:[0.9,0.1]};
 function drawGraphs(){
- var g1=canvas('g1'),g2=canvas('g2'),txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ var g1=canvas('g1'),g2=canvas('g2'),txt=gc('--text','#222'),mut=gc('--muted','#666'),bd=gc('--border','#ddd');
  var rs=S.rows1.filter(function(r){return r.inf&&r.col});
  if(!rs.length)empty(g1,'Fill in table A to see the survey');
- else{var x=g1.x,L=Math.min(130,g1.w*.34),R=20,T=14,Bm=40,W=g1.w-L-R,H=g1.h-T-Bm,n=rs.length,bh=Math.min(30,H/n*.7);x.clearRect(0,0,g1.w,g1.h);
-  x.font='12px Inter, sans-serif';for(var v=0;v<=3;v++){var px=L+v/3*W;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText((g1.w<480?['0','1','2','3']:['0 absent','1 small','2 present','3 large'])[v],Math.min(px,g1.w-36),T+H+16)}
+ else{var x=g1.x,L=Math.min(130,g1.w*.34),R=g1.w<480?20:34,T=14,Bm=40,W=g1.w-L-R,H=g1.h-T-Bm,n=rs.length,bh=Math.min(30,H/n*.7);bg(g1);
+  x.font='12px Inter, sans-serif';for(var v=0;v<=3;v++){var px=L+v/3*W;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText((g1.w<480?['0','1','2','3']:['0 absent','1 small','2 present','3 large'])[v],px,T+H+16)}
   x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.fillText(g1.w<480?'Test strength (0 absent → 3 large)':'Strength of the iodine test (your inference)',g1.w<480?g1.w/2:L+W/2,g1.h-6);
   rs.forEach(function(r,k){var y=T+(k+.5)*H/n,gv=IK.indexOf(r.inf),sw=SWC[r.col];x.fillStyle=colour([236,242,248],sw[1],sw[0]);x.strokeStyle='#555';x.lineWidth=1;
    var w=Math.max(4,gv/3*W);x.fillRect(L,y-bh/2,w,bh);x.strokeRect(L,y-bh/2,w,bh);
    x.fillStyle=txt;x.textAlign='right';x.font='12px Inter, sans-serif';x.fillText((r.i+1)+' '+FD[S.set[r.i]].sh,L-6,y+4);
-   var ok=!rowIssues1(r).length;x.textAlign='left';x.fillStyle=ok?(css('--green')||'#237d69'):(css('--red')||'#b3261e');x.font='700 12px Inter, sans-serif';x.fillText(ok?'✓':'✗',L+w+6,y+4)});
+   var ok=!rowIssues1(r).length;x.textAlign='left';x.fillStyle=ok?gc('--green','#237d69'):gc('--red','#b3261e');x.font='700 12px Inter, sans-serif';x.fillText(ok?'✓':'✗',L+w+6,y+4)});
   x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.stroke()}
  var v2=valid2();
  if(v2.length<2){empty(g2,'Needs 2 repeats in table C ('+v2.length+' so far)');return}
  var y=g2.x,ps=v2.map(function(c){return c.p}),U=uncert(),lo=Math.min.apply(null,ps.concat([U.m-U.d])),hi=Math.max.apply(null,ps.concat([U.m+U.d]));
  var pad=Math.max(0.5,(hi-lo)*0.4);lo=Math.max(0,Math.floor((lo-pad)*2)/2);hi=Math.ceil((hi+pad)*2)/2;
  var L2=56,R2=16,T2=16,B2=62,W2=g2.w-L2-R2,H2=g2.h-T2-B2;function Y(v){return T2+H2-(v-lo)/(hi-lo)*H2}function X2(i){return L2+(i+.5)/3*W2}
- y.clearRect(0,0,g2.w,g2.h);y.font='12px Inter, sans-serif';var st=(hi-lo)<=3?0.5:1;
+ bg(g2);y.font='12px Inter, sans-serif';var st=(hi-lo)<=3?0.5:1;
  for(var q=lo;q<=hi+1e-9;q+=st){var py=Y(q);y.strokeStyle=bd;y.lineWidth=1;y.beginPath();y.moveTo(L2,py);y.lineTo(L2+W2,py);y.stroke();y.fillStyle=mut;y.textAlign='right';y.fillText(q.toFixed(1),L2-6,py+4)}
  y.fillStyle='rgba(201,162,39,.18)';y.fillRect(L2,Y(U.m+U.d),W2,Y(U.m-U.d)-Y(U.m+U.d));
  y.strokeStyle='#3b6fb8';y.lineWidth=2;y.beginPath();y.moveTo(L2,Y(U.m));y.lineTo(L2+W2,Y(U.m));y.stroke();
- v2.forEach(function(c,i){var q=[X2(i),Y(c.p)];y.fillStyle=css('--gold')||'#c9a227';y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],6,0,7);y.fill();y.stroke();y.fillStyle=txt;y.textAlign='center';y.font='12px Inter, sans-serif';y.fillText('Repeat '+(i+1),q[0],T2+H2+16)});
- if(S.revealed){y.strokeStyle=css('--green')||'#237d69';y.setLineDash([6,5]);y.lineWidth=2;y.beginPath();y.moveTo(L2,Y(S.kh));y.lineTo(L2+W2,Y(S.kh));y.stroke();y.setLineDash([])}
+ v2.forEach(function(c,i){var q=[X2(i),Y(c.p)];y.fillStyle=gc('--gold','#c9a227');y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],6,0,7);y.fill();y.stroke();y.fillStyle=txt;y.textAlign='center';y.font='12px Inter, sans-serif';y.fillText('Repeat '+(i+1),q[0],T2+H2+16)});
+ if(S.revealed){y.strokeStyle=gc('--green','#237d69');y.setLineDash([6,5]);y.lineWidth=2;y.beginPath();y.moveTo(L2,Y(S.kh));y.lineTo(L2+W2,Y(S.kh));y.stroke();y.setLineDash([])}
  // legend row below the axis labels, so no label covers a point or a line
  var ly=T2+H2+42,lx=L2;y.font='700 12px Inter, sans-serif';y.textAlign='left';y.textBaseline='middle';
  y.strokeStyle='#3b6fb8';y.lineWidth=2;y.beginPath();y.moveTo(lx,ly);y.lineTo(lx+18,ly);y.stroke();y.fillStyle='#3b6fb8';var t1='mean '+U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %';y.fillText(t1,lx+23,ly);lx+=23+y.measureText(t1).width+14;
- if(S.revealed){var gr=css('--green')||'#237d69';y.strokeStyle=gr;y.setLineDash([6,5]);y.beginPath();y.moveTo(lx,ly);y.lineTo(lx+18,ly);y.stroke();y.setLineDash([]);y.fillStyle=gr;y.fillText('actual '+S.kh.toFixed(1)+' %',lx+23,ly)}
+ if(S.revealed){var gr=gc('--green','#237d69');y.strokeStyle=gr;y.setLineDash([6,5]);y.beginPath();y.moveTo(lx,ly);y.lineTo(lx+18,ly);y.stroke();y.setLineDash([]);y.fillStyle=gr;y.fillText('actual '+S.kh.toFixed(1)+' %',lx+23,ly)}
  y.textBaseline='alphabetic';
  y.strokeStyle=txt;y.lineWidth=1.5;y.beginPath();y.moveTo(L2,T2);y.lineTo(L2,T2+H2);y.lineTo(L2+W2,T2+H2);y.stroke();
  y.save();y.translate(14,T2+H2/2);y.rotate(-Math.PI/2);y.fillStyle=txt;y.font='600 12px Inter, sans-serif';y.textAlign='center';y.fillText('Starch in khoya (%)',0,0);y.restore()}
@@ -1038,7 +1042,7 @@ function buildRecord(){
  var r1=S.rows1.map(function(r){return '<tr><td>'+(r.i+1)+'</td><td>'+FD[S.set[r.i]].n+'</td><td>'+r.t.d+'</td><td>'+(COLS[r.col]||'')+'</td><td>'+(INFS[r.inf]||'')+'</td></tr>'}).join('');
  var r2s=STD.map(function(v,i){return '<tr><td>S'+i+'</td><td>'+v.toFixed(1)+'</td><td>'+(5-v).toFixed(1)+'</td><td>'+(S.std[i]||'')+'</td></tr>'}).join('');
  var r3=S.rows2.map(function(r){var c=calc3(r);return '<tr><td>'+(r.rep+1)+'</td><td>'+(r.m||'')+'</td><td>'+r.t.dil+'</td><td>'+(r.c||'')+'</td><td>'+(c?c.ce.toFixed(3):'')+'</td><td>'+(c?c.p.toFixed(2):'')+'</td></tr>'}).join('');
- var img='';try{img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var img='';PAL=PRINT_PAL;try{drawGraphs();img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}PAL=null;try{drawGraphs()}catch(e){}
  $('record').innerHTML='<h2 class="rh">Experiment: Test for starch in food samples</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Sample set: F-'+S.no+'</p>'+
  '<h2>Aim</h2><p>To test for the presence of starch in given food samples with iodine solution, and (enrichment – not assessed) to estimate the amount of starch added to a sample of khoya.</p>'+
  '<h2>Materials</h2><p>Food samples, 1% starch solution, distilled water, iodine solution (I₂ in KI), test tubes, rack, holder, mortar and pestle, water bath, cold water, droppers, measuring cylinder, white tile. Enrichment: khoya, 0.10% starch stock, 5 mL graduated pipette, 2 mL pipette, 100 mL volumetric flask, balance (0.01 g).</p>'+
