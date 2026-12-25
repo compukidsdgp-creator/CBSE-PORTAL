@@ -733,7 +733,7 @@ document.getElementById('check').onclick=function(){
   var okRead=c&&Math.abs(c.c-t.t)<=READ_TOL+1e-9;
   if(!c)msgs.push('type the ray-box reading in degrees');else if(!okRead)msgs.push('re-read the ray-box angle under the red index');
   var jd=judge2(t);
-  if(jd<0)msgs.push('at this setting the emergent ray was still visible, faint and close to the surface. Turn a little further, slowly, and stop when it has just gone');
+  if(jd<0){var be=beamAt(t.t,1);msgs.push(be.T<FAINT?'at this setting the emergent ray was still visible, faint and close to the surface. Turn a little further, slowly, and stop when it has just gone':be.r!==null&&be.r<80?'at this setting the emergent ray was still clearly visible and well short of the surface (about '+Math.round(be.r)+'° from the normal). Turn the ray box further, slowly, until the emergent ray has just gone':'at this setting the emergent ray was still clearly visible, just above the surface. Turn a little further, slowly, until it has just gone')}
   else if(jd>0)msgs.push('you had turned past the point where the emergent ray vanished: it had already gone at a smaller angle. Approach slowly from smaller angles and stop the moment it vanishes');
   var ok=msgs.length===0;inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);tr.classList.toggle('flag',!ok);
   if(!ok)fb.push('✗ Table 2, trial '+(i+1)+': '+msgs.join('; ')+'.')});
