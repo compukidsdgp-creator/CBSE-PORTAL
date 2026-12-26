@@ -38,8 +38,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -440,6 +440,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 var NS='http://www.w3.org/2000/svg';
 var DISTS=[20,40,60,80,100,120,140,160];
 var TOL_T=0.25;              // a trial counts if the stopwatch interval is within this of the light-gate time (s)
+function obsPill(n){return n>=4?n+(n===1?' distance':' distances')+' ✓ (4 needed)':n+' / 4'}
 var START_X=-30;             // the car's front is released 30 cm behind the start line (cm)
 var END_X=184;               // the front of the car or ball meets the stopper here (cm)
 var LIFT=4.0,LEN=200;        // Investigate: one end raised 4.0 cm on a 2.00 m track
@@ -508,7 +509,7 @@ el('rect',{x:X(-32),y:RAIL+12,width:X(186)-X(-32),height:22,fill:'url(#scale)',s
  var u=el('text',{x:X(-16),y:RAIL+30,'font-family':'Inter','font-size':13,fill:'#555','text-anchor':'middle'},gTrack);u.textContent='cm'})();
 el('rect',{x:X(186),y:RAIL-28,width:12,height:62,rx:2,fill:'#3a414b',stroke:'#59626e'},gTrack);
 // start line
-el('rect',{x:X(0)-2.5,y:RAIL-18,width:5,height:52,fill:'#2fbf71'},gTrack);
+el('rect',{x:X(0)-2.5,y:RAIL-18,width:5,height:36,fill:'#2fbf71'},gTrack);  // stops above the number row so the '0' stays visible
 var st=el('text',{x:X(0),y:RAIL-24,'text-anchor':'middle','font-family':'Inter','font-size':14,'font-weight':800,fill:'#6fe0a0'},gTrack);st.textContent='START 0';
 // flag (draggable)
 var gFlag=el('g',{class:'flagG',tabindex:0,role:'slider','aria-label':'Flag distance','aria-valuemin':20,'aria-valuemax':160},gTrack);
@@ -664,13 +665,13 @@ function readOK(t){var v=typed(t);return v!==null&&Math.abs(v-t.sw)<0.005}
 function timeOK(t){return Math.abs(t.sw-t.gt)<=TOL_T}
 function calcRow(r){var ts=r.tr.map(typed).filter(function(v){return v!==null&&v>0});if(!ts.length)return null;var m=Math.max(0.01,rh2(mean(ts)));return {d:r.d,t:m,v:rh1(r.d/m),n:ts.length,ts:ts}}
 function renderTable(){
- var good=goodRows().length;document.getElementById('nObs').textContent=good+' / 4';
+ var good=goodRows().length;document.getElementById('nObs').textContent=obsPill(good);
  if(!S.rows.length){tb.innerHTML='<tr><td colspan="8" class="note" style="padding:16px">No trials yet. Go to Step 2, time a run and press “Record this trial”.</td></tr>';drawGraphs();renderResult();return}
  tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr'),h='<td>'+(i+1)+'</td><td class="n">'+r.d+'</td>';
   for(var j=0;j<3;j++){var t=r.tr[j];h+=t?'<td><input data-d="'+r.d+'" data-j="'+j+'" value="'+t.x+'" inputmode="decimal" placeholder="'+(S.helper?t.sw.toFixed(2):'sec')+'" aria-label="'+r.d+' cm, trial '+(j+1)+', time in seconds"></td>':'<td class="wait">not yet</td>'}
   h+='<td class="n"></td><td class="n"></td><td><button class="del" type="button" title="Delete this row" aria-label="Delete the '+r.d+' cm row">✕</button></td>';
   tr.innerHTML=h;
-  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r.tr[+inp.dataset.j].x=inp.value.trim();inp.classList.remove('bad','good');if(junk(r.tr[+inp.dataset.j])){inp.classList.add('bad');showFb([r.d+' cm, trial '+(+inp.dataset.j+1)+': “'+inp.value.trim()+'” is not a time — type seconds, for example 1.60.'])}fill(tr,r);save();drawGraphs();renderResult();document.getElementById('nObs').textContent=goodRows().length+' / 4'}});
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r.tr[+inp.dataset.j].x=inp.value.trim();inp.classList.remove('bad','good');if(junk(r.tr[+inp.dataset.j])){inp.classList.add('bad');showFb([r.d+' cm, trial '+(+inp.dataset.j+1)+': “'+inp.value.trim()+'” is not a time — type seconds, for example 1.60.'])}fill(tr,r);save();drawGraphs();renderResult();document.getElementById('nObs').textContent=obsPill(goodRows().length)}});
   tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};
   fill(tr,r);tb.appendChild(tr)});
  drawGraphs();renderResult()}
@@ -694,7 +695,7 @@ document.getElementById('check').onclick=function(){
  else{var ds=g.map(function(c){return c.d});if(Math.max.apply(null,ds)-Math.min.apply(null,ds)<80)fb.push('Spread your distances out: include a short one (20–60 cm) and a long one (120–160 cm).')}
  document.getElementById('dropBad').hidden=!S.rows.some(function(r){return r.tr.some(function(t){return t.flag})});
  if(!fb.length)fb.push('✓ All readings are copied correctly and every trial was timed well. See your graphs and result below.');
- showFb(fb);drawGraphs();renderResult();document.getElementById('nObs').textContent=g.length+' / 4'};
+ showFb(fb);drawGraphs();renderResult();document.getElementById('nObs').textContent=obsPill(g.length)};
 document.getElementById('dropBad').onclick=function(){S.rows.forEach(function(r){r.tr=r.tr.filter(function(t){return !t.flag})});S.rows=S.rows.filter(function(r){return r.tr.length});
  this.hidden=true;save();renderTable();showFb(['Flagged trials removed. Take them again in Step 2 at the same distances.'])};
 function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
