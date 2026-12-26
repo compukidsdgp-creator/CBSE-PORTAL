@@ -57,7 +57,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .bswh{display:none;margin:0;padding:7px 12px;font:600 12px Inter,sans-serif;color:#e8cc6a;background:#0b1220;border-top:1px solid #1f2d42;text-align:center}
 @media(max-width:700px){#bench{min-width:820px}.hint{display:none}.bswh{display:block}}
-.hint{position:absolute;left:12px;top:10px;font-size:.76rem;color:#a9bad0;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
+.hint{display:block;margin:0;padding:7px 12px;font:600 .8rem Inter,sans-serif;color:#c9d6e6;background:#0b1220;border-top:1px solid #1f2d42;text-align:center}
+@media(max-width:700px){.hint{display:none}}
 .row2{display:grid;grid-template-columns:330px 1fr;gap:12px;margin-top:12px}
 @media(max-width:820px){.row2{grid-template-columns:1fr}}
 .panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
@@ -281,7 +282,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <div class="benchbox">
    <div class="benchscroll" id="benchScroll"><svg id="bench" viewBox="0 0 1000 360" role="group" aria-label="Lab bench with food samples, mortar, water bath, test-tube rack and iodine bottle"></svg></div>
    <p class="bswh" id="bswh" aria-hidden="true">⟷ swipe the bench · tap a tube to select it</p>
-   <span class="hint" id="hint">Tap a tube to select it · drag the dropper over a tube</span>
+   <p class="hint" id="hint">Tap a tube to select it · drag the dropper over a tube</p>
   </div>
   <div class="row2">
    <div class="panel">
@@ -338,7 +339,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 
  <section class="card" style="margin-top:22px">
   <h2>Observation table A · Foods <span class="pill" id="nObs">0 / 8</span></h2>
-  <p class="lead">Record a tube when its colour has settled. Choose the colour you <b>see</b>, then the inference. Use the white tile and the colour chart to decide.</p>
+  <p class="lead">Record a tube when its colour has settled. Choose the colour you <b>see</b>, then the inference. Use the white tile and the colour chart to decide. Any blue colour means starch is present; the shade tells you roughly how much: light blue / violet → small amount, dark blue → moderate amount, blue-black → large amount. No change (yellow-brown) → starch absent.</p>
   <p class="swh" aria-hidden="true">⟷ swipe the table to see every column</p><div class="tbl"><table class="obs">
    <thead><tr><th>Tube</th><th>Food sample</th><th>Drops of iodine</th><th>Colour observed</th><th>Inference</th><th></th></tr></thead>
    <tbody id="tb1"></tbody>
@@ -378,10 +379,11 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="rbox"><small>Starch absent (from table A)</small><b class="sm" id="rNone">—</b></div>
    <div class="rbox"><small>Starch in khoya X (mean of table C) · Enrichment – not assessed</small><b id="rT">—</b></div>
    <div class="rbox"><small>Khoya X with uncertainty · Enrichment – not assessed</small><b id="rU">—</b></div>
-   <div class="rbox true" id="trueBox" hidden><small>Starch actually mixed into khoya X</small><b id="rTrue">—</b></div>
+   <div class="rbox true" id="trueA" hidden><small>Actual · paneer sample (tube 8) · Step 1</small><b class="sm" id="rTrueA">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Starch actually mixed into khoya X · Enrichment</small><b id="rTrue">—</b></div>
   </div>
-  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual value</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">Least count of the balance = 0.01 g. The standards are 0.01% apart, so a colour match can be judged to about half a step, 0.005% (w/v). The uncertainty shown is half the spread of your three repeats, but never less than this least count carried through the formula. Pure khoya contains no starch at all, so any starch found was added. Step 2 (estimating the amount) goes beyond the CBSE Class 11 practical, which asks only for the qualitative test: it is enrichment and is not assessed.</p>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual values</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">Least count of the balance = 0.01 g. The standards are 0.01% apart, so a colour match can be judged to about half a step, 0.005% (w/v). The uncertainty shown is half the spread of your three repeats, but never less than this least count carried through the formula, 0.005 × D × 100 / m. Each repeat has its own D and m, so the largest of these values is used (for example, if one repeat was diluted 1 in 2, the floor is 0.005 × 2 × 100 / 1.00 = 1.0 %). Pure khoya contains no starch at all, so any starch found was added. Step 2 (estimating the amount) goes beyond the CBSE Class 11 practical, which asks only for the qualitative test: it is enrichment and is not assessed.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -411,7 +413,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <h3>Procedure</h3>
     <ol>
      <li>Label eight clean test tubes. Put 2 mL of 1% starch solution in tube 1 (positive control) and 2 mL of distilled water in tube 2 (negative control).</li>
-     <li>Crush about 1 g of each solid food in a mortar with 10 mL of water. Pour 2 mL of the extract into its tube. For liquids, mix 1 mL with 9 mL of water and take 2 mL.</li>
+     <li>Crush about 1 g of each solid food in a mortar with 10 mL of water. Pour 2 mL of the extract into its tube. For liquid foods, mix 1 mL with 9 mL of water and pour 2 mL of this diluted liquid into its tube.</li>
      <li>Boil each solid-food extract in a water bath for about a minute so the starch grains burst and the starch disperses.</li>
      <li>Cool the tube in cold water to room temperature.</li>
      <li>Add 2–3 drops of iodine solution and shake gently.</li>
@@ -504,7 +506,7 @@ var FD={
  paneer:{n:'Paneer (market sample)',sh:'Paneer',k:'s',w:[0,0],base:[242,238,226]}};
 var OTHERS=['rice','bread','atta','chana','apple','milk','egg','sugar'];
 var COLS={yb:'Yellow-brown (no change)',lb:'Light blue / violet',db:'Dark blue',bb:'Blue-black'},CK=['yb','lb','db','bb'];
-var INFS={n:'Starch absent',t:'Small amount of starch',p:'Starch present',l:'Large amount of starch'},IK=['n','t','p','l'];
+var INFS={n:'Starch absent',t:'Starch present – small amount',p:'Starch present – moderate amount',l:'Starch present – large amount'},IK=['n','t','p','l'];
 var BND=[0.08,0.35,0.72];
 function cat(b){return b<BND[0]?0:b<BND[1]?1:b<BND[2]?2:3}
 function nearB(b){return BND.some(function(x){return Math.abs(b-x)<0.04})}
@@ -520,8 +522,8 @@ function colour(base,a,b){
 
 /* ───────── state ───────── */
 var KEY='cbse-lab-starch-l2';
-var S={set:[],w:{},kh:5,no:0,mode:'foods',sel:0,tb:[],rows1:[],std:['','','','','','',''],rows2:[],k:{rep:0,m:0,ext:[null,null,null],dil:1,X:null,xs:3.5},bathT:96,revealed:false,helper:false,
- l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',warmed:false,recool:false}};
+var S={set:[],w:{},kh:5,no:0,mode:'foods',sel:0,tb:[],rows1:[],std:['','','','','','',''],rows2:[],k:{rep:0,m:0,ext:[null,null,null],dil:1,X:null,xs:3.5},bathT:96,revealed:false,rev1:false,helper:false,
+ l2:{safe:[0,0,0],p1:'',p2:'',c1:'',c2:'',e1:'',e2:'',e3:'',e4:'',warmed:false,recool:false}};
 function freshTube(){return {f:false,T:ROOM,boilS:0,boiled:false,d:0,bs:0,as:0,loc:'rack',inv:false,hw:0}}
 function newSamples(silent){
  S.no=Math.floor(rnd(101,999));var o=OTHERS[Math.floor(Math.random()*OTHERS.length)];
@@ -529,11 +531,11 @@ function newSamples(silent){
  S.set.forEach(function(id){var w=FD[id].w;S.w[id]=Math.round(rnd(w[0],w[1])*100)/100});
  S.w.paneer=Math.random()<0.5?Math.round(rnd(3,8)*10)/10:0;
  S.kh=Math.round(rnd(2.5,9.5)*10)/10;
- S.tb=S.set.map(freshTube);S.rows1=[];S.std=['','','','','','',''];S.rows2=[];S.k={rep:0,m:0,ext:[null,null,null],dil:1,X:null,xs:3.5};S.revealed=false;S.sel=0;
- S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.warmed=false;S.l2.recool=false;save();
+ S.tb=S.set.map(freshTube);S.rows1=[];S.std=['','','','','','',''];S.rows2=[];S.k={rep:0,m:0,ext:[null,null,null],dil:1,X:null,xs:3.5};S.revealed=false;S.rev1=false;S.sel=0;
+ S.l2.c1=S.l2.c2=S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.warmed=false;S.l2.recool=false;save();
  if(!silent){buildBench();renderAll();say('New samples are on the bench: a different food in tube 7, a new paneer sample and a new khoya sample X. Start again.','ok')}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({set:S.set,w:S.w,kh:S.kh,no:S.no,tb:S.tb,rows1:S.rows1,std:S.std,rows2:S.rows2,k:S.k,revealed:S.revealed,l2:S.l2}))}catch(e){}}
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.set&&sv.set.length===8){['set','w','kh','no','tb','rows1','std','rows2','k','revealed'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({set:S.set,w:S.w,kh:S.kh,no:S.no,tb:S.tb,rows1:S.rows1,std:S.std,rows2:S.rows2,k:S.k,revealed:S.revealed,rev1:S.rev1,l2:S.l2}))}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.set&&sv.set.length===8){['set','w','kh','no','tb','rows1','std','rows2','k','revealed','rev1'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];
  S.tb.forEach(function(t){t.T=ROOM;if(t.loc!=='rack')t.loc='rack'})}}catch(e){}
 if(!S.set.length)newSamples(true);
 
@@ -684,7 +686,7 @@ $('aPrep').onclick=function(){var t=cur();if(t.f){say('Tube '+(S.sel+1)+' alread
  if(sol){busy=1.4;B.pestle.classList.add('grind');say('Grinding '+FD[S.set[S.sel]].n.toLowerCase()+' with 10 mL of water…','ok')}else busy=0.3;
  B.food.innerHTML=foodIcon(S.set[S.sel]);
  setTimeout(function(){B.pestle&&B.pestle.classList.remove('grind');var t=cur();Object.assign(t,freshTube());t.f=true;save();render();
-  say(sol?'2 mL of extract is in tube '+(S.sel+1)+'. Boil it in the water bath next, then cool it.':(FD[S.set[S.sel]].k==='c'?'2 mL of the control solution is in tube '+(S.sel+1)+'. It needs no boiling: add iodine.':'2 mL of the diluted liquid is in tube '+(S.sel+1)+'. Liquids need no grinding or boiling: add iodine.'),'ok')},busy*1000)};
+  say(sol?'2 mL of extract is in tube '+(S.sel+1)+'. Boil it in the water bath next, then cool it.':(FD[S.set[S.sel]].k==='c'?'2 mL of the control solution is in tube '+(S.sel+1)+'. It needs no boiling: add iodine.':'1 mL of the liquid was mixed with 9 mL of water, and 2 mL of this diluted liquid is in tube '+(S.sel+1)+'. Liquids need no grinding or boiling: add iodine.'),'ok')},busy*1000)};
 function moveTo(loc){var t=cur();if(!t.f){say('Put the sample in the tube first (step ①).','bad');return false}
  S.tb.forEach(function(o,j){if(j!==S.sel&&o.loc===loc)o.loc='rack'});t.loc=loc;selectTube(S.sel);save();return true}
 $('aBoil').onclick=function(){cur().inv=false;if(!solid(S.sel)&&cur().f){say('This is a liquid sample. It does not need boiling — egg white would even set solid. Add the iodine to it cold.','bad');return}
@@ -781,8 +783,8 @@ function render(){
  drawZoom();renderTask()}
 var lastTask='';
 function renderTask(){var h;
- if(S.mode==='foods'){var t=cur(),i=S.sel,n=i+1,nm=FD[S.set[i]].n;$('aPrep').textContent=solid(i)?'① Grind with 10 mL water, pour 2 mL':'① Pour 2 mL into the tube';
-  if(!t.f)h='<b>Tube '+n+' · '+nm+'.</b> '+(solid(i)?'Press ① to grind about 1 g with 10 mL of water and pour 2 mL of the extract into the tube.':'Press ① to pour 2 mL of the liquid into the tube.');
+ if(S.mode==='foods'){var t=cur(),i=S.sel,n=i+1,nm=FD[S.set[i]].n;var ctl=FD[S.set[i]].k==='c';$('aPrep').textContent=solid(i)?'① Grind with 10 mL water, pour 2 mL':ctl?'① Pour 2 mL into the tube':'① Mix 1 mL + 9 mL water, pour 2 mL';
+  if(!t.f)h='<b>Tube '+n+' · '+nm+'.</b> '+(solid(i)?'Press ① to grind about 1 g with 10 mL of water and pour 2 mL of the extract into the tube.':ctl?'Press ① to pour 2 mL of the control solution into the tube.':'Press ① to mix 1 mL of the liquid with 9 mL of water and pour 2 mL of this diluted liquid into the tube.');
   else if(solid(i)&&!t.boiled&&t.loc!=='bath'&&t.d===0)h='<b>Tube '+n+'.</b> Boil the extract in the water bath (②) so that the starch grains burst and the starch spreads through the water.';
   else if(t.loc==='bath'&&S.bathT<90)h='<b>Tube '+n+' is warming in water at '+S.bathT+' °C.</b> '+(cOf(i)>0.2?'Watch the colour fade, then cool it in cold water (③) and watch it return.':'This tube has no starch, so there is no blue colour to lose. Cool it (③) and try a blue-black tube, such as the positive control.');
   else if(t.loc==='bath'&&solid(i)&&!t.boiled)h='<b>Tube '+n+' is in the boiling water bath ('+S.bathT+' °C).</b> Leave it until the extract has boiled for a while; the message will tell you when.';
@@ -842,7 +844,7 @@ function drawZoom(){var zc=$('zc'),h='';
 function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
 $('rec1').onclick=function(){if(needB4())return;var i=S.sel,t=S.tb[i];
  if(!t.f||t.d<1){say('Add iodine to tube '+(i+1)+' before you record it.','bad');return}
- var tg=tubeTarget(i),snap={cat:cat(t.bs),b:Math.round(t.bs*1000)/1000,d:t.d,T:Math.round(t.T),boiled:t.boiled||!solid(i),dev:Math.round(Math.abs(tg.b-t.bs)*1000)/1000};
+ var tg=tubeTarget(i),snap={cat:cat(t.bs),b:Math.round(t.bs*1000)/1000,d:t.d,T:Math.round(t.T),boiled:t.boiled||!solid(i),sp:solid(i)&&!t.boiled&&cOf(i)>0.02,dev:Math.round(Math.abs(tg.b-t.bs)*1000)/1000};
  var row=S.rows1.filter(function(r){return r.i===i})[0];
  if(row){row.t=snap;row.col='';row.inf=''}else{S.rows1.push({i:i,t:snap,col:'',inf:''});S.rows1.sort(function(a,b){return a.i-b.i})}
  save();renderTable();say('Tube '+(i+1)+' recorded. Choose the colour you see and the inference in table A.','ok')};
@@ -872,19 +874,26 @@ function renderTable(){
  drawGraphs();renderResult()}
 function calc3(r){var m=parseFloat(r.m),c=parseFloat(r.c);if(isNaN(m)||isNaN(c)||m<=0)return null;var ce=c*r.t.dil;return {ce:ce,p:ce*100/m}}
 function fill3(tr,r){var c=calc3(r),td=tr.querySelectorAll('td.n');td[2].textContent=c?c.ce.toFixed(3):'–';td[3].textContent=c?c.p.toFixed(2):'–'}
+function lvlOK(k,t){return k>=0&&(k===t.cat||(Math.abs(k-t.cat)===1&&nearB(t.b)))}
+function colOK(r){return lvlOK(CK.indexOf(r.col),r.t)}
+function infOK(r){return lvlOK(IK.indexOf(r.inf),r.t)}
 function rowIssues1(r){var m=[],t=r.t,ci=CK.indexOf(r.col),ii=IK.indexOf(r.inf);
  if(t.T>45)m.push('the tube was still warm ('+t.T+' °C). The blue starch–iodine colour weakens as the tube warms and is gone above about 50 °C, so a warm tube can look paler or even negative. Cool it to room temperature and test again');
- if(!t.boiled)m.push('the extract was not boiled, so the starch grains stayed whole and settled as specks. Boil, cool and test again');
+ if(!t.boiled)m.push(t.sp?'the extract was not boiled, so the starch grains stayed whole and settled as specks. Boil, cool and test again':'the extract was not boiled, so the procedure was not followed. Starch locked inside unburst grains reacts only partly, so this colour — even a negative result — cannot be trusted. Boil, cool and test again');
  if(t.d>4)m.push(t.d+' drops is too many: the excess iodine turns the liquid dark brown and can hide a weak blue. Use 2–3 drops');
  if(t.d<2)m.push('one drop may be too little iodine to show a faint result. Use 2–3 drops');
  if(t.dev>0.05)m.push('the colour was still spreading when you recorded. Shake gently and wait before you read it');
  if(ci<0)m.push('choose the colour you observed');
- else if(ci!==t.cat&&!(Math.abs(ci-t.cat)===1&&nearB(t.b)))m.push('the colour you chose does not match the tube. Compare it again with the chart against the white tile');
+ else if(!colOK(r))m.push('the colour you chose does not match the tube. Compare it again with the chart against the white tile');
  if(ii<0)m.push('choose an inference');
- else if(ii!==t.cat&&!(Math.abs(ii-t.cat)===1&&nearB(t.b)))m.push('the inference does not follow from the colour of this tube ('+COLS[CK[t.cat]].toLowerCase()+' means “'+INFS[IK[t.cat]].toLowerCase()+'”)');
+ else if(!infOK(r)){var cn=COLS[CK[t.cat]].split(' (')[0].toLowerCase();
+  if(t.cat===0)m.push('this tube kept the yellow-brown colour of the iodine (no change), which means starch is absent');
+  else if(ii===0)m.push('this tube turned '+cn+', and any blue colour with iodine means starch is present, so “Starch absent” is not right');
+  else m.push('starch is present — that part is right — but the amount should match the shade: '+cn+' means “'+INFS[IK[t.cat]]+'”')}
  return m}
 function rowIssues2(r){var m=[],t=r.t,mm=parseFloat(r.m),c=parseFloat(r.c),bm=false,bc=false;
  if(t.c>0.062){m.push('tube X looked as dark as the darkest standard S6 or darker, so it lies at or beyond the end of the standards and cannot be bracketed. Rinse, choose a stronger dilution (1 in 2) and repeat');bc=true}
+ else if(!isNaN(c)&&c>0.0605){m.push('you entered '+(+c.toFixed(4))+'%, which is beyond the darkest standard S6 (0.06%). The standards cannot tell you any value above 0.06%, so X must lie between two standards. If X looks as dark as S6 or darker, rinse, choose a stronger dilution (1 in 2) and repeat; otherwise move X along the standards and read again');bc=true}
  else if(!isNaN(c)&&c>=0.0595){m.push('you matched X with S6, the darkest standard. A match must lie between two standards, because anything darker than S6 would look the same. Rinse, choose a stronger dilution (1 in 2) and repeat');bc=true}
  else if(t.c<0.005){m.push('tube X was much paler than S1, so it is too dilute to match well. Use less dilution');bc=true}
  if(t.d!==2)m.push('X had '+t.d+' drops of iodine but every standard has 2. Compare like with like: refill X and add exactly 2 drops');
@@ -894,18 +903,19 @@ function rowIssues2(r){var m=[],t=r.t,mm=parseFloat(r.m),c=parseFloat(r.c),bm=fa
  return {m:m,bm:bm,bc:bc}}
 $('check').onclick=function(){var fb=[];
  var rows=$('tb1').querySelectorAll('tr');
- S.rows1.forEach(function(r,k){var is=rowIssues1(r),tr=rows[k];if(!tr)return;var ci=CK.indexOf(r.col),ii=IK.indexOf(r.inf),sc=tr.querySelectorAll('select'),t=r.t;
-  var okC=ci>=0&&(ci===t.cat||(Math.abs(ci-t.cat)===1&&nearB(t.b))),okI=ii>=0&&(ii===t.cat||(Math.abs(ii-t.cat)===1&&nearB(t.b)));
+ S.rows1.forEach(function(r,k){var is=rowIssues1(r),tr=rows[k];if(!tr)return;var sc=tr.querySelectorAll('select'),okC=colOK(r),okI=infOK(r);
   sc[0].classList.toggle('bad',!okC);sc[0].classList.toggle('good',okC);sc[1].classList.toggle('bad',!okI);sc[1].classList.toggle('good',okI);
   tr.classList.toggle('flag',is.length>0);if(is.length)fb.push('✗ Tube '+(r.i+1)+' ('+FD[S.set[r.i]].sh+'): '+is.join('; ')+'.')});
  if(S.rows1.length<8)fb.push('Table A: test and record all 8 tubes (now '+S.rows1.length+').');
+ if(!fb.length)fb.push('✓ Table A: all 8 tubes were tested and recorded correctly.');
+ if(good1().length>=6)fb.push('“Explain with your own data” is open below the Result.');
  var bad2=0;$('tb2').querySelectorAll('input').forEach(function(inp,i){var v=parseFloat(S.std[i]),ok=!isNaN(v)&&Math.abs(v-stdC(i))<0.0005;inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);if(!ok)bad2++});
- if(bad2)fb.push('✗ Table B: '+bad2+' concentration'+(bad2>1?'s are':' is')+' wrong or missing. Use C₂ = C₁V₁ / V₂ with C₁ = 0.10% and V₂ = 5.0 mL.');
+ if(bad2)fb.push('✗ Table B (enrichment): '+bad2+' concentration'+(bad2>1?'s are':' is')+' wrong or missing. Use C₂ = C₁V₁ / V₂ with C₁ = 0.10% and V₂ = 5.0 mL.');
  var rows3=$('tb3').querySelectorAll('tr');
  S.rows2.forEach(function(r,k){var o=rowIssues2(r),tr=rows3[k];if(!tr)return;var ins=tr.querySelectorAll('input');ins[0].classList.toggle('bad',o.bm);ins[0].classList.toggle('good',!o.bm);ins[1].classList.toggle('bad',o.bc);ins[1].classList.toggle('good',!o.bc);
-  tr.classList.toggle('flag',o.m.length>0);if(o.m.length)fb.push('✗ Repeat '+(r.rep+1)+': '+o.m.join('; ')+'.')});
- if(good2().length<3)fb.push('Table C: you need 3 correct repeats of khoya X (now '+good2().length+').');
- if(!fb.length)fb.push('✓ Every tube was tested correctly, all standards are right and all three repeats match. See your graphs and result below.');
+  tr.classList.toggle('flag',o.m.length>0);if(o.m.length)fb.push('✗ Table C (enrichment), repeat '+(r.rep+1)+': '+o.m.join('; ')+'.')});
+ if(good2().length<3)fb.push('Table C (enrichment – not assessed): 3 correct repeats of khoya X unlock its actual value (now '+good2().length+').');
+ else if(!bad2)fb.push('✓ Enrichment: all standards are right and all three khoya repeats match.');
 
  $('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('');drawGraphs();renderResult()};
 function good1(){return S.rows1.filter(function(r){return !rowIssues1(r).length})}
@@ -928,7 +938,7 @@ function drawGraphs(){
  var rs=S.rows1.filter(function(r){return r.inf&&r.col});
  if(!rs.length)empty(g1,'Fill in table A to see the survey');
  else{var x=g1.x,L=Math.min(130,g1.w*.34),R=g1.w<480?20:34,T=14,Bm=40,W=g1.w-L-R,H=g1.h-T-Bm,n=rs.length,bh=Math.min(30,H/n*.7);bg(g1);
-  x.font='12px Inter, sans-serif';for(var v=0;v<=3;v++){var px=L+v/3*W;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText((g1.w<480?['0','1','2','3']:['0 absent','1 small','2 present','3 large'])[v],px,T+H+16)}
+  x.font='12px Inter, sans-serif';for(var v=0;v<=3;v++){var px=L+v/3*W;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText((g1.w<480?['0','1','2','3']:['0 absent','1 small','2 moderate','3 large'])[v],px,T+H+16)}
   x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.fillText(g1.w<480?'Test strength (0 absent → 3 large)':'Strength of the iodine test (your inference)',g1.w<480?g1.w/2:L+W/2,g1.h-6);
   rs.forEach(function(r,k){var y=T+(k+.5)*H/n,gv=IK.indexOf(r.inf),sw=SWC[r.col];x.fillStyle=colour([236,242,248],sw[1],sw[0]);x.strokeStyle='#555';x.lineWidth=1;
    var w=Math.max(4,gv/3*W);x.fillRect(L,y-bh/2,w,bh);x.strokeRect(L,y-bh/2,w,bh);
@@ -956,20 +966,23 @@ function drawGraphs(){
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
 /* ───────── result ───────── */
-function uncert(){var v=valid2();if(v.length<2)return null;var ps=v.map(function(c){return c.p}),m=ps.reduce(function(a,b){return a+b},0)/ps.length;
- var ms=S.rows2.map(function(r){return parseFloat(r.m)}).filter(function(x){return x>0}),mm=ms.length?ms.reduce(function(a,b){return a+b},0)/ms.length:1;
- var dl=S.rows2.reduce(function(a,r){return a+r.t.dil},0)/S.rows2.length;
- var lc=0.005*dl*100/mm;return {m:m,d:Math.max(Math.round(lc*10)/10,Math.round((Math.max.apply(null,ps)-Math.min.apply(null,ps))/2*10)/10)}}
+/* least-count floor: 0.005 % (w/v) colour step × D × 100 / m, taken for EACH repeat; the largest one is used (largest dilution factor, smallest mass) */
+function uncert(){var ps=[],lcs=[];S.rows2.forEach(function(r){var c=calc3(r);if(c){ps.push(c.p);lcs.push(0.005*r.t.dil*100/parseFloat(r.m))}});if(ps.length<2)return null;
+ var m=ps.reduce(function(a,b){return a+b},0)/ps.length,lc=Math.max.apply(null,lcs);
+ return {m:m,lc:lc,d:Math.max(Math.ceil(lc*10-1e-9)/10,Math.round((Math.max.apply(null,ps)-Math.min.apply(null,ps))/2*10)/10)}}
 function renderResult(){
  var yes=[],no=[];S.rows1.forEach(function(r){if(!r.inf)return;if(r.i<2)return;(r.inf==='n'?no:yes).push(FD[S.set[r.i]].sh)});
  $('rFoods').textContent=yes.length?yes.join(', '):'—';$('rNone').textContent=no.length?no.join(', '):'—';
  var v=valid2(),U=uncert();$('rT').textContent=v.length?(v.reduce(function(s,c){return s+c.p},0)/v.length).toFixed(1)+' %':'—';
  $('rU').textContent=U?U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %':'—';
  $('trueBox').hidden=!S.revealed;$('rTrue').textContent=S.kh.toFixed(1)+' %';
+ $('trueA').hidden=!S.rev1;var pw=S.w.paneer,pr=findRow(7),pt=pw>0?'Starch was added: about '+pw.toFixed(1)+' % of its mass.':'Pure — no starch was added.';
+ if(pr&&pr.inf)pt+=' Your table A says “'+INFS[pr.inf]+'” — '+((pr.inf!=='n')===(pw>0)?'✓ correct.':'✗ not correct; test tube 8 again.');$('rTrueA').textContent=pt;
  var e=$('err');e.textContent='';
+ if(S.rev1&&!S.revealed)e.textContent='Khoya X (Step 2, enrichment – not assessed): its actual value and % error unlock after 3 correct repeats in table C.';
  if(S.revealed&&v.length){var m=v.reduce(function(s,c){return s+c.p},0)/v.length;e.textContent='Your table mean differs from the actual value by '+(Math.abs(m-S.kh)/S.kh*100).toFixed(1)+'%.'+(U?(Math.abs(U.m-S.kh)<=U.d+0.05?' ✓ The actual value lies inside your range '+U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %.':' ✗ The actual value lies outside your range — at least one colour match was off; repeat it with fresh portions.'):'')}
  renderExplain()}
-$('reveal').onclick=function(){if(good2().length<3||good1().length<6){$('err').textContent='First get at least 6 tubes in table A and all 3 khoya repeats in table C (Step 2, enrichment – not assessed) correct, then press “Check my tables”. The actual value belongs to the enrichment step.';return}S.revealed=true;save();renderResult();drawGraphs()};
+$('reveal').onclick=function(){if(good1().length<6){$('err').textContent='First get at least 6 tubes in table A correct (Step 1), then press “Check my tables”.';return}S.rev1=true;if(good2().length>=3)S.revealed=true;save();renderResult();drawGraphs()};
 
 /* ───────── Level 2 ───────── */
 function paintB4(){$('b4pill').textContent=b4count()+' / 5';
@@ -981,15 +994,24 @@ var PT={p1:{a:'glucose only',b:'potato only',c:'both, because both are carbohydr
 var PS={p1:{a:'only the glucose solution would turn blue-black',b:'only the potato extract would turn blue-black',c:'both the glucose solution and the potato extract would turn blue-black, because both are carbohydrates'},
  p2:{a:'a darker blue colour than a green banana',b:'a lighter colour than a green banana',c:'exactly the same colour as a green banana'}};
 var EX=[
- {k:'e1',num:true,enr:true,q:'Use your own mean for khoya X. How many grams of starch were mixed into 1 kg of this khoya?',
-  why:'Starch % means grams of starch in 100 g of khoya. 1 kg is 10 × 100 g, so multiply your percentage by 10.'},
- {k:'e2',enr:true,q:'Your three repeats for khoya X are close but not equal. The main reason is…',o:{a:'the starch in the khoya changes from minute to minute',b:'the colour match is judged by eye between standards 0.01% apart, and each portion releases a slightly different amount of starch',c:'iodine reacts with the milk fat in khoya',d:'the balance can only weigh to the nearest gram'},ans:'b',
-  why:'Matching a colour by eye can only be done to about half a step between standards, and grinding and boiling never release exactly the same fraction of starch. The balance reads to 0.01 g, and the khoya does not change.'},
+ {k:'c1',q:function(){var r=okRow(7);return 'Your paneer sample (tube 8) gave “'+COLS[r.col]+'”. What does this tell you about this market sample?'},
+  lock:function(){return okRow(7)?'':'Record tube 8 (paneer) correctly in table A first, then press “Check my tables”. This question uses your own result for that tube.'},
+  o:{a:'it is pure: no starch has been added to it',b:'starch has been added to it, because pure paneer, made from milk, has no starch of its own',c:'paneer always contains some starch, so the test tells us nothing',d:'the milk protein in paneer has turned the iodine blue'},
+  ans:function(){var r=okRow(7);return r&&pos(r)?'b':'a'},
+  why:function(){var r=okRow(7);return r&&pos(r)?'Paneer is made from milk protein and fat and has no starch, so a blue colour can only come from starch mixed in to add bulk — a common adulteration. Proteins do not turn iodine blue.':'Pure paneer is made from milk and has no starch, so it keeps the yellow-brown colour of the iodine. Your sample showed no blue colour, so no starch was added to it.'}},
+ {k:'c2',q:'Every entry in your table A depends on judging a colour. Which of these is the main source of error in this test?',
+  o:{a:'the balance cannot weigh the food to exactly 1 g',b:'the colour is judged by eye, and the lighting, a cloudy extract, a tube that is still warm or too much iodine all change how it looks',c:'iodine slowly turns starch into glucose in the tube',d:'the glass of the test tube absorbs some of the starch'},ans:'b',
+  why:'The iodine test is read by comparing colours, so anything that changes how a colour looks — light, cloudiness, temperature, the amount of iodine — can make you choose the wrong shade. That is why you cool every tube, use only 2–3 drops, and compare against a white tile and the two controls. The exact mass of food hardly matters for a present/absent test, and iodine does not change starch into sugar.'},
  {k:'e3',ban:true,q:'Look at tubes 4 and 5 in your table. Why did the ripe banana give a lighter colour than the green banana?',o:{a:'a ripe banana has more water, which dilutes the iodine',b:'as a banana ripens, its starch is broken down into sugars such as sucrose, glucose and fructose',c:'a ripe banana contains protein that blocks the iodine',d:'ripe bananas contain fat, which hides the colour'},ans:'b',
   why:'During ripening, enzymes such as amylase break the stored starch down into sugars. That is why a ripe banana tastes sweet, and why its iodine test is much weaker.'},
  {k:'e4',inv:true,q:'Investigate: warm a blue-black tube in the 70 °C water, then cool it in cold water. What happens?',o:{a:'nothing — the blue-black colour stays the same',b:'the blue-black fades while hot until only the yellow-brown of the iodine is left, and the blue-black returns on cooling',c:'the colour fades and never comes back, because heat destroys the starch',d:'the liquid turns green'},ans:'b',
-  why:'Heat loosens the amylose helix and the iodine slips out, so the blue-black colour goes. The starch is not destroyed: on cooling the helix re-forms, takes up the iodine again and the colour returns. This is why extracts are cooled before testing.'}];
-function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var u=uncert();if(!u)return null;return Math.abs(parseFloat(a)-10*u.m)<=Math.max(1,0.03*10*u.m)}return a===x.ans}
+  why:'Heat loosens the amylose helix and the iodine slips out, so the blue-black colour goes. The starch is not destroyed: on cooling the helix re-forms, takes up the iodine again and the colour returns. This is why extracts are cooled before testing.'},
+ {k:'e1',num:true,enr:true,q:'Use your own mean for khoya X. How many grams of starch were mixed into 1 kg of this khoya?',
+  why:'Starch % means grams of starch in 100 g of khoya. 1 kg is 10 × 100 g, so multiply your percentage by 10.'},
+ {k:'e2',enr:true,q:'Your three repeats for khoya X are close but not equal. The main reason is…',o:{a:'the starch in the khoya changes from minute to minute',b:'the colour match is judged by eye between standards 0.01% apart, and each portion releases a slightly different amount of starch',c:'iodine reacts with the milk fat in khoya',d:'the balance can only weigh to the nearest gram'},ans:'b',
+  why:'Matching a colour by eye can only be done to about half a step between standards, and grinding and boiling never release exactly the same fraction of starch. The balance reads to 0.01 g, and the khoya does not change.'}];
+function val(f){return typeof f==='function'?f():f}
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var u=uncert();if(!u)return null;return Math.abs(parseFloat(a)-10*u.m)<=Math.max(1,0.03*10*u.m)}return a===val(x.ans)}
 function findRow(i){return S.rows1.filter(function(r){return r.i===i})[0]}
 function okRow(i){var r=findRow(i);return r&&r.col&&r.inf&&!rowIssues1(r).length?r:null}
 function pos(r){return r.col!=='yb'}
@@ -997,20 +1019,25 @@ function p1Data(){var po=okRow(2),gl=okRow(5);if(!po||!gl)return null;var a=pos(
 function p2Data(){var rb=okRow(3),yb=okRow(4);if(!rb||!yb)return null;var a=CK.indexOf(rb.col),b=CK.indexOf(yb.col);return {rb:rb,yb:yb,out:b<a?'b':b>a?'a':'c'}}
 function lc(r){return COLS[r.col].toLowerCase()}
 function renderExplain(){var body=$('exBody');if(!body)return;var g1=good1().length,g2=good2().length,h='',n=0;
- if(g1<6||g2<3){body.innerHTML='<p class="locked">🔒 This opens after at least 6 correct tubes in table A and 3 correct repeats in table C. Press “Check my tables”. You have '+g1+' tubes and '+g2+' repeats so far.</p>';$('exPill').textContent='0 / 4';return}
+ if(g1<6){body.innerHTML='<p class="locked">🔒 This opens after at least 6 correct tubes in table A (Step 1, the assessed experiment). Press “Check my tables”. You have '+g1+' correct tubes so far.</p>';$('exPill').textContent='0 / 4';return}
  var d1=p1Data(),d2=p2Data(),O1={a:'only the glucose solution turned blue',b:'only the potato extract turned blue',c:'both the potato extract and the glucose solution turned blue',none:'neither tube turned blue'},O2={a:'the ripe banana gave a darker colour than the green banana',b:'the ripe banana gave a lighter colour than the green banana',c:'the two bananas gave the same colour'};
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You predicted that <i>'+(PS.p1[S.l2.p1]||'—')+'</i>. '+
   (d1?'Your table: potato (tube 3) — '+lc(d1.po)+'; glucose (tube 6) — '+lc(d1.gl)+'. So '+O1[d1.out]+'. '+(S.l2.p1===d1.out?'✓ Your prediction matches your data.':'✗ Your prediction does not match your data'+(d1.out==='b'?': iodine detects starch, not sugars such as glucose.':'.')):'Record tubes 3 (potato) and 6 (glucose) correctly in table A first, then press “Check my tables” — this comparison uses those two rows.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You predicted that a ripe banana would give <i>'+(PS.p2[S.l2.p2]||'—')+'</i>. '+
   (d2?'Your table: green banana (tube 4) — '+lc(d2.rb)+'; ripe banana (tube 5) — '+lc(d2.yb)+'. So '+O2[d2.out]+'. '+(S.l2.p2===d2.out?'✓ Your prediction matches your data.':'✗ Your prediction does not match your data.'):'Record tubes 4 (green banana) and 5 (ripe banana) correctly in table A first, then press “Check my tables” — this comparison uses those two rows.')+'</div></div>';
- EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r&&!(x.ban&&!(d2&&d2.out==='b'))&&!(x.inv&&!S.l2.warmed))n++;
-  var banLock=x.ban&&!(d2&&d2.out==='b'),lock=(x.inv&&!S.l2.warmed)||banLock;
-  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.enr?'<span class="enr">Enrichment – not assessed</span> ':'')+(x.ban&&d2?'Your table: green banana (tube 4) — '+lc(d2.rb)+'; ripe banana (tube 5) — '+lc(d2.yb)+'. '+x.q.replace('Look at tubes 4 and 5 in your table. ',''):x.q)+'</p>';
-  if(banLock)h+='<p class="locked">'+(d2?'Your tubes 4 and 5 do not show the ripe banana lighter. Look at both tubes again against the chart, correct table A and press “Check my tables”.':'Record tubes 4 (green banana) and 5 (ripe banana) correctly in table A first, then press “Check my tables”. This question uses those two rows.')+'</p>';
-  else if(x.inv&&!S.l2.warmed)h+='<p class="locked">Try it on the bench first: in Step 1 select a blue-black tube (your positive control), press “Investigate: warm in 70 °C water”, watch, then cool it and come back.</p>';
+ EX.forEach(function(x,i){var a=S.l2[x.k],lock='';
+  if(x.enr&&i===4)h+='<h3 style="margin-top:18px">Extra questions on khoya X <span class="enr">Enrichment – not assessed</span></h3>';
+  if(x.lock)lock=x.lock();
+  else if(x.enr&&g2<3)lock='Opens after 3 correct repeats of khoya X in table C (Step 2, enrichment). You have '+g2+' so far.';
+  else if(x.ban&&!(d2&&d2.out==='b'))lock=d2?'Your tubes 4 and 5 do not show the ripe banana lighter. Look at both tubes again against the chart, correct table A and press “Check my tables”.':'Record tubes 4 (green banana) and 5 (ripe banana) correctly in table A first, then press “Check my tables”. This question uses those two rows.';
+  else if(x.inv&&!S.l2.warmed)lock='Try it on the bench first: in Step 1 select a blue-black tube (your positive control), press “Investigate: warm in 70 °C water”, watch, then cool it and come back.';
+  var r=lock?null:exRight(x),ans=lock?null:val(x.ans);if(r&&!x.enr)n++;
+  var qt=lock&&typeof x.q==='function'?'Your paneer sample (tube 8): what does its result tell you about this market sample?':val(x.q);
+  h+='<div class="qq"><p><b>'+(x.enr?'E'+(i-3):'Q'+(i+1))+'.</b> '+(x.ban&&d2?'Your table: green banana (tube 4) — '+lc(d2.rb)+'; ripe banana (tube 5) — '+lc(d2.yb)+'. '+qt.replace('Look at tubes 4 and 5 in your table. ',''):qt)+'</p>';
+  if(lock)h+='<p class="locked">'+lock+'</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="g" aria-label="Grams of starch per kilogram" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
-  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
-  if(a&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+x.why+(x.num?' With your mean of '+uncert().m.toFixed(1)+' % that is about '+(10*uncert().m).toFixed(0)+' g of starch per kg.':'')+'</p>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!lock)h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+val(x.why)+(x.num?' With your mean of '+uncert().m.toFixed(1)+' % that is about '+(10*uncert().m).toFixed(0)+' g of starch per kg.':'')+'</p>';
   h+='</div>'});
  body.innerHTML=h;$('exPill').textContent=n+' / 4';
  var go=$('exNumGo');if(go)go.onclick=function(){S.l2.e1=$('exNum').value.trim();save();renderExplain()}}
@@ -1036,6 +1063,7 @@ $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'
 function recConc(){var d1=p1Data(),d2=p2Data(),c=[],B='____________________________________________';
  c.push(d1?'Potato (tube 3) gave '+lc(d1.po)+' and glucose (tube 6) gave '+lc(d1.gl)+(d1.out==='b'?', so iodine turns blue-black with starch but not with a sugar such as glucose':'')+'.':'Potato and glucose: '+B);
  c.push(d2?'The green banana (tube 4) gave '+lc(d2.rb)+' and the ripe banana (tube 5) gave '+lc(d2.yb)+(d2.out==='b'?', so the ripe banana has less starch, because its starch changes to sugar on ripening':'')+'.':'Green and ripe banana: '+B);
+ var pr=okRow(7);c.push(pr?'The market paneer (tube 8) gave '+lc(pr)+(pos(pr)?', so starch had been added to it':', so no starch had been added to it')+'.':'Paneer (tube 8): '+B);
  c.push(S.l2.warmed?'When I warmed a blue-black tube in hot water the colour faded'+(S.l2.recool?', and it returned when I cooled the tube.':'. Cooling it again: '+B):'Warming a blue-black tube: '+B);
  return '<p>My observations: '+c.join(' ')+'</p><p>My conclusion: '+B+'</p>'}
 function buildRecord(){
