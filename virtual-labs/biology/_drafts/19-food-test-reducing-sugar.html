@@ -55,7 +55,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 #bench .drp{cursor:grab;touch-action:none}#bench .drp.drag{cursor:grabbing}
 #bench .mv{transition:transform .35s ease}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media(max-width:700px){#bench{min-width:1000px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap a tube to select it';position:absolute;right:8px;top:8px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.78);padding:3px 8px;border-radius:99px;pointer-events:none}}
+@media(max-width:700px){#bench{min-width:1000px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap a tube to select it';display:block;text-align:center;font-size:12px;color:#e8cc6a;background:#0b1320;border-top:1px solid #1f2d42;padding:6px 8px;pointer-events:none}}
 .hint{position:absolute;left:12px;top:10px;font-size:.76rem;color:#a9bad0;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
 .row2{display:grid;grid-template-columns:330px 1fr;gap:12px;margin-top:12px}
 @media(max-width:820px){.row2{grid-template-columns:1fr}}
@@ -407,11 +407,11 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <p class="eq">R–CHO + 2Cu²⁺ + 5OH⁻ &nbsp;—(heat)→&nbsp; R–COO⁻ + Cu₂O↓ + 3H₂O</p>
     <p>A little Cu₂O in the remaining blue looks <b>green</b>; more gives <b>yellow</b>, then <b>orange</b>, and a large amount, with the blue used up, gives a <b>brick-red</b> precipitate. In this lab the semi-quantitative form of the test is used (5 mL of reagent + 8 drops of sample, boiled for 5 min), for which the colours mean roughly:</p>
     <table class="chart"><tr><th>Colour</th><th>Inference</th><th>Reducing sugar (approx.)</th></tr>
-     <tr><td><span class="sq" style="background:#377dd2"></span>Blue (no change)</td><td>absent</td><td>below 0.1%</td></tr>
-     <tr><td><span class="sq" style="background:#78ae64"></span>Green</td><td>trace</td><td>0.1–0.5%</td></tr>
-     <tr><td><span class="sq" style="background:#cdbe46"></span>Yellow</td><td>small amount</td><td>0.5–1%</td></tr>
-     <tr><td><span class="sq" style="background:#df9234"></span>Orange</td><td>moderate amount</td><td>1–2%</td></tr>
-     <tr><td><span class="sq" style="background:#a63a23"></span>Brick red</td><td>large amount</td><td>2% or more</td></tr></table>
+     <tr><td><span class="sq" style="background:#377dd2"></span>Blue (no change)</td><td>absent</td><td>below 0.2%</td></tr>
+     <tr><td><span class="sq" style="background:#78ae64"></span>Green</td><td>trace</td><td>0.2–0.7%</td></tr>
+     <tr><td><span class="sq" style="background:#cdbe46"></span>Yellow</td><td>small amount</td><td>0.7–1.1%</td></tr>
+     <tr><td><span class="sq" style="background:#df9234"></span>Orange</td><td>moderate amount</td><td>1.1–1.7%</td></tr>
+     <tr><td><span class="sq" style="background:#a63a23"></span>Brick red</td><td>large amount</td><td>1.7% or more</td></tr></table>
     <p><b>Sucrose</b> is a non-reducing sugar: its glycosidic bond joins C-1 of glucose to C-2 of fructose, so neither reducing group is free. Boiling with dilute acid hydrolyses it into glucose and fructose, which then give the test. <b>Starch</b> has only one reducing end in thousands of glucose units, so it gives no visible result. To estimate the sugar in honey X:</p>
     <p class="eq">C₁V₁ = C₂V₂ &nbsp;&nbsp;·&nbsp;&nbsp; reducing sugar (g per 100 g) = C × 50.0 / m</p>
     <p>Here C is the concentration matched (% w/v, g per 100 mL) and m the mass of honey made up to 50.0 mL.</p>
@@ -493,7 +493,8 @@ function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)
 /* ───────── chemistry model ─────────
    Fraction of the copper reduced to Cu₂O after full heating: xf = 1 − exp(−(c_eff/C0)^PW), where c_eff is the reducing sugar
    (as glucose, % w/v) in the sample, scaled by drops/8 (5 mL of reagent fixed). C0 and PW are set so that, for 8 drops in 5 mL,
-   0.5% → green, 1% → yellow, 1.5% → orange, 2% → brick red, as on the standard semi-quantitative chart.
+   0.5% → green, 1% → yellow, 1.5% → orange, 2% → brick red. The colour bands BND are the x reached at the chart edges
+   0.2 / 0.7 / 1.1 / 1.7%, so the bench and the Theory chart always agree.
    Heating: extent e rises as de/dt = (1 − e)·k(T), k = 2^((T−100)/10)/TAU (rate doubles every 10 °C; negligible below 45 °C).
    At 100 °C, 5 min gives e = 0.986. Colour shown x = xf·e. Sucrose and starch reduce nothing; acid hydrolysis (Investigate)
    turns sucrose into glucose + fructose (×360/342, 95% in the time) and a little starch into glucose (×180/162, 25%). */
@@ -519,7 +520,8 @@ var FD={
 var OTHERS=['onion','banana','apple','raisin','carrot','rice','coco','cane'];
 var COLS={bl:'Blue (no change)',gr:'Green',ye:'Yellow',or:'Orange',br:'Brick red'},CK=['bl','gr','ye','or','br'];
 var INFS={n:'Reducing sugar absent',t:'Present (trace)',s:'Present (small amount)',m:'Present (moderate amount)',l:'Present (large amount)'},IK=['n','t','s','m','l'];
-var BND=[0.05,0.30,0.55,0.80];
+var BCH=[0.2,0.7,1.1,1.7];   // chart edges (% reducing sugar, 8 drops in 5 mL, 5 min) — the same numbers as the Theory chart
+var BND=BCH.map(function(c){return xf(c,8)*E5});
 function cat(x){for(var i=0;i<4;i++)if(x<BND[i])return i;return 4}
 function nearB(x){return BND.some(function(b){return Math.abs(x-b)<0.035})}
 var STDV=[0,1.5,3,4.5,6,7.5,9];                 // mL of 2.0% glucose stock, made up to 10.0 mL
@@ -575,10 +577,10 @@ function mkTube(parent,id){
  el('path',{d:tubePath(26,140),fill:'url(#glassT)',stroke:'#cfe8f7','stroke-width':1.6},inner);
  el('path',{d:'M-7 8 V118',stroke:'#fff',opacity:.45,'stroke-width':2.2,fill:'none'},inner);
  var hl=el('rect',{x:-21,y:-14,width:42,height:170,rx:10,fill:'none',stroke:'#e8cc6a','stroke-width':2,'stroke-dasharray':'5 4',opacity:0},g);
- var hlab=el('text',{x:0,y:-22,'text-anchor':'middle','font-family':'Inter','font-size':14,'font-weight':700,fill:'#e8cc6a',opacity:0},g);
+ var hlab=el('text',{x:0,y:-22,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':700,fill:'#e8cc6a',opacity:0},g);
  return {g:g,inner:inner,liq:liq,men:men,sed:sed,s1:s1,s2:s2,hl:hl,hlab:hlab}}
 function lbl(x,y,t,c,fs){var e=el('text',{x:x,y:y,'text-anchor':'middle','font-family':'Inter','font-size':fs||15,'font-weight':700,fill:c||'#e8cc6a'},bench);e.textContent=t;return e}
-function benBottle(x,ly){var g=el('g',{},bench);g.innerHTML='<rect x="'+(x-26)+'" y="206" width="52" height="92" rx="9" fill="url(#benG)" stroke="#123e6a" stroke-width="1.5"/><rect x="'+(x-13)+'" y="190" width="26" height="18" rx="3" fill="#2f2f34"/><rect x="'+(x-23)+'" y="232" width="46" height="40" rx="2" fill="#f2ead3"/><text x="'+x+'" y="249" text-anchor="middle" font-family="Inter" font-size="12" font-weight="800" fill="#1a2a3a" textLength="40" lengthAdjust="spacingAndGlyphs">Benedict’s</text><text x="'+x+'" y="264" text-anchor="middle" font-family="Inter" font-size="12" font-weight="700" fill="#1a2a3a" textLength="40" lengthAdjust="spacingAndGlyphs">reagent</text>';lbl(x,ly||322,'Benedict’s')}
+function benBottle(x,ly){var g=el('g',{},bench);g.innerHTML='<rect x="'+(x-26)+'" y="206" width="52" height="92" rx="9" fill="url(#benG)" stroke="#123e6a" stroke-width="1.5"/><rect x="'+(x-13)+'" y="190" width="26" height="18" rx="3" fill="#2f2f34"/><rect x="'+(x-23)+'" y="232" width="46" height="40" rx="2" fill="#f2ead3"/><rect x="'+(x-17)+'" y="239" width="34" height="7" rx="1" fill="#1d5c9c"/><path d="M'+(x-17)+' 253 h34 M'+(x-17)+' 259 h26 M'+(x-17)+' 265 h30" stroke="#8a8473" stroke-width="2"/>';lbl(x,ly||322,'Benedict’s')}
 function bathBack(){
  var g=el('g',{},bench);
  g.innerHTML='<path d="M942 252 L930 298 M1218 252 L1230 298 M1000 252 L994 298" stroke="#7c8590" stroke-width="6" stroke-linecap="round"/>'+
@@ -596,13 +598,13 @@ function bathFront(){
  el('rect',{x:941,y:52,width:9,height:186,rx:4,fill:'#e9f3fb',opacity:.85},bench);
  B.merc=el('rect',{x:943.5,y:200,width:4,height:38,fill:'#d0342c'},bench);
  el('circle',{cx:945.5,cy:240,r:6.5,fill:'#d0342c'},bench);
- for(var T=0;T<=110;T+=10){var y=232-T*1.6;el('path',{d:'M950 '+y+' h'+(T%50===0?9:5),stroke:'#e6edf3','stroke-width':1.2},bench);if(T===50||T===100){var tx=el('text',{x:962,y:y+5,'font-family':'Inter','font-size':13,'font-weight':700,fill:'#e6edf3'},bench);tx.textContent=T}}
- el('text',{x:960,y:46,'font-family':'Inter','font-size':13,'font-weight':700,fill:'#c9d6e6'},bench).textContent='°C';
+ for(var T=0;T<=110;T+=10){var y=232-T*1.6;el('path',{d:'M950 '+y+' h'+(T%50===0?9:5),stroke:'#e6edf3','stroke-width':1.2},bench);if(T===50||T===100){var tx=el('text',{x:962,y:y+5,'font-family':'Inter','font-size':15,'font-weight':700,fill:'#e6edf3'},bench);tx.textContent=T}}
+ el('text',{x:958,y:44,'font-family':'Inter','font-size':15,'font-weight':700,fill:'#c9d6e6'},bench).textContent='°C';
  // lab timer
  el('rect',{x:1040,y:16,width:170,height:66,rx:10,fill:'#1a1f27',stroke:'#3a4452','stroke-width':2},bench);
- B.tlab=el('text',{x:1125,y:34,'text-anchor':'middle','font-family':'Inter','font-size':13,'font-weight':700,fill:'#a9bad0'},bench);
+ B.tlab=el('text',{x:1125,y:36,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':700,fill:'#a9bad0'},bench);
  B.tdisp=el('text',{x:1125,y:72,'text-anchor':'middle','font-family':'JetBrains Mono, monospace','font-size':34,'font-weight':700,fill:'#7fe0b8'},bench);
- lbl(1080,322,'water bath');lbl(1080,342,'lab clock ×20','#a9bad0',13)}
+ lbl(1080,322,'water bath');lbl(1080,343,'lab clock ×20','#a9bad0',15)}
 function buildBench(){
  bench.innerHTML='';B={};
  B.defs=el('defs',{},bench);
@@ -657,8 +659,8 @@ function buildFoods(){
  for(var i=0;i<8;i++){B.T[i]=mkTube(bench,i)}
  el('rect',{x:360,y:270,width:556,height:24,rx:3,fill:'url(#rackW)'},bench);
  for(i=0;i<8;i++){var x=rackX(i);el('rect',{x:x-13,y:274,width:26,height:17,rx:2,fill:'#f4efe0'},bench);var t=el('text',{x:x,y:288,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':800,fill:'#2b2b2b'},bench);t.textContent=i+1;
-  var sh=FD[S.set[i]].sh.split(' '),lb=el('text',{x:x,y:322,'text-anchor':'middle','font-family':'Inter','font-size':13,'font-weight':600,fill:'#c9d6e6'},bench);lb.textContent=sh[0];
-  if(sh[1]){var l2=el('text',{x:x,y:338,'text-anchor':'middle','font-family':'Inter','font-size':13,'font-weight':600,fill:'#c9d6e6'},bench);l2.textContent=sh.slice(1).join(' ')}}
+  var sh=FD[S.set[i]].sh.split(' '),lb=el('text',{x:x,y:322,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':600,fill:'#c9d6e6'},bench);lb.textContent=sh[0];
+  if(sh[1]){var l2=el('text',{x:x,y:340,'text-anchor':'middle','font-family':'Inter','font-size':15,'font-weight':600,fill:'#c9d6e6'},bench);l2.textContent=sh.slice(1).join(' ')}}
 }
 function buildHoney(){
  // honey jar X
@@ -902,27 +904,27 @@ function drawZoom(){var h='';
   setStops('zs1','zs2',t.ben?tubeCols(x,FD[S.set[i]].turb,cloudy(i)):['#fff','#fff']);
   var L=t.ben?170+Math.min(16,t.d)*1.2:0;
   h+=bigTube(110,40,62,226,'zg',L,'',sedOp(x,t.inB),darker(Math.min(1,x+0.1)));
-  if(!t.ben)h+='<text x="110" y="160" text-anchor="middle" font-family="Inter" font-size="15" fill="#555">empty</text>';
-  h+='<text x="262" y="30" text-anchor="middle" font-family="Inter" font-size="14" font-weight="800" fill="#2b2b2b">Colour chart</text>';
-  SW.forEach(function(s,k){var y=42+k*51;h+='<rect x="192" y="'+y+'" width="40" height="42" rx="6" fill="'+col(s[0])+'" stroke="#888"/><text x="240" y="'+(y+(s[2]?17:26))+'" font-family="Inter" font-size="14" font-weight="600" fill="#2b2b2b">'+s[1]+'</text>'+(s[2]?'<text x="240" y="'+(y+34)+'" font-family="Inter" font-size="14" font-weight="600" fill="#2b2b2b">'+s[2]+'</text>':'')});
+  if(!t.ben)h+='<text x="110" y="160" text-anchor="middle" font-family="Inter" font-size="16" fill="#555">empty</text>';
+  h+='<text x="262" y="30" text-anchor="middle" font-family="Inter" font-size="16" font-weight="800" fill="#2b2b2b">Colour chart</text>';
+  SW.forEach(function(s,k){var y=42+k*51;h+='<rect x="192" y="'+y+'" width="40" height="42" rx="6" fill="'+col(s[0])+'" stroke="#888"/><text x="240" y="'+(y+(s[2]?17:26))+'" font-family="Inter" font-size="16" font-weight="600" fill="#2b2b2b">'+s[1]+'</text>'+(s[2]?'<text x="240" y="'+(y+34)+'" font-family="Inter" font-size="16" font-weight="600" fill="#2b2b2b">'+s[2]+'</text>':'')});
   var parts=[];if(t.ben)parts.push('5 mL Benedict’s');if(t.d)parts.push(t.d+' drop'+(t.d>1?'s':'')+' of extract');var inTube=parts.length?' In the tube: '+parts.join(' + ')+'.':'';
   $('zcap').textContent=(!t.ben?'This tube is empty.':t.d===0?'Benedict’s reagent alone: a clear blue.':t.inB?'In the bath at '+Math.round(S.bath.T)+' °C — the colour is developing.':t.t===0?'Not heated yet. Benedict’s reagent reacts only on heating, so it is still blue.':'Out of the bath. Compare the settled colour with the chart.'+(S.helper?' Helper: '+COLS[CK[cat(x)]].toLowerCase()+', heated '+fmt(t.t)+'.':''))+inTube;
  }else{var k=S.k,e=k.ext[k.rep];
   if(!e){$('zTag').textContent='Repeat '+(k.rep+1);$('zHead').textContent='Balance display (magnified)';
    h+='<rect x="20" y="60" width="300" height="150" rx="14" fill="#d9dee5" stroke="#8a939f" stroke-width="2"/><rect x="40" y="82" width="260" height="84" rx="6" fill="#142018"/>';
    h+='<text x="250" y="144" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="52" font-weight="700" fill="#8ef0b0">'+dispTxt()+'</text><text x="260" y="144" font-family="Inter" font-size="22" font-weight="700" fill="#8ef0b0">g</text>';
-   h+='<text x="170" y="192" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#333">d = 0.01 g · max 220 g</text>';
-   h+='<text x="170" y="246" text-anchor="middle" font-family="Inter" font-size="14" fill="#444">'+(k.m>0?'honey in the weighing boat':'empty weighing boat on the pan')+'</text>';
+   h+='<text x="170" y="192" text-anchor="middle" font-family="Inter" font-size="16" font-weight="700" fill="#333">d = 0.01 g · max 220 g</text>';
+   h+='<text x="170" y="246" text-anchor="middle" font-family="Inter" font-size="16" fill="#444">'+(k.m>0?'honey in the weighing boat':'empty weighing boat on the pan')+'</text>';
    $('zcap').textContent=k.dj>0?'The reading is still settling — wait a moment before you read it.':'Least count 0.01 g. Read the mass of honey when the display is steady.'+(S.helper?' Helper: honey = '+k.m.toFixed(2)+' g.':'');
   }else{var X=k.X,xs=k.xs,li=Math.floor(xs),ri=Math.ceil(xs);$('zTag').textContent='Comparator';$('zHead').textContent='Against a white tile';
    if(li===ri){li=xs-1;ri=xs+1}
    var Ls=li>=0?stdX(li):null,R=ri<=6?stdX(ri):null;
    if(Ls!=null)setStops('zl1','zl2',tubeCols(Ls));if(R!=null)setStops('zr1','zr2',tubeCols(R));
    var xx=X?xX():0;if(X)setStops('zs1','zs2',tubeCols(xx));
-   h+=Ls!=null?bigTube(70,50,54,220,'zL',176,'S'+li,sedOp(Ls,false),darker(Math.min(1,Ls+0.1))):'<text x="70" y="160" text-anchor="middle" font-family="Inter" font-size="15" fill="#555">—</text>';
+   h+=Ls!=null?bigTube(70,50,54,220,'zL',176,'S'+li,sedOp(Ls,false),darker(Math.min(1,Ls+0.1))):'<text x="70" y="160" text-anchor="middle" font-family="Inter" font-size="16" fill="#555">—</text>';
    h+=bigTube(170,50,54,220,'zg',X?170:0,'X',X?sedOp(xx,X.inB):0,darker(Math.min(1,xx+0.1)));
-   h+=R!=null?bigTube(270,50,54,220,'zR',176,'S'+ri,sedOp(R,false),darker(Math.min(1,R+0.1))):'<text x="270" y="160" text-anchor="middle" font-family="Inter" font-size="15" fill="#555">—</text>';
-   if(X&&X.t===0)h+='<text x="170" y="292" text-anchor="middle" font-family="Inter" font-size="14" fill="#444">not heated yet</text>';
+   h+=R!=null?bigTube(270,50,54,220,'zR',176,'S'+ri,sedOp(R,false),darker(Math.min(1,R+0.1))):'<text x="270" y="160" text-anchor="middle" font-family="Inter" font-size="16" fill="#555">—</text>';
+   if(X&&X.t===0)h+='<text x="170" y="292" text-anchor="middle" font-family="Inter" font-size="16" fill="#444">not heated yet</text>';
    $('zcap').textContent=!X?'Fill tube X to compare it with the standards.':X.inB?'X is in the bath. Take it out at 5:00 to compare.':X.t===0?'X has not been heated yet.':'Is X darker, lighter or the same as each neighbour? Move it until it sits between the right pair.';}}
  $('zc').innerHTML=h}
 
@@ -1020,7 +1022,7 @@ function drawGraphs(){
  var rs=S.rows1.filter(function(r){return r.inf&&r.col});
  if(!rs.length)empty(g1,'Fill in table A to see the survey');
  else{var x=g1.x,L=Math.min(130,g1.w*.34),R=20,T=14,Bm=40,W=g1.w-L-R,H=g1.h-T-Bm,n=rs.length,bh=Math.min(30,H/n*.7);x.clearRect(0,0,g1.w,g1.h);
-  x.font='12px Inter, sans-serif';for(var v=0;v<=4;v++){var px=L+v/4*W;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText((g1.w<480?['0','1','2','3','4']:['0 absent','1 trace','2 small','3 moderate','4 large'])[v],Math.min(px,g1.w-36),T+H+16)}
+  x.font='12px Inter, sans-serif';for(var v=0;v<=4;v++){var px=L+v/4*W;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';var tl=(g1.w<480?['0','1','2','3','4']:['0 absent','1 trace','2 small','3 moderate','4 large'])[v];x.fillText(tl,Math.min(px,g1.w-x.measureText(tl).width/2-2),T+H+16)}
   x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.fillText(g1.w<480?'Test strength (0 absent → 4 large)':'Strength of Benedict’s test (your inference)',g1.w<480?g1.w/2:L+W/2,g1.h-6);
   rs.forEach(function(r,k){var y=T+(k+.5)*H/n,gv=IK.indexOf(r.inf);x.fillStyle=col(SWC[r.col]);x.strokeStyle='#555';x.lineWidth=1;
    var w=Math.max(4,gv/4*W);x.fillRect(L,y-bh/2,w,bh);x.strokeRect(L,y-bh/2,w,bh);
@@ -1070,15 +1072,15 @@ $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2'
 var PT={p1:{a:'both glucose and table sugar',b:'glucose only',c:'table sugar only'},p2:{a:'turn brick red',b:'stay blue',c:'turn blue-black'}};
 function syrupPct(m){return Math.max(0,(1-m/PURE)*100)}
 var EX=[
- {k:'e1',num:true,q:'Use your own mean for honey X. The beekeeper\'s pure honey has 72 g of reducing sugar per 100 g, and cane-sugar syrup (sucrose) has none. If X is that honey mixed with syrup, what percentage of X is syrup?',
-  why:'Sucrose gives no colour with Benedict’s reagent, so adding syrup lowers the reducing sugar in proportion. Fraction of pure honey = your mean ÷ 72, so syrup (%) = (1 − mean ÷ 72) × 100.'},
+ {k:'e1',num:true,q:'Use your own mean for honey X. The beekeeper\'s pure honey has 72 g of reducing sugar per 100 g, and cane-sugar syrup (sucrose) has none. If X is that honey mixed with syrup, what percentage of X is syrup? (If your mean is 72 or more, X shows no syrup: answer 0.)',
+  why:'Sucrose gives no colour with Benedict’s reagent, so adding syrup lowers the reducing sugar in proportion. Fraction of pure honey = your mean ÷ 72, so syrup (%) = (1 − mean ÷ 72) × 100. A mean of 72 or more means no syrup was found, so the answer is 0.'},
  {k:'e2',q:'Your result for honey X has an uncertainty of about ± 8 g per 100 g. The main reason is…',o:{a:'the balance reads only to 0.01 g',b:'the colour of X is matched by eye between standards 0.30% apart, and this half-step is multiplied by the dilution factor of about 50',c:'honey loses sugar when it is boiled',d:'Benedict’s reagent reacts only with glucose'},ans:'b',
   why:'A colour can be matched by eye only to about half a step (0.15% w/v), and multiplying by D ≈ 50 makes that about 7.5 g per 100 g. The balance error is only about 0.01 g in 1 g, about 1%. Closer standards, or a colorimeter, would do better.'},
  {k:'e3',q:'Look at tubes 1 and 5 in your table. Both solutions had 2% sugar, yet table sugar stayed blue. Why?',o:{a:'the table-sugar solution was too dilute',b:'in sucrose the reducing groups of glucose and fructose are joined in the glycosidic bond, so no free aldehyde or ketone group is left to reduce Cu²⁺',c:'sucrose is not a carbohydrate',d:'sucrose reacts only above 100 °C'},ans:'b',
   why:'Sucrose is a non-reducing sugar. Its glycosidic bond links C-1 of glucose with C-2 of fructose, the very carbons that would carry the free aldehyde and ketone groups. With no reducing group free, Cu²⁺ stays blue — even at the same 2% as glucose, which gave brick red.'},
  {k:'e4',inv:true,q:'Investigate: you boiled the table-sugar solution with dilute HCl, neutralised it and then did Benedict’s test. What happened, and why?',o:{a:'it stayed blue: acid destroys sugars',b:'it turned brick red, because the acid hydrolysed sucrose into glucose and fructose, which are reducing sugars',c:'it turned red because HCl itself reduces copper',d:'it turned blue-black, like starch with iodine'},ans:'b',
   why:'Boiling with dilute acid breaks the glycosidic bond: sucrose + water → glucose + fructose. Both products have free reducing groups, so they reduce Cu²⁺ to brick-red Cu₂O. The acid must be neutralised first because Benedict’s test works only in alkaline solution.'}];
-function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var u=uncert();if(!u)return null;return Math.abs(parseFloat(a)-syrupPct(u.m))<=2}return a===x.ans}
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var u=uncert();if(!u)return null;var v=parseFloat(a);return Math.abs(v-syrupPct(u.m))<=2||Math.abs(v-(1-u.m/PURE)*100)<=2}return a===x.ans}
 function findRow(i){return S.rows1.filter(function(r){return r.i===i&&!r.t.inv})[0]}
 function renderExplain(){var body=$('exBody');if(!body)return;var g1=good1().length,g2=good2().length,h='',n=0;
  if(g1<6||g2<3){body.innerHTML='<p class="locked">🔒 This opens after at least 6 correct tubes in table A and 3 correct repeats in table C. Press “Check my tables”. You have '+g1+' tubes and '+g2+' repeats so far.</p>';$('exPill').textContent='0 / 4';return}
