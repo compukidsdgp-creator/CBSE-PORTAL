@@ -693,8 +693,8 @@ $('aBoil').onclick=function(){cur().inv=false;if(!solid(S.sel)&&cur().f){say('Th
  S.bathT=96;if(moveTo('bath'))say('Tube '+(S.sel+1)+' is in the boiling water bath. Leave it about a minute (here, a few seconds) so the starch grains burst.','ok')};
 $('aCool').onclick=function(){if(moveTo('cold'))say('Tube '+(S.sel+1)+' is cooling in cold water. Watch the thermometer in the close view.','ok')};
 $('aRack').onclick=function(){if(moveTo('rack'))say('Tube '+(S.sel+1)+' is back in the rack.','ok')};
-$('aWarm').onclick=function(){var t=cur();if(!t.f||t.d<1){say('Investigate needs a tube that already has iodine in it — try your blue-black positive control.','bad');return}
- if(t.bs<=0.35||t.T>40){say('Investigate needs a cool tube that has already turned blue-black — try your positive control after its colour has settled.','bad');return}
+$('aWarm').onclick=function(){var t=cur();if(!t.f||t.d<1){say('Investigate needs a tube that already has iodine in it and has turned dark blue or blue-black — try your positive control.','bad');return}
+ if(t.bs<=0.35||t.T>40){say('Investigate needs a cool tube (below 40 °C) that has already turned dark blue or blue-black — for example your positive control, or any tube that read dark blue, after its colour has settled.','bad');return}
  t.inv=true;t.hw=0;S.bathT=70;if(moveTo('bath'))say('Investigate: tube '+(S.sel+1)+' is in water at 70 °C. Watch its colour as it warms, then cool it in cold water and watch again.','ok')};
 $('aRinse').onclick=function(){var t=cur();Object.assign(t,freshTube());save();render();say('Tube '+(S.sel+1)+' is rinsed and empty.','ok')};
 $('aShake').onclick=function(){shake()};
@@ -751,7 +751,7 @@ setInterval(function(){var now=performance.now(),dt=Math.min(0.3,(now-last)/1000
  var X=S.k.X;if(X&&X.d>0){var xt=xTarget(),k2=1-Math.exp(-dt/1.8);X.bs+=(xt.b-X.bs)*k2;X.as+=(xt.a-X.as)*k2}
  if(dropQ){dropQ.t+=dt;var yy=dropQ.y+(dropQ.yy-dropQ.y)*Math.min(1,Math.pow(dropQ.t/0.35,2));B.drop.setAttribute('cy',yy);B.drop.setAttribute('opacity',1);
   if(dropQ.t>=0.35){B.drop.setAttribute('opacity',0);dropQ=null;
-   if(S.mode==='foods'){var t=cur();t.d++;say('Drops of iodine in tube '+(S.sel+1)+': '+t.d+'. Shake gently and let the colour settle.','ok')}else if(S.k.X){S.k.X.d++;say('Drops of iodine in tube X: '+S.k.X.d+'.','ok')}save()}}
+   if(S.mode==='foods'){var t=cur();t.d++;if(t.d>3)say('Drops of iodine in tube '+(S.sel+1)+': '+t.d+' — that is more than the 2–3 drops needed. Extra iodine darkens the liquid and can hide a weak blue.','bad');else say('Drops of iodine in tube '+(S.sel+1)+': '+t.d+'. Shake gently and let the colour settle.','ok')}else if(S.k.X){S.k.X.d++;say('Drops of iodine in tube X: '+S.k.X.d+'.','ok')}save()}}
  render()},100);
 
 /* ───────── rendering ───────── */
@@ -786,7 +786,7 @@ function renderTask(){var h;
  if(S.mode==='foods'){var t=cur(),i=S.sel,n=i+1,nm=FD[S.set[i]].n;var ctl=FD[S.set[i]].k==='c';$('aPrep').textContent=solid(i)?'① Grind with 10 mL water, pour 2 mL':ctl?'① Pour 2 mL into the tube':'① Mix 1 mL + 9 mL water, pour 2 mL';
   if(!t.f)h='<b>Tube '+n+' · '+nm+'.</b> '+(solid(i)?'Press ① to grind about 1 g with 10 mL of water and pour 2 mL of the extract into the tube.':ctl?'Press ① to pour 2 mL of the control solution into the tube.':'Press ① to mix 1 mL of the liquid with 9 mL of water and pour 2 mL of this diluted liquid into the tube.');
   else if(solid(i)&&!t.boiled&&t.loc!=='bath'&&t.d===0)h='<b>Tube '+n+'.</b> Boil the extract in the water bath (②) so that the starch grains burst and the starch spreads through the water.';
-  else if(t.loc==='bath'&&S.bathT<90)h='<b>Tube '+n+' is warming in water at '+S.bathT+' °C.</b> '+(cOf(i)>0.2?'Watch the colour fade, then cool it in cold water (③) and watch it return.':'This tube has no starch, so there is no blue colour to lose. Cool it (③) and try a blue-black tube, such as the positive control.');
+  else if(t.loc==='bath'&&S.bathT<90)h='<b>Tube '+n+' is warming in water at '+S.bathT+' °C.</b> '+(t.inv||cOf(i)>0?'Watch its blue colour fade as it warms, then cool it in cold water (③) and watch the colour return.':'This tube showed no blue colour, so there is nothing to fade. Cool it (③) and try a tube that turned dark blue or blue-black, such as the positive control.');
   else if(t.loc==='bath'&&solid(i)&&!t.boiled)h='<b>Tube '+n+' is in the boiling water bath ('+S.bathT+' °C).</b> Leave it until the extract has boiled for a while; the message will tell you when.';
   else if(t.T>40&&t.d===0)h='<b>Tube '+n+' is hot ('+Math.round(t.T)+' °C).</b> Cool it in cold water (③) before you add iodine.';
   else if(t.d===0)h='<b>Tube '+n+' is ready.</b> Add 2–3 drops of iodine solution, one at a time, then shake gently.';
@@ -880,7 +880,7 @@ function infOK(r){return lvlOK(IK.indexOf(r.inf),r.t)}
 function rowIssues1(r){var m=[],t=r.t,ci=CK.indexOf(r.col),ii=IK.indexOf(r.inf);
  if(t.T>45)m.push('the tube was still warm ('+t.T+' °C). The blue starch–iodine colour weakens as the tube warms and is gone above about 50 °C, so a warm tube can look paler or even negative. Cool it to room temperature and test again');
  if(!t.boiled)m.push(t.sp?'the extract was not boiled, so the starch grains stayed whole and settled as specks. Boil, cool and test again':'the extract was not boiled, so the procedure was not followed. Starch locked inside unburst grains reacts only partly, so this colour — even a negative result — cannot be trusted. Boil, cool and test again');
- if(t.d>4)m.push(t.d+' drops is too many: the excess iodine turns the liquid dark brown and can hide a weak blue. Use 2–3 drops');
+ if(t.d>3)m.push(t.d+' drops is more than the 2–3 drops needed: the extra iodine darkens the liquid towards brown and can hide a weak blue. Rinse and test again with only 2–3 drops');
  if(t.d<2)m.push('one drop may be too little iodine to show a faint result. Use 2–3 drops');
  if(t.dev>0.05)m.push('the colour was still spreading when you recorded. Shake gently and wait before you read it');
  if(ci<0)m.push('choose the colour you observed');
