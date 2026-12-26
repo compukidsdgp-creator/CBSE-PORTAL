@@ -305,7 +305,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     </div>
     <div id="recBox" class="rough" hidden>
      <button class="btn gold" id="recBtn" type="button">＋ Record this trial</button>
-     <span class="note" style="color:#93a6bf">Then type the stopwatch reading into the table below.</span>
+     <span class="note" style="color:#93a6bf" id="recNote">Then type the stopwatch reading into the table below.</span>
     </div>
     <div class="msg" id="msg" aria-live="polite"></div>
     <ul class="prac" id="pracList" aria-live="polite"></ul>
@@ -315,7 +315,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 
  <section class="card" style="margin-top:22px">
   <h2>Observation table <span class="pill" id="nObs">0 / 4</span></h2>
-  <p class="lead">Least count of the stopwatch = 0.01 s. Distances are read from the start line on the centimetre scale fixed along the track (least count 1 cm); the flag is always set exactly on a whole-centimetre mark. Type each stopwatch reading in seconds, exactly as the display shows it.</p>
+  <p class="lead">Least count of the stopwatch = 0.01 s. Distances are read from the start line on the centimetre scale fixed along the track (least count 1 cm); the flag is always set exactly on a whole-centimetre mark. Type each stopwatch reading in seconds, for example <b>1.60</b> for a display of 0:01.60 (typing 0:01.60 is also accepted).</p>
   <div class="tbl"><table class="obs">
    <thead><tr><th>S. No.</th><th>Distance s<br>(cm)</th><th>Time t₁<br>(s)</th><th>Time t₂<br>(s)</th><th>Time t₃<br>(s)</th><th>Mean time t<br>(s)</th><th>Speed v = s/t<br>(cm/s)</th><th></th></tr></thead>
    <tbody id="tb"><tr><td colspan="8" class="note" style="padding:16px">No trials yet. Go to Step 2, time a run and press “Record this trial”.</td></tr></tbody>
@@ -373,7 +373,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <h3>Theory</h3>
     <p>Speed is the distance travelled per unit time:</p>
     <p class="eq">v = s / t &nbsp;&nbsp;(SI unit m/s; 1 m/s = 3.6 km/h)</p>
-    <p>A body is in <b>uniform motion</b> when it covers equal distances in equal intervals of time, however small the intervals. Then s = v t, so the distance–time graph is a straight line through the origin and its <b>slope Δs/Δt is the speed</b>. The speed–time graph is a horizontal line, and the area under it (v × t) is the distance covered.</p>
+    <p>A body is in <b>uniform motion</b> when it covers equal distances in equal intervals of time, however small the intervals. Then s = v t, so the distance–time graph (your textbook calls it a <b>position–time graph</b>, because the distance is measured from a fixed start line) is a straight line through the origin and its <b>slope Δs/Δt is the speed</b>. The speed–time graph is a horizontal line, and the area under it (v × t) is the distance covered.</p>
     <p>In <b>non-uniform motion</b> the speed changes. A ball that starts from rest and rolls down a gentle slope speeds up at a steady rate a, so s = ½ a t². Its distance–time graph is a curve that gets steeper, and time grows as √s: four times the distance takes only twice the time.</p>
     <p>The car is released about 30 cm behind the start line so that it has reached its steady speed before the timing starts.</p>
    </div>
@@ -422,7 +422,8 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  <section class="card">
   <h2>Keep going</h2>
   <ul class="links">
-   <li><a href="../../../cbse-class-10-science-mock-tests.html">📄 Class 10 Science mock tests</a></li>
+   <li><a href="../../../virtual-labs/physics/index.html">🧪 All Physics virtual labs</a></li>
+   <li><a href="../../../virtual-labs/physics/26-newton-s-laws-of-motion.html">🧪 Next idea: Newton’s laws of motion</a></li>
    <li><a href="../../../virtual-labs/physics/28-free-fall.html">🧪 Next lab: free fall</a></li>
    <li><a href="../../../formula-board/">📐 Formula board</a></li>
   </ul>
@@ -455,7 +456,7 @@ function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
 var KEY='cbse-lab-sdt-l2';
 var S={v0:null,carNo:0,mode:'prac',d:80,inv:false,helper:false,rows:[],invTr:[],prac:[],revealed:false,
  l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}};
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.v0){S.v0=sv.v0;S.carNo=sv.carNo;S.rows=sv.rows||[];S.invTr=sv.invTr||[];S.revealed=!!sv.revealed;if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2]}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.v0){S.v0=sv.v0;S.carNo=sv.carNo;S.rows=sv.rows||[];S.invTr=(sv.invTr||[]).filter(function(o){return Math.abs(o.sw-o.gt)<=0.25});S.revealed=!!sv.revealed;if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2]}}catch(e){}
 if(!S.v0)newCar(true);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v0:S.v0,carNo:S.carNo,rows:S.rows,invTr:S.invTr,revealed:S.revealed,l2:S.l2}))}catch(e){}}
 function newCar(silent){S.v0=r1(rnd(18,32));S.carNo=Math.floor(rnd(101,999));S.rows=[];S.invTr=[];S.prac=[];S.revealed=false;
@@ -605,9 +606,10 @@ gFlag.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='Ar
 document.getElementById('helper').onchange=function(){S.helper=this.checked;renderTable()};
 document.getElementById('inv').onchange=function(){if(R&&!R.done){if(W.on){this.checked=S.inv;say('Stop the watch first.','bad');return}cancelAnimationFrame(raf);R.done=true}
  S.inv=this.checked;R=null;resetWatch(true);
- if(S.inv){if(S.mode!=='run')setMode('run');say('One end of the track is now 4.0 cm higher and a steel ball sits at rest with its front on the start line. Starting the watch releases it. Stop the watch as it crosses the flag, then record. Try at least two distances, for example 40 cm and 160 cm.','ok')}
+ setMode('run');
+ if(S.inv){say('One end of the track is now 4.0 cm higher and a steel ball sits at rest with its front on the start line. Starting the watch releases it. Stop the watch as it crosses the flag, then record. Try at least two distances, for example 40 cm and 160 cm.','ok')}
  else say('Back to the level track and the car.','');renderBench();renderInv()};
-document.getElementById('newCar').onclick=function(){if(S.rows.length&&!confirmInline(this))return;newCar(false);setMode('prac')};
+document.getElementById('newCar').onclick=function(){if(S.rows.length&&!confirmInline(this))return;newCar(false);setMode('prac');say('A new car is on the track. Its speed is unknown: practise timing first, then take your readings again.','ok')};
 function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New car';return true}
  btn.dataset.sure=1;btn.textContent='Tap again to clear readings';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New car'},3500);return false}
 var msgEl=document.getElementById('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
@@ -618,7 +620,9 @@ function setMode(m){if(R&&!R.done){cancelAnimationFrame(raf);R.done=true}
  document.getElementById('recBox').hidden=m!=='run';
  document.getElementById('task').innerHTML=m==='prac'
   ?'<b>Step 1.</b> Choose a flag, press <b>Release car</b>, then tap <b>Start / Stop</b> as the front of the car crosses the green start line and again as it crosses the red flag. A light gate times the same run exactly, so you can see your own reaction time. Practise until you are within 0.25 s.'
+  :S.inv?'<b>Investigate.</b> The ball sits at rest on the start line. Reset the watch, then tap <b>Start / Stop</b>: this releases the ball and starts timing together. Tap again as the front of the ball crosses the red flag, then press <b>Record this trial</b>. Try at least two distances, for example 40 cm and 160 cm.'
   :'<b>Step 2.</b> For each flag distance, take <b>three trials</b>: reset, release, start at the start line, stop at the flag, then <b>Record this trial</b> and type the stopwatch reading into the table. Use at least 4 distances (6 is better), from short to long.';
+ document.getElementById('recNote').textContent=S.inv?'Ball trials go straight into the Investigate table below; nothing to type.':'Then type the stopwatch reading into the table below.';
  say('');renderPrac();renderBench()}
 function updateButtons(){var running=!!(R&&!R.done);document.getElementById('release').hidden=S.inv;
  document.getElementById('modeTag').textContent=S.inv?'tilted track · ball':'level track · car'}
@@ -639,6 +643,7 @@ document.getElementById('recBtn').onclick=function(){
  if(R.stopTap==null){say('Stop the watch as the front crosses the flag.','bad');return}
  var gt=R.kind==='car'?gateTime(R):cross(R,R.d),rd=reading(W.acc);
  if(R.kind==='ball'){if(S.invTr.length>=10){say('Ten trials are plenty. Delete one to add another.','bad');return}
+  var eb=rd-gt;if(Math.abs(eb)>TOL_T){R.used=true;say('Not recorded: your reading of '+rd.toFixed(2)+' s is '+Math.abs(eb).toFixed(2)+' s too '+(eb<0?'short — you stopped the watch before the ball reached the '+R.d+' cm flag.':'long — you stopped the watch after the ball had passed the '+R.d+' cm flag.')+' (A light gate times the same run.) Reset the watch and roll the ball again.','bad');return}
   S.invTr.push({d:R.d,sw:rd,gt:r3(gt)});R.used=true;save();renderInv();drawGraphs();renderExplain();say('Ball trial recorded at '+R.d+' cm: '+rd.toFixed(2)+' s. Reset the watch for the next one.','ok');return}
  var row=S.rows.filter(function(r){return r.d===R.d})[0];
  if(row&&row.tr.length>=3){say('The '+R.d+' cm row already has three trials. Move the flag to another distance, or delete that row.','bad');return}
@@ -649,7 +654,12 @@ document.getElementById('recBtn').onclick=function(){
 
 /* ───────── table ───────── */
 var tb=document.getElementById('tb');
-function typed(t){var v=parseFloat(t.x);return isNaN(v)?null:v}
+/* a reading is typed in seconds (1.60) or copied as the display shows it (0:01.60); a comma decimal (1,60) is read as 1.60 */
+function parseT(str){var u=String(str==null?'':str).trim().replace(/\s+/g,'').replace(',','.');if(!u)return null;
+ var m=/^(\d+):(\d{1,2}(?:\.\d*)?)$/.exec(u);if(m){var sec=parseFloat(m[2]);return sec<60?parseInt(m[1],10)*60+sec:NaN}
+ return /^(\d+\.?\d*|\.\d+)$/.test(u)?parseFloat(u):NaN}
+function typed(t){var v=parseT(t.x);return (v===null||isNaN(v))?null:v}
+function junk(t){return isNaN(parseT(t.x))}
 function readOK(t){var v=typed(t);return v!==null&&Math.abs(v-t.sw)<0.005}
 function timeOK(t){return Math.abs(t.sw-t.gt)<=TOL_T}
 function calcRow(r){var ts=r.tr.map(typed).filter(function(v){return v!==null&&v>0});if(!ts.length)return null;var m=Math.max(0.01,rh2(mean(ts)));return {d:r.d,t:m,v:rh1(r.d/m),n:ts.length,ts:ts}}
@@ -657,10 +667,10 @@ function renderTable(){
  var good=goodRows().length;document.getElementById('nObs').textContent=good+' / 4';
  if(!S.rows.length){tb.innerHTML='<tr><td colspan="8" class="note" style="padding:16px">No trials yet. Go to Step 2, time a run and press “Record this trial”.</td></tr>';drawGraphs();renderResult();return}
  tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr'),h='<td>'+(i+1)+'</td><td class="n">'+r.d+'</td>';
-  for(var j=0;j<3;j++){var t=r.tr[j];h+=t?'<td><input data-d="'+r.d+'" data-j="'+j+'" value="'+t.x+'" inputmode="decimal" placeholder="'+(S.helper?t.sw.toFixed(2):'s')+'" aria-label="'+r.d+' cm, trial '+(j+1)+', time in seconds"></td>':'<td class="wait">not yet</td>'}
+  for(var j=0;j<3;j++){var t=r.tr[j];h+=t?'<td><input data-d="'+r.d+'" data-j="'+j+'" value="'+t.x+'" inputmode="decimal" placeholder="'+(S.helper?t.sw.toFixed(2):'sec')+'" aria-label="'+r.d+' cm, trial '+(j+1)+', time in seconds"></td>':'<td class="wait">not yet</td>'}
   h+='<td class="n"></td><td class="n"></td><td><button class="del" type="button" title="Delete this row" aria-label="Delete the '+r.d+' cm row">✕</button></td>';
   tr.innerHTML=h;
-  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r.tr[+inp.dataset.j].x=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraphs();renderResult();document.getElementById('nObs').textContent=goodRows().length+' / 4'}});
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r.tr[+inp.dataset.j].x=inp.value.trim();inp.classList.remove('bad','good');if(junk(r.tr[+inp.dataset.j])){inp.classList.add('bad');showFb([r.d+' cm, trial '+(+inp.dataset.j+1)+': “'+inp.value.trim()+'” is not a time — type seconds, for example 1.60.'])}fill(tr,r);save();drawGraphs();renderResult();document.getElementById('nObs').textContent=goodRows().length+' / 4'}});
   tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};
   fill(tr,r);tb.appendChild(tr)});
  drawGraphs();renderResult()}
@@ -672,8 +682,9 @@ document.getElementById('check').onclick=function(){
  if(!S.rows.length){showFb(['Record some trials first.']);return}
  S.rows.forEach(function(r){r.tr.forEach(function(t,j){var inp=tb.querySelector('input[data-d="'+r.d+'"][data-j="'+j+'"]'),m=[];
    var ok=readOK(t);if(inp){inp.classList.toggle('bad',!ok||!timeOK(t));inp.classList.toggle('good',ok&&timeOK(t))}
-   if(typed(t)===null)m.push('no reading typed yet');
-   else if(!ok)m.push('you typed '+t.x+' s but the stopwatch showed '+t.sw.toFixed(2)+' s — copy the display exactly');
+   if(junk(t))m.push('“'+t.x+'” is not a time — type the reading in seconds, for example '+t.sw.toFixed(2)+' (or copy the display as it shows it, like '+fmt(t.sw)+')');
+   else if(typed(t)===null)m.push('no reading typed yet');
+   else if(!ok)m.push('you typed '+t.x+(/:/.test(t.x)?', which is '+typed(t).toFixed(2)+' s,':' s')+' but the stopwatch showed '+fmt(t.sw)+', which is '+t.sw.toFixed(2)+' s — look at the display again and copy it carefully');
    if(!timeOK(t)){var e=t.sw-t.gt;m.push('the timing was '+Math.abs(e).toFixed(2)+' s too '+(e>0?'long (you started early or stopped late)':'short (you started late or stopped early)')+' compared with a light gate — take this trial again');t.flag=1}else t.flag=0;
    if(m.length){bad++;fb.push(r.d+' cm, trial '+(j+1)+': '+m.join('; ')+'.')}});
   if(r.tr.length<3)fb.push(r.d+' cm: only '+r.tr.length+' of 3 trials taken.')});
@@ -737,9 +748,10 @@ function drawGraphs(){
  var pts=graphPts(P,tmax,smax,v,tEnd,aBall,rows,inv,A,B,C),avoid=[],o=P(0,0),e=P(tmax,smax);
  putLabel(x,'Δt = '+dtR.toFixed(2)+' s',function(w,h){var c=[],mx=(A[0]+C[0])/2,k;for(k=0;k<=8;k++){c.push([mx-w/2+(k%2?1:-1)*Math.ceil(k/2)*(C[0]-A[0])/10,A[1]+4])}
    for(k=0;k<=8;k++){c.push([mx-w/2+(k%2?1:-1)*Math.ceil(k/2)*(C[0]-A[0])/10,A[1]-h-4])}return c},pts,avoid,o,e,red);
- putLabel(x,'Δs = '+rh1(vR*dtR).toFixed(1)+' cm',function(w,h){var c=[],my=(B[1]+C[1])/2-h/2,L=C[1]-B[1],k,dy;
-   for(k=0;k<=10;k++){dy=(k%2?1:-1)*Math.ceil(k/2)*L/12;c.push([C[0]+8,my+dy]);c.push([C[0]-8-w,my+dy])}
-   for(k=1;k<=10;k++)for(dy=1;dy<=8;dy++)c.push([A[0]+(C[0]-A[0])*k/10-w,C[1]-h-4-(C[1]-B[1])*dy/10]);return c},pts,avoid,o,e,red);
+ putLabel(x,'Δs = '+rh1(vR*dtR).toFixed(1)+' cm',function(w,h){var c=[],my=(B[1]+C[1])/2-h/2,lo=B[1]-h/2,hi=C[1]-h-8,ys=[],y;  // always touching the vertical dashed side it names
+   for(y=lo;y<=hi+0.1;y+=3)ys.push(y);if(!ys.length)ys.push(Math.max(lo,Math.min(my,hi)));
+   ys.sort(function(p,q){return Math.abs(p-my)-Math.abs(q-my)});
+   ys.forEach(function(y){c.push([C[0]-7-w,y])});ys.forEach(function(y){c.push([C[0]+7,y])});return c},pts,avoid,o,e,red);
  // slope label: in the strip above the plot, so no line, curve or point can ever cross it
  x.font='700 12px Inter, sans-serif';var sT='slope = Δs/Δt = '+vR.toFixed(1)+' cm/s',sW=x.measureText(sT).width+6;
  x.fillStyle=css('--card')||'#fff';x.fillRect(o[0]+4,4,sW,18);x.fillStyle=navy;x.textAlign='left';x.textBaseline='top';x.fillText(sT,o[0]+7,7);x.textBaseline='alphabetic';
