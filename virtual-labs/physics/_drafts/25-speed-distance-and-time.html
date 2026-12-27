@@ -514,7 +514,7 @@ var st=el('text',{x:X(0),y:RAIL-24,'text-anchor':'middle','font-family':'Inter',
 // flag (draggable)
 var gFlag=el('g',{class:'flagG',tabindex:0,role:'slider','aria-label':'Flag distance','aria-valuemin':20,'aria-valuemax':160},gTrack);
 el('rect',{x:-26,y:36,width:52,height:RAIL-2,fill:'transparent'},gFlag);
-el('rect',{x:-2.5,y:RAIL-18,width:5,height:52,fill:'#e0453a'},gFlag);
+el('rect',{x:-2.5,y:RAIL-18,width:5,height:36,fill:'#e0453a'},gFlag);  // stops above the number row so the scale number under the flag stays readable
 el('line',{x1:0,y1:62,x2:0,y2:RAIL,stroke:'#c9ced6','stroke-width':3},gFlag);
 el('path',{d:'M2 64 L30 74 L2 84 Z',fill:'#e0453a'},gFlag);
 var flagTxt=el('text',{x:0,y:54,'text-anchor':'middle','font-family':'Inter','font-size':16,'font-weight':800,fill:'#ffb4ab'},gFlag);
@@ -711,7 +711,8 @@ function renderInv(){var box=document.getElementById('invBox');box.hidden=!S.inv
 function invDistinct(){var s={};S.invTr.forEach(function(o){s[o.d]=1});return Object.keys(s).length}
 
 /* ───────── graphs ───────── */
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+var PRINT_LIGHT=false,LIGHT={'--text':'#1a1a1a','--muted':'#5d5d5d','--border':'#ddd8cc','--card':'#fff','--gold':'#c9a227'};  // the printed record is always drawn in the light palette
+function css(v){if(PRINT_LIGHT)return LIGHT[v]||'';return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 function axes(g,xmax,ymax,xl,yl,xstep,ystep,fx,fy,top){
@@ -726,17 +727,19 @@ function axes(g,xmax,ymax,xl,yl,xstep,ystep,fx,fy,top){
 function nice(m){var steps=[1,2,2.5,5,10,20,25,50,100],e=Math.pow(10,Math.floor(Math.log10(m/6)));for(var i=0;i<steps.length;i++){if(m/(steps[i]*e)<=7)return steps[i]*e}return m/5}
 function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
 function dot(x,p,fill,edge){x.fillStyle=fill;x.strokeStyle=edge;x.lineWidth=1;x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill();x.stroke()}
-var FIT=null;
+var FIT=null,LAYOUT_COST=0,STRIP=false,LAST_UP=null;
 function drawGraphs(){
  var g1=canvas('g1'),g2=canvas('g2'),rows=goodRows();FIT=null;
  var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b',purple='#8b6bc2';
+ var dk=false;try{dk=!PRINT_LIGHT&&matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}
+ var navyT=dk?'#8fb8f0':'#2f5f9e',redT=dk?'#ff8a80':'#b3261e';  // label text colours with at least 4.5:1 contrast on the card in light and dark mode
  var inv=S.invTr;
  if(rows.length<4){var t='Needs 4 distances with 3 correct trials ('+rows.length+' so far)';empty(g1,t);empty(g2,t);
   if(inv.length)drawInvOnly(g1,inv,purple);return}
  var v=slopeThroughOrigin(rows),vR=rh1(v);
  var tmax=Math.max.apply(null,rows.map(function(c){return c.t}).concat(inv.map(function(o){return o.sw})))*1.12,smax=180;
  var stx=nice(tmax);tmax=Math.ceil(tmax/stx)*stx;
- var P=axes(g1,tmax,smax,'time t (s)','distance s (cm)',stx,20,function(a){return String(r1(a))},function(a){return String(a)},34),x=g1.x;  // 34 px strip above the plot for the slope label
+ var P=axes(g1,tmax,smax,'time t (s)','distance s (cm)',stx,20,function(a){return String(r1(a))},function(a){return String(a)},STRIP?52:34),x=g1.x;  // strip above the plot for the slope label (two lines when a triangle label is moved up there)
  // best-fit line through origin
  var tEnd=Math.min(tmax,smax/v);x.strokeStyle=navy;x.lineWidth=2;x.beginPath();var a=P(0,0),b=P(tEnd,v*tEnd);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
  // slope triangle
@@ -747,21 +750,41 @@ function drawGraphs(){
  rows.forEach(function(c){dot(x,P(c.t,c.d),gold,'#5c4600')});
  var aBall=inv.length?invLayer(x,P,inv,purple,tmax,smax):null;
  var pts=graphPts(P,tmax,smax,v,tEnd,aBall,rows,inv,A,B,C),avoid=[],o=P(0,0),e=P(tmax,smax);
- putLabel(x,'Δt = '+dtR.toFixed(2)+' s',function(w,h){var c=[],mx=(A[0]+C[0])/2,k;for(k=0;k<=8;k++){c.push([mx-w/2+(k%2?1:-1)*Math.ceil(k/2)*(C[0]-A[0])/10,A[1]+4])}
-   for(k=0;k<=8;k++){c.push([mx-w/2+(k%2?1:-1)*Math.ceil(k/2)*(C[0]-A[0])/10,A[1]-h-4])}return c},pts,avoid,o,e,red);
- putLabel(x,'Δs = '+rh1(vR*dtR).toFixed(1)+' cm',function(w,h){var c=[],my=(B[1]+C[1])/2-h/2,lo=B[1]-h/2,hi=C[1]-h-8,ys=[],y;  // always touching the vertical dashed side it names
+ avoid.dots=rows.map(function(c){return P(c.t,c.d)}).concat(inv.map(function(q){return P(q.sw,q.d)}));  // plotted points: a label may never cover one
+ var ctT=function(w,h){var c=[],mx=(A[0]+C[0])/2,k,st=(C[0]-A[0])/20;for(k=0;k<=18;k++){c.push([mx-w/2+(k%2?1:-1)*Math.ceil(k/2)*st,A[1]+4])}
+   for(k=0;k<=18;k++){c.push([mx-w/2+(k%2?1:-1)*Math.ceil(k/2)*st,A[1]-h-4])}return c};
+ var ctS=function(w,h){var c=[],my=(B[1]+C[1])/2-h/2,lo=B[1]-h/2,hi=C[1]-h-8,ys=[],y;  // always touching the vertical dashed side it names
    for(y=lo;y<=hi+0.1;y+=3)ys.push(y);if(!ys.length)ys.push(Math.max(lo,Math.min(my,hi)));
    ys.sort(function(p,q){return Math.abs(p-my)-Math.abs(q-my)});
-   ys.forEach(function(y){c.push([C[0]-7-w,y])});ys.forEach(function(y){c.push([C[0]+7,y])});return c},pts,avoid,o,e,red);
+   ys.forEach(function(y){c.push([C[0]-7-w,y])});ys.forEach(function(y){c.push([C[0]+7,y])});
+   for(y=lo;y<=C[1]-h-2+0.1;y+=3){c.push([C[0]-3-w,y])}return c};
+ var tT='Δt = '+dtR.toFixed(2)+' s',tS='Δs = '+rh1(vR*dtR).toFixed(1)+' cm';
+ // place the two triangle labels in both orders and keep the better layout: neither may cover a plotted point or the other label
+ var plan=function(first){var av=[];av.dots=avoid.dots;var a1=first==='t'?findLabel(x,tT,ctT,pts,av,o,e):findLabel(x,tS,ctS,pts,av,o,e);av.push(a1);
+   var a2=first==='t'?findLabel(x,tS,ctS,pts,av,o,e):findLabel(x,tT,ctT,pts,av,o,e);return {c:a1.cost+a2.cost,L:[a1,a2]}};
+ // on a narrow graph a level Δs box may find no clear spot beside the side: then Δs runs upright along the dashed side, as in a textbook figure
+ var ctSv=function(w,h){var c=[],lo=B[1]+10,hi=C[1]-h-4,my=(B[1]+C[1])/2-h/2,ys=[],y;for(y=lo;y<=hi+0.1;y+=3)ys.push(y);if(!ys.length)ys.push(lo);
+   ys.sort(function(p,q){return Math.abs(p-my)-Math.abs(q-my)});ys.forEach(function(y){c.push([C[0]-5-w,y])});ys.forEach(function(y){c.push([C[0]+5,y])});return c};
+ var planV=function(){var av=[];av.dots=avoid.dots;var a1=findLabel(x,tT,ctT,pts,av,o,e);av.push(a1);var a2=findLabel(x,tS,ctSv,pts,av,o,e,true);return {c:a1.cost+a2.cost,L:[a1,a2]}};
+ var pA=plan('t'),pl=pA;if(pA.c>=1e6){var pB=plan('s');if(pB.c<pl.c)pl=pB}if(pl.c>=1e6){var pV=planV();if(pV.c<pl.c)pl=pV}
+ LAYOUT_COST=pl.c;
+ if(pl.c>=1e6&&!STRIP){STRIP=true;try{drawGraphs()}finally{STRIP=false}return}  // no clear layout on this graph: redraw with a second line in the strip
+ var upTxt='';if(!STRIP)LAST_UP=null;
+ if(STRIP){var av0=[];av0.dots=avoid.dots;var oS=findLabel(x,tS,ctS,pts,av0,o,e),oSv=findLabel(x,tS,ctSv,pts,av0,o,e,true),oT=findLabel(x,tT,ctT,pts,av0,o,e);if(oSv.cost<oS.cost)oS=oSv;
+  if(oS.cost<1e6){pl={L:[oS]};upTxt=tT}else if(oT.cost<1e6){pl={L:[oT]};upTxt=tS}else{pl={L:[]};upTxt=tS+'  ·  '+tT}LAYOUT_COST=0}
+ if(!STRIP&&pl.L.some(function(L){return L.rot}))LAST_UP={t:'',fit:true,rot:true};
+ pl.L.forEach(function(L){drawLabel(x,L,redT)});
+ if(upTxt){x.font='700 12px Inter, sans-serif';if(x.measureText(upTxt+' (red triangle)').width+6<=e[0]-o[0]-6)upTxt+=' (red triangle)';var uW=x.measureText(upTxt).width+6;LAST_UP={t:upTxt,fit:uW<=e[0]-o[0]-4,rot:pl.L.some(function(L){return L.rot})};x.fillStyle=css('--card')||'#fff';x.fillRect(o[0]+4,26,uW,18);x.fillStyle=redT;x.textAlign='left';x.textBaseline='top';x.fillText(upTxt,o[0]+7,29);x.textBaseline='alphabetic'}
+ rows.forEach(function(c){dot(x,P(c.t,c.d),gold,'#5c4600')});inv.forEach(function(o){dot(x,P(o.sw,o.d),purple,'#3a2560')});  // points always on top
  // slope label: in the strip above the plot, so no line, curve or point can ever cross it
  x.font='700 12px Inter, sans-serif';var sT='slope = Δs/Δt = '+vR.toFixed(1)+' cm/s',sW=x.measureText(sT).width+6;
- x.fillStyle=css('--card')||'#fff';x.fillRect(o[0]+4,4,sW,18);x.fillStyle=navy;x.textAlign='left';x.textBaseline='top';x.fillText(sT,o[0]+7,7);x.textBaseline='alphabetic';
+ x.fillStyle=css('--card')||'#fff';x.fillRect(o[0]+4,4,sW,18);x.fillStyle=navyT;x.textAlign='left';x.textBaseline='top';x.fillText(sT,o[0]+7,7);x.textBaseline='alphabetic';
  // speed–time
  var vs=rows.map(function(c){return c.v}),vm=rh1(mean(vs)),vmax=Math.max.apply(null,vs)*1.3,sty=nice(vmax);vmax=Math.ceil(vmax/sty)*sty;
  var Q=axes(g2,tmax,vmax,'time t (s)','speed v (cm/s)',stx,sty,function(a){return String(r1(a))},function(a){return String(r1(a))}),y=g2.x;
  var q0=Q(0,0),q1=Q(tb2,vm);y.fillStyle='rgba(59,111,184,.14)';y.fillRect(q0[0],q1[1],q1[0]-q0[0],q0[1]-q1[1]);
  y.strokeStyle=navy;y.lineWidth=2;y.beginPath();var h0=Q(0,vm),h1=Q(tmax,vm);y.moveTo(h0[0],h0[1]);y.lineTo(h1[0],h1[1]);y.stroke();
- y.fillStyle=navy;y.font='700 12px Inter, sans-serif';y.textAlign='left';var lq=Q(tmax*.04,vm+vmax*.06);y.fillText('mean v = '+vm.toFixed(1)+' cm/s',lq[0],lq[1]);
+ y.fillStyle=navyT;y.font='700 12px Inter, sans-serif';y.textAlign='left';var lq=Q(tmax*.04,vm+vmax*.06);y.fillText('mean v = '+vm.toFixed(1)+' cm/s',lq[0],lq[1]);
  var aq=Q(tb2/2,vm/2);y.textAlign='center';var vmR=vm,tbR=rh2(tb2);y.fillText('area = '+vmR.toFixed(1)+' × '+tbR.toFixed(2)+' ≈ '+(vmR*tbR).toFixed(0)+' cm',aq[0],aq[1]);
  rows.forEach(function(c){dot(y,Q(c.t,c.v),gold,'#5c4600')});
  FIT={v:v,vR:vR,vm:vm};
@@ -776,15 +799,19 @@ function graphPts(P,tmax,smax,v,tEnd,aBall,rows,inv,A,B,C){var pts=[],k,tt;
  if(aBall)for(k=0;k<=160;k++){tt=tmax*k/160;var sb=.5*aBall*tt*tt;if(sb>smax)break;pts.push(P(tt,sb))}
  for(k=0;k<=40;k++){pts.push([A[0]+(C[0]-A[0])*k/40,A[1]]);pts.push([C[0],C[1]+(B[1]-C[1])*k/40])}
  rows.forEach(function(c){pts.push(P(c.t,c.d))});inv.forEach(function(q){pts.push(P(q.sw,q.d))});return pts}
-function putLabel(x,t,cands,pts,avoid,o,e,col){x.font='700 12px Inter, sans-serif';var w=x.measureText(t).width+6,h=18,list=cands(w,h),spot=null;
+function findLabel(x,t,cands,pts,avoid,o,e,rot){x.font='700 12px Inter, sans-serif';var w=x.measureText(t).width+6,h=18;if(rot){var sw0=w;w=h;h=sw0}var list=cands(w,h),spot=null;
  function hits(c){var bx=c[0],by=c[1],i,n=0;if(bx<o[0]+4||bx+w>e[0]-2||by<e[1]+2||by+h>o[1]-3)return 1e9;
   for(i=0;i<pts.length;i++){var p=pts[i];if(p[0]>bx-7&&p[0]<bx+w+7&&p[1]>by-7&&p[1]<by+h+7)n++}
-  for(i=0;i<avoid.length;i++){var r=avoid[i];if(bx<r.x+r.w+4&&bx+w>r.x-4&&by<r.y+r.h+4&&by+h>r.y-4)n+=1000}return n}
+  for(i=0;i<avoid.length;i++){var r=avoid[i];if(bx<r.x+r.w+4&&bx+w>r.x-4&&by<r.y+r.h+4&&by+h>r.y-4)n+=1e6}
+  (avoid.dots||[]).forEach(function(p){if(p[0]>bx-8&&p[0]<bx+w+8&&p[1]>by-8&&p[1]<by+h+8)n+=1e6});return n}
  var best=1e10;for(var k=0;k<list.length&&best>0;k++){var n=hits(list[k]);if(n<best){best=n;spot=list[k]}}
  if(best>=1e9)spot=[Math.max(o[0]+4,Math.min(list[0][0],e[0]-w-2)),Math.max(e[1]+2,Math.min(list[0][1],o[1]-h-3))];
- x.fillStyle=css('--card')||'#fff';x.globalAlpha=.94;x.fillRect(spot[0],spot[1],w,h);x.globalAlpha=1;
- x.fillStyle=col;x.textAlign='left';x.textBaseline='top';x.fillText(t,spot[0]+3,spot[1]+3);x.textBaseline='alphabetic';
- avoid.push({x:spot[0],y:spot[1],w:w,h:h})}
+ return {t:t,x:spot[0],y:spot[1],w:w,h:h,cost:best,rot:!!rot}}
+function drawLabel(x,L,col){x.font='700 12px Inter, sans-serif';
+ x.fillStyle=css('--card')||'#fff';x.globalAlpha=.94;x.fillRect(L.x,L.y,L.w,L.h);x.globalAlpha=1;
+ x.fillStyle=col;
+ if(L.rot){x.save();x.translate(L.x+L.w/2,L.y+L.h/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(L.t,0,1);x.restore();x.textAlign='left';x.textBaseline='alphabetic';return}
+ x.textAlign='left';x.textBaseline='top';x.fillText(L.t,L.x+3,L.y+3);x.textBaseline='alphabetic'}
 function invLayer(x,P,inv,col,tmax,smax){var n=0,d=0;inv.forEach(function(o){n+=o.d*o.sw*o.sw;d+=Math.pow(o.sw,4)});var a=2*n/d;
  x.strokeStyle=col;x.lineWidth=1.8;x.setLineDash([6,4]);x.beginPath();var first=true;for(var t=0;t<=tmax;t+=tmax/200){var s=.5*a*t*t;if(s>smax)break;var p=P(t,s);if(first){x.moveTo(p[0],p[1]);first=false}else x.lineTo(p[0],p[1])}x.stroke();x.setLineDash([]);
  inv.forEach(function(o){dot(x,P(o.sw,o.d),col,'#3a2560')});return a}
@@ -870,7 +897,7 @@ document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<detail
 function buildRecord(){
  var rows=S.rows.map(function(r,i){var c=calcRow(r);return '<tr><td>'+(i+1)+'</td><td>'+r.d+'</td>'+[0,1,2].map(function(j){return '<td>'+(r.tr[j]&&r.tr[j].x?r.tr[j].x:'')+'</td>'}).join('')+'<td>'+(c?c.t.toFixed(2):'')+'</td><td>'+(c?c.v.toFixed(1):'')+'</td></tr>'}).join('');
  var inv=S.invTr.length?'<p>Investigate (track tilted by 4.0 cm, steel ball from rest): '+S.invTr.map(function(o){return o.d+' cm in '+o.sw.toFixed(2)+' s'}).join('; ')+'.</p>':'';
- var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'"><img src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}
+ var img='';PRINT_LIGHT=true;try{drawGraphs();img=['g1','g2'].map(function(id){var c=document.getElementById(id),k=document.createElement('canvas');k.width=c.width;k.height=c.height;var q=k.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,k.width,k.height);q.drawImage(c,0,0);return '<img src="'+k.toDataURL()+'">'}).join('')}catch(e){}PRINT_LIGHT=false;drawGraphs();
  document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Speed of a toy car from its distance–time graph</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Car: C-'+S.carNo+'</p>'+
   '<h2>Aim</h2><p>To measure the time taken by a toy car to cover different distances on a level track, plot its distance–time graph and find its speed from the slope.</p>'+
   '<h2>Apparatus</h2><p>A 2 m track with a centimetre scale (least count 1 cm), battery-operated toy car, tape for the start line and marks, digital stopwatch (least count 0.01 s), spirit level, stopper; steel ball and 4.0 cm block for the investigation.</p>'+
@@ -885,7 +912,7 @@ document.getElementById('print').onclick=function(){buildRecord();window.print()
 window.addEventListener('beforeprint',buildRecord);
 
 /* ───────── start ───────── */
-if(/[?&]debug/.test(location.search))window.__lab={S:S,R:function(){return R},cross:cross,gateTime:gateTime,W:function(){return W}};
+if(/[?&]debug/.test(location.search))window.__lab={S:S,R:function(){return R},cross:cross,gateTime:gateTime,W:function(){return W},renderTable:function(){renderTable();renderInv()},layoutCost:function(){return LAYOUT_COST},lastUp:function(){return LAST_UP}};
 paintWatch();buildSel();setMode('prac');renderTable();renderInv();paintB4();renderExplain();
 })();
 </script>
