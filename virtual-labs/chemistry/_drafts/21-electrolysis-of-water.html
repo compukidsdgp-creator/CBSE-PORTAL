@@ -55,7 +55,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 #bench .hot:focus{outline:none}#bench .hot:focus-visible .ring{stroke:#e8cc6a;stroke-width:3;opacity:1}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .hint{position:absolute;left:12px;top:10px;font-size:.75rem;color:#9fb1c8;background:rgba(5,8,14,.7);padding:4px 9px;border-radius:99px;pointer-events:none}
-@media(max-width:700px){#bench{min-width:820px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap a tap or the key to use it';position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 8px;border-radius:99px;pointer-events:none}}
+@media(max-width:700px){#bench{min-width:820px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap a tap or the key to use it';display:block;text-align:center;font-size:12px;color:#e8cc6a;background:#0b1320;border-top:1px solid #1f2d42;padding:7px 8px;pointer-events:none}}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media(max-width:820px){.row2{grid-template-columns:1fr}}
 .panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
@@ -400,7 +400,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
      <li>The side tubes must be completely full and the taps closed before you switch on.</li>
      <li>Keep the current steady and do not disturb the voltameter during readings.</li>
      <li>Read the bottom of the meniscus with your eye at the same level, to avoid parallax.</li>
-     <li>Remove the plug from the key when you are not taking readings, and before testing the gases.</li>
+     <li>Remove the plug from the key when the experiment is not running, and before testing the gases.</li>
      <li>Test only a small amount of hydrogen, and keep the flame away from the voltameter.</li>
     </ul>
    </div>
@@ -451,7 +451,7 @@ var MLPC=VM*1000/(2*F)*WET; // mL of moist H2 per coulomb ≈ 0.132
 var O2EFF=0.99;         // a little oxygen stays dissolved / forms traces of ozone
 var DH=0.15, DO=0.35;   // mL of each gas that first dissolves in the electrolyte (O2 is about twice as soluble)
 var CAP=50;             // graduated capacity of each tube, mL
-var EMF=6.0, EDEC=2.0, RINT=1.0, RDIST=1800; // battery emf, decomposition + overpotential (V), internal + wire resistance, distilled water
+var EMF=6.0, EDEC=2.0, RINT=1.0, RDIST=4e5;  // battery emf, decomposition + overpotential (V), internal + wire resistance, distilled water (about 2 µS/cm across the voltameter: of the order of 10⁵–10⁶ Ω)
 var TOL=0.2, ITOL=0.02;
 function rnd(a,b){return a+Math.random()*(b-a)}
 function r2(x){return Math.round(x*100)/100}
@@ -466,6 +466,7 @@ function save(){try{var r={};for(var k in S.run)if(k!=='bub')r[k]=S.run[k];local
 function newCell(silent){S.cell={k:Math.round(rnd(64,96)*10)/10,no:Math.floor(rnd(101,999)),flip:Math.random()<.5};
  S.drops=0;S.cath='';S.key=false;S.run=newRun();S.irun=null;S.iRead='';S.setOK=false;S.rows=[];S.revealed=false;
  S.tests={A:{tool:'',obs:'',id:''},B:{tool:'',obs:'',id:''}};S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=0;save();
+ var ir=document.getElementById('iRead');if(ir)ir.value='';
  if(!silent){var ib=document.getElementById('inv');if(ib)ib.checked=false;S.inv=false;renderAll();say('A new cell is on the bench, with a different (unknown) electrolyte resistance and wiring. Start again from Step 1.','ok')}}
 function cathT(){return S.cell.flip?'B':'A'}           // tube that holds the cathode
 function anodT(){return S.cell.flip?'A':'B'}
@@ -609,7 +610,7 @@ function drawZoom(z,T){var V=shown(T),g=z._g,mid=130,W=300;g.innerHTML='';
  var tk='',lo=Math.floor((V-2.8)*5),hi=Math.ceil((V+2.8)*5);
  for(var i=lo;i<=hi;i++){var v=i/5;if(v<0||v>CAP+1e-9)continue;var y=mid+(v-V)*Z,len=i%5===0?46:20;
   tk+='M200 '+y.toFixed(1)+'h-'+len;
-  if(i%5===0){var t=el('text',{x:212,y:y+8,'font-family':'Inter','font-size':24,'font-weight':700,fill:'#f2f6fb'},g);t.textContent=String(Math.round(v))}}
+  if(i%5===0&&y-10>=2&&y+10<=256){var t=el('text',{x:212,y:y+8,'font-family':'Inter','font-size':24,'font-weight':700,fill:'#f2f6fb'},g);t.textContent=String(Math.round(v))}}
  el('path',{d:tk,stroke:'#f2f6fb','stroke-width':2},g);
  el('rect',{x:70,y:0,width:12,height:260,fill:'#fff',opacity:.07},g);
  // rising bubbles in the zoom
@@ -650,8 +651,12 @@ function toggleKey(){S.key=!S.key;var r=R();
  renderControls();render()}
 document.querySelectorAll('[data-drop]').forEach(function(b){b.onclick=function(){
  if(S.inv){say('The investigate voltameter holds distilled water only. Switch Investigate off to change the acid.','bad');return}
- if(S.run.t>0){say('Gas has already been collected. To change the acid, press “Refill tubes” in Step 2 first.','bad');return}
- S.drops=Math.max(0,Math.min(15,S.drops+parseInt(b.dataset.drop,10)));
+ var gA=S.run.G.A,gB=S.run.G.B;
+ if(S.rows.length){say('You have already recorded readings with this acid. To change the acid, press “Refill tubes” in Step 2 first (this clears the readings).','bad');return}
+ if(gA>=0.1||gB>=0.1){say('About '+gA.toFixed(1)+' mL of gas is already in tube A and '+gB.toFixed(1)+' mL in tube B. To change the acid, press “Refill tubes” in Step 2 first, so that the whole run uses one current.','bad');return}
+ var nd=Math.max(0,Math.min(15,S.drops+parseInt(b.dataset.drop,10)));
+ if(nd!==S.drops&&(S.run.t>0||S.setOK)){var tp=S.run.tap;S.run=newRun();S.run.tap=tp;S.setOK=false;S.iRead='';document.getElementById('iRead').value=''}   // no measurable gas yet: restart the clock with the new electrolyte
+ S.drops=nd;
  say(S.drops>12?'That is a lot of acid: the current may be high and the tubes fill quickly.':S.drops===0?'Pure distilled water.':'Added. '+S.drops+' drop'+(S.drops>1?'s':'')+' of dilute H₂SO₄ in the electrolyte.',S.drops>12?'bad':'ok');save();renderControls();render()}});
 document.getElementById('cathSel').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;S.cath=b.dataset.c;S.setOK=false;save();renderControls()});
 document.getElementById('tapAbtn').onclick=function(){toggleTap('A')};document.getElementById('tapBbtn').onclick=function(){toggleTap('B')};
@@ -699,8 +704,8 @@ document.getElementById('recBtn').onclick=function(){
  if(S.rows.length&&Math.abs(S.run.t-S.rows[S.rows.length-1].t)<20){say('Wait a little longer between readings (about one minute).','bad');return}
  if(S.rows.length>=12){say('Twelve readings is plenty. Delete one to add another.','bad');return}
  var c=cathT(),a=anodT();
- S.rows.push({t:Math.round(S.run.t),tc:r2(shown(c)),ta:r2(shown(a)),lk:!!(S.run.leak.A||S.run.leak.B||S.run.vented.A||S.run.vented.B),full:!!S.run.full,c:'',a:''});save();renderTable();
- say('Reading '+S.rows.length+' at t = '+fmtT(S.run.t)+' recorded. Type both volumes into the table.','ok');
+ S.rows.push({t:Math.round(S.run.t),run:!!S.key,tc:r2(shown(c)),ta:r2(shown(a)),lk:!!(S.run.leak.A||S.run.leak.B||S.run.vented.A||S.run.vented.B),full:!!S.run.full,c:'',a:''});save();renderTable();
+ say(S.key?'Reading '+S.rows.length+' at t = '+fmtT(S.run.t)+' recorded, but the current is still flowing, so the levels keep moving while you read. Open the key (or tick “Pause at every whole minute”) before you record.':'Reading '+S.rows.length+' at t = '+fmtT(S.run.t)+' recorded. Type both volumes into the table.',S.key?'bad':'ok');
  var ins=document.querySelectorAll('#tb tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
 // gas tests
 document.getElementById('tTube').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;S.selT=b.dataset.t;renderControls();render()});
@@ -788,7 +793,7 @@ function renderControls(){
  document.querySelectorAll('#tTube [data-t]').forEach(function(b){b.setAttribute('aria-pressed',S.selT===b.dataset.t)});
  document.querySelectorAll('#tTool [data-tool]').forEach(function(b){b.setAttribute('aria-pressed',S.selTool===b.dataset.tool)});
  ['A','B'].forEach(function(T){document.querySelectorAll('#id'+T+' [data-id]').forEach(function(b){b.setAttribute('aria-pressed',S.tests[T].id===b.dataset.id)})});
- document.getElementById('iRead').value=S.iRead||document.getElementById('iRead').value;
+ var irr=document.getElementById('iRead');if(S.iRead)irr.value=S.iRead;
 }
 
 /* ───────── table ───────── */
@@ -819,13 +824,15 @@ document.getElementById('check').onclick=function(){
   tr.querySelector('input[data-k="c"]').classList.toggle('bad',!okc);tr.querySelector('input[data-k="c"]').classList.toggle('good',okc);
   tr.querySelector('input[data-k="a"]').classList.toggle('bad',!oka);tr.querySelector('input[data-k="a"]').classList.toggle('good',oka);
   if(c!==null&&a!==null&&!okc&&!oka&&Math.abs(c-r.ta)<=TOL&&Math.abs(a-r.tc)<=TOL)msgs.push('the two volumes are swapped — the cathode is tube '+cathT()+' (joined to the − terminal), and it holds the larger volume');
-  else{if(!okc)msgs.push(c===null?'type the cathode volume':'re-read the cathode tube (tube '+cathT()+') at the bottom of the meniscus');
-   if(!oka)msgs.push(a===null?'type the anode volume':'re-read the anode tube (tube '+anodT()+') at the bottom of the meniscus')}
+  else{var mis=[];if(!okc){if(c===null)msgs.push('type the cathode volume');else mis.push('cathode (tube '+cathT()+')')}
+   if(!oka){if(a===null)msgs.push('type the anode volume');else mis.push('anode (tube '+anodT()+')')}
+   if(mis.length)msgs.push((r.run?'this reading was recorded while the current was still flowing, so the '+mis.join(' and ')+(mis.length>1?' levels':' level')+' kept moving while you read (next time open the key, or tick “Pause at every whole minute”, before you record)':'the '+mis.join(' and ')+(mis.length>1?' values do not match the tubes at':' value does not match the tube at')+' the moment you pressed Record (read the bottom of the meniscus, eye level with it)')+
+    '. The level has moved on since then, so re-reading it now will not help: delete this row (✕) and record a new reading at the next pause')}
   if(r.lk)msgs.push('a tap was open while gas was forming, so some gas escaped — refill the tubes and take this run again');
   tr.classList.toggle('flag',msgs.length>0);
   if(msgs.length)fb.push('Reading '+(i+1)+': '+msgs.join('; ')+'.')});
  var good=goodRows();
- if(good.length<5)fb.push('You need at least 5 correct readings for the graphs (now '+good.length+').');
+ if(good.length<5)fb.push('You need at least 5 correct readings, spread over at least 4 minutes, for the graphs (now '+good.length+'). Close the key to carry on collecting and record more readings.');
  else if(good[good.length-1].t-good[0].t<3.9)fb.push('Your readings cover less than 4 minutes. Spread them out (one every minute) so the graph is reliable.');
  if(!fb.length)fb.push('✓ All readings are correct and no gas was lost. Well done — see your graphs and result below.');
  showFb(fb)};
@@ -943,9 +950,9 @@ function renderExplain(){var body=document.getElementById('exBody');if(!body)ret
  if(good.length<5||!FIT){body.innerHTML='<p class="locked">🔒 This opens after 5 correct readings. Record your readings and press “Check my table”. You have '+good.length+' so far.</p>';document.getElementById('exPill').textContent='0 / 4';return}
  var L=good[good.length-1],first=good[0],q1=L.c/L.a,q0=first.c/first.a;
  EX[1].q='Your volume–time graph gives hydrogen at <b>'+FIT.sc.toFixed(2)+' mL/min</b>. At the same current, how many mL of oxygen would collect in 10 minutes?';
- EX[2].q='In your first reading the ratio was <b>'+q0.toFixed(2)+'</b>; in your last it was <b>'+q1.toFixed(2)+'</b>. The early ratio is higher than 2 mainly because…';
+ EX[2].q='In your first reading the ratio was <b>'+q0.toFixed(2)+'</b>; in your last it was <b>'+q1.toFixed(2)+'</b>. '+(q0>q1+0.02&&q0>2.02?'Your early ratio is higher than 2 mainly because…':'Your first ratio is not higher than your last (perhaps you deleted or missed the earliest reading), but in a freshly filled voltameter the ratio in the first minute usually comes out above 2. The main reason is…');
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the cathode tube would hold <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your last reading: '+L.c.toFixed(1)+' mL at the cathode and '+L.a.toFixed(1)+' mL at the anode, a ratio of '+q1.toFixed(2)+'. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data show about twice the volume at the cathode.')+'</div>'+
-  '<div class="pv"><b>Prediction 2</b>You said that with distilled water <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. '+(S.l2.tried?'In the Investigate voltameter the current was about '+((EMF-EDEC)/(RINT+RDIST)*1000).toFixed(1)+' mA and hardly any gas formed. '+(S.l2.p2==='c'?'✓ Your prediction was right.':'✗ Almost no current flows through pure water.'):'Try the Investigate switch to test this yourself.')+'</div></div>';
+  '<div class="pv"><b>Prediction 2</b>You said that with distilled water <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. '+(S.l2.tried?'In the Investigate voltameter the current was only about '+Math.round((EMF-EDEC)/(RINT+RDIST)*1e6)+' µA (microamperes) — far too small to read on this 0–1 A ammeter, whose needle stayed at zero — and hardly any gas formed. '+(S.l2.p2==='c'?'✓ Your prediction was right.':'✗ Almost no current flows through pure water.'):'Try the Investigate switch to test this yourself.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
   if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it on the bench first: tick “Investigate: a second voltameter with distilled water only”, close the key and watch for at least 20 seconds on the stopwatch, then come back.</p>';
