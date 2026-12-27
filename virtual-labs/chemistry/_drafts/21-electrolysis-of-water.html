@@ -473,6 +473,7 @@ function R(){return S.inv?S.irun:S.run}
 function spd(){return (S.inv||S.setOK)?S.speed:1}   // Step 1 always runs in real time
 function Ibase(){var d=S.inv?0:S.drops,rs=d>0?S.cell.k/d:RDIST;return Math.max(0,(EMF-EDEC)/(RINT+rs))}
 var drift=0;
+function Icell(){var d=S.drops,rs=d>0?S.cell.k/d:RDIST;return Math.max(0,(EMF-EDEC)/(RINT+rs))}
 function Inow(){return S.key?Ibase()*(1+drift):0}
 
 /* time step: gas forms at the electrodes, part dissolves at first, the rest collects (or escapes through an open tap) */
@@ -667,7 +668,7 @@ function confirmInline(btn,txt){if(btn.dataset.sure){delete btn.dataset.sure;btn
  btn.dataset.sure=1;btn.textContent='Tap again to clear readings';setTimeout(function(){delete btn.dataset.sure;btn.textContent=txt},3500);return false}
 document.getElementById('refill').onclick=function(){if(S.inv){say('Switch Investigate off first.','bad');return}if(S.rows.length&&!confirmInline(this,'↺ Refill tubes'))return;
  S.key=false;S.run=newRun();S.rows=[];S.revealed=false;S.tests={A:{tool:'',obs:'',id:''},B:{tool:'',obs:'',id:''}};save();
- say('Both tubes are refilled with electrolyte. The taps are open after filling: close both, then close the key.','ok');renderAll();setMode('set')};
+ renderAll();setMode('set');say('Both tubes are refilled with electrolyte. The taps are open after filling: close both, then close the key.','ok')};
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
 function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m);t.setAttribute('aria-selected',t.dataset.mode===m)});
  document.getElementById('boxSet').hidden=m!=='set';document.getElementById('boxRun').hidden=m!=='run';document.getElementById('boxTest').hidden=m!=='test';
@@ -914,7 +915,7 @@ function renderResult(){var g=goodRows(),L=lastT();
  var e=document.getElementById('err');e.textContent='';
  if(S.revealed&&U2){var pe=Math.abs(U2.m-2)/2*100;
   e.textContent='Your ratio differs from 2 by '+pe.toFixed(1)+'%. '+(Math.abs(U2.m-2)<=U2.d+0.005?'✓ The ratio 2 lies inside your range '+U2.m.toFixed(2)+' ± '+U2.d.toFixed(2)+'.':'✗ The ratio 2 lies outside your range — re-check readings near the start.')+
-   ' The actual current in this cell was '+Ibase().toFixed(3)+' A (you read '+S.iRead+' A). Compare the Faraday box with your hydrogen volume: collected gas is moist (water vapour adds about 3.7% at 27 °C), while a little hydrogen dissolved at the start.'}
+   ' The actual current in this cell was '+Icell().toFixed(3)+' A (you read '+S.iRead+' A). Compare the Faraday box with your hydrogen volume: collected gas is moist (water vapour adds about 3.7% at 27 °C), while a little hydrogen dissolved at the start.'}
  renderExplain()}
 document.getElementById('reveal').onclick=function(){
  if(goodRows().length<5||!uncert()){document.getElementById('err').textContent='Complete at least 5 correct readings first (press “Check my table”).';return}
@@ -927,6 +928,7 @@ function paintB4(){document.getElementById('b4pill').textContent=b4count()+' / 5
  document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
 document.getElementById('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
 document.getElementById('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PREC={a:'the same volume as',b:'about twice the volume of',c:'about half the volume of'};
 var PTXT={p1:{a:'the same volume',b:'about twice the volume',c:'about half the volume'},p2:{a:'gas forms just as fast',b:'gas forms faster',c:'hardly any gas forms'}};
 var EX=[
  {k:'e1',q:'Your cathode tube collected about twice as much gas as the anode tube. The reason is…',o:{a:'hydrogen is lighter, so the same mass takes up more space',b:'2H₂O → 2H₂ + O₂ gives 2 moles of H₂ for every mole of O₂, and equal moles of gas have equal volumes',c:'the cathode is a bigger electrode',d:'more current flows through the cathode than through the anode'},ans:'b',
@@ -966,7 +968,7 @@ var VIVA=[
  ['What type of chemical reaction is the electrolysis of water?','A decomposition reaction — an electrolytic decomposition, in which electrical energy breaks a compound into simpler substances. It is endothermic.'],
  ['How do you test the gas collected at the cathode?','Bring a burning splinter near it: the gas burns with a pop sound. This shows it is hydrogen.'],
  ['How do you test the gas collected at the anode?','Bring a glowing splinter near it: the splinter relights (bursts into flame). This shows it is oxygen.'],
- ['Why are platinum or graphite electrodes used?','They are inert: they conduct electricity but do not react with the electrolyte or with the gases formed, so only water is decomposed.'],
+ ['Why are platinum or graphite electrodes used?','Platinum is inert: it conducts electricity but does not react with the electrolyte or with the gases formed, so only water is decomposed. Graphite is a cheap, nearly inert electrode, but the graphite anode is slowly attacked by the oxygen formed (some carbon dioxide forms), which is why platinum gives the cleaner 2 : 1 ratio.'],
  ['Write the reactions at the two electrodes.','Cathode: 4H⁺(aq) + 4e⁻ → 2H₂(g). Anode: 2H₂O(l) → O₂(g) + 4H⁺(aq) + 4e⁻. Adding them gives 2H₂O(l) → 2H₂(g) + O₂(g).'],
  ['Why is the ratio of the volumes often a little more than 2 in the first readings?','Oxygen is more soluble in water than hydrogen, so some oxygen dissolves at first. With graphite electrodes, some oxygen also reacts with the anode to form carbon dioxide.'],
  ['Class 12: how much hydrogen does one faraday of charge liberate?','One faraday (96 485 C) is one mole of electrons. Since 2H⁺ + 2e⁻ → H₂, it liberates 0.5 mol of H₂, that is 1.0 g, or about 11.35 L at 273 K and 1 bar.'],
@@ -986,7 +988,7 @@ function buildRecord(){
   '<h2>Tests for the gases</h2><table><tr><th>Tube</th><th>Test</th><th>Observation</th><th>Inference</th></tr>'+tests+'</table>'+
   '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot volume against time for both gases, and V(cathode) against V(anode), on graph paper.)</p>')+
   '<h2>Result</h2><p>Ratio from last reading = '+document.getElementById('rL').textContent+'; ratio of slopes = '+document.getElementById('rG1').textContent+'; slope of V(cathode)–V(anode) graph = '+document.getElementById('rG2').textContent+'.</p><p><b>Result with uncertainty: V(H₂) : V(O₂) = '+document.getElementById('rU').textContent+' : 1</b>. The gas at the cathode is hydrogen and the gas at the anode is oxygen.</p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the cathode tube would hold '+(PTXT.p1[S.l2.p1]||'______')+' of the anode tube, and that with distilled water only '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that the cathode collects about twice the volume (hydrogen) of the anode (oxygen), as 2H₂O → 2H₂ + O₂ requires, and that pure distilled water passes almost no current, so acid is needed to make it conduct.</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the cathode tube would hold '+(PREC[S.l2.p1]||'______ the volume of')+' the anode tube, and that with distilled water only '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that the cathode collects about twice the volume (hydrogen) of the anode (oxygen), as 2H₂O → 2H₂ + O₂ requires, and that pure distilled water passes almost no current, so acid is needed to make it conduct.</p>'+
   '<h2>Precautions</h2><ol><li>Acid added drop by drop; goggles worn.</li><li>Tubes completely full and taps closed before switching on.</li><li>Meniscus read at eye level, without parallax.</li><li>Current switched off before testing the gases.</li><li>Only a small amount of hydrogen tested, away from the face.</li></ol>'+
   '<h2>Sources of error</h2><ol><li>Oxygen is more soluble in water than hydrogen.</li><li>Bubbles cling to the electrodes and glass.</li><li>Parallax in reading the meniscus and the ammeter.</li><li>The gases are moist.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 document.getElementById('print').onclick=function(){buildRecord();window.print()};
