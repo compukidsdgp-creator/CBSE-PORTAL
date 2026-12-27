@@ -35,8 +35,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -80,7 +80,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
-.btn.fire{background:#3a2416;border:1.5px solid #c46a2a;color:#ffd9b8}.btn.fire.on{background:#c46a2a;color:#fff}
+.btn.fire{background:#3a2416;border:1.5px solid #c46a2a;color:#ffd9b8}.btn.fire.on{background:#a4521c;border-color:#a4521c;color:#fff}
 .card .btn.ghost{color:var(--navy);border-color:var(--gold)}
 @media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
 .msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
@@ -384,7 +384,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="rbox true" id="trueBox" hidden><small>Actual reducing sugar in honey X</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual value</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">Least count of the balance = 0.01 g and of the lab timer = 1 s. The standards are 0.30% apart, so a colour match can be judged to about half a step, 0.15% (w/v); multiplied by the dilution factor (about 50) this is by far the largest uncertainty, about 7 to 8 g per 100 g. The uncertainty shown is half the spread of your three repeats, but never less than this least count carried through the formula. All values are expressed as glucose. The beekeeper's own pure honey, tested the same way, contains 72 g of reducing sugar per 100 g.</p>
+  <p class="note" style="margin-top:10px">Least count of the balance = 0.01 g and of the lab timer = 1 s. The standards are 0.30% apart, so a colour match can be judged to about half a step, 0.15% (w/v); multiplied by the dilution factor (about 50) this is by far the largest uncertainty: 0.15 × (50 ÷ mass of honey), which is about 7 to 9 g per 100 g for 0.9 to 1.1 g of honey, rounded up to a whole number. The uncertainty shown is half the spread of your three repeats, but never less than this least count carried through the formula. All values are expressed as glucose. The beekeeper's own pure honey, tested the same way, contains 72 g of reducing sugar per 100 g.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -517,13 +517,16 @@ var FD={
  rice:{n:'Boiled rice',sh:'Rice',k:'s',w:[0.05,0.15],su:0,st:28},
  coco:{n:'Tender coconut water',sh:'Coconut water',k:'l',w:[2.5,3.5],su:1.5,st:0},
  cane:{n:'Sugarcane juice',sh:'Cane juice',k:'l',w:[0.4,0.9],su:15,st:0}};
-var OTHERS=['onion','banana','apple','raisin','carrot','rice','coco','cane'];
+var OTHERS=['onion','banana','apple','raisin','rice','coco','cane'];   // carrot left out: ground 1 g in 10 mL its free glucose + fructose falls below the test's detection limit
 var COLS={bl:'Blue (no change)',gr:'Green',ye:'Yellow',or:'Orange',br:'Brick red'},CK=['bl','gr','ye','or','br'];
 var INFS={n:'Reducing sugar absent',t:'Present (trace)',s:'Present (small amount)',m:'Present (moderate amount)',l:'Present (large amount)'},IK=['n','t','s','m','l'];
 var BCH=[0.2,0.7,1.1,1.7];   // chart edges (% reducing sugar, 8 drops in 5 mL, 5 min) — the same numbers as the Theory chart
 var BND=BCH.map(function(c){return xf(c,8)*E5});
 function cat(x){for(var i=0;i<4;i++)if(x<BND[i])return i;return 4}
-function nearB(x){return BND.some(function(b){return Math.abs(x-b)<0.035})}
+/* a neighbouring colour is accepted only when the tube sits close to the edge between those two colours;
+   the tolerance is a fifth of the narrower of the two bands (so the narrow blue band allows almost none) */
+var BW=[BND[0]].concat(BND.slice(1).map(function(b,i){return b-BND[i]})).concat([1-BND[3]]);
+function nearB(x,a,b){if(Math.abs(a-b)!==1)return false;var j=Math.min(a,b),tol=Math.min(0.035,0.2*Math.min(BW[j],BW[j+1]));return Math.abs(x-BND[j])<tol}
 var STDV=[0,1.5,3,4.5,6,7.5,9];                 // mL of 2.0% glucose stock, made up to 10.0 mL
 function stdC(i){return Math.round(2.0*STDV[i]/10*100)/100}
 function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
@@ -549,7 +552,7 @@ function newSamples(silent){
  S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.inv=false;save();
  if(!silent){buildBench();renderAll();say('New samples are on the bench: a different food in tube 8 and a new honey sample X. Start again.','ok')}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({set:S.set,w:S.w,mk:S.mk,no:S.no,tb:S.tb,rows1:S.rows1,std:S.std,rows2:S.rows2,bath:S.bath,k:S.k,revealed:S.revealed,l2:S.l2}))}catch(e){}}
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.set&&sv.set.length===8&&FD[sv.set[7]]&&sv.k&&sv.tb){['set','w','mk','no','tb','rows1','std','rows2','bath','k','revealed'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.set&&sv.set.length===8&&FD[sv.set[7]]&&OTHERS.indexOf(sv.set[7])>=0&&sv.k&&sv.tb){['set','w','mk','no','tb','rows1','std','rows2','bath','k','revealed'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];
  S.tb.forEach(function(t){t.fing=0})}}catch(e){}
 if(!S.set.length)newSamples(true);
 
@@ -651,7 +654,7 @@ function buildFoods(){
  el('path',{d:'M216 236 h48 l-4 54 h-40z',fill:'url(#glassT)',stroke:'#cfe8f7','stroke-width':1.6},bench);
  B.drip=el('circle',{cx:240,cy:178,r:2.6,fill:'#e9e4d4',class:'drip',opacity:0},bench);
  lbl(240,322,'filter');
- benBottle(320);
+ benBottle(320,182);
  // rack
  el('rect',{x:360,y:176,width:556,height:14,rx:3,fill:'url(#rackW)'},bench);
  el('rect',{x:366,y:186,width:8,height:94,fill:'#7a5230'},bench);el('rect',{x:902,y:186,width:8,height:94,fill:'#7a5230'},bench);
@@ -966,9 +969,9 @@ function fill3(tr,r){var c=calc3(r),td=tr.querySelectorAll('td.n'),m=parseFloat(
 function parseT(s){s=String(s||'').trim();if(!s)return NaN;var m=s.match(/^(\d+)\s*[:.]\s*(\d{2})$/);if(s.indexOf(':')>0&&m)return +m[1]*60+(+m[2]);return parseFloat(s)}
 function colIssue(r){var t=r.t,ci=CK.indexOf(r.col);
  if(ci<0)return 'choose the colour you observed';
- if(ci!==t.cat&&!(Math.abs(ci-t.cat)===1&&nearB(t.x)))return 'the colour you chose does not match the tube. Compare it again with the chart against the white tile';
+ if(ci!==t.cat&&!nearB(t.x,ci,t.cat))return 'the colour you chose does not match the tube. Compare it again with the chart against the white tile';
  return ''}
-function infOK(r){var ii=IK.indexOf(r.inf),t=r.t;return ii>=0&&(ii===t.cat||(Math.abs(ii-t.cat)===1&&nearB(t.x)))}
+function infOK(r){var ii=IK.indexOf(r.inf),t=r.t;return ii>=0&&(ii===t.cat||nearB(t.x,ii,t.cat))}
 function timeOK(r){var v=parseT(r.tm);return !isNaN(v)&&Math.abs(v-r.t.t)<=5}
 function rowIssues1(r){var m=[],t=r.t;
  if(t.inv)m.push('this extract was boiled with acid first (Investigate), so it shows the sugar after hydrolysis, not the sugar in the food as it is. Rinse the tube and test the food again without acid');
@@ -1040,9 +1043,9 @@ function drawGraphs(){
  y.fillStyle='rgba(201,162,39,.18)';y.fillRect(L2,Y(U.m+U.d),W2,Y(U.m-U.d)-Y(U.m+U.d));
  y.strokeStyle='#3b6fb8';y.lineWidth=2;y.beginPath();y.moveTo(L2,Y(U.m));y.lineTo(L2+W2,Y(U.m));y.stroke();
  y.fillStyle='#3b6fb8';y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('mean '+U.m.toFixed(0)+' ± '+U.d.toFixed(0),L2+6,Y(U.m-U.d)+14);
- y.strokeStyle=mut;y.setLineDash([3,4]);y.lineWidth=1.5;y.beginPath();y.moveTo(L2,Y(PURE));y.lineTo(L2+W2,Y(PURE));y.stroke();y.setLineDash([]);y.fillStyle=mut;y.textAlign='right';y.font='12px Inter, sans-serif';y.fillText('pure honey 72',L2+W2-4,Y(PURE)-5);
+ y.strokeStyle=mut;y.setLineDash([3,4]);y.lineWidth=1.5;y.beginPath();y.moveTo(L2,Y(PURE));y.lineTo(L2+W2,Y(PURE));y.stroke();y.setLineDash([]);y.fillStyle=mut;y.textAlign='center';y.font='12px Inter, sans-serif';(function(){var tx='pure honey 72',tw=y.measureText(tx).width,py=Y(PURE),pts=v2.map(function(c,i){return [X2(i),Y(c.p)]}),aw=S.revealed?y.measureText('actual '+S.mk.toFixed(1)).width+20:0,ar=S.revealed?[L2+W2-4-aw,Y(S.mk)+2,aw,16]:null,cand=[[L2+W2/3,py-5],[L2+2*W2/3,py-5],[L2+W2/3,py+15],[L2+2*W2/3,py+15],[L2+W2/2,py-5],[L2+W2/2,py+15]];function hit(c){var r=[c[0]-tw/2-3,c[1]-12,tw+6,16];if(pts.some(function(q){return q[0]+8>r[0]&&q[0]-8<r[0]+r[2]&&q[1]+8>r[1]&&q[1]-8<r[1]+r[3]}))return true;return !!ar&&ar[0]<r[0]+r[2]&&ar[0]+ar[2]>r[0]&&ar[1]<r[1]+r[3]&&ar[1]+ar[3]>r[1]}var c=cand.filter(function(c){return !hit(c)})[0]||cand[0];y.fillText(tx,c[0],c[1])})();   // placed clear of the repeat points and of the 'actual' label
  v2.forEach(function(c,i){var q=[X2(i),Y(c.p)];y.fillStyle=css('--gold')||'#c9a227';y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],6,0,7);y.fill();y.stroke();y.fillStyle=txt;y.textAlign='center';y.font='12px Inter, sans-serif';y.fillText('Repeat '+(i+1),q[0],T2+H2+16)});
- if(S.revealed){y.strokeStyle=css('--green')||'#237d69';y.setLineDash([6,5]);y.lineWidth=2;y.beginPath();y.moveTo(L2,Y(S.mk));y.lineTo(L2+W2,Y(S.mk));y.stroke();y.setLineDash([]);y.fillStyle=css('--green')||'#237d69';y.textAlign='right';y.font='700 12px Inter, sans-serif';y.fillText('actual '+S.mk.toFixed(1),L2+W2-4,Y(S.mk)+16)}
+ if(S.revealed){y.strokeStyle=css('--green')||'#237d69';y.setLineDash([6,5]);y.lineWidth=2;y.beginPath();y.moveTo(L2,Y(S.mk));y.lineTo(L2+W2,Y(S.mk));y.stroke();y.setLineDash([]);y.textAlign='right';y.font='700 12px Inter, sans-serif';var aT='actual '+S.mk.toFixed(1),aW=y.measureText(aT).width;y.fillStyle=css('--card')||'#fff';y.fillRect(L2+W2-8-aW,Y(S.mk)+4,aW+8,16);y.fillStyle=css('--green')||'#237d69';y.fillText(aT,L2+W2-4,Y(S.mk)+16);v2.forEach(function(c,i){y.fillStyle=css('--gold')||'#c9a227';y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(X2(i),Y(c.p),6,0,7);y.fill();y.stroke()})}
  y.strokeStyle=txt;y.lineWidth=1.5;y.beginPath();y.moveTo(L2,T2);y.lineTo(L2,T2+H2);y.lineTo(L2+W2,T2+H2);y.stroke();
  y.save();y.translate(14,T2+H2/2);y.rotate(-Math.PI/2);y.fillStyle=txt;y.font='600 12px Inter, sans-serif';y.textAlign='center';y.fillText('Reducing sugar (g per 100 g)',0,0);y.restore()}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
@@ -1074,7 +1077,7 @@ function syrupPct(m){return Math.max(0,(1-m/PURE)*100)}
 var EX=[
  {k:'e1',num:true,q:'Use your own mean for honey X. The beekeeper\'s pure honey has 72 g of reducing sugar per 100 g, and cane-sugar syrup (sucrose) has none. If X is that honey mixed with syrup, what percentage of X is syrup? (If your mean is 72 or more, X shows no syrup: answer 0.)',
   why:'Sucrose gives no colour with Benedict’s reagent, so adding syrup lowers the reducing sugar in proportion. Fraction of pure honey = your mean ÷ 72, so syrup (%) = (1 − mean ÷ 72) × 100. A mean of 72 or more means no syrup was found, so the answer is 0.'},
- {k:'e2',q:'Your result for honey X has an uncertainty of about ± 8 g per 100 g. The main reason is…',o:{a:'the balance reads only to 0.01 g',b:'the colour of X is matched by eye between standards 0.30% apart, and this half-step is multiplied by the dilution factor of about 50',c:'honey loses sugar when it is boiled',d:'Benedict’s reagent reacts only with glucose'},ans:'b',
+ {k:'e2',q:'Your result for honey X has an uncertainty of about ± {U} g per 100 g. The main reason is…',o:{a:'the balance reads only to 0.01 g',b:'the colour of X is matched by eye between standards 0.30% apart, and this half-step is multiplied by the dilution factor of about 50',c:'honey loses sugar when it is boiled',d:'Benedict’s reagent reacts only with glucose'},ans:'b',
   why:'A colour can be matched by eye only to about half a step (0.15% w/v), and multiplying by D ≈ 50 makes that about 7.5 g per 100 g. The balance error is only about 0.01 g in 1 g, about 1%. Closer standards, or a colorimeter, would do better.'},
  {k:'e3',q:'Look at tubes 1 and 5 in your table. Both solutions had 2% sugar, yet table sugar stayed blue. Why?',o:{a:'the table-sugar solution was too dilute',b:'in sucrose the reducing groups of glucose and fructose are joined in the glycosidic bond, so no free aldehyde or ketone group is left to reduce Cu²⁺',c:'sucrose is not a carbohydrate',d:'sucrose reacts only above 100 °C'},ans:'b',
   why:'Sucrose is a non-reducing sugar. Its glycosidic bond links C-1 of glucose with C-2 of fructose, the very carbons that would carry the free aldehyde and ketone groups. With no reducing group free, Cu²⁺ stays blue — even at the same 2% as glucose, which gave brick red.'},
@@ -1089,7 +1092,7 @@ function renderExplain(){var body=$('exBody');if(!body)return;var g1=good1().len
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PT.p1[S.l2.p1]||'—')+'</i> would change colour. Your table: glucose — '+cn(gl)+'; table sugar — '+cn(su)+'. '+(p1ok?'✓ Your prediction matches your data.':'✗ Your data show only glucose changed colour: sucrose is a non-reducing sugar.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said starch would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Your table: starch — '+cn(sta)+'. '+(p2ok?'✓ Your prediction was right.':'✗ Your data show starch stayed blue: its glucose units are joined, leaving almost no free reducing groups. (Blue-black is the iodine test for starch, not Benedict’s.)')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
-  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q.replace('{U}',uncert()?uncert().d.toFixed(0):'7 to 9')+'</p>';
   if(x.inv&&!S.l2.inv)h+='<p class="locked">Try it on the bench first: in Step 1 rinse tube 5, prepare the sugar solution again (①), press “Investigate: boil with dil. HCl, then neutralise”, add Benedict’s and 8 drops, heat it in the boiling bath, and come back.</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="%" aria-label="Percentage of syrup in honey X" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
