@@ -111,6 +111,19 @@ table.obs.wide{min-width:760px}
 .obs input,.obs select{font:inherit;font-size:16px;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
 .obs input{width:84px;font-family:'JetBrains Mono',monospace}
 .obs select{max-width:100%;min-width:180px}
+table.idt{table-layout:fixed}
+table.idt col.cs{width:72px}table.idt col.cn{width:72px}table.idt col.cp{width:200px}table.idt col.ct{width:196px}
+.idt select{padding-left:6px;padding-right:4px}
+.idt select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+.idt td{vertical-align:middle}
+@media(max-width:700px){
+ table.idt,table.idt tbody,table.idt tr,table.idt td{display:block;width:100%}
+ table.idt colgroup,table.idt thead{display:none}
+ table.idt tr{border-bottom:2px solid var(--border);padding:6px 4px 10px}
+ table.idt td{border:0;padding:5px 6px;text-align:left}
+ table.idt td.f{font-size:1rem;padding-top:8px}
+ table.idt td[data-l]::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:3px}
+}
 .obs input.bad,.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
 .obs input.good,.obs select.good{border-color:var(--green)}
 .obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:42px;min-height:42px}
@@ -175,7 +188,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
  #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
  #record img{width:48%;margin:1%;border:1px solid #bbb}
- #record figure.snapfig{display:inline-block;width:48%;margin:1%;vertical-align:top;break-inside:avoid}#record figure.snapfig img{width:100%;margin:0}#record figcaption{font-size:9.5pt;text-align:center;margin-top:2pt}
+ #record .drawrow{display:flex;gap:3%;margin:4pt 0;break-inside:avoid}#record .drawbox{flex:1;border:1px solid #777;min-height:150pt;padding:4pt;font-size:9.5pt}#record .nosnap{border:1px dashed #999;height:120pt;font-size:9pt;padding:4pt}#record figure.snapfig{display:block;width:48%;margin:0;vertical-align:top;break-inside:avoid}#record figure.snapfig img{width:100%;margin:0}#record figcaption{font-size:9.5pt;text-align:center;margin-top:2pt}
 }
 @media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.tab small,.fcap,.done-list,.stopw span,.obs th{font-size:12px}}
 
@@ -360,7 +373,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <h2>Observation table <span class="pill" id="nObs">0 / 8</span></h2>
   <h3>Table 1 · Identifying the tissue on each slide</h3>
   <p class="lead">Fill this in from what you see at 40×, not from memory. A slide counts only after you have seen it in focus at 40×.</p>
-  <div class="tbl"><table class="obs wide" id="idTbl"><thead><tr><th>Slide</th><th>Seen in focus<br>at 40×</th><th>Cell walls</th><th>Intercellular<br>spaces</th><th>Cell contents</th><th>Tissue</th></tr></thead><tbody id="idBody"></tbody></table></div>
+  <div class="tbl idwrap"><table class="obs idt" id="idTbl"><colgroup><col class="cs"><col class="cn"><col class="cw"><col class="cp"><col class="cw"><col class="ct"></colgroup><thead><tr><th>Slide</th><th>Seen in focus<br>at 40×</th><th>Cell walls</th><th>Intercellular<br>spaces</th><th>Cell contents</th><th>Tissue</th></tr></thead><tbody id="idBody"></tbody></table></div>
   <h3>Table 2 · Width of cells (eyepiece graticule)</h3>
   <p class="lead">Value of one eyepiece division: <b class="mono">2.5 µm</b> with the 40× objective (<b class="mono">10 µm</b> with the 10× objective). Width = (right reading − left reading) × value of one division. Measure at least 4 cells on each of two different slides, at 40×.</p>
   <div class="tbl"><table class="obs wide">
@@ -467,10 +480,10 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  <section class="card">
   <h2>Keep going</h2>
   <ul class="links">
-   <li><a href="../../../cbse-class-10-science-mock-tests.html">📄 Class 10 Science mock tests</a></li>
    <li><a href="../../../virtual-labs/biology/21-animal-tissues-explorer.html">🔬 Lab: animal tissues</a></li>
    <li><a href="../../../virtual-labs/biology/04-plant-vs-animal-cell-explorer.html">🔬 Lab: plant and animal cells</a></li>
    <li><a href="../../../virtual-labs/biology/22-mitosis-onion-root-tip.html">🔬 Lab: mitosis in onion root tip (meristem cells dividing)</a></li>
+   <li><a href="../../../cbse-class-10-science-mock-tests.html">📄 Next class: Class 10 Science mock tests</a></li>
   </ul>
  </section>
 </main>
@@ -743,9 +756,9 @@ function updTask(){var t=$('task');
 
 /* ───────── Table 1: identification ───────── */
 var FEATS=[
- {k:'w',f:'Cell walls',o:['Thin and even all round','Thickened mainly at the corners','Very thick all round, narrow lumen']},
- {k:'s',f:'Intercellular spaces',o:['Large spaces between the cells','Absent or very few']},
- {k:'c',f:'Cell contents',o:['Dense cytoplasm and a large nucleus; no large vacuole','Living: nucleus, thin cytoplasm and a large vacuole','Empty lumen: no nucleus or cytoplasm (dead)']},
+ {k:'w',f:'Cell walls',o:['Thin, even all round','Thick at the corners','Thick all round, narrow lumen']},
+ {k:'s',f:'Intercellular spaces',o:['Large spaces','Absent or very few']},
+ {k:'c',f:'Cell contents',o:['Dense cytoplasm, big nucleus','Nucleus + large vacuole','Empty lumen (dead)']},
  {k:'t',f:'Tissue',o:['Meristematic tissue','Parenchyma','Collenchyma','Sclerenchyma']}];
 var ANS={mer:{w:0,s:1,c:0,t:0},par:{w:0,s:0,c:1,t:1},col:{w:1,s:1,c:1,t:2},scl:{w:2,s:1,c:2,t:3}};
 var WHYF={
@@ -754,8 +767,8 @@ var WHYF={
  c:{mer:'each cell is filled with dense, stained cytoplasm and a large nucleus, with no clear vacuole',par:'most of each cell is a clear vacuole, with a thin layer of cytoplasm and a nucleus near the wall',col:'many cells show a nucleus and cytoplasm — they are living',scl:'the lumens are empty: there is no nucleus and no cytoplasm in any cell'}};
 var KEYF=['small, tightly packed cells with dense cytoplasm and large nuclei','thin-walled, rounded cells with large intercellular spaces','walls thickened at the corners','very thick walls with empty lumens'];
 function renderId(){var b=$('idBody');b.innerHTML='';CODES.forEach(function(c){var tr=document.createElement('tr'),row=S.id[c]||(S.id[c]={});
- tr.innerHTML='<td class="f">Slide '+c+'</td><td id="seen-'+c+'"></td>';
- FEATS.forEach(function(F){var td=document.createElement('td'),s=document.createElement('select');s.setAttribute('aria-label',F.f+' — slide '+c);s.dataset.c=c;s.dataset.k=F.k;
+ tr.innerHTML='<td class="f">Slide '+c+'</td><td id="seen-'+c+'" data-l="Seen in focus at 40×"></td>';
+ FEATS.forEach(function(F){var td=document.createElement('td'),s=document.createElement('select');td.setAttribute('data-l',F.f);s.title='';s.setAttribute('aria-label',F.f+' — slide '+c);s.dataset.c=c;s.dataset.k=F.k;
   s.innerHTML='<option value="">— choose —</option>'+F.o.map(function(o,i){return '<option value="'+i+'"'+(String(row[F.k])===String(i)?' selected':'')+'>'+o+'</option>'}).join('');
   s.onchange=function(){row[F.k]=s.value;s.classList.remove('bad','good');save();drawGraph();renderResult()};td.appendChild(s);tr.appendChild(td)});
  b.appendChild(tr)});paintSeen()}
@@ -867,7 +880,7 @@ function renderExplain(){var body=$('exBody');if(!body)return;var h='',n=0;
  if(!ready()){body.innerHTML='<p class="locked">🔒 This opens when all four slides are identified correctly and two slides each have 4 correct 40× readings (press “Check my tables”). Now: '+nIdOK()+' / 4 identified, '+measured().length+' / 2 slides measured.</p>';$('exPill').textContent='0 / 4';return}
  var R=ratio(),big=R.big,sc=codeOf('scl'),iv=invRow(),dv=r1(big.mean/CAL[40]).toFixed(1);
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your slide '+big.c+' cells were '+Math.round(big.mean)+' µm wide: about '+dv+' divisions at 40× (2.5 µm each), but only about '+r1(big.mean/CAL[10]).toFixed(1)+' divisions at 10× (10 µm each) — four times fewer.'+(iv?' Your own 10× reading (a slide '+iv.c+' cell) covered '+r1(calc(iv).d).toFixed(1)+' divisions.':'')+' '+(S.l2.p1==='b'?'✓ Your prediction matches.':'✗ The eyepiece scale is not magnified by the objective; the cell is, so it covers four times as many divisions at 40×.')+'</div>'+
-  '<div class="pv"><b>Prediction 2</b>You said <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. On slide '+sc+', which you identified as sclerenchyma, every lumen was empty — no nucleus, no cytoplasm. Your collenchyma, parenchyma and meristem slides all showed nuclei. '+(S.l2.p2==='c'?'✓ Your prediction matches what you saw.':'✗ Thick walls alone do not mean dead cells: collenchyma is living. Only sclerenchyma is dead, because its walls are lignified.')+'</div></div>';
+  '<div class="pv"><b>Prediction 2</b>You said <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. On slide '+sc+', which you identified as sclerenchyma, every lumen was empty — no nucleus, no cytoplasm. Your collenchyma, parenchyma and meristem slides all showed nuclei. '+({c:'✓ Your prediction matches what you saw.',a:'✗ Parenchyma is living: its cells are thin-walled and you saw a nucleus and a thin layer of cytoplasm around a large vacuole in each one. Only sclerenchyma is dead, because its walls are lignified.',b:'✗ Thick walls alone do not mean dead cells: collenchyma is living. Only sclerenchyma is dead, because its walls are lignified.',d:'✗ Meristematic cells are the most active cells of all: they keep dividing, so each one is packed with dense cytoplasm and a large nucleus. Only sclerenchyma is dead, because its walls are lignified.'}[S.l2.p2]||'Only sclerenchyma is dead, because its walls are lignified.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   var q=x.num?'Use your own means. How many times as wide is a cell of slide '+R.big.c+' as a cell of slide '+R.small.c+'? (Give one decimal place.)':x.q;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+q+'</p>';
@@ -903,12 +916,13 @@ function buildRecord(){var M=measured();
  var idr=CODES.map(function(c){var row=S.id[c]||{};return '<tr><td>'+c+'</td>'+FEATS.map(function(F){var v=row[F.k];return '<td>'+(v===''||v==null?'':F.o[+v])+'</td>'}).join('')+'</tr>'}).join('');
  var rows=S.rows.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+r.c+'</td><td>'+r.o+'×'+(r.inv?' (investigate)':'')+'</td><td>'+CAL[r.o]+'</td><td>'+(r.l||'')+'</td><td>'+(r.r||'')+'</td><td>'+(c?r1(c.d).toFixed(1):'')+'</td><td>'+(c?r1(c.um).toFixed(1):'')+'</td></tr>'}).join('');
  var img='';try{if(M.length>=2)img='<img alt="graph" src="'+$('g1').toDataURL()+'">'}catch(e){}
- var pics=CODES.filter(function(c){return SNAP[c]}).map(function(c){var nm=idOfSlide(c);return '<figure class="snapfig"><img alt="slide '+c+' at 400×" src="'+SNAP[c]+'"><figcaption>Slide '+c+' — '+(nm||'(tissue not yet named)')+', 400×</figcaption></figure>'}).join('');
+ var LBL={'Meristematic tissue':'cell wall (thin), dense cytoplasm, large nucleus','Parenchyma':'cell wall (thin), intercellular space, nucleus, cytoplasm, vacuole','Collenchyma':'cell wall, thickened corner, nucleus, vacuole','Sclerenchyma':'lignified (thick) wall, lumen (empty)'};
+ var pics=CODES.map(function(c){var nm=idOfSlide(c),lb=nm?LBL[nm]:'cell wall, intercellular space, nucleus, vacuole, thickened corner, lignified wall, lumen — whichever you see';return '<div class="drawrow"><figure class="snapfig">'+(SNAP[c]?'<img alt="slide '+c+' at 400×" src="'+SNAP[c]+'">':'<div class="nosnap">(no snapshot — slide not yet seen at 40×)</div>')+'<figcaption>Slide '+c+' — '+(nm||'(tissue not yet named)')+', 400×</figcaption></figure><div class="drawbox"><b>Draw and label slide '+c+' here.</b><br>Label: '+lb+'.</div></div>'}).join('');
  $('record').innerHTML='<h2 class="rh">Experiment: Identification of plant tissues from prepared slides</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Slide box: B-'+(S.seed%9000+1000)+'</p>'+
   '<h2>Aim</h2><p>To identify meristematic tissue, parenchyma, collenchyma and sclerenchyma from prepared slides, draw them, and measure the width of their cells with an eyepiece scale.</p>'+
   '<h2>Apparatus</h2><p>Compound microscope (10× eyepiece; 10× and 40× objectives), prepared slides P, Q, R and S, lens paper, eyepiece graticule (1 division = 10 µm at 10×, 2.5 µm at 40×).</p>'+
   '<h2>Theory</h2><p>Meristematic cells are small, thin-walled and densely packed with dense cytoplasm and large nuclei, and no vacuoles. Parenchyma: living, thin-walled, loosely packed with large intercellular spaces and a large vacuole. Collenchyma: living, walls thickened at the corners, very little intercellular space. Sclerenchyma: dead, walls thickened with lignin, no intercellular spaces. Width = (right − left reading) × value of one division.</p>'+
-  '<h2>Diagrams (as seen at 400×)</h2>'+(pics||'<p>(Draw a labelled diagram of each slide as seen at 40×.)</p>')+
+  '<h2>Labelled diagrams (as seen at 400×)</h2><p>Beside each snapshot, draw what you saw in pencil and label the parts listed.</p>'+pics+
   '<h2>Observations</h2><table><tr><th>Slide</th>'+FEATS.map(function(F){return '<th>'+F.f+'</th>'}).join('')+'</tr>'+idr+'</table><p></p>'+
   '<table><tr><th>S. No.</th><th>Slide</th><th>Objective</th><th>1 div (µm)</th><th>Left (div)</th><th>Right (div)</th><th>Divisions</th><th>Width (µm)</th></tr>'+rows+'</table>'+
   '<h2>Graph</h2>'+(img||'<p>(Plot the mean cell width of each tissue measured.)</p>')+
