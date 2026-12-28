@@ -115,6 +115,7 @@ table.obs.wide{min-width:760px}
 .obs input.good,.obs select.good{border-color:var(--green)}
 .obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:42px;min-height:42px}
 .obs tr.flag td{background:rgba(201,162,39,.08)}
+.obs .mk{font-weight:800;font-size:1rem}.obs .mk.ok{color:var(--green)}.obs .mk.no{color:var(--red)}
 .note{font-size:.8rem;color:var(--muted)}
 .fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
 .graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);max-width:760px;margin:0 auto}
@@ -592,7 +593,7 @@ function drawSpec(c,code,s,cx,cy,W,H){
  c.setTransform(1,0,0,1,0,0)}
 function lightOverlay(c,W,H){var L=S.light;if(L===0){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,0,W,H)}if(L===2){c.fillStyle='rgba(255,255,250,.33)';c.fillRect(0,0,W,H)}
  if(S.obj===40&&L===0){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(0,0,W,H)}}
-var SNAP={};
+var SNAP={},SNAPB={};
 function renderField(){
  var W=field.width,H=field.height,s=W/FOV[S.obj],b=blurUm()*1.9*KF;
  if(S.slide){var pos=S.st[S.slide];drawSpec(ox,S.slide,s,pos.x,pos.y,W,H)}else{ox.setTransform(1,0,0,1,0,0);ox.fillStyle='#f7f3ea';ox.fillRect(0,0,W,H)}
@@ -609,11 +610,11 @@ function renderField(){
  $('magTag').textContent=(S.obj*10)+'× · '+(S.slide?'Slide '+S.slide:'no slide');
  // has this slide now been seen properly at 40×?
  if(S.slide&&S.clipped&&S.obj===40&&blurUm()<=1&&S.light>0&&onTissue()&&!S.seen[S.slide]){S.seen[S.slide]=1;save();say('✓ Slide '+S.slide+' is sharp at 400×. Look at its walls, spaces and contents, then fill in its row of Table 1.','ok');paintSeen()}
- if(S.slide&&S.seen[S.slide]&&!SNAP[S.slide]&&S.obj===40&&S.clipped&&S.light>0&&dz()===0)snap(S.slide);
+ if(S.slide&&S.seen[S.slide]&&S.obj===40&&S.clipped&&S.light>0&&blurUm()<=1&&onTissue()&&(!SNAP[S.slide]||blurUm()<SNAPB[S.slide]))snap(S.slide);
  if(S.mode==='meas')renderZoom();
  drawScope()}
 function onTissue(){var p=S.st[S.slide];return [[0,0],[25,0],[-25,0],[0,25],[0,-25]].some(function(o){return cellAt(S.slide,p.x+o[0],p.y+o[1])})}
-function snap(c){try{SNAP[c]=field.toDataURL('image/jpeg',.82)}catch(e){}}
+function snap(c){try{SNAP[c]=field.toDataURL('image/jpeg',.82);SNAPB[c]=blurUm()}catch(e){}}
 function cellAt(code,x,y){var cs=SP[code].cells;for(var i=cs.length-1;i>=0;i--){var q=cs[i];if(x<q.bb[0]||x>q.bb[2]||y<q.bb[1]||y>q.bb[3])continue;if(inPoly(q.m,x,y))return {c:q,i:i}}return null}
 function underCentre(){if(!S.slide)return null;var pos=S.st[S.slide],h=cellAt(S.slide,pos.x,pos.y);if(!h)return null;var ch=chord(h.c.m,pos.y,pos.x);if(!ch)return null;
  var L=50+(ch[0]-pos.x)/CAL[S.obj],R=50+(ch[1]-pos.x)/CAL[S.obj];return {i:h.i,c:h.c,L:L,R:R,frac:(ch[1]-ch[0])/h.c.len}}
@@ -688,7 +689,9 @@ document.querySelectorAll('#focusBtns button').forEach(function(b){b.onclick=fun
  if(!S.slide){say('Put a slide on the stage first.','bad');return}
  if(!S.clipped){say('✗ Clip the slide first, so it cannot slide when the stage moves.','bad');return}
  if(Math.abs(d)===20&&S.obj===40){say('✗ At 40× never use the coarse knob — the objective is almost touching the coverslip and could crack the slide. Use the fine knob.','bad');return}
- S.z=clamp(S.z+d,0,400);save();renderField();var bu=blurUm();if(bu<=1)say('In focus.','ok');else if(!S.seen[S.slide]||S.obj===10)say('')}});
+ var was=!!S.seen[S.slide];S.z=clamp(S.z+d,0,400);save();renderField();var bu=blurUm();
+ if(bu<=1){if(!(S.obj===40&&!was&&S.seen[S.slide]))say('✓ In focus.'+(S.obj===40&&!S.seen[S.slide]?(S.light>0?' Move the slide until cells fill the field.':' The light is too dim — set the lamp to Medium or Bright.'):''),'ok')}
+ else say('Not sharp yet — '+(S.obj===40?'turn the fine knob slowly, up or down, until the cell walls are crisp.':bu>4?'keep turning the focus knob; change to the fine knob when the cells start to appear.':'turn the fine knob until the cell walls are crisp.'),'')}});
 function pan(dx,dy){if(!S.slide)return;var p=S.st[S.slide];p.x=clamp(p.x+dx,100,2700);p.y=clamp(p.y+dy,100,2700);renderField()}
 document.querySelectorAll('#moveBtns button').forEach(function(b){b.onclick=function(){var st=FOV[S.obj]/14;pan((+b.dataset.dx||0)*st,(+b.dataset.dy||0)*st)}});
 var drag=null;
@@ -723,7 +726,7 @@ $('inv').onchange=function(){S.l2.inv=this.checked;
  renderExplain()};
 $('newSample').onclick=function(){if((S.rows.length||Object.keys(S.seen).length)&&!confirmInline(this))return;
  S.seed=Math.floor(Math.random()*1e9)+1;S.slide='';S.clipped=false;S.obj=10;S.z=20;S.st={};S.seen={};S.id={};S.rows=[];S.revealed=false;
- S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=false;S.l2.inv=false;$('inv').checked=false;SNAP={};build();save();renderId();buildScopeCtl();renderField();renderTable();$('fb').innerHTML='';
+ S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=false;S.l2.inv=false;$('inv').checked=false;SNAP={};SNAPB={};build();save();renderId();buildScopeCtl();renderField();renderTable();$('fb').innerHTML='';
  say('A new slide box: the codes have been shuffled and the specimens are different. Start again from Step 1.','ok')};
 function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New slide box';return true}
  btn.dataset.sure=1;btn.textContent='Tap again to clear everything';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New slide box'},3500);return false}
@@ -763,12 +766,13 @@ function idOfSlide(c){var v=(S.id[c]||{}).t;return v===''||v==null?'':FEATS[3].o
 /* ───────── Table 2: measurements ───────── */
 var tb=$('tb');
 function calc(r){var l=parseFloat(r.l),rr=parseFloat(r.r);if(isNaN(l)||isNaN(rr)||rr<=l)return null;var d=rr-l;return {d:d,um:d*CAL[r.o]}}
+function obsPill(){var n=goodRows().filter(function(r){return r.o===40}).length;$('nObs').textContent=n>=8?n+' correct ✓ (8 needed)':n+' / 8'}
 function renderTable(){
- $('nObs').textContent=goodRows().filter(function(r){return r.o===40}).length+' / 8';
+ obsPill();
  if(!S.rows.length){tb.innerHTML='<tr><td colspan="9" class="note" style="padding:16px">No cells measured yet. Go to Step 3, put a cell over the red centre mark at 40× and press “Record”.</td></tr>';drawGraph();renderResult();return}
  tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
-  tr.innerHTML='<td>'+(i+1)+'</td><td>'+r.c+'</td><td>'+r.o+'×'+(r.inv?'<br><span class="tag10">Investigate</span>':'')+'</td><td class="n">'+CAL[r.o]+'</td><td><input data-k="l" value="'+r.l+'" inputmode="decimal" aria-label="left reading, cell '+(i+1)+'"></td><td><input data-k="r" value="'+r.r+'" inputmode="decimal" aria-label="right reading, cell '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
-  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraph();renderResult();$('nObs').textContent=goodRows().filter(function(q){return q.o===40}).length+' / 8'}});
+  tr.innerHTML='<td>'+(i+1)+' <span class="mk" aria-live="polite"></span></td><td>'+r.c+'</td><td>'+r.o+'×'+(r.inv?'<br><span class="tag10">Investigate</span>':'')+'</td><td class="n">'+CAL[r.o]+'</td><td><input data-k="l" value="'+r.l+'" inputmode="decimal" aria-label="left reading, cell '+(i+1)+'"></td><td><input data-k="r" value="'+r.r+'" inputmode="decimal" aria-label="right reading, cell '+(i+1)+'"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraph();renderResult();obsPill();var mk=tr.querySelector('.mk');if(mk)mk.textContent='';tr.classList.remove('flag')}});
   tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};fill(tr,r);tb.appendChild(tr)});
  drawGraph();renderResult()}
 function fill(tr,r){var c=calc(r),td=tr.querySelectorAll('td.n');if(!c){td[1].textContent='–';td[2].textContent='–';return}td[1].textContent=r1(c.d).toFixed(1);td[2].textContent=r1(c.um).toFixed(1)}
@@ -781,7 +785,7 @@ function rowIssues(r,i,all){var is=[],okL=readOK(r,'l'),okR=readOK(r,'r');
  if(all.some(function(q,j){return j<i&&q.c===r.c&&q.o===r.o&&q.id===r.id}))is.push('you have already measured this same cell — choose a different one');
  return is}
 function goodRows(){return S.rows.filter(function(r,i){return calc(r)&&!rowIssues(r,i,S.rows).length})}
-$('check').onclick=function(){var fb=[],rows=tb.querySelectorAll('tr');
+$('check').onclick=function(){var fb=[];renderTable();var rows=tb.querySelectorAll('tr');
  CODES.forEach(function(c){var row=S.id[c]||{},a=ANS[SP[c].t],filled=FEATS.filter(function(F){return row[F.k]!==''&&row[F.k]!=null}).length;
   FEATS.forEach(function(F){var s=document.querySelector('#idBody select[data-c="'+c+'"][data-k="'+F.k+'"]'),v=row[F.k],has=v!==''&&v!=null,ok=has&&+v===a[F.k]&&!!S.seen[c];
    s.classList.toggle('bad',has&&!ok);s.classList.toggle('good',ok)});
@@ -794,10 +798,10 @@ $('check').onclick=function(){var fb=[],rows=tb.querySelectorAll('tr');
  if(!S.rows.length)fb.push('Table 2: measure some cells in Step 3 first.');
  S.rows.forEach(function(r,i){var tr=rows[i];if(!tr)return;var is=rowIssues(r,i,S.rows);
   ['l','r'].forEach(function(k){var inp=tr.querySelector('input[data-k="'+k+'"]'),ok=readOK(r,k);inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok)});
-  tr.classList.toggle('flag',is.length>0);if(is.length)fb.push('Cell '+(i+1)+' ✗: '+is.join('; ')+'.')});
+  tr.classList.toggle('flag',is.length>0);var mk=tr.querySelector('.mk');if(mk){mk.textContent=is.length?'✗':'✓';mk.className='mk '+(is.length?'no':'ok')}if(is.length)fb.push('Cell '+(i+1)+' ✗: '+is.join('; ')+'.')});
  var ms=measured();if(ms.length<2)fb.push('Table 2: you need at least 4 correct 40× readings on each of two different slides (now: '+CODES.map(function(c){return c+' '+goodRows().filter(function(r){return r.c===c&&r.o===40}).length}).join(', ')+').');
  if(!fb.length)fb.push('✓ Both tables are correct. See your graph and result below.');
- $('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('');renderTable()};
+ $('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('')};
 
 /* ───────── statistics + graph ───────── */
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
