@@ -1,5 +1,7 @@
 import pathlib, xml.dom.minidom
 css = pathlib.Path('skin.css').read_text()
+rel = pathlib.Path('related.js').read_text()
+assert ']]>' not in rel
 assert ']]>' not in css
 P = 'https://cbsemock.org.in/'
 chips = ['CBSE Class 10', 'CBSE Class 12', 'Maths', 'Physics', 'Chemistry', 'Biology', 'Board Exam Tips', 'NEET']
@@ -121,6 +123,11 @@ body#layout .side{{width:300px}}
  <p>Practise with free CBSE mock tests, chapter notes and the JEE / NEET Test Centre.</p>
  <a class='btn' href='{P}'>Visit CBSEMock</a>
 </div>
+<div class='box tg'>
+ <h3>Follow on Telegram</h3>
+ <p style='margin:0 0 10px;font-size:15px'>New articles, papers and formula cards every week.</p>
+ <a class='btn' href='https://t.me/cbsemockportal' rel='noopener' target='_blank'>Join the channel</a>
+</div>
 <b:section class='sidebar' id='sidebar' showaddelement='yes'>
 <b:widget id='BlogSearch1' locked='false' title='Search' type='BlogSearch' version='2' visible='true'>
 <b:includable id='main'>
@@ -165,7 +172,8 @@ body#layout .side{{width:300px}}
 <a href='{P}about.html'>About</a>
 </nav>
 </div></footer>
-<script>//<![CDATA[{js}//]]></script>
+<script>//<![CDATA[{js}
+{rel}//]]></script>
 </body>
 </html>
 """
