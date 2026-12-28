@@ -504,7 +504,7 @@ function render(){
  // investigate: P* with the tangent from the same curve
  var inv=S.l2.inv;hI.style.display=inv?'':'none';
  if(inv){var xs=S.l2.px,ys=f(xs),ms=fp(xs);el('path',{d:lineAcross(ms,xs,ys,X,Y,xs-2.2,xs+2.2),stroke:'#e07b00','stroke-width':2,'stroke-dasharray':'8 5'},gInv);
-  pencilCross(gPts,X(xs),Y(ys),'#e07b00','P*',8,22);hI.setAttribute('transform','translate('+X(xs).toFixed(1)+','+Y(ys).toFixed(1)+')');
+  pencilCross(gPts,X(xs),Y(ys),'#e07b00','P*',X(xs)+40>X(XMAX)?-34:8,22);hI.setAttribute('transform','translate('+X(xs).toFixed(1)+','+Y(ys).toFixed(1)+')');
   var word=Math.abs(ms)<0.08?'nearly zero — the tangent is almost horizontal →':(ms>0?'positive — the curve is rising ↗':'negative — the curve is falling ↘');
   document.getElementById('invread').textContent='Investigate · P* at x = '+fx(xs,2)+': gradient '+word}
  else document.getElementById('invread').textContent='';
@@ -672,7 +672,7 @@ document.getElementById('check').onclick=function(){
  var rows2=tb2.querySelectorAll('tr');
  S.tan.forEach(function(r,i){var tr=rows2[i];if(!tr)return;var k=tanRead(r),ins=tr.querySelectorAll('input'),msgs=[];
   [0,1].forEach(function(j){ins[j].classList.toggle('bad',!k[j]);ins[j].classList.toggle('good',k[j]);if(!k[j])msgs.push('re-read '+(j?'B':'A')+' where the ruler edge crosses x = '+fx(C.x0+(j?1:-1),1))});
-  if(!tanTouch(r)){var tf=tanFit(r.m),cx=tf.x!=null&&Math.abs(tf.x-C.x0)<=1.5?tf.x:crossAt(r);msgs.push('this ruler position was not a tangent: in the zoom “At P” its edge crosses the curve at P and cuts it again'+(cx!=null?' at about x = '+fx(cx,2):'')+', so it was a chord through P. It was turned too far '+(r.m>fp(C.x0)?'anticlockwise (its gradient was too large)':'clockwise (its gradient was too small)')+'. Lift the ruler, place it again and record a new row')}
+  if(!tanTouch(r)){var tf=tanFit(r.m),cx=tf.x!=null&&Math.abs(tf.x-C.x0)<=1.5?tf.x:crossAt(r);msgs.push('this ruler position was not a tangent: in the zoom “At P” its edge '+(cx!=null?'crosses the curve at P and cuts it again at about x = '+fx(cx,2)+', so it was a chord through P':'cuts through the curve at P instead of touching it (one side of the curve lies above the edge and the other below)')+'. It was turned too far '+(r.m>fp(C.x0)?'anticlockwise (its gradient was too large)':'clockwise (its gradient was too small)')+'. Lift the ruler, place it again and record a new row')}
   tr.classList.toggle('flag',msgs.length>0);if(msgs.length)fb.push('Table 2, placement '+(i+1)+': '+msgs.join('; ')+'.')});
  var gt=goodTans().length;if(gt<3)fb.push('You need three accepted tangent placements (now '+gt+').');
  if(!fb.length)fb.push('✓ Every reading is correct, and in every ruler position the edge touched the curve at P within the width of the pencil line. Judging a tangent by eye can still leave a small error: your ± range and “Reveal” will show how small. See your graph and result below.');
@@ -730,6 +730,11 @@ window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=
 /* ───────── result ───────── */
 function uncert(){var v=goodTans();if(v.length<3)return null;var m=v.reduce(function(a,b){return a+b},0)/v.length;
  return {m:m,d:Math.max(LC,Math.round((Math.max.apply(null,v)-Math.min.apply(null,v))/2*100)/100)}}
+function leanText(u,act,rec){ // how the accepted placements lie about dy/dx, from the gradients in Table 2
+ var v=goodTans(),n=v.length,hi=u.m>act,eps=5e-4,same=v.filter(function(g){return hi?g>act+eps:g<act-eps}).length;
+ var dir=hi?'anticlockwise (gradient too large)':'clockwise (gradient too small)',W=rec?'my':'your';
+ if(same===n)return (rec?'My':'your')+' ruler placements all leaned the same way: each one was turned slightly too far '+dir+'.';
+ return (same>n/2?'Most of ':'Some of ')+W+' ruler placements ('+same+' of '+n+') were turned slightly too far '+dir+', so the mean is pulled outside the ± range.'}
 function coef(v,first,pw){if(Math.abs(v)<1e-12)return '';var s=v<0?' − ':' + ';if(first)s=v<0?'−':'';var a=Math.abs(v);var t=(a===1&&pw)?'':trim(a);return s+t+(pw===2?'x²':pw===1?'x':pw===3?'x³':'')}
 function eqText(){return 'y = '+coef(C.a,true,3)+coef(C.b,false,2)+coef(C.c,false,1)+coef(C.d,false,0)}
 function dText(){return 'dy/dx = '+coef(3*C.a,true,2)+coef(2*C.b,false,1)+coef(C.c,false,0)}
@@ -741,7 +746,7 @@ function renderResult(){var u=uncert();
  document.getElementById('rTrue').textContent=trim(act);
  document.getElementById('rEq').textContent=eqText()+'; '+dText()+'; at x = '+fx(C.x0,1)+': dy/dx = '+trim(act);
  var e=document.getElementById('err');e.textContent='';
- if(S.revealed&&u){var pe=Math.abs(u.m-act)/Math.abs(act)*100;e.textContent='Your ruler gradient differs from dy/dx by '+pe.toFixed(1)+'%'+(FIT?'; the chord graph by '+(Math.abs(FIT.A-act)/Math.abs(act)*100).toFixed(1)+'%':'')+'. '+(Math.abs(u.m-act)<=u.d+1e-9?'✓ The actual value lies inside your range '+fx(u.m,2)+' ± '+fx(u.d,2)+'.':'✗ The actual value lies outside your range '+fx(u.m,2)+' ± '+fx(u.d,2)+' — your ruler placements all leaned the same way. Each one touched the curve within the width of the pencil line, yet was turned a little too far: near P a ruler turned by a degree or more still seems to touch the curve. This is the error of judging a tangent by eye (see Sources of error).')}
+ if(S.revealed&&u){var pe=Math.abs(u.m-act)/Math.abs(act)*100;e.textContent='Your ruler gradient differs from dy/dx by '+pe.toFixed(1)+'%'+(FIT?'; the chord graph by '+(Math.abs(FIT.A-act)/Math.abs(act)*100).toFixed(1)+'%':'')+'. '+(Math.abs(u.m-act)<=u.d+1e-9?'✓ The actual value lies inside your range '+fx(u.m,2)+' ± '+fx(u.d,2)+'.':'✗ The actual value lies outside your range '+fx(u.m,2)+' ± '+fx(u.d,2)+' — '+leanText(u,act,false)+' Each accepted placement touched the curve within the width of the pencil line, yet near P a ruler turned by a degree or more still seems to touch the curve. This is the error of judging a tangent by eye (see Sources of error).')}
  renderExplain();save()}
 document.getElementById('reveal').onclick=function(){if(!complete()){document.getElementById('err').textContent='First complete y of P, all six correct chords and three accepted tangent placements (press “Check my tables”).';return}
  S.revealed=true;renderResult()};
@@ -811,7 +816,7 @@ document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<detail
 /* ───────── printable record ───────── */
 function concl(){var u=uncert();if(!S.revealed||!u)return '';var act=fp(C.x0);
  if(Math.abs(u.m-act)<=u.d+1e-9)return ' My result m = '+fx(u.m,2)+' ± '+fx(u.d,2)+' agrees with dy/dx = '+trim(act)+' at x₀, because the actual value lies inside my range.';
- return ' The actual value dy/dx = '+trim(act)+' lies outside my range m = '+fx(u.m,2)+' ± '+fx(u.d,2)+'. My ruler placements were all turned slightly too far '+(u.m>act?'anticlockwise (gradient too large)':'clockwise (gradient too small)')+', so this is a systematic error in judging the tangent by eye, which the spread of my three readings does not show.'}
+ return ' The actual value dy/dx = '+trim(act)+' lies outside my range m = '+fx(u.m,2)+' ± '+fx(u.d,2)+'. '+leanText(u,act,true)+' This is a systematic error in judging the tangent by eye, which the spread of my three readings does not show.'}
 function buildRecord(){var u=uncert();
  var r1=S.rows.map(function(r,i){var c=chordCalc(r);return '<tr><td>'+(i+1)+'</td><td>'+fx(r.h,1)+'</td><td>'+fx(C.x0+r.h,1)+'</td><td>'+(r.y||'')+'</td><td>'+(c?fx(c.dy,2):'')+'</td><td>'+(c?fx(c.m,3):'')+'</td></tr>'}).join('');
  var r2=S.tan.map(function(r,i){var c=tanCalc(r);return '<tr><td>'+(i+1)+'</td><td>'+(r.a||'')+'</td><td>'+(r.b||'')+'</td><td>'+(c?fx(c.rise,2):'')+'</td><td>'+(c?fx(c.m,3):'')+'</td></tr>'}).join('');
