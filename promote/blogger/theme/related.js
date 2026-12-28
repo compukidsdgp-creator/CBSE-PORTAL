@@ -1,4 +1,15 @@
 (function(){
+ [].forEach.call(document.querySelectorAll('.side .widget'),function(w){
+  if(w.querySelector('.readmore'))return;
+  var a=w.querySelector('.post-title a, h3 a, h2 a');
+  var sn=null;['.snippet-item','.post-snippet','[class*="snippet"]','.post-summary > p','.post-body'].some(function(q){sn=w.querySelector(q);return sn;});
+  if(!a||!sn||sn.textContent.trim().length<120)return;
+  sn.classList.add('clamp');
+  var r=document.createElement('a');r.className='readmore';r.href=a.href;r.textContent='Read more \u2192';
+  sn.parentNode.insertBefore(r,sn.nextSibling);
+ });
+})();
+(function(){
  var body=document.getElementById('post-body');
  if(!body)return;
  var post=body.closest('.post');

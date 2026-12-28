@@ -214,6 +214,18 @@ img{max-width:100%;height:auto}
 .box.tg h3{color:#1c7fb0}
 .box.tg a.btn{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font:700 14px var(--sans);padding:8px 14px;border-radius:9px;margin-top:4px}
 @media (max-width:720px){.qz .opts{grid-template-columns:1fr}.related>h2{font-size:24px}}
+
+/* widgets kept from the old theme (Featured Post, Text, HTML, Image, Link list) */
+.side .widget.FeaturedPost,.side .widget.Text,.side .widget.HTML,.side .widget.Image,.side .widget.LinkList,.side .widget.Profile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.side .widget>h2,.side .widget>h3.title{font:700 13px var(--sans);color:var(--navy);margin:0 0 12px;letter-spacing:.02em}
+.side .FeaturedPost .post-title,.side .FeaturedPost h3{font:700 19px/1.25 var(--serif);margin:0 0 6px}
+.side .FeaturedPost .post-title a,.side .FeaturedPost h3 a{text-decoration:none;color:var(--ink)}
+.side .FeaturedPost .post-title a:hover{color:var(--navy)}
+.side .FeaturedPost .byline,.side .FeaturedPost .post-header,.side .FeaturedPost .post-timestamp{font:500 13px var(--sans);color:var(--muted);margin:0 0 10px}
+.side .FeaturedPost img{border-radius:10px;margin:0 0 10px}
+.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-size:15px;line-height:1.6}
+.readmore{display:inline-block;margin-top:12px;background:var(--navy);color:#fff!important;text-decoration:none!important;font:700 14px var(--sans);padding:8px 14px;border-radius:9px}
+.readmore:hover{background:var(--navy2)}
 ]]></b:skin>
 <b:template-skin><![CDATA[
 body#layout .top,body#layout .mast,body#layout .foot{display:none}
@@ -372,6 +384,17 @@ body#layout .side{width:300px}
  if(body){[].forEach.call(body.querySelectorAll('p'),function(p){var k=p.children;if(k.length===1&&k[0].tagName==='B'&&p.textContent.trim()===k[0].textContent.trim()&&/[=→]/.test(p.textContent)){p.className+=' formula';}});}
 })();
 
+(function(){
+ [].forEach.call(document.querySelectorAll('.side .widget'),function(w){
+  if(w.querySelector('.readmore'))return;
+  var a=w.querySelector('.post-title a, h3 a, h2 a');
+  var sn=null;['.snippet-item','.post-snippet','[class*="snippet"]','.post-summary > p','.post-body'].some(function(q){sn=w.querySelector(q);return sn;});
+  if(!a||!sn||sn.textContent.trim().length<120)return;
+  sn.classList.add('clamp');
+  var r=document.createElement('a');r.className='readmore';r.href=a.href;r.textContent='Read more \u2192';
+  sn.parentNode.insertBefore(r,sn.nextSibling);
+ });
+})();
 (function(){
  var body=document.getElementById('post-body');
  if(!body)return;
