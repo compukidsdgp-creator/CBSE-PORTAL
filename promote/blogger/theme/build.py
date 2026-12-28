@@ -20,6 +20,10 @@ X = f"""<?xml version="1.0" encoding="UTF-8" ?>
 <b:include data='blog' name='all-head-content'/>
 <title><b:if cond='data:view.isHomepage'><data:blog.title.escaped/><b:else/><data:view.title.escaped/> | <data:blog.title.escaped/></b:if></title>
 <meta content='#0f2347' name='theme-color'/>
+<b:if cond='data:blog.analyticsAccountNumber'>
+<script async='async' expr:src='&quot;https://www.googletagmanager.com/gtag/js?id=&quot; + data:blog.analyticsAccountNumber'/>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','<data:blog.analyticsAccountNumber/>');</script>
+</b:if>
 <link href='https://fonts.googleapis.com' rel='preconnect'/>
 <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
 <link href='https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap' rel='stylesheet'/>
