@@ -57,6 +57,18 @@
   s+='<div class="tgbox">New posts, papers and formula cards every week on Telegram.<a href="'+esc(D.telegram)+'" rel="noopener" target="_blank">Join the channel</a></div>';
   var r=document.createElement('section');r.className='related';r.innerHTML=s;
   var pr=post.querySelector('.practice');post.insertBefore(r,pr||null);
+  // compact copy in the sidebar, under the promo box
+  var side=document.querySelector('.side');
+  if(side){var m='<h3>FOR THIS CHAPTER</h3><div class="cn">'+esc(ch.name)+'</div>';
+   if(ch.videos&&ch.videos.length)m+=ch.videos.map(function(v){return '<a class="mlab" href="https://www.youtube.com/watch?v='+esc(v.id)+'" target="_blank" rel="noopener"><span class="p" style="background-image:url(\'https://i.ytimg.com/vi/'+esc(v.id)+'/mqdefault.jpg\')"></span><b>▶ '+esc(v.title)+'</b></a>';}).join('');
+   if(ch.labs&&ch.labs.length)m+='<div class="sub">VIRTUAL LABS</div>'+ch.labs.map(function(l){return '<a class="mlab" href="'+esc(l.url)+'"><span class="p"'+(l.img?' style="background-image:url(\''+esc(l.img)+'\')"':'')+'></span><b>'+esc(l.title)+'</b></a>';}).join('');
+   var ml=['<a class="mlink" href="'+esc(ch.notes)+'"><i>📘</i>Chapter notes</a>'];
+   if(ch.practice)ml.push('<a class="mlink" href="'+esc(ch.practice)+'"><i>✍</i>Chapter practice</a>');
+   ch.papers.forEach(function(x){ml.push('<a class="mlink" href="'+esc(x.url)+'"><i>📝</i>'+esc(x.title)+'</a>');});
+   if(ch.cls==='12'&&/Physics|Chemistry|Biology|Maths/.test(ch.subject))ml.push('<a class="mlink" href="'+esc(D.test_centre)+'"><i>🎯</i>JEE / NEET Test Centre</a>');
+   m+='<div class="sub">NOTES AND PAPERS</div>'+ml.join('');
+   var bx=document.createElement('div');bx.className='box chap';bx.innerHTML=m;
+   var promo=side.querySelector('.promo');side.insertBefore(bx,promo?promo.nextSibling:side.firstChild);}
   [].forEach.call(r.querySelectorAll('.vid'),function(v){function play(){v.innerHTML='<iframe allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" src="https://www.youtube.com/embed/'+v.dataset.id+'?autoplay=1" title="YouTube video"></iframe>';}
    v.addEventListener('click',play);v.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();play();}});});
  }).catch(function(){});
