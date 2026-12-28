@@ -242,6 +242,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       <button class="tab" data-tab="promote">Promote</button>
       <button class="tab" data-tab="launch">🚀 Launch</button>
       <button class="tab" data-tab="tc">🎯 Test Centre</button>
+      <button class="tab" data-tab="blog">📝 Blog</button>
       <button class="tab" data-tab="indexing">Google indexing</button>
       <button class="tab" data-tab="monitor">Monitor <span id="mon-dot" class="mdot"></span></button>
       <button class="tab" data-tab="ads">Ad blocks</button>
@@ -373,6 +374,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
       </div>
     </section>
     <section id="tab-tc" class="hidden"><div id="tc-body"><div class="card"><div class="empty">Loading…</div></div></div></section>
+
+    <section id="tab-blog" class="hidden"><div id="blog-body"><div class="card"><div class="empty">Loading…</div></div></div></section>
 
     <section id="tab-indexing" class="hidden">
       <div class="card">
@@ -509,9 +512,10 @@ $('#logoutBtn').onclick = () => { try { sessionStorage.removeItem('cbse_admin_pw
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  ['dash', 'tracker', 'youtube', 'longvid', 'promote', 'launch', 'tc', 'indexing', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
+  ['dash', 'tracker', 'youtube', 'longvid', 'promote', 'launch', 'tc', 'blog', 'indexing', 'monitor', 'ads'].forEach(k => $('#tab-' + k).classList.toggle('hidden', t.dataset.tab !== k));
   if (t.dataset.tab === 'monitor') renderMonitor();
   if (t.dataset.tab === 'tc') renderTC();
+  if (t.dataset.tab === 'blog') renderBlog();
   if (t.dataset.tab === 'youtube') loadYouTube();
   if (t.dataset.tab === 'longvid') { renderLongvid(); lvFeedStart(); }
   if (t.dataset.tab === 'promote') loadPromote();
@@ -1954,6 +1958,46 @@ function meter(label, val, max, unit, lv, note) {
   const pct = Math.min(100, val / max * 100), col = lv === 'red' ? 'var(--red)' : lv === 'amber' ? 'var(--orange)' : 'var(--green)';
   return `<div class="meter"><div class="mh"><span>${label}</span><b>${val} ${unit} <span style="color:var(--muted);font-weight:500">/ ${max} ${unit}</span></b></div>
     <div class="mb"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div>${note ? `<small>${note}</small>` : ''}</div>`;
+}
+function renderBlog() {
+  const box = $('#blog-body'), B = DATA && DATA.blog;
+  if (!B) { box.innerHTML = '<div class="card"><div class="empty">No blog figures yet. They appear after the next data refresh (every 3 hours), or press ↻ Refresh data.</div></div>'; return; }
+  const bl = B.blogger || {}, ga = B.ga || {}, q = B.queue || {};
+  const n = v => (v === null || v === undefined) ? '—' : fmt(v);
+  const kpi = (l, v, sub) => `<div class="card kpi"><div class="label">${l}</div><div class="val">${v}</div><div class="sub">${sub}</div></div>`;
+  const sum = (L, k) => (L || []).reduce((a, x) => a + (x[k] || 0), 0);
+  const pv = bl.pageviews || {}, posts = bl.posts || [], up = q.upcoming || [];
+  const comments = sum(posts, 'comments'), sent = sum(ga.to_portal_daily, 'sessions');
+  const gaBlog = (ga.daily || []).length > 0;
+  const bars = (L, k, color, label) => { const m = Math.max(1, ...L.map(d => d[k])); return L.length ? `<div style="display:flex;gap:3px;align-items:flex-end;height:120px;overflow-x:auto">` + L.map(d => `<div title="${d.date}: ${d[k]} ${label}" style="flex:1;min-width:8px;height:${Math.max(2, 110 * d[k] / m)}px;background:${color};border-radius:3px 3px 0 0"></div>`).join('') + `</div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px"><span>${L[0].date.slice(5)}</span><span>${L[L.length - 1].date.slice(5)}</span></div>` : '<div class="empty">No data yet</div>'; };
+  const lst = (title, L, k) => { const m = Math.max(1, ...(L || []).map(x => x[k])); return `<div class="card"><h2>${title}</h2>` + ((L || []).length ? L.map(x => `<div style="display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:10px;align-items:center;margin:6px 0;font-size:13.5px"><div><div>${esc(x.name || x.path)}</div><div style="height:6px;border-radius:3px;background:var(--accent,#3b82f6);opacity:.75;width:${Math.max(3, 100 * x[k] / m)}%"></div></div><div style="text-align:right">${fmt(x[k])}</div></div>`).join('') : '<div class="empty">No data yet</div>') + '</div>'; };
+  const secs = s => s >= 60 ? Math.floor(s / 60) + 'm ' + (s % 60) + 's' : s + 's';
+  const next = up[0];
+  const connect = gaBlog ? '' : `<div class="card" style="border-left:4px solid var(--accent);margin-top:14px"><h2>Connect the blog to Google Analytics <small>one-time, 1 minute</small></h2>
+     <p style="margin:6px 0 0;font-size:14px">To see readers per article, read time, devices and where readers come from: in Blogger open <b>Settings → Basic → Google Analytics Measurement ID</b>, paste <code>G-G9HPDB24Y7</code> (the portal's ID) and save. Figures start appearing here the next day. Blogger's own view counts and the visitors the blog sends to the portal already work.</p></div>`;
+  const postRows = posts.length ? posts.map(p => `<tr><td style="white-space:nowrap">${esc(p.date)}</td><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a><div style="font-size:11.5px;color:var(--muted)">${esc((p.labels || []).slice(0, 3).join(' · '))}</div></td><td class="num">${fmt(p.comments)}</td></tr>`).join('') : '<tr><td colspan="3"><div class="empty">' + esc(bl.error || 'No posts yet') + '</div></td></tr>';
+  const pageRows = (ga.pages || []).length ? ga.pages.map(p => `<tr><td>${esc((p.title || '').replace(/\s*[|–-]\s*[^|–-]*$/, '') || p.path)}<div style="font-size:11.5px;color:var(--muted)">${esc(p.path)}</div></td><td class="num">${fmt(p.views)}</td><td class="num">${fmt(p.users)}</td><td class="num">${secs(p.avg_secs)}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty">Appears once the blog is connected to Google Analytics</div></td></tr>';
+  const upRows = up.length ? up.slice(0, 12).map(u => `<tr><td style="white-space:nowrap">${esc(u.date)}</td><td>${esc(u.title)}<div style="font-size:11.5px;color:var(--muted)">${esc((u.labels || []).slice(0, 3).join(' · '))}</div></td></tr>`).join('') : '<tr><td colspan="2"><div class="empty">Nothing scheduled — the queue is empty</div></td></tr>';
+  box.innerHTML = `<div class="grid kpis">
+    ${kpi('Views, last 7 days', n(pv.d7), 'Blogger count · ' + n(pv.d30) + ' in 30 days')}
+    ${kpi('Views, all time', n(pv.all), 'Blogger count')}
+    ${kpi('Articles published', n(bl.total_posts), next ? 'next: ' + esc(next.date) : 'nothing scheduled')}
+    ${kpi('Visitors sent to CBSEMock', ga.error ? '—' : fmt(sent), 'last 28 days, from the blog' + (comments ? ' · ' + fmt(comments) + ' comments' : ''))}
+   </div>
+   ${connect}
+   <div class="grid two" style="margin-top:14px">
+     <div class="card"><h2>Blog readers per day <small>Google Analytics · last 28 days</small></h2>${gaBlog ? bars(ga.daily, 'views', 'var(--cyan)', 'views') : '<div class="empty">Appears once the blog is connected</div>'}</div>
+     <div class="card"><h2>Visitors the blog sent to CBSEMock <small>per day · last 28 days</small></h2>${ga.error ? '<div class="empty">' + esc(ga.error) + '</div>' : bars(ga.to_portal_daily || [], 'sessions', 'var(--accent)', 'visits')}</div>
+   </div>
+   <div class="section-title">Top articles <small style="font-weight:500;color:var(--muted)">last 28 days</small></div>
+   <div class="card" style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Article</th><th class="num">Views</th><th class="num">Readers</th><th class="num">Avg. time</th></tr></thead><tbody>${pageRows}</tbody></table></div>
+   <div class="grid two" style="margin-top:14px">${lst('Where readers come from', ga.channels, 'sessions')}${lst('Pages they open on CBSEMock', ga.to_portal_pages, 'sessions')}</div>
+   <div class="grid two" style="margin-top:14px">${lst('Devices', ga.devices, 'users')}${lst('States', ga.regions, 'users')}</div>
+   <div class="grid two" style="margin-top:14px">
+     <div class="card"><h2>Coming up <small>${fmt(up.length)} articles scheduled · posted Tue &amp; Fri</small></h2><div class="scroll"><table><thead><tr><th>Date</th><th>Article</th></tr></thead><tbody>${upRows}</tbody></table></div></div>
+     <div class="card"><h2>Published articles <small><a href="${esc(bl.url || '#')}" target="_blank" rel="noopener">open the blog ↗</a></small></h2><div class="scroll"><table><thead><tr><th>Date</th><th>Article</th><th class="num">Comments</th></tr></thead><tbody>${postRows}</tbody></table></div></div>
+   </div>
+   <p style="color:var(--muted);font-size:12.5px;margin-top:12px">Blogger's view counts include some automated visits, so they run higher than Google Analytics. Refreshed every 3 hours with the rest of the dashboard.</p>`;
 }
 function renderTC() {
   const box = $('#tc-body'), t = DATA && DATA.analytics && DATA.analytics.test_centre;

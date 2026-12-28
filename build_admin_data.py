@@ -373,8 +373,15 @@ def build():
     except Exception as e:
         print(f"[warn] monitor: {e}", file=sys.stderr)
         mon = None
+    try:
+        import blog_stats
+        blog = blog_stats.build(post_json, google_token)
+    except Exception as e:
+        print(f"[warn] blog: {e}", file=sys.stderr)
+        blog = None
     return {
         "generated_at": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
+        "blog": blog,
         "kpis": {"posts_7d": last7, "posts_prev_7d": prev7, "posts_total": len(ev),
                  "live_ads": sum(1 for s in ads.get("slots", {}).values() if s.get("active") and s.get("img"))},
         "history": {"days": days, "series": {k: [by_day[x][k] for x in days] for k in kinds}},
