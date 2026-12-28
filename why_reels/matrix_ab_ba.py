@@ -25,7 +25,7 @@ BEATS = [
                 "BA: turn first, then flip… same moves, DIFFERENT result!", 5.0),
     ("numbers", "Multiply row by column, and the numbers agree. A B and B A are different matrices.",
                 "Row × column agrees: AB and BA are different matrices.", 4.8),
-    ("exam",    "Exam tip. A plus B whole squared is A squared plus A B plus B A plus B squared.",
+    ("exam",    "Tip: A plus B whole squared is A squared plus A B plus B A plus B squared.",
                 "Exam tip: (A + B)² = A² + AB + BA + B², NOT A² + 2AB + B²", 5.2),
     ("end",     "Follow C B S E Mock for more why videos.",
                 "Follow @cbsemock for more WHY? videos.", 3.0),
