@@ -1978,6 +1978,14 @@ function renderBlog() {
   const postRows = posts.length ? posts.map(p => `<tr><td style="white-space:nowrap">${esc(p.date)}</td><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a><div style="font-size:11.5px;color:var(--muted)">${esc((p.labels || []).slice(0, 3).join(' · '))}</div></td><td class="num">${fmt(p.comments)}</td></tr>`).join('') : '<tr><td colspan="3"><div class="empty">' + esc(bl.error || 'No posts yet') + '</div></td></tr>';
   const pageRows = (ga.pages || []).length ? ga.pages.map(p => `<tr><td>${esc((p.title || '').replace(/\s*[|–-]\s*[^|–-]*$/, '') || p.path)}<div style="font-size:11.5px;color:var(--muted)">${esc(p.path)}</div></td><td class="num">${fmt(p.views)}</td><td class="num">${fmt(p.users)}</td><td class="num">${secs(p.avg_secs)}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty">Appears once the blog is connected to Google Analytics</div></td></tr>';
   const upRows = up.length ? up.slice(0, 12).map(u => `<tr><td style="white-space:nowrap">${esc(u.date)}</td><td>${esc(u.title)}<div style="font-size:11.5px;color:var(--muted)">${esc((u.labels || []).slice(0, 3).join(' · '))}</div></td></tr>`).join('') : '<tr><td colspan="2"><div class="empty">Nothing scheduled — the queue is empty</div></td></tr>';
+  const gs = B.gsc || {};
+  const gscBlock = gs.error ? `<div class="section-title">Google Search</div><div class="card"><div class="empty">Search Console: ${esc(gs.error)}</div></div>` :
+    `<div class="section-title">Google Search <small style="font-weight:500;color:var(--muted)">last 30 days · Search Console data is 2–3 days behind</small></div>
+     <div class="grid kpis">${kpi('Clicks from Google', fmt(gs.clicks || 0), 'people who opened the blog from a search')}${kpi('Times shown in search', fmt(gs.impressions || 0), 'impressions')}${kpi('Click rate', (gs.ctr || 0) + '%', 'clicks ÷ impressions')}${kpi('Average position', gs.position || '—', 'lower is better · 1 = top')}</div>
+     <div class="grid two" style="margin-top:14px">
+       <div class="card"><h2>What students searched</h2><div class="scroll"><table><thead><tr><th>Search</th><th class="num">Clicks</th><th class="num">Shown</th><th class="num">Position</th></tr></thead><tbody>${(gs.queries || []).length ? gs.queries.map(r => `<tr><td>${esc(r.q)}</td><td class="num">${fmt(r.clicks)}</td><td class="num">${fmt(r.impr)}</td><td class="num">${r.pos}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty">No searches yet — new blogs take a few weeks to appear</div></td></tr>'}</tbody></table></div></div>
+       <div class="card"><h2>Articles found through search</h2><div class="scroll"><table><thead><tr><th>Article</th><th class="num">Clicks</th><th class="num">Shown</th></tr></thead><tbody>${(gs.pages || []).length ? gs.pages.map(r => `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(decodeURIComponent(r.url.replace(/^https?:\/\/[^/]+/, '')))}</a></td><td class="num">${fmt(r.clicks)}</td><td class="num">${fmt(r.impr)}</td></tr>`).join('') : '<tr><td colspan="3"><div class="empty">No data yet</div></td></tr>'}</tbody></table></div></div>
+     </div>`;
   box.innerHTML = `<div class="grid kpis">
     ${kpi('Views, last 7 days', n(pv.d7), 'Blogger count · ' + n(pv.d30) + ' in 30 days')}
     ${kpi('Views, all time', n(pv.all), 'Blogger count')}
@@ -1993,6 +2001,7 @@ function renderBlog() {
    <div class="card" style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Article</th><th class="num">Views</th><th class="num">Readers</th><th class="num">Avg. time</th></tr></thead><tbody>${pageRows}</tbody></table></div>
    <div class="grid two" style="margin-top:14px">${lst('Where readers come from', ga.channels, 'sessions')}${lst('Pages they open on CBSEMock', ga.to_portal_pages, 'sessions')}</div>
    <div class="grid two" style="margin-top:14px">${lst('Devices', ga.devices, 'users')}${lst('States', ga.regions, 'users')}</div>
+   ${gscBlock}
    <div class="grid two" style="margin-top:14px">
      <div class="card"><h2>Coming up <small>${fmt(up.length)} articles scheduled · posted Tue &amp; Fri</small></h2><div class="scroll"><table><thead><tr><th>Date</th><th>Article</th></tr></thead><tbody>${upRows}</tbody></table></div></div>
      <div class="card"><h2>Published articles <small><a href="${esc(bl.url || '#')}" target="_blank" rel="noopener">open the blog ↗</a></small></h2><div class="scroll"><table><thead><tr><th>Date</th><th>Article</th><th class="num">Comments</th></tr></thead><tbody>${postRows}</tbody></table></div></div>

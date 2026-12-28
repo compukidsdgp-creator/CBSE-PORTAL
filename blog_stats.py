@@ -114,9 +114,29 @@ def _queue():
     return {"upcoming": up, "posted": len(led), "today": date.today().isoformat()}
 
 
+def _gsc(post_json, token_fn):
+    prop = os.environ.get("BLOG_GSC_PROPERTY") or (os.environ.get("BLOGGER_BLOG_URL", "").strip().rstrip("/") + "/" if os.environ.get("BLOGGER_BLOG_URL") else "https://cbsemockpaperportal.blogspot.com/")
+    prop = prop.replace("http://", "https://")
+    tok = token_fn("https://www.googleapis.com/auth/webmasters.readonly")
+    if not tok:
+        return {"error": "Search Console not available"}
+    url = f"https://www.googleapis.com/webmasters/v3/sites/{urllib.parse.quote(prop, safe='')}/searchAnalytics/query"
+    end = date.today()
+    rng = {"startDate": (end.fromordinal(end.toordinal() - 30)).isoformat(), "endDate": end.isoformat()}
+    def q(dims, limit):
+        return post_json(url, {**rng, "dimensions": dims, "rowLimit": limit}, tok).get("rows", [])
+    tot = q([], 1)
+    t = tot[0] if tot else {}
+    return {"property": prop,
+            "clicks": int(t.get("clicks", 0)), "impressions": int(t.get("impressions", 0)),
+            "ctr": round(100 * t.get("ctr", 0), 1), "position": round(t.get("position", 0), 1),
+            "queries": [{"q": r["keys"][0], "clicks": int(r["clicks"]), "impr": int(r["impressions"]), "pos": round(r["position"], 1)} for r in q(["query"], 15)],
+            "pages": [{"url": r["keys"][0], "clicks": int(r["clicks"]), "impr": int(r["impressions"]), "pos": round(r["position"], 1)} for r in q(["page"], 10)]}
+
+
 def build(post_json, token_fn):
     out = {}
-    for key, fn in (("blogger", _blogger), ("ga", lambda: _ga(post_json, token_fn)), ("queue", _queue)):
+    for key, fn in (("blogger", _blogger), ("ga", lambda: _ga(post_json, token_fn)), ("gsc", lambda: _gsc(post_json, token_fn)), ("queue", _queue)):
         try:
             out[key] = fn()
         except Exception as e:
