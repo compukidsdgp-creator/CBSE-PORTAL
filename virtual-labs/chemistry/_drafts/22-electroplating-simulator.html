@@ -56,7 +56,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 #rhSlide{touch-action:none;cursor:grab}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .hint{position:absolute;left:12px;top:10px;font-size:.76rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
-@media(max-width:700px){#bench{min-width:820px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench';position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 9px;border-radius:99px;pointer-events:none}}
+@media(max-width:700px){#bench{min-width:820px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench';display:block;text-align:center;font-size:12px;color:#e8cc6a;background:#0b1220;border-top:1px solid #1f2d42;padding:5px 9px;pointer-events:none}}
 .row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:12px;margin-top:12px}
 @media(max-width:1020px){.row3{grid-template-columns:1fr 1fr}.row3 .panel.ctl{grid-column:1/-1}}
 @media(max-width:820px){.row3{grid-template-columns:1fr}}
@@ -224,7 +224,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 <line class="ndl" x1="300" y1="246" x2="318" y2="208" stroke="#b3261e" stroke-width="2.4" stroke-linecap="round"/>
 <circle cx="300" cy="246" r="4" fill="#333"/><text x="300" y="284" fill="#e8cc6a" font-family="Inter" font-weight="800" font-size="16" text-anchor="middle">A</text>
 <!-- wires -->
-<path d="M80 276 C80 160 300 150 300 190" stroke="#d33" stroke-width="3.5" fill="none"/>
+<path d="M80 276 C12 278 2 170 104 166 C190 164 292 158 300 190" stroke="#d33" stroke-width="3.5" fill="none"/>
 <path d="M300 190 C320 130 440 100 472 112" stroke="#d33" stroke-width="3.5" fill="none"/>
 <path d="M150 276 C150 140 560 90 598 112" stroke="#1d1d1d" stroke-width="3.5" fill="none"/><path d="M150 276 C150 140 560 90 598 112" stroke="#666" stroke-width="1" fill="none"/>
 <!-- beaker -->
@@ -332,7 +332,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 
  <section class="card">
   <h2>Graphs</h2>
-  <p class="lead">They appear after row 0 and 5 correct plating weighings. Both lines must pass through the origin: no charge, no copper.</p>
+  <p class="lead">They appear after row 0 and 5 correct plating weighings, with the first at or before 10 min and the last at or after 20 min. Both lines must pass through the origin: no charge, no copper.</p>
   <div class="graphs">
    <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>Δm–Q graph.</b> A straight line through the origin (Faraday’s first law). Its slope is the electrochemical equivalent Z of copper.</figcaption></figure>
    <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Δm–t graph</b> at constant current. Also a straight line; slope = Z × I, so Z = slope ÷ I.</figcaption></figure>
@@ -384,7 +384,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
      <li>Connect the copper plate to the positive terminal and the key to the negative terminal, with the plug key, ammeter and rheostat in series.</li>
      <li>Insert the plug key and quickly adjust the rheostat to a steady current between 0.30 A and 0.50 A. Do not change it again during the experiment.</li>
      <li>After about 5 minutes, take out the plug key, lift out the key, rinse it gently in water, dry it and weigh it. Note the total time and the current.</li>
-     <li>Hang the key back and repeat, so that you weigh it after about 5, 10, 15, 20 and 25 minutes of plating.</li>
+     <li>Hang the key back and repeat, so that you weigh it after about 5, 10, 15, 20 and 25 minutes of plating. Spread the weighings out: at least one at or before 10 minutes and one at or after 20 minutes, so you can compare Δm over twice the time.</li>
      <li>Calculate Δm, Q = It and Z = Δm/Q for each weighing, and plot Δm against Q and Δm against t.</li>
     </ol>
    </div>
@@ -656,7 +656,7 @@ document.getElementById('hangBtn').onclick=function(){var k=S.k;
  k.loc='bath';k.wet=0;save();say('The key hangs from its clip in the bath, facing the copper plate.','ok');render();scrollBenchTo(740)};
 document.getElementById('labels').onchange=function(){S.labels=this.checked;render()};
 document.getElementById('inv').onchange=function(){
- if(this.checked){if(goodRows().length<5){this.checked=false;say('Investigate opens after your table has 5 correct plating weighings — it would spoil the key for the main experiment.','bad');return}
+ if(this.checked){if(!ready()){this.checked=false;say('Investigate opens after your table is complete — it would spoil the key for the main experiment. Still needed: '+needMsg(goodRows())+'.','bad');return}
   if(S.plug){this.checked=false;say('Take out the plug key before you swap the leads.','bad');return}
   S.l2.inv=true;S.black='plate';S.l2.invStart=r3(mass());save();setMode('plate');
   say('Investigate: leads swapped — the key is now joined to + and the copper plate to −. Hang the key in the bath, plate for a few minutes, then rinse, dry and weigh it.','ok')}
@@ -686,8 +686,8 @@ function taskText(){var k=S.k;
  if(k.loc!=='bath'){if(k.loc==='pan')return '<b>Step 2.</b> Read the balance, press <b>Record this weighing</b> and type t, I and m into the new row. Then hang the key back and plate again.';
   return k.wet>0.0005?'<b>Step 2.</b> <b>Dry</b> the key, then put it on the balance.':'<b>Step 2.</b> Put the dry key on the balance, or hang it back in the bath.'}
  if(!S.black)return '<b>Step 2.</b> Attach the leads first (tap a crocodile clip).';
- if(!S.plug)return '<b>Step 2.</b> At <b>×1</b>, insert the plug key and set a steady current between <b>0.30 A and 0.50 A</b> with the rheostat. Then choose ×60 and plate for about 5 minutes before each weighing.';
- return '<b>Step 2.</b> Plating… read the <b>ammeter</b> (keep the current steady). After about 5 more minutes, take out the plug key, lift the key out, rinse, dry and weigh it.'}
+ if(!S.plug)return '<b>Step 2.</b> At <b>×1</b>, insert the plug key and set a steady current between <b>0.30 A and 0.50 A</b> with the rheostat. Then choose ×60 and plate for about 5 minutes before each weighing: weigh after about 5, 10, 15, 20 and 25 min (at least one weighing by 10 min and one after 20 min).';
+ return '<b>Step 2.</b> Plating… read the <b>ammeter</b> (keep the current steady). After about 5 more minutes, take out the plug key, lift the key out, rinse, dry and weigh it. Aim for weighings at about 5, 10, 15, 20 and 25 min.'}
 
 /* ───────── record ───────── */
 var b4El=document.getElementById('before');
@@ -793,12 +793,17 @@ document.getElementById('check').onclick=function(){
  if(rowOK(S.rows[0],0).length||S.rows[0].tr.wet)fb.push('Every Δm uses m₀, so fix row 0 first.');
  var g=goodRows();
  if(g.length<5)fb.push('You need row 0 and at least 5 correct plating weighings for the graphs (now '+g.length+').');
- if(g.length>=2&&g[g.length-1].t<900)fb.push('Plate for longer: take weighings up to at least 15 minutes (900 s), so that Δm is large compared with the balance’s least count.');
+ else if(!spanOK(g))fb.push('Spread your weighings over time: the graphs need at least one correct weighing at or before 10 min (600 s) and one at or after 20 min (1200 s), so that Δm can be compared over at least twice the time and is large compared with the balance’s least count. Now you need '+needMsg(g)+'.');
  if(!fb.length)fb.push('✓ Every reading is correct and every weighing was taken dry at a steady current. See your graphs and result below.');
  showFb(fb)};
 function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
 function goodRows(){if(!S.rows.length||rowOK(S.rows[0],0).length||S.rows[0].tr.wet)return [];
  return S.rows.slice(1).filter(function(r,j){return calc(r)&&!rowOK(r,j+1).length&&!r.tr.wet&&!r.tr.hi&&r.tr.Ivar<=0.03}).map(calc).sort(function(a,b){return a.t-b.t})}
+function spanOK(rows){return rows.length>0&&rows[0].t<=600&&rows[rows.length-1].t>=1200}
+function ready(){var g=goodRows();return g.length>=5&&spanOK(g)}
+function needMsg(g){if(g.length<5)return 'row 0 and at least 5 correct plating weighings ('+g.length+' so far)';
+ if(g[0].t>600)return 'one correct weighing at or before 10 min (600 s) — your first is at '+g[0].t+' s';
+ return 'one correct weighing at or after 20 min (1200 s) — your last is at '+g[g.length-1].t+' s'}
 function validRows(){return S.rows.slice(1).map(calc).filter(Boolean)}
 
 /* ───────── graphs ───────── */
@@ -834,7 +839,7 @@ function plotLine(g,xs,ys,k,xl,yl,fx,fy,lab,unit){
  x.fillStyle=gold;x.beginPath();x.arc(a[0],a[1],3.5,0,7);x.fill()}
 function drawGraphs(){
  var g1=canvas('g1'),g2=canvas('g2'),rows=goodRows();FIT=null;
- if(rows.length<5){var t='Needs row 0 + 5 correct weighings ('+rows.length+' so far)';empty(g1,t);empty(g2,t);return}
+ if(rows.length<5||!spanOK(rows)){var t=rows.length<5?'Needs row 0 + 5 correct weighings ('+rows.length+' so far)':(rows[0].t>600?'Needs a correct weighing at or before 600 s':'Needs a correct weighing at or after 1200 s');empty(g1,t);empty(g2,t);return}
  var Qs=rows.map(function(c){return c.Q}),dms=rows.map(function(c){return c.dm}),ts=rows.map(function(c){return c.t});
  var z1=slope0(Qs,dms),k2=slope0(ts,dms),Im=rows.reduce(function(s,c){return s+c.I},0)/rows.length;
  plotLine(g1,Qs,dms,z1,'Q (C)','Δm (g)',function(v){return String(Math.round(v))},function(v){return v.toFixed(2)},'slope Z = '+(z1*1e4).toFixed(2)+' × 10⁻⁴ g C⁻¹');
@@ -857,7 +862,7 @@ function renderResult(){var v=goodRows();
    ' The current efficiency of this bath was '+(S.k.eff*100).toFixed(1)+'%: that fraction of the charge deposited copper.'}
  renderExplain()}
 document.getElementById('reveal').onclick=function(){
- if(goodRows().length<5){document.getElementById('err').textContent='Complete row 0 and at least 5 correct weighings first (press “Check my table”).';return}
+ if(!ready()){document.getElementById('err').textContent='Not ready yet. Still needed: '+needMsg(goodRows())+'. Then press “Check my table”.';return}
  S.revealed=true;save();renderResult()};
 
 /* ───────── Level 2: safety, predict, uncertainty, explain ───────── */
@@ -889,10 +894,10 @@ var EX=[
    c:'The balance reading changed. Which electrode is the anode depends on the terminal it is joined to, not on what it is made of. Joined to +, the key was oxidised and lost mass.',
    d:'The balance showed a smaller mass and no gas formed on the key. Joined to +, the key is the anode: its metal is oxidised and goes into solution.'}}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){if(!FIT)return null;var Fs=M_CU/(2*FIT.z1);return Math.abs(parseFloat(a)-Fs)/Fs<=0.015}return a===x.ans}
-function pairFor2x(rows){var best=null;for(var i=0;i<rows.length;i++)for(var j=0;j<rows.length;j++){if(i===j)continue;var r=rows[j].t/rows[i].t;if(r<1.5)continue;var d=Math.abs(r-2);if(!best||d<best.d)best={d:d,a:rows[i],b:rows[j]}}return best}
+function pairFor2x(rows){var best=null;for(var i=0;i<rows.length;i++)for(var j=0;j<rows.length;j++){if(i===j)continue;var r=rows[j].t/rows[i].t;if(r<1.5)continue;var d=Math.abs(r-2);if(!best||d<best.d)best={d:d,a:rows[i],b:rows[j]}}if(!best&&rows.length>1)best={d:0,a:rows[0],b:rows[rows.length-1]};return best}
 function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var rows=goodRows(),h='',n=0;
- if(rows.length<5||!FIT){body.innerHTML='<p class="locked">🔒 This opens after row 0 and 5 correct plating weighings. Record your readings and press “Check my table”. You have '+rows.length+' so far.</p>';document.getElementById('exPill').textContent='0 / 4';return}
- var last=rows[rows.length-1],pr=pairFor2x(rows);
+ if(!ready()||!FIT){body.innerHTML='<p class="locked">🔒 This opens after row 0 and 5 correct plating weighings, spread from 10 min or less to 20 min or more. Record your readings and press “Check my table”. Still needed: '+needMsg(rows)+'.</p>';document.getElementById('exPill').textContent='0 / 4';return}
+ var last=rows[rows.length-1],pr=pairFor2x(rows)||{a:rows[0],b:last};
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the key must go to <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. You plated it on the negative (−) terminal and it gained '+last.dm.toFixed(3)+' g of copper in '+last.t+' s. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ The object to be plated must be the cathode, joined to the negative terminal: Cu²⁺ ions gain electrons there.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said the mass would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your table: after '+pr.a.t+' s, Δm = '+pr.a.dm.toFixed(3)+' g; after '+pr.b.t+' s (×'+(pr.b.t/pr.a.t).toFixed(2)+' the time), Δm = '+pr.b.dm.toFixed(3)+' g (×'+(pr.b.dm/pr.a.dm).toFixed(2)+'). '+(S.l2.p2==='b'?'✓ Your prediction was right: Δm ∝ t at constant current.':'✗ The mass grows in proportion to the time (Δm = ZIt), so twice the time gives twice the mass.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
