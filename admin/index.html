@@ -97,6 +97,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .nr{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}.nr:last-child{border:0}.nr b{display:block}.nr small{color:var(--muted)}
 .nr ul{margin:4px 0 0 18px;padding:0;font-size:13px}.zr{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
 .zr .pb{height:10px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden}.zr .pb i{display:block;height:100%;background:var(--green)}
+.rq{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.rq:last-child{border-bottom:0}.rq img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0b1324}
+.rq h3{font-size:15px;margin:0 0 4px;line-height:1.3}.rq .meta{font-size:12.5px;color:var(--muted);line-height:1.6}
+.rq .meta b{color:var(--text)}.rq .acts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rq .pos{display:inline-block;min-width:22px;text-align:center;border-radius:6px;background:var(--accent);color:#1b1300;font-weight:800;font-size:12px;padding:1px 6px;margin-right:6px}
+.rq .due{color:var(--orange);font-weight:700}.rq .due.late{color:var(--red)}.rq .seo-ok{color:var(--green)}.rq .seo-bad{color:var(--red)}
+.rq .note-ch{background:#3a1520;color:#ff8fa8;border-radius:8px;padding:6px 9px;font-size:12.5px;margin-top:6px}
+.upn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.upn .u{background:#0b1324;border-radius:10px;padding:9px;font-size:12.5px;border-left:4px solid var(--muted)}
+.upn .u.ok{border-left-color:var(--green)}.upn .u.wait{border-left-color:var(--orange)}.upn .u.bad{border-left-color:var(--red)}.upn .u b{display:block;font-size:13px;margin:2px 0}
+@media(max-width:700px){.rq{grid-template-columns:1fr}.rq img{width:100%}}
 .cr{display:grid;grid-template-columns:70px 90px 1fr 90px 90px;gap:8px;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05)}
 @media(max-width:700px){.nr{grid-template-columns:1fr}.zr{grid-template-columns:1fr 60px}.zr .pb{grid-column:1/-1}.cr{grid-template-columns:60px 1fr 70px 70px}.cr .cd{display:none}}
 .st.todo{background:#2a3350;color:#9fb0d4}.st.draft{background:#3a2f0a;color:#ffd166}.st.changes{background:#3a1520;color:#ff8fa8}.st.live{background:#0e3325;color:#5ff0b0}
@@ -308,6 +318,12 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
     <!-- LONG VIDEOS -->
     <section id="tab-longvid" class="hidden">
       <div class="grid kpis" id="lv-kpis"></div>
+      <div class="card" style="margin-top:14px" id="lv-review-card">
+        <h2>Review queue <small>in posting order — most-searched first · approve before the deadline and it uploads that evening</small>
+          <span style="float:right"><label style="font-size:12.5px"><input type="checkbox" id="lv-rq-all"> show all</label></span></h2>
+        <div id="lv-review"></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2>Next 8 posting slots <small>green = approved / on YouTube · orange = waiting for you · red = nothing ready</small></h2><div class="upn" id="lv-upnext"></div></div>
       <div class="card" style="margin-top:14px" id="lv-feed-card">
         <h2>Build feed <small>live from the repo — every video started, scripted and finished in the last 24 hours</small>
           <span style="float:right"><button class="btn ghost sm" id="lv-feed-reload" type="button">↻ Reload</button> <button class="btn ghost sm" id="lv-notify" type="button">🔔 Alert me</button></span></h2>
@@ -632,10 +648,10 @@ function renderLongvid() {
   const R = L.rows, today = L.today, n = k => R.filter(r => r.status === k).length;
   const ahead = R.filter(r => r.date >= today);
   const next = ahead.find(r => r.status !== 'live');
-  let run = 0; for (const r of ahead) { if (['approved', 'scheduled'].includes(r.status)) run++; else break; }
+  let run = 0; const todo = ahead.filter(r => r.status !== 'live'); for (const r of todo) { if (['approved', 'scheduled'].includes(r.status)) run++; else break; }
   const kpi = (label, val, sub, small) => `<div class="card kpi"><div class="label">${label}</div><div class="val"${small ? ' style="font-size:20px"' : ''}>${val}</div><div class="sub">${sub}</div></div>`;
   $('#lv-kpis').innerHTML = kpi('Live', n('live'), `of ${R.length} planned for the year`) +
-    kpi('Ready ahead', run, run ? `next ${run} slot${run > 1 ? 's' : ''} covered (to ${dfmt(ahead[run - 1].date)})` : 'no slot covered yet') +
+    kpi('Ready ahead', run, run ? `next ${run} slot${run > 1 ? 's' : ''} covered (to ${dfmt(todo[run - 1].date)})` : 'no slot covered yet') +
     kpi('In the works', n('built') + n('scripted') + n('voiced') + n('to script'), `${n('built')} built · ${n('voiced')} voiced · ${n('scripted')} scripted · ${n('to script')} to script`) +
     kpi('Next video', next ? dfmt(next.date) + ' · ' + lvTime(next.time) : '—', next ? esc(next.topic || next.phase) + ' · ' + next.status : '', true);
   const soon = ahead.filter(r => (new Date(r.date) - new Date(today)) / 864e5 <= 14 && !['approved', 'scheduled', 'live'].includes(r.status));
@@ -649,9 +665,40 @@ function renderLongvid() {
     '<div class="note">Green = live · blue = ready or scheduled</div>';
   $('#lv-pool').innerHTML = L.pool.length ? L.pool.map(p => `<div class="cr" style="grid-template-columns:1fr 420px"><span>${esc(p.title)}<br><small style="color:var(--muted)">${esc(p.spec)} · ${esc(p.kind)}</small></span><span><span class="st ${p.approved ? 'ok' : p.built ? 'pub' : p.voiced ? 'draft' : 'todo'}">${p.approved ? 'approved' : p.changes ? 'changes' : p.built ? 'built' : p.voiced ? 'voiced' : 'scripted'}</span>${lvAct(p.spec, p.approved ? 'approved' : p.changes ? 'changes' : p.built ? 'built' : p.voiced ? 'voiced' : 'scripted')}</span></div>`).join('')
     : '<div class="empty">Empty — videos built in a sprint appear here until they get a slot.</div>';
+  lvReview();
   const sel = $('#lv-phase'); if (sel.options.length < 2) L.phases.forEach(p => sel.add(new Option(p, p)));
   ['#lv-phase', '#lv-status', '#lv-when'].forEach(id => $(id).onchange = lvTable); $('#lv-q').oninput = lvTable;
   lvTable();
+}
+// ── Long videos: review queue + next slots (owner, 29 Dec 2026: "see and approve with ease") ──
+function lvDeadline(r) {          // the upload run (~7:45 PM IST) must run before the slot: approve by 7 PM the day before
+  const d = new Date(r.date + 'T12:00:00+05:30'); d.setDate(d.getDate() - 1);
+  return {at: new Date(d.toISOString().slice(0, 10) + 'T19:00:00+05:30'), label: LV_DAY[d.getDay()] + ' ' + dfmt(d.toISOString().slice(0, 10)) + ', 7 PM'};
+}
+function lvReview() {
+  const L = DATA.longvid, today = L.today, ahead = L.rows.filter(r => r.date >= today);
+  const raw = id => `https://raw.githubusercontent.com/${DATA.repo}/main/longvid/thumbs/${id}.jpg`;
+  $('#lv-upnext').innerHTML = ahead.filter(r => r.status !== 'live').slice(0, 8).map(r => {
+    const st = LV_LOCAL[r.spec] === 'approved' ? 'approved' : r.status, cls = ['approved', 'scheduled'].includes(st) ? 'ok' : ['built', 'voiced', 'changes'].includes(st) ? 'wait' : 'bad';
+    return `<div class="u ${cls}"><small>${LV_DAY[new Date(r.date + 'T12:00:00+05:30').getDay()]} ${esc(dfmt(r.date))} · ${lvTime(r.time)}</small><b>${esc((r.topic || 'open slot').split(' — ')[0])}</b><small>${r.cls ? 'Class ' + esc(r.cls) + ' · ' : ''}${esc(st)}</small></div>`;
+  }).join('') || '<div class="empty">No upcoming slots.</div>';
+  const all = $('#lv-rq-all').checked, now = new Date();
+  const q = ahead.filter(r => r.spec && ['built', 'voiced', 'changes'].includes(r.status) && !LV_LOCAL[r.spec]);
+  const shown = all ? q : q.slice(0, 6);
+  $('#lv-review').innerHTML = shown.map((r, i) => {
+    const dl = lvDeadline(r), late = dl.at < now, hrs = (dl.at - now) / 36e5;
+    const sp = r.seo_problems, dem = r.demand;
+    return `<div class="rq"><img loading="lazy" src="${raw(r.spec)}" alt="" onerror="this.style.visibility='hidden'">
+      <div><h3><span class="pos">${i + 1}</span>${esc(r.title || r.topic)}</h3>
+      <div class="meta">Airs <b>${LV_DAY[new Date(r.date + 'T12:00:00+05:30').getDay()]} ${esc(dfmt(r.date))}, ${lvTime(r.time)}</b> · Class ${esc(r.cls || '')} ${esc(r.subject || '')}<br>
+      <span class="due${late ? ' late' : ''}">${late ? '⚠ Deadline passed — approve now and the order moves it to the next free slot' : '⏰ Approve by ' + esc(dl.label) + (hrs < 48 ? ' (' + Math.max(0, Math.round(hrs)) + ' h left)' : '')}</span><br>
+      🔎 Search demand: <b>${dem ? Math.round(dem.vpd).toLocaleString('en-IN') + ' views/day' : 'not measured yet'}</b>${dem && dem.keyword ? ' <small>(“' + esc(dem.keyword) + '”)</small>' : ''}<br>
+      🏷 Keyword: ${esc(r.keyword || '—')} · ${sp && sp.length ? '<span class="seo-bad">SEO: ' + sp.length + ' issue(s) — ' + esc(sp[0]) + '</span>' : '<span class="seo-ok">SEO check ✓</span>'}</div>
+      ${r.changes_note ? `<div class="note-ch">✎ Your note: ${esc(r.changes_note)} — being fixed</div>` : ''}
+      <div class="acts">${r.status === 'changes' ? '' : lvAct(r.spec, r.status)}</div></div></div>`;
+  }).join('') + (!all && q.length > shown.length ? `<div class="note">+ ${q.length - shown.length} more waiting — tick “show all”.</div>` : '') ||
+    '<div class="empty">Nothing waiting for your review. 🎉</div>';
+  $('#lv-rq-all').onchange = lvReview;
 }
 // ── Long videos: Approve / Needs changes (writes the spec through GitHub) ──
 const LV_LOCAL = {};

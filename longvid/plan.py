@@ -118,7 +118,16 @@ def admin_data():
         spec = _spec(s["spec"]) if s.get("spec") else None
         used.add(s.get("spec"))
         title = (spec or {}).get("seo", {}).get("title") if spec else None
-        rows.append({**s, "status": status(s, today, spec), "title": title})
+        row = {**s, "status": status(s, today, spec), "title": title}
+        if spec and spec.get("seo") and not s.get("youtube_id"):
+            try:
+                import meta as M                       # SEO standard (GUIDE.md): problems shown beside Approve
+                row["seo_problems"] = M.seo_rules(s["spec"], spec)
+            except Exception:
+                pass
+            row["keyword"] = spec["seo"].get("keyword")
+            row["changes_note"] = (spec.get("changes") or {}).get("note") if (spec.get("changes") or {}).get("done") is False else None
+        rows.append(row)
     pool = []
     for p in sorted((HERE / "specs").glob("*.json")):
         if p.stem in used:

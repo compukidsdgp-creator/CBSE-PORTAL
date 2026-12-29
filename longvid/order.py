@@ -97,7 +97,9 @@ def apply(dry=False):
         r = queue.pop(0) if queue else None
         s.update({"topic": r["topic"] if r else None, "cls": r["cls"] if r else None,
                   "subject": r["subject"] if r else None, "spec": r["spec"] if r else None})
+        s.pop("demand", None)
         if r:
+            s["demand"] = {"vpd": r["vpd"], "keyword": r["keyword"]} if r["measured"] else None
             s["order"] = (f"{'approved' if r['approved'] else 'waiting for review'} · search demand "
                           f"{r['vpd']:,.0f} views/day" + (f" ('{r['keyword']}')" if r["keyword"] else " (not measured yet)"))
         else:
