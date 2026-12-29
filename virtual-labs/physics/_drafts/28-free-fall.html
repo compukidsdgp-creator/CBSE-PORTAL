@@ -40,6 +40,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -735,7 +736,8 @@ function goodRows(){return S.rows.filter(rowOk).map(calc)}
 function validRows(){return S.rows.map(calc).filter(function(c){return c&&c.n})}
 
 /* ───────── graphs ───────── */
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+var PRINTPAL=null,LIGHTPAL={'--text':'#1a1a1a','--muted':'#5d5d5d','--border':'#ddd8cc','--card':'#fff','--gold':'#c9a227'}; // the printed record always uses the light palette
+function css(v){if(PRINTPAL&&PRINTPAL[v])return PRINTPAL[v];return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 function axes(g,xmax,ymax,xl,yl,xstep,ystep,fx,fy){
@@ -749,7 +751,7 @@ function axes(g,xmax,ymax,xl,yl,xstep,ystep,fx,fy){
  return function(a,b){return [L+a/xmax*W,T+H-b/ymax*H]}}
 function nice(m){var steps=[1,2,2.5,5,10],e=Math.pow(10,Math.floor(Math.log10(m/6)));for(var i=0;i<steps.length;i++){if(m/(steps[i]*e)<=7)return steps[i]*e}return m/5}
 function dec(st){return st>=1?0:Math.max(0,Math.ceil(-Math.log10(st)-1e-9))}
-function halo(c,t,px,py){c.save();c.lineWidth=5;c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,px,py);c.restore();c.fillText(t,px,py)} // label stays readable over the line
+function halo(c,t,px,py){c.save();c.lineWidth=5;c.lineJoin='round';c.strokeStyle=css('--card')||'#fff';c.strokeText(t,px,py);c.restore();c.fillText(t,px,py)} // label stays readable over the line
 function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
 function lsq(X,Yv){var n=X.length,mx=0,my=0,sxy=0,sxx=0,i;for(i=0;i<n;i++){mx+=X[i];my+=Yv[i]}mx/=n;my/=n;for(i=0;i<n;i++){sxy+=(X[i]-mx)*(Yv[i]-my);sxx+=(X[i]-mx)*(X[i]-mx)}var b=sxy/sxx;return {b:b,a:my-b*mx}}
 var FIT=null;
@@ -757,7 +759,7 @@ function dot(x,q,col){x.fillStyle=col||(css('--gold')||'#c9a227');x.strokeStyle=
 function drawGraphs(){
  var g1=canvas('g1'),g2=canvas('g2'),rows=goodRows();FIT=null;
  if(rows.length<5){var t='Needs 5 heights with 3 correct drops ('+rows.length+' so far)';empty(g1,t);empty(g2,t);return}
- var navy='#3b6fb8',red='#c0392b';
+ var dk=!PRINTPAL&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,navy=dk?'#7fb0ff':'#3b6fb8',red=dk?'#ff8a80':'#c0392b'; // label colours keep 4.5:1 on the card in both modes
  // h–t²
  var X1=rows.map(function(c){return c.t2}),Y1=rows.map(function(c){return c.h}),f1=lsq(X1,Y1);
  var xm=Math.max.apply(null,X1)*1.12,ym=Math.max.apply(null,Y1)*1.3,sx=nice(xm),sy=nice(ym);xm=Math.ceil(xm/sx)*sx;ym=Math.ceil(ym/sy)*sy;
@@ -831,12 +833,13 @@ function renderExplain(){var body=document.getElementById('exBody');if(!body)ret
   (S.l2.p1==='c'?'✓ Your prediction matches: mass does not change the time of free fall.':'✗ In free fall the mass makes no difference to the time.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said four times the height takes <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. In your table h grew '+Rh.toFixed(2)+' times (from '+lo.h.toFixed(3)+' m to '+hi.h.toFixed(3)+' m) and t grew '+Rt.toFixed(2)+' times; √'+Rh.toFixed(2)+' = '+Math.sqrt(Rh).toFixed(2)+' (your ratio is a little smaller because the timer delay adds the same few ms to every time). '+
   (S.l2.p2==='b'?'✓ Your prediction was right: t ∝ √h, so 4 × h gives 2 × t.':'✗ Your data show t ∝ √h, so four times the height gives twice the time.')+'</div></div>';
- EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
+ var invOpen=!!(S.l2.tried&&pr);
+ EX.forEach(function(x,i){var lockd=x.inv&&!invOpen,r=lockd?null:exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
-  if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it first: tick “Investigate: use the large steel ball”, drop it (timer reset to 0.000) from a flap position where you also dropped the small ball, then come back.</p>';
+  if(lockd)h+='<p class="locked">Try it first: tick “Investigate: use the large steel ball”, drop it (timer reset to 0.000) from a flap position where you also dropped the small ball, then come back.</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="s" aria-label="Time in seconds" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
-  if(a&&r!==null&&!(x.inv&&!S.l2.tried)){var u=uncert();
+  if(a&&r!==null&&!lockd){var u=uncert();
    h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?x.why+' With your g = '+u.m.toFixed(2)+' m s⁻² that is '+Math.sqrt(4/u.m).toFixed(3)+' s.':'Use h = ½gt², so t = √(2h/g), with h = 2.00 m and your own g.'):x.why)+'</p>'}
   h+='</div>'});
  body.innerHTML=h;document.getElementById('exPill').textContent=n+' / 4';
@@ -861,7 +864,7 @@ document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<detail
 /* ───────── printable record ───────── */
 function buildRecord(){
  var rows=S.rows.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+(r.t.ball==='L'?'large':'small')+'</td><td>'+(r.b||'')+'</td><td>'+(r.f||'')+'</td><td>'+(c?c.h.toFixed(3):'')+'</td><td>'+(r.tt[0]||'')+'</td><td>'+(r.tt[1]||'')+'</td><td>'+(r.tt[2]||'')+'</td><td>'+(c&&c.n?c.t.toFixed(4):'')+'</td><td>'+(c&&c.n?c.t2.toFixed(4):'')+'</td><td>'+(c?c.sh.toFixed(4):'')+'</td><td>'+(c&&c.n?c.g.toFixed(2):'')+'</td></tr>'}).join('');
- var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'"><img src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}
+ var img='';PRINTPAL=LIGHTPAL;try{drawGraphs();img='<img src="'+document.getElementById('g1').toDataURL()+'"><img src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}PRINTPAL=null;drawGraphs();
  var U2=uncert();
  document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Free fall — measuring g with an electromagnet, trap-door and timer</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Set-up: '+S.setNo+' ('+SITES[S.site][0]+')</p>'+
   '<h2>Aim</h2><p>To find the acceleration due to gravity g by timing a steel ball falling freely from different heights, and to show that h is proportional to t².</p>'+
