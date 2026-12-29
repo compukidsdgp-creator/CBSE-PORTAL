@@ -72,7 +72,7 @@ def trim(a, thr=0.012, pad=0.05):
     return a[keep]
 
 
-def level(a, target_rms=0.07):
+def level(a, target_rms=0.088):
     """Same loudness as the Rohit narration (about −21 LUFS), no clipping."""
     rms = float(np.sqrt(np.mean(a ** 2))) or 1.0
     a = a * (target_rms / rms)
