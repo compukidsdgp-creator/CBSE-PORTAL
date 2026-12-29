@@ -93,6 +93,8 @@ jobs:
           PY
           touch _site/.nojekyll
           du -sh _site
+          # the admin Monitor reads the real published size from here (the repo itself holds far more than the website)
+          python3 -c "import os,json,datetime;b=sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk('_site') for f in fs);json.dump({'bytes':b,'files':sum(len(fs) for _,_,fs in os.walk('_site')),'at':datetime.datetime.utcnow().isoformat(timespec='seconds')+'Z'},open('_site/site-size.json','w'))"
           test -f _site/index.html && test -f _site/CNAME
       - uses: actions/upload-pages-artifact@v3
         if: steps.src.outputs.go == '1'

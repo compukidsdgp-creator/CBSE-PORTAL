@@ -208,7 +208,15 @@ def repo():
             big.append({"path": f, "mb": round(s / MB, 1)})
     api = _gh(f"repos/{REPO}") or {}
     repo_gb = round(api.get("size", 0) * 1024 / GB, 2) if api.get("size") else None
-    site_gb = round(sizes / GB, 2)
+    site_gb = round(sizes / GB, 2)          # fallback: everything in the repo (much more than the website)
+    site_measured = False
+    try:                                    # the real published size, written by the last pages-deploy
+        import json as _j, urllib.request as _u
+        with _u.urlopen("https://cbsemock.org.in/site-size.json", timeout=20) as r:
+            site_gb = round(_j.loads(r.read())["bytes"] / GB, 2)
+            site_measured = True
+    except Exception:
+        pass
     hist = None
     try:
         out = subprocess.run(["git", "count-objects", "-v"], cwd=ROOT, capture_output=True, text=True).stdout
@@ -218,7 +226,8 @@ def repo():
         pass
     return {
         "site_gb": site_gb, "site_level": level(site_gb / LIMITS["site_gb"]),
-        "repo_gb": repo_gb, "repo_level": level((repo_gb or site_gb) / LIMITS["repo_soft_gb"], 0.8, 1.0),
+        "site_measured": site_measured, "tracked_gb": round(sizes / GB, 2),
+        "repo_gb": repo_gb, "repo_level": level((repo_gb or round(sizes / GB, 2)) / LIMITS["repo_soft_gb"], 0.8, 1.0),
         "history_gb": hist,
         "by_folder": sorted(({"name": k, "mb": round(v / MB, 1)} for k, v in by_top.items()), key=lambda x: -x["mb"])[:10],
         "by_type": sorted(({"name": k, "mb": round(v / MB, 1)} for k, v in by_ext.items()), key=lambda x: -x["mb"]),
