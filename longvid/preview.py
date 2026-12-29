@@ -31,12 +31,22 @@ def jload(p, d):
         return d
 
 
+def voice_fp(sid):
+    """Fingerprint of the owner's own-voice clips: a re-voiced greeting or closing tip makes a new review copy."""
+    import hashlib
+    h = hashlib.md5()
+    for f in sorted((HERE / "voice" / sid).glob("me-*.*")):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()[:12]
+
+
 def todo():
     have = jload(OUT, {})
     out = []
     for f in sorted((HERE / "specs").glob("*.json")):
         b = (jload(f, {}).get("built") or {}).get("at")
-        if b and (f.stem not in have or have[f.stem].get("built") != b):
+        h = have.get(f.stem, {})
+        if b and (f.stem not in have or h.get("built") != b or h.get("voice", voice_fp(f.stem)) != voice_fp(f.stem)):
             out.append(f.stem)
     return out
 
@@ -54,7 +64,8 @@ def make(ids):
             st = json.loads(subprocess.run(["rclone", "--config", str(conf), "lsjson", "--stat", dest],
                                            check=True, capture_output=True, text=True).stdout)
             have[sid] = {"drive_id": st["ID"], "built": (jload(HERE / "specs" / f"{sid}.json", {}).get("built") or {}).get("at"),
-                         "at": datetime.now(IST).strftime("%Y-%m-%dT%H:%M"), "mb": round(mp4.stat().st_size / 1e6, 1)}
+                         "at": datetime.now(IST).strftime("%Y-%m-%dT%H:%M"), "mb": round(mp4.stat().st_size / 1e6, 1),
+                         "voice": voice_fp(sid)}
             OUT.write_text(json.dumps(have, indent=1), encoding="utf-8")
             print(f"[preview] {sid}: https://drive.google.com/file/d/{st['ID']}/view")
         except Exception as e:

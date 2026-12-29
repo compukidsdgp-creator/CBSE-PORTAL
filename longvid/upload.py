@@ -122,6 +122,9 @@ def due(only=None):
         spec = jload(HERE / "specs" / f"{sid}.json", {})
         if not spec.get("approved"):
             continue
+        if not (HERE / "voice" / sid / "ending-v2.txt").exists():
+            skipped.append(f"{sid}: waiting for the new own-voice ending (owner, 29 Dec 2026)")
+            continue
         if slot_utc(s) < now + timedelta(minutes=30):
             skipped.append(f"{sid}: slot {s['date']} {s['time']} has passed — give it a new slot")
             continue
@@ -401,6 +404,32 @@ def run(only=None, most=3, dry=False, budget=6500):
         sys.exit(1)
 
 
+def withdraw(specs):
+    """Owner's decision (29 Dec 2026, new own-voice ending): delete these PRIVATE scheduled uploads so they can be
+    re-uploaded with the fixed audio. Only a video that is not public yet is touched. The slot is freed (order.py gives
+    the video its new slot), and its Shorts, not uploaded yet, are cut again from the new upload."""
+    up, man = tokens()
+    plan, led = jload(PLAN, {}), jload(LEDGER, {})
+    for sid in specs:
+        for s in plan["slots"]:
+            if s.get("spec") != sid or not s.get("youtube_id"):
+                continue
+            vid = s["youtube_id"]
+            info = yt(man or up, "GET", "videos", params={"part": "status", "id": vid}).get("items", [])
+            st = info[0]["status"] if info else None
+            if st and st.get("privacyStatus") != "private":
+                print(f"[withdraw] {sid}: {vid} is {st.get('privacyStatus')} — not touched"); continue
+            if st:
+                yt(man or up, "DELETE", "videos", params={"id": vid})
+            print(f"[withdraw] {sid}: deleted private upload {vid} (slot {s['date']} {s['time']} freed)")
+            s["youtube_id"] = None
+            s.pop("shorts", None)
+        for k in [k for k, v in led.items() if v.get("spec") == sid]:
+            led.pop(k)
+    jsave(PLAN, plan)
+    jsave(LEDGER, led)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:] or ["due"]
     arg = lambda k, d=None: a[a.index(k) + 1] if k in a else d
@@ -420,3 +449,5 @@ if __name__ == "__main__":
         run(arg("--spec"), int(arg("--max", 3)), "--dry-run" in a, int(arg("--budget", 6500)))
     elif a[0] == "channel":
         channel(tokens()[1] or tokens()[0])
+    elif a[0] == "withdraw":
+        withdraw(a[1:])
