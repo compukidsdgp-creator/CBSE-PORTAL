@@ -105,7 +105,8 @@ code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
 .ctrl button:hover{background:#21385c}
 #scrub{width:100%;margin-top:8px;min-height:40px;accent-color:var(--gold)}
 .tgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-top:10px}
-@media(max-width:820px){.tgrid{grid-template-columns:1fr}}
+.tgrid>div{min-width:0}
+@media(max-width:820px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 .stepinfo{font-size:.86rem;color:#c9d6e6;margin:8px 0 0}
 .mini{font:13px/1.5 'JetBrains Mono',monospace;background:#05080e;color:#cfe3d5;border:1px solid #1f2d42;border-radius:10px;padding:8px 10px;min-height:60px;white-space:pre-wrap;word-break:break-word}
 .invbox{margin-top:12px;border:1.5px dashed var(--gold);border-radius:14px;padding:12px 14px;background:#121d31}
@@ -193,6 +194,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
  #record h1,#record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
  #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
  #record td.l{text-align:left;font-family:'JetBrains Mono',monospace}
+ #record ol{padding-left:18pt;margin:2pt 0}#record li{margin:1pt 0}
  #record pre{font:8.5pt/1.35 'JetBrains Mono',monospace;border:1px solid #bbb;padding:5pt;white-space:pre-wrap}
  #record img{width:48%;margin:1%;border:1px solid #bbb}
 }
@@ -690,13 +692,13 @@ function nps(s){return String(s==null?'':s).replace(/<pyshell#\d+>/g,'<pyshell#>
 function conOut(o){if(!o)return;var i=o.search(/Traceback \(most recent call last\):|  File "<pyshell#\d+>", line|  File "[^"]+\.py", line \d+\n/);if(i<0){conAdd(o,'');return}if(i>0)conAdd(o.slice(0,i),'');conAdd(o.slice(i),'err')}
 function conIntro(){con.innerHTML='';conAdd('Python 3.12 (Pyodide) — runs in your browser\nType a statement after >>> and press Enter.\n','dim')}
 function setPrompt(){$('prompt').textContent=more?'...':'>>>';$('shTag').textContent=more?'... (statement not finished)':'>>>'}
-function normSt(s){var o='',q=null;s=String(s);for(var i=0;i<s.length;i++){var c=s[i];if(q){o+=(c===q?'"':c);if(c===q)q=null}else if(c==='"'||c==="'"){q=c;o+='"'}else if(!/\s/.test(c))o+=c}return o}
+function normSt(s){var o='',q=null;s=straightQ(s);for(var i=0;i<s.length;i++){var c=s[i];if(q){o+=(c===q?'"':c);if(c===q)q=null}else if(c==='"'||c==="'"){q=c;o+='"'}else if(!/\s/.test(c))o+=c}return o}
 function curList(){return S.mode==='int'||S.mode==='scr'?{L:sheetLines(),key:'a',rec:S.ri}:{L:billLines(),key:'b',rec:S.bri}}
-function enter(){var line=pin.value;
+function enter(){var raw=pin.value,line=straightQ(raw);
  if(!gateOk())return;
  pin.disabled=true;$('enter').disabled=true;
  ensureTruth().then(function(){var r=callPy('shell_push',line);
-  conAdd((more?'... ':'>>> ')+line+'\n','inp');conOut(r.out);
+  conAdd((more?'... ':'>>> ')+line+'\n','inp');if(line!==raw)conAdd('(Your keyboard typed curly quotes. Python needs straight quotes \' and ", so the lab changed them.)\n','dim');conOut(r.out);
   var wasMore=more;more=r.more;curEntry.push(line);
   if(!more){var single=curEntry.length===1&&!wasMore;curEntry=[];if(single&&line.trim())recordShell(line,r.out)}
   if(line.trim()){hist.push(line);hpos=hist.length}
@@ -787,10 +789,11 @@ $('newSheet').onclick=function(){var b=this;if(b.dataset.sure){delete b.dataset.
  b.dataset.sure=1;b.textContent='Tap again to clear your readings';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New sheet'},3500)};
 
 /* ───────── reading what was typed ───────── */
+function straightQ(s){return String(s).replace(/[\u2018\u2019\u201A\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"')}
 function isNone(t){return /^(–|-|—|none|nothing|no output|\(nothing\)|\(none\)|blank|nil)$/i.test(String(t).trim())}
 function sq(s){return String(s).trim().replace(/\s+/g,' ')}
 function cmpOut(t,actual){ // → {ok, why}
- t=String(t==null?'':t);if(!t.trim())return {ok:false,empty:true,why:'empty: type what was shown, or – if nothing was shown'};
+ t=straightQ(t==null?'':t);if(!t.trim())return {ok:false,empty:true,why:'empty: type what was shown, or – if nothing was shown'};
  if(actual===''){if(isNone(t))return {ok:true};return {ok:false,why:'nothing was shown for this statement: write –'}}
  if(isNone(t))return {ok:false,why:'Python did show something here: look again'};
  if(sq(t)===sq(actual))return {ok:true};
@@ -900,13 +903,13 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');G1=null;G2=null;
   series(x,P,[[0,0]].concat(I.map(function(v,i){return [i+1,v]})),gold,[],'dot');
   series(x,P,[[0,0]].concat(Sc.map(function(v,i){return [i+1,v]})),navy,[7,5],'sq');
   var a=P(8,I[7]),b=P(8,Sc[7]);x.strokeStyle=red;x.lineWidth=2;x.beginPath();x.moveTo(a[0]-8,a[1]);x.lineTo(a[0]-8,b[1]);x.stroke();
-  var gt='gap = '+(I[7]-Sc[7]),gy=(a[1]+b[1])/2;x.font='700 12px Inter, sans-serif';var gw=x.measureText(gt).width;x.fillStyle=css('--card')||'#fff';x.fillRect(a[0]-gw-18,gy-10,gw+8,18);x.fillStyle=red;x.textAlign='right';x.fillText(gt,a[0]-14,gy+4);
+  var gt='red bar at statement 8: gap = '+(I[7]-Sc[7]);x.font='700 12px Inter, sans-serif';x.fillStyle=red;x.textAlign='right';x.fillText(gt,a[0],13);
   legend(x,g1,[['● interactive (shell)',gold],['■ script (Run Module)',navy]]);G1={gap:I[7]-Sc[7]}}
  if(!t2ok())empty(g2,'Appears when both rows of table 2 are correct.');
  else{var L=S.bl.pos,bi=cum(S.bri.map(nlN)),bp=S.brs.per,sc=[],s=0;for(var k=0;k<L;k++){s+=nl(bp[k]);sc.push([k+1,s])}
   var ym2=bi[8]+1,Q=axes(g2,0,9,ym2,'line number in bill.py','total lines of output',1,S.inv.tried?3:2),y=g2.x;
   var e=Q(L,0),e2=Q(L,ym2);y.strokeStyle=red;y.setLineDash([4,4]);y.lineWidth=1.4;y.beginPath();y.moveTo(e[0],e[1]);y.lineTo(e2[0],e2[1]);y.stroke();y.setLineDash([]);
-  y.fillStyle=red;y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('error: line '+L,e[0]+5,e2[1]+12);
+  y.fillStyle=red;y.font='700 12px Inter, sans-serif';var et='error: line '+L,ew=y.measureText(et).width,right=e[0]+5+ew<=Q(9,0)[0];y.textAlign=right?'left':'right';y.fillText(et,right?e[0]+5:e[0]-5,e2[1]+12);
   series(y,Q,[[0,0]].concat(bi.map(function(v,i){return [i+1,v]})),gold,[],'dot');
   series(y,Q,[[0,0]].concat(sc),navy,[7,5],'sq');
   var st=Q(L,sc[sc.length-1][1]);y.strokeStyle=navy;y.lineWidth=2.4;y.beginPath();y.moveTo(st[0]-6,st[1]-6);y.lineTo(st[0]+6,st[1]+6);y.moveTo(st[0]+6,st[1]-6);y.lineTo(st[0]-6,st[1]+6);y.stroke();
@@ -944,7 +947,7 @@ function paintB4(){$('b4pill').textContent=b4count()+' / 5';
  document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
 $('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
 $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
-var PTXT={p1:{a:'show its value, just as the shell does',b:'be worked out, but show nothing',c:'be skipped by Python'},p2:{a:'nothing at all is printed',b:'lines 1 to 5 run, then Python stops at line 6',c:'Python skips the faulty line and runs the rest'}};
+var PTXT={p1:{a:'show its value, just as the shell does',b:'be worked out, but show nothing',c:'be skipped by Python'},p2:{a:'nothing at all is printed',b:'lines 1 to 5 run, then Python stops at line 6',c:'Python skips line 6 and runs the rest'}};
 function firstBare(){for(var k=3;k<8;k++)if(isBareLine(k))return k;return -1}
 var EX=[
  {k:'e1',num:true,q:function(){return 'Use your table 1. How many of the 8 statements showed something in interactive mode but nothing in script mode?'},ans:function(){return String(dCount())},
@@ -1010,7 +1013,7 @@ function buildRecord(){var L=sheetLines(),B=billLines(),ok1=t1ok(),ok2=t2ok(),T=
   '<h2>Observation table 2: bill.py with a mistake</h2><table><tr><th>Mode</th><th>Lines before the error</th><th>Error name</th><th>Line in traceback</th><th>Lines after the error</th></tr>'+r2+'</table>'+
   '<h2>Graphs</h2>'+(img||'<p>(Plot the total lines of output after each statement for both modes.)</p>')+
   '<h2>Result</h2><p>Statements shown only in interactive mode: '+esc($('rD').textContent)+'. Gap at the end of graph 1: '+esc($('rG').textContent)+'. bill.py in script mode: '+esc($('rS').textContent)+'; in interactive mode: '+esc($('rI').textContent)+'. Syntax error (Investigate): '+esc($('rX').textContent)+'.</p><p><b>Repeated runs of sheet.py: '+(U?U.m+' ± '+U.d+' lines of output (range '+U.lo+'–'+U.hi+' over '+U.n+' runs)':'________')+'.</b></p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that an expression without print() in a script would '+(PTXT.p1[S.l2.p1]||'______')+', and that for a runtime error on line 6 '+(PTXT.p2[S.l2.p2]||'______')+'. '+c1+c2+c3+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that an expression without print() in a script would '+(PTXT.p1[S.l2.p1]||'______')+', and that when line 6 of a 9-line script has a runtime error (prediction P2), '+(PTXT.p2[S.l2.p2]||'______')+'. '+c1+c2+c3+'</p>'+
   '<h2>Precautions</h2><ol><li>Statements were typed exactly; Python is case-sensitive.</li><li>The shell was restarted before typing a sheet.</li><li>Statements were typed in the order of the file.</li><li>The script was saved with the .py extension.</li><li>Outputs were recorded exactly, including quotes and decimal points.</li></ol>'+
   '<h2>Limitations</h2><ol><li>Error messages differ slightly between Python versions.</li><li>Shell entry numbers (pyshell#) depend on how many statements were typed.</li><li>Only the statements on the sheet were compared.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};
