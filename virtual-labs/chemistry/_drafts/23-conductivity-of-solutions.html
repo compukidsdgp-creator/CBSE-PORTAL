@@ -316,17 +316,17 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 
  <section class="card">
   <h2>Observation table 2 · Cell constant <span class="pill" id="n2">0 / 3</span></h2>
-  <p class="lead">Conductivity of the standard 0.0100 mol L⁻¹ KCl at 25 °C: κ = 1.412 × 10⁻³ S cm⁻¹ = <b>1.412 mS cm⁻¹</b>. Cell constant G* = κ / G. Type G in <b>mS</b> (1 mS = 1000 µS).</p>
+  <p class="lead">Conductivity of the standard 0.0100 mol L⁻¹ KCl at 25 °C: κ = 1.412 × 10⁻³ S cm⁻¹ = <b>1.412 mS cm⁻¹</b>. Cell constant G* = κ / G. Type G in <b>mS</b> (1 mS = 1000 µS), keeping every digit the meter showed.</p>
   <div class="tbl"><table class="obs narrow">
    <thead><tr><th>S. No.</th><th>Portion</th><th>Bath (°C)</th><th>G of standard (mS)</th><th>G* = 1.412 / G (cm⁻¹)</th><th></th></tr></thead>
    <tbody id="tb2"></tbody>
   </table></div>
-  <p class="lead" style="margin-top:10px">Mean cell constant: <b class="mono" id="gMean">—</b></p>
+  <p class="lead" style="margin-top:10px">Mean of all your values: <b class="mono" id="gMean">—</b><br>Mean of the accepted readings, used in table 3 and the Result: <b class="mono" id="gUsed">—</b></p>
  </section>
 
  <section class="card">
   <h2>Observation table 3 · Dilution series <span class="pill" id="n3">0</span></h2>
-  <p class="lead">κ = G × G* (using your mean G*). Λm = 1000 κ / c with κ in S cm⁻¹ — which is the same as κ in mS cm⁻¹ divided by c in mol L⁻¹. For ethanoic acid, α = Λm / Λm° with Λm° = 390.5 S cm² mol⁻¹, and Ka = cα² / (1 − α).</p>
+  <p class="lead">κ = G × G*, using the mean of your accepted G* readings (these columns fill in once table 2 has three accepted readings; press “Check my tables 2 and 3” to see which are accepted). Λm = 1000 κ / c with κ in S cm⁻¹ — which is the same as κ in mS cm⁻¹ divided by c in mol L⁻¹. For ethanoic acid, α = Λm / Λm° with Λm° = 390.5 S cm² mol⁻¹, and Ka = cα² / (1 − α).</p>
   <div class="tbl"><table class="obs">
    <thead><tr><th>S. No.</th><th>Solution</th><th>c (mol L⁻¹)</th><th>√c (mol½ L⁻½)</th><th>G (mS)</th><th>κ (mS cm⁻¹)</th><th>Λm (S cm² mol⁻¹)</th><th>α</th><th>Ka (×10⁻⁵)</th><th></th></tr></thead>
    <tbody id="tb3"></tbody>
@@ -357,7 +357,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="rbox true" id="trueBox" hidden><small>Actual cell constant · Bottle X</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual cell constant</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">Least count of the meter: 1 µS in the 200–1999 µS range, 0.01 mS in the 2–20 mS range. The uncertainty of G* is half the spread of your three values, but never less than the effect of the least counts: 1 µS on the meter, and 0.1 °C on the bath thermometer, which is about 0.2% in κ. NCERT values for comparison: Λm°(KCl) = λ°(K⁺) + λ°(Cl⁻) = 73.5 + 76.3 = 149.8 S cm² mol⁻¹; Ka of ethanoic acid ≈ 1.8 × 10⁻⁵ at 25 °C.</p>
+  <p class="note" style="margin-top:10px">The meter changes range by itself, and its least count depends on the range: 0.1 µS from 0 to 199.9 µS, 1 µS from 200 to 1999 µS, 0.01 mS from 2.00 to 19.99 mS and 0.1 mS from 20.0 to 199.9 mS. The uncertainty of G* is half the spread of your three values, but never less than the effect of the least counts: the least count of the range your standard readings were in<span id="lcStd"></span>, and 0.1 °C on the bath thermometer, which is about 0.2% in κ. NCERT values for comparison: Λm°(KCl) = λ°(K⁺) + λ°(Cl⁻) = 73.5 + 76.3 = 149.8 S cm² mol⁻¹; Ka of ethanoic acid ≈ 1.8 × 10⁻⁵ at 25 °C.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -482,16 +482,17 @@ function cls(k){return k>=5e-3?'good':k>=5e-5?'weak':'poor'}
 /* ───────── state ───────── */
 var S={Gc:1,cellNo:0,kw:1.2e-6,tap:4.5e-4,X:'nacl',tab:'t1',sel:'w',film:null,beaker:null,dipped:false,bubble:false,dipAt:0,Ts:25,Gd:0,shown:{v:0,res:1e-7,u:'µS',txt:'0.0'},
  nFill:0,helper:false,t1:{},t2:[],t3:{},xGuess:'',revealed:false,
- l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false,tried:false}};
-var KEY='cbse-lab-conductivity-l2';
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false,tried:false,invRes:null}};
+var KEY='cbse-lab-conductivity-l2b';
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.Gc){['Gc','cellNo','kw','tap','X','t1','t2','t3','xGuess','nFill'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];S.l2.inv=false}}catch(e){}
 if(!S.cellNo)newSample(true);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({Gc:S.Gc,cellNo:S.cellNo,kw:S.kw,tap:S.tap,X:S.X,t1:S.t1,t2:S.t2,t3:S.t3,xGuess:S.xGuess,nFill:S.nFill,l2:S.l2}))}catch(e){}}
 function newSample(silent){
- S.Gc=Math.round(rnd(0.85,1.25)*1000)/1000;S.cellNo=Math.floor(rnd(101,999));S.kw=Math.round(rnd(0.8,1.6)*10)/10*1e-6;
+ // G* is kept clear of 1, so 'G × G*' and 'G ÷ G*' give clearly different answers, and the standard always reads in the 200–1999 µS range
+ S.Gc=Math.round((Math.random()<0.5?rnd(0.75,0.92):rnd(1.10,1.45))*1000)/1000;S.cellNo=Math.floor(rnd(101,999));S.kw=Math.round(rnd(0.8,1.6)*10)/10*1e-6;
  S.tap=Math.round(rnd(250,700))*1e-6;S.X=['nacl','hcl','glu','hac'][Math.floor(Math.random()*4)];
  S.t1={};S.t2=[];S.t3={};S.xGuess='';S.revealed=false;S.film=null;S.beaker=null;S.dipped=false;S.bubble=false;
- if(S.l2){S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=false}
+ if(S.l2){S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.tried=false;S.l2.invRes=null}
  save();if(!silent){renderAll();say('A new cell, a new Bottle X and a new tap-water sample are on the bench. Start again from Step 1.','ok')}}
 
 /* ───────── meter ───────── */
@@ -507,11 +508,22 @@ function fmt(G){var u=G*1e6;
  if(m<199.95)return {txt:m.toFixed(1),u:'mS',v:Math.round(m*10)/10*1e-3,res:1e-4};return {txt:'OL',u:'mS',v:NaN,res:1e-4}}
 function stable(){var tg=target();return S.dipped&&!S.bubble&&tg>0&&Math.abs(S.Gd-tg)/tg<0.002&&Math.abs(S.Ts-(Tset()+(S.beaker?S.beaker.dT:0)))<0.05&&(performance.now()-S.dipAt)>2500}
 var TICK=200;
+var INV={cap:false,a:null,id:null,warned:false};
+function isKCl(id){return id==='std'||/^k/.test(id)}
+function ref25(id){ // a steady 25 °C reading of the same solution: from the moment Investigate was switched on, or else from the student's tables
+ if(INV.a&&INV.id===id)return INV.a;
+ if(id==='std'){var g=S.t2.filter(function(r){return condOK(r.t)});if(g.length)return {v:g[0].t.g,txt:g[0].t.txt,u:g[0].t.u}}
+ var r=S.t3[id];if(r&&r.t&&condOK(r.t))return {v:r.t.g,txt:r.t.txt,u:r.t.u};return null}
+function invCapture(){var id=S.beaker.id;
+ if(!isKCl(id)){if(!INV.warned){INV.warned=true;say('The bath is at 35 °C. Investigate works with any solution, but question Q4 is about KCl: try it with the standard KCl or one of the KCl solutions in the beaker.','ok')}return}
+ INV.cap=true;var b={v:S.shown.v,txt:S.shown.txt,u:S.shown.u,T:Math.round(S.Ts*10)/10},a=ref25(id);
+ S.l2.invRes={id:id,a:a,b:b};S.l2.tried=true;save();renderExplain();
+ say('At 35 °C '+nameOf(id)+' reads '+b.txt+' '+b.u+(a?' (it read '+a.txt+' '+a.u+' at 25 °C: '+(b.v>a.v?'+':'')+((b.v/a.v-1)*100).toFixed(1)+'%)':'')+'. Question Q4 under “Explain with your own data” is now open. Untick Investigate before taking more readings.','ok')}
 function tick(){var dt=TICK/1000;
  var tT=Tset()+(S.beaker?S.beaker.dT:0);S.Ts+=(tT-S.Ts)*(1-Math.exp(-dt/3));
  var tg=target();S.Gd+=(tg-S.Gd)*(1-Math.exp(-dt/0.6));if(!S.dipped&&S.Gd<2e-8)S.Gd=0;
  var g=S.Gd>0?S.Gd*(1+0.0005*gauss()):0;S.shown=fmt(g);
- if(S.l2.inv&&S.dipped&&S.beaker&&S.Ts>34&&!S.l2.tried){S.l2.tried=true;save();renderExplain();say('The bath is now at 35 °C. Compare this reading with the one you took at 25 °C for the same solution.','ok')}
+ if(S.l2.inv&&!INV.cap&&S.dipped&&S.beaker&&Math.abs(S.Ts-35)<0.2&&stable())invCapture();
  drawLCD();drawBenchMeter();renderStat()}
 setInterval(tick,TICK);
 
@@ -670,7 +682,7 @@ function tapCell(){if(!S.dipped){say('The cell is not in the solution.','bad');r
 document.getElementById('aRinseW').onclick=rinseW;document.getElementById('aRinseS').onclick=rinseS;document.getElementById('aPour').onclick=pour;
 document.getElementById('aDip').onclick=function(){S.dipped?raise():lower()};document.getElementById('aTap').onclick=tapCell;
 document.getElementById('helper').onchange=function(){S.helper=this.checked;drawBench();renderStat()};
-document.getElementById('inv').onchange=function(){S.l2.inv=this.checked;say(this.checked?'Investigate: the bath heater is on, set to 35 °C. Watch the thermometer and the meter. Readings taken now are not at 25 °C.':'Bath set back to 25 °C. Let it cool before taking readings.','ok')};
+document.getElementById('inv').onchange=function(){if(this.checked){INV.cap=false;INV.warned=false;INV.id=S.beaker?S.beaker.id:null;INV.a=(S.dipped&&S.beaker&&stable()&&Math.abs(S.Ts-25)<0.15)?{v:S.shown.v,txt:S.shown.txt,u:S.shown.u}:null}S.l2.inv=this.checked;say(this.checked?'Investigate: the bath heater is on, set to 35 °C. Watch the thermometer and the meter. Readings taken now are not at 25 °C.':'Bath set back to 25 °C. Let it cool before taking readings.','ok')};
 document.getElementById('newS').onclick=function(){var any=Object.keys(S.t1).length||S.t2.length||Object.keys(S.t3).length;if(any&&!confirmInline(this))return;newSample()};
 function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New sample';return true}
  btn.dataset.sure=1;btn.textContent='Tap again to clear readings';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New sample'},3500);return false}
@@ -707,7 +719,19 @@ document.getElementById('aRec').onclick=function(){
 function focusIn(tb,q){var i=document.querySelector('#'+tb+' '+q);if(i)i.focus({preventScroll:true})}
 
 /* ───────── tables ───────── */
-function okRead(typedS,t){return !isNaN(typedS)&&Math.abs(typedS-t.g)<=2*t.res+0.002*t.g+1e-12}
+// mult converts the typed number to siemens (1e-6 for µS, 1e-3 for mS)
+function rState(str,mult,t){var s=String(str==null?'':str).trim().replace(',','.'),v=parseFloat(s)*mult;if(s===''||isNaN(v))return 'empty';
+ var g=t.g,d=Math.abs(v-g);if(d<=2*t.res+0.002*g+1e-12)return 'ok';
+ var dp=(s.split('.')[1]||'').replace(/[^0-9]/g,'').length,hu=0.5*Math.pow(10,-dp)*mult; // half a unit in the last place typed
+ if(d<=hu*1.000001+1e-15)return (hu<=Math.max(t.res,5e-7)*1.000001&&hu<=0.01*g)?'ok':'digits'; // rounding to 1 µS (0.001 mS) is accepted, coarser is not
+ var q=v/g;if(q>0.97e3&&q<1.03e3)return 'x1000';if(q>0.97e-3&&q<1.03e-3)return 'div1000';return 'misread'}
+function readMsg(st,t,col){
+ if(st==='empty')return 'type the reading';
+ if(st==='digits')return 'your value is rounded too much — keep all the digits the meter showed (for example 149.5 µS = 0.1495 mS)';
+ if(st==='x1000')return col==='mS'&&t.u==='µS'?'the meter showed µS — divide by 1000 to get mS':'your number is 1000 times too big — check the unit';
+ if(st==='div1000')return col==='mS'&&t.u==='mS'?'the meter was already in mS — type the number as it was shown':col==='mS'?'1 mS = 1000 µS, so divide the µS reading by 1000 once only':'your number is 1000 times too small — check the unit';
+ return 're-read the display: your number does not match what the meter showed'}
+function lcText(res){return res<5e-7?'0.1 µS':res<5e-6?'1 µS':res<5e-5?'0.01 mS':'0.1 mS'}
 function condOK(t){return t.st&&!t.bub&&t.con<=0.005&&Math.abs(t.T-25)<=0.15}
 function condMsg(t){var m=[];if(!t.st)m.push('the reading was not yet stable');if(t.bub)m.push('an air bubble was on the plates (tap the cell)');
  if(t.con>0.005)m.push('liquid left on the cell (the last solution or the distilled-water rinse) mixed into the beaker and changed its concentration — rinse with this solution and pour a fresh portion');
@@ -722,14 +746,15 @@ function renderT1(){var n=0,h='';SET1.forEach(function(id,i){var r=S.t1[id];if(r
  tb1.innerHTML=h;document.getElementById('n1').textContent=n+' / 8';
  tb1.querySelectorAll('input,select').forEach(function(inp){inp.addEventListener(inp.tagName==='SELECT'?'change':'input',function(){var id=inp.closest('tr').dataset.id;S.t1[id][inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');save();renderResult()})})}
 function t1typed(r){var v=parseFloat(r.v);if(isNaN(v)||!r.u)return NaN;return v*(r.u==='mS'?1e-3:1e-6)}
-function t1good(id){var r=S.t1[id];if(!r||!r.t)return false;return okRead(t1typed(r),r.t)&&r.u===r.t.u&&condOK(r.t)&&r.c===cls(kappa25(id))}
+function t1good(id){var r=S.t1[id];if(!r||!r.t)return false;return r.u===r.t.u&&rState(r.v,r.u==='mS'?1e-3:1e-6,r.t)==='ok'&&condOK(r.t)&&r.c===cls(kappa25(id))}
 document.getElementById('xGuess').onchange=function(){S.xGuess=this.value;save();renderResult()};
 document.getElementById('check1').onclick=function(){var fb=[],n=0;
  SET1.forEach(function(id,i){var r=S.t1[id],tr=tb1.querySelector('[data-id="'+id+'"]');if(!r||!r.t){fb.push(nameOf(id)+': not measured yet.');return}
   var m=[],iv=tr.querySelector('input'),iu=tr.querySelector('select[data-k="u"]'),ic=tr.querySelector('select[data-k="c"]');
-  var rOK=okRead(t1typed(r),r.t)&&r.u===r.t.u;iv.classList.toggle('bad',!rOK);iv.classList.toggle('good',rOK);iu.classList.toggle('bad',r.u!==r.t.u);iu.classList.toggle('good',r.u===r.t.u);
+  var rs=rState(r.v,r.u==='mS'?1e-3:1e-6,r.t),rOK=rs==='ok'&&r.u===r.t.u;iv.classList.toggle('bad',!rOK);iv.classList.toggle('good',rOK);iu.classList.toggle('bad',r.u!==r.t.u);iu.classList.toggle('good',r.u===r.t.u);
   if(r.u&&r.u!==r.t.u)m.push('the meter showed the unit '+r.t.u+', not '+r.u);
-  else if(!rOK)m.push('re-read the display: your number does not match what the meter showed');
+  else if(!r.u)m.push('choose the unit the meter showed');
+  else if(!rOK)m.push(readMsg(rs,r.t,r.u));
   m=m.concat(condMsg(r.t));
   var want=cls(kappa25(id)),cOK=r.c===want;ic.classList.toggle('bad',!cOK);ic.classList.toggle('good',cOK);
   if(!cOK)m.push(r.c?'look again at how well it conducts compared with the others':'say how well it conducts');
@@ -747,18 +772,19 @@ function renderT2(){if(!S.t2.length){tb2.innerHTML='<tr><td colspan="6" class="n
   tr.innerHTML='<td>'+(i+1)+'</td><td>'+r.t.fill+'</td><td class="n">'+r.t.T.toFixed(1)+'</td><td><input value="'+(r.v||'')+'" inputmode="decimal" aria-label="G of standard in mS"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete row">✕</button></td>';
   var inp=tr.querySelector('input');inp.oninput=function(){r.v=inp.value.trim();inp.classList.remove('bad','good');fill2(tr,r);save();renderT3();renderResult()};
   tr.querySelector('.del').onclick=function(){S.t2.splice(i,1);save();renderT2();renderT3();renderResult()};fill2(tr,r);tb2.appendChild(tr)})}
- document.getElementById('n2').textContent=S.t2.length+' / 3';var gm=gStar();document.getElementById('gMean').textContent=gm?gm.m.toFixed(3)+' cm⁻¹':'—'}
+ document.getElementById('n2').textContent=S.t2.length+' / 3';var gm=gStar(),gg=gStarGood();document.getElementById('gMean').textContent=gm?gm.m.toFixed(3)+' cm⁻¹':'—';
+ document.getElementById('gUsed').textContent=gg?gg.m.toFixed(3)+' cm⁻¹ (from '+gg.n+' accepted readings)':'— (needs three correct readings, each from a fresh portion)'}
 function fill2(tr,r){var g=parseFloat(r.v);tr.querySelectorAll('td.n')[1].textContent=g>0?(1.412/g).toFixed(3):'–'}
 function gStar(){var v=S.t2.map(function(r){return parseFloat(r.v)}).filter(function(g){return g>0});if(!v.length)return null;var gs=v.map(function(g){return 1.412/g});
  var m=gs.reduce(function(a,b){return a+b},0)/gs.length;return {m:m,vals:gs,g:v}}
-function goodT2(){var fills={};return S.t2.filter(function(r){if(!okRead(g2val(r),r.t)||!condOK(r.t)||fills[r.t.fill])return false;fills[r.t.fill]=1;return true})}
+function goodT2(){var fills={};return S.t2.filter(function(r){if(rState(r.v,1e-3,r.t)!=='ok'||!condOK(r.t)||fills[r.t.fill])return false;fills[r.t.fill]=1;return true})}
 function gStarGood(){var g=goodT2();if(g.length<3)return null;var gs=g.map(function(r){return 1.412/parseFloat(r.v)}),m=gs.reduce(function(a,b){return a+b},0)/gs.length;
  var spread=(Math.max.apply(null,gs)-Math.min.apply(null,gs))/2,lc=m*Math.max.apply(null,g.map(function(r){return r.t.res}))/Math.min.apply(null,g.map(function(r){return g2val(r)}));
  return {m:m,d:Math.max(spread,lc,0.002*m,0.001),n:gs.length}}
 
 var tb3=document.getElementById('tb3');
 function rows3(){return SET3.filter(function(id){return S.t3[id]&&S.t3[id].t}).map(function(id){var r=S.t3[id],i=info(id);return {id:id,r:r,sol:i.sol,c:i.c}})}
-function calc3(o){var G=parseFloat(o.r.v),gs=gStar();if(!(G>0)||!gs)return null;var k=G*gs.m,L=k/o.c,x={k:k,L:L,sq:Math.sqrt(o.c)};
+function calc3(o){var G=parseFloat(o.r.v),gs=gStarGood();if(!(G>0)||!gs)return null;var k=G*gs.m,L=k/o.c,x={k:k,L:L,sq:Math.sqrt(o.c)};
  if(o.sol!=='KCl'){var a=L/LAM0A;x.a=a;x.Ka=o.c*a*a/(1-a)}return x}
 function renderT3(){var rs=rows3();document.getElementById('n3').textContent=rs.length;
  if(!rs.length){tb3.innerHTML='<tr><td colspan="10" class="note" style="padding:14px">No readings yet. Go to Step 3.</td></tr>';return}
@@ -768,17 +794,17 @@ function renderT3(){var rs=rows3();document.getElementById('n3').textContent=rs.
   tr.querySelector('.del').onclick=function(){delete S.t3[o.id];save();renderT3();drawGraphs();renderResult()};fill3(tr,o);tb3.appendChild(tr)})}
 function fill3(tr,o){var c=calc3(o),td=tr.querySelectorAll('td.n');if(!c){[2,3,4,5].forEach(function(j){td[j].textContent='–'});return}
  td[2].textContent=c.k<0.1?c.k.toFixed(5):c.k.toFixed(4);td[3].textContent=c.L.toFixed(1);td[4].textContent=c.a!=null?c.a.toFixed(4):'–';td[5].textContent=c.Ka!=null?(c.Ka*1e5).toFixed(2):'–'}
-function good3(){var gs=gStarGood();if(!gs)return [];return rows3().filter(function(o){return okRead(parseFloat(o.r.v)*1e-3,o.r.t)&&condOK(o.r.t)}).map(function(o){var x=calc3(o);x.sol=o.sol;x.c=o.c;return x})}
+function good3(){var gs=gStarGood();if(!gs)return [];return rows3().filter(function(o){return rState(o.r.v,1e-3,o.r.t)==='ok'&&condOK(o.r.t)}).map(function(o){var x=calc3(o);x.sol=o.sol;x.c=o.c;return x})}
 document.getElementById('check').onclick=function(){var fb=[];
  var trs=tb2.querySelectorAll('tr'),fills={};
  if(!S.t2.length)fb.push('Table 2: measure the standard KCl three times first.');
- S.t2.forEach(function(r,i){var tr=trs[i],inp=tr.querySelector('input'),m=[];var ok=okRead(g2val(r),r.t);inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);
-  if(!ok)m.push(r.t.u==='µS'?'re-read the display: it showed '+(r.t.u)+' — divide by 1000 to get mS':'re-read the display');
+ S.t2.forEach(function(r,i){var tr=trs[i],inp=tr.querySelector('input'),m=[];var rs=rState(r.v,1e-3,r.t),ok=rs==='ok';inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);
+  if(!ok)m.push(readMsg(rs,r.t,'mS'));
   m=m.concat(condMsg(r.t));if(fills[r.t.fill])m.push('same portion as reading '+fills[r.t.fill]+' — pour a fresh portion for a repeat');else fills[r.t.fill]=i+1;
   tr.classList.toggle('flag',m.length>0);if(m.length)fb.push('✗ Table 2, reading '+(i+1)+': '+m.join('; ')+'.')});
  var gsg=gStarGood();if(S.t2.length&&!gsg)fb.push('You need three correct readings of the standard, each from a fresh portion.');
- rows3().forEach(function(o,i){var tr=tb3.querySelector('[data-id="'+o.id+'"]'),inp=tr.querySelector('input'),t=o.r.t,m=[];var ok=okRead(parseFloat(o.r.v)*1e-3,t);
-  inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);if(!ok)m.push(t.u==='µS'?'re-read the display: it was in µS — divide by 1000 for mS':'re-read the display');
+ rows3().forEach(function(o,i){var tr=tb3.querySelector('[data-id="'+o.id+'"]'),inp=tr.querySelector('input'),t=o.r.t,m=[];var rs=rState(o.r.v,1e-3,t),ok=rs==='ok';
+  inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);if(!ok)m.push(readMsg(rs,t,'mS'));
   m=m.concat(condMsg(t));tr.classList.toggle('flag',m.length>0);if(m.length)fb.push('✗ Table 3, '+nameOf(o.id)+': '+m.join('; ')+'.')});
  var g=good3(),nk=g.filter(function(x){return x.sol==='KCl'}),nkl=nk.filter(function(x){return x.c<=0.02}).length,na=g.length-nk.length;
  if(!gsg&&rows3().length)fb.push('Table 3 cannot be judged until table 2 has three correct readings, because κ and Λm use your cell constant.');
@@ -840,6 +866,7 @@ function renderResult(){var gs=gStarGood();
  var ks=kaStats();document.getElementById('rK').textContent=ks?'('+(ks.m*1e5).toFixed(2)+' ± '+Math.max(ks.d*1e5,0.01).toFixed(2)+') × 10⁻⁵':'—';
  document.getElementById('rX').textContent=S.xGuess?XNAMES[S.xGuess]:'—';
  var tbx=document.getElementById('trueBox');tbx.hidden=!S.revealed;document.getElementById('rTrue').textContent=S.Gc.toFixed(3)+' cm⁻¹ · '+XNAMES[S.X];
+ var lg=goodT2();document.getElementById('lcStd').textContent=lg.length?' ('+lcText(Math.max.apply(null,lg.map(function(r){return r.t.res})))+' for your readings)':'';
  var e=document.getElementById('err');e.textContent='';
  if(S.revealed&&gs){var pe=Math.abs(gs.m-S.Gc)/S.Gc*100;
   e.textContent='Your cell constant differs from the actual value by '+pe.toFixed(2)+'%. '+(Math.abs(gs.m-S.Gc)<=gs.d+0.0005?'✓ The actual value lies inside your range '+gs.m.toFixed(3)+' ± '+gs.d.toFixed(3)+' cm⁻¹.':'✗ The actual value lies outside your range.')+
@@ -864,7 +891,8 @@ var EX=[
  {k:'e2',num:true,q:'Use your own mean cell constant. A sample of tap water gives G = 0.400 mS in your cell. What is its conductivity κ, in mS cm⁻¹?',
   why:'κ = G × G*, so multiply 0.400 mS by your cell constant.'},
  {k:'e3',q:'Your three readings of the same standard were close but not identical. The main reason is…',o:{a:'the bath temperature varied by about 0.1 °C, and κ changes by about 2% per °C',b:'the cell constant changes each time the cell is dipped',c:'KCl is only partly ionised, so the number of ions keeps changing',d:'the least count of the meter is 1 mS'},ans:'a',
-  why:'The cell constant depends only on the fixed plates (l/A), and KCl is a strong electrolyte. A change of 0.1 °C changes κ by about 0.2%, which is a few µS on a reading of over 1000 µS — just what you see. The least count in this range is 1 µS, not 1 mS.'},
+  why:function(){var g=goodT2(),gm=g.length?g.reduce(function(a,r){return a+r.t.g},0)/g.length:0,rs=g.length?Math.max.apply(null,g.map(function(r){return r.t.res})):1e-6;
+   return 'The cell constant depends only on the fixed plates (l/A), and KCl is a strong electrolyte. A change of 0.1 °C changes κ by about 0.2%'+(gm?', which is about '+Math.max(1,Math.round(0.002*gm*1e6))+' µS on your reading of about '+Math.round(gm*1e6)+' µS — the size of the spread you see':'')+'. The least count in the range your standard was read in is '+lcText(rs)+', not 1 mS.'}},
  {k:'e4',inv:true,q:'Investigate: with a KCl solution in the beaker, switch on “set the water bath to 35 °C” and watch the meter. What happens, and why?',o:{a:'G rises by roughly a fifth, because the water becomes less viscous and the ions move faster',b:'G falls, because the ions recombine when warmed',c:'G stays the same, because the concentration has not changed',d:'G rises about ten times, because more KCl dissolves'},ans:'a',
   why:'For KCl, κ rises by about 2% per °C, so a 10 °C rise gives roughly 20% more. The number of ions is the same; they simply move faster through the warmer, less viscous water. That is why conductance readings must all be taken at one temperature.'}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var g=gStarGood();if(!g)return null;return Math.abs(parseFloat(a)-0.4*g.m)<=0.015*0.4*g.m+0.0005}return a===x.ans}
@@ -877,11 +905,11 @@ function renderExplain(){var body=document.getElementById('exBody');if(!body)ret
   '<div class="pv"><b>Prediction 2</b>You said Λm would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i> on dilution. Your KCl: Λm = '+hi.L.toFixed(1)+' at '+hi.c+' M and '+lo.L.toFixed(1)+' at '+lo.c+' M (S cm² mol⁻¹). '+(S.l2.p2==='b'?'✓ Your prediction matches your data.':'✗ Your data show Λm increases on dilution, even though κ decreases.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
-  if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it on the bench first: with a solution in the beaker and the cell lowered, tick “Investigate: set the water bath to 35 °C” and watch the meter, then come back.</p>';
+  if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it on the bench first: with a KCl solution (the standard or one from the dilution series) in the beaker and the cell lowered, tick “Investigate: set the water bath to 35 °C” and wait for STABLE, then come back.</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="mS cm⁻¹" aria-label="Conductivity in mS per cm" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
   if(a&&r!==null&&!(x.inv&&!S.l2.tried)){var g=gStarGood();
-   h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?'κ = G × G* = 0.400 × '+g.m.toFixed(3)+' = '+(0.4*g.m).toFixed(3)+' mS cm⁻¹.':'κ = G × G*: multiply 0.400 mS by your cell constant ('+g.m.toFixed(3)+' cm⁻¹). Do not divide.'):x.why)+'</p>'}
+   h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?'κ = G × G* = 0.400 × '+g.m.toFixed(3)+' = '+(0.4*g.m).toFixed(3)+' mS cm⁻¹.':(Math.abs(parseFloat(a)-0.4/g.m)<=0.015*0.4/g.m?'You divided 0.400 by G*. ':'')+'κ = G × G* (the cell constant l/A turns conductance into conductivity), so multiply 0.400 mS by your cell constant ('+g.m.toFixed(3)+' cm⁻¹).'):(typeof x.why==='function'?x.why():x.why))+(x.inv&&S.l2.invRes&&S.l2.invRes.a?' Your own readings: '+S.l2.invRes.a.txt+' '+S.l2.invRes.a.u+' at 25 °C and '+S.l2.invRes.b.txt+' '+S.l2.invRes.b.u+' at 35 °C ('+((S.l2.invRes.b.v/S.l2.invRes.a.v-1)*100).toFixed(1)+'%).':'')+'</p>'}
   h+='</div>'});
  body.innerHTML=h;document.getElementById('exPill').textContent=n+' / 4';
  var go=document.getElementById('exNumGo');if(go)go.onclick=function(){S.l2.e2=document.getElementById('exNum').value.trim();save();renderExplain()}}
@@ -904,6 +932,23 @@ var VIVA=[
 document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
 
 /* ───────── printable record ───────── */
+function lcStdRec(){var g=S.t2.filter(function(r){return r.t});if(!g.length)return '0.1 µS below 200 µS, 1 µS from 200 to 1999 µS, 0.01 mS from 2 to 20 mS, 0.1 mS above 20 mS';
+ return lcText(Math.max.apply(null,g.map(function(r){return r.t.res})))+' in the range of my standard readings'}
+function short(id){return nameOf(id).replace(/ \(.*\)/,'')}
+function conclusion(){var P=[],p1=S.l2.p1,p2=S.l2.p2;
+ P.push('Before the experiment I predicted that distilled water would conduct '+(PTXT.p1[p1]||'______')+', and that the molar conductivity of KCl would '+(PTXT.p2[p2]||'______')+' on dilution.');
+ var w=S.t1.w&&S.t1.w.t,na=S.t1.nacl&&S.t1.nacl.t;
+ if(w)P.push('My distilled water read '+w.txt+' '+w.u+(na?', against '+na.txt+' '+na.u+' for 0.1 M sodium chloride':'')+', so it conducts very poorly but not zero: prediction 1 was '+(p1==='b'?'right':'not right')+'.');
+ var gr={good:[],weak:[],poor:[]},any=false;SET1.forEach(function(id){var r=S.t1[id];if(r&&r.t&&r.c){gr[r.c].push(short(id));any=true}});
+ if(any){var q=[];if(gr.good.length)q.push('conducting well: '+gr.good.join(', '));if(gr.weak.length)q.push('conducting weakly: '+gr.weak.join(', '));if(gr.poor.length)q.push('conducting very poorly: '+gr.poor.join(', '));P.push('In table 1 I classed as '+q.join('; ')+'.')}
+ else P.push('I did not complete the classification in table 1.');
+ var ha=S.t1.hac&&S.t1.hac.t,hc=S.t1.hcl&&S.t1.hcl.t;if(ha&&hc)P.push('0.1 M ethanoic acid read '+ha.txt+' '+ha.u+' against '+hc.txt+' '+hc.u+' for 0.1 M HCl, because the weak acid is only partly ionised.');
+ var K=rows3().filter(function(o){return o.sol==='KCl'}).map(function(o){var c=calc3(o);if(c)c.c=o.c;return c}).filter(Boolean).sort(function(a,b){return a.c-b.c});
+ if(K.length>=2){var lo=K[0],hi=K[K.length-1],up=lo.L>hi.L;P.push('On diluting KCl from '+hi.c+' M to '+lo.c+' M, κ fell from '+hi.k.toFixed(4)+' to '+lo.k.toFixed(4)+' mS cm⁻¹ while Λm '+(up?'rose':'changed')+' from '+hi.L.toFixed(1)+' to '+lo.L.toFixed(1)+' S cm² mol⁻¹, so prediction 2 was '+(up===(p2==='b')?'right':'not right')+'.')}
+ var iv=S.l2.invRes;
+ if(S.l2.tried&&iv&&iv.b){P.push(iv.a?'When I warmed '+nameOf(iv.id)+' from 25 °C to 35 °C, the reading '+(iv.b.v>=iv.a.v?'rose':'fell')+' from '+iv.a.txt+' '+iv.a.u+' to '+iv.b.txt+' '+iv.b.u+', a change of '+(iv.b.v>=iv.a.v?'+':'')+((iv.b.v/iv.a.v-1)*100).toFixed(1)+'%: the ions move faster in warmer water.':'When I warmed '+nameOf(iv.id)+' to 35 °C the meter read '+iv.b.txt+' '+iv.b.u+'; I had no steady 25 °C reading of the same solution to compare it with.')}
+ else P.push('I did not try the Investigate step (warming the bath to 35 °C).');
+ return P.join(' ')}
 function buildRecord(){
  var t1=SET1.map(function(id,i){var r=S.t1[id]||{};return '<tr><td>'+(i+1)+'</td><td>'+nameOf(id)+'</td><td>'+(r.v||'')+' '+(r.u||'')+'</td><td>'+(r.c?CLS[r.c]:'')+'</td></tr>'}).join('');
  var t2=S.t2.map(function(r,i){var g=parseFloat(r.v);return '<tr><td>'+(i+1)+'</td><td>'+(r.v||'')+'</td><td>'+(g>0?(1.412/g).toFixed(3):'')+'</td></tr>'}).join('');
@@ -917,8 +962,8 @@ function buildRecord(){
   '<p><b>Table 2</b> (κ of standard = 1.412 mS cm⁻¹)</p><table><tr><th>S. No.</th><th>G (mS)</th><th>G* (cm⁻¹)</th></tr>'+t2+'</table>'+
   '<p><b>Table 3</b></p><table><tr><th>S. No.</th><th>Solution</th><th>c (M)</th><th>√c</th><th>G (mS)</th><th>κ (mS cm⁻¹)</th><th>Λm (S cm² mol⁻¹)</th><th>α</th><th>Ka (×10⁻⁵)</th></tr>'+t3+'</table>'+
   '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot Λm against √c and κ against c on graph paper.)</p>')+
-  '<h2>Result</h2><p><b>Cell constant G* = '+document.getElementById('rG').textContent+'</b> (least counts: meter 1 µS in this range, bath thermometer 0.1 °C). Λm° of KCl from the graph = '+document.getElementById('rL').textContent+'. Ka of ethanoic acid = '+document.getElementById('rK').textContent+'.</p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that distilled water would conduct '+(PTXT.p1[S.l2.p1]||'______')+', and that the molar conductivity of KCl would '+(PTXT.p2[S.l2.p2]||'______')+' on dilution. My observations show that distilled water, glucose and ethanol conduct very poorly, while salts and acids conduct because they give ions; ethanoic acid, a weak electrolyte, conducts far less than HCl. On dilution κ decreases but Λm increases. When the bath was warmed to 35 °C the conductance rose by roughly a fifth.</p>'+
+  '<h2>Result</h2><p><b>Cell constant G* = '+document.getElementById('rG').textContent+'</b> (least counts: meter '+lcStdRec()+', bath thermometer 0.1 °C). Λm° of KCl from the graph = '+document.getElementById('rL').textContent+'. Ka of ethanoic acid = '+document.getElementById('rK').textContent+'.</p>'+
+  '<h2>Prediction and conclusion</h2><p>'+conclusion()+'</p>'+
   '<h2>Precautions</h2><ol><li>Rinse the cell with distilled water and then with the solution under test.</li><li>Keep the plates fully covered and free of air bubbles; do not touch them.</li><li>Keep the temperature at 25 °C.</li><li>Read the meter only when stable, noting the unit.</li><li>Measure from dilute to concentrated.</li></ol>'+
   '<h2>Sources of error</h2><ol><li>Small temperature changes (about 2% per °C).</li><li>Carry-over of the previous liquid on the cell.</li><li>Conductivity of the water used.</li><li>Air bubbles on the plates.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 document.getElementById('print').onclick=function(){buildRecord();window.print()};
