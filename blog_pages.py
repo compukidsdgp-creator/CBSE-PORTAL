@@ -3,6 +3,7 @@
 
     python3 blog_pages.py            build blog/<slug>.html for every article dated today or earlier + blog/index.html
     python3 blog_pages.py --all      also future-dated articles (local preview only)
+    python3 blog_pages.py --deploy   (pages-deploy only) also add a "Worked examples" box to each chapter's notes page
 
 Source: promote/blogger/queue/<date>-<slug>.json (the same files Blogger posts from). Each page has the Exam
 Notebook design (promote/blogger/theme/skin.css), the quiz / labs / notes / papers / videos blocks from
@@ -200,6 +201,59 @@ def index(items, robots):
             f'<script src="/ads.js" defer></script></body></html>')
 
 
+FROZEN = {"resources/physics-xii-new.html", "resources/ai-x.html", "resources/cs-xii.html",
+          "cbse-class-10-ai-mock-papers.html", "cbse-class-12-computer-science-mock-papers.html"}
+BOX_A, BOX_B = "<!-- BLOG-WORKED:START -->", "<!-- BLOG-WORKED:END -->"
+
+
+def notes_boxes(items):
+    """Deploy only: a "Worked examples" box on each chapter's notes page linking that chapter's blog articles."""
+    try:
+        D = json.loads((ROOT / "blog-links" / "related.json").read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    stop = {"and", "of", "the", "in", "to", "a", "an", "its", "with", "class", "cbse"}
+    toks = lambda x: [w for w in re.sub(r"[^a-z0-9]+", " ", x.lower().replace("&", " and ")).split() if len(w) > 2 and w not in stop]
+    by_page = {}
+    for f, d in items:
+        labels = d.get("labels", [])
+        cls = "10" if "CBSE Class 10" in labels else "12" if "CBSE Class 12" in labels else ""
+        for lab in labels[2:3]:
+            tk = toks(lab)
+            for c in D.get("chapters", []):
+                if cls and c.get("cls") != cls:
+                    continue
+                ct = toks(c["name"])
+                if tk and all(w in ct for w in tk) and len(tk) >= min(2, len(ct)) and c.get("notes"):
+                    rel = c["notes"].replace(SITE, "")
+                    if rel not in FROZEN and not rel.endswith("index.html"):
+                        by_page.setdefault(rel, []).append((slug(f), d["title"]))
+                    break
+    n = 0
+    for rel, arts in by_page.items():
+        page = ROOT / rel
+        if not page.exists():
+            continue
+        h = page.read_text(encoding="utf-8")
+        h = re.sub(re.escape(BOX_A) + r".*?" + re.escape(BOX_B), "", h, flags=re.S)
+        links = "".join(f'<li><a href="/blog/{s}.html">{E(t)}</a></li>' for s, t in arts)
+        box = (f'{BOX_A}<section style="max-width:900px;margin:28px auto;padding:18px 22px;border-radius:14px;background:#fffdf6;'
+               f'border:1px solid #e8dcb0;border-left:5px solid #c9a227;font-family:Inter,system-ui,sans-serif">'
+               f'<h2 style="margin:0 0 8px;font-size:1.15rem;color:#0f2347">✍️ Worked examples for this chapter</h2>'
+               f'<ul style="margin:0;padding-left:1.1em;line-height:1.7">{links}</ul>'
+               f'<p style="margin:8px 0 0;font-size:.85rem;color:#666">Step-by-step solutions and the mistakes that cost marks — '
+               f'<a href="/blog/">all articles</a></p></section>{BOX_B}')
+        if "</main>" in h:
+            h = h.replace("</main>", box + "</main>", 1)
+        elif "<footer" in h:
+            h = h.replace("<footer", box + "<footer", 1)
+        else:
+            continue
+        page.write_text(h, encoding="utf-8")
+        n += 1
+    return n
+
+
 def main():
     every = "--all" in sys.argv
     robots = "index, follow, max-image-preview:large" if (OUT / "LIVE").exists() else "noindex, follow"
@@ -221,6 +275,8 @@ def main():
     for old in OUT.glob("*.html"):
         if old.name not in keep:
             old.unlink()
+    if "--deploy" in sys.argv:
+        print(f"[blog] worked-examples box on {notes_boxes(items)} notes page(s)")
     print(f"[blog] {len(items)} articles · {'LIVE (indexable)' if robots.startswith('index') else 'PREVIEW (noindex)'} → blog/")
 
 
