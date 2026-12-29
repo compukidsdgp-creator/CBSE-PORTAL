@@ -104,7 +104,10 @@ if(k.length===1&&k[0].tagName==='B'&&p.textContent.trim()===k[0].textContent.tri
 
 EXTRA_CSS = """<style>.blog-ad{margin:1.4em 0}.blog-ad .ad-slot:empty{display:none}
 .chapters h2{font:700 26px/1.2 var(--serif);margin:34px 0 14px}.chapters h2:first-child{margin-top:0}
-.chapters ul{list-style:none;padding:0;margin:0 0 8px}.chapters li{padding:10px 0;border-bottom:1px solid var(--line)}
+.chapters ul{list-style:none;padding:0;margin:0 0 8px}.chapters li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center}
+.chapters .th{display:block;width:128px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--navy)}
+.chapters .th img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:560px){.chapters li{grid-template-columns:96px 1fr;gap:12px}.chapters .th{width:96px}.chapters li a{font-size:16.5px}}
 .chapters li a{font:600 18px/1.35 var(--serif);color:var(--ink);text-decoration:none}.chapters li a:hover{color:var(--navy)}
 .chapters li small{display:block;color:var(--muted);font:500 13px var(--sans);margin-top:3px}
 .side .topics a{display:block;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}</style>"""
@@ -176,6 +179,24 @@ def article(f, d, others, robots, ups):
             f'<script src="/ads.js" defer></script></body></html>')
 
 
+def thumb(f, d):
+    """A light 16:9 thumbnail (blog/thumb/<slug>.webp, 360×203) from the article's first picture, made once."""
+    if not d.get("images"):
+        return None
+    src, out = ROOT / d["images"][0]["src"], OUT / "thumb" / f"{slug(f)}.webp"
+    if not src.exists():
+        return None
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        from PIL import Image
+        out.parent.mkdir(exist_ok=True)
+        im = Image.open(src).convert("RGB")
+        w, h = im.size
+        tw = min(w, int(h * 16 / 9)); th = int(tw * 9 / 16)
+        im = im.crop(((w - tw) // 2, (h - th) // 2, (w - tw) // 2 + tw, (h - th) // 2 + th)).resize((360, 203), Image.LANCZOS)
+        im.save(out, "WEBP", quality=78)
+    return f"thumb/{slug(f)}.webp"
+
+
 def index(items, robots):
     url = SITE + "blog/"
     groups = {}
@@ -189,7 +210,10 @@ def index(items, robots):
         body += f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", g.lower())}">{E(g)}</h2><ul>'
         for f, d in sorted(groups[g], key=lambda x: x[1]["date"], reverse=True):
             ch = d["labels"][2] if len(d.get("labels", [])) > 2 else ""
-            body += f'<li><a href="{slug(f)}.html">{E(d["title"])}</a><small>{E(ch)}</small></li>'
+            t = thumb(f, d)
+            img = (f'<a class="th" href="{slug(f)}.html" tabindex="-1" aria-hidden="true"><img src="{t}" alt="" width="360" height="203" loading="lazy"></a>'
+                   if t else '<span class="th"></span>')
+            body += f'<li>{img}<div><a href="{slug(f)}.html">{E(d["title"])}</a><small>{E(ch)}</small></div></li>'
         body += "</ul>"
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "CBSEMock Blog — worked examples and board-exam mistakes",
           "url": url, "hasPart": [{"@type": "Article", "headline": d["title"], "url": f"{SITE}blog/{slug(f)}.html"} for f, d in items]}
@@ -267,6 +291,7 @@ def main():
     shutil.copy(THEME / "related.js", OUT / "related.js")
     ups = uploads()
     keep = {"index.html", "skin.css", "related.js", "LIVE"}
+    (OUT / "thumb").mkdir(exist_ok=True)
     for f, d in items:
         others = [(slug(g), e["title"]) for g, e in reversed(items) if g != f]
         (OUT / f"{slug(f)}.html").write_text(article(f, d, others, robots, ups), encoding="utf-8")
