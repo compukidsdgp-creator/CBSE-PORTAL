@@ -104,6 +104,10 @@ def apply(dry=False):
                           f"{r['vpd']:,.0f} views/day" + (f" ('{r['keyword']}')" if r["keyword"] else " (not measured yet)"))
         else:
             s.pop("order", None)
+    future = {s["spec"] for s in free if s.get("spec")}
+    for s in P["slots"]:                                  # a freed past / today slot no longer claims a video placed ahead
+        if s["date"] <= today and not s.get("youtube_id") and s.get("spec") in future:
+            s.update({"spec": None, "order": None, "demand": None})
     placed = {s["spec"]: s["date"] for s in P["slots"] if s.get("spec")}
     pool = P.setdefault("pool", [])
     have = {x.get("spec") for x in pool}
