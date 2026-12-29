@@ -297,17 +297,17 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
  <g transform="translate(60 176)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="4" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="#5a1010"/><text x="-32" y="10">B</text></g>
  <g transform="translate(60 254)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="-12" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="url(#b-led)"/><text x="-32" y="10">C</text></g>
 </g>
-<!-- jumper wires with signals flowing -->
+<!-- jumper wires with signals flowing (notch left: bottom row = pins 1-7) -->
 <g fill="none" stroke-width="4" stroke-linecap="round">
- <path d="M90 98 C130 98 160 120 213 144" stroke="#e04b3a"/>
- <path d="M90 176 C150 176 170 120 227 144" stroke="#e8cc6a"/>
- <path d="M90 254 C200 254 330 240 534 202" stroke="#4d9bff"/>
- <path d="M241 144 C260 110 340 110 363 144" stroke="#a77bd6"/>
- <path d="M391 202 C420 240 480 240 520 202" stroke="#4cc2a4"/>
- <path d="M548 144 C580 100 640 110 690 150" stroke="#ff9d2e"/>
+ <path d="M90 98 C210 92 318 100 330 150 C338 188 352 236 373 201" stroke="#e04b3a"/>
+ <path d="M90 176 C140 176 178 238 209 201" stroke="#e8cc6a"/>
+ <path d="M90 254 C230 266 478 268 523 201" stroke="#4d9bff"/>
+ <path d="M223 201 C250 246 332 246 359 201" stroke="#a77bd6"/>
+ <path d="M387 201 C414 246 482 246 509 201" stroke="#4cc2a4"/>
+ <path d="M537 201 C568 256 684 256 704 200" stroke="#ff9d2e"/>
 </g>
 <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" class="sig" opacity=".75">
- <path d="M90 98 C130 98 160 120 213 144"/><path d="M90 254 C200 254 330 240 534 202"/><path d="M241 144 C260 110 340 110 363 144"/><path d="M391 202 C420 240 480 240 520 202"/><path d="M548 144 C580 100 640 110 690 150"/>
+ <path d="M90 98 C210 92 318 100 330 150 C338 188 352 236 373 201"/><path d="M90 254 C230 266 478 268 523 201"/><path d="M223 201 C250 246 332 246 359 201"/><path d="M387 201 C414 246 482 246 509 201"/><path d="M537 201 C568 256 684 256 704 200"/>
 </g>
 <!-- output LED -->
 <g transform="translate(700 160)"><circle class="glowB" r="40" fill="url(#b-glow)"/><path d="M-4 10v24M4 10v30" stroke="#b9c1cc" stroke-width="2.5"/><circle r="12" fill="url(#b-led)"/><ellipse cx="-4" cy="-5" rx="4" ry="3" fill="#fff" opacity=".55"/></g>
@@ -960,7 +960,7 @@ function renderStatus(){var op=opens(),c=cone(),unused=[],h='';
  if(ledOk()&&!op.length)h+='<br><span class="ok">✓ Every used input is connected.</span>';
  $('cstat').innerHTML=h;
  var ns=$('nandStat');ns.hidden=!$('inv').checked;
- if($('inv').checked){if(!ledOk())ns.innerHTML='<span class="bad">Connect the LED to your circuit first.</span>';else{var N=nandNet();ns.innerHTML='NAND-only version of your circuit: <b>'+N.count+' NAND gate'+(N.count===1?'':'s')+'</b> in <b>'+Math.ceil(N.count/4)+'</b> 74LS00 chip'+(Math.ceil(N.count/4)===1?'':'s')+' (NOT → NAND with joined inputs; AND → NAND + NOT; OR → NOT each input, then NAND). Each gate is replaced on its own, so two NOTs in a row are kept; since X′′ = X, cancelling them would save gates. The second board below shows every NAND gate; flip the switches and compare the two LEDs.'}}}
+ if($('inv').checked){if(!ledOk())ns.innerHTML='<span class="bad">Connect the LED to your circuit first.</span>';else{var N=nandNet();ns.innerHTML='NAND-only version of your circuit: <b>'+N.count+' NAND gate'+(N.count===1?'':'s')+'</b> in <b>'+Math.ceil(N.count/4)+'</b> 74LS00 chip'+(Math.ceil(N.count/4)===1?'':'s')+' (NOT → NAND with joined inputs; AND → NAND + NOT; OR → NOT each input, then NAND). Each gate is replaced on its own, so two NOTs in a row are kept; since X′′ = X, cancelling them would save gates. The second board under the breadboard shows every NAND gate; flip the switches and compare the two LEDs.'}}}
 function selectSlot(i,fromBoard){S.sel=i;if(S.mode!=='build')setMode('build');save();renderBuild();renderBoard();
  if(!fromBoard){var sc=$('boardScroll'),w=board.getBoundingClientRect().width;if(sc.scrollWidth>sc.clientWidth+2){sc.scrollLeft=Math.max(0,(SLOTP[i].x+45)/900*w-sc.clientWidth/2)}}}
 function changed(){if(S.prog)S.prog.stale=true;save();renderBuild();renderBoard();renderTable();renderExplain()}
@@ -1154,7 +1154,7 @@ function uncert(){if(!S.rows.every(function(r){return (r.p1==='0'||r.p1==='1')&&
  return {m:(n1+n2)/2,d:Math.abs(n1-n2)/2,ag:ag,n1:n1,n2:n2}}
 function fmt(v){return (Math.round(v*10)/10).toString()}
 function refText(){var r=job().ref,c=icCount(r.map(function(g){return g[0]}));return r.map(function(g,i){return 'G'+(i+1)+' = '+g[0]+'('+g.slice(1).join(', ')+')'}).join(', ')+'; LED ← G'+r.length+' · '+r.length+' gates in '+c.n+' ICs'}
-function nandText(){if(!ledOk())return '—';if(!(S.l2.invTried|0))return 'not tried yet';var N=nandNet(),same=true;for(var k=0;k<8;k++)if(nandEval(k,N)!==circ(k))same=false;return N.count+' NAND gates in '+Math.ceil(N.count/4)+' × 74LS00 · '+(same?'same F in all 8 rows ✓':'differs ✗')}
+function nandText(){if(!ledOk())return '—';if(!(S.l2.invTried|0))return 'not tried yet';var N=nandNet(),c=invCount(),same=invSame();return N.count+' NAND gate'+(N.count===1?'':'s')+' in '+Math.ceil(N.count/4)+' × 74LS00 · '+(same?'same F in '+(c===8?'all 8':'the '+c+' of 8')+' combination'+(c===1?'':'s')+' you tried ✓':'differs in a combination you tried ✗')}
 function renderResult(){var full=tableFull(),list=onesList(),pr=progRows();
  $('rJob').textContent='F = '+job().e;
  $('rCirc').textContent=ledOk()?circExpr():'—';
