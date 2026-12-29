@@ -52,13 +52,14 @@ jobs:
             force) python3 tools/myvoice_lines.py ${{ inputs.spec }} --force ;;
             *)     python3 tools/myvoice_lines.py ${{ inputs.spec }} ;;
           esac
-      - name: Samples for the owner (test mode — nothing saved to the repo)
+      - name: Samples for the owner (test mode — side branch "voice-test" only, main untouched)
         if: inputs.mode == 'test'
-        uses: actions/upload-artifact@v4
-        with:
-          name: myvoice-test-${{ inputs.spec }}
-          path: out/test
-          retention-days: 7
+        run: |
+          rm -rf ref
+          mkdir -p /tmp/vt && for f in $(find out/test -name "*.wav"); do ffmpeg -loglevel error -y -i $f -b:a 128k /tmp/vt/$(basename $(dirname $f))-$(basename ${f%.wav}).mp3; done
+          cd /tmp/vt && git init -q && git checkout -q -b voice-test && git add . \
+            && git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -q -m "own-voice samples ${{ inputs.spec }}" \
+            && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice-test
       - name: Save
         if: inputs.mode != 'test'
         run: |
