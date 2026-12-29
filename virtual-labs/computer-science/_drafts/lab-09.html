@@ -837,8 +837,9 @@ function fNow(){var k=combo();return $('inv').checked?Ev(k):Fv(k)}
 function gNow(){return Gv(combo())}
 function flip(i){S.sw[i]=1-S.sw[i];settleUntil=now()+BOUNCE_MIN+Math.random()*(BOUNCE_MAX-BOUNCE_MIN);
  if($('inv').checked){S.l2.invTried=(S.l2.invTried|0)|(1<<combo());renderExplain()}
- save();renderBoard();clearInterval(bounceT);
- bounceT=setInterval(function(){if(now()>=settleUntil){clearInterval(bounceT);bounceT=null;paintLeds(fNow(),gNow());return}paintLeds(Math.random()<.5?1:0,Math.random()<.5?1:0,true)},45)}
+ clearInterval(bounceT);
+ bounceT=setInterval(function(){if(now()>=settleUntil){clearInterval(bounceT);bounceT=null;paintLeds(fNow(),gNow());return}paintLeds(Math.random()<.5?1:0,Math.random()<.5?1:0,true)},45);
+ paintLeds(Math.random()<.5?1:0,Math.random()<.5?1:0,true);save();renderBoard()}
 function paintLeds(f,g,bouncing){
  LF.on.setAttribute('opacity',f?1:0);LF.glow.setAttribute('opacity',f?1:0);LG.on.setAttribute('opacity',g?1:0);LG.glow.setAttribute('opacity',g?1:0);
  Z.F.on.setAttribute('opacity',f?1:0);Z.F.gl.setAttribute('opacity',f?1:0);Z.G.on.setAttribute('opacity',g?1:0);Z.G.gl.setAttribute('opacity',g?1:0);
@@ -953,9 +954,9 @@ $('runBtn').onclick=function(){var btn=this;btn.disabled=true;$('runTag').textCo
   var rows=[],re=/^\s*([01])\s+([01])\s+([01])\s*\|\s*([01])\s+([01])\s*$/;r.out.split('\n').forEach(function(l){var m=l.match(re);if(m)rows.push(m.slice(1).map(Number))});
   var orderOk=rows.length===8&&rows.every(function(x,k){var b=bits(k);return x[0]===b[0]&&x[1]===b[1]&&x[2]===b[2]});
   var sm=r.out.match(/rows where F == G:\s*(\d+)\s+of 8/),seeds=[],sre=/seed\s+(\d+)\s+agreement\s+(\d+(?:\.\d+)?)\s*%/g,mm;while((mm=sre.exec(r.out)))seeds.push([+mm[1],+mm[2]]);
-  S.prog={card:S.card,ok:r.ok,expr:exprOf(src),fs:r.fs,gs:orderOk?rows.map(function(x){return x[4]}):null,fsP:orderOk?rows.map(function(x){return x[3]}):null,same:sm?+sm[1]:null,seeds:seeds.length===3?seeds.map(function(x){return x[1]}):null,gfun:r.gs};
+  S.prog={card:S.card,ok:r.ok,expr:exprOf(src),fs:r.fs,gs:orderOk?rows.map(function(x){return x[4]}):null,fsP:orderOk?rows.map(function(x){return x[3]}):null,same:sm?+sm[1]:null,seeds:seeds.length===3?seeds.map(function(x){return x[1]}):null,gfun:r.gs,out:r.out};
   TR={ev:r.ev,out:r.out,src:src.split('\n'),err:r.err};tPos=0;buildTrace();
-  $('runTag').textContent=r.ok?'ran OK':'error';save();renderTests(r,orderOk);renderTable();renderExplain()})
+  $('runTag').textContent=r.ok?'ran OK':'error';save();renderTests(r,orderOk);renderTable();drawGraph2();renderExplain()})
  .catch(function(){$('runTag').textContent='Python not available'})
  .then(function(){btn.disabled=false})};
 function renderTests(r,orderOk){var T=[],P=S.prog,fTrue=truthVec(Fv);
@@ -1002,7 +1003,7 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function canvas(id,ar){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||600),h=w*ar;
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 var GRAPH_OK=false,GRAPH2_OK=false;
-function drawGraph(){var g=canvas('g1',10/16),x=g.x,full=S.rows.every(both),n=S.rows.filter(both).length;GRAPH_OK=false;
+function drawGraph(){drawGraph2();var g=canvas('g1',10/16),x=g.x,full=S.rows.every(both),n=S.rows.filter(both).length;GRAPH_OK=false;
  x.clearRect(0,0,g.w,g.h);var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',red=css('--red')||'#b3261e';
  if(!full){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs F and G typed for all 8 rows ('+n+' so far)',g.w/2,g.h/2);return}
  GRAPH_OK=true;var fy=S.rows.map(function(r){return +r.f}),gy=S.rows.map(function(r){return +r.g});
@@ -1017,7 +1018,7 @@ function drawGraph(){var g=canvas('g1',10/16),x=g.x,full=S.rows.every(both),n=S.
   x.strokeStyle=ln[2];x.lineWidth=2.4;x.beginPath();var prev=null;
   for(var k=0;k<8;k++){var v=ln[1](k),yy=v?hi:lo,xa=L+k*sw,xb=xa+sw;if(prev===null)x.moveTo(xa,yy);else if(prev!==v)x.lineTo(xa,yy);x.lineTo(xb,yy);prev=v}
   x.stroke()});
- x.textAlign='center';drawGraph2()}
+ x.textAlign='center'}
 function seedStats(){var P=S.prog;if(!P||!P.seeds||P.card!==S.card)return null;var s=P.seeds,mx=Math.max.apply(null,s),mn=Math.min.apply(null,s),m=(s[0]+s[1]+s[2])/3;return {s:s,m:m,d:(mx-mn)/2,mx:mx,mn:mn}}
 function piPct(){var P=S.prog;if(!P||P.card!==S.card||!P.gfun||!P.fs)return null;var m=0;for(var k=0;k<8;k++)if(P.gfun[k]===P.fs[k])m++;return m}
 function drawGraph2(){var g=canvas('g2',10/16),x=g.x,U=seedStats();GRAPH2_OK=false;x.clearRect(0,0,g.w,g.h);
@@ -1103,7 +1104,7 @@ function buildRecord(){var P=S.prog&&S.prog.card===S.card?S.prog:null,pg=progG()
   '<h2>Transformation</h2><p>F = '+esc(fStr())+' &nbsp;→&nbsp; my circuit G = '+esc(gStr())+'</p>'+
   '<h2>Observations</h2><table><tr><th>Row</th><th>A</th><th>B</th><th>C</th><th>LED F</th><th>LED G</th><th>F = G ?</th><th>G (program)</th></tr>'+rows+'</table>'+
   '<h2>Graphs</h2>'+(img||'<p>(Draw the waveforms of A, B, C, F and G for the 8 rows.)</p>')+
-  '<h2>Program</h2><pre>'+esc(S.code)+'</pre><h2>Output</h2><pre>'+esc(TR?TR.out:'(run the program and paste its output)')+'</pre>'+
+  '<h2>Program</h2><pre>'+esc(S.code)+'</pre><h2>Output</h2><pre>'+esc(P&&typeof P.out==='string'?P.out:(TR?TR.out:'(run the program and paste its output)'))+'</pre>'+
   '<h2>Result</h2><p>'+resLine+' Trainer: F = G in '+(te===null?'__':te)+' / 8 rows. Python (all 8 rows of the truth table): F = G in '+(pi===null?'__':pi)+' / 8 rows. Expression used in the program: G = '+esc(P&&P.expr?P.expr:'________')+'.</p><p><b>Random-test agreement over three runs: '+(U?fmt(U.m)+' ± '+fmt(U.d)+' %':'____')+'</b> (runs: '+(U?U.s.join(' %, ')+' %':'__')+').</p>'+
   '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that (A·B)′ equals '+esc(PTXT.p1[S.l2.p1]||'____')+', and that to remove the NOT one must '+esc(PTXT.p2[S.l2.p2]||'____')+'. '+(eq?'My circuit G, in which every variable is complemented and every AND/OR is swapped, gave the same output as F in all 8 rows. '+({both:'My card used both an AND and an OR gate, so this confirms both laws: (A·B)′ = A′ + B′ and (A + B)′ = A′·B′. ',and:'My card used only AND gates, so this confirms the first law, (A·B)′ = A′ + B′, here for three variables: the complement of a product is the sum of the complements. ',or:'My card used only OR gates, so this confirms the second law, (A + B)′ = A′·B′, here for three variables: the complement of a sum is the product of the complements. '}[lawsUsed()]):'My finding: ______________________________________________. ')+'Random testing gave '+(U?fmt(U.m)+' ± '+fmt(U.d)+' %':'____')+' agreement, but only the check of all 8 rows proves the two expressions equal. '+(invTried()?'With the output NOT removed, F and G disagreed in every row.':'Investigate (output NOT removed): ______________________________.')+'</p>'+
   '<h2>Precautions</h2><ol><li>Power off before placing a chip or wire.</li><li>Read the LEDs only after they settle; check the input LEDs.</li><li>Take rows in binary order.</li><li>Keep the grouping with brackets when operators are swapped.</li></ol>'+
