@@ -53,6 +53,50 @@ def script_rules(spec):
     return p
 
 
+PROMISE = re.compile(r"one ?shot|full chapter|complete chapter|marathon|all questions|full syllabus", re.I)
+
+
+def measured_searches(sid):
+    """Real student searches measured for this video's chapter (seo/youtube/topics.json, via its plan slot / pool)."""
+    try:
+        import order as O
+        P = O.jload(O.PLAN, {"slots": [], "pool": []})
+        x = next((s for s in P["slots"] + P.get("pool", []) if s.get("spec") == sid and s.get("topic")), None)
+        if not x:
+            return None
+        T = O.jload(O.TOPICS, {"topics": {}})["topics"].values()
+        k = O.key(x["cls"], x["topic"])
+        t = next((t for t in T if t.get("kind") == "chapter" and k in (O.key(t["class"], t["title"]),
+                                                                       O.key(t["class"], re.split(r"[:(]", t["title"])[0]))), None)
+        return [q.lower() for q in (t or {}).get("suggestions", [])] or None
+    except Exception:
+        return None
+
+
+def seo_rules(sid, spec):
+    """SEO standard (owner, 29 Dec 2026 — GUIDE.md "YouTube algorithm and SEO standard")."""
+    seo, p = spec["seo"], []
+    kw = seo["keyword"].lower()
+    if len(kw) > 75:
+        p.append("keyword longer than 75 characters — it must fit in the title's visible part on a phone")
+    if PROMISE.search(seo["title"]) or PROMISE.search(kw):
+        p.append("title promises a one-shot / full chapter — this video is 5 questions + 3 mistakes; viewers who "
+                 "expect more leave early, and early exits hurt ranking")
+    tags = [t.lower() for t in seo.get("tags", [])]
+    if len(tags) < 8:
+        p.append(f"only {len(tags)} tags — use 8–15 real searches")
+    if not any(kw in t or t in kw for t in tags):
+        p.append("the keyword itself is not among the tags")
+    if len(" ".join(seo["lead"]).split()) < 45:
+        p.append("description opening too thin — 2–3 sentences (≥ 45 words) that use the keyword and its variants")
+    ms = measured_searches(sid)
+    if ms is not None:
+        words = lambda q: set(re.findall(r"[a-z0-9]+", q)) - {"cbse", "board", "ncert", "hindi", "and", "the", "of"}
+        if not any(words(kw) <= words(q) for q in ms):
+            p.append("keyword is not a measured student search for this chapter (seo/youtube/topics.json suggestions)")
+    return p
+
+
 def build(sid):
     spec = json.loads((HERE / "specs" / f"{sid}.json").read_text(encoding="utf-8"))
     tl = json.loads((HERE / "build" / sid / "timeline.json").read_text())
@@ -94,6 +138,7 @@ def build(sid):
             probs.append(f"{w}: spoken hook too long (≤ 14 words, ~5 s)")
     if sum(len(t) for t in seo["tags"]) > 480:
         probs.append("tags over 480 characters")
+    probs += seo_rules(sid, spec)
     desc = "\n".join(seo["lead"]) + "\n\n"
     desc += "⏱ Chapters\n" + "\n".join(f"{ts(t)} {lab}" for t, lab in chapters) + "\n\n"
     desc += "\n".join(f"{lab}: {url}" for lab, url in seo["links"]) + "\n\n"

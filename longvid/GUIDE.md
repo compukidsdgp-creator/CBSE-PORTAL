@@ -42,6 +42,38 @@ stays still too long. It comes from the owner's review of the first video (22 De
   Upload two versions to YouTube Studio's Test & Compare and keep the winner.
 - Chapters come from scene labels. Leave the intro and end card unlabelled.
 
+## YouTube algorithm and SEO standard (owner, 29 Dec 2026)
+
+What YouTube itself says it ranks on (YouTube Help, "Search and discovery"): **relevance** — how well the title, tags,
+description and video content match the search; **satisfaction** — average view duration, average % viewed, likes and
+post-watch surveys; **recommendations** — watch history and which videos the same viewers watch together. Every
+rule below serves one of these. `meta.py` checks the ones a script can check (it must print OK before upload).
+
+1. **Posting order = search demand.** `longvid/order.py apply` runs every day after the topic finder: every open slot
+   gets the approved video with the highest demand (median views a day of the top recent YouTube results for that
+   chapter, India — YouTube publishes no search volumes, so this is the measure), then the unreviewed ones in the same
+   order. Uploaded slots and approved videos due in the next 2 days never move. The admin review list follows it.
+2. **Keyword = a measured student search, word for word** (`seo/youtube/topics.json` suggestions for the chapter):
+   "arithmetic progression class 10 important questions", not "progressions". Never a phrase the video does not
+   deliver: no "one shot", "full chapter" or "marathon" for a 5-question video — viewers who expect more leave early,
+   and early exits lower ranking. (checked)
+3. **Title**: keyword first (≤ 75 characters, so it shows on a phone), then "+ 3 Mistakes", then "CBSE Board". No year. (checked)
+4. **Description**: keyword in the first line; a 2–3 sentence opening (≥ 45 words) that also uses its variants;
+   chapters from the real timeline (0:00 first, ≥ 3); links; "Also useful if you searched for" with real searches;
+   3 hashtags. (checked)
+5. **Tags**: 8–15 real searches including the keyword, ≤ 480 characters in total. (checked)
+6. **The first 30 seconds decide the video**: the hook (12–15 s) shows the payoff question at once, the sting is short,
+   no greeting before the hook. Pause cues and the mid-video pointer keep viewers watching; nothing is padded.
+7. **Keep every promise**: the thumbnail question appears in the video, answers are NCERT-correct, the comment prompt
+   ("your score out of 5") invites real replies.
+8. **Watched together**: every video goes into its "Class N Subject" playlist (automatic); each Short links to its
+   long video; descriptions link the portal page for the same chapter.
+9. **Same days, same time**: Tue + Fri 5 PM, Sun 11 AM IST during the board sprint. Do not move slots by hand.
+10. **Hindi audience**: Hindi audio language and Hindi captions on every upload (automatic); English keyword in the
+    title because that is how students type it.
+11. Studio-only extras the API cannot do (end screens, pinned comment, Test & Compare thumbnails) are optional for the
+    owner, never required.
+
 ## Voices
 
 Clips are named by voice + text (`clips.py`), so editing a line only re-voices that line:
