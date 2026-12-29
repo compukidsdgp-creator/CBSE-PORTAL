@@ -34,8 +34,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -172,6 +172,11 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
 .why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
 .numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
 .locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.enrich{border:1.5px dashed var(--gold);border-left:5px solid var(--gold);background:var(--soft);border-radius:10px;padding:10px 14px;margin:12px 0}
+.enrich>.etag,.etag{display:block;font-weight:800;font-size:.86rem;color:var(--text);margin:0 0 4px;letter-spacing:.01em}
+.enrich .eq{background:var(--card)}
+.enrich.dk{background:rgba(232,204,106,.08);border-color:#e8cc6a}
+.etag.dk,.enrich.dk .etag{color:#e8cc6a}
 .reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
 .pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
 .pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
@@ -300,7 +305,7 @@ table.t1{min-width:600px}table.t2{min-width:860px}table.t3{min-width:620px}
  <section class="lab" id="lab" aria-label="Robot training floor">
   <div class="tabs" role="group" aria-label="Steps of the experiment">
    <button class="tab on" type="button" data-step="1"><b>Step 1 · Drive it by hand</b><small>You are the agent</small></button>
-   <button class="tab" type="button" data-step="2"><b>Step 2 · Train &amp; test</b><small>Q-learning by trial and error</small></button>
+   <button class="tab" type="button" data-step="2"><b>Step 2 · Train &amp; test</b><small>learning by trial and error</small></button>
    <button class="tab" type="button" data-step="3"><b>Step 3 · Investigate</b><small>A slippery floor</small></button>
   </div>
   <div class="task" id="task" aria-live="polite"></div>
@@ -327,10 +332,10 @@ table.t1{min-width:600px}table.t2{min-width:860px}table.t3{min-width:620px}
      <div class="msg" id="msg1" aria-live="polite"></div>
     </div>
     <div id="pt" hidden>
-     <h4><span>Trainer · Q-learning</span><span class="mono" id="runL"></span></h4>
+     <h4><span>Trainer · learning by trial and error</span><span class="mono" id="runL"></span></h4>
      <div id="epW"><p class="cap" style="margin:0">Training tries (episodes)</p><div class="sel" id="eps" role="group" aria-label="Number of training episodes"></div></div>
      <div id="invW" hidden><label class="sw"><input type="checkbox" id="slip"> <span><b>Investigate:</b> make the floor slippery (1 move in 10 slides sideways)</span></label></div>
-     <p class="cap" style="margin:4px 0 0">Learning rate α = 0.5 · discount γ = 0.9 · exploring ε = 0.2 (2 moves in 10 are random tries)</p>
+     <p class="cap" style="margin:4px 0 0">In training, 2 moves in 10 are random exploring tries.</p><p class="cap enrich dk" style="margin:6px 0 0;padding:6px 10px"><span class="etag">⭐ Enrichment – not assessed</span>Q-learning settings used here: learning rate α = 0.5 · discount factor γ = 0.9 · exploring rate ε = 0.2</p>
      <div class="tools"><button class="btn gold" type="button" id="train">▶ Train a new robot</button></div>
      <canvas class="cv" id="lc" style="margin-top:10px" role="img" aria-label="Learning curve of the latest training run"></canvas>
      <details class="dd"><summary>📋 Training log (every episode)</summary><div class="tlog" id="tlog" tabindex="0"></div></details>
@@ -345,7 +350,7 @@ table.t1{min-width:600px}table.t2{min-width:860px}table.t3{min-width:620px}
    <label class="sw"><input type="checkbox" id="help"> Show readings (helper)</label><span style="flex:1"></span>
    <button class="btn ghost" id="newD" type="button">↺ New maze</button>
   </div>
-  <details class="dd"><summary>🐍 The same Q-learning in Python</summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Run it in IDLE, Jupyter or Colab: it trains a robot in this maze and prints each episode’s moves and reward. Its random numbers differ from this page, so its episode numbers will differ too.</p><pre class="code" id="py" tabindex="0"></pre></div></details>
+  <details class="dd"><summary>🐍 Enrichment – not assessed: the same Q-learning in Python</summary><div><p class="etag dk">⭐ Enrichment – not assessed (beyond the Class 10 AI syllabus)</p><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Run it in IDLE, Jupyter or Colab: it trains a robot in this maze and prints each episode’s moves and reward. Its random numbers differ from this page, so its episode numbers will differ too.</p><pre class="code" id="py" tabindex="0"></pre></div></details>
  </section>
 
  <section class="card" style="margin-top:22px">
@@ -418,17 +423,19 @@ table.t1{min-width:600px}table.t2{min-width:860px}table.t3{min-width:620px}
   <p><b>Total reward of a try.</b> Every move gives −1 except the last move onto the dock (+10) or into a puddle (−10). So for a try of <i>n</i> moves:</p>
   <p class="eq">reached the dock: total = 10 − (n − 1) = 11 − n &nbsp;·&nbsp; fell in a puddle: total = −10 − (n − 1)</p>
   <p>The −1 for every move is why the robot learns the <b>shortest</b> route: each extra move costs a point.</p>
-  <p><b>Q-learning.</b> The robot keeps a table of numbers called <b>Q-values</b>, one for each square and each of the 4 moves (36 × 4 numbers). A Q-value is the robot’s estimate of how good that move is from that square. All start at 0. After every move it updates one number:</p>
+  <p><b>How the robot learns.</b> At the start the robot knows nothing about the maze. After every move it notes the reward it received and updates its memory of how good that move was from that square. Over many episodes, moves that lead towards the dock earn good scores and moves into puddles earn poor ones, so the robot’s choices improve by trial and error.</p>
+  <p><b>Exploration and exploitation.</b> If the robot always chose the move it already thinks is best (<b>exploitation</b>), it might never discover a better route. So in training it sometimes makes random <b>exploring</b> moves (<b>exploration</b>). In the <b>test run</b> the robot only exploits: on each square it takes its best-known move. These arrows are its learnt <b>policy</b>.</p>
+  <div class="enrich"><p class="etag">⭐ Enrichment – not assessed (beyond the Class 10 AI syllabus)</p>
+  <p>The method used on this page is called <b>Q-learning</b>. The robot’s memory is a table of numbers called <b>Q-values</b>, one for each square and each of the 4 moves (36 × 4 numbers). A Q-value is the robot’s estimate of how good that move is from that square. All start at 0. After every move it updates one number:</p>
   <p class="eq">Q(s, a) ← Q(s, a) + α × [ r + γ × max Q(s′, a′) − Q(s, a) ]</p>
-  <p>Here s is the square, a the move, r the reward, s′ the new square and max Q(s′, a′) the best Q-value at the new square (taken as 0 when the try has ended). The <b>learning rate</b> α = 0.5 says how far each update moves the value. The <b>discount factor</b> γ = 0.9 makes rewards that come sooner count more than rewards that come later.</p>
-  <p><b>Exploration and exploitation.</b> If the robot always chose the move with the highest Q-value (<b>exploitation</b>), it might never discover a better route. So in training, 2 moves in 10 (ε = 0.2) are random <b>exploring</b> moves. In the <b>test run</b> the robot only exploits: on each square it takes the move with the highest Q-value. These arrows are its learnt <b>policy</b>.</p>
+  <p>Here s is the square, a the move, r the reward, s′ the new square and max Q(s′, a′) the best Q-value at the new square (taken as 0 when the try has ended). The <b>learning rate</b> α = 0.5 says how far each update moves the value. The <b>discount factor</b> γ = 0.9 makes rewards that come sooner count more than rewards that come later. In training, 2 moves in 10 (<b>ε = 0.2</b>, epsilon-greedy) are random; in the test run the robot takes the move with the highest Q-value.</p></div>
   <div class="two"><div>
   <h3>Procedure</h3>
   <ol>
    <li>In Step 1, drive the robot from the start square to the dock with the arrow buttons. Count the moves in the log, add the rewards and record the try. Make at least two tries.</li>
    <li>In Step 2, choose 10 or 20 episodes and press Train. Watch the test run, count its moves, add its rewards and record them.</li>
    <li>Choose 100 episodes and train three new robots. For each, record the test run and, from the training log, the first episode with the highest reward.</li>
-   <li>Tap squares to read their Q-values, and switch on the learnt arrows.</li>
+   <li>Switch on the learnt arrows (the policy). For enrichment, tap squares to read the robot’s learnt values (Q-values).</li>
    <li>In Step 3, switch on Investigate (slippery floor). Train three robots for 100 episodes and record their test runs.</li>
    <li>Check each table, study the graphs and write the result with its range.</li>
   </ol></div><div>
@@ -446,7 +453,7 @@ table.t1{min-width:600px}table.t2{min-width:860px}table.t3{min-width:620px}
    <li>Only three or four runs are averaged, so the mean may be some way from the actual value.</li>
    <li>Moves in a long log can be miscounted.</li>
    <li>The maze is small and simple: a real robot has far more states, noisy sensors and moving obstacles.</li>
-   <li>The settings α, γ and ε are fixed; other values change how fast the robot learns.</li>
+   <li>The learning settings (how often the robot explores and how fast it updates its memory) are fixed; other values change how fast it learns.</li>
   </ul></div></div>
  </section>
 
@@ -567,7 +574,7 @@ $('floor').addEventListener('click',function(e){var k=cellAt(e);if(k==null)retur
 $('floor').addEventListener('keydown',function(e){var a={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(a==null)return;e.preventDefault();
  if(S.step===1){drive(a);return}var p=SEL==null?W.S:SEL,r=clamp(Math.floor(p/N)+DIRS[a][0],0,N-1),c=clamp(p%N+DIRS[a][1],0,N-1);SEL=r*N+c;drawFloor();drawQ()});
 function drawQ(){var q=$('qv');if(!RUN){q.innerHTML='Train a robot first. Then tap a square (or use the arrow keys on the floor) to read what the robot learnt there.';return}
- if(SEL==null){q.innerHTML='Tap a square on the floor to read its four Q-values.';return}var r=Math.floor(SEL/N)+1,c=SEL%N+1;
+ if(SEL==null){q.innerHTML='Tap a square on the floor to read the robot’s four learnt values (Q-values · enrichment, not assessed).';return}var r=Math.floor(SEL/N)+1,c=SEL%N+1;
  if(W.g[SEL]===1){q.innerHTML='<b>Row '+r+', column '+c+':</b> a crate. The robot can never stand here, so it has no Q-values.';return}
  if(SEL===W.D||W.g[SEL]===2){q.innerHTML='<b>Row '+r+', column '+c+':</b> '+(SEL===W.D?'the dock':'a puddle')+'. A try ends as soon as the robot arrives, so it never chooses a move from here.';return}
  var v=RUN.Q[SEL],m=Math.max.apply(null,v),same=v.every(function(x){return x===v[0]});
@@ -709,8 +716,8 @@ $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2'
 var PT={p1:{a:'go straight to the dock',b:'wander, bump and score badly, then slowly improve',c:'never improve'},p2:{a:'do exactly as well as on a dry floor',b:'sometimes need extra moves or fail',c:'be unable to learn anything'}};
 var EX=[
  {k:'e1',num:true},
- {k:'e2',q:'Your three 100-episode robots found their best route in different episodes, although the maze and the settings were the same. The main reason is…',o:{a:'each run uses different random numbers for its exploring moves, so each robot stumbles on the best route at a different time',b:'the maze changes every time you press Train',c:'the computer makes mistakes in adding the rewards',d:'the dock moves to a new square in every run'},ans:'a',why:'Learning by trial and error depends on which random tries the robot happens to make. That is why one run is not enough: we repeat the run with new random numbers and give the result as a range.'},
- {k:'e3',q:'Nobody told the robot where the puddles are. Why does its learnt route keep out of them?',o:{a:'Puddles are drawn in blue, and the robot can see colours',b:'A programmer wrote the rule “avoid water” into the robot',c:'In training, a move into a puddle gave −10 and ended the try, so the Q-value of that move became low, and the robot chooses the move with the highest Q-value',d:'It was shown labelled photos of puddles before training'},ans:'c',why:'This is the heart of reinforcement learning: the robot learns from the rewards that follow its own actions, not from rules or labelled examples. Labelled examples would be supervised learning.'},
+ {k:'e2',q:function(){var f=g100().map(function(q){return q.f}),t=f.length>1?f.slice(0,-1).join(', ')+' and '+f[f.length-1]:String(f[0]),same=f.every(function(v){return v===f[0]}),diff=f.every(function(v,i){return f.indexOf(v)===i});return 'Your '+f.length+' robots trained for 100 episodes found their best route in episodes '+t+(same?': the same episode this time, but train a few more and the episode changes from run to run,':diff?', all different,':', not all in the same episode,')+' although the maze and the settings were the same. The main reason the episode can change from run to run is…'},o:{a:'each run uses different random numbers for its exploring moves, so each robot stumbles on the best route at a different time',b:'the maze changes every time you press Train',c:'the computer makes mistakes in adding the rewards',d:'the dock moves to a new square in every run'},ans:'a',why:'Learning by trial and error depends on which random tries the robot happens to make. That is why one run is not enough: we repeat the run with new random numbers and give the result as a range.'},
+ {k:'e3',q:'Nobody told the robot where the puddles are. Why does its learnt route keep out of them?',o:{a:'Puddles are drawn in blue, and the robot can see colours',b:'A programmer wrote the rule “avoid water” into the robot',c:'In training, a move into a puddle gave −10 and ended the try, so the robot’s learnt score for that move became low, and it chooses the move with the best score',d:'It was shown labelled photos of puddles before training'},ans:'c',why:'This is the heart of reinforcement learning: the robot learns from the rewards that follow its own actions, not from rules or labelled examples. Labelled examples would be supervised learning.'},
  {k:'e4',inv:true,q:'Investigate: what happened when the floor was slippery?',o:{a:'Nothing changed: once a route has been learnt, nothing can go wrong',b:'The results could change from run to run: a slide pushes the robot sideways, so it may need extra moves, fall into a puddle or land on a square it hardly practised',c:'The robot could not learn anything at all',d:'Slipping always made the robot reach the dock in fewer moves'},ans:'b',why:'On a slippery floor the result of an action is no longer certain. The robot still learns a good policy, but chance decides some moves, and on squares it rarely visited in training its Q-values are poor, so it may even push against a crate until the battery is flat. Real robots face this, which is why they are tested many times.'}];
 function q1Moves(){var d=g100().filter(function(q){return run(q.seed,100,false).t.end==='dock'});return d.length?d[0].m:null}
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=int(a),M=q1Moves();return v===10-2*(M-1)}return a===x.ans}
@@ -722,7 +729,7 @@ function renderExplain(){var B=$('exBody');if(!enough()){B.innerHTML='<p class="
  else h+='<div class="pv"><b>Prediction 2</b>You said it would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Finish Table 3 (Step 3) to compare this with your data.</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),v=S.l2[x.k],lock=x.inv&&!tried();if(r&&!lock)n++;var M=q1Moves();
   if(x.num&&M==null){h+='<div class="qq"><p><b>Q1.</b> None of your correct 100-episode robots reached the dock. Train another robot for 100 episodes in Step 2 and record it.</p></div>';return}
-  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.num?'Your 100-episode robot (run '+d.filter(function(q){return run(q.seed,100,false).t.end==='dock'})[0].seed+') reached the dock in '+pl(M,'move')+'. Suppose every move cost −2 instead of −1, while the move onto the dock still gave +10. What would the total reward of that same route be?':x.q)+'</p>';
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.num?'Your 100-episode robot (run '+d.filter(function(q){return run(q.seed,100,false).t.end==='dock'})[0].seed+') reached the dock in '+pl(M,'move')+'. Suppose every move cost −2 instead of −1, while the move onto the dock still gave +10. What would the total reward of that same route be?':typeof x.q==='function'?x.q():x.q)+'</p>';
   if(lock)h+='<p class="locked">Try it first: in Step 3, switch on the control “Investigate” and record at least 3 correct slippery runs in Table 3. Then come back.</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="text" aria-label="Total reward with a cost of 2 per move" value="'+esc(v||'')+'"><button class="btn navy" type="button" id="exGo">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){return '<button class="opt2'+(v===k?(k===x.ans?' ok':' no'):'')+'" type="button" data-v="'+k+'" aria-pressed="'+(v===k)+'">'+(v===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
@@ -741,10 +748,9 @@ var VIVA=[
  ['What is meant by exploration and exploitation?','Exploration is trying new or random actions to discover more; exploitation is using the best action known so far. A good learner needs a balance of both.'],
  ['Why was every move given a reward of −1?','So that every extra move costs a point. The robot then learns to reach the dock by the shortest route instead of wandering.'],
  ['What is an episode?','One complete try from the starting state to an ending state, such as reaching the dock, falling in a puddle or the battery running out.'],
- ['What is a Q-value?','The agent’s estimate of how good it is to take a particular action in a particular state, counting the rewards it expects to get afterwards.'],
  ['Give two real-life uses of reinforcement learning.','Game-playing programs such as chess and Go engines, robots learning to walk or pick objects, self-driving cars, and controlling traffic signals.'],
  ['Why is a robot usually trained in a simulation first?','Trial and error needs thousands of tries and many failures. In a computer model these are fast, cheap and safe; on a real robot they would take a long time and could damage it.']];
-$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('')+'<div class="enrich"><p class="etag">⭐ Enrichment – not assessed</p><details class="q"><summary>'+(VIVA.length+1)+'. What is a Q-value?</summary><p>In Q-learning, the agent’s estimate of how good it is to take a particular action in a particular state, counting the rewards it expects to get afterwards.</p></details></div>';
 
 /* ───────── printable record ───────── */
 function buildRecord(){var U='______',hb=handBest(),d=g100(),w=good3(),F=d.length>=3?stat(d.map(function(q){return q.f})):null,g='';
@@ -753,16 +759,19 @@ function buildRecord(){var U='______',hb=handBest(),d=g100(),w=good3(),F=d.lengt
  var DB=dryBest(),MM=d.length?stat(d.map(function(q){return q.m})):null,worse=w.length&&DB!=null?w.filter(function(q){var t=run(q.seed,100,true).t;return t.end!=='dock'||q.m>DB}).length:null;
  $('record').innerHTML='<h2 class="rh">Practical: Reinforcement learning – training a maze robot</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Roll No.: ______ &nbsp; Date: ___________ &nbsp; Maze no. '+S.seed+'</p>'+
  '<h2>Aim</h2><p>To train a robot agent by reinforcement learning to reach its charging dock through a maze, and to study how it learns by trial and error from rewards, how many tries it needs, and how chance affects what it has learnt.</p>'+
- '<h2>Requirements</h2><p>Computer or phone with a browser; simulated 6 × 6 maze with crates, puddles and a dock; Q-learning trainer (α = 0.5, γ = 0.9, ε = 0.2); practical file.</p>'+
- '<h2>Theory</h2><p>In reinforcement learning an agent learns by trial and error: it takes actions in an environment and receives rewards. Rewards: −1 per move, +10 for the move onto the dock, −10 for a move into a puddle; total for a try that docks = 11 − moves. Q-learning update: Q(s, a) ← Q(s, a) + α [r + γ max Q(s′, a′) − Q(s, a)]. In training 2 moves in 10 are random (exploration); in the test the robot always takes the move with the highest Q-value (its policy).</p>'+
+ '<h2>Requirements</h2><p>Computer or phone with a browser; simulated 6 × 6 maze with crates, puddles and a dock; trial-and-error trainer on this page; practical file.</p>'+
+ '<h2>Theory</h2><p>In reinforcement learning an agent learns by trial and error: it takes actions in an environment and receives rewards. Rewards: −1 per move, +10 for the move onto the dock, −10 for a move into a puddle; total for a try that docks = 11 − moves. After every move the robot updates its memory of how good that move was. In training 2 moves in 10 are random (exploration); in the test the robot always takes its best-known move (exploitation), and these choices are its policy.</p><p><i>Enrichment – not assessed:</i> the method is Q-learning, with update Q(s, a) ← Q(s, a) + α [r + γ max Q(s′, a′) − Q(s, a)], α = 0.5, γ = 0.9, ε = 0.2.</p>'+
  '<h2>Procedure</h2><ol><li>Drive the robot by hand to the dock; count the moves and add the rewards.</li><li>Train robots for 10 or 20 episodes and for 100 episodes; record each test run and, for 100 episodes, the first episode with the highest reward.</li><li>Make the floor slippery (Investigate) and train three more robots for 100 episodes.</li></ol>'+
  '<h2>Observation table 1: driving by hand</h2><table><tr><th>Try</th><th>Moves</th><th>Total reward</th><th>Ended at</th></tr>'+rows(S.t1,function(q){var e=S.man[q.i];return [q.m,sg(q.r),e?ENDS[e.end].slice(2):'']})+'</table>'+
  '<h2>Observation table 2: training runs</h2><table><tr><th>S. No.</th><th>Run no.</th><th>Episodes</th><th>Test moves</th><th>Test reward</th><th>Ended at</th><th>First episode with highest reward</th></tr>'+rows(S.t2,function(q){return [q.seed,q.ep,q.m,sg(q.r),ENDS[run(q.seed,q.ep,false).t.end].slice(2),q.f==null?'—':q.f]})+'</table>'+
  '<h2>Observation table 3: slippery floor (100 episodes)</h2><table><tr><th>S. No.</th><th>Run no.</th><th>Test moves</th><th>Test reward</th><th>Ended at</th></tr>'+rows(S.t3,function(q){return [q.seed,q.m,sg(q.r),ENDS[run(q.seed,100,true).t.end].slice(2)]})+'</table>'+(g?'<h2>Graphs</h2>'+g:'')+
  '<h2>Result</h2><p>My best route by hand took '+(hb!=null?pl(hb,'move'):U)+'. After 100 training episodes the test runs took '+(MM?(MM.lo===MM.hi?pl(MM.lo,'move'):MM.lo+' to '+MM.hi+' moves'):U)+' (best total reward '+(d.length?sg(Math.max.apply(null,d.map(function(q){return q.r}))):U)+'). <b>First episode with the highest reward = '+(F?pmv(F):U)+' episodes</b> (least count 1 episode, '+(F?F.n:U)+' runs). On the slippery floor '+(worse!=null&&w.length>=3?worse+' of '+w.length:U)+' test runs needed extra moves or did not reach the dock.</p>'+
- '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that in its first tries the robot would '+(PT.p1[S.l2.p1]||U)+', and that on a slippery floor it would '+(PT.p2[S.l2.p2]||U)+'. '+(enough()?'I found that the robot started with no knowledge, scored badly at first and improved only by trial and error, until after enough episodes it followed the shortest route. It learnt to avoid the puddles only from the −10 reward. '+(w.length>=3?'On the slippery floor chance decided some moves, so a learnt route did not always work.':''):'')+'</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that in its first tries the robot would '+(PT.p1[S.l2.p1]||U)+', and that on a slippery floor it would '+(PT.p2[S.l2.p2]||U)+'. '+(enough()?'I found that the robot started with no knowledge, scored badly at first and improved only by trial and error. '+concl100()+' It learnt to avoid the puddles only from the −10 reward. '+(w.length>=3&&worse!=null?(worse?'On the slippery floor chance decided some moves: '+worse+' of my '+w.length+' test runs needed extra moves or did not reach the dock, so a learnt route did not always work.':'On the slippery floor all '+w.length+' of my test runs were lucky and still took the best route; with more runs chance would spoil some of them.'):''):'')+'</p>'+
  '<h2>Precautions</h2><ol><li>Change only one setting at a time.</li><li>Count every move, including bumps and slides.</li><li>The last move onto the dock gives +10.</li><li>Repeat each run with new random numbers.</li></ol>'+
  '<h2>Sources of error</h2><ol><li>Each run uses different random exploring moves, so results vary from run to run.</li><li>Only a few runs are averaged.</li><li>Moves in a long log may be miscounted.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+function concl100(){var d=g100(),rv=S.rev&&W.L!=null,L=rv?W.L:dryBest(),nm=rv?'the shortest route':'the best route any of my robots found';if(!d.length||L==null)return '';var on=d.filter(function(q){return run(q.seed,100,false).t.end==='dock'&&q.m===L}).length,n=d.length;
+ if(on===n)return 'After 100 episodes all '+n+' of my robots followed '+nm+' ('+pl(L,'move')+').';
+ return 'After 100 episodes '+on+' of my '+n+' robots followed '+nm+' ('+pl(L,'move')+'); the other'+(n-on>1?'s':'')+' took a longer route or did not reach the dock, so 100 tries of trial and error do not always find the best route.'}
 $('print').onclick=function(){buildRecord();setTimeout(function(){window.print()},60)};
 window.addEventListener('beforeprint',buildRecord);
 
