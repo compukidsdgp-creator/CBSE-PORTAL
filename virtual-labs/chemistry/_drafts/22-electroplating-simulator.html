@@ -286,7 +286,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="panel">
     <h4><span>Ammeter (zoomed)</span><span id="aRead" class="mono"></span></h4>
     <svg id="meter" viewBox="0 0 320 200" aria-label="Zoomed ammeter dial, 0 to 1 ampere"></svg>
-    <div class="cap">0–1 A, 50 divisions: least count 0.02 A. Look straight down so the needle hides its own image in the mirror strip.</div>
+    <div class="cap">0–1 A, 50 divisions: least count 0.02 A. On a real meter, look straight down so the needle hides its own image in the mirror strip; here, read the needle against the scale.</div>
    </div>
    <div class="panel">
     <h4><span>Balance and stopwatch</span><span id="keyTag" class="mono">Key K-?</span></h4>
@@ -350,7 +350,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="rbox true" id="trueBox" hidden><small>Accepted Z for copper = 63.5 / (2 × 96487)</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the accepted value</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">Least counts: balance 0.001 g, ammeter 0.02 A, stopwatch 1 s. The uncertainty shown is half the spread of your values of Z, but never less than the uncertainty that the least counts alone give for your largest reading (δZ/Z = 0.001/Δm + 0.02/I + 1/t). M(Cu) = 63.5 g mol⁻¹, n = 2.</p>
+  <p class="note" style="margin-top:10px">Least counts: balance 0.001 g, ammeter 0.02 A, stopwatch 1 s. The uncertainty shown is half the spread of your values of Z, but never less than the uncertainty that the least counts alone give for your largest reading (δZ/Z = 0.002/Δm + 0.02/I + 1/t; Δm is the difference of two balance readings, so its least-count uncertainty is 2 × 0.001 g). M(Cu) = 63.5 g mol⁻¹, n = 2.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -586,7 +586,7 @@ function rhX(){return 432+(S.rh/RH_MAX)*196}
 
 /* ───────── zoomed ammeter ───────── */
 var meter=document.getElementById('meter');
-var MX=160,MY=232,MR=172;
+var MX=160,MY=232,MR=172,MCOV=98,MIN=MCOV-2;
 function mPt(r,deg){var a=deg*Math.PI/180;return [MX+r*Math.sin(a),MY-r*Math.cos(a)]}
 (function(){var h='<rect x="0" y="0" width="320" height="200" rx="12" fill="#2a3038"/><rect x="8" y="8" width="304" height="184" rx="9" fill="#f6f1e1"/>';
  for(var i=0;i<=50;i++){var d=-45+i*1.8,len=i%10===0?20:i%5===0?14:8,p1=mPt(MR,d),p2=mPt(MR-len,d);
@@ -594,10 +594,10 @@ function mPt(r,deg){var a=deg*Math.PI/180;return [MX+r*Math.sin(a),MY-r*Math.cos
   if(i%10===0){var q=mPt(MR-40,d);h+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+6).toFixed(1)+'" font-family="Inter" font-weight="700" font-size="16" fill="#1d1d1d" text-anchor="middle">'+(i===0?'0':i===50?'1':(i/50).toFixed(1))+'</text>'}}
  var s1=mPt(MR+9,-45),s2=mPt(MR+9,45);
  h+='<path d="M'+s1[0].toFixed(1)+' '+s1[1].toFixed(1)+' A'+(MR+9)+' '+(MR+9)+' 0 0 1 '+s2[0].toFixed(1)+' '+s2[1].toFixed(1)+'" stroke="#b9c3cf" stroke-width="8" fill="none"/>'+
-  '<text x="160" y="160" font-family="Inter" font-weight="800" font-size="22" fill="#1d1d1d" text-anchor="middle">A</text><text x="160" y="180" font-family="Inter" font-size="12" fill="#555" text-anchor="middle">DC ammeter · 0–1 A</text>';
+  '<circle cx="'+MX+'" cy="'+MY+'" r="'+MCOV+'" fill="#3a424d"/><text x="160" y="172" font-family="Inter" font-weight="800" font-size="22" fill="#f6f1e1" text-anchor="middle">A</text><text x="160" y="190" font-family="Inter" font-size="12" fill="#d9dee5" text-anchor="middle">DC ammeter · 0–1 A</text>';
  meter.innerHTML=h})();
-var mShadow=el('line',{x1:MX+3,y1:MY,x2:MX,y2:60,stroke:'#000','stroke-width':1.2,opacity:.22},meter);
-var mNeedle=el('line',{x1:MX,y1:MY,x2:MX,y2:60,stroke:'#b3261e','stroke-width':2,'stroke-linecap':'round'},meter);
+var mShadow=el('line',{x1:MX+3,y1:MY+2-MIN,x2:MX,y2:60,stroke:'#000','stroke-width':1.2,opacity:.22},meter);
+var mNeedle=el('line',{x1:MX,y1:MY-MIN,x2:MX,y2:60,stroke:'#b3261e','stroke-width':2,'stroke-linecap':'round'},meter);
 var needleI=0;
 
 /* ───────── interaction ───────── */
@@ -727,6 +727,7 @@ function shownMass(stable){var k=S.k;if(k.loc!=='pan')return 0;var m=mass()+k.we
  if(!stable&&Date.now()-k.panAt<1500)m+=rnd(-0.004,0.004);return r3(m)}
 function paintLive(I){var k=S.k;
  var ang=Math.max(-47,Math.min(47,-45+Math.min(needleI,1.04)*90))*Math.PI/180,bang=Math.max(-52,Math.min(52,-50+Math.min(needleI,1.04)*100))*Math.PI/180;
+ mNeedle.setAttribute('x1',(MX+MIN*Math.sin(ang)).toFixed(2));mNeedle.setAttribute('y1',(MY-MIN*Math.cos(ang)).toFixed(2));mShadow.setAttribute('x1',(MX+3+MIN*Math.sin(ang)).toFixed(2));mShadow.setAttribute('y1',(MY+2-MIN*Math.cos(ang)).toFixed(2));
  mNeedle.setAttribute('x2',(MX+(MR+4)*Math.sin(ang)).toFixed(2));mNeedle.setAttribute('y2',(MY-(MR+4)*Math.cos(ang)).toFixed(2));
  mShadow.setAttribute('x2',(MX+3+(MR+4)*Math.sin(ang)).toFixed(2));mShadow.setAttribute('y2',(MY+2-(MR+4)*Math.cos(ang)).toFixed(2));
  benchNeedle.setAttribute('x2',(352+40*Math.sin(bang)).toFixed(2));benchNeedle.setAttribute('y2',(268-40*Math.cos(bang)).toFixed(2));
@@ -825,7 +826,9 @@ function plotLine(g,xs,ys,k,xl,yl,fx,fy,lab,unit){
  var x1=xe*0.3,x2=xe*0.85,p1=P(x1,k*x1),p2=P(x2,k*x1),p3=P(x2,k*x2);
  x.strokeStyle=red;x.setLineDash([4,4]);x.lineWidth=1.3;x.beginPath();x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.lineTo(p3[0],p3[1]);x.stroke();x.setLineDash([]);
  x.fillStyle=red;x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText('Δx = '+fx(x2-x1),(p1[0]+p2[0])/2,p2[1]+15);
- x.textAlign='left';x.fillText('Δy = '+(k*(x2-x1)).toFixed(4),p2[0]+5,(p2[1]+p3[1])/2);
+ var dyT='Δy = '+(k*(x2-x1)).toFixed(4),dyW=x.measureText(dyT).width;
+ if(p2[0]+5+dyW<=g.w-16){x.textAlign='left';x.fillText(dyT,p2[0]+5,(p2[1]+p3[1])/2)}else{x.textAlign='right';x.fillText(dyT,p2[0]-6,p2[1]-8)}
+ x.textAlign='left';
  x.fillText(lab,P(0,0)[0]+10,P(0,my)[1]+16);
  xs.forEach(function(v,i){var q=P(v,ys[i]);x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()});
  x.fillStyle=gold;x.beginPath();x.arc(a[0],a[1],3.5,0,7);x.fill()}
@@ -859,7 +862,7 @@ document.getElementById('reveal').onclick=function(){
 
 /* ───────── Level 2: safety, predict, uncertainty, explain ───────── */
 function uncert(){var v=goodRows();if(v.length<3)return null;var zs=v.map(function(c){return c.Z}),m=zs.reduce(function(a,b){return a+b},0)/zs.length;
- var half=(Math.max.apply(null,zs)-Math.min.apply(null,zs))/2,L=v[v.length-1],lc=m*(0.001/L.dm+0.02/L.I+1/L.t);
+ var half=(Math.max.apply(null,zs)-Math.min.apply(null,zs))/2,L=v[v.length-1],lc=m*(0.002/L.dm+0.02/L.I+1/L.t);
  return {m:m,d:Math.ceil(Math.max(half,lc)*1e6)/1e6}}
 function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
 function paintB4(){document.getElementById('b4pill').textContent=b4count()+' / 5';
@@ -934,7 +937,7 @@ function buildRecord(){
   '<h2>Observations</h2><p>Least counts: balance 0.001 g; ammeter 0.02 A; stopwatch 1 s.</p><table><tr><th>S. No.</th><th>t (s)</th><th>I (A)</th><th>m (g)</th><th>Δm (g)</th><th>Q = It (C)</th><th>Z (× 10⁻⁴ g C⁻¹)</th></tr>'+rows+'</table>'+
   '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot Δm against Q and Δm against t on graph paper.)</p>')+
   '<h2>Result</h2><p>Electrochemical equivalent of copper: from the table (mean) = '+g('rT')+'; from the Δm–Q graph = '+g('rG1')+'; from the Δm–t graph = '+g('rG2')+'.</p><p><b>Result with uncertainty: Z = '+g('rU')+'</b>. Faraday constant from the graph = '+g('rF')+'. The Δm–Q graph is a straight line through the origin, which verifies Faraday’s first law.</p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the key must be connected to '+(PTXT.p1[S.l2.p1]||'______')+', and that doubling the plating time would make the mass deposited '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that copper is deposited only when the key is the cathode (negative terminal), and that the mass deposited is directly proportional to the time and to the charge passed. When the leads were swapped, the key became the anode and lost mass.</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that the key must be connected to '+(PTXT.p1[S.l2.p1]||'______')+', and that doubling the plating time would make the mass deposited '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that copper is deposited only when the key is the cathode (negative terminal), and that the mass deposited is directly proportional to the time and to the charge passed.'+(S.l2.invDone&&S.l2.invStart!=null&&S.l2.invM!=null?' When I swapped the leads, the key became the anode and its mass went from '+S.l2.invStart.toFixed(3)+' g to '+S.l2.invM.toFixed(3)+' g, so it lost copper.':'')+'</p>'+
   '<h2>Precautions</h2><ol><li>The key was cleaned with sandpaper before plating.</li><li>The key was the cathode and the copper plate the anode.</li><li>A small, steady current was used.</li><li>The key was rinsed gently and weighed only when dry.</li><li>The current was switched off before handling the electrodes.</li></ol>'+
   '<h2>Sources of error</h2><ol><li>Current efficiency slightly below 100% (a trace of hydrogen).</li><li>Loose copper lost while rinsing.</li><li>Current drift and the least count of the ammeter.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 document.getElementById('print').onclick=function(){buildRecord();window.print()};
