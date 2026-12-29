@@ -3,6 +3,7 @@
 
     python3 blog_pages.py            build blog/<slug>.html for every article dated today or earlier + blog/index.html
     python3 blog_pages.py --all      also future-dated articles (local preview only)
+    python3 blog_pages.py --deploy   (pages-deploy only) also add a "Worked examples" box to each chapter's notes page
 
 Source: promote/blogger/queue/<date>-<slug>.json (the same files Blogger posts from). Each page has the Exam
 Notebook design (promote/blogger/theme/skin.css), the quiz / labs / notes / papers / videos blocks from
@@ -103,7 +104,10 @@ if(k.length===1&&k[0].tagName==='B'&&p.textContent.trim()===k[0].textContent.tri
 
 EXTRA_CSS = """<style>.blog-ad{margin:1.4em 0}.blog-ad .ad-slot:empty{display:none}
 .chapters h2{font:700 26px/1.2 var(--serif);margin:34px 0 14px}.chapters h2:first-child{margin-top:0}
-.chapters ul{list-style:none;padding:0;margin:0 0 8px}.chapters li{padding:10px 0;border-bottom:1px solid var(--line)}
+.chapters ul{list-style:none;padding:0;margin:0 0 8px}.chapters li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center}
+.chapters .th{display:block;width:128px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--navy)}
+.chapters .th img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:560px){.chapters li{grid-template-columns:96px 1fr;gap:12px}.chapters .th{width:96px}.chapters li a{font-size:16.5px}}
 .chapters li a{font:600 18px/1.35 var(--serif);color:var(--ink);text-decoration:none}.chapters li a:hover{color:var(--navy)}
 .chapters li small{display:block;color:var(--muted);font:500 13px var(--sans);margin-top:3px}
 .side .topics a{display:block;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}</style>"""
@@ -175,6 +179,24 @@ def article(f, d, others, robots, ups):
             f'<script src="/ads.js" defer></script></body></html>')
 
 
+def thumb(f, d):
+    """A light 16:9 thumbnail (blog/thumb/<slug>.webp, 360×203) from the article's first picture, made once."""
+    if not d.get("images"):
+        return None
+    src, out = ROOT / d["images"][0]["src"], OUT / "thumb" / f"{slug(f)}.webp"
+    if not src.exists():
+        return None
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        from PIL import Image
+        out.parent.mkdir(exist_ok=True)
+        im = Image.open(src).convert("RGB")
+        w, h = im.size
+        tw = min(w, int(h * 16 / 9)); th = int(tw * 9 / 16)
+        im = im.crop(((w - tw) // 2, (h - th) // 2, (w - tw) // 2 + tw, (h - th) // 2 + th)).resize((360, 203), Image.LANCZOS)
+        im.save(out, "WEBP", quality=78)
+    return f"thumb/{slug(f)}.webp"
+
+
 def index(items, robots):
     url = SITE + "blog/"
     groups = {}
@@ -188,7 +210,10 @@ def index(items, robots):
         body += f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", g.lower())}">{E(g)}</h2><ul>'
         for f, d in sorted(groups[g], key=lambda x: x[1]["date"], reverse=True):
             ch = d["labels"][2] if len(d.get("labels", [])) > 2 else ""
-            body += f'<li><a href="{slug(f)}.html">{E(d["title"])}</a><small>{E(ch)}</small></li>'
+            t = thumb(f, d)
+            img = (f'<a class="th" href="{slug(f)}.html" tabindex="-1" aria-hidden="true"><img src="{t}" alt="" width="360" height="203" loading="lazy"></a>'
+                   if t else '<span class="th"></span>')
+            body += f'<li>{img}<div><a href="{slug(f)}.html">{E(d["title"])}</a><small>{E(ch)}</small></div></li>'
         body += "</ul>"
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "CBSEMock Blog — worked examples and board-exam mistakes",
           "url": url, "hasPart": [{"@type": "Article", "headline": d["title"], "url": f"{SITE}blog/{slug(f)}.html"} for f, d in items]}
@@ -198,6 +223,59 @@ def index(items, robots):
             f'the CBSE classroom. Free.</p></div></section><div class="wrap main" id="content"><main class="chapters">{body}</main>'
             f'{side("".join(f"<a href=\"#{re.sub(r"[^a-z0-9]+", "-", g.lower())}\">{E(g)}</a>" for g in order))}</div>{FOOT}{MENU_JS}'
             f'<script src="/ads.js" defer></script></body></html>')
+
+
+FROZEN = {"resources/physics-xii-new.html", "resources/ai-x.html", "resources/cs-xii.html",
+          "cbse-class-10-ai-mock-papers.html", "cbse-class-12-computer-science-mock-papers.html"}
+BOX_A, BOX_B = "<!-- BLOG-WORKED:START -->", "<!-- BLOG-WORKED:END -->"
+
+
+def notes_boxes(items):
+    """Deploy only: a "Worked examples" box on each chapter's notes page linking that chapter's blog articles."""
+    try:
+        D = json.loads((ROOT / "blog-links" / "related.json").read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    stop = {"and", "of", "the", "in", "to", "a", "an", "its", "with", "class", "cbse"}
+    toks = lambda x: [w for w in re.sub(r"[^a-z0-9]+", " ", x.lower().replace("&", " and ")).split() if len(w) > 2 and w not in stop]
+    by_page = {}
+    for f, d in items:
+        labels = d.get("labels", [])
+        cls = "10" if "CBSE Class 10" in labels else "12" if "CBSE Class 12" in labels else ""
+        for lab in labels[2:3]:
+            tk = toks(lab)
+            for c in D.get("chapters", []):
+                if cls and c.get("cls") != cls:
+                    continue
+                ct = toks(c["name"])
+                if tk and all(w in ct for w in tk) and len(tk) >= min(2, len(ct)) and c.get("notes"):
+                    rel = c["notes"].replace(SITE, "")
+                    if rel not in FROZEN and not rel.endswith("index.html"):
+                        by_page.setdefault(rel, []).append((slug(f), d["title"]))
+                    break
+    n = 0
+    for rel, arts in by_page.items():
+        page = ROOT / rel
+        if not page.exists():
+            continue
+        h = page.read_text(encoding="utf-8")
+        h = re.sub(re.escape(BOX_A) + r".*?" + re.escape(BOX_B), "", h, flags=re.S)
+        links = "".join(f'<li><a href="/blog/{s}.html">{E(t)}</a></li>' for s, t in arts)
+        box = (f'{BOX_A}<section style="max-width:900px;margin:28px auto;padding:18px 22px;border-radius:14px;background:#fffdf6;'
+               f'border:1px solid #e8dcb0;border-left:5px solid #c9a227;font-family:Inter,system-ui,sans-serif">'
+               f'<h2 style="margin:0 0 8px;font-size:1.15rem;color:#0f2347">✍️ Worked examples for this chapter</h2>'
+               f'<ul style="margin:0;padding-left:1.1em;line-height:1.7">{links}</ul>'
+               f'<p style="margin:8px 0 0;font-size:.85rem;color:#666">Step-by-step solutions and the mistakes that cost marks — '
+               f'<a href="/blog/">all articles</a></p></section>{BOX_B}')
+        if "</main>" in h:
+            h = h.replace("</main>", box + "</main>", 1)
+        elif "<footer" in h:
+            h = h.replace("<footer", box + "<footer", 1)
+        else:
+            continue
+        page.write_text(h, encoding="utf-8")
+        n += 1
+    return n
 
 
 def main():
@@ -213,6 +291,7 @@ def main():
     shutil.copy(THEME / "related.js", OUT / "related.js")
     ups = uploads()
     keep = {"index.html", "skin.css", "related.js", "LIVE"}
+    (OUT / "thumb").mkdir(exist_ok=True)
     for f, d in items:
         others = [(slug(g), e["title"]) for g, e in reversed(items) if g != f]
         (OUT / f"{slug(f)}.html").write_text(article(f, d, others, robots, ups), encoding="utf-8")
@@ -221,6 +300,8 @@ def main():
     for old in OUT.glob("*.html"):
         if old.name not in keep:
             old.unlink()
+    if "--deploy" in sys.argv:
+        print(f"[blog] worked-examples box on {notes_boxes(items)} notes page(s)")
     print(f"[blog] {len(items)} articles · {'LIVE (indexable)' if robots.startswith('index') else 'PREVIEW (noindex)'} → blog/")
 
 

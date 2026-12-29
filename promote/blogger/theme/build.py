@@ -63,6 +63,7 @@ body#layout .side{{width:300px}}
 
 <div class='wrap main' id='content'>
 <main>
+<b:section class='adarea' id='ads-top' maxwidgets='1' showaddelement='yes'/>
 <b:section class='blogmain' id='main' maxwidgets='1' showaddelement='no'>
 <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
 <b:includable id='main'>
@@ -115,9 +116,11 @@ body#layout .side{{width:300px}}
 </b:includable>
 </b:widget>
 </b:section>
+<b:section class='adarea' id='ads-bottom' maxwidgets='1' showaddelement='yes'/>
 </main>
 
 <aside class='side'>
+<b:section class='adarea' id='ads-side' maxwidgets='1' showaddelement='yes'/>
 <div class='box promo'>
  <h3>Board exams are coming</h3>
  <p>Practise with free CBSE mock tests, chapter notes and the JEE / NEET Test Centre.</p>

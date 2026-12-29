@@ -36,8 +36,8 @@ code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -297,17 +297,17 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
  <g transform="translate(60 176)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="4" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="#5a1010"/><text x="-32" y="10">B</text></g>
  <g transform="translate(60 254)"><rect x="-18" y="-16" width="36" height="44" rx="6" fill="#20262f" stroke="#59626e"/><rect x="-6" y="-12" width="12" height="20" rx="5" fill="url(#b-sw)"/><circle cx="28" cy="-10" r="5" fill="url(#b-led)"/><text x="-32" y="10">C</text></g>
 </g>
-<!-- jumper wires with signals flowing -->
+<!-- jumper wires with signals flowing (notch left: bottom row = pins 1-7) -->
 <g fill="none" stroke-width="4" stroke-linecap="round">
- <path d="M90 98 C130 98 160 120 213 144" stroke="#e04b3a"/>
- <path d="M90 176 C150 176 170 120 227 144" stroke="#e8cc6a"/>
- <path d="M90 254 C200 254 330 240 534 202" stroke="#4d9bff"/>
- <path d="M241 144 C260 110 340 110 363 144" stroke="#a77bd6"/>
- <path d="M391 202 C420 240 480 240 520 202" stroke="#4cc2a4"/>
- <path d="M548 144 C580 100 640 110 690 150" stroke="#ff9d2e"/>
+ <path d="M90 98 C210 92 318 100 330 150 C338 188 352 236 373 201" stroke="#e04b3a"/>
+ <path d="M90 176 C140 176 178 238 209 201" stroke="#e8cc6a"/>
+ <path d="M90 254 C230 266 478 268 523 201" stroke="#4d9bff"/>
+ <path d="M223 201 C250 246 332 246 359 201" stroke="#a77bd6"/>
+ <path d="M387 201 C414 246 482 246 509 201" stroke="#4cc2a4"/>
+ <path d="M537 201 C568 256 684 256 704 200" stroke="#ff9d2e"/>
 </g>
 <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" class="sig" opacity=".75">
- <path d="M90 98 C130 98 160 120 213 144"/><path d="M90 254 C200 254 330 240 534 202"/><path d="M241 144 C260 110 340 110 363 144"/><path d="M391 202 C420 240 480 240 520 202"/><path d="M548 144 C580 100 640 110 690 150"/>
+ <path d="M90 98 C210 92 318 100 330 150 C338 188 352 236 373 201"/><path d="M90 254 C230 266 478 268 523 201"/><path d="M223 201 C250 246 332 246 359 201"/><path d="M387 201 C414 246 482 246 509 201"/><path d="M537 201 C568 256 684 256 704 200"/>
 </g>
 <!-- output LED -->
 <g transform="translate(700 160)"><circle class="glowB" r="40" fill="url(#b-glow)"/><path d="M-4 10v24M4 10v30" stroke="#b9c1cc" stroke-width="2.5"/><circle r="12" fill="url(#b-led)"/><ellipse cx="-4" cy="-5" rx="4" ry="3" fill="#fff" opacity=".55"/></g>
@@ -530,7 +530,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
      <li>Give every IC its supply: pin 14 to +5 V and pin 7 to ground.</li>
      <li>Never leave a used gate input unconnected, and never join two gate outputs.</li>
      <li>Read the LED only after it has settled, and check that each switch is where the row says.</li>
-     <li>Take the rows in binary order so that no combination is missed or repeated.</li>
+     <li>Take the rows in binary order (pass 2 in reverse binary order) so that no combination is missed or repeated.</li>
     </ul>
    </div>
   </div>
@@ -735,6 +735,7 @@ function sig(){return JSON.stringify([S.slots.map(function(s){return s.t?[s.t,s.
 function opens(){var r=[];S.slots.forEach(function(sl,i){if(!sl.t)return;var n=TYPES[sl.t].n;if(!srcValid(sl.a,i))r.push('G'+(i+1)+(n===2?' input 1':' input'));if(n===2&&!srcValid(sl.b,i))r.push('G'+(i+1)+' input 2')});return r}
 function ledOk(){return !!S.out&&!!S.slots[+S.out.slice(1)-1].t}
 function cone(){var used={};function walk(s){if(!s||s[0]!=='G')return;var j=+s.slice(1)-1;if(used[j]||!S.slots[j].t)return;used[j]=1;var sl=S.slots[j];if(srcValid(sl.a,j))walk(sl.a);if(TYPES[sl.t].n===2&&srcValid(sl.b,j))walk(sl.b)}if(ledOk())walk(S.out);return used}
+function allNand(){var t=S.slots.filter(function(s){return s.t});return t.length>0&&t.every(function(s){return s.t==='NAND'})}
 function nPlaced(){return S.slots.filter(function(s){return s.t}).length}
 function icCount(list){var c={},n=0;list.forEach(function(t){c[t]=(c[t]||0)+1});var parts=[];TORDER.forEach(function(t){if(c[t]){var k=Math.ceil(c[t]/TYPES[t].per);n+=k;parts.push('74LS'+TYPES[t].ic.slice(2)+' ×'+k)}});return {n:n,parts:parts}}
 function gatesText(){var list=S.slots.filter(function(s){return s.t}).map(function(s){return s.t}),ic=icCount(list);return list.length?list.length+' gate'+(list.length===1?'':'s')+' in '+ic.n+' IC'+(ic.n===1?'':'s')+' ('+ic.parts.join(', ')+')':'no gates yet'}
@@ -878,17 +879,67 @@ function drawNandBoard(){var box=$('nandBox'),on=$('inv').checked&&S.mode==='tes
  var dep={};function d(s){if(s==='A'||s==='B'||s==='C'||s==='1')return 0;if(dep[s]!=null)return dep[s];var g=net.N[+s.slice(1)];return dep[s]=1+Math.max(d(g[0]),d(g[1]))}
  var cols=[];U.order.forEach(function(s){var k=d(s);(cols[k]=cols[k]||[]).push(s)});
  var nc=cols.length-1,maxRows=1;cols.forEach(function(c){if(c&&c.length>maxRows)maxRows=c.length});
- var W=Math.max(900,180+nc*120+150),H=Math.max(300,maxRows*62+70);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.minWidth=(window.innerWidth<=700?W*0.845:(W>1000?W*0.62:0))+'px';
+ function col(s){return s==='A'||s==='B'||s==='C'||s==='1'?0:d(s)}
+ // every wire: a source in column cs feeding one input of a gate in column ct
+ var wires=[];U.order.forEach(function(s){var g=net.N[+s.slice(1)];[g[0],g[1]].forEach(function(src,k){wires.push({src:src,dst:s,k:k,cs:col(src),ct:d(s)})})});
+ // gap g is the space between column g and column g+1 (column 0 holds the switches). Wires run only along a gap or along a
+ // free lane between gate rows, so no wire is ever drawn across or under a gate it does not connect to.
+ function gapL(g){return g?176+(g-1)*120:54}function gapR(g){return 110+g*120}
+ function inCol(c){return c?(cols[c]||[]):['A','B','C','1']}
+ var W=Math.max(900,180+nc*120+150),H,pos,lanes,pad=0;
+ for(var tries=0;tries<12;tries++){H=Math.max(300,maxRows*62+70)+pad;pos={};lanes=[];var ok=true;
+  var inY={A:H/2-62,B:H/2,C:H/2+62};['A','B','C'].forEach(function(n){pos[n]={x:44,y:inY[n]}});pos['1']={x:44,y:24};
+  for(var c=1;c<=nc;c++){var list=cols[c]||[],x0=110+(c-1)*120;list.forEach(function(s,j){pos[s]={x:x0,y:(H-(list.length*62))/2+31+j*62}})}
+  wires.forEach(function(w){w.ty=pos[w.dst].y+(w.k?9:-9);w.lane=null;if(!ok||w.ct-w.cs<2)return;
+   var qy=pos[w.src].y,best=null,bc=1e9;
+   for(var y=24;y<=H-24;y++){var free=true,c;
+    for(c=w.cs+1;c<w.ct&&free;c++)inCol(c).forEach(function(s){if(Math.abs(pos[s].y-y)<27)free=false});
+    inCol(w.cs).forEach(function(s){if(s!==w.src&&pos[s]&&Math.abs(pos[s].y-y)<9)free=false});
+    inCol(w.ct).forEach(function(s){if(s!==w.dst&&Math.abs(pos[s].y-y)<21)free=false});
+    if(free)lanes.forEach(function(l){if(l.g1<=w.ct-1&&w.cs<=l.g2&&Math.abs(l.y-y)<9)free=false});
+    if(free){var cost=Math.abs(y-qy)+Math.abs(y-w.ty);if(cost<bc){bc=cost;best=y}}}
+   if(best===null){ok=false;return}
+   w.lane=best;lanes.push({g1:w.cs,g2:w.ct-1,y:best})});
+  if(ok)break;pad+=40}
+ // vertical tracks: each wire (or pair of wires from one source into one gate) gets its own x inside a gap;
+ // the order of tracks is chosen to give the fewest crossings
+ var gaps={};function addItem(g,it){(gaps[g]=gaps[g]||[]).push(it)}
+ wires.forEach(function(w){var qy=pos[w.src].y;
+  if(w.lane===null){var hit=(gaps[w.cs]||[]).filter(function(it){return it.role==='d'&&it.src===w.src&&it.dst===w.dst})[0];
+   if(hit){hit.ws.push(w);hit.ys.push(w.ty);hit.yR=null}else addItem(w.cs,{role:'d',src:w.src,dst:w.dst,ws:[w],ys:[qy,w.ty],yL:qy,yR:w.ty})}
+  else{addItem(w.cs,{role:'a',src:w.src,ws:[w],ys:[qy,w.lane],yL:qy,yR:w.lane});addItem(w.ct-1,{role:'b',src:w.src,ws:[w],ys:[w.lane,w.ty],yL:w.lane,yR:w.ty})}});
+ Object.keys(gaps).forEach(function(g){var its=gaps[g],n=its.length;
+  its.forEach(function(it){it.y1=Math.min.apply(null,it.ys);it.y2=Math.max.apply(null,it.ys);it.yRs=it.role==='d'?it.ws.map(function(w){return w.ty}):[it.yR]});
+  function cost(ord){var c=0;for(var i=0;i<n;i++)for(var j=0;j<n;j++){if(i===j)continue;var a=its[ord[i]],b=its[ord[j]];if(a.src===b.src)continue;
+    var ys=i<j?[b.yL]:b.yRs;ys.forEach(function(y){if(y>a.y1-3&&y<a.y2+3)c+=(y>a.y1+3&&y<a.y2-3)?1:100})}return c}
+  var best=its.map(function(_,i){return i});
+  if(n>1&&n<=7){var bc=cost(best);(function perm(arr,k){if(k===arr.length){var c=cost(arr);if(c<bc){bc=c;best=arr.slice()}return}
+    for(var i=k;i<arr.length;i++){var t=arr[k];arr[k]=arr[i];arr[i]=t;perm(arr,k+1);t=arr[k];arr[k]=arr[i];arr[i]=t}})(best.slice(),0)}
+  else if(n>7)best.sort(function(i,j){return (its[i].y1+its[i].y2)-(its[j].y1+its[j].y2)});
+  var L=gapL(+g)+8,R=gapR(+g)-10;best.forEach(function(ix,r){its[ix].x=n<2?(L+R)/2:L+(R-L)*r/(n-1)});
+  its.forEach(function(it){it.ws.forEach(function(w){if(it.role==='b')w.xb=it.x;else w.xa=it.x})})});
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.minWidth=(window.innerWidth<=700?W*0.845:(W>1000?W*0.62:0))+'px';
  el('rect',{x:0,y:0,width:W,height:H,rx:12,fill:'#1b1f26'},svg);el('rect',{x:70,y:14,width:W-170,height:H-28,rx:8,fill:'url(#t-bb)'},svg);el('rect',{x:70,y:14,width:W-170,height:H-28,rx:8,fill:'url(#t-holes)',opacity:.6},svg);
- var pos={},inY={A:H/2-70,B:H/2,C:H/2+70};['A','B','C'].forEach(function(n){pos[n]={x:44,y:inY[n]};var t=el('text',{x:20,y:inY[n]+6,'font-family':'JetBrains Mono,monospace','font-size':18,'font-weight':700,fill:'#fff','text-anchor':'middle'},svg);t.textContent=n;
-  el('circle',{cx:44,cy:inY[n],r:7,fill:v['ABC'.indexOf(n)]?'#e8cc6a':'#3a414b',stroke:'#c9a227','stroke-width':2},svg)});
- pos['1']={x:44,y:24};
- for(var c=1;c<=nc;c++){var list=cols[c]||[],x0=110+(c-1)*120;list.forEach(function(s,j){var y=(H-(list.length*62))/2+31+j*62;pos[s]={x:x0,y:y}})}
- var gw=el('g',{fill:'none','stroke-width':2.6,'stroke-linecap':'round'},svg),gg=el('g',{},svg);
- U.order.forEach(function(s){var p=pos[s],g=net.N[+s.slice(1)];
-  [g[0],g[1]].forEach(function(src,k){var q=pos[src]||pos['1'],ox=src[0]==='n'?q.x+66:q.x,ty=p.y+(k?9:-9),dx=Math.max(24,(p.x-ox)*.5);
-   el('path',{d:'M'+ox+' '+q.y+' C'+(ox+dx)+' '+q.y+' '+(p.x-dx)+' '+ty+' '+p.x+' '+ty,stroke:src==='1'?'#b3261e':!h?'#4f6b94':sv(src)?'#e8a33a':'#5a7fb0'},gw)});
-  var t=el('g',{transform:'translate('+p.x+' '+p.y+')'},gg);
+ ['A','B','C'].forEach(function(n){var t=el('text',{x:20,y:pos[n].y+6,'font-family':'JetBrains Mono,monospace','font-size':18,'font-weight':700,fill:'#fff','text-anchor':'middle'},svg);t.textContent=n;
+  el('circle',{cx:44,cy:pos[n].y,r:7,fill:v['ABC'.indexOf(n)]?'#e8cc6a':'#3a414b',stroke:'#c9a227','stroke-width':2},svg)});
+ var gw=el('g',{fill:'none','stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round'},svg),gg=el('g',{},svg);
+ function rpath(P){P=P.filter(function(pt,i){return !i||pt[0]!==P[i-1][0]||pt[1]!==P[i-1][1]});var o='M'+P[0][0]+' '+P[0][1];
+  for(var i=1;i<P.length-1;i++){var a=P[i-1],b=P[i],c=P[i+1],r=Math.min(5,(Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]))/2,(Math.abs(c[0]-b[0])+Math.abs(c[1]-b[1]))/2);
+   var ux=Math.sign(b[0]-a[0]),uy=Math.sign(b[1]-a[1]),vx=Math.sign(c[0]-b[0]),vy=Math.sign(c[1]-b[1]);
+   if(r<0.5||(ux===vx&&uy===vy)){o+=' L'+b[0]+' '+b[1];continue}
+   o+=' L'+(b[0]-ux*r)+' '+(b[1]-uy*r)+' Q'+b[0]+' '+b[1]+' '+(b[0]+vx*r)+' '+(b[1]+vy*r)}
+  var e=P[P.length-1];return o+' L'+e[0]+' '+e[1]}
+ function wcol(s){return s==='1'?'#b3261e':!h?'#4f6b94':sv(s)?'#e8a33a':'#5a7fb0'}
+ wires.forEach(function(w){var q=pos[w.src],p=pos[w.dst],ox=w.src[0]==='n'?q.x+66:q.x,
+   pts=w.lane===null?[[ox,q.y],[w.xa,q.y],[w.xa,w.ty],[p.x,w.ty]]:[[ox,q.y],[w.xa,q.y],[w.xa,w.lane],[w.xb,w.lane],[w.xb,w.ty],[p.x,w.ty]];
+  el('path',{d:rpath(pts),'class':'nw','data-src':w.src[0]==='n'?U.name[w.src]:w.src,'data-dst':U.name[w.dst],stroke:wcol(w.src)},gw)});
+ // junction dots where one output branches to more than one input
+ Object.keys(gaps).forEach(function(g){var its=gaps[g],srcs={};its.forEach(function(it){if(it.role!=='b')(srcs[it.src]=srcs[it.src]||[]).push(it)});
+  Object.keys(srcs).forEach(function(s){var list=srcs[s],far=Math.max.apply(null,list.map(function(it){return it.x})),qy=pos[s].y;
+   list.forEach(function(it){if(it.x<far)el('circle',{cx:it.x,cy:qy,r:3.6,fill:wcol(s)},gw);
+    if(it.ws.length>1){var ys=it.ys.slice().sort(function(a,b){return a-b});ys.slice(1,-1).forEach(function(y){if(!(it.x<far&&y===qy))el('circle',{cx:it.x,cy:y,r:3.6,fill:wcol(s)},gw)})}})})});
+ U.order.forEach(function(s){var p=pos[s];
+  var t=el('g',{transform:'translate('+p.x+' '+p.y+')','class':'ng','data-n':U.name[s]},gg);
   t.innerHTML='<path d="M0 -9 H8 M0 9 H8" stroke="#2b3140" stroke-width="2.2"/><path d="M8 -20 H34 A20 20 0 0 1 34 20 H8 Z" fill="#2b3140" stroke="#e8eef6" stroke-width="2"/><circle cx="58" cy="0" r="4" fill="#2b3140" stroke="#e8eef6" stroke-width="2"/><path d="M62 0 H66" stroke="#2b3140" stroke-width="2.2"/>'+
    '<text x="30" y="5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#ffe9a8">'+U.name[s]+'</text>'+(h?'<text x="60" y="-10" font-family="JetBrains Mono,monospace" font-size="12" fill="#0f5132">'+ev[+s.slice(1)]+'</text>':'')});
  // its own LED, fed by the last NAND gate
@@ -896,7 +947,7 @@ function drawNandBoard(){var box=$('nandBox'),on=$('inv').checked&&S.mode==='tes
  el('path',{d:'M'+(po.x+66)+' '+po.y+' C'+(po.x+110)+' '+po.y+' '+(lx-70)+' '+ly+' '+(lx-22)+' '+ly,stroke:!h?'#4f6b94':lit?'#e8a33a':'#5a7fb0','stroke-width':3,fill:'none'},svg);
  var lg=el('g',{transform:'translate('+lx+' '+ly+')'},svg);
  lg.innerHTML='<circle r="46" fill="url(#t-glow)" opacity="'+(lit?1:0)+'"/><path d="M-4 16v22M4 16v26" stroke="#b9c1cc" stroke-width="3"/><path d="M-15 14 V-4 A15 15 0 0 1 15 -4 V14 Z" fill="url(#'+(lit?'t-led':'t-off')+')"/><text y="-28" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#c9d6e6">NAND-only F</text>';
- $('nandHead').textContent=U.order.length+' NAND gates · '+Math.ceil(U.order.length/4)+' × 74LS00';
+ $('nandHead').textContent=U.order.length+' NAND gate'+(U.order.length===1?'':'s')+' · '+Math.ceil(U.order.length/4)+' × 74LS00';
  $('nandList').innerHTML=U.order.map(function(s){var g=net.N[+s.slice(1)];function nm(x){return x[0]==='n'?U.name[x]:x==='1'?'1 (open)':x}return '<li>'+U.name[s]+' = NAND('+nm(g[0])+', '+nm(g[1])+')</li>'}).join('')+'<li>NAND-only LED ← '+U.name[net.out]+'</li>'}
 
 /* ───────── LED close-ups ───────── */
@@ -960,7 +1011,7 @@ function renderStatus(){var op=opens(),c=cone(),unused=[],h='';
  if(ledOk()&&!op.length)h+='<br><span class="ok">✓ Every used input is connected.</span>';
  $('cstat').innerHTML=h;
  var ns=$('nandStat');ns.hidden=!$('inv').checked;
- if($('inv').checked){if(!ledOk())ns.innerHTML='<span class="bad">Connect the LED to your circuit first.</span>';else{var N=nandNet();ns.innerHTML='NAND-only version of your circuit: <b>'+N.count+' NAND gate'+(N.count===1?'':'s')+'</b> in <b>'+Math.ceil(N.count/4)+'</b> 74LS00 chip'+(Math.ceil(N.count/4)===1?'':'s')+' (NOT → NAND with joined inputs; AND → NAND + NOT; OR → NOT each input, then NAND). Each gate is replaced on its own, so two NOTs in a row are kept; since X′′ = X, cancelling them would save gates. The second board below shows every NAND gate; flip the switches and compare the two LEDs.'}}}
+ if($('inv').checked){if(!ledOk())ns.innerHTML='<span class="bad">Connect the LED to your circuit first.</span>';else{var N=nandNet();ns.innerHTML='NAND-only version of your circuit: <b>'+N.count+' NAND gate'+(N.count===1?'':'s')+'</b> in <b>'+Math.ceil(N.count/4)+'</b> 74LS00 chip'+(Math.ceil(N.count/4)===1?'':'s')+' (NOT → NAND with joined inputs; AND → NAND + NOT; OR → NOT each input, then NAND). Each gate is replaced on its own, so two NOTs in a row are kept; since X′′ = X, cancelling them would save gates. The second board under the breadboard shows every NAND gate; flip the switches and compare the two LEDs.'}}}
 function selectSlot(i,fromBoard){S.sel=i;if(S.mode!=='build')setMode('build');save();renderBuild();renderBoard();
  if(!fromBoard){var sc=$('boardScroll'),w=board.getBoundingClientRect().width;if(sc.scrollWidth>sc.clientWidth+2){sc.scrollLeft=Math.max(0,(SLOTP[i].x+45)/900*w-sc.clientWidth/2)}}}
 function changed(){if(S.prog)S.prog.stale=true;save();renderBuild();renderBoard();renderTable();renderExplain()}
@@ -1120,7 +1171,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(
 
 /* ───────── timing diagram ───────── */
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
-function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w*9/16;
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w<600?Math.max(w*9/16,w*.95):w*9/16;c.style.height=h+'px';
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 var GRAPH_OK=false;
 function tableFull(){return S.rows.every(function(r){return agreed(r)!==null&&(r.h==='0'||r.h==='1')})}
@@ -1135,8 +1186,8 @@ function drawGraph(){var g=canvas('g1'),x=g.x,ys=S.rows.map(agreed),n=S.rows.fil
  x.font='12px Inter, sans-serif';x.textAlign='center';
  for(var k=0;k<=8;k++){var px=L+k*sw;x.strokeStyle=bd;x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(px,T-6);x.lineTo(px,g.h-B);x.stroke();x.setLineDash([])}
  for(k=0;k<8;k++){x.fillStyle=mut;x.fillText(bits(k).join(''),L+(k+.5)*sw,T-10)}
- for(k=0;k<8;k++)if(ys[k]!==hs[k]){x.fillStyle='rgba(192,57,43,.14)';x.fillRect(L+k*sw,T-4,sw,g.h-T-B+4);x.fillStyle=red;x.font='700 13px Inter, sans-serif';x.fillText('✗',L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
-  else if(ys[k]===1){x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';x.fillText('row '+k,L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
+ var SHORTL=0;for(k=0;k<8;k++)if(ys[k]!==hs[k]){x.fillStyle='rgba(192,57,43,.14)';x.fillRect(L+k*sw,T-4,sw,g.h-T-B+4);x.fillStyle=red;x.font='700 13px Inter, sans-serif';x.fillText('✗',L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
+  else if(ys[k]===1){x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';var lb='row '+k;if(x.measureText(lb).width>sw-4)lb=String(k);var lw=x.measureText(lb).width,cx=Math.min(L+(k+.5)*sw,g.w-2-lw/2);x.fillText(lb,cx,g.h-6);if(lb.length<3&&!SHORTL){SHORTL=1;x.textAlign='right';x.fillText('row',L-8,g.h-6);x.textAlign='center'}x.font='12px Inter, sans-serif'}
  lanes.forEach(function(ln,i){var y0=T+i*LH,hi=y0+LH*.22,lo=y0+LH*.78;
   x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='right';x.fillText(ln[0],L-8,(hi+lo)/2+4);
   x.strokeStyle=ln[2];x.lineWidth=2.4;x.beginPath();var prev=null;
@@ -1153,8 +1204,8 @@ function uncert(){if(!S.rows.every(function(r){return (r.p1==='0'||r.p1==='1')&&
  var n1=S.rows.filter(function(r){return r.p1==='1'}).length,n2=S.rows.filter(function(r){return r.p2==='1'}).length,ag=S.rows.filter(function(r){return r.p1===r.p2}).length;
  return {m:(n1+n2)/2,d:Math.abs(n1-n2)/2,ag:ag,n1:n1,n2:n2}}
 function fmt(v){return (Math.round(v*10)/10).toString()}
-function refText(){var r=job().ref,c=icCount(r.map(function(g){return g[0]}));return r.map(function(g,i){return 'G'+(i+1)+' = '+g[0]+'('+g.slice(1).join(', ')+')'}).join(', ')+'; LED ← G'+r.length+' · '+r.length+' gates in '+c.n+' ICs'}
-function nandText(){if(!ledOk())return '—';if(!(S.l2.invTried|0))return 'not tried yet';var N=nandNet(),same=true;for(var k=0;k<8;k++)if(nandEval(k,N)!==circ(k))same=false;return N.count+' NAND gates in '+Math.ceil(N.count/4)+' × 74LS00 · '+(same?'same F in all 8 rows ✓':'differs ✗')}
+function refText(){var r=job().ref,c=icCount(r.map(function(g){return g[0]}));return r.map(function(g,i){return 'G'+(i+1)+' = '+g[0]+'('+g.slice(1).join(', ')+')'}).join(', ')+'; LED ← G'+r.length+' · '+r.length+' gate'+(r.length===1?'':'s')+' in '+c.n+' IC'+(c.n===1?'':'s')}
+function nandText(){if(!ledOk())return '—';if(!(S.l2.invTried|0))return 'not tried yet';var N=nandNet(),c=invCount(),same=invSame();return N.count+' NAND gate'+(N.count===1?'':'s')+' in '+Math.ceil(N.count/4)+' × 74LS00 · '+(same?'same F in '+(c===8?'all 8':'the '+c+' of 8')+' combination'+(c===1?'':'s')+' you tried ✓':'differs in a combination you tried ✗')}
 function renderResult(){var full=tableFull(),list=onesList(),pr=progRows();
  $('rJob').textContent='F = '+job().e;
  $('rCirc').textContent=ledOk()?circExpr():'—';
@@ -1201,7 +1252,7 @@ function val(f){return typeof f==='function'?f():f}
 function renderExplain(){var body=$('exBody');if(!body)return;var good=goodCount(),h='',n=0;
  if(good<8){body.innerHTML='<p class="locked">🔒 This opens when all 8 rows are correct (circuit matches the expression, both passes read correctly). Record your readings and press “Check my table”. You have '+good+' so far.</p>';$('exPill').textContent='0 / 4';return}
  var U=uncert(),ic=invCount(),N=nandNet();
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. '+(ic?'Your circuit ('+nPlaced()+' gates) and its NAND-only version ('+N.count+' NAND gates, different chips) '+(invSame()?'lit their LEDs the same way in all '+ic+' combination'+(ic===1?'':'s')+' you tried.':'did not agree in every combination you tried.'):'Try “Investigate” in Step 2 to compare a second, different circuit for the same F.')+' Your circuit also agrees with the hand-worked expression in 8 / 8 rows. '+(S.l2.p1==='a'?'✓ Your prediction matches your data.':'✗ Different correct circuits for the same expression always have the same truth table.')+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. '+(allNand()?'Your circuit is already built from NAND gates only, so its NAND-only version on the Investigate board '+(ic?'is the same circuit on the same 74LS00 chips: its LED agreeing with yours '+(invSame()?'in the '+ic+' combination'+(ic===1?'':'s')+' you tried':'(it did not agree in every combination you tried — check the wiring)')+' is expected and does not compare two different circuits.':'would be the same circuit on the same 74LS00 chips, so it would not compare two different circuits.')+' To test this prediction, build F again in Step 1 with other gates (for example AND, OR and NOT) and compare the two truth tables.':ic?'Your circuit ('+nPlaced()+' gate'+(nPlaced()===1?'':'s')+') and its NAND-only version ('+N.count+' NAND gate'+(N.count===1?'':'s')+', different chips) '+(invSame()?'lit their LEDs the same way in all '+ic+' combination'+(ic===1?'':'s')+' you tried.':'did not agree in every combination you tried.'):'Try “Investigate” in Step 2 to compare a second, different circuit for the same F.')+' Your circuit also agrees with the hand-worked expression in 8 / 8 rows. '+(S.l2.p1==='a'?(allNand()?'✓ Your prediction is right — different correct circuits for the same expression always have the same truth table — but this run has not yet shown it with two different circuits.':'✓ Your prediction matches your data.'):'✗ Different correct circuits for the same expression always have the same truth table.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said the LED would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your two passes agreed on '+(U?U.ag:'—')+' / 8 rows. '+(S.l2.p2==='a'?'✓ Your prediction was right.':'✗ A logic circuit like this has no memory: the same inputs always give the same output.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
@@ -1229,7 +1280,7 @@ function buildRecord(){var list=onesList(),pr=progRows(),U=uncert(),nl=netlist()
   '<h2>Program</h2><pre>'+esc(S.code)+'</pre><h2>Output</h2><pre>'+esc(TR?TR.out:'(run the program and paste its output)')+'</pre>'+
   '<h2>Result</h2>'+(full?'<p>The circuit gives F = 1 in rows '+(list.length?list.join(', '):'(none)')+' and F = 0 in the other rows. (Enrichment – not assessed: F = Σm('+list.join(', ')+') = '+esc(sopOf(list))+'.) Circuit vs expression: '+esc($('rMatch').textContent)+'.</p>':'<p>The circuit gives F = 1 in rows ________________ and F = 0 in the other rows. Circuit vs expression: ____ / 8 rows agree.</p>')+'<p>Python model vs breadboard: '+(pr&&ledOk()?esc($('rPy').textContent):'____ / 8 rows')+'.</p><p><b>Rows with F = 1 over two passes: '+(U?fmt(U.m)+' ± '+fmt(U.d):'____')+'</b> (passes agree on '+(U?U.ag:'__')+' / 8 rows). NAND-only version: '+(invTried()?esc(nandText()):'________________')+'.</p>'+
   '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that two different correct circuits for the same expression would give truth tables that are '+(PTXT.p1[S.l2.p1]||'______')+', and that in pass 2 the LED would '+(PTXT.p2[S.l2.p2]||'______')+'. '+(allGood?'My observations show that my circuit agrees with the expression in every row, and that both passes gave the same readings because a combinational circuit has no memory.':'My observations show that ________________________________________________.')+' '+(invTried()?(invSame()?'With Investigate on, my circuit and its NAND-only version lit the LED the same way in every combination I tried ('+invCount()+' of 8).':'With Investigate on, my circuit and its NAND-only version did not agree in every combination I tried.'):'Investigate (NAND-only version): ________________________________________________.')+'</p>'+
-  '<h2>Precautions</h2><ol><li>Power off before inserting ICs or changing wires.</li><li>Pin 14 to +5 V and pin 7 to ground on every IC.</li><li>No used input left open; no two outputs joined.</li><li>Read the LED only after it settles; take rows in binary order.</li></ol>'+
+  '<h2>Precautions</h2><ol><li>Power off before inserting ICs or changing wires.</li><li>Pin 14 to +5 V and pin 7 to ground on every IC.</li><li>No used input left open; no two outputs joined.</li><li>Read the LED only after it settles; take rows in binary order (pass 2 in reverse binary order).</li></ol>'+
   '<h2>Sources of error / limitations</h2><ol><li>Floating (unconnected) inputs.</li><li>Wrong order of operations in the wiring.</li><li>Switch bounce; switch not in the position written.</li><li>Ideal-gate model: no propagation delay shown.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};
 window.addEventListener('beforeprint',buildRecord);
