@@ -408,6 +408,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
      <li>A thin film of water left on the key makes it read heavier.</li>
      <li>The current drifts slightly as the bath warms up; the ammeter can be read only to its least count.</li>
      <li>Δm is small in the first weighing, so the balance’s least count matters most there.</li>
+     <li>If the timing starts before the current has been set, the current in the first few seconds is not the one read on the ammeter, so I × t is not the true charge; this matters most for the first weighing.</li>
     </ul>
    </div>
   </div>
@@ -631,7 +632,7 @@ function togglePlug(){
   if(S.mode!=='plate'){say('First prepare and weigh the key in Step 1, then go to Step 2 to pass the current.','bad');return}
   if(!S.black){say('Attach the leads first: tap the crocodile clip that should take the black (−) lead.','bad');return}
   if(S.k.loc!=='bath'){say('The key is not in the bath. Hang it in the bath first.','bad');return}
-  S.plug=true;say(S.speed===1?'Current is flowing. Set it with the rheostat now (at ×1), then speed up time.':'Current is flowing.','ok');
+  S.plug=true;say(S.speed===1?'Current is flowing and the stopwatch has started. Set the current quickly with the rheostat (at ×1), then speed up time.':'Current is flowing and the stopwatch is running.','ok');
  }else{S.plug=false;say('Plug key out: no current. The stopwatch has stopped at '+fmtT(S.k.t)+'.','ok')}
  render()}
 document.getElementById('plugBtn').onclick=togglePlug;
@@ -691,7 +692,7 @@ function taskText(){var k=S.k;
  if(k.loc!=='bath'){if(k.loc==='pan')return '<b>Step 2.</b> Read the balance, press <b>Record this weighing</b> and type t, I and m into the new row. Then hang the key back and plate again.';
   return k.wet>0.0005?'<b>Step 2.</b> <b>Dry</b> the key, then put it on the balance.':'<b>Step 2.</b> Put the dry key on the balance, or hang it back in the bath.'}
  if(!S.black)return '<b>Step 2.</b> Attach the leads first (tap a crocodile clip).';
- if(!S.plug)return '<b>Step 2.</b> At <b>×1</b>, insert the plug key and set a steady current between <b>0.30 A and 0.50 A</b> with the rheostat. Then choose ×60 and plate for about 5 minutes before each weighing: weigh after about 5, 10, 15, 20 and 25 min (at least one weighing by 10 min and one after 20 min).';
+ if(!S.plug)return '<b>Step 2.</b> At <b>×1</b>, insert the plug key and <b>quickly</b> set a steady current between <b>0.30 A and 0.50 A</b> with the rheostat (the stopwatch starts with the plug key, so a slow set-up makes the average current lower than the needle shows). Then choose ×60 and plate for about 5 minutes before each weighing: weigh after about 5, 10, 15, 20 and 25 min (at least one weighing by 10 min and one after 20 min).';
  return '<b>Step 2.</b> Plating… read the <b>ammeter</b> (keep the current steady). After about 5 more minutes, take out the plug key, lift the key out, rinse, dry and weigh it. Aim for weighings at about 5, 10, 15, 20 and 25 min.'}
 
 /* ───────── record ───────── */
@@ -706,7 +707,7 @@ document.getElementById('recBtn').onclick=function(){var k=S.k;
  var last=S.rows[S.rows.length-1];if(last&&Math.abs(last.tr.t-Math.floor(k.t))<1){say('You already weighed the key at this time. Plate it for a few more minutes first.','bad');return}
  if(S.rows.length>=11){say('Ten plating weighings is plenty. Delete one to add another.','bad');return}
  var Iav=k.t>0?k.Q/k.t:0,Ivar=k.Imin==null?0:k.Imax-k.Imin;
- S.rows.push({tr:{t:Math.floor(k.t),I:Iav,Ivar:Ivar,m:shownMass(true),wet:k.wet>0.0005,hi:k.hiQ>5},t:S.rows.length?'':'0',I:'',m:''});save();renderTable();
+ S.rows.push({tr:{t:Math.floor(k.t),I:Iav,Ivar:Ivar,Imin:k.Imin,Imax:k.Imax,m:shownMass(true),wet:k.wet>0.0005,hi:k.hiQ>5},t:S.rows.length?'':'0',I:'',m:''});save();renderTable();
  say((S.rows.length===1?'Row 0 (m₀)':'Weighing '+(S.rows.length-1))+' recorded. Type the readings into the table.','ok');
  var ins=document.querySelectorAll('#tb tr:last-child input');if(ins.length)ins[ins.length-1].focus({preventScroll:true})};
 
@@ -782,7 +783,15 @@ function fill(tr,r){var c=calc(r),td=tr.querySelectorAll('td.n');
  td[0].textContent=c.dm.toFixed(3);td[1].textContent=c.Q.toFixed(1);td[2].textContent=(c.Z*1e4).toFixed(2)}
 function rowOK(r,i){var bad=[];
  if(i===0){var v=parseFloat(r.m);if(isNaN(v)||Math.abs(v-r.tr.m)>TOL.m+1e-9)bad.push('m');return bad}
- ['t','I','m'].forEach(function(k){var v=parseFloat(r[k]);if(isNaN(v)||Math.abs(v-r.tr[k])>TOL[k]+1e-9)bad.push(k)});return bad}
+ ['t','m'].forEach(function(k){var v=parseFloat(r[k]);if(isNaN(v)||Math.abs(v-r.tr[k])>TOL[k]+1e-9)bad.push(k)});
+ // the ammeter reading is checked against what the needle actually showed while plating steadily (after the first minute),
+ // not against the average Q/t, which also includes the seconds spent setting the current
+ var vI=parseFloat(r.I),st=steadyI(r);if(isNaN(vI)||vI<st.lo-TOL.I-1e-9||vI>st.hi+TOL.I+1e-9)bad.push('I');
+ return ['t','I','m'].filter(function(k){return bad.indexOf(k)>=0})}
+function steadyI(r){var tr=r.tr;return tr.Imin!=null&&tr.Imax!=null?{lo:tr.Imin,hi:tr.Imax,mid:(tr.Imin+tr.Imax)/2}:{lo:tr.I,hi:tr.I,mid:tr.I}}
+// set-up gap: if the average current Q/t is lower than the steady needle reading by more than the ammeter's least count,
+// Q = I × t with the steady reading over-counts the charge (the current was still being set while the stopwatch ran)
+function startGap(r){return r.tr.Ivar<=0.03?steadyI(r).mid-r.tr.I:0}
 var NM={t:'stopwatch time (convert min:s to seconds)',I:'ammeter (each small division is 0.02 A)',m:'balance'};
 document.getElementById('check').onclick=function(){
  var fb=[],trs=tb.querySelectorAll('tr');
@@ -793,6 +802,7 @@ document.getElementById('check').onclick=function(){
   if(r.tr.wet)msgs.push('✗ the key was still wet when weighed — the water film adds mass; dry it fully and weigh again');
   if(i>0&&r.tr.hi)msgs.push('✗ the current went above '+HI.toFixed(2)+' A: the deposit became dark and powdery, some current made hydrogen and some copper washed off');
   if(i>0&&r.tr.Ivar>0.03)msgs.push('✗ the current was changed during plating (it varied by '+r.tr.Ivar.toFixed(2)+' A), so Q = I × t does not hold');
+  if(i>0&&Math.abs(startGap(r))>TOL.I)msgs.push('✗ the current was not steady at the start: the needle settled at about '+steadyI(r).mid.toFixed(2)+' A, but averaged over the whole '+r.tr.t+' s it was only '+r.tr.I.toFixed(2)+' A, because the stopwatch was already running while you set the current. Q = I × t with the steady reading counts too much charge for this weighing. Set the current quickly at the start (use + + or drag the slider), or plate longer: later weighings, where the set-up time matters less, may still pass');
   tr.classList.toggle('flag',msgs.length>0);
   if(msgs.length)fb.push((i===0?'Row 0 (m₀)':'Row '+i)+': '+msgs.join('; ')+'.')});
  if(rowOK(S.rows[0],0).length||S.rows[0].tr.wet)fb.push('Every Δm uses m₀, so fix row 0 first.');
@@ -803,7 +813,7 @@ document.getElementById('check').onclick=function(){
  showFb(fb)};
 function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
 function goodRows(){if(!S.rows.length||rowOK(S.rows[0],0).length||S.rows[0].tr.wet)return [];
- return S.rows.slice(1).filter(function(r,j){return calc(r)&&!rowOK(r,j+1).length&&!r.tr.wet&&!r.tr.hi&&r.tr.Ivar<=0.03}).map(calc).sort(function(a,b){return a.t-b.t})}
+ return S.rows.slice(1).filter(function(r,j){return calc(r)&&!rowOK(r,j+1).length&&!r.tr.wet&&!r.tr.hi&&r.tr.Ivar<=0.03&&Math.abs(startGap(r))<=TOL.I}).map(calc).sort(function(a,b){return a.t-b.t})}
 function spanOK(rows){return rows.length>0&&rows[0].t<=600&&rows[rows.length-1].t>=1200}
 function ready(){var g=goodRows();return g.length>=5&&spanOK(g)}
 function needMsg(g){if(g.length<5)return 'row 0 and at least 5 correct plating weighings ('+g.length+' so far)';
