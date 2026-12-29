@@ -21,7 +21,7 @@ permissions:
 jobs:
   lines:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,9 +48,9 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           case "${{ inputs.mode }}" in
-            test)  python3 tools/myvoice_lines.py ${{ inputs.spec }} --test "${{ inputs.refs }}" ;;
-            force) python3 tools/myvoice_lines.py ${{ inputs.spec }} --force ;;
-            *)     python3 tools/myvoice_lines.py ${{ inputs.spec }} ;;
+            test)  python3 tools/myvoice_lines.py "${{ inputs.spec }}" --test "${{ inputs.refs }}" ;;
+            force) python3 tools/myvoice_lines.py "${{ inputs.spec }}" --force ;;
+            *)     python3 tools/myvoice_lines.py "${{ inputs.spec }}" ;;
           esac
       - name: Samples for the owner (test mode — side branch "voice-test" only, main untouched)
         if: inputs.mode == 'test'
@@ -69,5 +69,5 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add longvid/voice
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -q -m "longvid: own-voice lines for ${{ inputs.spec }} [skip ci]"
+          git commit -q -m "longvid: own-voice lines (${{ inputs.mode }}) [skip ci]"
           for i in 1 2 3 4; do git pull -q --no-rebase origin main && git push -q && break; sleep 5; done

@@ -1,7 +1,8 @@
 """Owner's own voice (AI4Bharat IndicF5) for the {"me": …} lines of a long-video spec. GitHub only.
 
     python3 tools/myvoice_lines.py <spec id>                  → out/<spec>/<clip key>.wav for every "me" line with no clip yet
-    python3 tools/myvoice_lines.py <spec id> --force          → also re-make the "me" lines that already have a clip
+    python3 tools/myvoice_lines.py <spec id> --force          → also re-make the closing ("outro") own-voice lines
+    (<spec id> may be several ids separated by spaces or commas, or "all")
     python3 tools/myvoice_lines.py <spec id> --test ref2,ref4 → out/test/<spec>/<ref>-<n>.wav samples of the closing
                                                                lines (nothing in the repo changes)
 
@@ -95,36 +96,40 @@ def synth(model, text, ref, ref_text):
 
 def main():
     a = sys.argv[1:]
-    sid = a[0]
-    spec = json.loads((ROOT / "longvid" / "specs" / f"{sid}.json").read_text(encoding="utf-8"))
     cfg = json.loads((ROOT / "longvid" / "myvoice" / "test.json").read_text(encoding="utf-8"))
-    me = [(sc, k, t) for sc, _, v, t, k in C.items(spec) if v == "me"]
+    sids = [p.stem for p in sorted((ROOT / "longvid" / "specs").glob("*.json"))] if a[0] == "all" else a[0].replace(",", " ").split()
     from transformers import AutoModel
-    if "--test" in a:
-        refs = a[a.index("--test") + 1].split(",")
-        lines = [t for sc, k, t in me if sc == "outro"] + ["मेहनत करते रहिए, ऑल द बेस्ट!"]
-        lines = list(dict.fromkeys(lines))
-        model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, low_cpu_mem_usage=False)
-        out = ROOT / "out" / "test" / sid
+    model = None
+    for sid in sids:
+        spec = json.loads((ROOT / "longvid" / "specs" / f"{sid}.json").read_text(encoding="utf-8"))
+        if spec.get("channel") == "tech":
+            continue
+        me = [(sc, k, t) for sc, _, v, t, k in C.items(spec) if v == "me"]
+        if "--test" in a:
+            refs = a[a.index("--test") + 1].split(",")
+            lines = list(dict.fromkeys([t for sc, k, t in me if sc == "outro"] + ["मेहनत करते रहिए, ऑल द बेस्ट!"]))
+            model = model or AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, low_cpu_mem_usage=False)
+            out = ROOT / "out" / "test" / sid
+            out.mkdir(parents=True, exist_ok=True)
+            for ref in refs:
+                for n, t in enumerate(lines, 1):
+                    w = synth(model, t, ref, cfg["refs"][ref])
+                    sf.write(out / f"{ref}-{n}.wav", w, SR)
+                    print("[test]", sid, ref, n, round(len(w) / SR, 1), "s", flush=True)
+            continue
+        have = {f.stem for f in (ROOT / "longvid" / "voice" / sid).glob("*.*")}
+        # --force re-makes the closing lines only (owner, 29 Dec 2026: the greeting already sounds right)
+        todo = list(dict.fromkeys((k, t) for sc, k, t in me if k not in have or ("--force" in a and sc == "outro")))
+        print(f"[myvoice] {sid}: {len(todo)} line(s)", flush=True)
+        if not todo:
+            continue
+        model = model or AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, low_cpu_mem_usage=False)
+        out = ROOT / "out" / sid
         out.mkdir(parents=True, exist_ok=True)
-        for ref in refs:
-            for n, t in enumerate(lines, 1):
-                w = synth(model, t, ref, cfg["refs"][ref])
-                sf.write(out / f"{ref}-{n}.wav", w, SR)
-                print("[test]", ref, n, round(len(w) / SR, 1), "s ·", t, flush=True)
-        return
-    have = {f.stem for f in (ROOT / "longvid" / "voice" / sid).glob("*.*")}
-    todo = list(dict.fromkeys((k, t) for _, k, t in me if "--force" in a or k not in have))
-    print(f"[myvoice] {sid}: {len(todo)} line(s)", flush=True)
-    if not todo:
-        return
-    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, low_cpu_mem_usage=False)
-    out = ROOT / "out" / sid
-    out.mkdir(parents=True, exist_ok=True)
-    for k, text in todo:
-        w = synth(model, text, REF, cfg["refs"][REF])
-        sf.write(out / f"{k}.wav", w, SR)
-        print("[ok]", k, round(len(w) / SR, 1), "s", flush=True)
+        for k, text in todo:
+            w = synth(model, text, REF, cfg["refs"][REF])
+            sf.write(out / f"{k}.wav", w, SR)
+            print("[ok]", sid, k, round(len(w) / SR, 1), "s", flush=True)
 
 
 if __name__ == "__main__":
