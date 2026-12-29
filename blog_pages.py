@@ -278,6 +278,63 @@ def notes_boxes(items):
     return n
 
 
+HS, HE = "<!-- BLOG-STRIP:START -->", "<!-- BLOG-STRIP:END -->"
+SUBJ_BG = {"Maths": "#2f5aa8,#13284f", "Mathematics": "#2f5aa8,#13284f", "Physics": "#3b7f9e,#123548",
+           "Chemistry": "#2f8a6e,#0f3a2e", "Biology": "#5f8f3a,#24391a", "Science": "#2f8a6e,#0f3a2e"}
+
+
+def update_home(items):
+    """Home page: a 'From the Exam Notebook' strip with the 3 newest articles, and a Blog chip in the top menu."""
+    f = ROOT / "index.html"
+    h = f.read_text(encoding="utf-8")
+    newest = sorted(items, key=lambda x: x[1]["date"], reverse=True)[:3]
+    cards = ""
+    for g, d in newest:
+        labels = d.get("labels", [])
+        cls = "Class 10" if "CBSE Class 10" in labels else "Class 12" if "CBSE Class 12" in labels else ""
+        subj = labels[1] if len(labels) > 1 else ""
+        bg = SUBJ_BG.get(subj, "#1a3a6b,#0f2347")
+        t = thumb(g, d)
+        cards += (f'<a class="blg-card" href="blog/{slug(g)}.html" style="background:linear-gradient(145deg,{bg})">'
+                  + (f'<img class="blg-th" src="blog/{t}" alt="" width="360" height="203" loading="lazy">' if t else "")
+                  + f'<span class="blg-bd"><span class="blg-tag">{E(subj)} · {E(cls)}</span><span class="blg-t">{E(d["title"])}</span>'
+                  f'<span class="blg-go">READ THE WORKED EXAMPLE →</span></span></a>')
+    block = (HS + """
+<style>
+.blg{max-width:1100px;margin:30px auto 10px;padding:0 20px;}
+.blg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.blg-head h2{font-family:'Crimson Pro',serif;color:var(--gold,#c9a227);font-size:clamp(1.45rem,2.8vw,1.85rem);margin:0;}
+.blg-head p{color:var(--muted,#666);font-size:.86rem;margin:2px 0 0;}
+.blg-all{display:inline-block;padding:9px 18px;border-radius:99px;background:linear-gradient(135deg,#1a3a6b,#0f2347);color:#ffe4a0;font-weight:800;font-size:.78rem;letter-spacing:.04em;text-decoration:none;transition:transform .2s,background .2s;}
+.blg-all:hover{transform:translateY(-3px);background:#c9a227;color:#0f2347;}
+.blg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.blg-card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 0 rgba(10,28,54,.16),0 15px 26px rgba(10,28,54,.2);transition:transform .2s;}
+.blg-card:hover{transform:translateY(-4px);}
+.blg-th{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:3px solid #c9a227;}
+.blg-bd{display:flex;flex-direction:column;padding:14px 16px;flex:1;}
+.blg-tag{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffe4a0;}
+.blg-t{font-family:'Crimson Pro',serif;font-size:1.15rem;font-weight:700;line-height:1.22;margin:6px 0 10px;}
+.blg-go{margin-top:auto;font-size:.75rem;font-weight:800;color:#ffe4a0;letter-spacing:.05em;}
+@media(max-width:860px){.blg-grid{grid-template-columns:1fr;}.blg-card{flex-direction:row;}.blg-th{width:38%;height:auto;align-self:stretch;aspect-ratio:auto;border-bottom:0;border-right:3px solid #c9a227;}}
+</style>
+<section class="blg" aria-label="Latest blog articles">
+<div class="blg-head"><div><h2>✍️ From the Exam Notebook</h2><p>Worked examples and the small mistakes that cost board marks — chapter by chapter, new every Tuesday &amp; Friday.</p></div>
+<a class="blg-all" href="blog/">ALL ARTICLES →</a></div>
+<div class="blg-grid">""" + cards + """</div>
+</section>
+""" + HE)
+    if HS in h:
+        h = h[:h.index(HS)] + block + h[h.index(HE) + len(HE):]
+    else:                                    # first run: right after the Learning Zones section
+        i = h.index('<div class="zone-launch-grid"')
+        j = h.index("</section>", i) + len("</section>")
+        h = h[:j] + "\n\n" + block + h[j:]
+    chip = '<a class="nav-chip" href="blog/">✍️ Blog</a>'
+    if chip not in h:
+        h = h.replace('<a class="nav-chip" href="notes/">📒 Chapter Notes</a>', '<a class="nav-chip" href="notes/">📒 Chapter Notes</a>' + chip, 1)
+    f.write_text(h, encoding="utf-8")
+
+
 def main():
     every = "--all" in sys.argv
     robots = "index, follow, max-image-preview:large" if (OUT / "LIVE").exists() else "noindex, follow"
@@ -297,6 +354,8 @@ def main():
         (OUT / f"{slug(f)}.html").write_text(article(f, d, others, robots, ups), encoding="utf-8")
         keep.add(f"{slug(f)}.html")
     (OUT / "index.html").write_text(index(items, robots), encoding="utf-8")
+    if robots.startswith("index") and items:
+        update_home(items)
     for old in OUT.glob("*.html"):
         if old.name not in keep:
             old.unlink()
