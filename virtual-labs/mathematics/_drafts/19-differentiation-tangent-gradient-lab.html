@@ -454,12 +454,16 @@ el('rect',{x:0,y:0,width:416,height:534,fill:'#fbfaf3'},paper);
  for(i=0;i<=160;i++){var y=Y(YMIN+i*0.05).toFixed(2);t=i%10===0?3:(i%5===0?2:1);s='M'+X(XMIN)+' '+y+'H'+X(XMAX);if(t===3)p3+=s;else if(t===2)p2+=s;else p1+=s}
  el('path',{d:p1,stroke:'#cfe6d6','stroke-width':.5,fill:'none'},paper);el('path',{d:p2,stroke:'#a8d3b6','stroke-width':.8,fill:'none'},paper);el('path',{d:p3,stroke:'#6fb58a','stroke-width':1.2,fill:'none'},paper)})();
 el('path',{d:'M'+X(XMIN)+' '+Y(0)+'H'+X(XMAX)+'M'+X(0)+' '+Y(YMIN)+'V'+Y(YMAX),stroke:'#2b2b2b','stroke-width':1.6},paper);
+/* boxes of every fixed text on the sheet (axis numbers, O, x, y): point labels are placed so they never touch these */
+var FIXED=[],FIXT=[],fixMeasured=false;function fixBox(x,y,txt,anchor){var w=txt.length*12+4,l=anchor==='end'?x-w:(anchor==='middle'?x-w/2:x);FIXED.push({l:l,t:y-15,r:l+w,b:y+6})}
+function measureFixed(){if(fixMeasured)return;try{var m=FIXT.map(function(t){var b=t.getBBox();return {l:b.x-2,t:b.y-2,r:b.x+b.width+2,b:b.y+b.height+2,w:b.width}});
+ if(m.length&&m.every(function(b){return b.w>0})){FIXED=m;fixMeasured=true}}catch(e){}}
 (function labels(){var g=el('g',{'font-family':'Inter,sans-serif','font-size':17,'font-weight':700,fill:'#2b2b2b'},paper);
- for(var x=XMIN;x<=XMAX;x++){if(x===0)continue;var t=el('text',{x:X(x),y:Y(0)+19,'text-anchor':'middle'},g);t.textContent=String(x).replace('-','−')}
- for(var y=YMIN;y<=YMAX;y++){if(y===0)continue;t=el('text',{x:X(0)-6,y:Y(y)+6,'text-anchor':'end'},g);t.textContent=String(y).replace('-','−')}
- t=el('text',{x:X(0)-6,y:Y(0)+19,'text-anchor':'end'},g);t.textContent='O';
- t=el('text',{x:X(XMAX)-4,y:Y(0)-6,'text-anchor':'end','font-style':'italic'},g);t.textContent='x';
- t=el('text',{x:X(0)+8,y:Y(YMAX)+18,'font-style':'italic'},g);t.textContent='y';
+ for(var x=XMIN;x<=XMAX;x++){if(x===0)continue;var t=el('text',{x:X(x),y:Y(0)+19,'text-anchor':'middle'},g);t.textContent=String(x).replace('-','−');fixBox(X(x),Y(0)+19,t.textContent,'middle');FIXT.push(t)}
+ for(var y=YMIN;y<=YMAX;y++){if(y===0)continue;t=el('text',{x:X(0)-6,y:Y(y)+6,'text-anchor':'end'},g);t.textContent=String(y).replace('-','−');fixBox(X(0)-6,Y(y)+6,t.textContent,'end');FIXT.push(t)}
+ t=el('text',{x:X(0)-6,y:Y(0)+19,'text-anchor':'end'},g);t.textContent='O';fixBox(X(0)-6,Y(0)+19,'O','end');FIXT.push(t);
+ t=el('text',{x:X(XMAX)-4,y:Y(0)-6,'text-anchor':'end','font-style':'italic'},g);t.textContent='x';fixBox(X(XMAX)-4,Y(0)-6,'x','end');FIXT.push(t);
+ t=el('text',{x:X(0)+8,y:Y(YMAX)+18,'font-style':'italic'},g);t.textContent='y';fixBox(X(0)+8,Y(YMAX)+18,'y','start');FIXT.push(t);
  t=el('text',{x:208,y:528,'text-anchor':'middle','font-size':16,'font-weight':600,fill:'#555'},g);t.textContent='Scale: 2 cm = 1 unit on both axes';})();
 var gClip=el('g',{'clip-path':'url(#pclip)'},paper);
 var curveP=el('path',{fill:'none',stroke:'#3a3a3a','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'},gClip);
@@ -468,8 +472,21 @@ function curvePath(x1,x2,step,TX,TY){var d='';for(var x=x1;x<=x2+1e-9;x+=step){d
 function drawCurve(){curveP.setAttribute('d',curvePath(XMIN,XMAX,0.02,X,Y))}
 drawCurve();
 function lineAcross(m,x0,y0,TX,TY,xa,xb){return 'M'+TX(xa).toFixed(2)+' '+TY(y0+m*(xa-x0)).toFixed(2)+'L'+TX(xb).toFixed(2)+' '+TY(y0+m*(xb-x0)).toFixed(2)}
+/* label placement: TAKEN holds the boxes already used in this render (point marks, the ruler knob, labels placed so far).
+   A label goes at its preferred offset if that box is clear of the fixed axis texts, of TAKEN and of the sheet edge;
+   otherwise at the first clear spot round the point; if none is clear, at the spot with the least overlap. */
+var TAKEN=[];
+function ovl(a,b){var w=Math.min(a.r,b.r)-Math.max(a.l,b.l)+2,h=Math.min(a.b,b.b)-Math.max(a.t,b.t)+2;return w>0&&h>0?w*h:0}
+function placeLab(x,y,txt,pref){measureFixed();var w=txt.length*14+4,c=[pref,[9,-8],[9,24],[-w-9,-8],[-w-9,24],[-w/2,-12],[-w/2,28],[14,8],[-w-14,8],[16,-18],[-w-16,-18],[16,34],[-w-16,34]],best=null;
+ for(var i=0;i<c.length;i++){var bx={l:x+c[i][0],t:y+c[i][1]-14,r:x+c[i][0]+w,b:y+c[i][1]+3},cost=0;
+  if(bx.l<2||bx.r>414||bx.t<2||bx.b>506)cost+=1e6;
+  FIXED.concat(TAKEN).forEach(function(o){cost+=ovl(bx,o)});
+  if(cost===0){best={x:bx.l,y:y+c[i][1],box:bx,cost:0};break}
+  if(!best||cost<best.cost)best={x:bx.l,y:y+c[i][1],box:bx,cost:cost}}
+ TAKEN.push(best.box);return best}
+function markBox(x,y,r){TAKEN.push({l:x-r,t:y-r,r:x+r,b:y+r})}
 function pencilCross(g,x,y,col,lab,dx,dy){el('circle',{cx:x,cy:y,r:5,fill:'none',stroke:col,'stroke-width':2},g);
- if(lab){var t=el('text',{x:x+(dx||9),y:y+(dy||-8),'font-family':'Inter,sans-serif','font-size':18,'font-weight':800,fill:col},g);t.textContent=lab}}
+ if(lab){var p=placeLab(x,y,lab,[dx==null?9:dx,dy==null?-8:dy]);var t=el('text',{x:p.x.toFixed(1),y:p.y.toFixed(1),'font-family':'Inter,sans-serif','font-size':18,'font-weight':800,fill:col,class:'ptlab'},g);t.textContent=lab}}
 // draggable handles
 function handle(name,label){var g=el('g',{class:'hit',tabindex:0,role:'slider','aria-label':label},gHits);
  el('circle',{r:28,fill:'#000','fill-opacity':0.001},g);el('circle',{class:'ring',r:14,fill:'none',stroke:'#c9a227','stroke-width':2,'stroke-dasharray':'4 3',opacity:.85},g);return g}
@@ -479,6 +496,9 @@ var hQ=handle('Q','Point Q on the curve: use left and right arrow keys'),hK=hand
 function render(){
  var x0=C.x0,y0=f(x0);gChord.innerHTML='';gOld.innerHTML='';gRuler.innerHTML='';gPts.innerHTML='';gInv.innerHTML='';
  document.getElementById('sheetTag').textContent='Sheet G-'+S.sheet;
+ TAKEN=[];markBox(X(x0),Y(y0),6);if(S.mode==="ch")markBox(X(x0+S.h),Y(f(x0+S.h)),6);if(S.l2.inv)markBox(X(S.l2.px),Y(f(S.l2.px)),6);
+ if(S.mode==='tan'){var kp0=knobAt(X(x0),Y(y0),S.ang,S.kside);markBox(kp0.x,kp0.y,11);[-1,1].forEach(function(s){markBox(X(x0+s),Y(y0+rulerM()*s),9)})}
+ pencilCross(gPts,X(x0),Y(y0),'#b3261e','P',-26,22);
  // recorded chords, faint
  if(S.mode==='ch')S.rows.forEach(function(r){var m=(f(x0+r.h)-y0)/r.h;el('path',{d:lineAcross(m,x0,y0,X,Y,XMIN,XMAX),stroke:'#2f6fb8','stroke-width':1,opacity:.28},gOld)});
  var showQ=S.mode==='ch';
@@ -496,13 +516,14 @@ function render(){
   el('path',{d:tk,stroke:'#2a5d8f','stroke-width':.7},g);
   el('line',{x1:-9*U,y1:0,x2:9*U,y2:0,stroke:'#1d4f86','stroke-width':1.4},g);
   [-1,1].forEach(function(s){var xa=x0+s,ya=y0+mr*s;el('path',{d:'M'+X(xa)+' '+(Y(ya)-9)+'v18',stroke:'#1d4f86','stroke-width':2},gRuler);
-   var t=el('text',{x:X(xa)+(s<0?-20:6),y:Y(ya)+(mr*s>0?22:-10),'font-family':'Inter,sans-serif','font-size':17,'font-weight':800,fill:'#1d4f86'},gRuler);t.textContent=s<0?'A':'B'});
+   if(Y(ya)<Y(YMAX)||Y(ya)>Y(YMIN))return; // mark is off the sheet: no label
+   var lp=placeLab(X(xa),Y(ya),s<0?'A':'B',[s<0?-20:6,mr*s>0?22:-10]);
+   var t=el('text',{x:lp.x.toFixed(1),y:lp.y.toFixed(1),'font-family':'Inter,sans-serif','font-size':17,'font-weight':800,fill:'#1d4f86',class:'ptlab'},gPts);t.textContent=s<0?'A':'B'});
   el('circle',{cx:X(x0),cy:Y(y0),r:4,fill:'#c9a227',stroke:'#5c4600'},gRuler);
   var kp=knobAt(X(x0),Y(y0),S.ang,S.kside),kx=kp.x,ky=kp.y;
   hK.setAttribute('transform','translate('+kx.toFixed(1)+','+ky.toFixed(1)+')');
   el('circle',{cx:kx,cy:ky,r:9,fill:'#e8cc6a',stroke:'#5c4600','stroke-width':1.5},gPts)}
  hK.style.display=showR?'':'none';
- pencilCross(gPts,X(x0),Y(y0),'#b3261e','P',-26,22);
  // investigate: P* with the tangent from the same curve
  var inv=S.l2.inv;hI.style.display=inv?'':'none';
  if(inv){var xs=S.l2.px,ys=f(xs),ms=fp(xs);el('path',{d:lineAcross(ms,xs,ys,X,Y,xs-2.2,xs+2.2),stroke:'#e07b00','stroke-width':2,'stroke-dasharray':'8 5'},gInv);
