@@ -122,6 +122,9 @@ def due(only=None):
         spec = jload(HERE / "specs" / f"{sid}.json", {})
         if not spec.get("approved"):
             continue
+        if not (HERE / "voice" / sid / "ending-v2.txt").exists():
+            skipped.append(f"{sid}: waiting for the new own-voice ending (owner, 29 Dec 2026)")
+            continue
         if slot_utc(s) < now + timedelta(minutes=30):
             skipped.append(f"{sid}: slot {s['date']} {s['time']} has passed — give it a new slot")
             continue

@@ -130,6 +130,10 @@ def main():
             w = synth(model, text, REF, cfg["refs"][REF])
             sf.write(out / f"{k}.wav", w, SR)
             print("[ok]", sid, k, round(len(w) / SR, 1), "s", flush=True)
+        if any(sc == "outro" for sc, _, _ in me):           # closing line made phrase by phrase (owner, 29 Dec 2026)
+            mark = ROOT / "longvid" / "voice" / sid / "ending-v2.txt"
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.write_text("closing own-voice line made phrase by phrase, recording set 2\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

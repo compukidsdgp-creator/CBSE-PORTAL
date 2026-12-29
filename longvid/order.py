@@ -88,7 +88,7 @@ def apply(dry=False):
     lock_until = (now + timedelta(days=LOCK_DAYS)).date().isoformat()
     today = now.date().isoformat()
     ok = {r["spec"] for r in candidates(P) if r["approved"]}
-    near = lambda s: s["date"] <= lock_until and s.get("spec") in ok            # approved and about to upload: keep
+    near = lambda s: today < s["date"] <= lock_until and s.get("spec") in ok    # approved and about to upload: keep
     locked = {s["spec"] for s in P["slots"] if s.get("spec") and (s.get("youtube_id") or near(s))}
     free = [s for s in P["slots"] if not s.get("youtube_id") and s["date"] > today and not near(s)]
     queue = [r for r in candidates(P) if r["spec"] not in locked]
