@@ -18,6 +18,7 @@ on:
         default: "ref2,ref4"
 permissions:
   contents: write
+  actions: write
 jobs:
   lines:
     runs-on: ubuntu-latest
@@ -71,3 +72,6 @@ jobs:
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "longvid: own-voice lines (${{ inputs.mode }}) [skip ci]"
           for i in 1 2 3 4; do git pull -q --no-rebase origin main && git push -q && break; sleep 5; done
+          gh workflow run longvid-preview.yml || true     # new own-voice audio → fresh review copies in Drive
+        env:
+          GH_TOKEN: ${{ github.token }}
