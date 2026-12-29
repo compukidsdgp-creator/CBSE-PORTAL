@@ -181,6 +181,26 @@ def render(d):
     return h
 
 
+def short(d, url):
+    """Blogger's shorter version (owner, 29 Dec 2026): the intro, the key-idea section, the worked example, a list of
+    what else the full article covers, and a link to the full article on cbsemock.org.in/blog/."""
+    parts = re.split(r"(?=<h2[ >])", d["html"])
+    intro, secs = parts[0], parts[1:]
+    head = lambda x: re.sub(r"<[^>]+>", "", re.match(r"<h2[^>]*>(.*?)</h2>", x, re.S).group(1)).strip()
+    worked = next((x for x in secs if re.search(r"worked example", head(x), re.I)), secs[1] if len(secs) > 1 else None)
+    formula = lambda x: re.search(r"<p><b>[^<]*(?:<su[bp]>[^<]*</su[bp]>[^<]*)*[=→][^<]*(?:<su[bp]>[^<]*</su[bp]>[^<]*)*</b></p>", x)
+    others = [x for x in secs if x is not worked]
+    key = (next((x for x in others if re.search(r"formula|\brule\b|method|in one line", head(x), re.I)), None)
+           or next((x for x in others if formula(x)), None) or (others[0] if others else None))
+    keep = [x for x in secs if x is key or x is worked]
+    rest = [head(x) for x in secs if x not in keep and not re.search(r"practi[sc]e|revise", head(x), re.I)]
+    more = ("<p><b>Also in the full article:</b></p><ul>" + "".join(f"<li>{h}</li>" for h in rest) + "</ul>") if rest else ""
+    cta = (f'<p style="margin:1.6em 0 0;padding:14px 16px;border-radius:12px;background:#0f2347;text-align:center">'
+           f'<a href="{url}" style="color:#e8cc6a;font-weight:700;font-size:1.1em;text-decoration:none">'
+           f'Read the full article on CBSEMock →</a></p>')
+    return render(dict(d, html=intro + "".join(keep) + more + cta))
+
+
 def _attr(t):
     return str(t).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -313,6 +333,13 @@ def _blog_auth():
     return tok, b["id"]
 
 
+def blogger_html(f, d):
+    """Full article until the owner approves the site blog (blog/LIVE); then the short version that links to it."""
+    if (P.parent / "blog" / "LIVE").exists():
+        return short(d, "https://cbsemock.org.in/blog/" + re.sub(r"^\d{4}-\d\d-\d\d-", "", f.stem) + ".html")
+    return render(d) + FOOTER
+
+
 def blogger_update(name):
     f = P / "blogger" / "queue" / Path(name).name
     ledger = json.loads((P / "blogger" / "posted.json").read_text())
@@ -328,7 +355,7 @@ def blogger_update(name):
     path = urllib.parse.urlparse(ledger[f.name]["url"]).path
     post = _post(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/bypath?path=" + urllib.parse.quote(path), token=tok)
     req = urllib.request.Request(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{post['id']}",
-                                 data=json.dumps({"title": d["title"], "content": render(d) + FOOTER, "labels": d["labels"]}).encode(),
+                                 data=json.dumps({"title": d["title"], "content": blogger_html(f, d), "labels": d["labels"]}).encode(),
                                  method="PATCH")
     req.add_header("Content-Type", "application/json"); req.add_header("Authorization", "Bearer " + tok)
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -351,7 +378,7 @@ def blogger_post():
     if not tok:
         print("::notice::Blogger not set up yet (BLOGGER_REFRESH_TOKEN / BLOGGER_BLOG_URL secrets) — nothing posted"); return
     r = _post(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts",
-              {"title": d["title"], "content": render(d) + FOOTER, "labels": d["labels"]}, token=tok)
+              {"title": d["title"], "content": blogger_html(f, d), "labels": d["labels"]}, token=tok)
     ledger[f.name] = {"url": r.get("url"), "date": today().isoformat()}
     ledger_f.write_text(json.dumps(ledger, indent=1) + "\n")
     print("posted:", r.get("url"))
