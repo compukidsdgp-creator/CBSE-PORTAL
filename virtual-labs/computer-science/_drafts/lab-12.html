@@ -471,7 +471,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
   <h2>Graphs</h2>
   <p class="lead">Graph 1 appears when all 8 rows of table 1 have their UTF-8 bytes; graph 2 when table 2 has your counts.</p>
   <div class="gg">
-   <figure><canvas id="g1" width="640" height="480"></canvas><figcaption><b>Graph 1. UTF-8 bytes against code point.</b> The x-axis is doubling (2, 4, 8 … ), so equal steps mean one more bit. The step line is the UTF-8 rule; your 8 characters are the dots (✓ on the line, ✗ off it). The dashed line is UTF-32, always 4 bytes.</figcaption></figure>
+   <figure><canvas id="g1" width="640" height="480"></canvas><figcaption><b>Graph 1. UTF-8 bytes against code point.</b> The x-axis is doubling (2, 4, 8 … ), so equal steps mean one more bit. The step line is the UTF-8 rule; your 8 characters are the dots (✓ on the line, ✗ off it); dots that would overlap are lifted above or below the line, with a short stem down to their true place. The dashed line is UTF-32, always 4 bytes.</figcaption></figure>
    <figure><canvas id="g2" width="640" height="480"></canvas><figcaption><b>Graph 2. Size of mystery.txt in each encoding</b>, from your counts: UTF-8 = your file size, UTF-32 = 4 × characters. ASCII can store the file only if every character is 1 byte.</figcaption></figure>
   </div>
  </section>
@@ -479,7 +479,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
  <section class="card">
   <h2>Result</h2>
   <div class="result">
-   <div class="rbox"><small>UTF-8 bytes per character (your 8) ±</small><b id="rB">—</b></div>
+   <div class="rbox"><small>UTF-8 bytes per character (your 8)</small><b id="rB">—</b></div>
    <div class="rbox"><small>UTF-8 length rule (read from graph 1)</small><b id="rRule">—</b></div>
    <div class="rbox"><small>Your Devanagari letter</small><b id="rDev">—</b></div>
    <div class="rbox"><small>mystery.txt size (UTF-8 → UTF-32)</small><b id="rS">—</b></div>
@@ -488,7 +488,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
    <div class="rbox true" id="trueBox" hidden><small>mystery.txt opened in a text editor</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Open mystery.txt (reveal)</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">A count of characters or bytes is exact, so its least count is 1 and a careful count has no spread. The ± comes from repeating the measurement in two ways: counting lead bytes in the dump by hand and letting Python count with <code>len(msg)</code>; it is half the difference between the two. For bytes per character, the ± is half the range over your 8 different characters, because UTF-8 is a variable-length code.</p>
+  <p class="note" style="margin-top:10px">A count of characters or bytes is a whole number, so its least count is 1. The character count of mystery.txt is measured twice in two ways: counting lead bytes in the dump by hand and letting Python count with <code>len(msg)</code>. The ± is half the difference between the two counts, but never less than the least count of 1. Bytes per character has no ±: your 8 characters were chosen to be different on purpose, and UTF-8 is a variable-length code, so the spread is a real range (1 to 4 bytes), not an uncertainty. It is shown as that range with its mean.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -1015,8 +1015,12 @@ function drawG1(){var g=canvas('g1'),x=g.x;G1OK=false;x.clearRect(0,0,g.w,g.h);
  // UTF-8 step rule
  x.strokeStyle=gold;x.lineWidth=2.6;x.beginPath();[[0,7,1],[7,11,2],[11,16,3],[16,21,4]].forEach(function(s,i){if(i===0)x.moveTo(X(s[0]),Y(s[2]));else x.lineTo(X(s[0]),Y(s[2]));x.lineTo(X(s[1]),Y(s[2]))});x.stroke();
  x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='center';
- [['≤ 7F',3.5,1],['≤ 7FF',9,2],['≤ FFFF',13.5,3],['≤ 10FFFF',18.5,4]].forEach(function(s){x.fillText(s[0],X(s[1]),Y(s[2])+(s[2]===4?16:-8))});
- pts.forEach(function(p){var bx=Math.log2(p.cp+1),px=X(bx),py=Y(p.n);x.fillStyle=p.ok?grn:red;x.beginPath();x.arc(px,py,6,0,7);x.fill();x.fillStyle='#fff';x.font='700 10px Inter, sans-serif';x.fillText(p.ok?'✓':'✗',px,py+3.5)});
+ [['≤ 7F',2.5,1],['≤ 7FF',9,2],['≤ FFFF',13.5,3],['≤ 10FFFF',19,4]].forEach(function(s){x.fillText(s[0],X(s[1]),Y(s[2])+(s[2]===4?21:-8))});
+ // dots that would overlap are moved to lanes above/below the line, with a stem to their true place
+ var D=pts.filter(Boolean).map(function(p){return {p:p,px:X(Math.log2(p.cp+1)),py:Y(p.n)}}).sort(function(a,b){return a.px-b.px}),OFF=[0,-16,16,-32,32,-48,48],placed=[];
+ D.forEach(function(d){for(var k=0;k<OFF.length;k++){var oy=d.py+OFF[k];if(!placed.some(function(q){return Math.abs(q.px-d.px)<14&&Math.abs(q.y-oy)<14})){d.y=oy;break}}if(d.y===undefined)d.y=d.py;placed.push({px:d.px,y:d.y})});
+ D.forEach(function(d){if(d.y!==d.py){x.strokeStyle=txt;x.lineWidth=1.2;x.beginPath();x.moveTo(d.px,d.py);x.lineTo(d.px,d.y);x.stroke();x.fillStyle=txt;x.beginPath();x.arc(d.px,d.py,2.2,0,7);x.fill()}});
+ D.forEach(function(d){var p=d.p,px=d.px,py=d.y;x.fillStyle=p.ok?grn:red;x.beginPath();x.arc(px,py,6.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();x.fillStyle='#fff';x.font='700 10px Inter, sans-serif';x.fillText(p.ok?'✓':'✗',px,py+3.5)});
  x.textAlign='left'}
 function drawG2(){var g=canvas('g2'),x=g.x;G2OK=false;x.clearRect(0,0,g.w,g.h);var n=counts(),s=fInt('size');
  if(!n||s===null){wait(g,'Needs your file size and the four counts in table 2');return}
@@ -1036,9 +1040,9 @@ window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=
 /* ───────── result ───────── */
 function fmt(v){return (Math.round(v*10)/10).toString()}
 function bpc(){var L=S.rows.map(function(r){return normHex(r.u8).length});if(L.some(function(v){return !v}))return null;var mn=Math.min.apply(0,L),mx=Math.max.apply(0,L),m=L.reduce(function(a,b){return a+b},0)/8;return {m:m,d:(mx-mn)/2,mn:mn,mx:mx}}
-function charU(){var n=counts(),p=progChars();if(!n||p===null)return null;var a=n[0]+n[1]+n[2]+n[3];return {a:a,p:p,m:(a+p)/2,d:Math.abs(a-p)/2}}
+function charU(){var n=counts(),p=progChars();if(!n||p===null)return null;var a=n[0]+n[1]+n[2]+n[3];return {a:a,p:p,m:(a+p)/2,d:Math.max(Math.abs(a-p)/2,1)}}
 function canReveal(){return goodCount()===8&&counts()&&fInt('size')!==null&&progChars()!==null}
-function renderResult(){var B=bpc();$('rB').textContent=B?fmt(B.m)+' ± '+fmt(B.d)+' bytes (range '+B.mn+' – '+B.mx+')':'—';
+function renderResult(){var B=bpc();$('rB').textContent=B?'range '+B.mn+' – '+B.mx+' bytes (mean '+B.m.toFixed(1)+')':'—';
  $('rRule').textContent=G1OK?'1 B to U+007F · 2 B to U+07FF · 3 B to U+FFFF · 4 B to U+10FFFF':'—';
  var dk=S.sample.findIndex(isDev),dr=S.rows[dk],dst=rowState(dk);
  $('rDev').textContent=dst.ok?S.sample[dk]+' = '+uplus(cpOf(S.sample[dk]))+' = UTF-8 '+u8hex(S.sample[dk])+' · ISCII '+ISC[cpOf(S.sample[dk])]:'—';
@@ -1106,7 +1110,7 @@ function buildRecord(){var B=bpc(),U=charU(),n=counts(),s=fInt('size');
   '<h2>Observation table 2 (mystery.txt)</h2><table>'+t2+'</table>'+
   '<h2>Graphs</h2>'+(img||'<p>(Draw graph 1: UTF-8 bytes against code point, and graph 2: size of the file in ASCII, UTF-8 and UTF-32.)</p>')+
   '<h2>Programs</h2><pre>'+esc(S.code)+'</pre><pre>'+esc(S.code2)+'</pre><h2>Output</h2><pre>'+esc(S.run1&&S.run1.out?S.run1.out:'(run inspect.py and paste its output)')+'</pre><pre>'+esc(S.run2&&S.run2.out?S.run2.out:'(run decode.py and paste its output)')+'</pre>'+
-  '<h2>Result</h2><p>UTF-8 bytes per character for my 8 characters: <b>'+(B?fmt(B.m)+' ± '+fmt(B.d)+' bytes (range '+B.mn+' to '+B.mx+')':'________')+'</b>; UTF-32: 4 bytes for every character.</p><p>Devanagari letter '+esc(dch)+': '+(rowState(dk).ok?uplus(cpOf(dch))+', UTF-8 '+u8hex(dch)+', ISCII '+ISC[cpOf(dch)]:'________')+'.</p>'+
+  '<h2>Result</h2><p>UTF-8 bytes per character for my 8 characters: <b>'+(B?'range '+B.mn+' to '+B.mx+' bytes (mean '+B.m.toFixed(1)+')':'________')+'</b>; UTF-32: 4 bytes for every character.</p><p>Devanagari letter '+esc(dch)+': '+(rowState(dk).ok?uplus(cpOf(dch))+', UTF-8 '+u8hex(dch)+', ISCII '+ISC[cpOf(dch)]:'________')+'.</p>'+
   '<p>mystery.txt: '+(s!==null?s:'____')+' bytes in UTF-8, '+(n?4*(n[0]+n[1]+n[2]+n[3]):'____')+' bytes in UTF-32. <b>Characters: '+(U?fmt(U.m)+' ± '+fmt(U.d):'____')+'</b> (dump count '+(U?U.a:'__')+', program '+(U?U.p:'__')+').'+(S.revealed?' Actual text: “'+esc(MSG())+'”, '+fileTruth().chars+' characters.':'')+'</p>'+
   '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that क takes '+(PTXT.p1[S.l2.p1]||'____')+' in UTF-8 and that Unicode gives A '+(PTXT.p2[S.l2.p2]?'“'+PTXT.p2[S.l2.p2]+'”':'______')+'. '+(goodCount()===8?'My readings show that the Devanagari letter '+esc(dch)+' takes 3 bytes in UTF-8 and that my capital letter '+esc(uch)+' keeps its ASCII code '+cpOf(uch)+' in Unicode.':'My readings show that ________________________________________.')+' UTF-8 used between '+(B?B.mn:'__')+' and '+(B?B.mx:'__')+' bytes per character, while UTF-32 always used 4. '+(li&&li.n?'When I opened the same file as Latin-1 (Investigate), Python got '+li.n+' characters, one per byte, and the text was garbled; the encoding used to read a file must be the one it was saved in.':'Investigate (opening the file as Latin-1): ________________________________________.')+'</p>'+
   '<h2>Precautions</h2><ol><li>Name the encoding when opening, saving, encoding or decoding text.</li><li>Copy hex bytes in pairs and check digits such as B and 8.</li><li>Write code points in decimal in the decimal column.</li><li>Count characters by their lead bytes, not continuation bytes.</li><li>Use "utf-32-be" to measure UTF-32 without the BOM.</li></ol>'+
