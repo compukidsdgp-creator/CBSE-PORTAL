@@ -111,20 +111,25 @@ table.obs.wide{min-width:760px}
 .obs input,.obs select{font:inherit;font-size:16px;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
 .obs input{width:84px;font-family:'JetBrains Mono',monospace}
 .obs select{max-width:100%;min-width:180px}
-table.idt{table-layout:fixed}
-table.idt col.cs{width:72px}table.idt col.cn{width:72px}table.idt col.cp{width:210px}table.idt col.ct{width:206px}
-.idt select{padding-left:6px;padding-right:4px}
-.idt select{width:calc(100% - 22px);min-width:0;max-width:calc(100% - 22px);text-overflow:ellipsis;vertical-align:middle}
-.idt .idmk{display:inline-block;width:20px;text-align:center;vertical-align:middle;margin-left:2px}
-.idt td{vertical-align:middle}
-@media(max-width:700px){
+/* Table 1: every select sizes itself to its longest option, so a chosen answer is never cut off */
+table.idt{table-layout:auto}
+.idt td{vertical-align:middle;padding-left:4px;padding-right:4px}
+.idt td.f,.idt td[id^="seen-"]{width:1%}
+.idt td.sc{white-space:nowrap}
+.idt select{width:auto;min-width:0;max-width:none;padding-left:6px;padding-right:4px;vertical-align:middle}
+.idt .idmk{display:inline-block;width:18px;text-align:center;vertical-align:middle;margin-left:2px}
+@media(max-width:1199px){
  table.idt,table.idt tbody,table.idt tr,table.idt td{display:block;width:100%}
+ .idt td.f,.idt td[id^="seen-"]{width:100%}
  table.idt colgroup,table.idt thead{display:none}
  table.idt tr{border-bottom:2px solid var(--border);padding:6px 4px 10px}
- table.idt td{border:0;padding:5px 6px;text-align:left}
+ table.idt td{border:0;padding:5px 2px;text-align:left;position:relative}
  table.idt td.f{font-size:1rem;padding-top:8px}
- table.idt td[data-l]::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:3px}
+ table.idt td[data-l]::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:3px;padding-right:26px}
+ .idt select{width:100%;max-width:440px}
+ .idt .idmk{position:absolute;right:4px;top:3px;margin:0;width:22px}
 }
+@media(min-width:701px) and (max-width:1199px){table.idt tr{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}table.idt td.f{grid-column:1/-1}}
 .obs input.bad,.obs select.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
 .obs input.good,.obs select.good{border-color:var(--green)}
 .obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:42px;min-height:42px}
@@ -377,7 +382,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <h2>Observation table <span class="pill" id="nObs">0 / 8</span></h2>
   <h3>Table 1 · Identifying the tissue on each slide</h3>
   <p class="lead">Fill this in from what you see at 40×, not from memory. A slide counts only after you have seen it in focus at 40×.</p>
-  <div class="tbl idwrap"><table class="obs idt" id="idTbl"><colgroup><col class="cs"><col class="cn"><col class="cw"><col class="cp"><col class="cw"><col class="ct"></colgroup><thead><tr><th>Slide</th><th>Seen in focus<br>at 40×</th><th>Cell walls</th><th>Intercellular<br>spaces</th><th>Cell contents</th><th>Tissue</th></tr></thead><tbody id="idBody"></tbody></table></div>
+  <div class="tbl idwrap"><table class="obs idt" id="idTbl"><thead><tr><th>Slide</th><th>Seen in focus<br>at 40×</th><th>Cell walls</th><th>Intercellular<br>spaces</th><th>Cell contents</th><th>Tissue</th></tr></thead><tbody id="idBody"></tbody></table></div>
   <h3>Table 2 · Width of cells (eyepiece graticule) <span class="enr">Enrichment</span></h3>
   <p class="enrnote">The main work of this lab is Table 1 (all four slides, including the meristem slide) and your labelled diagrams. Measuring cells goes beyond Chapter 3; it is here as enrichment, and it is needed for the graph, the ± result and the “Explain” questions.</p>
   <p class="lead">Value of one eyepiece division: <b class="mono">2.5 µm</b> with the 40× objective (<b class="mono">10 µm</b> with the 10× objective). Width = (right reading − left reading) × value of one division. Measure at least 4 cells on each of two different slides, at 40×.</p>
@@ -428,7 +433,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <h3>Theory</h3>
     <p>From Chapter 3, “Tissues in Action”. A <b>tissue</b> is a group of cells that are similar in structure and work together to perform a particular function. Plant tissues are <b>meristematic</b> (dividing) or <b>permanent</b> (cells that have stopped dividing and taken up a fixed shape, size and function — this is called <b>differentiation</b>).</p>
     <ul>
-     <li><b>Meristematic tissue</b> — at the growing tips of roots and stems (apical), in the cambium (lateral) and at the base of internodes, just above the nodes (intercalary, as in grasses). Cells are small and very active, with dense cytoplasm, thin walls and prominent nuclei. They have no large vacuoles (vacuoles are absent or very small) and are packed with no intercellular spaces.</li>
+     <li><b>Meristematic tissue</b> — at the growing tips of roots and stems (apical), in the cambium (lateral) and at the nodes of the stem (intercalary, as in grasses). Cells are small and very active, with dense cytoplasm, thin walls and prominent nuclei. They have no large vacuoles (vacuoles are absent or very small) and are packed with no intercellular spaces.</li>
      <li><b>Parenchyma</b> — living cells with thin cell walls, loosely arranged, so there are large <b>intercellular spaces</b>. Each cell has a large central vacuole. It stores food and water and fills up (packs) the soft parts of the plant; in leaves some of its cells contain chloroplasts and make food, and in water plants large air spaces between its cells help the plant float.</li>
      <li><b>Collenchyma</b> — living cells whose walls are irregularly thickened at the <b>corners</b>, with very little intercellular space. It gives flexibility and mechanical support, e.g. in leaf stalks, just below the epidermis.</li>
      <li><b>Sclerenchyma</b> — the cells are usually <b>dead</b> when mature. Their walls are thickened with <b>lignin</b>, often so much that there is almost no space inside; there are no intercellular spaces. It makes parts hard and stiff, e.g. the husk of a coconut, stems, the veins of leaves and seed coats. The fibres on this lab’s slide are mature and dead, so their lumens are empty.</li>
@@ -669,7 +674,8 @@ function renderZoom(){var W=zoom.width,H=zoom.height,pxd=9*KF,s=pxd/CAL[S.obj],r
 
 /* microscope side view */
 var scope=$('scope');
-function drawScope(){var zoff2=clamp((S.slide?dz():S.z-150)/12,-8,8),L=[.35,.75,1][S.light],col=S.slide?TIS[SP[S.slide].t].stain:'';
+var SLIDE_TINT='#9a8aa6';
+function drawScope(){var zoff2=clamp((S.slide?dz():S.z-150)/12,-8,8),L=[.35,.75,1][S.light],col=S.slide?SLIDE_TINT:'';
  var clipD=S.clipped?'M62 150 l22 -6 M182 150 l-22 -6':'M62 150 l16 -20 M182 150 l-16 -20';
  scope.innerHTML='<defs><linearGradient id="sc1" x1="0" x2="1"><stop offset="0" stop-color="#2a3b55"/><stop offset=".45" stop-color="#e9edf2"/><stop offset="1" stop-color="#2a3b55"/></linearGradient><linearGradient id="sc2" x1="0" x2="1"><stop offset="0" stop-color="#151b24"/><stop offset=".5" stop-color="#4a5563"/><stop offset="1" stop-color="#151b24"/></linearGradient>'+
  '<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity="'+(.8*L)+'"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>'+
@@ -690,7 +696,7 @@ function drawScope(){var zoff2=clamp((S.slide?dz():S.z-150)/12,-8,8),L=[.35,.75,
 
 /* controls */
 function chipRow(box,items,cur,fn){box.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.type='button';b.className='chip'+(it[0]===cur?' on':'');b.textContent=it[1];b.onclick=function(){fn(it[0])};box.appendChild(b)})}
-function slideSVG(c){var col=TIS[SP[c].t].stain;
+function slideSVG(c){var col=SLIDE_TINT; /* one neutral tint for every slide, so the box does not give the tissue away */
  return '<svg viewBox="0 0 120 36" aria-hidden="true"><rect x="1" y="1" width="118" height="34" rx="2" fill="#cfe6f5" fill-opacity=".55" stroke="#e6f4fb"/><rect x="5" y="5" width="30" height="26" fill="#f3efe3"/><text x="20" y="25" font-family="Inter" font-size="17" font-weight="800" text-anchor="middle" fill="#222">'+c+'</text><rect x="58" y="4" width="40" height="28" fill="#eef7fd" fill-opacity=".5" stroke="#ffffff" stroke-opacity=".7"/><ellipse cx="78" cy="18" rx="13" ry="9" fill="'+col+'" fill-opacity=".55"/></svg>'}
 function buildScopeCtl(){
  var bx=$('slideBox');bx.innerHTML='';CODES.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='sbtn'+(S.slide===c?' on':'');b.setAttribute('aria-label','Slide '+c+(S.slide===c?', on the stage':''));
@@ -787,7 +793,7 @@ var WHYF={
 var KEYF=['small, tightly packed cells with dense cytoplasm and large nuclei','thin-walled, rounded cells with large intercellular spaces','walls thickened at the corners','very thick walls with empty lumens'];
 function renderId(){var b=$('idBody');b.innerHTML='';CODES.forEach(function(c){var tr=document.createElement('tr'),row=S.id[c]||(S.id[c]={});
  tr.innerHTML='<td class="f">Slide '+c+'</td><td id="seen-'+c+'" data-l="Seen in focus at 40×"></td>';
- FEATS.forEach(function(F){var td=document.createElement('td'),s=document.createElement('select');td.setAttribute('data-l',F.f);s.title='';s.setAttribute('aria-label',F.f+' — slide '+c);s.dataset.c=c;s.dataset.k=F.k;
+ FEATS.forEach(function(F){var td=document.createElement('td'),s=document.createElement('select');td.className='sc';td.setAttribute('data-l',F.f);s.title='';s.setAttribute('aria-label',F.f+' — slide '+c);s.dataset.c=c;s.dataset.k=F.k;
   s.innerHTML='<option value="">— choose —</option>'+F.o.map(function(o,i){return '<option value="'+i+'"'+(String(row[F.k])===String(i)?' selected':'')+'>'+o+'</option>'}).join('');
   var mk=document.createElement('span');mk.className='mk idmk';mk.setAttribute('aria-hidden','true');s.onchange=function(){row[F.k]=s.value;s.classList.remove('bad','good');mk.textContent='';save();drawGraph();renderResult()};td.appendChild(s);td.appendChild(mk);tr.appendChild(td)});
  b.appendChild(tr)});paintSeen()}
@@ -930,7 +936,7 @@ $('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2')
 /* ───────── viva ───────── */
 var VIVA=[
  ['What is a tissue?','A group of cells that are similar in structure and work together to perform a particular function.'],
- ['Where is meristematic tissue found in a plant?','Apical meristem at the growing tips of stems and roots (growth in length), lateral meristem or cambium (growth in girth), and intercalary meristem at the base of internodes, just above the nodes, as in grasses (it lets the stem grow in length between the nodes).'],
+ ['Where is meristematic tissue found in a plant?','Apical meristem at the growing tips of stems and roots (growth in length), lateral meristem or cambium (growth in girth), and intercalary meristem at the nodes of the stem, as in grasses (it lets the stem grow in length after the tips are cut or grazed).'],
  ['How did you recognise meristematic tissue on the slide?','The cells were small, packed together with no intercellular spaces, with thin walls, dense cytoplasm and a large, prominent nucleus. They had no large vacuoles, and in a few cells the chromosomes could be seen as the cell divided.'],
  ['Why do meristematic cells have no large vacuoles?','They are dividing actively and are filled with dense cytoplasm. Large vacuoles store food and water and give turgidity; they develop only as the cells stop dividing and take up a permanent role, as in parenchyma.'],
  ['What is differentiation?','The process by which cells made by the meristem take up a permanent shape, size and function and lose the ability to divide. It forms the permanent tissues.'],
