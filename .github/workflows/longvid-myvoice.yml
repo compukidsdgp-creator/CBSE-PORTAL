@@ -3,13 +3,19 @@ name: Long video — own-voice lines (IndicF5)
 # Owner's decision (21 Dec 2026): the greeting and closing tip of each long video are in his own cloned voice
 # (IndicF5, recording set 2). The reference recording stays encrypted in the repo and is decrypted only inside this
 # run; the finished lines are saved to longvid/voice/<spec>/ as Opus, like the Rohit clips. Needs LONGVID_VOICE_KEY.
-run-name: "Own voice — ${{ inputs.spec }}"
+run-name: "Own voice — ${{ inputs.spec }} ${{ inputs.mode }}"
 on:
   workflow_dispatch:
     inputs:
       spec:
         description: "spec id"
         default: "coord12"
+      mode:
+        description: "lines = missing lines · force = re-make every own-voice line · test = samples only (artifact)"
+        default: "lines"
+      refs:
+        description: "test mode: recording sets to try"
+        default: "ref2,ref4"
 permissions:
   contents: write
 jobs:
@@ -29,7 +35,7 @@ jobs:
         run: |
           test -n "$KEY" || { echo "secret LONGVID_VOICE_KEY is missing"; exit 1; }
           mkdir -p ref && printf '%s' "$KEY" > /tmp/k
-          openssl enc -d -aes-256-cbc -pbkdf2 -in longvid/myvoice/ref2.wav.enc -out ref/ref2.wav -pass file:/tmp/k
+          for r in ref2 ref4; do openssl enc -d -aes-256-cbc -pbkdf2 -in longvid/myvoice/$r.wav.enc -out ref/$r.wav -pass file:/tmp/k; done
           rm -f /tmp/k
       - name: Install
         run: |
@@ -40,11 +46,24 @@ jobs:
       - name: Generate
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python3 tools/myvoice_lines.py ${{ inputs.spec }}
+        run: |
+          case "${{ inputs.mode }}" in
+            test)  python3 tools/myvoice_lines.py ${{ inputs.spec }} --test "${{ inputs.refs }}" ;;
+            force) python3 tools/myvoice_lines.py ${{ inputs.spec }} --force ;;
+            *)     python3 tools/myvoice_lines.py ${{ inputs.spec }} ;;
+          esac
+      - name: Samples for the owner (test mode — nothing saved to the repo)
+        if: inputs.mode == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: myvoice-test-${{ inputs.spec }}
+          path: out/test
+          retention-days: 7
       - name: Save
+        if: inputs.mode != 'test'
         run: |
           rm -rf ref
-          for f in $(find out -name "*.wav" 2>/dev/null); do d=longvid/voice/$(basename $(dirname $f)); mkdir -p $d; ffmpeg -loglevel error -y -i $f -c:a libopus -b:a 64k $d/$(basename ${f%.wav}).opus; done
+          for f in $(find out -name "*.wav" -not -path "out/test/*" 2>/dev/null); do d=longvid/voice/$(basename $(dirname $f)); mkdir -p $d; ffmpeg -loglevel error -y -i $f -c:a libopus -b:a 64k $d/$(basename ${f%.wav}).opus; done
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add longvid/voice
