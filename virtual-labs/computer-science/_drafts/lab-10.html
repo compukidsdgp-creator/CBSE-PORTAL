@@ -36,8 +36,8 @@ code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -735,6 +735,7 @@ function sig(){return JSON.stringify([S.slots.map(function(s){return s.t?[s.t,s.
 function opens(){var r=[];S.slots.forEach(function(sl,i){if(!sl.t)return;var n=TYPES[sl.t].n;if(!srcValid(sl.a,i))r.push('G'+(i+1)+(n===2?' input 1':' input'));if(n===2&&!srcValid(sl.b,i))r.push('G'+(i+1)+' input 2')});return r}
 function ledOk(){return !!S.out&&!!S.slots[+S.out.slice(1)-1].t}
 function cone(){var used={};function walk(s){if(!s||s[0]!=='G')return;var j=+s.slice(1)-1;if(used[j]||!S.slots[j].t)return;used[j]=1;var sl=S.slots[j];if(srcValid(sl.a,j))walk(sl.a);if(TYPES[sl.t].n===2&&srcValid(sl.b,j))walk(sl.b)}if(ledOk())walk(S.out);return used}
+function allNand(){var t=S.slots.filter(function(s){return s.t});return t.length>0&&t.every(function(s){return s.t==='NAND'})}
 function nPlaced(){return S.slots.filter(function(s){return s.t}).length}
 function icCount(list){var c={},n=0;list.forEach(function(t){c[t]=(c[t]||0)+1});var parts=[];TORDER.forEach(function(t){if(c[t]){var k=Math.ceil(c[t]/TYPES[t].per);n+=k;parts.push('74LS'+TYPES[t].ic.slice(2)+' ×'+k)}});return {n:n,parts:parts}}
 function gatesText(){var list=S.slots.filter(function(s){return s.t}).map(function(s){return s.t}),ic=icCount(list);return list.length?list.length+' gate'+(list.length===1?'':'s')+' in '+ic.n+' IC'+(ic.n===1?'':'s')+' ('+ic.parts.join(', ')+')':'no gates yet'}
@@ -1120,7 +1121,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(
 
 /* ───────── timing diagram ───────── */
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
-function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w*9/16;
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w<600?Math.max(w*9/16,w*.95):w*9/16;c.style.height=h+'px';
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 var GRAPH_OK=false;
 function tableFull(){return S.rows.every(function(r){return agreed(r)!==null&&(r.h==='0'||r.h==='1')})}
@@ -1135,8 +1136,8 @@ function drawGraph(){var g=canvas('g1'),x=g.x,ys=S.rows.map(agreed),n=S.rows.fil
  x.font='12px Inter, sans-serif';x.textAlign='center';
  for(var k=0;k<=8;k++){var px=L+k*sw;x.strokeStyle=bd;x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(px,T-6);x.lineTo(px,g.h-B);x.stroke();x.setLineDash([])}
  for(k=0;k<8;k++){x.fillStyle=mut;x.fillText(bits(k).join(''),L+(k+.5)*sw,T-10)}
- for(k=0;k<8;k++)if(ys[k]!==hs[k]){x.fillStyle='rgba(192,57,43,.14)';x.fillRect(L+k*sw,T-4,sw,g.h-T-B+4);x.fillStyle=red;x.font='700 13px Inter, sans-serif';x.fillText('✗',L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
-  else if(ys[k]===1){x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';x.fillText('row '+k,L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
+ var SHORTL=0;for(k=0;k<8;k++)if(ys[k]!==hs[k]){x.fillStyle='rgba(192,57,43,.14)';x.fillRect(L+k*sw,T-4,sw,g.h-T-B+4);x.fillStyle=red;x.font='700 13px Inter, sans-serif';x.fillText('✗',L+(k+.5)*sw,g.h-6);x.font='12px Inter, sans-serif'}
+  else if(ys[k]===1){x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';var lb='row '+k;if(x.measureText(lb).width>sw-4)lb=String(k);var lw=x.measureText(lb).width,cx=Math.min(L+(k+.5)*sw,g.w-2-lw/2);x.fillText(lb,cx,g.h-6);if(lb.length<3&&!SHORTL){SHORTL=1;x.textAlign='right';x.fillText('row',L-8,g.h-6);x.textAlign='center'}x.font='12px Inter, sans-serif'}
  lanes.forEach(function(ln,i){var y0=T+i*LH,hi=y0+LH*.22,lo=y0+LH*.78;
   x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='right';x.fillText(ln[0],L-8,(hi+lo)/2+4);
   x.strokeStyle=ln[2];x.lineWidth=2.4;x.beginPath();var prev=null;
@@ -1153,7 +1154,7 @@ function uncert(){if(!S.rows.every(function(r){return (r.p1==='0'||r.p1==='1')&&
  var n1=S.rows.filter(function(r){return r.p1==='1'}).length,n2=S.rows.filter(function(r){return r.p2==='1'}).length,ag=S.rows.filter(function(r){return r.p1===r.p2}).length;
  return {m:(n1+n2)/2,d:Math.abs(n1-n2)/2,ag:ag,n1:n1,n2:n2}}
 function fmt(v){return (Math.round(v*10)/10).toString()}
-function refText(){var r=job().ref,c=icCount(r.map(function(g){return g[0]}));return r.map(function(g,i){return 'G'+(i+1)+' = '+g[0]+'('+g.slice(1).join(', ')+')'}).join(', ')+'; LED ← G'+r.length+' · '+r.length+' gates in '+c.n+' ICs'}
+function refText(){var r=job().ref,c=icCount(r.map(function(g){return g[0]}));return r.map(function(g,i){return 'G'+(i+1)+' = '+g[0]+'('+g.slice(1).join(', ')+')'}).join(', ')+'; LED ← G'+r.length+' · '+r.length+' gate'+(r.length===1?'':'s')+' in '+c.n+' IC'+(c.n===1?'':'s')}
 function nandText(){if(!ledOk())return '—';if(!(S.l2.invTried|0))return 'not tried yet';var N=nandNet(),c=invCount(),same=invSame();return N.count+' NAND gate'+(N.count===1?'':'s')+' in '+Math.ceil(N.count/4)+' × 74LS00 · '+(same?'same F in '+(c===8?'all 8':'the '+c+' of 8')+' combination'+(c===1?'':'s')+' you tried ✓':'differs in a combination you tried ✗')}
 function renderResult(){var full=tableFull(),list=onesList(),pr=progRows();
  $('rJob').textContent='F = '+job().e;
@@ -1201,7 +1202,7 @@ function val(f){return typeof f==='function'?f():f}
 function renderExplain(){var body=$('exBody');if(!body)return;var good=goodCount(),h='',n=0;
  if(good<8){body.innerHTML='<p class="locked">🔒 This opens when all 8 rows are correct (circuit matches the expression, both passes read correctly). Record your readings and press “Check my table”. You have '+good+' so far.</p>';$('exPill').textContent='0 / 4';return}
  var U=uncert(),ic=invCount(),N=nandNet();
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. '+(ic?'Your circuit ('+nPlaced()+' gates) and its NAND-only version ('+N.count+' NAND gates, different chips) '+(invSame()?'lit their LEDs the same way in all '+ic+' combination'+(ic===1?'':'s')+' you tried.':'did not agree in every combination you tried.'):'Try “Investigate” in Step 2 to compare a second, different circuit for the same F.')+' Your circuit also agrees with the hand-worked expression in 8 / 8 rows. '+(S.l2.p1==='a'?'✓ Your prediction matches your data.':'✗ Different correct circuits for the same expression always have the same truth table.')+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. '+(allNand()?'Your circuit is already built from NAND gates only, so its NAND-only version on the Investigate board '+(ic?'is the same circuit on the same 74LS00 chips: its LED agreeing with yours '+(invSame()?'in the '+ic+' combination'+(ic===1?'':'s')+' you tried':'(it did not agree in every combination you tried — check the wiring)')+' is expected and does not compare two different circuits.':'would be the same circuit on the same 74LS00 chips, so it would not compare two different circuits.')+' To test this prediction, build F again in Step 1 with other gates (for example AND, OR and NOT) and compare the two truth tables.':ic?'Your circuit ('+nPlaced()+' gate'+(nPlaced()===1?'':'s')+') and its NAND-only version ('+N.count+' NAND gate'+(N.count===1?'':'s')+', different chips) '+(invSame()?'lit their LEDs the same way in all '+ic+' combination'+(ic===1?'':'s')+' you tried.':'did not agree in every combination you tried.'):'Try “Investigate” in Step 2 to compare a second, different circuit for the same F.')+' Your circuit also agrees with the hand-worked expression in 8 / 8 rows. '+(S.l2.p1==='a'?(allNand()?'✓ Your prediction is right — different correct circuits for the same expression always have the same truth table — but this run has not yet shown it with two different circuits.':'✓ Your prediction matches your data.'):'✗ Different correct circuits for the same expression always have the same truth table.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said the LED would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your two passes agreed on '+(U?U.ag:'—')+' / 8 rows. '+(S.l2.p2==='a'?'✓ Your prediction was right.':'✗ A logic circuit like this has no memory: the same inputs always give the same output.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
