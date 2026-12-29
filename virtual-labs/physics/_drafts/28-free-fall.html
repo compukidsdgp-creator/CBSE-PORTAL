@@ -208,7 +208,7 @@ table.obs{min-width:1080px}
    <div class="eyebrow">Experiment · Electromagnet, trap-door and timer</div>
    <h1><span class="g1">Free Fall</span><span class="g2">Measure g with a Steel Ball</span></h1>
    <p>Switch off the electromagnet, let the ball drop onto the trap-door and read the millisecond timer. Repeat from six heights, plot your graphs and find g, and the hidden delay that the timer adds.</p>
-   <div class="chips"><span>Class 9 · Motion and gravitation</span><span>Class 11 · Motion in a straight line</span><span>⏱ about 25 min</span></div>
+   <div class="chips"><span>Class 9 · Gravitation</span><span>Class 11 · Motion in a straight line</span><span>⏱ about 25 min</span></div>
    <a class="go" href="#lab">Drop the ball ↓</a>
   </div>
   <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -360,7 +360,7 @@ table.obs{min-width:1080px}
     <h3>Aim</h3>
     <p>To find the acceleration due to gravity g by timing a steel ball falling freely from different heights, and to show that the height of fall is proportional to the square of the time.</p>
     <h3>Apparatus</h3>
-    <p>A tall retort stand with a vertical 2 m scale, an electromagnet with a low-voltage supply and switch, two steel balls (1.60 cm and 2.54 cm diameter), a trap-door (contact flap) on a sliding clamp, an electronic timer reading to 0.001 s, a set-square, a plumb line and a soft pad.</p>
+    <p>A tall retort stand with a vertical scale marked 0–180 cm, an electromagnet with a low-voltage supply and switch, two steel balls (1.60 cm and 2.54 cm diameter), a trap-door (contact flap) on a sliding clamp, an electronic timer reading to 0.001 s, a set-square, a plumb line and a soft pad.</p>
     <h3>Theory</h3>
     <p>A body falls freely when the only force on it is its weight. It then moves with a constant acceleration g. For a body starting from rest (u = 0), the second equation of motion s = ut + ½at² gives:</p>
     <p class="eq">h = ½ g t² &nbsp;⇒&nbsp; g = 2h / t²</p>
@@ -486,7 +486,7 @@ el('rect',{x:0,y:0,width:600,height:720,fill:'url(#room)'},bench);
 el('rect',{x:0,y:690,width:600,height:30,fill:'url(#wood)'},bench);
 el('rect',{x:120,y:676,width:320,height:16,rx:3,fill:'#2d333c',stroke:'#59626e'},bench);
 el('rect',{x:196,y:14,width:10,height:664,fill:'url(#rod)'},bench);
-// scale (2 m rule, zero at the top, reading downwards)
+// scale (0–180 cm rule, zero at the top, reading downwards)
 el('rect',{x:222,y:Y(0)-8,width:40,height:Y(180)-Y(0)+16,rx:2,fill:'url(#rule)',stroke:'#8b8574','stroke-width':1},bench);
 el('rect',{x:204,y:Y(20),width:20,height:8,fill:'#4b535e'},bench);el('rect',{x:204,y:Y(150),width:20,height:8,fill:'#4b535e'},bench);
 (function(){var p='',lab=el('g',{'font-family':'Inter','font-size':12,'font-weight':700,fill:'#2b2b2b','text-anchor':'end'},bench);
@@ -696,18 +696,18 @@ function renderTable(){
  document.getElementById('nObs').textContent=goodRows().length+' / 6';
  if(!S.rows.length){tb.innerHTML='<tr><td colspan="14" class="note" style="padding:16px">No drops recorded yet. Go to Step 2, drop the ball and press “Record this drop”.</td></tr>';drawGraphs();renderResult();return}
  tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
-  var h='<td>'+(i+1)+'</td><td class="bl">'+(r.t.ball==='L'?'large':'small')+'</td><td><input data-k="b" value="'+r.b+'" inputmode="decimal" aria-label="Row '+(i+1)+' ball-bottom reading"></td><td><input data-k="f" value="'+r.f+'" inputmode="decimal" aria-label="Row '+(i+1)+' flap-top reading"></td><td class="n"></td>';
+  var h='<td>'+(i+1)+'</td><td class="bl">'+(r.t.ball==='L'?'large':'small')+'</td><td><input data-k="b" value="'+r.b+'" inputmode="decimal" aria-label="Row '+(i+1)+' ball-bottom reading"></td><td><input data-k="f" value="'+r.f+'" inputmode="decimal" aria-label="Row '+(i+1)+' flap-top reading"></td><td class="n" data-c="h"></td>';
   for(var j=0;j<3;j++)h+=j<r.tr.length?'<td><input data-t="'+j+'" value="'+r.tt[j]+'" inputmode="decimal" aria-label="Row '+(i+1)+' time '+(j+1)+'"></td>':'<td class="na">drop '+(j+1)+'</td>';
-  h+='<td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
+  h+='<td class="n" data-c="t"></td><td class="n" data-c="dt"></td><td class="n" data-c="t2"></td><td class="n" data-c="sh"></td><td class="n" data-c="g"></td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
   tr.innerHTML=h;
   tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){if(inp.dataset.k)r[inp.dataset.k]=inp.value.trim();else r.tt[+inp.dataset.t]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraphs();renderResult();document.getElementById('nObs').textContent=goodRows().length+' / 6'}});
   tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};
   fill(tr,r);tb.appendChild(tr)});
  drawGraphs();renderResult()}
-function fill(tr,r){var c=calc(r),td=tr.querySelectorAll('td.n');
- td.forEach(function(t){t.textContent='–'});if(!c)return;
- td[0].textContent=c.h.toFixed(3);td[5].textContent=c.sh.toFixed(4);
- if(c.n){td[1].textContent=c.t.toFixed(4);td[2].textContent=c.dt.toFixed(4);td[3].textContent=c.t2.toFixed(4);td[4].textContent=c.g.toFixed(2)}}
+// each derived cell is found by its data-c name (same order as the header: h | mean t | ±Δt | t² | √h | 2h/t²)
+var CELL_DP={h:3,t:4,dt:4,t2:4,sh:4,g:2};
+function fill(tr,r){var c=calc(r);
+ tr.querySelectorAll('td.n').forEach(function(t){var k=t.dataset.c;t.textContent=(c&&c[k]!=null)?c[k].toFixed(CELL_DP[k]):'–'})}
 function rowOk(r){var b=parseFloat(r.b),f=parseFloat(r.f);
  if(isNaN(b)||Math.abs(b-r.t.b)>READ_TOL||isNaN(f)||Math.abs(f-r.t.f)>READ_TOL||r.tr.length<3)return false;
  for(var j=0;j<3;j++){var v=parseFloat(r.tt[j]);if(!r.tr[j].ok||isNaN(v)||Math.abs(v-r.tr[j].d)>0.0005)return false}return true}
@@ -749,6 +749,7 @@ function axes(g,xmax,ymax,xl,yl,xstep,ystep,fx,fy){
  return function(a,b){return [L+a/xmax*W,T+H-b/ymax*H]}}
 function nice(m){var steps=[1,2,2.5,5,10],e=Math.pow(10,Math.floor(Math.log10(m/6)));for(var i=0;i<steps.length;i++){if(m/(steps[i]*e)<=7)return steps[i]*e}return m/5}
 function dec(st){return st>=1?0:Math.max(0,Math.ceil(-Math.log10(st)-1e-9))}
+function halo(c,t,px,py){c.save();c.lineWidth=5;c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,px,py);c.restore();c.fillText(t,px,py)} // label stays readable over the line
 function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
 function lsq(X,Yv){var n=X.length,mx=0,my=0,sxy=0,sxx=0,i;for(i=0;i<n;i++){mx+=X[i];my+=Yv[i]}mx/=n;my/=n;for(i=0;i<n;i++){sxy+=(X[i]-mx)*(Yv[i]-my);sxx+=(X[i]-mx)*(X[i]-mx)}var b=sxy/sxx;return {b:b,a:my-b*mx}}
 var FIT=null;
@@ -765,8 +766,8 @@ function drawGraphs(){
  x.strokeStyle=navy;x.lineWidth=2;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
  X1.forEach(function(v,i){dot(x,P(v,Y1[i]))});
  x.fillStyle=red;x.beginPath();x.arc(a[0],a[1],4.5,0,7);x.fill();
- x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillStyle=red;var tl=P(0,ym);x.fillStyle=navy;x.fillText('slope = g/2 = '+f1.b.toFixed(3)+' m s⁻²',tl[0]+10,tl[1]+18);
- x.fillStyle=red;x.fillText('cuts t²-axis at '+x0.toFixed(4)+' s², not 0',tl[0]+10,tl[1]+36);
+ x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillStyle=red;var tl=P(0,ym);x.fillStyle=navy;halo(x,'slope = g/2 = '+f1.b.toFixed(3)+' m s⁻²',tl[0]+10,tl[1]+18);
+ x.fillStyle=red;halo(x,'cuts t²-axis at '+x0.toFixed(4)+' s², not 0',tl[0]+10,tl[1]+36);
  // t–√h
  var X2=rows.map(function(c){return c.sh}),Y2=rows.map(function(c){return c.t}),f2=lsq(X2,Y2);
  var xm2=Math.max.apply(null,X2)*1.12,ym2=Math.max.apply(null,Y2)*1.12,sx2=nice(xm2),sy2=nice(ym2);xm2=Math.ceil(xm2/sx2)*sx2;ym2=Math.ceil(ym2/sy2)*sy2;
@@ -775,8 +776,8 @@ function drawGraphs(){
  y.strokeStyle=navy;y.lineWidth=2;y.beginPath();y.moveTo(p1[0],p1[1]);y.lineTo(p2[0],p2[1]);y.stroke();
  X2.forEach(function(v,i){dot(y,Q(v,Y2[i]))});
  y.fillStyle=red;y.beginPath();y.arc(p1[0],p1[1],5,0,7);y.fill();
- y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('intercept δ = '+(f2.a*1000).toFixed(1)+' ms',p1[0]+8,p1[1]-10);
- var tq=Q(0,ym2);y.fillStyle=navy;y.fillText('slope k = '+f2.b.toFixed(4)+' s m⁻½',tq[0]+10,tq[1]+18);
+ y.font='700 12px Inter, sans-serif';y.textAlign='left';halo(y,'intercept δ = '+(f2.a*1000).toFixed(1)+' ms',p1[0]+8,p1[1]-10);
+ var tq=Q(0,ym2);y.fillStyle=navy;halo(y,'slope k = '+f2.b.toFixed(4)+' s m⁻½',tq[0]+10,tq[1]+18);
  FIT={g1:2*f1.b,x0:x0,k:f2.b,c:f2.a,g2:2/(f2.b*f2.b)}}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();renderResult()},150)});
 
@@ -864,7 +865,7 @@ function buildRecord(){
  var U2=uncert();
  document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Free fall — measuring g with an electromagnet, trap-door and timer</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Set-up: '+S.setNo+' ('+SITES[S.site][0]+')</p>'+
   '<h2>Aim</h2><p>To find the acceleration due to gravity g by timing a steel ball falling freely from different heights, and to show that h is proportional to t².</p>'+
-  '<h2>Apparatus</h2><p>Retort stand with vertical 2 m scale, electromagnet with low-voltage supply, steel balls, trap-door on a sliding clamp, electronic timer (least count 0.001 s), set-square, plumb line, soft pad.</p>'+
+  '<h2>Apparatus</h2><p>Retort stand with vertical scale (0–180 cm), electromagnet with low-voltage supply, steel balls, trap-door on a sliding clamp, electronic timer (least count 0.001 s), set-square, plumb line, soft pad.</p>'+
   '<h2>Theory</h2><p>For a body falling from rest, h = ½gt², so g = 2h/t² and the h–t² graph is a straight line of slope g/2. With a constant timer delay δ, t = √(2/g)·√h + δ, so the t–√h graph has slope k = √(2/g) (g = 2/k²) and intercept δ.</p>'+
   '<h2>Observations</h2><p>Least count of scale = 0.1 cm; least count of timer = 0.001 s.</p><table><tr><th>S. No.</th><th>Ball</th><th>Ball bottom (cm)</th><th>Flap top (cm)</th><th>h (m)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>t₃ (s)</th><th>Mean t (s)</th><th>t² (s²)</th><th>√h</th><th>2h/t² (m s⁻²)</th></tr>'+rows+'</table>'+
   '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot h against t² and t against √h on graph paper.)</p>')+
