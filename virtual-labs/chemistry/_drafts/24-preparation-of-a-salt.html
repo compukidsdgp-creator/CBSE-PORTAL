@@ -54,7 +54,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 #bench .spat{cursor:grab;touch-action:none}#bench .spat.drag{cursor:grabbing}
 #bench .hot{cursor:pointer}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media(max-width:700px){#bench{min-width:820px;touch-action:pan-x}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap a part to zoom in';position:absolute;right:8px;bottom:6px;font-size:12px;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 8px;border-radius:99px;pointer-events:none}}
+@media(max-width:700px){#bench{min-width:820px;touch-action:pan-x}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap a part to zoom in';display:block;position:static;font-size:12px;line-height:1.4;color:#e8cc6a;background:#0a111c;border-top:1px solid #1f2d42;padding:7px 10px;text-align:center;pointer-events:none}}
 .hint{position:absolute;left:12px;top:10px;font-size:.74rem;color:#a7b8ce;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
 .clock{position:absolute;right:12px;top:10px;font:700 13px 'JetBrains Mono',monospace;color:#e8cc6a;background:rgba(5,8,14,.7);padding:4px 10px;border-radius:99px;pointer-events:none}
 .row2{display:grid;grid-template-columns:320px 1fr;gap:12px;margin-top:12px}
@@ -768,8 +768,10 @@ function filterCrystals(){var bs=R.bs,x=bs.dry?0:eqX(bs.n,bs.W,bs.T);
  R.crF=true;R.crWet=r2(R.crMass*0.12);R.crDry=false;R.crMass=r2(R.crMass);save();renderActs();drawAll();
  say('Crystals filtered off. They are still wet with mother liquor. (The mother liquor goes into the residue bottle.)','ok')}
 function snapCr(){var r=row();r.t.cr=R.crMass;r.d.cr=+balDisp();r.f.wetC=!R.crDry;r.f.tare=R.tare;r.f.glass=R.glass;save()}
-function finishTrial(){var r=row();r.done=true;if(r.ice)S.l2.iced=true;R.ph='idle';place(null);save();buildHot();setZoom('cyl');renderActs();renderTable();
- say('Trial '+(R.row+1)+' finished. Check that all six readings are in the table.','ok')}
+function finishTrial(){var r=row(),n=R.row+1;r.done=true;if(r.ice)S.l2.iced=true;
+ R=fresh(); // clean, empty glassware for the next trial (the old solution was filtered and the cylinder drained)
+ place(null);save();buildHot();setZoom('cyl');renderActs();renderTable();drawAll();
+ say('Trial '+n+' finished. Check that all six readings are in the table.','ok')}
 document.getElementById('labels').onchange=function(){S.labels=this.checked;drawAll()};
 document.getElementById('newBottle').onclick=function(){if(S.rows.length&&!confirmInline(this))return;newBottle()};
 function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New acid bottle';return true}
@@ -909,7 +911,7 @@ var PTXT={p1:{a:'fizzing — a gas is given off',b:'the black solid disappears a
 var EX=[
  {k:'e1',num:true,q:'Use your own result for the acid concentration. What mass of copper(II) oxide would react with exactly 50.0 mL of this acid? (Answer in g.)'},
  {k:'e2',q:'Your % yield is well below 100% even though you lost almost nothing. The main reason is that…',o:{a:'some copper sulphate stays dissolved in the cold mother liquor',b:'the copper(II) oxide was in excess',c:'the balance reads only to 0.01 g',d:'some copper sulphate decomposed on heating'},ans:'a',
-  why:'Copper(II) sulphate is still quite soluble at room temperature (about 20–25 g per 100 g of water — see the curve). Everything below the curve at the final temperature stays in solution, so one crop of crystals can never give 100%.'},
+  why:'Copper(II) sulphate is still quite soluble at room temperature (about 23–25 g per 100 g of water — see the curve). Everything below the curve at the final temperature stays in solution, so one crop of crystals can never give 100%.'},
  {k:'e3',q:'Suppose you skip washing the black residue on the filter paper. Your calculated concentration of the acid will come out…',o:{a:'too high',b:'too low',c:'unchanged'},ans:'b',
   why:'Unwashed paper holds copper sulphate solution, which dries onto the residue. That extra mass is counted as “excess CuO”, so the CuO that reacted looks smaller, the moles look smaller, and the concentration comes out too low.'},
  {k:'e4',inv:true,q:'Investigate: you cooled one basin in an ice bath instead of on the bench. Compared with bench cooling, the ice bath gave…',o:{a:'more crystals, because copper sulphate is less soluble at low temperature',b:'fewer crystals, because cold water dissolves more salt',c:'the same mass of crystals, only bigger ones',d:'crystals of a different colour'},ans:'a',
