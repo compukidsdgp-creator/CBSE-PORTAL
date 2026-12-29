@@ -154,6 +154,7 @@ table.obs th:first-child,table.obs td:first-child{position:sticky;left:0;z-index
 .fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
 .graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
 .graphs canvas{display:block;width:100%}
+.gkey{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px;line-height:1.4}.gkey li{display:flex;gap:8px;align-items:flex-start}.gkey .n{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:700 12px Inter,sans-serif}
 .graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 .lg{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin:0 3px 0 8px}
 .result{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -469,7 +470,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
  <section class="card graphs">
   <h2>Graph: bill against units</h2>
   <p class="lead">It appears after 5 correct tests. The slope of each straight part is the rate per unit in that slab, and the step at 100 units is the change in the fixed charge.</p>
-  <figure><canvas id="g1" width="900" height="520"></canvas><figcaption><span class="lg" style="background:#c9a227"></span>your expected bills <span class="lg" style="background:#3b6fb8;border-radius:2px;height:4px;width:16px;vertical-align:3px"></span>the tariff rule <span style="color:#c0392b;font-weight:800;margin-left:8px">✗</span> the classmate’s program printed something else (before your fix). Slopes are read from your own points.</figcaption></figure>
+  <figure><canvas id="g1" width="900" height="520"></canvas><figcaption><span class="lg" style="background:#c9a227"></span>your expected bills <span class="lg" style="background:#3b6fb8;border-radius:2px;height:4px;width:16px;vertical-align:3px"></span>the tariff rule <span style="color:#c0392b;font-weight:800;margin-left:8px">✗</span> the classmate’s program printed something else (before your fix). Slopes are read from your own points.</figcaption><ol class="gkey" id="gKey" hidden></ol></figure>
  </section>
 
  <section class="card">
@@ -484,7 +485,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
    <div class="rbox true" id="trueBox" hidden><small>The planted bug</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the planted bug</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">A program’s output for one input is exact, so repeating the same test gives no spread. The uncertainty here comes from <b>which readings</b> you happen to test: in the Investigate box, each of the 10 random runs picks different readings. The ± is half the spread of the 10 counts (least count 1 reading), and the range of the counts is shown beside it.</p>
+  <p class="note" style="margin-top:10px">A program’s output for one input is exact, so repeating the same test gives no spread. The uncertainty here comes from <b>which readings</b> you happen to test: in the Investigate box, each of the 10 random runs picks different readings. The ± is half the spread of the 10 counts, but never less than the least count of 1 reading, and the range of the counts is shown beside it.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -941,11 +942,11 @@ $('campBtn').onclick=function(){var btn=this;btn.disabled=true;$('campOut').inne
   var res=callPy('run_batch',orig()+'\n',JSON.stringify(all.map(String))),R=[];
   for(var k2=0;k2<10;k2++){var bad=0,first=-1;for(var j2=0;j2<50;j2++){var n=k2*50+j2,u=all[n];if(!same(norm(res[n]),specN(u))){bad++;if(first<0)first=u}}R.push({bad:bad,first:first})}
   var c=R.map(function(x){return x.bad}),lo=Math.min.apply(null,c),hi=Math.max.apply(null,c),m=c.reduce(function(s,v){return s+v},0)/10;
-  S.camp={r:R,m:m,d:(hi-lo)/2,lo:lo,hi:hi,miss:c.filter(function(v){return v===0}).length};save();renderCamp();renderResult()})
+  S.camp={r:R,m:m,d:Math.max(1,(hi-lo)/2),lo:lo,hi:hi,miss:c.filter(function(v){return v===0}).length};save();renderCamp();renderResult()})
  .catch(function(){$('campOut').innerHTML='<p class="msg bad">Python is not available.</p>'})
  .then(function(){btn.disabled=false})};
 function fmt(v){return (Math.round(v*10)/10).toString()}
-function renderCamp(){var C=S.camp,o=$('campOut');if(!C){o.innerHTML='';return}
+function renderCamp(){var C=S.camp,o=$('campOut');if(!C){o.innerHTML='';return}C.d=Math.max(1,C.d);
  o.innerHTML='<table class="camp"><tr><th>Run</th><th>Readings that exposed the bug</th><th>First one</th></tr>'+C.r.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+x.bad+' of 50</td><td>'+(x.first>=0?x.first+' units':'none — bug missed')+'</td></tr>'}).join('')+'</table>'+
   '<p class="msg ok">Mean '+fmt(C.m)+' ± '+fmt(C.d)+' of 50 readings (range '+C.lo+' to '+C.hi+'). The bug was missed completely in '+C.miss+' of 10 runs.</p>'}
 
@@ -976,7 +977,7 @@ function slopes(rows){var out={},G={s1:[],s2:[],s3:[]};
  rows.forEach(function(r){var e=parseTyped(r.exp);if(e&&e.k==='num'&&r.u===200)G.s3.push([200,e.v])});
  ['s1','s2','s3'].forEach(function(k){var p=G[k].slice().sort(function(a,b){return a[0]-b[0]});if(p.length>=2&&p[p.length-1][0]>p[0][0]){out[k]={v:(p[p.length-1][1]-p[0][1])/(p[p.length-1][0]-p[0][0]),a:p[0],b:p[p.length-1]}}});
  return out}
-function drawGraph(){var g=canvas('g1'),x=g.x,rows=goodRows();RATES=null;
+function drawGraph(){var g=canvas('g1'),x=g.x,rows=goodRows(),KEY=[];RATES=null;var gk=$('gKey');gk.innerHTML='';gk.hidden=true;
  x.clearRect(0,0,g.w,g.h);var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold='#c9a227',navy='#3b6fb8',red='#c0392b';
  if(rows.length<5){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs 5 correct tests ('+rows.length+' so far). Press “Check my test table”.',g.w/2,g.h/2);return}
  var T=S.tar,maxU=Math.max.apply(null,rows.map(function(r){return r.u}).concat([250])),xs=nice(maxU*1.1),xmax=Math.ceil(maxU*1.1/xs)*xs,
@@ -996,28 +997,48 @@ function drawGraph(){var g=canvas('g1'),x=g.x,rows=goodRows();RATES=null;
  // the classmate's program where it differs (before the fix)
  S.rows.forEach(function(r){if(!r.t||same(r.t,specN(r.u))||r.u<0||r.u>xmax)return;var yv=r.t.k==='num'?r.t.v:0,p=P(r.u,Math.max(0,Math.min(ymax,yv)));
   x.strokeStyle=red;x.lineWidth=2.4;x.beginPath();x.moveTo(p[0]-6,p[1]-6);x.lineTo(p[0]+6,p[1]+6);x.moveTo(p[0]+6,p[1]-6);x.lineTo(p[0]-6,p[1]+6);x.stroke();
-  if(r.t.k!=='num'){x.fillStyle=red;x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('printed '+(r.t.k==='inv'?'Invalid':'no bill'),p[0]+8,p[1]-8)}});
+});
  // student's expected points
  rows.forEach(function(r){var ev=parseTyped(r.exp);if(r.u<0||ev.k!=='num')return;var p=P(r.u,ev.v);x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill();x.stroke()});
  // construction: slopes from the student's own points, the step at 100, the fixed charge at 0
  var sl=slopes(rows);RATES=sl;x.font='700 12px Inter, sans-serif';
  var placed=[];function hit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
  rows.concat(S.rows).forEach(function(r){if(r.u<0||r.u>xmax)return;var ev=parseTyped(r.exp);if(ev&&ev.k==='num'){var p=P(r.u,ev.v);placed.push({x:p[0]-7,y:p[1]-7,w:14,h:14})}if(r.t&&r.t.k==='num'&&!same(r.t,specN(r.u))){var q=P(r.u,r.t.v);placed.push({x:q[0]-8,y:q[1]-8,w:16,h:16})}});
- function lab(t,px,py,col){var w=x.measureText(t).width;px=Math.max(L+4,Math.min(L+W-w-4,px));
-  var offs=[0,-16,16,-32,32,-48,48,-64],dxs=[0,30,-30,60,-60],best=null,px0=px;
-  for(var di=0;di<dxs.length&&best===null;di++)for(var oi=0;oi<offs.length;oi++){var xx=Math.max(L+4,Math.min(L+W-w-4,px0+dxs[di])),yy=Math.max(TP+12,Math.min(TP+H-6,py+offs[oi])),box={x:xx-3,y:yy-12,w:w+6,h:16};if(!placed.some(function(b){return hit(box,b)})){best=yy;px=xx;break}}
-  py=best===null?Math.max(TP+12,Math.min(TP+H-6,py)):best;placed.push({x:px-3,y:py-12,w:w+6,h:16});x.fillStyle=css('--card')||'#fff';x.globalAlpha=.85;x.fillRect(px-3,py-12,w+6,16);x.globalAlpha=1;x.fillStyle=col;x.textAlign='left';x.fillText(t,px,py)}
- var z=rows.filter(function(r){return r.u===0})[0];if(z){var pz=P(0,T.f1);x.fillStyle=red;x.beginPath();x.arc(pz[0],pz[1],4,0,7);x.fill();lab('fixed ₹'+T.f1,pz[0]+8,pz[1]-30,red)}
+ // the tariff line and the construction lines are obstacles too, so no label sits on top of a line
+ function seg(p1,p2,r){var n=Math.max(1,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/5));for(var i=0;i<=n;i++){var u=p1[0]+(p2[0]-p1[0])*i/n,v=p1[1]+(p2[1]-p1[1])*i/n;placed.push({x:u-r,y:v-r,w:2*r,h:2*r})}}
+ seg(a,b,2);seg(b,c,1);seg(c,d,2);seg(d,e2,2);
+ ['s1','s2','s3'].forEach(function(k){var s=sl[k];if(!s)return;var pa=P(s.a[0],s.a[1]),pb=P(s.b[0],s.b[1]);seg(pa,[pb[0],pa[1]],1);seg([pb[0],pa[1]],pb,1)});
+ function lab(t,px,py,col,ax,ay,maxGap){var w=x.measureText(t).width,best=null,bs=1e9,bd0=0;if(ax==null){ax=px+w/2;ay=py-4}
+  // search free spots; the one closest to its own point wins (then the one closest to the preferred place), so a label stays beside its point
+  for(var dy=-120;dy<=120;dy+=6)for(var dx=-180;dx<=180;dx+=8){var xx=Math.max(L+4,Math.min(L+W-w-4,px+dx)),yy=Math.max(TP+12,Math.min(TP+H-6,py+dy)),box={x:xx-3,y:yy-12,w:w+6,h:16};
+   if(placed.some(function(b){return hit(box,b)}))continue;var gx=Math.max(box.x-ax,0,ax-box.x-box.w),gy=Math.max(box.y-ay,0,ay-box.y-box.h),gap=Math.hypot(gx,gy),sc=gap*4+Math.hypot(xx-px,yy-py);if(sc<bs){bs=sc;best=[xx,yy];bd0=gap}}
+  if(!best){if(maxGap!=null)return false;best=[Math.max(L+4,Math.min(L+W-w-4,px)),Math.max(TP+12,Math.min(TP+H-6,py))];bd0=0}
+  if(maxGap!=null&&bd0>maxGap)return false;
+  px=best[0];py=best[1];placed.push({x:px-3,y:py-12,w:w+6,h:16});
+  if(bd0>14){var nx=Math.max(px-3,Math.min(px+w+3,ax)),ny=Math.max(py-12,Math.min(py+4,ay));x.strokeStyle=col;x.lineWidth=1;x.setLineDash([]);x.beginPath();x.moveTo(ax,ay);x.lineTo(nx,ny);x.stroke()}
+  x.fillStyle=css('--card')||'#fff';x.globalAlpha=.85;x.fillRect(px-3,py-12,w+6,16);x.globalAlpha=1;x.fillStyle=col;x.textAlign='left';x.fillText(t,px,py);return true}
+ // where there is no room for words right beside a point (always on a phone graph): a numbered marker sits next to the point and the words go in the key below
+ function note(t,full,px,py,col,ax,ay){if(!narrow&&lab(t,px,py,col,ax,ay,24))return;KEY.push({t:full,c:col});var n=KEY.length,best=null,bs=1e9;
+  for(var dy=-40;dy<=40;dy+=4)for(var dx=-40;dx<=40;dx+=4){var cx=Math.max(L+11,Math.min(L+W-11,ax+dx)),cy=Math.max(TP+11,Math.min(TP+H-11,ay+dy)),box={x:cx-11,y:cy-11,w:22,h:22};
+   if(placed.some(function(b){return hit(box,b)}))continue;var d=Math.hypot(cx-ax,cy-ay);if(d<13)continue;if(d<bs){bs=d;best=[cx,cy]}}
+  if(!best){best=[Math.max(L+11,Math.min(L+W-11,ax+14)),Math.max(TP+11,Math.min(TP+H-11,ay-14))];bs=20}
+  placed.push({x:best[0]-11,y:best[1]-11,w:22,h:22});
+  if(bs>16){var k=(bs-10)/bs;x.strokeStyle=col;x.lineWidth=1;x.setLineDash([]);x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+(best[0]-ax)*k,ay+(best[1]-ay)*k);x.stroke()}
+  x.fillStyle=col;x.beginPath();x.arc(best[0],best[1],10,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(String(n),best[0],best[1]+4);x.textAlign='left'}
+ // the classmate's non-numeric outputs, labelled beside their cross
+ S.rows.forEach(function(r){if(!r.t||r.t.k==='num'||same(r.t,specN(r.u))||r.u<0||r.u>xmax)return;var p=P(r.u,0);var wt=r.t.k==='inv'?'Invalid':'no bill';note('printed '+wt,'✗ the classmate’s program printed '+wt+' for '+r.u+' units',p[0]+10,p[1]-10,red,p[0],p[1])});
+ var z=rows.filter(function(r){return r.u===0})[0];if(z){var pz=P(0,T.f1);x.fillStyle=red;x.beginPath();x.arc(pz[0],pz[1],4,0,7);x.fill();note('fixed ₹'+T.f1,'fixed charge for 0–100 units: ₹'+T.f1+' (where the line meets the bill axis)',pz[0]+9,pz[1]-6,red,pz[0],pz[1])}
  var b1=rows.filter(function(r){return r.u===100})[0],a1=rows.filter(function(r){return r.u>100&&r.u<=200})[0];
- if(b1&&a1){var jt=(narrow?'+₹':'fixed charge +₹')+(T.f2-T.f1)+' after 100';lab(jt,c[0]-x.measureText(jt).width-8,c[1]-8,navy)}
+ if(b1&&a1){var jt='fixed charge +₹'+(T.f2-T.f1)+' after 100';var my=(b[1]+c[1])/2;note(jt,'the step at 100 units: the fixed charge goes up by ₹'+(T.f2-T.f1)+' (₹'+T.f1+' → ₹'+T.f2+')',c[0]-x.measureText(jt).width-8,my+4,navy,c[0],my)}
  [['s1','slab 1'],['s2','slab 2'],['s3','slab 3']].forEach(function(k){var s=sl[k[0]];if(!s)return;var pa=P(s.a[0],s.a[1]),pb=P(s.b[0],s.b[1]);
   x.strokeStyle=red;x.setLineDash([3,4]);x.lineWidth=1.2;x.beginPath();x.moveTo(pa[0],pa[1]);x.lineTo(pb[0],pa[1]);x.lineTo(pb[0],pb[1]);x.stroke();x.setLineDash([]);
-  var t=narrow?'R'+k[0].slice(1)+' slope '+s.v.toFixed(2):k[1]+': slope '+s.v.toFixed(2)+' ₹/unit';lab(t,(pa[0]+pb[0])/2-x.measureText(t).width/2+(narrow?8:0),pa[1]-5,red)});
+  var t=k[1]+': slope '+s.v.toFixed(2)+' ₹/unit';note(t,k[1]+' slope (rise ÷ run of the red dashed triangle): '+s.v.toFixed(2)+' ₹ per unit',(pa[0]+pb[0])/2-x.measureText(t).width/2,pa[1]-5,red,(pa[0]+pb[0])/2,pa[1])});
+ if(KEY.length){gk.hidden=false;gk.innerHTML=KEY.map(function(k,i){return '<li><span class="n" style="background:'+k.c+'">'+(i+1)+'</span><span>'+esc(k.t)+'</span></li>'}).join('')}
 }
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
 
 /* ───────── result ───────── */
-function uncert(){return S.camp?{m:S.camp.m,d:S.camp.d,lo:S.camp.lo,hi:S.camp.hi,miss:S.camp.miss}:null}
+function uncert(){return S.camp?{m:S.camp.m,d:Math.max(1,S.camp.d),lo:S.camp.lo,hi:S.camp.hi,miss:S.camp.miss}:null}
 function ready(){var g=goodRows();return g.length>=8&&!coverage(g).length}
 function renderResult(){var g=goodRows(),miss=coverage(S.rows),f=failRows();
  $('rPlan').textContent=S.rows.length?S.rows.length+' tests · '+(7-miss.length)+' / 7 test classes · '+g.length+' correct':'—';
@@ -1029,9 +1050,13 @@ function renderResult(){var g=goodRows(),miss=coverage(S.rows),f=failRows();
  var B=BUGS[S.bug];$('trueBox').hidden=!S.revealed;$('rTrue').textContent='Line '+B.line+': '+B.bad.trim()+'  →  should be  '+B.good.trim()+'  ('+B.what+')';
  var e=$('err');e.textContent='';
  if(S.revealed&&S.exh&&S.exh.h===hsh(S.code)){var n=S.exh.n,bad=S.exh.bad;
-  e.textContent='Exhaustive check of your corrected program on every reading from −3 to 400: it differs from the tariff card on '+bad+' of '+n+' readings, an error of '+(bad/n*100).toFixed(1)+'%. '+(S.bugLine?(+S.bugLine===B.line?'✓ You found the right line.':'✗ The bug was on line '+B.line+', not line '+S.bugLine+'.'):'')+(U?' Random testing found it in '+fmt(U.m)+' ± '+fmt(U.d)+' of 50 readings per run; your planned tests found it every time.':'')}
+  e.textContent='Exhaustive check of your corrected program on every reading from −3 to 400: it differs from the tariff card on '+bad+' of '+n+' readings, an error of '+(bad/n*100).toFixed(1)+'%. '+(S.bugLine?(+S.bugLine===B.line?'✓ You found the right line.':'✗ The bug was on line '+B.line+', not line '+S.bugLine+'.'):'')+(U?' Random testing found it in '+fmt(U.m)+' ± '+fmt(U.d)+' of 50 readings per run.'+(foundBy()?' '+foundBy()+'.':''):'')}
  renderExplain()}
 function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
+function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function failCls(){return uniq(failRows().map(function(i){return cls(S.rows[i].u)}))}
+function clsPhrase(k){return k.length===1?'the class “'+CLS[k[0]]+'”':'the classes '+andList(k.map(function(c){return '“'+CLS[c]+'”'}))}
+function foundBy(me){var k=failCls();if(!k.length)return '';var bnd=k.filter(function(c){return c==='zero'||c==='b100'||c==='b200'});return (me?'My':'Your')+' planned tests in '+clsPhrase(k)+' found the bug every time they were run'+(!bnd.length?'; the bug was inside a slab, so ordinary readings in that slab exposed it':bnd.length===k.length?'; only the boundary value'+(bnd.length>1?'s':'')+' chosen on purpose exposed it':'; it also showed at the boundary value'+(bnd.length>1?'s ':' ')+andList(bnd.map(function(c){return CLS[c].replace('boundary: ','')}))+' units')}
 $('reveal').onclick=function(){
  if(!ready()){$('err').textContent='First complete at least 8 correct tests that cover all 7 test classes (press “Check my test table”).';return}
  if(!fixedOk()){$('err').textContent='First correct the program in Step 4 and run all your tests again: every test must agree with the tariff card.';return}
@@ -1051,7 +1076,7 @@ $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2'
 var PTXT={p1:{a:'yes, one test in each slab is enough',b:'not necessarily, a reading such as exactly 0 or 100 can still go wrong',c:'yes, because it ran without an error'},p2:{a:'5 random readings',b:'5 readings chosen on purpose, including 100',c:'both are equally good'}};
 var EX=[
  {k:'e1',num:true,q:'Look at your test log. How many of your tests <b>failed</b> on the classmate’s program?',
-  ans:function(){return failRows().length},why:function(){var f=failRows();return f.length?'Test'+(f.length>1?'s ':' ')+f.map(function(i){return (i+1)+' ('+S.rows[i].u+' units)'}).join(', ')+' failed. They are all in the class “'+uniq(f.map(function(i){return CLS[cls(S.rows[i].u)]})).join('”, “')+'”, which points to the branch of the program that handles '+(f.length===1?'that reading':'those readings')+'.':'No test failed.'},bad:'Count the rows whose Result is Fail ✗.'},
+  ans:function(){return failRows().length},why:function(){var f=failRows();return f.length?'Test'+(f.length>1?'s ':' ')+f.map(function(i){return (i+1)+' ('+S.rows[i].u+' units)'}).join(', ')+' failed. '+(f.length>1?'They are':'It is')+' in '+clsPhrase(failCls())+', which '+(failCls().length>1?'point':'points')+' to the branch of the program that handles '+(f.length===1?'that reading':'those readings')+'.':'No test failed.'},bad:'Count the rows whose Result is Fail ✗.'},
  {k:'e2',q:'A test shows Fail. Before you change any code, what should you check first?',o:{a:'Whether Python needs to be installed again',b:'That your expected output was worked out correctly from the tariff card',c:'Whether the input should be typed more slowly'},ans:'b',
   why:'A test can fail for two reasons: the program is wrong, or the expected output is wrong. A slip in the hand calculation makes a correct program look faulty. This is the commonest source of error in testing.'},
  {k:'e3',q:'The classmate’s program printed a wrong bill but no error message. This kind of error is a…',o:{a:'syntax error',b:'runtime error',c:'logical error'},ans:'c',
@@ -1097,7 +1122,7 @@ $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'
 function buildRecord(){var T=S.tar,B=BUGS[S.bug];
  var rows=S.rows.map(function(r,i){var e=parseTyped(r.exp),a=parseTyped(r.act),res=e&&a&&e.k!=='bad'&&a.k!=='bad'?(same(e,a)?'Pass':'Fail'):'';var o=S.reg&&regFresh()?S.reg.o[String(r.u)]:null;
   return '<tr><td>'+(i+1)+'</td><td>'+r.u+'</td><td>'+CLS[cls(r.u)]+'</td><td>'+esc(r.exp)+'</td><td>'+esc(r.act)+'</td><td>'+res+'</td><td>'+(o?esc(shown(o)):'')+'</td></tr>'}).join('');
- var img='';try{if(goodRows().length>=5)img='<img src="'+$('g1').toDataURL()+'">'}catch(e){}
+ var img='';try{if(goodRows().length>=5)img='<img src="'+$('g1').toDataURL()+'">'+($('gKey').hidden?'':'<ol>'+[].map.call($('gKey').children,function(li){return '<li>'+esc(li.lastChild.textContent)+'</li>'}).join('')+'</ol>')}catch(e){}
  var U=uncert(),fixedSrc=S.code!==orig()?S.code:'';
  $('record').innerHTML='<h2 class="rh">Experiment: Steps of problem solving — testing and debugging an electricity-bill program</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Tariff card: T-'+T.no+'</p>'+
   '<h2>Aim</h2><p>To follow the steps of problem solving (analysing the problem, developing an algorithm, coding, testing and debugging) for an electricity-bill program, and to find and correct a logical error by testing and tracing.</p>'+
@@ -1109,8 +1134,8 @@ function buildRecord(){var T=S.tar,B=BUGS[S.bug];
   '<h2>Observations: test log</h2><table><tr><th>Test</th><th>Units</th><th>Test class</th><th>Expected (₹)</th><th>Actual</th><th>Result</th><th>After fix</th></tr>'+rows+'</table>'+
   '<h2>Graph</h2>'+(img||'<p>(Plot the bill against the units on graph paper.)</p>')+
   '<h2>Debugging</h2><p>The bug is on line '+(S.bugLine||'____')+'. '+(fixedSrc?'Corrected program:</p><pre>'+esc(fixedSrc)+'</pre>':'Corrected line: ________________________________</p>')+
-  '<h2>Result</h2><p>Tests: '+$('rPlan').textContent+'. Failed before the fix: '+$('rFail').textContent+'. After the fix: '+$('rFix').textContent+'. Rates read from the graph: '+$('rRates').textContent+'.</p><p><b>Random testing (10 runs × 50 readings): '+(U?fmt(U.m)+' ± '+fmt(U.d)+' readings exposed the bug (range '+U.lo+'–'+U.hi+'), missed in '+U.miss+' of 10 runs':'________')+'.</b></p>'+(S.revealed?'<p>Planted bug: '+esc($('rTrue').textContent)+'. '+esc($('err').textContent)+'</p>':'')+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that a program that is right for 50, 150 and 250 units is: '+(PTXT.p1[S.l2.p1]||'______')+'; and that the better plan to catch a mistake at exactly 100 units is: '+(PTXT.p2[S.l2.p2]||'______')+'. My test log shows that the program failed on '+(failRows().length?failRows().map(function(i){return S.rows[i].u+' units'}).join(', '):'______')+', so passing some tests does not prove a program correct. Boundary values chosen on purpose found the bug every time'+(U?', while random readings missed it in '+U.miss+' of 10 runs':'')+'. After correcting one line, all the tests passed again (regression).</p>'+
+  '<h2>Result</h2><p>Tests: '+$('rPlan').textContent+'. Failed before the fix: '+$('rFail').textContent+'. After the fix: '+$('rFix').textContent+'. Rates read from the graph: '+$('rRates').textContent+'.</p><p><b>Random testing (10 runs × 50 readings): '+(U?fmt(U.m)+' ± '+fmt(U.d)+' readings exposed the bug (range '+U.lo+'–'+U.hi+'), missed in '+U.miss+' of 10 runs':'________')+'.</b></p>'+(S.revealed?'<p>Planted bug: '+esc($('rTrue').textContent)+'. '+esc($('err').textContent.replace('You found','I found').replace('Your planned tests','My planned tests'))+'</p>':'')+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that a program that is right for 50, 150 and 250 units is: '+(PTXT.p1[S.l2.p1]||'______')+'; and that the better plan to catch a mistake at exactly 100 units is: '+(PTXT.p2[S.l2.p2]||'______')+'. My test log shows that the program failed on '+(failRows().length?failRows().map(function(i){return S.rows[i].u+' units'}).join(', '):'______')+', so passing some tests does not prove a program correct. '+(foundBy(true)||'None of my planned tests exposed a bug')+(U?'. Random readings missed the bug completely in '+U.miss+' of 10 runs':'')+'. After correcting one line, all the tests passed again (regression).</p>'+
   '<h2>Precautions</h2><ol><li>Expected outputs were worked out before running.</li><li>Boundary and invalid readings were tested.</li><li>One line was changed at a time and the original was kept.</li><li>All tests were run again after the correction.</li></ol>'+
   '<h2>Sources of error / limitations</h2><ol><li>Mistakes in hand calculation.</li><li>Misreading the console output.</li><li>Tests cover only the inputs tried.</li><li>Fictional tariff; no taxes added.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};
