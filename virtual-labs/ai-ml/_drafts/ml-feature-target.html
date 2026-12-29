@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Features and Target: Predict Final Exam Marks — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Sort a class data sheet into features, target, ID and leaked columns, then train a real linear model in your browser to test which features predict marks.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ml-feature-target.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Features and target: predict final exam marks — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ml-feature-target.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 11","Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Features and target (label)","Identifier columns","Data leakage","Feature selection","Train-test split","Linear regression","Root mean squared error (RMSE)"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
+<style>
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;min-height:40px;display:inline-flex;align-items:center}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:9px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.76rem;color:#a9bad0}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.dn{color:#7fe0b8;font-weight:800}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.station{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+@media(max-width:820px){.station{grid-template-columns:1fr}}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px;min-width:0}
+.panel h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#a9bad0;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.work{margin-top:12px}
+/* spreadsheet */
+.sheet{overflow:auto;max-height:340px;border-radius:10px;border:1px solid #2b3d58;background:#f8f7f2;-webkit-overflow-scrolling:touch}
+.sheet table{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;font:13px/1.3 'JetBrains Mono',monospace;color:#1d1d1d}
+.sheet th,.sheet td{padding:5px 8px;border-right:1px solid #dcd8cb;border-bottom:1px solid #e4e1d6;text-align:right;white-space:nowrap}
+.sheet th{position:sticky;top:0;background:#e9e6dc;font-size:12px;font-weight:700;text-align:center;z-index:1;vertical-align:bottom}
+.sheet th .rl{display:block;font:800 12px Inter,sans-serif;letter-spacing:.04em;margin-bottom:3px;padding:1px 6px;border-radius:6px}
+.sheet td:first-child,.sheet th:first-child{text-align:left}
+.sheet .rn{color:#777;background:#efede5;text-align:center;position:sticky;left:0}
+.sheet .c-feature{background:#e3f4ef}.sheet th.c-feature .rl{background:#237d69;color:#fff}
+.sheet .c-target{background:#fbefc8}.sheet th.c-target .rl{background:#8a6a00;color:#fff}
+.sheet .c-id{background:#eceae4;color:#555}.sheet th.c-id .rl{background:#5d5d5d;color:#fff}
+.sheet .c-leak{background:repeating-linear-gradient(45deg,#fde3e0,#fde3e0 6px,#fff2f0 6px,#fff2f0 12px)}.sheet th.c-leak .rl{background:#b3261e;color:#fff}
+.sheet th.c-used{box-shadow:inset 0 -4px 0 #1e7fd8}.sheet td.c-used{font-weight:700;color:#0b3d91}
+.swipe{font-size:.8rem;color:#e8cc6a;margin-top:6px}
+.card .swipe{color:var(--muted)}
+@media(min-width:821px){.swipe.ph{display:none}}
+/* console */
+.console{background:#05080e;border:1px solid #23344d;border-radius:10px;height:340px;overflow:auto;padding:10px 12px}
+.console pre{font:13px/1.5 'JetBrains Mono',monospace;color:#cfe3d6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.console .p{color:#8fb3ff}.console .k{color:#e8cc6a;font-weight:700}.console .w{color:#ffab9e}.console .g{color:#7fe0b8}
+.console .hl{background:#e8cc6a;color:#0b1320;border-radius:3px;padding:0 2px}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:99px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#c9d6e6;cursor:pointer;padding:8px 0;min-height:42px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.82rem;font-weight:700;padding:8px 12px;border-radius:99px;min-height:42px;min-width:42px}
+.chip.mono{font-family:'JetBrains Mono',monospace;font-size:.8rem}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.chip.leakc{border-style:dashed;border-color:#ff8a80;color:#ffc2bb}
+.chip.leakc[aria-pressed="true"]{background:#ff8a80;color:#2a0b08}
+.lbl{font-size:.88rem;color:#c9d6e6}
+.msg{font-size:.88rem;margin-top:10px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffab9e}
+.fbl{margin-top:8px;font-size:.88rem;color:#d8e2ef}.fbl li{margin:4px 0 4px 18px}
+/* roles */
+.roles{display:grid;gap:8px}
+.rrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:6px 12px;align-items:center;padding:8px 10px;border:1px solid #23344d;border-radius:12px;background:#0d1626}
+@media(max-width:700px){.rrow{grid-template-columns:1fr}}
+.rrow .cn{font:700 .9rem 'JetBrains Mono',monospace;color:#fff}
+.rrow .cd{font-size:.82rem;color:#a9bad0;display:block;font-family:Inter,sans-serif;font-weight:400;margin-top:2px}
+.rrow .mk{font-weight:800;margin-left:6px}.rrow .mk.ok{color:#7fe0b8}.rrow .mk.no{color:#ffab9e}
+.rb{cursor:pointer;font:inherit;font-size:.82rem;font-weight:700;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;border-radius:10px;padding:8px 10px;min-height:42px}
+.rb[aria-pressed="true"]{background:#e8cc6a;color:#0b1320;border-color:#e8cc6a}
+/* hand prediction */
+.hand{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.hand{grid-template-columns:1fr}}
+.hand table{border-collapse:collapse;width:100%;font:13px/1.4 'JetBrains Mono',monospace}
+.hand td,.hand th{padding:6px 8px;border-bottom:1px solid #23344d;text-align:left}
+.hand th{font:700 12px Inter,sans-serif;color:#a9bad0;text-transform:uppercase;letter-spacing:.05em}
+.rd{font:16px 'JetBrains Mono',monospace;width:120px;padding:8px 10px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;min-height:42px}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;min-width:780px;font-size:.88rem}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs td.fs{text-align:left;font-size:.8rem}
+.obs input{font:16px 'JetBrains Mono',monospace;width:86px;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:42px;min-height:42px}
+.obs tr.flag td{background:rgba(201,162,39,.08)}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:1fr}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px;min-width:0}
+.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--navy);overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green);grid-column:1/-1}
+.rbox .rule{font-family:'JetBrains Mono',monospace;font-size:.9rem;overflow-wrap:anywhere;margin-top:4px}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:.95rem;overflow-wrap:anywhere}
+.enr{border:1.5px dashed var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}
+.enr>b:first-child{display:inline-block;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.code{font:13px/1.5 'JetBrains Mono',monospace;background:#0b1320;color:#d6e6f5;border-radius:10px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.8rem;color:rgba(255,255,255,.75);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.82)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.66);font:700 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.08em}
+.sceneB .scan{animation:scan 5s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(120px)}}
+.sceneB .flow{stroke-dasharray:6 8;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.sceneB .lcd{animation:pulse 2.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.6}}
+.sceneB .cur{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sceneB .scan,.sceneB .flow,.sceneB .lcd,.sceneB .cur{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
+}
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.tab small,.obs th,.hand th,.note{font-size:12px}.console pre,.code,.sheet table{font-size:12px}.console{height:280px}.sheet{max-height:300px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:1fr}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:44px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:120px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:44px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:1fr}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="lab-draft" style="background:#fff4d6;color:#6b4e00;padding:8px 14px;font:600 14px Inter,sans-serif;text-align:center">Draft preview — waiting for approval in the admin panel</div>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../../index.html">Home</a> › <a href="../../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../../virtual-labs/ai-ml/index.html">AI / ML</a> › Features and target</nav>
+   <div class="eyebrow">Experiment · Class data sheet &amp; linear model</div>
+   <h1><span class="g1">Features and Target</span><span class="g2">Predict Final Exam Marks</span></h1>
+   <p>A school wants to spot, before the exam, which students may need extra classes. Sort the columns of its data sheet into features, target, ID and leaks — then train a real model on this page and find out which features actually help.</p>
+   <div class="chips"><span>Class 11–12 · AI (843)</span><span>Supervised learning · regression</span><span>⏱ about 35 min</span></div>
+   <a class="go" href="#lab">Open the data sheet ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4ec"/><stop offset="1" stop-color="#e4e0d2"/></linearGradient>
+ <linearGradient id="b-book" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a1f1f"/><stop offset="1" stop-color="#4a1010"/></linearGradient>
+ <linearGradient id="b-page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf8ee"/><stop offset="1" stop-color="#e7e1cf"/></linearGradient>
+ <radialGradient id="b-glow"><stop offset="0" stop-color="#e8cc6a" stop-opacity=".45"/><stop offset="1" stop-color="#e8cc6a" stop-opacity="0"/></radialGradient>
+ <clipPath id="b-clip"><rect x="292" y="96" width="400" height="160"/></clipPath>
+</defs>
+<rect x="0" y="300" width="760" height="60" fill="url(#b-wood)"/>
+<!-- attendance register -->
+<g transform="rotate(-6 120 280)">
+ <rect x="30" y="238" width="190" height="58" rx="4" fill="url(#b-book)"/>
+ <rect x="38" y="232" width="176" height="56" rx="3" fill="url(#b-page)"/>
+ <path d="M126 232 V288" stroke="#c9c1aa" stroke-width="2"/>
+ <path d="M46 244 H118 M46 254 H118 M46 264 H118 M46 274 H118 M134 244 H206 M134 254 H206 M134 264 H206 M134 274 H206" stroke="#b9b29c" stroke-width="1"/>
+ <path d="M60 241 v36 M74 241 v36 M88 241 v36 M102 241 v36 M150 241 v36 M164 241 v36 M178 241 v36 M192 241 v36" stroke="#d4cdb6" stroke-width="1"/>
+ <text x="52" y="252" font-family="JetBrains Mono,monospace" font-size="8" fill="#2d6a4f">P P A P P</text>
+ <text x="52" y="262" font-family="JetBrains Mono,monospace" font-size="8" fill="#2d6a4f">P P P P A</text>
+ <text x="140" y="252" font-family="JetBrains Mono,monospace" font-size="8" fill="#2d6a4f">P A P P P</text>
+</g>
+<!-- report card -->
+<g transform="rotate(5 150 200)">
+ <rect x="70" y="120" width="150" height="104" rx="4" fill="#fffdf6" stroke="#cfc7ae"/>
+ <rect x="70" y="120" width="150" height="20" rx="4" fill="#1a3a6b"/>
+ <text x="145" y="134" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#e8cc6a" text-anchor="middle">REPORT CARD</text>
+ <path d="M80 156 H210 M80 172 H210 M80 188 H210 M80 204 H210" stroke="#e1dac6"/>
+ <text x="82" y="152" font-family="JetBrains Mono,monospace" font-size="9" fill="#333">Half-yearly   58</text>
+ <text x="82" y="168" font-family="JetBrains Mono,monospace" font-size="9" fill="#333">Attendance   86%</text>
+ <text x="82" y="184" font-family="JetBrains Mono,monospace" font-size="9" fill="#333">Final        ??</text>
+ <text x="82" y="200" font-family="JetBrains Mono,monospace" font-size="9" fill="#b3261e">Grade point  —</text>
+</g>
+<!-- laptop with the data sheet -->
+<path d="M262 296 H740 L718 284 H284Z" fill="#8a939f"/><rect x="262" y="294" width="478" height="6" rx="2" fill="#5b636e"/>
+<rect x="282" y="74" width="420" height="210" rx="8" fill="#2d333c"/>
+<rect x="292" y="84" width="400" height="190" rx="3" fill="url(#b-scr)"/>
+<!-- column bands: id · features · leak · target -->
+<rect x="292" y="84" width="44" height="190" fill="#e6e3da"/>
+<rect x="336" y="84" width="208" height="190" fill="#dff2eb"/>
+<rect x="544" y="84" width="70" height="190" fill="#fde3e0"/>
+<rect x="614" y="84" width="78" height="190" fill="#fbeec4"/>
+<rect x="292" y="84" width="400" height="14" fill="#d9d5c8"/>
+<text font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700" fill="#333"><tspan x="296" y="94">id</tspan><tspan x="340" y="94">hours</tspan><tspan x="390" y="94">attend</tspan><tspan x="444" y="94">prev</tspan><tspan x="494" y="94">screen</tspan><tspan x="548" y="94">grade_pt</tspan><tspan x="618" y="94">final</tspan></text>
+<g clip-path="url(#b-clip)" font-family="JetBrains Mono,monospace" font-size="9" fill="#333">
+ <text x="296" y="112">S01</text><text x="344" y="112">12.5</text><text x="396" y="112">88</text><text x="448" y="112">61</text><text x="500" y="112">2.5</text><text x="560" y="112">8</text><text x="630" y="112">74</text>
+ <text x="296" y="130">S02</text><text x="344" y="130">6.0</text><text x="396" y="130">72</text><text x="448" y="130">44</text><text x="500" y="130">4.0</text><text x="560" y="130">6</text><text x="630" y="130">52</text>
+ <text x="296" y="148">S03</text><text x="344" y="148">17.0</text><text x="396" y="148">95</text><text x="448" y="148">79</text><text x="500" y="148">1.5</text><text x="560" y="148">9</text><text x="630" y="148">88</text>
+ <text x="296" y="166">S04</text><text x="344" y="166">9.5</text><text x="396" y="166">81</text><text x="448" y="166">55</text><text x="500" y="166">3.5</text><text x="560" y="166">7</text><text x="630" y="166">63</text>
+ <text x="296" y="184">S05</text><text x="344" y="184">3.0</text><text x="396" y="184">66</text><text x="448" y="184">38</text><text x="500" y="184">5.5</text><text x="560" y="184">5</text><text x="630" y="184">41</text>
+ <text x="296" y="202">S06</text><text x="344" y="202">14.0</text><text x="396" y="202">90</text><text x="448" y="202">70</text><text x="500" y="202">2.0</text><text x="560" y="202">8</text><text x="630" y="202">79</text>
+ <rect class="scan" x="292" y="101" width="400" height="15" fill="#1e7fd8" opacity=".14"/>
+</g>
+<path d="M544 84 V274" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="556" y1="216" x2="604" y2="256" stroke="#b3261e" stroke-width="3"/><line x1="604" y1="216" x2="556" y2="256" stroke="#b3261e" stroke-width="3"/>
+<!-- features flow into the model; the model gives a prediction -->
+<path class="flow" d="M440 274 V242 H470" stroke="#237d69" stroke-width="3" fill="none"/>
+<rect x="470" y="226" width="70" height="32" rx="7" fill="#0f2347" stroke="#e8cc6a" stroke-width="1.5"/>
+<text x="505" y="246" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#e8cc6a" text-anchor="middle">model</text>
+<path class="flow" d="M540 242 H620" stroke="#c9a227" stroke-width="3" fill="none"/>
+<rect x="620" y="228" width="66" height="28" rx="6" fill="#0f2347"/>
+<text class="lcd" x="653" y="247" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#7fe0b8" text-anchor="middle">ŷ = 71</text>
+<circle cx="505" cy="242" r="70" fill="url(#b-glow)" opacity=".5"/>
+<text x="300" y="268" fill="#555" font-family="JetBrains Mono,monospace" font-size="9">&gt;&gt;&gt; model.fit(X_train, y_train)<tspan class="cur">▌</tspan></text>
+<text x="440" y="66" class="tB">FEATURES X</text><text x="579" y="66" class="tB" style="fill:#ffab9e">LEAK</text><text x="653" y="66" class="tB" style="fill:#e8cc6a">TARGET y</text>
+<text x="145" y="108" class="tB">REPORT CARD</text><text x="128" y="326" class="tB" font-size="12">ATTENDANCE REGISTER</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Sort the columns</li><li><b>2</b>Train &amp; record</li><li><b>3</b>Graph &amp; compare</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I will keep the original data sheet unchanged and work only on a copy, so that no mark is edited by mistake.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I have read what each column means and <b>when</b> it is filled in (before or after the final exam), and its unit (hours, %, marks).</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will use the same three train/test splits (seeds 11, 22, 33) for every feature set, so that the comparison is fair.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would load a CSV file in Python and use scikit-learn's <span class="mono">LinearRegression</span> and <span class="mono">train_test_split</span>. On this page the same least-squares method runs in JavaScript. The class data are generated fresh for each session from a hidden rule plus random noise, so they behave like real marks but are not real students. Real school data also need consent, contain blank cells and typing mistakes, and must be cleaned first.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> A model already uses study hours, attendance, half-yearly marks and screen time. We add two more columns — <span class="mono">sleep_hours</span> and <span class="mono">shoe_size</span>. On new (test) students, the typical error will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">become much smaller — more columns always help</button><button class="opt2" type="button" data-v="b">stay about the same, or get slightly worse</button><button class="opt2" type="button" data-v="c">become zero</button></div></div>
+    <div class="qq"><p><b>P2.</b> If the column <span class="mono">grade_point</span> (written on the report card after the exam) is used as a feature, the test error will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">fall sharply, so the model looks excellent</button><button class="opt2" type="button" data-v="b">rise, because it is a bad column</button><button class="opt2" type="button" data-v="c">not change at all</button></div></div>
+    <p class="note">You will compare these with your own runs at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Features and target workstation">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-step="1" role="tab" type="button"><b>Step 1 · Sort the columns <span class="dn" id="dn1"></span></b><small>Feature, target, identifier or leak?</small></button>
+   <button class="tab" data-step="2" role="tab" type="button"><b>Step 2 · Train &amp; record <span class="dn" id="dn2"></span></b><small>Feature sets A–E, three splits each</small></button>
+   <button class="tab" data-step="3" role="tab" type="button"><b>Step 3 · Predict by hand <span class="dn" id="dn3"></span></b><small>Use the learnt formula for one student</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="station">
+   <div class="panel">
+    <h4><span>Data sheet · class_marks.csv</span><span id="classTag">Class data K-?</span></h4>
+    <div class="sheet" id="sheet" tabindex="0" aria-label="Class data sheet"><table><thead id="shead"></thead><tbody id="sbody"></tbody></table></div>
+    <p class="swipe ph">⟷ swipe the sheet sideways to see every column · scroll down for all 120 students</p>
+    <div class="tools"><button class="btn ghost" id="csv" type="button">⬇ Download this data (CSV)</button></div>
+   </div>
+   <div class="panel">
+    <h4><span>Console (output of the real run on this page)</span></h4>
+    <div class="console" id="conBox" tabindex="0" aria-label="Console output" aria-live="polite"><pre id="con"></pre></div>
+   </div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="panel work" id="w1">
+   <h4><span>Give every column one role</span><span id="roleCount"></span></h4>
+   <p class="lbl" style="margin-bottom:8px"><b>Feature</b> = an input known <i>before</i> the prediction is needed · <b>Target</b> = the value we want to predict · <b>Identifier</b> = a name or code for the row · <b>Leak</b> = information that only exists after the target is known.</p>
+   <div class="roles" id="roles"></div>
+   <div class="tools"><button class="btn gold" id="roleCheck" type="button">✓ Check my roles</button></div>
+   <ul class="fbl" id="roleFb" aria-live="polite"></ul>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="panel work" id="w2" hidden>
+   <h4><span>Choose the features (X)</span><span>target y = final_score</span></h4>
+   <div class="sel" id="setSel" aria-label="Planned feature sets"></div>
+   <div class="sel" id="featSel" aria-label="Feature columns"></div>
+   <div class="tools">
+    <button class="btn gold" id="train" type="button">▶ Train on 3 splits</button>
+    <button class="btn navy" id="rec" type="button">＋ Record this run in the table</button>
+   </div>
+   <div class="tools">
+    <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+    <label class="sw"><input type="checkbox" id="leak"> Investigate: add grade_point to the features</label>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="newClass" type="button">↺ New class data</button>
+   </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="panel work" id="w3" hidden>
+   <h4><span>Predict one test student by hand</span><span id="handSet"></span></h4>
+   <div class="hand">
+    <div><table><thead><tr><th>Term</th><th>Coefficient</th><th>Value</th></tr></thead><tbody id="handTb"></tbody></table></div>
+    <div>
+     <p class="lbl">Use the coefficients printed in the console (3 d.p.). Work to 2 decimal places.</p>
+     <div class="tools"><span class="lbl">Predicted final_score ŷ <input class="rd" id="hP" inputmode="decimal" placeholder="ŷ" aria-label="Predicted final score"></span></div>
+     <div class="tools"><span class="lbl">Error = actual − predicted <input class="rd" id="hE" inputmode="decimal" placeholder="marks" aria-label="Error in marks"></span></div>
+     <div class="tools"><button class="btn gold" id="hCheck" type="button">✓ Check my prediction</button><button class="btn ghost" id="hNew" type="button">Another student</button></div>
+    </div>
+   </div>
+   <div class="msg" id="hMsg" aria-live="polite"></div>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table <span class="pill" id="nObs">0 / 5 sets</span></h2>
+  <p class="lead">For each feature set, read the <b>test RMSE</b> of the three splits in the console and type it to 2 decimal places. The mean and the ± (half the spread of the three) are worked out from your typed values. Record sets A, B, C, D and E.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>S. No.</th><th>Feature set (X)</th><th>No. of<br>features</th><th>Test RMSE<br>split 1 (marks)</th><th>Test RMSE<br>split 2 (marks)</th><th>Test RMSE<br>split 3 (marks)</th><th>Mean test<br>RMSE (marks)</th><th>± half<br>spread</th><th></th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <p class="swipe ph">⟷ swipe the table to see every column</p>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my table</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">They appear after sets A–E are all recorded correctly.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>Feature sets compared.</b> Bar = mean test RMSE of your three splits; the black whisker runs from the lowest to the highest split. The dashed line is set A (no features). Lower is better.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Predicted against actual</b> for the 30 test students of split 1, using your best set. Points on the dashed line y = x are perfect predictions.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Best feature set (lowest bar)</small><b id="rB">—</b></div>
+   <div class="rbox"><small>Its test RMSE with uncertainty</small><b id="rU">—</b></div>
+   <div class="rbox"><small>Set A, no features (baseline)</small><b id="rA">—</b></div>
+   <div class="rbox"><small>Error cut compared with baseline</small><b id="rI">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Hidden rule used to make this class's marks</small><div class="rule" id="rTrue">—</div></div>
+  </div>
+  <p class="note" id="simp" aria-live="polite" style="margin-top:10px"></p>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the hidden rule</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">The console prints RMSE to 0.01 mark (its least count). The uncertainty is half the spread of your three splits, never less than 0.01. Even a model with exactly the right features cannot, on average, beat the random noise σ in the marks, so a good result is a best RMSE close to σ — ideally with σ inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your runs show. These questions use <b>your</b> table.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To identify the features, the target, identifier columns and leaked columns in a dataset, and to find out by training a linear regression model which features help to predict the target on unseen data.</p>
+    <h3>Requirements</h3>
+    <p>A computer with Python 3, pandas and scikit-learn (or this page, which runs the same least-squares method in JavaScript); the class data file <span class="mono">class_marks.csv</span> with 120 rows and 9 columns; graph paper or a plotting library.</p>
+    <h3>Theory</h3>
+    <p>In <b>supervised learning</b> every row of the data has inputs and a known answer. The inputs are the <b>features</b> (also called independent variables, written X). The answer the model must learn to predict is the <b>target</b> or <b>label</b> (the dependent variable, written y). Here the target is <span class="mono">final_score</span>, a number, so this is a <b>regression</b> task.</p>
+    <ul>
+     <li><b>Identifier</b> columns (roll number, student code) name a row. They carry no information about the target and are never used as features.</li>
+     <li><b>Data leakage</b> happens when a feature contains information that will not be available at the moment the prediction is made — usually because it is worked out from the target itself. A leaked model looks excellent in testing and fails in real use.</li>
+     <li>A column being available does not make it useful. Whether a feature helps is tested by comparing the error on <b>unseen</b> data with and without it.</li>
+    </ul>
+    <p>A linear regression model learns one coefficient for each feature and an intercept:</p>
+    <p class="eq">ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₙxₙ</p>
+    <p>The data are split into a <b>training set</b> (90 students), from which the coefficients are learnt, and a <b>test set</b> (30 students), kept hidden from training. The typical error on the test set is the root mean squared error:</p>
+    <p class="eq">RMSE = √[ Σ (y − ŷ)² ÷ n ]</p>
+    <p>RMSE is in the same unit as the target (marks). Set A, with no features, simply predicts the mean mark of the training students for everyone; it is the baseline every real feature set must beat.</p>
+    <div class="enr"><b>Enrichment — not assessed</b>
+     <p>The coefficients are chosen by <b>least squares</b>: the b values that make Σ(y − ŷ)² over the training rows as small as possible. On this page they are found by solving the normal equations (XᵀX) b = Xᵀy. Using several features at once (multiple regression) goes a little beyond the syllabus examples, which mostly use one feature.</p>
+    </div>
+    <p class="note">Syllabus note: features, labels, training and testing data and regression are part of CBSE Artificial Intelligence for Classes 11–12 (subject code 843). Data leakage and comparing feature sets on a test set are how these ideas are used in every real project.</p>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Open the data and read what each column means and when it is filled in.</li>
+     <li>Give every column one role: feature, target, identifier or leak. Remove identifier and leaked columns from X.</li>
+     <li>Split the rows into 90 training and 30 test students using a fixed random seed. Make three splits (seeds 11, 22, 33).</li>
+     <li>For feature set A (no features), B, C, D and E, train a linear regression model on each training set and note the test RMSE of each split.</li>
+     <li>Work out the mean test RMSE and half the spread for each set, and draw a bar graph.</li>
+     <li>For the best set, plot predicted against actual marks for one test set.</li>
+     <li>Use the learnt formula to predict one test student by hand and compare with the actual mark.</li>
+     <li>Investigate: add the leaked column and see what happens to the test error.</li>
+    </ol>
+    <h3>The same steps in Python (for your practical file — not run on this page)</h3>
+<div class="code">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+df = pd.read_csv("class_marks.csv")
+features = ["study_hours", "attendance_pct",
+            "prev_score", "screen_time"]
+X = df[features]          # features (inputs)
+y = df["final_score"]     # target (label)
+for seed in (11, 22, 33):
+    X_tr, X_te, y_tr, y_te = train_test_split(
+        X, y, test_size=30, random_state=seed)
+    model = LinearRegression().fit(X_tr, y_tr)
+    mse = mean_squared_error(y_te, model.predict(X_te))
+    print(seed, round(mse ** 0.5, 2))
+print(model.intercept_, model.coef_)</div>
+    <p class="note">scikit-learn's seeds do not pick the same 30 test students as this page's seeds, so its RMSE values will differ slightly from your table. Download the CSV above to try it.</p>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Never use the target, or any column worked out from it, as a feature.</li>
+     <li>Leave identifier columns (codes, roll numbers, names) out of X.</li>
+     <li>Judge features by the error on the test set, never on the training set.</li>
+     <li>Use the same splits for every feature set, so that the sets are compared on the same students.</li>
+     <li>Repeat with more than one split and report a range, not one lucky number.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations and sources of error</h3>
+    <ul>
+     <li>A test set of 30 students is small: which students land in it changes the RMSE from split to split.</li>
+     <li>Marks contain random variation (a bad day, a lucky guess) that no feature can explain.</li>
+     <li>Self-reported features such as study hours and screen time may be inaccurate.</li>
+     <li>A linear model assumes each feature adds a fixed amount per unit; real effects may be curved or level off.</li>
+     <li>A coefficient shows a pattern in the data, not that the feature <i>causes</i> the change in marks.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about features and targets. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../../virtual-labs/ai-ml/ml-preprocessing.html">🔬 Data pre-processing lab</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-train-test.html">🔬 Train and test split lab</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ml-linear-regression.html">🔬 Linear regression lab</a></li>
+   <li><a href="../../../chapters/ml-concepts-10.html">📘 Machine learning concepts notes (revision)</a></li>
+   <li><a href="../../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers (revision)</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; 2026 CBSEMock.org.in · <a href="../../../about.html">About Us</a> · <a href="../../../privacy.html">Privacy Policy</a> · <a href="../../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
+<script>
+(function(){
+'use strict';
+/* ───────── random numbers (seeded, so every run can be repeated) ───────── */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(R){var u=0,v=0;while(u===0)u=R();v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function r1(x){return Math.round(x*10)/10}function r2(x){return Math.round(x*100)/100}function r3(x){return Math.round(x*1000)/1000}
+function half(x){return Math.round(x*2)/2}function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+var N=120,NTEST=30,SEEDS=[11,22,33];
+var COLS=['student_id','study_hours','attendance_pct','prev_score','screen_time','sleep_hours','shoe_size','grade_point','final_score'];
+var FEATS=['study_hours','attendance_pct','prev_score','screen_time','sleep_hours','shoe_size'];
+var ROLE={student_id:'id',study_hours:'feature',attendance_pct:'feature',prev_score:'feature',screen_time:'feature',sleep_hours:'feature',shoe_size:'feature',grade_point:'leak',final_score:'target'};
+var DESC={student_id:'Code given to each row (S001, S002 …).',study_hours:'Self-study hours per week, from the student’s diary during the term.',attendance_pct:'Attendance in the term, in %.',prev_score:'Marks in the half-yearly exam, out of 100.',screen_time:'Average non-study screen time, hours per day (term survey).',sleep_hours:'Average sleep, hours per night (term survey).',shoe_size:'UK shoe size, from the sports-day form.',grade_point:'Grade point printed on the final report card after the exam: one point per 10-mark band of final_score (91–100 → 10, 81–90 → 9 …).',final_score:'Marks in the final exam, out of 100 — what the school wants to predict before the exam.'};
+var RNAME={feature:'Feature',target:'Target',id:'Identifier',leak:'Leak'};
+var WHY={
+ student_id:{feature:'student_id is only a code for the row. Its value says nothing about how well a student will do, and a model could pick up meaningless patterns from it. It is an identifier.',target:'We do not want to predict a student’s code. It is an identifier.',leak:'student_id is known all term, so it is not a leak — but it is only a label for the row. It is an identifier.'},
+ grade_point:{feature:'grade_point is printed after the exam and is worked out from final_score itself. When the school needs the prediction (before the exam) it does not exist yet. Using it is data leakage.',target:'grade_point is a rough copy of the target, but the school wants the marks (final_score). grade_point is a leak.',id:'grade_point is not a code for the row; it carries the answer itself, worked out after the exam. It is a leak.'},
+ final_score:{feature:'final_score is the value we want to predict, so it can never be an input. It is the target (label).',id:'final_score is the value we want to predict. It is the target (label).',leak:'final_score is not information that sneaks in — it is the answer itself, the target.'}};
+function featWhy(c,r){return c+' is known before the exam, so it is a candidate feature (input). Whether it actually helps is what you test in Step 2 — do not decide by guessing.'}
+var SETS={A:[],B:['study_hours'],C:['study_hours','attendance_pct','prev_score'],D:['study_hours','attendance_pct','prev_score','screen_time'],E:FEATS.slice()};
+var SETN={A:'A · no features',B:'B · study_hours',C:'C · hours, attendance, prev',D:'D · C + screen_time',E:'E · all six features'};
+function key(f){return FEATS.filter(function(c){return f.indexOf(c)>=0}).concat(f.indexOf('grade_point')>=0?['grade_point']:[]).join(',')}
+function setOf(f){var k=key(f);for(var s in SETS)if(key(SETS[s])===k)return s;return null}
+
+/* ───────── state ───────── */
+var LS='cbse-lab-ml-feature-target-l2';
+var S={seed:0,classNo:0,roles:{},rolesOK:false,sel:SETS.C.slice(),leak:false,helper:false,rows:[],last:null,hand:null,handDone:false,revealed:false,step:1,
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',leakRun:null}};
+try{var sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv&&sv.seed){['seed','classNo','roles','rolesOK','sel','rows','hand','handDone','revealed'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2]}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify({seed:S.seed,classNo:S.classNo,roles:S.roles,rolesOK:S.rolesOK,sel:S.sel,rows:S.rows,hand:S.hand,handDone:S.handDone,revealed:S.revealed,l2:S.l2}))}catch(e){}}
+
+/* ───────── the class data: hidden rule + noise ───────── */
+var D=[],H=null;
+function makeData(){var R=mulberry32(S.seed);
+ H={bh:r2(1.0+R()*0.4),ba:r2(0.15+R()*0.10),bp:r2(0.35+R()*0.10),bs:r2(1.6+R()*0.8),sigma:r1(4+R()*3)};
+ H.b0=r1(62-(H.bh*11+H.ba*79+H.bp*52-H.bs*3.2));
+ D=[];for(var i=0;i<N;i++){
+  var h=half(clamp(2+R()*18,2,20));
+  var p=Math.round(clamp(30+2.0*h+gauss(R)*10,20,99));
+  var a=Math.round(clamp(70+0.8*h+gauss(R)*8,55,100));
+  var sc=half(clamp(4.6-0.12*h+gauss(R)*1.1,0.5,8));
+  var sl=half(clamp(7+gauss(R)*0.8,4.5,9.5));
+  var sh=Math.round(clamp(7+gauss(R)*1.5,3,11));
+  var f=Math.round(clamp(H.b0+H.bh*h+H.ba*a+H.bp*p-H.bs*sc+gauss(R)*H.sigma,0,100));
+  var gp=f<1?0:Math.min(10,Math.floor((f-1)/10)+1);
+  D.push({student_id:'S'+String(i+1).padStart(3,'0'),study_hours:h,attendance_pct:a,prev_score:p,screen_time:sc,sleep_hours:sl,shoe_size:sh,grade_point:gp,final_score:f})}
+ SPL=SEEDS.map(function(s){var R2=mulberry32((S.seed^Math.imul(s,2654435761))>>>0),idx=[];for(var i=0;i<N;i++)idx.push(i);
+  for(i=N-1;i>0;i--){var j=Math.floor(R2()*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t}
+  return {test:idx.slice(0,NTEST).sort(function(a,b){return a-b}),train:idx.slice(NTEST)}})}
+var SPL=[];
+function newClass(silent){S.classNo=100+Math.floor(Math.random()*900);S.seed=(S.classNo*7919+Math.floor(Math.random()*1e6))>>>0||1;
+ S.rows=[];S.last=null;S.hand=null;S.handDone=false;S.revealed=false;S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.leakRun=null;
+ makeData();save();if(!silent){renderSheet();renderTable();conIntro();renderExplain();say('New class data loaded. The hidden rule and noise have changed: record your sets again.','ok')}}
+if(!S.seed)newClass(true);else makeData();
+
+/* ───────── least-squares linear regression (real training) ───────── */
+function solve(A,b){var n=b.length,M=A.map(function(r,i){return r.concat([b[i]])});
+ for(var c=0;c<n;c++){var p=c;for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;var t=M[c];M[c]=M[p];M[p]=t;
+  if(Math.abs(M[c][c])<1e-12)return null;
+  for(r=0;r<n;r++){if(r===c)continue;var k=M[r][c]/M[c][c];for(var j=c;j<=n;j++)M[r][j]-=k*M[c][j]}}
+ return M.map(function(r,i){return r[n]/r[i]})}
+function xrow(i,f){return [1].concat(f.map(function(c){return D[i][c]}))}
+function fit(idx,f){var p=f.length+1,A=[],b=[],i,j,k;for(i=0;i<p;i++){A.push(new Array(p).fill(0));b.push(0)}
+ idx.forEach(function(n){var x=xrow(n,f),y=D[n].final_score;for(i=0;i<p;i++){b[i]+=x[i]*y;for(j=0;j<p;j++)A[i][j]+=x[i]*x[j]}});
+ return solve(A,b)}
+function pred(beta,n,f){var x=xrow(n,f),s=0;for(var i=0;i<x.length;i++)s+=beta[i]*x[i];return s}
+function rmse(beta,idx,f){var s=0;idx.forEach(function(n){var e=D[n].final_score-pred(beta,n,f);s+=e*e});return Math.sqrt(s/idx.length)}
+function run(f){return SPL.map(function(sp,i){var beta=fit(sp.train,f);return {seed:SEEDS[i],beta:beta,te:rmse(beta,sp.test,f),tr:rmse(beta,sp.train,f)}})}
+
+/* ───────── DOM helpers ───────── */
+function $(id){return document.getElementById(id)}
+var msgEl=$('msg');function say(t,c){msgEl.textContent=t;msgEl.className='msg '+(c||'')}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+
+/* ───────── data sheet ───────── */
+function roleClass(c){if(!S.rolesOK)return '';return ' c-'+ROLE[c]}
+function renderSheet(){
+ var used=S.last?S.last.f:[];
+ $('classTag').textContent='Class data K-'+S.classNo;
+ $('shead').innerHTML='<tr><th class="rn">#</th>'+COLS.map(function(c){return '<th class="'+roleClass(c)+(used.indexOf(c)>=0?' c-used':'')+'">'+(S.rolesOK?'<span class="rl">'+RNAME[ROLE[c]].toUpperCase()+'</span>':'')+c+'</th>'}).join('')+'</tr>';
+ var h='';for(var i=0;i<N;i++){var r=D[i];h+='<tr><td class="rn">'+(i+1)+'</td>'+COLS.map(function(c){var v=r[c];if(c==='study_hours'||c==='screen_time'||c==='sleep_hours')v=v.toFixed(1);return '<td class="'+roleClass(c)+(used.indexOf(c)>=0?' c-used':'')+'">'+v+'</td>'}).join('')+'</tr>'}
+ $('sbody').innerHTML=h}
+$('csv').onclick=function(){var t=COLS.join(',')+'\n'+D.map(function(r){return COLS.map(function(c){return r[c]}).join(',')}).join('\n')+'\n';
+ try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='class_marks_K'+S.classNo+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){say('Your browser blocked the download.','bad')}};
+
+/* ───────── console ───────── */
+var con=$('con');
+function conIntro(){var m=function(c){var s=0;D.forEach(function(r){s+=r[c]});return s/N};
+ con.innerHTML='<span class="p">&gt;&gt;&gt; df = pd.read_csv("class_marks.csv")</span>\n<span class="p">&gt;&gt;&gt; df.shape</span>\n('+N+', '+COLS.length+')\n<span class="p">&gt;&gt;&gt; df.mean(numeric_only=True).round(1)</span>\n'+
+  FEATS.concat(['grade_point','final_score']).map(function(c){return c.padEnd(15)+m(c).toFixed(1)}).join('\n')+'\n'}
+function conRun(f,res,leak){var t='<span class="p">&gt;&gt;&gt; features = ['+(f.length?f.map(function(c){return "'"+c+"'"}).join(', '):'')+']</span>\n';
+ if(!f.length)t+='<span class="g"># no features: the model predicts the mean of the training marks</span>\n';
+ if(leak)t+='<span class="w"># warning: grade_point is filled in after the exam</span>\n';
+ t+='rows: '+N+' | train '+(N-NTEST)+' | test '+NTEST+'\n';
+ res.forEach(function(r,i){var v=r2(r.te).toFixed(2);t+='split '+(i+1)+' (seed '+r.seed+'): train RMSE = '+r2(r.tr).toFixed(2)+'\n   <span class="k">test RMSE = '+(S.helper&&!leak?'<span class="hl">'+v+'</span>':v)+' marks</span>\n'});
+ var b=res[0].beta;t+='<span class="g">model learnt on split 1:</span>\nfinal_score ≈ '+r3(b[0]).toFixed(3)+'\n';
+ f.forEach(function(c,i){var v=r3(b[i+1]);t+='   '+(v<0?'− ':'+ ')+Math.abs(v).toFixed(3)+' × '+c+'\n'});
+ con.innerHTML=t;$('conBox').scrollTop=0}
+
+/* ───────── Step 1: roles ───────── */
+function renderRoles(){var box=$('roles');box.innerHTML=COLS.map(function(c){var mine=S.roles[c]||'';
+ return '<div class="rrow"><div class="cn">'+c+'<span class="mk" id="mk-'+c+'"></span><span class="cd">'+esc(DESC[c])+'</span></div><div class="opts" data-col="'+c+'">'+['feature','target','id','leak'].map(function(r){return '<button class="rb" type="button" data-r="'+r+'" aria-pressed="'+(mine===r)+'">'+RNAME[r]+'</button>'}).join('')+'</div></div>'}).join('');
+ $('roleCount').textContent=Object.keys(S.roles).length+' / '+COLS.length+' given';
+ if(S.rolesOK)COLS.forEach(function(c){$('mk-'+c).textContent='✓';$('mk-'+c).className='mk ok'})}
+$('roles').addEventListener('click',function(e){var b=e.target.closest('.rb');if(!b)return;var c=b.parentNode.dataset.col;S.roles[c]=b.dataset.r;
+ if(S.rolesOK&&S.roles[c]!==ROLE[c]){S.rolesOK=false;renderSheet()}save();renderRoles();paintTabs()});
+$('roleCheck').onclick=function(){if(!gate())return;var fb=[],n=0;
+ COLS.forEach(function(c){var mine=S.roles[c],mk=$('mk-'+c);
+  if(!mine){fb.push(c+': no role chosen yet.');mk.textContent='?';mk.className='mk no';return}
+  if(mine===ROLE[c]){n++;mk.textContent='✓';mk.className='mk ok';return}
+  mk.textContent='✗';mk.className='mk no';
+  var w=(WHY[c]&&WHY[c][mine])||featWhy(c,mine);fb.push('✗ '+c+' is not “'+RNAME[mine]+'”. '+w)});
+ if(n===COLS.length){S.rolesOK=true;fb=['✓ All 9 roles are right: 6 candidate features, 1 target, 1 identifier and 1 leak. The sheet is now colour-coded and labelled. Go to Step 2.']}
+ else S.rolesOK=false;
+ $('roleFb').innerHTML=fb.map(function(x){return '<li>'+esc(x)+'</li>'}).join('');save();renderSheet();paintTabs();setStep(S.step)};
+
+/* ───────── Step 2: train and record ───────── */
+function renderSel(){
+ $('setSel').innerHTML=Object.keys(SETS).map(function(s){return '<button class="chip" type="button" data-set="'+s+'" aria-pressed="'+(key(S.sel)===key(SETS[s]))+'">Set '+s+'</button>'}).join('');
+ $('featSel').innerHTML=FEATS.map(function(c){return '<button class="chip mono" type="button" data-f="'+c+'" aria-pressed="'+(S.sel.indexOf(c)>=0)+'">'+c+'</button>'}).join('')+
+  (S.leak?'<button class="chip mono leakc" type="button" aria-pressed="true" disabled>+ grade_point</button>':'')}
+$('setSel').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.sel=SETS[b.dataset.set].slice();save();renderSel();say('Set '+b.dataset.set+' selected: '+(S.sel.length?S.sel.join(', '):'no features')+'. Press “Train on 3 splits”.')});
+$('featSel').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b||!b.dataset.f)return;var c=b.dataset.f,i=S.sel.indexOf(c);if(i>=0)S.sel.splice(i,1);else S.sel.push(c);S.sel=FEATS.filter(function(x){return S.sel.indexOf(x)>=0});save();renderSel();say('')});
+$('leak').onchange=function(){S.leak=this.checked;renderSel();say(S.leak?'grade_point will be added to whatever features you choose. Train and watch the test RMSE.':'grade_point removed from the features.',S.leak?'bad':'')};
+$('helper').onchange=function(){S.helper=this.checked;if(S.last)conRun(S.last.f,S.last.res,S.last.leak);renderTable()};
+$('train').onclick=function(){if(!S.rolesOK){say('Finish Step 1 first: the roles decide which columns may be features.','bad');return}
+ var f=S.sel.slice();if(S.leak)f.push('grade_point');var res=run(f);
+ S.last={f:f,res:res,leak:S.leak,set:S.leak?null:setOf(f)};conRun(f,res,S.leak);renderSheet();
+ if(S.leak){var base=run(S.sel.slice()),m=function(r){return r.reduce(function(s,x){return s+r2(x.te)},0)/3};
+  S.l2.leakRun={f:S.sel.slice(),with:r2(m(res)),without:r2(m(base))};save();renderExplain();
+  say('Investigate run: with grade_point the mean test RMSE is '+S.l2.leakRun.with.toFixed(2)+' marks; the same features without it give '+S.l2.leakRun.without.toFixed(2)+'. This run is not a fair reading, so it cannot go in the table.','ok');return}
+ say('Trained: '+(S.last.set?'set '+S.last.set:'a custom set')+'. Read the three test RMSE values in the console, then record the run.','ok')};
+$('rec').onclick=function(){if(!gate())return;
+ if(!S.last){say('Train a feature set first.','bad');return}
+ if(S.last.leak){say('A run that uses grade_point is a leaked run. It is kept out of the table — switch Investigate off and train again.','bad');return}
+ if(key(S.last.f)!==key(S.sel)){say('You changed the features after training. Train this selection first.','bad');return}
+ if(S.rows.length>=8){say('Eight rows is plenty. Delete one to add another.','bad');return}
+ S.rows.push({f:S.last.f.slice(),t:S.last.res.map(function(r){return r2(r.te)}),v:['','','']});save();renderTable();
+ say('Row '+S.rows.length+' added. Type the three test RMSE values from the console into the table.','ok');
+ var ins=document.querySelectorAll('#tb tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
+$('newClass').onclick=function(){if(S.rows.length&&!confirmInline(this))return;newClass();setStep(1)};
+function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New class data';return true}
+ btn.dataset.sure=1;btn.textContent='Tap again to clear your table';setTimeout(function(){delete btn.dataset.sure;btn.textContent='↺ New class data'},3500);return false}
+
+/* ───────── Step 3: predict by hand ───────── */
+function handPick(){if(!S.last||S.last.leak||!S.last.f.length)return null;var sp=SPL[0].test;
+ return {f:S.last.f.slice(),n:sp[Math.floor(Math.random()*sp.length)]}}
+function handModel(){if(!S.hand)return null;var beta=fit(SPL[0].train,S.hand.f);return beta.map(r3)}
+function renderHand(){var tb=$('handTb');
+ if(!S.hand||!S.hand.f||!S.hand.f.length){tb.innerHTML='<tr><td colspan="3">Train a set with at least one feature in Step 2 first (no grade_point).</td></tr>';$('handSet').textContent='';return}
+ var b=handModel(),r=D[S.hand.n];
+ $('handSet').textContent=r.student_id+' · test student, split 1';
+ tb.innerHTML='<tr><td>intercept b₀</td><td>'+b[0].toFixed(3)+'</td><td>1</td></tr>'+S.hand.f.map(function(c,i){return '<tr><td>'+c+'</td><td>'+b[i+1].toFixed(3)+'</td><td>'+r[c]+'</td></tr>'}).join('')+
+  '<tr><td><b>actual final_score</b></td><td></td><td><b>'+r.final_score+'</b></td></tr>'}
+function handExpect(){var b=handModel(),r=D[S.hand.n],s=b[0];S.hand.f.forEach(function(c,i){s+=b[i+1]*r[c]});return s}
+$('hNew').onclick=function(){var p=handPick();if(!p){$('hMsg').textContent='Train a set with at least one feature in Step 2 first.';$('hMsg').className='msg bad';return}S.hand=p;S.handDone=false;save();$('hP').value='';$('hE').value='';renderHand();$('hMsg').textContent='';paintTabs()};
+$('hCheck').onclick=function(){var m=$('hMsg');if(!S.hand){$('hNew').onclick();return}
+ var P=parseFloat($('hP').value),E=parseFloat($('hE').value),ex=handExpect(),b=handModel(),r=D[S.hand.n],act=r.final_score,why=[];
+ if(isNaN(P)||isNaN(E)){m.textContent='Type both the prediction and the error.';m.className='msg bad';return}
+ var okP=Math.abs(P-ex)<=0.05;
+ if(!okP){var noB0=ex-b[0],absAll=b[0];S.hand.f.forEach(function(c,i){absAll+=Math.abs(b[i+1])*r[c]});
+  if(Math.abs(P-noB0)<=0.05)why.push('✗ You left out the intercept b₀ = '+b[0].toFixed(3)+'. Every prediction starts from it.');
+  else if(Math.abs(P-absAll)<=0.05&&absAll!==ex)why.push('✗ A coefficient is negative: its term must be subtracted, not added.');
+  else why.push('✗ The prediction is not right. Multiply each feature value by its coefficient, add all the products, then add the intercept.')}
+ var okE=okP&&Math.abs(E-(act-P))<=0.05;
+ if(okP&&!okE){if(Math.abs(E+(act-P))<=0.05)why.push('✗ The sign of the error is reversed: error = actual − predicted. A positive error means the model predicted too low.');else why.push('✗ The error is not right: subtract your prediction from the actual mark.')}
+ if(okP&&okE){S.handDone=true;S.hand.P=r2(P);S.hand.E=r2(E);save();paintTabs();
+  var full=pred(fit(SPL[0].train,S.hand.f),S.hand.n,S.hand.f);
+  m.textContent='✓ Correct. ŷ = '+ex.toFixed(2)+', error = '+(act-ex).toFixed(2)+' marks. The page’s own prediction with unrounded coefficients is '+full.toFixed(2)+' — rounding the coefficients to 3 d.p. barely changes it. The model predicted too '+(act-ex>0?'low':'high')+' for this student.';m.className='msg ok'}
+ else{m.textContent=why.join(' ');m.className='msg bad'}};
+
+/* ───────── tabs and task line ───────── */
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(+t.dataset.step)}});
+function setStep(s){S.step=s;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',+t.dataset.step===s);t.setAttribute('aria-selected',+t.dataset.step===s)});
+ $('w1').hidden=s!==1;$('w2').hidden=s!==2;$('w3').hidden=s!==3;
+ var T={1:'<b>Step 1.</b> Read what each column means and <b>when</b> it is filled in. Give every column one role, then press “Check my roles”.',
+  2:S.rolesOK?'<b>Step 2.</b> Pick set A, B, C, D or E, press “Train on 3 splits”, read the three <b>test RMSE</b> values in the console and record the run. Do all five sets.':'<b>Step 2 is locked.</b> Finish Step 1 first — the roles decide which columns may be features.',
+  3:'<b>Step 3.</b> Using the coefficients of your last trained set (split 1), predict the final score of one test student by hand and work out the error.'};
+ $('task').innerHTML=T[s];
+ if(s===3&&!S.hand){var p=handPick();if(p){S.hand=p;save()}}
+ if(s===3)renderHand();say('')}
+function paintTabs(){$('dn1').textContent=S.rolesOK?'✓':'';$('dn2').textContent=planned().done?'✓':'';$('dn3').textContent=S.handDone?'✓':''}
+
+/* ───────── observation table ───────── */
+var tb=$('tb');
+function num(v){var x=parseFloat(v);return isNaN(x)?null:x}
+function rowStats(r){var v=r.v.map(num);if(v.some(function(x){return x===null}))return null;var m=(v[0]+v[1]+v[2])/3;
+ return {m:m,d:Math.max(0.01,(Math.max.apply(null,v)-Math.min.apply(null,v))/2),lo:Math.min.apply(null,v),hi:Math.max.apply(null,v)}}
+function rowOK(r){return r.v.every(function(x,i){var n=num(x);return n!==null&&Math.abs(n-r.t[i])<0.006})}
+function label(f){var s=setOf(f);return s?SETN[s]:'custom · '+(f.length?f.join(', '):'none')}
+function renderTable(){
+ var pl=planned();$('nObs').textContent=pl.n+' / 5 sets';
+ if(!S.rows.length){tb.innerHTML='<tr><td colspan="9" class="note" style="padding:16px">No rows yet. In Step 2, train a set and press “Record this run in the table”.</td></tr>';afterTable();return}
+ tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="fs">'+esc(label(r.f))+'</td><td>'+r.f.length+'</td>'+[0,1,2].map(function(k){return '<td><input data-k="'+k+'" value="'+esc(r.v[k])+'" inputmode="decimal" placeholder="'+(S.helper?r.t[k].toFixed(2):'')+'" aria-label="Test RMSE split '+(k+1)+'"></td>'}).join('')+
+   '<td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete row '+(i+1)+'">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r.v[+inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();afterTable()}});
+  tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};
+  fill(tr,r);tb.appendChild(tr)});
+ afterTable()}
+function fill(tr,r){var st=rowStats(r),td=tr.querySelectorAll('td.n');if(!st){td[0].textContent='–';td[1].textContent='–';return}td[0].textContent=st.m.toFixed(2);td[1].textContent='± '+st.d.toFixed(2)}
+function afterTable(){$('nObs').textContent=planned().n+' / 5 sets';paintTabs();drawGraphs();renderResult()}
+function planned(){var got={};S.rows.forEach(function(r){var s=setOf(r.f);if(s&&rowOK(r)&&!got[s])got[s]=r});var n=Object.keys(got).length;return {got:got,n:n,done:n===5}}
+$('check').onclick=function(){var fb=[],trs=tb.querySelectorAll('tr');
+ if(!S.rows.length){showFb(['Record some runs first (Step 2).']);return}
+ var seen={};
+ S.rows.forEach(function(r,i){var tr=trs[i],bad=[];
+  r.v.forEach(function(x,k){var n=num(x),inp=tr.querySelector('input[data-k="'+k+'"]'),ok=n!==null&&Math.abs(n-r.t[k])<0.006;inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok);
+   if(!ok){if(n===null)bad.push('split '+(k+1)+' is empty');else{var tr2=run(r.f)[k].tr;bad.push(Math.abs(n-r2(tr2))<0.006?'split '+(k+1)+' is the TRAIN RMSE — the table needs the TEST RMSE':'re-read split '+(k+1)+' (type it to 2 decimal places, exactly as printed)')}}});
+  bad=bad.filter(Boolean);var s=setOf(r.f),msgs=bad.slice();
+  if(s){if(seen[s])msgs.push('set '+s+' is already in row '+seen[s]+' — delete one of them');else seen[s]=i+1}
+  else msgs.push('this is a custom set; you may keep it, but the plan needs sets A–E');
+  tr.classList.toggle('flag',bad.length>0);
+  if(msgs.length)fb.push('Row '+(i+1)+' ('+label(r.f)+'): '+msgs.join('; ')+'.')});
+ var pl=planned();Object.keys(SETS).forEach(function(s){if(!pl.got[s])fb.push('Set '+s+' ('+SETN[s].slice(4)+') is not in your table yet, or its readings are not all correct.')});
+ if(pl.done)fb.unshift('✓ Sets A–E are all recorded correctly. See your graphs and result below.');
+ showFb(fb)};
+function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
+function means(){var pl=planned(),o={};for(var s in pl.got)o[s]=rowStats(pl.got[s]);return o}
+function best(){var M=means(),b=null;for(var s in M)if(!b||M[s].m<M[b].m)b=s;return b}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||560),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';g.x.fillText(t,g.w/2,g.h/2)}
+function nice(m){var steps=[1,2,2.5,5,10,20,25,50],e=Math.pow(10,Math.floor(Math.log10(m/6)));for(var i=0;i<steps.length;i++){if(m/(steps[i]*e)<=7)return steps[i]*e}return m/5}
+var G=null;
+function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2'),pl=planned();G=null;
+ if(!pl.done){var t='Needs sets A–E recorded correctly ('+pl.n+' / 5)';empty(g1,t);empty(g2,t);return}
+ var M=means(),b=best(),txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',green=css('--green')||'#237d69',red=css('--red')||'#b3261e';
+ // graph 1: bars
+ var x=g1.x,L=50,B=40,R=12,T=26,W=g1.w-L-R,Ht=g1.h-T-B,keys=['A','B','C','D','E'];
+ var ymax=Math.max.apply(null,keys.map(function(k){return M[k].hi}))*1.15;var st=nice(ymax);ymax=Math.ceil(ymax/st)*st;
+ x.clearRect(0,0,g1.w,g1.h);x.font='11px Inter, sans-serif';
+ for(var v=0;v<=ymax+1e-9;v+=st){var py=T+Ht-v/ymax*Ht;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(L,py);x.lineTo(L+W,py);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(Math.round(v*10)/10),L-6,py+4)}
+ x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+Ht);x.lineTo(L+W,T+Ht);x.stroke();
+ x.save();x.translate(13,T+Ht/2);x.rotate(-Math.PI/2);x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('test RMSE (marks)',0,0);x.restore();
+ x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('feature set',L+W/2,g1.h-6);
+ var bw=W/keys.length;function Y(v){return T+Ht-v/ymax*Ht}
+ keys.forEach(function(k,i){var s=M[k],cx=L+bw*(i+.5),w=bw*.56;x.fillStyle=k===b?green:'#3b6fb8';x.fillRect(cx-w/2,Y(s.m),w,Y(0)-Y(s.m));
+  x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(cx,Y(s.lo));x.lineTo(cx,Y(s.hi));x.moveTo(cx-6,Y(s.lo));x.lineTo(cx+6,Y(s.lo));x.moveTo(cx-6,Y(s.hi));x.lineTo(cx+6,Y(s.hi));x.stroke();
+  x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText(s.m.toFixed(2),cx,Y(s.hi)-6);x.fillStyle=mut;x.font='12px Inter, sans-serif';x.fillText(k+(k===b?' ★':''),cx,T+Ht+15)});
+ x.strokeStyle=gold;x.setLineDash([6,5]);x.lineWidth=1.5;x.beginPath();x.moveTo(L,Y(M.A.m));x.lineTo(L+W,Y(M.A.m));x.stroke();x.setLineDash([]);
+ x.fillStyle=txt;x.font='12px Inter, sans-serif';x.textAlign='right';x.fillText('baseline (set A)',L+W-2,Y(M.A.m)-5);
+ if(S.revealed){x.strokeStyle=red;x.setLineDash([3,4]);x.lineWidth=2;x.beginPath();x.moveTo(L,Y(H.sigma));x.lineTo(L+W,Y(H.sigma));x.stroke();x.setLineDash([]);x.font='700 12px Inter, sans-serif';var sl='hidden noise σ = '+H.sigma.toFixed(1),sw=x.measureText(sl).width;x.fillStyle=css('--card')||'#fff';x.fillRect(L+W-sw-10,Y(H.sigma)+3,sw+8,17);x.fillStyle=red;x.textAlign='right';x.fillText(sl,L+W-6,Y(H.sigma)+16)}
+ // graph 2: predicted vs actual (split 1, best set)
+ var f=SETS[b],beta=fit(SPL[0].train,f),pts=SPL[0].test.map(function(n){return [D[n].final_score,pred(beta,n,f)]});
+ var lo=Math.floor(Math.min.apply(null,pts.map(function(p){return Math.min(p[0],p[1])}))/10)*10,hi=Math.ceil(Math.max.apply(null,pts.map(function(p){return Math.max(p[0],p[1])}))/10)*10;
+ var y=g2.x,L2=50,B2=40,R2=14,T2=16,W2=g2.w-L2-R2,H2=g2.h-T2-B2;function P(a,c){return [L2+(a-lo)/(hi-lo)*W2,T2+H2-(c-lo)/(hi-lo)*H2]}
+ y.clearRect(0,0,g2.w,g2.h);y.font='11px Inter, sans-serif';var st2=(hi-lo)>60?20:10;
+ for(v=lo;v<=hi;v+=st2){var q=P(v,v);y.strokeStyle=bd;y.lineWidth=1;y.beginPath();y.moveTo(q[0],T2);y.lineTo(q[0],T2+H2);y.moveTo(L2,q[1]);y.lineTo(L2+W2,q[1]);y.stroke();y.fillStyle=mut;y.textAlign='center';y.fillText(String(v),q[0],T2+H2+15);y.textAlign='right';y.fillText(String(v),L2-6,q[1]+4)}
+ y.strokeStyle=txt;y.lineWidth=1.5;y.beginPath();y.moveTo(L2,T2);y.lineTo(L2,T2+H2);y.lineTo(L2+W2,T2+H2);y.stroke();
+ y.fillStyle=txt;y.font='600 12px Inter, sans-serif';y.textAlign='center';y.fillText('actual final_score',L2+W2/2,g2.h-6);
+ y.save();y.translate(13,T2+H2/2);y.rotate(-Math.PI/2);y.fillText('predicted ŷ',0,0);y.restore();
+ y.strokeStyle=gold;y.setLineDash([6,5]);y.beginPath();var a1=P(lo,lo),a2=P(hi,hi);y.moveTo(a1[0],a1[1]);y.lineTo(a2[0],a2[1]);y.stroke();y.setLineDash([]);
+ pts.forEach(function(p){var q=P(p[0],p[1]);y.fillStyle='#3b6fb8';y.strokeStyle='#0f2347';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],4.5,0,7);y.fill();y.stroke()});
+ var e1=rmse(beta,SPL[0].test,f);y.fillStyle=txt;y.font='700 12px Inter, sans-serif';y.textAlign='left';y.fillText('set '+b+' · split 1 · test RMSE = '+r2(e1).toFixed(2),L2+8,T2+14);
+ G={b:b}}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── result ───────── */
+function uncert(){var M=means(),b=best();if(!b)return null;return {s:b,m:M[b].m,d:M[b].d}}
+function renderResult(){var pl=planned(),M=means(),b=best(),U=pl.done?uncert():null;
+ $('rB').textContent=pl.done?'Set '+b+' · '+SETS[b].length+' feature'+(SETS[b].length===1?'':'s'):'—';
+ $('rU').textContent=U?U.m.toFixed(2)+' ± '+U.d.toFixed(2)+' marks':'—';
+ $('rA').textContent=M.A?M.A.m.toFixed(2)+' marks':'—';
+ $('rI').textContent=(U&&M.A)?((M.A.m-U.m)/M.A.m*100).toFixed(1)+' % lower':'—';
+ var sp='';if(U){Object.keys(M).forEach(function(k){if(k!==b&&SETS[k].length<SETS[b].length&&M[k].m-M[b].m<=U.d+1e-9&&(!sp||SETS[k].length<SETS[sp].length))sp=k})}
+ $('simp').textContent=sp?'Set '+sp+' ('+SETS[sp].length+' feature'+(SETS[sp].length===1?'':'s')+', '+M[sp].m.toFixed(2)+' marks) is within your uncertainty of set '+b+'. When two sets are this close, prefer the one with fewer features: it is simpler and less likely to fit noise.':'';
+ $('trueBox').hidden=!S.revealed;
+ $('rTrue').innerHTML='final_score = '+H.b0.toFixed(1)+' + '+H.bh.toFixed(2)+' × study_hours + '+H.ba.toFixed(2)+' × attendance_pct + '+H.bp.toFixed(2)+' × prev_score − '+H.bs.toFixed(2)+' × screen_time + random noise (σ = '+H.sigma.toFixed(1)+' marks), rounded to a whole mark.<br>sleep_hours and shoe_size were <b>not</b> used. grade_point was worked out from final_score.';
+ var e=$('err');e.textContent='';
+ if(S.revealed&&U){var pe=Math.abs(U.m-H.sigma)/H.sigma*100,inside=Math.abs(U.m-H.sigma)<=U.d+1e-9;
+  e.textContent='Your best test RMSE differs from the hidden noise σ by '+pe.toFixed(1)+' %. '+(inside?'✓ σ = '+H.sigma.toFixed(1)+' lies inside your range '+U.m.toFixed(2)+' ± '+U.d.toFixed(2)+'.':'✗ σ = '+H.sigma.toFixed(1)+' lies outside your range '+U.m.toFixed(2)+' ± '+U.d.toFixed(2)+'. Three test sets of 30 students are a small sample, so the spread of three splits can be narrower than the true variation'+(U.m<H.sigma?'; your test students happened to be easier to predict than average.':'; also, a model learnt from 90 students has small errors in its coefficients, so its RMSE sits a little above σ on average.'))}
+ renderExplain()}
+$('reveal').onclick=function(){if(!planned().done){$('err').textContent='Record sets A–E correctly first (press “Check my table”).';return}S.revealed=true;save();renderResult();drawGraphs()};
+
+/* ───────── Level 2: set-up, predict, explain ───────── */
+function gate(){if(b4count()<5){say('First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');if(S.step===1)$('roleFb').innerHTML='<li>First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.</li>';$('before').scrollIntoView({behavior:'smooth',block:'start'});return false}return true}
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'become much smaller',b:'stay about the same, or get slightly worse',c:'become zero'},p2:{a:'fall sharply',b:'rise',c:'not change'}};
+function f2(x){return x.toFixed(2)}
+function EXQ(){var M=means(),b=best(),U=uncert();
+ return [
+ {k:'e1',num:true,q:'From your own table: by how many marks is the mean test RMSE of your best set (set '+b+', '+f2(M[b].m)+') lower than that of set A (no features, '+f2(M.A.m)+')?',ans:M.A.m-M[b].m,
+  why:'Subtract: '+f2(M.A.m)+' − '+f2(M[b].m)+' = '+f2(M.A.m-M[b].m)+' marks. That is how much the features cut the typical error compared with guessing the class average for everyone.'},
+ {k:'e2',q:'Your three splits gave different test RMSE for the same set (set '+b+': '+pl3(b)+'). The main reason is…',o:{a:'the linear regression formula has a random part in it',b:'each split puts a different 30 students in the test set, and some students are harder to predict than others',c:'the computer makes rounding mistakes in the calculation',d:'the features change from one split to the next'},ans:'b',
+  why:'Least squares has no randomness: with the same training rows it always gives the same coefficients. What changes is which students are tested. With only 30 test students, a few hard-to-predict students move the RMSE noticeably — that is why we repeat the split and report a range.'},
+ {k:'e3',q:'Sets D and E use the same splits. Set E adds sleep_hours and shoe_size to D. Your mean test RMSE went from '+f2(M.D.m)+' (D) to '+f2(M.E.m)+' (E), a change of '+(M.E.m-M.D.m>=0?'+':'−')+f2(Math.abs(M.E.m-M.D.m))+'. What does this show?',o:{a:'sleep_hours and shoe_size are strong features and should always be kept',b:'the change is small, so these two columns add little or no real predictive power: a column being available does not make it a useful feature',c:'adding any column always makes a model worse',d:'shoe_size is really the target'},ans:'b',
+  why:'A useful feature cuts the test error clearly (compare set A with set B). Here the change is small — far smaller than that — so these two columns carry no real information about marks (the hidden rule, after Reveal, confirms it). Extra useless features also give the model more chances to fit noise in the training data.'},
+ {k:'e4',inv:true,q:'Investigate: you trained with grade_point added and the mean test RMSE fell from '+(S.l2.leakRun?f2(S.l2.leakRun.without):'?')+' to '+(S.l2.leakRun?f2(S.l2.leakRun.with):'?')+' marks. Why must this model still not be used to plan extra classes?',o:{a:'grade_point is worked out from final_score after the exam, so it does not exist when the prediction is needed — this is data leakage',b:'a low test RMSE always means the model has overfitted',c:'grade_point has only a few different values, so linear regression cannot use it',d:'the model with grade_point is fine to use, because its test error is lowest'},ans:'a',
+  why:'The test looks excellent only because the answer is hidden inside a feature. Before the exam, grade_point is blank for every student, so the model cannot be used at all. Always ask of each feature: will I know this value at the moment I need the prediction?'}]}
+function pl3(s){var r=planned().got[s];return r?r.v.map(function(x){return num(x).toFixed(2)}).join(', '):'—'}
+function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num)return Math.abs(parseFloat(a)-x.ans)<=0.05;return a===x.ans}
+function renderExplain(){var body=$('exBody');if(!body)return;var pl=planned(),h='',n=0;
+ if(!pl.done){body.innerHTML='<p class="locked">🔒 This opens after sets A–E are recorded correctly. Record your runs and press “Check my table”. You have '+pl.n+' / 5 so far.</p>';$('exPill').textContent='0 / 4';return}
+ var M=means(),dd=M.E.m-M.D.m,saw1=dd<=-0.5?'a':'b',L=S.l2.leakRun;
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the error would <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your table: set D '+f2(M.D.m)+', set E '+f2(M.E.m)+' marks — '+(saw1==='b'?'about the same.':'clearly smaller.')+' '+(S.l2.p1===saw1?'✓ Your prediction matches your data.':'✗ Your data do not match your prediction: '+(saw1==='b'?'the two extra columns did not cut the error.':'the error fell clearly.'))+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said the test error would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. '+(L?'Your Investigate run: '+f2(L.without)+' → '+f2(L.with)+' marks. '+(L.with<L.without*0.8?(S.l2.p2==='a'?'✓ It fell sharply, as you predicted — but see Q4: the model is useless in real use.':'✗ It fell sharply: grade_point contains the answer. See Q4.'):'The fall was small with these features; try it with set D.'):'Try “Investigate: add grade_point” in Step 2 to test this.')+'</div></div>';
+ EXQ().forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+esc(x.q)+'</p>';
+  if(x.inv&&!L)h+='<p class="locked">Try it first: in Step 2 tick “Investigate: add grade_point to the features”, train, then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="marks" aria-label="Fall in RMSE, marks" value="'+esc(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+esc(x.o[k])+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!(x.inv&&!L))h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num&&!r?'Take the set A mean minus the best set’s mean, both from your table.':esc(x.why))+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;$('exPill').textContent=n+' / 4';
+ var go=$('exNumGo');if(go)go.onclick=function(){S.l2.e1=$('exNum').value.trim();save();renderExplain()}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b||!b.parentNode.dataset.q)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain()});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is the difference between a feature and a target?','A feature is an input column (independent variable) that the model uses to make a prediction. The target, or label, is the output column (dependent variable) the model learns to predict.'],
+ ['Why should a roll number or student ID not be used as a feature?','It only names the row. Its value has no real link with the target, so it adds no information; a model may even learn a meaningless pattern from it (for example if roll numbers were given in order of marks).'],
+ ['What is data leakage? Give an example.','Using information in training that will not be available when the prediction is made, often because it is worked out from the target. Example: using the grade point from the final report card to predict the final marks.'],
+ ['How do you decide whether a feature is useful?','Train the model with and without it, using the same train/test splits, and compare the error on the test set. A useful feature lowers the test error clearly, by more than the spread between splits.'],
+ ['Why is the test set kept separate from the training set?','To measure how well the model works on data it has never seen. The error on the training data is usually lower and makes the model look better than it really is.'],
+ ['What does RMSE tell you, and what is its unit?','The typical size of the prediction error: the square root of the mean of the squared errors. It has the same unit as the target — here, marks.'],
+ ['Is predicting final marks a classification or a regression task? Why?','Regression, because the target is a continuous number. Predicting pass/fail, or a grade, would be classification.'],
+ ['In ŷ = b₀ + b₁x₁ + b₂x₂, what is b₀?','The intercept: the value predicted when every feature is zero. b₁ and b₂ are the coefficients — the change in ŷ for an increase of 1 in that feature, the others staying the same.'],
+ ['The coefficient of screen_time came out negative. Does that prove screen time causes lower marks?','No. It shows that, in this data, students with more screen time tended to score lower when the other features are the same. Correlation in data is not proof of cause.'],
+ ['Why can even the best model not reach an RMSE of zero on real marks?','Marks depend on many things that are not in the data (health on the day, guessing, marking variation). This random part cannot be predicted from any feature.'],
+ ['What should you do with a text feature such as “section” (A, B, C) before linear regression?','Convert it into numbers, for example with one-hot encoding (one 0/1 column per section), because the model can only multiply numbers by coefficients.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){var pl=planned(),M=means(),U=pl.done?uncert():null,L=S.l2.leakRun;
+ var rows=S.rows.map(function(r,i){var st=rowStats(r);return '<tr><td>'+(i+1)+'</td><td>'+esc(label(r.f))+'</td><td>'+r.f.length+'</td><td>'+esc(r.v[0])+'</td><td>'+esc(r.v[1])+'</td><td>'+esc(r.v[2])+'</td><td>'+(st?st.m.toFixed(2):'')+'</td><td>'+(st?'± '+st.d.toFixed(2):'')+'</td></tr>'}).join('');
+ var roles=COLS.map(function(c){return '<tr><td>'+c+'</td><td>'+(S.roles[c]?RNAME[S.roles[c]]:'')+'</td></tr>'}).join('');
+ var img='';try{img='<img src="'+$('g1').toDataURL()+'"><img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var hand=S.handDone&&S.hand?'<p>Test student '+D[S.hand.n].student_id+' (set: '+S.hand.f.join(', ')+'): predicted ŷ = '+S.hand.P.toFixed(2)+', actual = '+D[S.hand.n].final_score+', error = '+S.hand.E.toFixed(2)+' marks.</p>':'<p>(Not done.)</p>';
+ var concl='';
+ if(pl.done){var dd=M.E.m-M.D.m;concl='My data show that set A (no features) gave a mean test RMSE of '+f2(M.A.m)+' marks and my best set, set '+U.s+', gave '+f2(U.m)+' marks. Adding sleep_hours and shoe_size (set D → E) changed the error by '+(dd>=0?'+':'−')+f2(Math.abs(dd))+' marks, '+(dd<=-0.5?'a clear fall.':'which is no real improvement, so these columns are not useful features here.')+(L?' With the leaked column grade_point the test error fell from '+f2(L.without)+' to '+f2(L.with)+' marks, but such a model cannot be used because grade_point is known only after the exam.':' (The leak was not investigated.)')}
+ else concl='(Complete sets A–E to write the conclusion.)';
+ $('record').innerHTML='<h2 class="rh">Experiment: Features and target — predicting final exam marks</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Data: class K-'+S.classNo+'</p>'+
+  '<h2>Aim</h2><p>To identify the features, target, identifier and leaked columns in a dataset, and to find by training a linear regression model which features help to predict the target on unseen data.</p>'+
+  '<h2>Requirements</h2><p>Computer with Python 3, pandas and scikit-learn (or the CBSEMock virtual lab); class_marks.csv (120 rows, 9 columns).</p>'+
+  '<h2>Theory</h2><p>Features (X) are the inputs; the target (y) is the value to be predicted. Identifiers are not used; a leaked column (known only after the target) must be removed. Linear regression: ŷ = b₀ + b₁x₁ + … + bₙxₙ. Test error: RMSE = √[Σ(y − ŷ)² ÷ n].</p>'+
+  '<h2>Observations</h2><p><b>Table 1 — roles of the columns</b></p><table><tr><th>Column</th><th>Role</th></tr>'+roles+'</table>'+
+  '<p><b>Table 2 — test RMSE for each feature set</b> (train 90, test 30; split seeds 11, 22, 33)</p><table><tr><th>S. No.</th><th>Feature set</th><th>No. of features</th><th>Split 1</th><th>Split 2</th><th>Split 3</th><th>Mean</th><th>±</th></tr>'+rows+'</table>'+
+  '<p><b>Prediction by hand</b></p>'+hand+
+  '<h2>Graphs</h2>'+(pl.done?img:'<p>(Draw the bar graph of mean test RMSE for sets A–E, and predicted against actual marks for the best set.)</p>')+
+  '<h2>Result</h2><p>Best feature set: '+(U?'set '+U.s+' ('+(SETS[U.s].join(', '))+')':'______')+'.</p><p><b>Mean test RMSE of the best set = '+(U?U.m.toFixed(2)+' ± '+U.d.toFixed(2)+' marks':'______')+'</b> (range of 3 splits; least count 0.01 mark). Baseline (set A) = '+(M.A?M.A.m.toFixed(2)+' marks':'______')+'.'+(S.revealed&&U?' Hidden noise σ = '+H.sigma.toFixed(1)+' marks.':'')+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that adding sleep_hours and shoe_size would make the test error '+(PTXT.p1[S.l2.p1]||'______')+', and that using grade_point would make the test error '+(PTXT.p2[S.l2.p2]||'______')+'. '+concl+'</p>'+
+  '<h2>Precautions</h2><ol><li>The target and any column worked out from it were not used as features.</li><li>Identifier columns were left out.</li><li>Features were judged by the test error, not the training error.</li><li>The same three splits were used for every feature set.</li></ol>'+
+  '<h2>Sources of error / limitations</h2><ol><li>Small test sets (30 students) make the RMSE vary from split to split.</li><li>Random variation in marks cannot be predicted.</li><li>Self-reported features may be inaccurate.</li><li>A linear model may not fit curved relationships.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,D:function(){return D},H:function(){return H},SPL:function(){return SPL},run:run,fit:fit,pred:pred,setOf:setOf,planned:planned,means:means,handExpect:function(){return handExpect()}};
+renderSheet();conIntro();renderRoles();renderSel();setStep(S.rolesOK?2:1);renderTable();paintB4();renderExplain();
+})();
+</script>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
