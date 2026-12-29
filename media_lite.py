@@ -218,8 +218,8 @@ def upgrade():
         p = ROOT / rel
         if not rel.lower().endswith(".mp4") or not p.exists() or r["lite_bytes"] == r["original_bytes"]:
             continue
-        if int(r.get("width") or 480) >= WIDTH:
-            continue
+        if int(r.get("width") or 480) >= WIDTH or int(r.get("width") or 0) == MICRO:
+            continue                                # already 720 px, or a 240 px YouTube placeholder (keep it small)
         tmp = Path(tempfile.mkdtemp())
         src = tmp / ("orig_" + p.name)
         res = subprocess.run(["rclone", "--config", str(conf), "copyto", f"{MB.REMOTE}/{r['drive_path']}", str(src)])
