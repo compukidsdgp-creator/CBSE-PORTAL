@@ -66,7 +66,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .cap{font-size:.78rem;color:#93a6bf;text-align:center;margin-top:6px}
 .lcdbox{display:grid;grid-template-columns:1fr;gap:10px}
 .lcd{background:#0a1a12;border:2px solid #2c3b33;border-radius:10px;padding:8px 12px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
-.lcd small{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7d9a8a}
+.lcd small{display:block;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#7d9a8a}
 .lcd b{display:block;font-family:'JetBrains Mono',monospace;font-size:2rem;line-height:1.15;color:#9dffc4;text-shadow:0 0 8px rgba(80,255,160,.35);letter-spacing:.04em}
 .lcd b.dim{color:#3d5a49;text-shadow:none}
 .lcd.sw b{color:#ffd77a;text-shadow:0 0 8px rgba(255,200,80,.3)}.lcd.sw{background:#1a150a;border-color:#3b3324}.lcd.sw small{color:#a89770}
@@ -113,7 +113,7 @@ table.obs{border-collapse:collapse;width:100%;min-width:720px;font-size:.88rem}
 .graphs figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 .result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
-.rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox small{display:block;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:var(--muted)}
 .rbox b{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--navy)}
 @media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
 .rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
@@ -292,7 +292,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <h4><span>Balance and stopwatch</span><span id="keyTag" class="mono">Key K-?</span></h4>
     <div class="lcdbox">
      <div class="lcd"><small>Electronic balance · least count 0.001 g</small><b id="balLcd" class="dim">0.000 g</b></div>
-     <div class="lcd sw"><small>Stopwatch · plating time (min : s)</small><b id="swLcd">00:00</b></div>
+     <div class="lcd sw"><small>Stopwatch · plating time <span style="white-space:nowrap">(min&nbsp;:&nbsp;s)</span></small><b id="swLcd">00:00</b></div>
     </div>
     <p class="status" id="status" aria-live="polite"></p>
    </div>
@@ -344,9 +344,9 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <div class="result">
    <div class="rbox"><small>Mean Z from table</small><b id="rT">—</b></div>
    <div class="rbox"><small>Z from Δm–Q graph (slope)</small><b id="rG1">—</b></div>
-   <div class="rbox"><small>Z from Δm–t graph (slope ÷ I)</small><b id="rG2">—</b></div>
+   <div class="rbox"><small>Z from Δm–t graph (slope&nbsp;÷&nbsp;I)</small><b id="rG2">—</b></div>
    <div class="rbox"><small>Your Z with uncertainty</small><b id="rU">—</b></div>
-   <div class="rbox"><small>Faraday constant F = M / (2Z)</small><b id="rF">—</b></div>
+   <div class="rbox"><small>Faraday constant <span style="white-space:nowrap">F = M / (2Z)</span></small><b id="rF">—</b></div>
    <div class="rbox true" id="trueBox" hidden><small>Accepted Z for copper = 63.5 / (2 × 96487)</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the accepted value</button><span class="note" id="err" aria-live="polite"></span></div>
@@ -522,6 +522,9 @@ var gBub=el('g',{},bench);
 // electrodes layer
 var gPlate=el('g',{},bench);
 el('rect',{x:690,y:120,width:18,height:170,rx:2,fill:'url(#cu)'},gPlate);
+// white tile in front of the balance: drawn before the key so that the key lies ON it
+el('path',{d:'M850 356 h136 l6 26 h-148 z',fill:'url(#tile)',stroke:'#a9a99f','stroke-width':1},bench);
+el('path',{d:'M844 382 h148 v6 h-148 z',fill:'#9d9d94'},bench);
 var gKey=el('g',{},bench);           // drawn by drawKey()
 // beaker glass on top of electrodes
 el('path',{d:'M660 140 v176 q0 14 14 14 h144 q14 0 14 -14 v-176',fill:'url(#glass)',stroke:'#d6efff','stroke-width':2,opacity:.95},bench);
@@ -535,15 +538,14 @@ function clip(x,name){var h=el('g',{class:'hot',tabindex:0,role:'button','aria-l
  el('path',{d:'M'+(x-7)+' 112 h14 v8 h-14z',fill:'#7c8592'},h);
  el('rect',{class:'ring',x:x-24,y:82,width:48,height:52,rx:8},h);return h}
 var hotPlateClip=clip(699,'copper plate'),hotKeyClip=clip(770,'brass key');
-var plateLbl=txt(688,72,'',{'font-size':12,'text-anchor':'end'}),keyLbl=txt(782,72,'',{'font-size':12,'text-anchor':'start'});
+var plateLbl=txt(694,56,'',{'font-size':12,'text-anchor':'end'}),keyLbl=txt(776,56,'',{'font-size':12,'text-anchor':'start'});
 // balance and tile
 g=el('g',{},bench);
 g.innerHTML='<rect x="862" y="268" width="128" height="62" rx="8" fill="#e9ecef" stroke="#9aa3ae"/><rect x="872" y="300" width="70" height="20" rx="3" fill="#0a1a12"/>'+
  '<rect x="902" y="252" width="30" height="16" fill="#b8bfc8"/><ellipse cx="917" cy="250" rx="46" ry="7" fill="url(#steel)"/>'+
- '<circle cx="960" cy="310" r="7" fill="#4a7bd0"/><text x="926" y="352" fill="#93a6bf" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">BALANCE</text>';
+ '<circle cx="960" cy="310" r="7" fill="#4a7bd0"/><text x="926" y="347" fill="#93a6bf" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">BALANCE</text>';
 var balTxt=txt(907,315,'0.000',{fill:'#9dffc4','font-family':'JetBrains Mono','font-size':13,'font-weight':500});
-el('rect',{x:846,y:362,width:140,height:22,rx:4,fill:'url(#tile)'},bench);
-txt(916,398,'white tile',{fill:'#93a6bf','font-size':10});
+txt(918,398,'white tile',{fill:'#93a6bf','font-size':11});
 // wires
 var gWires=el('g',{},bench);
 var lampTag=document.getElementById('lampTag');
@@ -565,16 +567,19 @@ function keyColour(){var k=S.k,cov=Math.min(1,k.coat/0.012),burnt=k.coat>0?Math.
 function drawKey(){var k=S.k,h='';
  if(k.loc==='bath')h='<path d="M770 112 v10" stroke="#8a939f" stroke-width="2"/>'+keyShape(770,120,false);
  else if(k.loc==='pan')h=keyShape(872,242,true,0.8);
- else h=keyShape(862,380,true)+(k.wet>0.0005?'<g fill="#bfe6ff" opacity=".9"><circle cx="890" cy="366" r="2.2"/><circle cx="926" cy="364" r="1.8"/><circle cx="954" cy="368" r="2"/><circle cx="908" cy="369" r="1.5"/></g>':'');
+ else h=keyShape(868,370,true,0.66)+(k.wet>0.0005?'<g fill="#bfe6ff" stroke="#5aa9d6" stroke-width=".6"><circle cx="878" cy="375" r="2.4"/><circle cx="905" cy="371" r="2"/><circle cx="926" cy="373" r="2.2"/><circle cx="944" cy="370" r="1.7"/><circle cx="960" cy="376" r="1.8"/></g>':'');
  gKey.innerHTML=h}
 function wirePath(a,b,lift){return 'M'+a[0]+' '+a[1]+' C'+a[0]+' '+(a[1]-lift)+' '+b[0]+' '+(b[1]-lift)+' '+b[0]+' '+b[1]}
 function drawWires(){var red='#d33',blk='#1d1d1d',h='';
  function w(d,c){h+='<path d="'+d+'" stroke="'+c+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+(c===blk?'<path d="'+d+'" stroke="#777" stroke-width="1" fill="none"/>':'')}
  w(wirePath([55,300],[204,306],70),red);w(wirePath([256,306],[316,314],46),red);w(wirePath([388,314],[426,322],40),red);
- var plateC=[699,92],keyC=[770,92],park1=[636,98],park2=[600,250];
- var redTo=S.black?(S.black==='key'?plateC:keyC):park1, blkTo=S.black?(S.black==='key'?keyC:plateC):park2;
- w(wirePath([634,270],redTo,170),red);
- w('M125 300 C125 396 560 396 624 378 S'+(blkTo[0]-40)+' 40 '+blkTo[0]+' '+blkTo[1],blk);
+ // leads stay below y = 78, so they never cross the electrode labels (drawn at y 56); unattached leads lie on the bench
+ var plateC=[699,92],keyC=[770,92];
+ if(!S.black){w('M634 270 C664 272 676 300 664 326',red);w('M125 300 C125 396 560 396 646 372',blk);
+  h+='<rect x="656" y="322" width="16" height="7" rx="2" fill="#9aa3ae"/><rect x="646" y="368" width="16" height="7" rx="2" fill="#9aa3ae"/>'}
+ else{var redTo=S.black==='key'?plateC:keyC, blkTo=S.black==='key'?keyC:plateC;
+  w(wirePath([634,270],redTo,60),red);
+  w('M125 300 C125 396 560 396 624 378 S'+(blkTo[0]-30)+' 60 '+blkTo[0]+' '+blkTo[1],blk)}
  gWires.innerHTML=h;
  plateLbl.textContent=S.black?(S.black==='key'?'copper plate (+)':'copper plate (−)'):'copper plate';
  keyLbl.textContent=S.black?(S.black==='key'?'brass key (−)':'brass key (+)'):'brass key';
@@ -591,7 +596,7 @@ function mPt(r,deg){var a=deg*Math.PI/180;return [MX+r*Math.sin(a),MY-r*Math.cos
 (function(){var h='<rect x="0" y="0" width="320" height="200" rx="12" fill="#2a3038"/><rect x="8" y="8" width="304" height="184" rx="9" fill="#f6f1e1"/>';
  for(var i=0;i<=50;i++){var d=-45+i*1.8,len=i%10===0?20:i%5===0?14:8,p1=mPt(MR,d),p2=mPt(MR-len,d);
   h+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="#1d1d1d" stroke-width="'+(i%10===0?2:1.1)+'"/>';
-  if(i%10===0){var q=mPt(MR-40,d);h+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+6).toFixed(1)+'" font-family="Inter" font-weight="700" font-size="16" fill="#1d1d1d" text-anchor="middle">'+(i===0?'0':i===50?'1':(i/50).toFixed(1))+'</text>'}}
+  if(i%10===0){var q=mPt(MR+24,d);h+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+6).toFixed(1)+'" font-family="Inter" font-weight="700" font-size="16" fill="#1d1d1d" text-anchor="middle">'+(i===0?'0':i===50?'1':(i/50).toFixed(1))+'</text>'}}
  var s1=mPt(MR+9,-45),s2=mPt(MR+9,45);
  h+='<path d="M'+s1[0].toFixed(1)+' '+s1[1].toFixed(1)+' A'+(MR+9)+' '+(MR+9)+' 0 0 1 '+s2[0].toFixed(1)+' '+s2[1].toFixed(1)+'" stroke="#b9c3cf" stroke-width="8" fill="none"/>'+
   '<circle cx="'+MX+'" cy="'+MY+'" r="'+MCOV+'" fill="#3a424d"/><text x="160" y="172" font-family="Inter" font-weight="800" font-size="22" fill="#f6f1e1" text-anchor="middle">A</text><text x="160" y="190" font-family="Inter" font-size="12" fill="#d9dee5" text-anchor="middle">DC ammeter · 0–1 A</text>';
