@@ -1096,27 +1096,26 @@ $('newJob').onclick=function(){if(!confirmInline(this,'↺ New job card','Tap ag
 
 /* ───────── graph: digits against base ───────── */
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
-function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=w*9/16;c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||900),h=Math.round(w<600?w*0.9:w*9/16);c.style.aspectRatio=w+' / '+h;c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 var GRAPH_OK=false;
 function graphPts(){var P=[],n1=S.job.n1;if(row1Good()){[2,8,16].forEach(function(b){P.push({b:b,d:norm(S.cells[0][b],b).length,own:1})});P.push({b:10,d:String(n1).length,own:1})}
  INVB.forEach(function(b){if(S.inv[b]&&b!==10)P.push({b:b,d:toB(n1,b).length})});if(S.inv[10]&&!row1Good())P.push({b:10,d:String(n1).length});return P}
 function drawGraph(){var g=canvas('g1'),x=g.x,n1=S.job.n1;GRAPH_OK=false;x.clearRect(0,0,g.w,g.h);
  var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',grn=css('--green')||'#237d69';$('gRead').textContent='';
  if(!row1Good()){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs row 1 of the table complete and correct (N₁ in base 2, 8 and 16)',g.w/2,g.h/2);return}
- GRAPH_OK=true;var L=Math.max(46,g.w*.07),R=16,T=18,B=44,W=g.w-L-R,H=g.h-T-B,ymax=11;
+ GRAPH_OK=true;var L=Math.max(46,g.w*.07),R=16,T=24,B=44,W=g.w-L-R,H=g.h-T-B,ymax=11,yStep=H/ymax<18?2:1,xStep=W/14<24?2:1;
  function X(b){return L+(b-2)/14*W}function Y(d){return T+H-d/ymax*H}
  x.font='12px Inter, sans-serif';x.textAlign='center';x.strokeStyle=bd;x.lineWidth=1;
- for(var b=2;b<=16;b++){x.beginPath();x.moveTo(X(b),T);x.lineTo(X(b),T+H);x.stroke();x.fillStyle=mut;x.fillText(b,X(b),T+H+16)}
- x.textAlign='right';for(var d=0;d<=ymax;d++){x.beginPath();x.moveTo(L,Y(d));x.lineTo(L+W,Y(d));x.stroke();if(d%1===0){x.fillStyle=mut;x.fillText(d,L-6,Y(d)+4)}}
+ for(var b=2;b<=16;b++){x.beginPath();x.moveTo(X(b),T);x.lineTo(X(b),T+H);x.stroke();if((b-2)%xStep===0){x.fillStyle=mut;x.fillText(b,X(b),T+H+16)}}
+ x.textAlign='right';for(var d=0;d<=ymax;d++){x.beginPath();x.moveTo(L,Y(d));x.lineTo(L+W,Y(d));x.stroke();if(d%yStep===0){x.fillStyle=mut;x.fillText(d,L-10,Y(d)+4)}}
  x.fillStyle=txt;x.textAlign='center';x.font='700 12px Inter, sans-serif';x.fillText('base b',L+W/2,g.h-6);x.save();x.translate(12,T+H/2);x.rotate(-Math.PI/2);x.fillText('digits needed',0,0);x.restore();
  // band log_b N .. log_b N + 1
  x.beginPath();for(b=2;b<=16.001;b+=0.1){var y=Y(Math.log(n1)/Math.log(b)+1);if(b===2)x.moveTo(X(b),y);else x.lineTo(X(b),y)}
  for(b=16;b>=1.999;b-=0.1)x.lineTo(X(b),Y(Math.log(n1)/Math.log(b)));x.closePath();x.fillStyle='rgba(43,154,128,.15)';x.fill();
  x.strokeStyle=grn;x.setLineDash([5,4]);x.lineWidth=1.5;[0,1].forEach(function(o){x.beginPath();for(var bb=2;bb<=16.001;bb+=0.1){var yy=Y(Math.log(n1)/Math.log(bb)+o);if(bb===2)x.moveTo(X(bb),yy);else x.lineTo(X(bb),yy)}x.stroke()});x.setLineDash([]);
- var P=graphPts();P.forEach(function(p){x.fillStyle=p.own?gold:grn;if(p.own)x.fillRect(X(p.b)-6,Y(p.d)-6,12,12);else{x.beginPath();x.arc(X(p.b),Y(p.d),6,0,7);x.fill()}x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';x.fillText(p.d,X(p.b),Y(p.d)-10)});
+ var P=graphPts();P.forEach(function(p){x.fillStyle=p.own?gold:grn;if(p.own)x.fillRect(X(p.b)-6,Y(p.d)-6,12,12);else{x.beginPath();x.arc(X(p.b),Y(p.d),6,0,7);x.fill()}x.fillStyle=txt;x.font='700 12px JetBrains Mono, monospace';if(p.b===2){x.textAlign='left';x.fillText(p.d,X(p.b)+9,Y(p.d)-8)}else{x.textAlign='center';x.fillText(p.d,X(p.b),Y(p.d)-10)}});x.textAlign='center';
  var k2=norm(S.cells[0][2],2).length,k16=norm(S.cells[0][16],16).length,k8=norm(S.cells[0][8],8).length;
- x.fillStyle=txt;x.textAlign='left';x.font='600 12px Inter, sans-serif';x.fillText('N₁ = '+n1+': '+k2+' bits → '+k16+' hex digits (4 × '+k16+' = '+(4*k16)+' ≥ '+k2+')',L+8,T+14);
- $('gRead').textContent='Read from the graph: N₁ = '+n1+' needs '+k2+' digits in base 2, '+k8+' in base 8, '+String(n1).length+' in base 10 and '+k16+' in base 16. Going from base 2 to base 16 cuts the digits from '+k2+' to '+k16+', because each hex digit holds 4 bits.'}
+ $('gRead').textContent='N₁ = '+n1+': '+k2+' bits → '+k16+' hex digits (4 × '+k16+' = '+(4*k16)+' ≥ '+k2+'). Read from the graph: N₁ = '+n1+' needs '+k2+' digits in base 2, '+k8+' in base 8, '+String(n1).length+' in base 10 and '+k16+' in base 16. Going from base 2 to base 16 cuts the digits from '+k2+' to '+k16+', because each hex digit holds 4 bits.'}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
 
 /* ───────── result ───────── */
@@ -1159,7 +1158,7 @@ var EX=[
   bad:'Count the bits in your binary answer for N₁. If it has k bits, the leftmost one sits in place 2^(k − 1) (the rightmost is 2⁰ = 1). Type the value of that power of 2.'},
  {k:'e2',q:function(){var x=exExample();return 'A classmate converts '+x.n+'₁₀ to binary by repeated division and writes '+x.r+'₂ instead of '+x.s+'₂'+(x.own?' (your answer)':'')+'. The most likely mistake is…'},
   o:{a:'reading the remainders from the top down instead of from the bottom up',b:'a slip in the first division line',c:'leaving out a leading 0',d:'dividing by 8 instead of 2'},ans:'a',
-  why:function(){var x=exExample();return x.r+' is '+x.s+' written backwards (with its leading 0s dropped). The first remainder is the units bit (2⁰), so it belongs at the right end; reading the ladder top-down puts it on the left. This is the most common error in this practical.'}},
+  why:function(){var x=exExample();return x.r+' is '+x.s+' written backwards'+(rev(x.s).charAt(0)==='0'?' (with its leading 0s dropped)':'')+'. The first remainder is the units bit (2⁰), so it belongs at the right end; reading the ladder top-down puts it on the left. This is the most common error in this practical.'}},
  {k:'e3',q:function(){var L=leftGroup();return 'Converting B₂ = '+toB(S.job.b2,2)+'₂ to octal, a student groups the bits in threes from the LEFT end and gets '+L.lo+'₈. Your table says '+(norm(S.cells[1][8],8)||'?')+'₈. Why must the groups start from the right?'},
   o:{a:'place values are fixed from the units bit on the right; 0s may be added only on the left, where they do not change the value',b:'octal numbers are always read from right to left',c:'it does not matter — both answers are equal'},ans:'a',
   why:function(){var L=leftGroup();return 'B₂ has '+toB(S.job.b2,2).length+' bits, which is not a multiple of 3. Grouping from the left pushes '+L.p+' padding 0'+(L.p===1?'':'s')+' onto the right end, which multiplies the number by 2'+sup(L.p)+': '+L.lo+'₈ = '+L.lv+'₁₀, but B₂ = '+S.job.b2+'₁₀. Zeros added on the left are worth nothing, so grouping from the right keeps the value.'}},
