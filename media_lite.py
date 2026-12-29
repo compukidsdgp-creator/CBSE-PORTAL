@@ -108,13 +108,26 @@ def make_lite(src, dst):
     subprocess.run(cmd, check=True)
 
 
+def moved_files(man, done):
+    """Reel videos at a path neither the backup manifest nor lite.csv knows — usually a light copy that moved
+    (queue → posted). run() re-keys them by MD5; anything else is skipped exactly as before."""
+    out = []
+    for d in REEL_DIRS:
+        for f in sorted((ROOT / d).rglob("*.mp4")) if (ROOT / d).is_dir() else []:
+            rel = f.relative_to(ROOT).as_posix()
+            if rel not in man and rel not in done:
+                out.append(rel)
+    return out
+
+
 def run(dry=False):
     import media_backup as MB
     man, done = MB.manifest(), lite_rows()
     known = lite_md5s()
     rows, saved, skipped = dict(done), 0, []
     images = [r for r in posted_files() if not r.lower().endswith(".mp4")]
-    for rel in dict.fromkeys(video_files() + images):
+    moved = set(moved_files(man, done))
+    for rel in dict.fromkeys(video_files() + images + sorted(moved)):
         p = ROOT / rel
         h = MB.md5(p)
         if rel in done:
@@ -128,7 +141,9 @@ def run(dry=False):
             continue
         m = man.get(rel)
         if not m or m["md5"] != h:
-            skipped.append(rel); continue          # not (yet) backed up exactly as it is now
+            if rel not in moved:
+                skipped.append(rel)
+            continue                                # not (yet) backed up exactly as it is now          # not (yet) backed up exactly as it is now
         tmp = Path(tempfile.mkdtemp()) / p.name
         try:
             make_lite(p, tmp)
@@ -223,6 +238,8 @@ def upgrade():
 
 
 MICRO = 240          # px — placeholder kept in the repo once a reel plays from YouTube on the site
+REEL_DIRS = ("formula-posts/videos", "formula-posts/why", "formula-posts/competitive", "mistake_reels/video",
+             "campaign_reels/video")
 GALLERY_DIRS = ("why-reels", "formula-reels", "jee-neet-why", "jee-neet-why-hindi")
 
 

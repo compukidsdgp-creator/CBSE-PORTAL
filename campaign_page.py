@@ -142,6 +142,16 @@ def page():
         for l in ("en", "hi"):
             if live[l] and G.video_path(r, l).exists():
                 th = G.thumb_path(r, l)
+                try:
+                    import media_lite
+                    yt = media_lite.youtube_public(G.video_path(r, l).relative_to(ROOT).as_posix())
+                except Exception:
+                    yt = None
+                if yt:                                  # public on YouTube: thumbnail until tapped, then the player
+                    bg = f' style="background-image:url(../{th.relative_to(ROOT).as_posix()})"' if th.exists() else ""
+                    vids += (f'<div class="v v-{l} ytf" data-yt="{yt}" role="button" tabindex="0" '
+                             f'aria-label="Play the reel"{bg}><span class="ytplay">▶</span></div>')
+                    continue
                 vids += (f'<video class="v v-{l}" controls preload="none" playsinline '
                          f'{f"poster=../{th.relative_to(ROOT).as_posix()}" if th.exists() else ""} '
                          f'src="../{G.video_path(r, l).relative_to(ROOT).as_posix()}"></video>')
@@ -189,6 +199,8 @@ h1{{font-family:'Crimson Pro',serif;font-size:clamp(2rem,5vw,2.8rem);line-height
 main{{max-width:1000px;margin:0 auto;padding:0 16px 60px;display:grid;gap:16px}}
 .rc{{display:grid;grid-template-columns:220px 1fr;gap:20px;background:var(--card);border:1px solid var(--border);border-left:6px solid var(--c);border-radius:18px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.06);scroll-margin-top:16px}}
 .vw video{{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}}
+.ytf{{position:relative;width:100%;aspect-ratio:9/16;border-radius:14px;background:#000 center/cover no-repeat;cursor:pointer;overflow:hidden}}.ytf:focus-visible{{outline:3px solid #0f2347;outline-offset:3px}}
+.ytf iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.ytplay{{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:#e62117;color:#fff;font-size:1.4rem;display:flex;align-items:center;justify-content:center;padding-left:4px;box-shadow:0 6px 20px rgba(0,0,0,.45)}}
 .hd{{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted);font-weight:700}}.n{{background:#0f2347;color:#fff;border-radius:8px;padding:2px 8px}}
 .pl{{color:var(--c);filter:brightness(.8);text-transform:uppercase;letter-spacing:.05em}}
 .rc h2{{font-family:'Crimson Pro',serif;font-size:1.45rem;line-height:1.2;margin:8px 0 4px}}.hk{{font-weight:700;margin-bottom:6px}}.rc p{{font-size:.94rem}}
@@ -200,7 +212,7 @@ main{{max-width:1000px;margin:0 auto;padding:0 16px 60px;display:grid;gap:16px}}
 .ur{{display:flex;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid var(--border);border-left:4px solid var(--c);padding-left:12px;margin-bottom:6px}}
 .ud{{flex:0 0 92px;font-weight:800;font-size:.82rem;color:var(--muted)}}.ut{{flex:1}}.ut b{{display:block;font-size:.95rem}}.ut i{{font-style:normal;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--c);filter:brightness(.8)}}
 .more{{font-size:.85rem;color:var(--muted);margin-top:8px}}
-@media(max-width:640px){{.rc{{grid-template-columns:1fr}}.vw{{max-width:280px;margin:0 auto}}}}
+@media(max-width:640px){{.rc{{grid-template-columns:1fr}}.vw{{width:100%;max-width:280px;margin:0 auto}}}}
 footer{{text-align:center;padding:24px;font-size:.8rem;color:var(--muted)}}footer a{{color:inherit}}
 </style></head><body>
 <header class="hero"><div class="top"><a href="../index.html">CBSE<b>Mock</b></a><a href="../mistake-bank/">⚠️ Mistake Bank</a></div>
@@ -215,9 +227,13 @@ footer{{text-align:center;padding:24px;font-size:.8rem;color:var(--muted)}}foote
  var d=Math.ceil((new Date('{EXAM}T00:00:00+05:30')-Date.now())/864e5);document.getElementById('cd').textContent=d>0?'Boards in '+d+' days':'Boards are on — all the best!';
  var pref=(new URLSearchParams(location.search).get('lang')==='hi')?'hi':'en';
  document.querySelectorAll('.rc').forEach(function(c){{var bs=c.querySelectorAll('.lg button');if(!bs.length)return;
-  function show(l){{if(!c.querySelector('.v-'+l))l=bs[0].dataset.l;c.querySelectorAll('video').forEach(function(v){{var on=v.classList.contains('v-'+l);v.style.display=on?'block':'none';if(!on)v.pause();}});
+  function show(l){{if(!c.querySelector('.v-'+l))l=bs[0].dataset.l;c.querySelectorAll('.v').forEach(function(v){{var on=v.classList.contains('v-'+l);v.style.display=on?'block':'none';if(!on){{if(v.pause)v.pause();var f=v.querySelector&&v.querySelector('iframe');if(f){{f.remove();v.innerHTML='<span class="ytplay">▶</span>';}}}}}});
    bs.forEach(function(b){{b.classList.toggle('on',b.dataset.l===l);}});}}
   bs.forEach(function(b){{b.addEventListener('click',function(){{show(b.dataset.l);}});}});show(pref);}});
+ document.querySelectorAll('.ytf').forEach(function(el){{function go(){{if(el.querySelector('iframe'))return;var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+el.dataset.yt+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='Board Plan reel';
+  el.innerHTML='';el.appendChild(f);try{{gtag('event','board_plan_play',{{item_id:el.closest('.rc').id}})}}catch(x){{}}}}
+  el.addEventListener('click',go);el.addEventListener('keydown',function(e){{if(e.key==='Enter'||e.key===' '){{e.preventDefault();go();}}}});}});
  var fl=document.getElementById('fl');fl.addEventListener('click',function(e){{var b=e.target.closest('button');if(!b)return;
   [].forEach.call(fl.children,function(x){{x.classList.toggle('on',x===b);}});
   document.querySelectorAll('.rc,.ur').forEach(function(c){{c.hidden=!(b.dataset.f==='all'||c.dataset.p===b.dataset.f);}});}});

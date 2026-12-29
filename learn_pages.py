@@ -122,6 +122,10 @@ h1 em{font-style:normal;color:var(--gold2);}
 .igf:hover .igplay{transform:translate(-50%,-50%) scale(1.12);}
 .igbadge{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.03em;}
 .igbtn{display:block;margin-top:10px;text-align:center;padding:9px 12px;border-radius:12px;color:#fff;text-decoration:none;font-size:.8rem;font-weight:700;background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);box-shadow:0 4px 12px rgba(238,42,123,.3);transition:transform .2s,box-shadow .2s;}
+.ytf{position:relative;width:100%;aspect-ratio:9/16;border-radius:16px;background:#000 center/cover no-repeat;cursor:pointer;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(201,162,39,.15),0 14px 30px rgba(15,35,71,.3);overflow:hidden;}
+.ytf:focus-visible{outline:3px solid var(--navy);outline-offset:3px;}
+.ytf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.ytplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:#e62117;color:#fff;font-size:1.6rem;display:flex;align-items:center;justify-content:center;padding-left:5px;box-shadow:0 6px 20px rgba(0,0,0,.45);}
 .igbtn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(238,42,123,.45);}
 .reel .instagram-media{min-width:0!important;width:100%!important;margin:0!important;border-radius:14px!important;}
 .reel p{font-size:.78rem;color:var(--muted);text-align:center;margin-top:8px;font-weight:600;}
@@ -215,6 +219,21 @@ document.querySelectorAll('.igf').forEach(function(el){
 });
 </script>"""
 
+YT_JS = """<script>
+document.querySelectorAll('.ytf').forEach(function(el){
+  function go(){
+    if(el.querySelector('iframe'))return;
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/'+el.getAttribute('data-yt')+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+    f.allow='autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen=true; f.title=document.title;
+    el.innerHTML=''; el.appendChild(f);
+    try{gtag('event','yt_reel_play',{page_path:location.pathname});}catch(e){}
+  }
+  el.addEventListener('click',go);
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+});
+</script>"""
+
 
 def head(title, desc, url, ldjson, og_img="", og_type="article"):
     import json
@@ -250,6 +269,11 @@ def article_page(a, others, ig):
     url = f"{SITE}/learn/{a['slug']}.html"
     video, thumb = find_reel(a["reel"])
     ig_url = ig.get(Path(video).name, "") if video else ""
+    try:
+        import media_lite
+        yt = media_lite.youtube_public(video) if video else None   # public on YouTube → play it from there
+    except Exception:
+        yt = None
     color = CAT_COLOR.get(a["category"], "#2d6a4f")
     pub = a["published"]
     upd = a.get("updated", pub)
@@ -282,11 +306,17 @@ def article_page(a, others, ig):
     if video:
         graph.append({"@type": "VideoObject", "@id": url + "#video", "name": a["h1"], "description": a["description"],
                       "thumbnailUrl": [f"{SITE}/{thumb}"] if thumb else [SITE + "/og-image.jpg"],
-                      "uploadDate": pub + "T18:30:00+05:30", "contentUrl": f"{SITE}/{video}"})
+                      "uploadDate": pub + "T18:30:00+05:30",
+                      **({"embedUrl": f"https://www.youtube.com/embed/{yt}"} if yt else {"contentUrl": f"{SITE}/{video}"})})
     ld = {"@context": "https://schema.org", "@graph": graph}
 
     reel = ""
-    if ig_url:
+    if yt:                                              # YouTube: thumbnail until tapped, then the player
+        bg = f' style="background-image:url(../{thumb})"' if thumb else ""
+        reel = (f'<figure class="reel"><div class="ytf" data-yt="{yt}" role="button" tabindex="0" '
+                f'aria-label="Play the reel"{bg}><span class="ytplay">▶</span></div>'
+                f'<p>▶ Watch the WHY? reel</p></figure>')
+    elif ig_url:
         bg = f' style="background-image:url(../{thumb})"' if thumb else ""
         reel = (f'<figure class="reel"><div class="igf" data-ig="{E(ig_url)}" role="button" tabindex="0" '
                 f'aria-label="Play the reel on Instagram"{bg}><span class="igplay">▶</span>'
@@ -321,7 +351,7 @@ def article_page(a, others, ig):
 {f'<section class="box"><h2>More WHY? explainers</h2><ul class="links">{more}</ul></section>' if more else ''}
 </main>
 {FOOTER}
-{IG_JS if ig_url else ""}
+{YT_JS if yt else (IG_JS if ig_url else "")}
 </body>
 </html>
 """
