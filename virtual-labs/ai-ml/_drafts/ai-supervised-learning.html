@@ -340,7 +340,7 @@ table.t1{min-width:760px}table.t2{min-width:480px}table.t3{min-width:480px}
      <div class="bar1"><span class="gnav"><button type="button" id="kp" aria-label="Previous split">◀</button><span id="kl" aria-live="polite"></span><button type="button" id="kn" aria-label="Next split">▶</button></span></div>
     </div>
     <div id="ctl2" hidden>
-     <p class="cap" style="margin:0 0 6px">Split 1 is used, so the 20 test messages are the same as in Run 1. Choose how many training messages the model may learn from (the 40 : 60 mix of spam and not spam is kept).</p>
+     <p class="cap" style="margin:0 0 6px">Split 1 is used, so the 20 test messages are the same as in split 1 of Step 1. Choose how many training messages the model may learn from (the 40 : 60 mix of spam and not spam is kept).</p>
      <div class="sel" id="nSel" role="group" aria-label="Number of training messages"></div>
     </div>
     <div id="ctl3" hidden>
@@ -469,6 +469,7 @@ table.t1{min-width:760px}table.t2{min-width:480px}table.t3{min-width:480px}
   <ul>
    <li>Only 20 test messages, so one message changes the accuracy by 5 points and the result jumps from split to split.</li>
    <li>Messages can be miscounted, or an FP and an FN mixed up.</li>
+   <li>With so few test messages, a learning curve can stay flat or even dip by one message (5 points) by chance, so read the overall trend, not one step.</li>
    <li>The dataset is small (100 messages) and made up; real messages are far more varied.</li>
    <li>The model looks only at single words. It ignores word order, meaning, the sender and links, and words it never saw in training.</li>
    <li>Spammers change their words, so a real filter must keep learning from new labelled messages.</li>
@@ -527,15 +528,20 @@ function model(D,mode,v){var key=mode+':'+v;if(D.mem[key])return D.mem[key];var 
  var m={tp:0,fn:0,fp:0,tn:0};M.res.forEach(function(q){if(q.y)q.p?m.tp++:m.fn++;else q.p?m.fp++:m.tn++});m.c=m.tp+m.tn;M.cm=m;
  M.self=M.idx.filter(function(i){var y=D.ds[i].y;if(M.F[i])y=1-y;return pred(M,D.ds[i].t)===y}).length;return D.mem[key]=M}
 function longRun(D,n){var s=0;for(var k=1;k<=n;k++){s+=model(D,'k',k).cm.c/20*100;}return s/n}
-function goodSeed(){for(var t=0;t<400;t++){var s=1+Math.floor(Math.random()*899999),D=load(s),a=model(D,'k',1).cm.c,b=model(D,'k',2).cm.c,c=model(D,'k',3).cm.c;
-  if(a<16||a>19)continue;if(model(D,'n',10).cm.c>a-2)continue;if(model(D,'f',40).cm.c>a-3)continue;if(a===b&&b===c)continue;return s}
- return 424242}
+/* a session is used only if split 1 gives a curve that never falls with more data and never rises with more wrong labels,
+   so every statement about the student's own curves is true (with 20 test messages a dip of one message could otherwise happen by chance) */
+function mono(D){var n=[10,20,40,80].map(function(v){return model(D,'n',v).cm.c}),f=[0,10,20,30,40].map(function(v){return model(D,'f',v).cm.c}),i;
+ for(i=1;i<n.length;i++)if(n[i]<n[i-1])return false;for(i=1;i<f.length;i++)if(f[i]>f[i-1])return false;return true}
+function isGood(s){if(!(s>0))return false;var D=load(s),a=model(D,'k',1).cm.c,b=model(D,'k',2).cm.c,c=model(D,'k',3).cm.c;
+ if(a<16||a>19)return false;if(model(D,'n',10).cm.c>a-2)return false;if(model(D,'f',40).cm.c>a-3)return false;if(a===b&&b===c)return false;return mono(D)}
+function goodSeed(){for(var t=0;t<2000;t++){var s=1+Math.floor(Math.random()*899999);if(isGood(s))return s}
+ return 424249}
 
 /* ───────── state ───────── */
 var KEY='cbse-lab-supervised-l2';
 function fresh(seed){return {seed:seed,step:1,k:1,n:80,f:0,sh:[0,null,null,null],t1:[],t2:[],t3:[],rev:false,chk:[0,0,0],l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}}}
 var S=null;
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.t3&&sv.l2&&sv.sh)S=sv}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.t3&&sv.l2&&sv.sh&&isGood(sv.seed))S=sv}catch(e){}
 if(!S)S=fresh(goodSeed());
 var D=load(S.seed),LR=null,helper=false,OPEN=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -672,10 +678,21 @@ function frame(g,ax,ay,xl,yl){var x=g.x,L=50,B=48,R=16,T=20,W=g.w-L-R,H=g.h-T-B,
 function gfit(id){var c=$(id),w=Math.max(250,c.parentNode.clientWidth-20),h=Math.round(w*.75),d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x:x,w:w,h:h}}
 var DRAWN={};
 function dot(x,X,Y){x.fillStyle='#c9a227';x.strokeStyle=dark()?'#fff':'#5c4600';x.lineWidth=1.2;x.beginPath();x.arc(X,Y,5.5,0,7);x.fill();x.stroke()}
+/* value labels: each one goes where it touches no line segment, no dot, no other label and stays inside the plot */
+function placeLabels(x,f,g,pts,tx,base,lab1){x.font='700 12px Inter, sans-serif';var P=pts.map(function(p){return [f.X(p[0]),f.Y(p[1])]}),boxes=[],out=[],SG=[[[f.L,P[lab1][1]],P[lab1]]];if(base!=null)SG.push([[f.L,f.Y(base)],[f.L+f.W,f.Y(base)]]);
+ if(base!=null){var bw=x.measureText('always “Not spam” = '+base+' %').width;boxes.push([f.L+f.W-4-bw,f.Y(base)+3,f.L+f.W-4,f.Y(base)+20])}
+ function hitSeg(b,a,c){for(var t=0;t<=40;t++){var X=a[0]+(c[0]-a[0])*t/40,Y=a[1]+(c[1]-a[1])*t/40;if(X>b[0]-2&&X<b[2]+2&&Y>b[1]-2&&Y<b[3]+2)return true}return false}
+ function free(b){if(b[0]<f.L+2||b[2]>g.w-2||b[1]<2||b[3]>f.T+f.H-2)return false;for(var i=0;i<P.length;i++){if(P[i][0]>b[0]-7&&P[i][0]<b[2]+7&&P[i][1]>b[1]-7&&P[i][1]<b[3]+7)return false;if(i&&hitSeg(b,P[i-1],P[i]))return false}for(var j=0;j<SG.length;j++)if(hitSeg(b,SG[j][0],SG[j][1]))return false;
+  return !boxes.some(function(o){return b[0]<o[2]+3&&b[2]>o[0]-3&&b[1]<o[3]+3&&b[3]>o[1]-3})}
+ P.forEach(function(q,i){var t=pts[i][1]+' %',w=x.measureText(t).width,h=13,X=q[0],Y=q[1],
+  C=[[X-w/2,Y-10-h],[X+8,Y-8-h],[X-8-w,Y-8-h],[X+8,Y+8],[X-8-w,Y+8],[X-w/2,Y+10],[X+10,Y-h/2],[X-10-w,Y-h/2],[X-w/2,Y-24-h],[X-w/2,Y+24]],pick=null;
+  for(var k=0;k<C.length;k++){var b=[C[k][0],C[k][1],C[k][0]+w,C[k][1]+h];if(free(b)){pick=b;break}}
+  if(!pick)pick=[X-w/2,Y-10-h,X+w/2,Y-10];boxes.push(pick);out.push([t,pick])});
+ x.fillStyle=tx;x.textAlign='left';x.textBaseline='alphabetic';out.forEach(function(o){x.fillText(o[0],o[1][0],o[1][3]-2)});return out}
 function curve(g,pts,ax,xl,lab1,base){var f=frame(g,ax,{lo:0,hi:100,st:20},xl,'Test accuracy (%)'),x=g.x,tx=css('--text');
  if(base!=null){x.setLineDash([6,5]);x.strokeStyle=css('--red');x.lineWidth=1.6;x.beginPath();x.moveTo(f.L,f.Y(base));x.lineTo(f.L+f.W,f.Y(base));x.stroke();x.setLineDash([]);x.fillStyle=css('--red');x.font='600 12px Inter, sans-serif';x.textAlign='right';x.fillText('always “Not spam” = '+base+' %',f.L+f.W-4,f.Y(base)+16)}
  x.strokeStyle=dark()?'#7fb0f0':'#3b6fb8';x.lineWidth=2;x.beginPath();pts.forEach(function(p,i){x[i?'lineTo':'moveTo'](f.X(p[0]),f.Y(p[1]))});x.stroke();
- pts.forEach(function(p,i){dot(x,f.X(p[0]),f.Y(p[1]));x.fillStyle=tx;x.font='700 12px Inter, sans-serif';x.textAlign=i===pts.length-1?'right':i===0?'left':'center';x.fillText(p[1]+' %',f.X(p[0])+(i===pts.length-1?-8:i===0?8:0),f.Y(p[1])-11)});
+ pts.forEach(function(p){dot(x,f.X(p[0]),f.Y(p[1]))});placeLabels(x,f,g,pts,tx,base,lab1);
  var q=pts[lab1],X=f.X(q[0]),Y=f.Y(q[1]);x.setLineDash([3,3]);x.strokeStyle=css('--green');x.lineWidth=1.4;x.beginPath();x.moveTo(X,Y);x.lineTo(f.L,Y);x.stroke();x.setLineDash([])}
 function drawGraphs(){DRAWN={};var g=gfit('g1');
  if(!ok2())empty(g,'Needs correct rows for 10, 20,|40 and 80 messages in Table 2');
@@ -709,13 +726,13 @@ var EX=[
  {k:'e1',num:true},
  {k:'e2',q:'Your accuracy changed from one split to the next, although the model was trained in exactly the same way. The main reason is…',o:{a:'the test set has only 20 messages, so one message more or less changes the accuracy by 5 points',b:'the model forgets what it learnt between runs',c:'the computer rounds the accuracy differently each time',d:'the labels of the test messages change between runs'},ans:'a',why:'Each split puts different messages in the small test set: some splits happen to hold more of the hard messages. One message in 20 is already 5 percentage points, so the result jumps by chance. That is why we repeat the run and report a range. A bigger test set would give a steadier result.'},
  {k:'e3',q:'What made this practical supervised learning?',o:{a:'The model used the words of the messages',b:'Every training message came with its correct label, spam or not spam, given by a person',c:'The computer put similar messages into groups by itself',d:'The model got a reward for every right answer'},ans:'b',why:'Supervised learning needs labelled examples: the input together with the right answer. Grouping without labels (c) is unsupervised learning, such as clustering. Learning from rewards (d) is reinforcement learning. Every model uses some input (a), so that alone does not make it supervised.'},
- {k:'e4',inv:true,q:'Investigate: what did wrong labels in the training data do to the model?',o:{a:'Nothing changed: the model ignores the labels',b:'Accuracy fell as more labels were wrong: the model learns whatever its labels teach it',c:'Accuracy rose, because mixed labels make the model more careful',d:'Only the test messages changed'},ans:'b',why:''}];
+ {k:'e4',inv:true,q:'Investigate: what did wrong labels in the training data do to the model?',o:{a:'Nothing changed: the model ignores the labels',b:'Overall, accuracy fell from 0 % to 40 % wrong labels: the model learns whatever its labels teach it',c:'Accuracy rose, because mixed labels make the model more careful',d:'Only the test messages changed'},ans:'b',why:''}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var v=parseFloat(String(a).replace(/,/g,''));return Math.abs(v-wrong400())<=2}return a===x.ans}
 function wrong400(){return (100-r1(st1().m))/100*400}
 function renderExplain(){var B=$('exBody');if(!enough()){B.innerHTML='<p class="locked">🔒 This opens when Table 1 has 3 correct runs (now '+good1().length+') and Table 2 has correct rows for 10, 20, 40 and 80 messages (now '+good2().length+' correct).</p>';$('exPill').textContent='0 / 4';return}
  var s=st1(),n=0,h='',a=lc(10),b=lc(80),i0=iv(0),i4=iv(40);
  EX[3].why=tried()?'Your own data: '+i0+' % with correct labels, '+i4+' % when 40 % of the training labels were wrong. A supervised model can only be as good as its labels. Wrong labels teach it wrong links between words and classes, so it makes more mistakes on new messages: “garbage in, garbage out”. That is why labelling must be done carefully.':'';
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the accuracy with only 10 training messages would <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your data: '+a+' % with 10 messages, '+b+' % with 80. '+(S.l2.p1===d1()?'✓ Your prediction matches your data.':'✗ Your data show that the model with fewer labelled examples was '+(d1()==='b'?'worse: it had seen too few spam words to recognise new spam.':d1()==='a'?'just as good on these 20 messages.':'better on these 20 messages.'))+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the accuracy with only 10 training messages would <i>'+(PT.p1[S.l2.p1]||'—')+'</i>. Your data: '+a+' % with 10 messages, '+b+' % with 80. '+(S.l2.p1===d1()?'✓ Your prediction matches your data.':'✗ Your data show that the model with fewer labelled examples was '+(d1()==='b'?'worse: with only 10 examples it had learnt too few words of either class, so it sorted new messages poorly.':d1()==='a'?'just as good on these 20 messages.':'better on these 20 messages.'))+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said the accuracy would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Your runs gave '+s.v.join(' %, ')+' %: a spread of '+(s.hi-s.lo)+' points. '+(S.l2.p2===d2()?'✓ Your prediction matches your data.':'✗ Your data show that it '+(d2()==='b'?'changes a little, because each split puts different messages in the small test set.':d2()==='a'?'happened to be the same on these splits; with more splits it would change a little.':'changed a lot.'))+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),v=S.l2[x.k],lock=x.inv&&!tried();if(r&&!lock)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+(x.num?'Your model’s mean accuracy was '+f1(s.m)+' %. A school office receives 400 messages in a week and uses this filter. About how many messages would it put in the wrong folder?':x.q)+'</p>';
@@ -737,7 +754,7 @@ var VIVA=[
  ['Write the formula for accuracy.','Accuracy = (TP + TN) ÷ (TP + TN + FP + FN) × 100 %.'],
  ['In a spam filter, which mistake is usually more harmful, a false positive or a false negative?','Usually a false positive, because an important message, such as a school notice or a bank alert, is hidden in the spam folder and may be missed. A false negative only lets one unwanted message into the inbox, though a fraud message there can still be dangerous.'],
  ['Why did you repeat the experiment on three different splits?','Because the test set is small and chosen at random, the accuracy changes from split to split. Repeating it and giving mean ± uncertainty is more honest than one lucky number.'],
- ['What happens to a supervised model when it is given more labelled training data?','Usually its accuracy on new data rises, quickly at first and then more slowly, as the learning curve in this practical shows.'],
+ ['What happens to a supervised model when it is given more labelled training data?','Usually its accuracy on new data rises, because it has seen more examples of the words used in each class. In this practical the model trained on 80 messages scored higher than the one trained on 10. With a small test set, such as 20 messages, the curve can stay flat or even dip by one message (5 points) by chance, so we look at the overall trend.'],
  ['What happens if many training labels are wrong?','The model learns the wrong patterns and its accuracy on new data falls. The quality of the labels limits the quality of the model.'],
  ['Give two other examples of supervised learning from daily life.','Predicting a student’s marks from hours of study (regression); recognising handwritten digits or detecting a disease from X-ray images labelled by doctors (classification).']];
 $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
@@ -758,7 +775,7 @@ function buildRecord(){var s=st1(),U='______';
  '<h2>Result</h2><p><b>Accuracy of the spam filter on unseen messages = '+(s?pmv(s):U)+'</b> (from '+(s?s.n:U)+' runs; least count 5 %). With 10 training messages the accuracy was '+(ok2()?lc(10):U)+' % and with 80 it was '+(ok2()?lc(80):U)+' %.'+(tried()?' With 40 % wrong labels it fell from '+iv(0)+' % to '+iv(40)+' %.':'')+(S.rev&&LR!=null?' Long-run accuracy over 200 splits: '+f1(LR)+' %.':'')+'</p>'+
  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that with only 10 training messages the accuracy would '+(PT.p1[p1]||U)+', and that over different splits it would '+(PT.p2[p2]||U)+'. '+(ok?'My data showed that with 10 messages it was '+lc(10)+' % against '+lc(80)+' % with 80, so my first prediction was '+(p1===d1()?'right':'not right')+'; my runs gave '+s.v.join(' %, ')+' %, so my second prediction was '+(p2===d2()?'right':'not right')+'. I conclude that a supervised model learns only from its labelled examples: it works better with more of them, it needs correct labels, and its accuracy must be measured on unseen data and reported as a range.':'')+'</p>'+
  '<h2>Precautions</h2><ol><li>The test messages were never used for training.</li><li>Spam was kept as the positive class throughout.</li><li>Only one thing was changed at a time, on the same test messages.</li><li>The run was repeated on at least three splits.</li></ol>'+
- '<h2>Sources of error / limitations</h2><ol><li>Only 20 test messages, so one message changes the accuracy by 5 points.</li><li>Messages may be miscounted, or FP and FN mixed up.</li><li>The dataset is small and made up; the model looks only at single words.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+ '<h2>Sources of error / limitations</h2><ol><li>Only 20 test messages, so one message changes the accuracy by 5 points.</li><li>Messages may be miscounted, or FP and FN mixed up.</li><li>With 20 test messages a curve can stay flat or dip by one message by chance; read the overall trend.</li><li>The dataset is small and made up; the model looks only at single words.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();setTimeout(function(){window.print()},60)};
 window.addEventListener('beforeprint',buildRecord);
 
