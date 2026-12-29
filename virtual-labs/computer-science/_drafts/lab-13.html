@@ -509,7 +509,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
 101 – 200   : bill = 100 × R1 + (units − 100) × R2 + F_HIGH
 above 200   : bill = 100 × R1 + 100 × R2 + (units − 200) × R3 + F_HIGH</p>
     <p>A <b>test case</b> is an input together with its expected output. Good test plans use <b>boundary values</b> (the first and last reading of each slab, such as 0, 100 and 200), a <b>normal value</b> inside each slab, and an <b>invalid value</b> (a negative reading). A mistake such as <code>&lt;</code> written for <code>&lt;=</code> changes the output only at the boundary.</p>
-    <p><b>Kinds of error.</b> A <b>syntax error</b> breaks the rules of the language, so the program does not start. A <b>runtime error</b> stops the program while it runs (for example <code>int("12.5")</code> raises a <code>ValueError</code>). A <b>logical error</b> lets the program run to the end but gives a wrong answer. Only testing finds logical errors: testing can show that bugs are present, but it cannot prove that there are none.</p>
+    <p><b>Kinds of error.</b> A <b>syntax error</b> breaks the rules of the language, so the program does not start. A <b>runtime error</b> stops the program while it runs (for example <code>int("12.5")</code> raises a <code>ValueError</code>). A <b>logical error</b> lets the program run to the end but gives a wrong answer. A logical error gives no error message, so it is hard to spot; it is found by testing (comparing actual outputs with expected outputs) and by tracing the program in a dry run. Testing can show that bugs are present, but it cannot prove that there are none.</p>
    </div>
    <div>
     <h3>Procedure</h3>
@@ -967,7 +967,7 @@ function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.tex
 
 /* ───────── graph ───────── */
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
-function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=Math.round(w<560?w*.86:w*.56);
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||900),h=Math.round(w<560?w*1.02:w*.56);
  c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 function nice(m){var steps=[1,2,2.5,5,10,20,25,50,100,200,250,500],e=Math.pow(10,Math.floor(Math.log10(m/6)));for(var i=0;i<steps.length;i++){if(m/(steps[i]*e)<=7)return steps[i]*e}return m/5}
 var RATES=null;
@@ -1003,7 +1003,7 @@ function drawGraph(){var g=canvas('g1'),x=g.x,rows=goodRows(),KEY=[];RATES=null;
  // construction: slopes from the student's own points, the step at 100, the fixed charge at 0
  var sl=slopes(rows);RATES=sl;x.font='700 12px Inter, sans-serif';
  var placed=[];function hit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
- rows.concat(S.rows).forEach(function(r){if(r.u<0||r.u>xmax)return;var ev=parseTyped(r.exp);if(ev&&ev.k==='num'){var p=P(r.u,ev.v);placed.push({x:p[0]-7,y:p[1]-7,w:14,h:14})}if(r.t&&r.t.k==='num'&&!same(r.t,specN(r.u))){var q=P(r.u,r.t.v);placed.push({x:q[0]-8,y:q[1]-8,w:16,h:16})}});
+ rows.concat(S.rows).forEach(function(r){if(r.u<0||r.u>xmax)return;var ev=parseTyped(r.exp);if(ev&&ev.k==='num'){var p=P(r.u,ev.v);placed.push({x:p[0]-7,y:p[1]-7,w:14,h:14,hard:1})}if(r.t&&r.t.k==='num'&&!same(r.t,specN(r.u))){var q=P(r.u,r.t.v);placed.push({x:q[0]-8,y:q[1]-8,w:16,h:16,hard:1})}});
  // the tariff line and the construction lines are obstacles too, so no label sits on top of a line
  function seg(p1,p2,r){var n=Math.max(1,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/5));for(var i=0;i<=n;i++){var u=p1[0]+(p2[0]-p1[0])*i/n,v=p1[1]+(p2[1]-p1[1])*i/n;placed.push({x:u-r,y:v-r,w:2*r,h:2*r})}}
  seg(a,b,2);seg(b,c,1);seg(c,d,2);seg(d,e2,2);
@@ -1014,25 +1014,43 @@ function drawGraph(){var g=canvas('g1'),x=g.x,rows=goodRows(),KEY=[];RATES=null;
    if(placed.some(function(b){return hit(box,b)}))continue;var gx=Math.max(box.x-ax,0,ax-box.x-box.w),gy=Math.max(box.y-ay,0,ay-box.y-box.h),gap=Math.hypot(gx,gy),sc=gap*4+Math.hypot(xx-px,yy-py);if(sc<bs){bs=sc;best=[xx,yy];bd0=gap}}
   if(!best){if(maxGap!=null)return false;best=[Math.max(L+4,Math.min(L+W-w-4,px)),Math.max(TP+12,Math.min(TP+H-6,py))];bd0=0}
   if(maxGap!=null&&bd0>maxGap)return false;
-  px=best[0];py=best[1];placed.push({x:px-3,y:py-12,w:w+6,h:16});
+  px=best[0];py=best[1];placed.push({x:px-3,y:py-12,w:w+6,h:16,hard:1});
   if(bd0>14){var nx=Math.max(px-3,Math.min(px+w+3,ax)),ny=Math.max(py-12,Math.min(py+4,ay));x.strokeStyle=col;x.lineWidth=1;x.setLineDash([]);x.beginPath();x.moveTo(ax,ay);x.lineTo(nx,ny);x.stroke()}
   x.fillStyle=css('--card')||'#fff';x.globalAlpha=.85;x.fillRect(px-3,py-12,w+6,16);x.globalAlpha=1;x.fillStyle=col;x.textAlign='left';x.fillText(t,px,py);return true}
  // where there is no room for words right beside a point (always on a phone graph): a numbered marker sits next to the point and the words go in the key below
- function note(t,full,px,py,col,ax,ay){if(!narrow&&lab(t,px,py,col,ax,ay,24))return;KEY.push({t:full,c:col});var n=KEY.length,best=null,bs=1e9;
-  for(var dy=-40;dy<=40;dy+=4)for(var dx=-40;dx<=40;dx+=4){var cx=Math.max(L+11,Math.min(L+W-11,ax+dx)),cy=Math.max(TP+11,Math.min(TP+H-11,ay+dy)),box={x:cx-11,y:cy-11,w:22,h:22};
-   if(placed.some(function(b){return hit(box,b)}))continue;var d=Math.hypot(cx-ax,cy-ay);if(d<13)continue;if(d<bs){bs=d;best=[cx,cy]}}
-  if(!best){best=[Math.max(L+11,Math.min(L+W-11,ax+14)),Math.max(TP+11,Math.min(TP+H-11,ay-14))];bs=20}
-  placed.push({x:best[0]-11,y:best[1]-11,w:22,h:22});
-  if(bs>16){var k=(bs-10)/bs;x.strokeStyle=col;x.lineWidth=1;x.setLineDash([]);x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+(best[0]-ax)*k,ay+(best[1]-ay)*k);x.stroke()}
+ function note(t,full,px,py,col,ax,ay,alt,run){if(!narrow&&lab(t,px,py,col,ax,ay,24))return;KEY.push({t:full,c:col});var n=KEY.length,best=null,bs=1e9;
+  // look for a free spot in widening rings: first clear of points, labels, markers AND lines; then, only if needed, allowed on a line
+  // but never on a data point or another marker; the closest free spot wins, and a marker never covers the point it explains
+  function look(rad,hardOnly,lead){var b0=null,s0=1e9,st=rad>60?6:4;for(var dy=-rad;dy<=rad;dy+=st)for(var dx=-rad;dx<=rad;dx+=st){var cx=Math.max(L+11,Math.min(L+W-11,ax+dx)),cy=Math.max(TP+11,Math.min(TP+H-11,ay+dy)),box={x:cx-12,y:cy-12,w:24,h:24};
+    if(placed.some(function(b){return (!hardOnly||b.hard)&&hit(box,b)}))continue;var d=Math.hypot(cx-ax,cy-ay);if(d<14||d>=s0)continue;var sc=d;if(lead&&d>16){if(crosses(cx,cy,d))continue;sc=d+along(cx,cy,d)*4}if(sc>=s0)continue;s0=sc;b0=[cx,cy];b0.d=d}return b0?{p:b0,d:b0.d,s:s0}:null}
+  // how much of the leader line would run along a drawn line (counted in 3 px steps); such leaders are hard to follow, so they score worse
+  function along(cx,cy,d){var c=0;for(var t=8;t<d-10;t+=3){var u=ax+(cx-ax)*t/d,v=ay+(cy-ay)*t/d,pb={x:u-1,y:v-1,w:2,h:2};if(placed.some(function(b){return !b.hard&&hit(pb,b)}))c++}return c}
+  // the leader line from the point to its marker must not pass over another point or marker
+  function crosses(cx,cy,d){for(var t=8;t<d-10;t+=3){var u=ax+(cx-ax)*t/d,v=ay+(cy-ay)*t/d,pb={x:u-1,y:v-1,w:2,h:2};if(placed.some(function(b){return b.hard&&hit(pb,b)&&!(ax>=b.x&&ax<=b.x+b.w&&ay>=b.y&&ay<=b.y+b.h)}))return true}return false}
+  // a construction can offer a second anchor (the slope triangle: the middle of its run or of its rise); the nearer free spot wins
+  var anc=[[ax,ay]].concat(alt||[]),big=Math.max(W,H),f=null,fa=anc[0],ST=[[40,0,1],[90,0,1],[160,0,1],[90,1,1],[big,1,1],[90,1,0],[big,1,0]];
+  for(var si=0;si<ST.length&&!f;si++)anc.forEach(function(A){ax=A[0];ay=A[1];var r=look(ST[si][0],!!ST[si][1],ST[si][2]);if(r&&(!f||r.s<f.s)){f=r;fa=A}});
+  ax=fa[0];ay=fa[1];
+  // a slope marker sits on its own dashed run line when there is room there (never on a point or marker): no leader is needed,
+  // and the run line is the construction it explains. Spots nearer the right-angle corner are tried first.
+  if(run&&(!f||f.d>24)){var CT=[];for(var q=0;q<=34;q++)CT.push(.95-q*.025);for(var ti=0;ti<CT.length;ti++){var rx=run[0]+(run[1]-run[0])*CT[ti],ry=Math.min(TP+H-11,run[2]),rb={x:rx-12,y:ry-12,w:24,h:24};
+    if(rx-12<L+1||rx+12>L+W)continue;if(!placed.some(function(b){return b.hard&&hit(rb,{x:b.x+2,y:b.y+2,w:b.w-4,h:b.h-4})})){f={p:[rx,ry],d:0};ax=rx;ay=ry;break}}}
+  if(f){best=f.p;bs=f.d}else{best=[Math.max(L+11,Math.min(L+W-11,ax+14)),Math.max(TP+11,Math.min(TP+H-11,ay-14))];bs=20}
+  placed.push({x:best[0]-12,y:best[1]-12,w:24,h:24,hard:1});
+  if(bs>16){var k=(bs-10)/bs;x.strokeStyle=col;x.lineWidth=1;x.setLineDash([]);x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+(best[0]-ax)*k,ay+(best[1]-ay)*k);x.stroke();
+   // the leader is an obstacle for later markers, so no marker is drawn on top of another marker's leader
+   for(var lt=12;lt<bs-10;lt+=4){var lx=ax+(best[0]-ax)*lt/bs,ly=ay+(best[1]-ay)*lt/bs;placed.push({x:lx-2,y:ly-2,w:4,h:4,hard:1})}}
   x.fillStyle=col;x.beginPath();x.arc(best[0],best[1],10,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(String(n),best[0],best[1]+4);x.textAlign='left'}
  // the classmate's non-numeric outputs, labelled beside their cross
- S.rows.forEach(function(r){if(!r.t||r.t.k==='num'||same(r.t,specN(r.u))||r.u<0||r.u>xmax)return;var p=P(r.u,0);var wt=r.t.k==='inv'?'Invalid':'no bill';note('printed '+wt,'✗ the classmate’s program printed '+wt+' for '+r.u+' units',p[0]+10,p[1]-10,red,p[0],p[1])});
- var z=rows.filter(function(r){return r.u===0})[0];if(z){var pz=P(0,T.f1);x.fillStyle=red;x.beginPath();x.arc(pz[0],pz[1],4,0,7);x.fill();note('fixed ₹'+T.f1,'fixed charge for 0–100 units: ₹'+T.f1+' (where the line meets the bill axis)',pz[0]+9,pz[1]-6,red,pz[0],pz[1])}
+ var z=rows.filter(function(r){return r.u===0})[0],z0=null;
+ S.rows.forEach(function(r){if(!r.t||r.t.k==='num'||same(r.t,specN(r.u))||r.u<0||r.u>xmax)return;var p=P(r.u,0);if(r.u===0&&z){z0=r;return}  // at 0 units it shares one marker with the fixed charge
+ var wt=r.t.k==='inv'?'Invalid':'no bill';note('printed '+wt,'✗ the classmate’s program printed '+wt+' for '+r.u+' units',p[0]+10,p[1]-10,red,p[0],p[1])});
+ if(z){var pz=P(0,T.f1);x.fillStyle=red;x.beginPath();x.arc(pz[0],pz[1],4,0,7);x.fill();var zt=z0?'✗ the classmate’s program printed '+(z0.t.k==='inv'?'Invalid':'no bill')+' for 0 units; the correct bill is the fixed charge ₹'+T.f1+' (where the line meets the bill axis)':'fixed charge for 0–100 units: ₹'+T.f1+' (where the line meets the bill axis)';note(z0?'0 units: fixed ₹'+T.f1+', not '+(z0.t.k==='inv'?'Invalid':'no bill'):'fixed ₹'+T.f1,zt,pz[0]+9,pz[1]-6,red,pz[0],pz[1])}
  var b1=rows.filter(function(r){return r.u===100})[0],a1=rows.filter(function(r){return r.u>100&&r.u<=200})[0];
  if(b1&&a1){var jt='fixed charge +₹'+(T.f2-T.f1)+' after 100';var my=(b[1]+c[1])/2;note(jt,'the step at 100 units: the fixed charge goes up by ₹'+(T.f2-T.f1)+' (₹'+T.f1+' → ₹'+T.f2+')',c[0]-x.measureText(jt).width-8,my+4,navy,c[0],my)}
  [['s1','slab 1'],['s2','slab 2'],['s3','slab 3']].forEach(function(k){var s=sl[k[0]];if(!s)return;var pa=P(s.a[0],s.a[1]),pb=P(s.b[0],s.b[1]);
   x.strokeStyle=red;x.setLineDash([3,4]);x.lineWidth=1.2;x.beginPath();x.moveTo(pa[0],pa[1]);x.lineTo(pb[0],pa[1]);x.lineTo(pb[0],pb[1]);x.stroke();x.setLineDash([]);
-  var t=k[1]+': slope '+s.v.toFixed(2)+' ₹/unit';note(t,k[1]+' slope (rise ÷ run of the red dashed triangle): '+s.v.toFixed(2)+' ₹ per unit',(pa[0]+pb[0])/2-x.measureText(t).width/2,pa[1]-5,red,(pa[0]+pb[0])/2,pa[1])});
+  var t=k[1]+': slope '+s.v.toFixed(2)+' ₹/unit';note(t,k[1]+' slope (rise ÷ run of the red dashed triangle): '+s.v.toFixed(2)+' ₹ per unit',(pa[0]+pb[0])/2-x.measureText(t).width/2,pa[1]-5,red,(pa[0]+pb[0])/2,pa[1],[[pb[0],(pa[1]+pb[1])/2]],[pa[0],pb[0],pa[1]])});
  if(KEY.length){gk.hidden=false;gk.innerHTML=KEY.map(function(k,i){return '<li><span class="n" style="background:'+k.c+'">'+(i+1)+'</span><span>'+esc(k.t)+'</span></li>'}).join('')}
 }
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
@@ -1080,7 +1098,7 @@ var EX=[
  {k:'e2',q:'A test shows Fail. Before you change any code, what should you check first?',o:{a:'Whether Python needs to be installed again',b:'That your expected output was worked out correctly from the tariff card',c:'Whether the input should be typed more slowly'},ans:'b',
   why:'A test can fail for two reasons: the program is wrong, or the expected output is wrong. A slip in the hand calculation makes a correct program look faulty. This is the commonest source of error in testing.'},
  {k:'e3',q:'The classmate’s program printed a wrong bill but no error message. This kind of error is a…',o:{a:'syntax error',b:'runtime error',c:'logical error'},ans:'c',
-  why:'The program followed the rules of Python and ran to the end, so it was neither a syntax error nor a runtime error. It simply did the wrong thing: a logical error. Only testing finds such errors.'},
+  why:'The program followed the rules of Python and ran to the end, so it was neither a syntax error nor a runtime error. It simply did the wrong thing: a logical error. There is no error message, so such errors are found by testing (wrong output for a known input) and by tracing a dry run.'},
  {k:'e4',inv:true,q:'Investigate: which kind of bug is random testing most likely to <b>miss</b>?',o:{a:'One that affects every reading above 200',b:'One that affects only a single exact reading, such as exactly 100 units',c:'One that affects every reading'},ans:'b',
   why:'A random reading from 0 to 400 is exactly 100 only once in 401 tries, so 5 random readings catch such a bug only about 1 time in 80. A bug that affects every reading above 200 is hit by about half of all random readings.'}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num)return parseInt(a,10)===x.ans()&&/^\d+$/.test(a.trim());return a===x.ans}
@@ -1127,7 +1145,7 @@ function buildRecord(){var T=S.tar,B=BUGS[S.bug];
  $('record').innerHTML='<h2 class="rh">Experiment: Steps of problem solving — testing and debugging an electricity-bill program</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Tariff card: T-'+T.no+'</p>'+
   '<h2>Aim</h2><p>To follow the steps of problem solving (analysing the problem, developing an algorithm, coding, testing and debugging) for an electricity-bill program, and to find and correct a logical error by testing and tracing.</p>'+
   '<h2>Requirements</h2><p>Computer with Python 3, tariff card, the program bill.py written by a classmate.</p>'+
-  '<h2>Theory</h2><p>Tariff: first 100 units ₹'+T.r1.toFixed(2)+' per unit, next 100 units ₹'+T.r2.toFixed(2)+' per unit, above 200 units ₹'+T.r3.toFixed(2)+' per unit; fixed charge ₹'+T.f1+' up to 100 units, ₹'+T.f2+' above 100 units; a negative reading is invalid. A test case is an input with its expected output. Boundary values (0, 100, 200) and invalid inputs must be tested. Errors are syntax, runtime or logical; only testing finds logical errors.</p>'+
+  '<h2>Theory</h2><p>Tariff: first 100 units ₹'+T.r1.toFixed(2)+' per unit, next 100 units ₹'+T.r2.toFixed(2)+' per unit, above 200 units ₹'+T.r3.toFixed(2)+' per unit; fixed charge ₹'+T.f1+' up to 100 units, ₹'+T.f2+' above 100 units; a negative reading is invalid. A test case is an input with its expected output. Boundary values (0, 100, 200) and invalid inputs must be tested. Errors are syntax, runtime or logical; logical errors give no error message and are found by testing and by tracing (dry runs).</p>'+
   '<h2>Analysis</h2><p>Input: units consumed. Output: the bill in rupees, or “Invalid reading”. Conditions: units &lt; 0, units ≤ 100, units ≤ 200.</p>'+
   '<h2>Algorithm</h2><pre>'+ALG.map(function(l,i){return (i+1)+'. '+esc(l)}).join('\n')+'</pre>'+
   '<h2>Program (as handed in)</h2><pre>'+esc(orig())+'</pre>'+
