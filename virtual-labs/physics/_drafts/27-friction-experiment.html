@@ -374,7 +374,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
      <li>Find the mass M of the block and the mass p of the empty scale pan with the spring balance.</li>
      <li>Level the board with a spirit level. Place the block on it and pass the string over the pulley to the pan, adjusting the pulley so the string is horizontal.</li>
      <li>Add weights to the pan in small steps, tapping the board gently after each addition, until the block just starts to slide. Note the total w of the weights in the pan.</li>
-     <li>If the block moves off quickly, too much was added: pull it back, remove some weights and approach again in 5 g steps.</li>
+     <li>If the block moves off quickly, too much was added: pull it back to the start and hold it there, remove some weights, let go and approach again in 5 g steps.</li>
      <li>Put a 100 g slotted weight on the block and repeat. Continue up to 500 g on the block (at least five loads).</li>
      <li>Calculate R and F for each observation and μ = F/R. Plot F against R and find the slope.</li>
     </ol>
@@ -454,10 +454,13 @@ function newSet(silent){
  save();
  if(!silent){var nb=document.getElementById('narrow');if(nb)nb.checked=false;place();renderTable();renderResult();renderExplain();say('A new block and board are on the bench. Their masses and μ are unknown: start again from Step 1.','ok')}}
 function load(){return S.p+sum(S.pan)}                    // total hanging mass (g)
-function place(){                                         // put the block at the start mark on a fresh patch of board
- S.eps=rnd(-0.025,0.025);S.thr=S.mu*(S.M+S.mb*100)*(1+S.eps)+S.fp;S.state='rest';S.x=0;S.recorded=false;S.over=0;S.panMoved=false;cancelAnim();check(false)}
+function place(hold){                                     // put the block at the start mark on a fresh patch of board
+ S.eps=rnd(-0.025,0.025);S.thr=S.mu*(S.M+S.mb*100)*(1+S.eps)+S.fp;S.state='rest';S.x=0;S.recorded=false;S.over=0;S.panMoved=false;cancelAnim();
+ S.held=!!hold&&S.pan.length>0;                            // pulled back by hand: held at the start mark until the pan is changed or the table tapped
+ if(!S.held)check(false)}
+function letGo(){var was=S.held;S.held=false;return was}
 function check(tapped){                                   // does the block start to slide?
- if(S.mode!=='pull'||S.state!=='rest')return false;var L=load();
+ if(S.mode!=='pull'||S.state!=='rest'||S.held)return false;var L=load();
  if(L>S.thr&&(tapped||L>S.thr*(1+STIC))){slide(L);return true}return false}
 var anim=null;function cancelAnim(){if(anim){cancelAnimationFrame(anim);anim=null}}
 function slide(L){S.state='sliding';S.recorded=false;S.over=L-S.thr;var mt=S.M+S.mb*100;
@@ -468,7 +471,7 @@ function slide(L){S.state='sliding';S.recorded=false;S.over=L-S.thr;var mt=S.M+S
   S.x=x;render();anim=requestAnimationFrame(step)}
  anim=requestAnimationFrame(step);
  if(S.face==='narrow'){S.l2.tried=true;S.l2.inv={m:S.mb*100,w:sum(S.pan),over:S.over};save()}
- say('The block has started to slide and the pan is falling. If it only just started, record this observation; if it shot off, pull it back, remove some weights and come up again in 5 g steps.','ok')}
+ say('The block has started to slide and the pan is falling. If it only just started, record this observation. If it shot off, pull it back (you hold it at the start mark), remove some weights, and come up again in 5 g steps.','ok')}
 function afterSlide(){if(S.face==='narrow'){renderExplain();say('With the narrow face down the block slid. Compare the weights in the pan with your broad-face reading for the same load on the block.','ok')}}
 
 /* ───────── bench drawing ───────── */
@@ -562,7 +565,7 @@ function render(){
   gStr.innerHTML='<line x1="'+(bx+81)+'" y1="'+hy+'" x2="'+PULX+'" y2="'+hy+'" stroke="#f3efe2" stroke-width="1.4"/>'+
    '<path d="M'+PULX+' '+hy+'A'+PULR+' '+PULR+' 0 0 1 '+(PULX+PULR)+' '+cy+'" fill="none" stroke="#f3efe2" stroke-width="1.4"/>'+
    '<line x1="'+(PULX+PULR)+'" y1="'+cy+'" x2="'+(PULX+PULR)+'" y2="'+panTop+'" stroke="#f3efe2" stroke-width="1.4"/>';
-  gBlock.innerHTML=blockSVG(bx,BOARD,S.face,S.mb,false);
+  gBlock.innerHTML=blockSVG(bx,BOARD,S.face,S.mb,false)+(S.held&&S.state==='rest'?'<path d="M'+(bx-6)+' '+(BOARD-4)+'v-'+(bh()-2)+'q0 -9 9 -9h14q7 0 7 7v6" fill="#c98f6a" stroke="#6b3f22"/><path d="M'+(bx+1)+' '+(BOARD-bh()-6)+'v8M'+(bx+9)+' '+(BOARD-bh()-6)+'v8M'+(bx+17)+' '+(BOARD-bh()-6)+'v8" stroke="#6b3f22" stroke-opacity=".55"/><text x="'+(bx+37)+'" y="'+(BOARD-bh()-S.mb*8-(S.labels?30:14))+'" text-anchor="middle" font-family="Inter" font-size="12" font-weight="700" fill="#e8cc6a">HELD</text>':'');
   gPan.innerHTML=panSVG(PULX+PULR,panTop,S.pan);
  }
  gHelp.innerHTML='';
@@ -604,7 +607,7 @@ function drawMag(){magG.innerHTML='';var W=400,H=270;
   var hl2=el('text',{x:340,y:60,'text-anchor':'middle','font-family':'Inter','font-size':13,fill:'#93a6bf'},magG);hl2.textContent='hanging';
  }else{
   document.getElementById('magTitle').textContent='Block and scale pan (close-up)';
-  document.getElementById('magCap').textContent=S.state==='rest'?'Block at rest at the start mark. Count the weights in the pan to find w.':'Block has slid to the stopper. Pull it back before changing anything.';
+  document.getElementById('magCap').textContent=S.state!=='rest'?'Block has slid to the stopper. Pull it back first; you then hold it at the start mark while you change the weights.':S.held?'You are holding the block at the start mark. Remove some weights: it is let go as soon as you change the pan or tap the table.':'Block at rest at the start mark. Count the weights in the pan to find w.';
   // block with its slotted weights
   var x0=14,yb=240,h=S.face==='broad'?40:64;
   el('rect',{x:0,y:yb,width:150,height:30,fill:'#a9c6c1'},magG);
@@ -651,20 +654,24 @@ document.getElementById('saveW').onclick=function(){
  S.Mr=M;S.pr=P;save();renderTable();say('Saved: M = '+M+' g, p = '+P+' g. Now go to Step 2.','ok')};
 function buildLoad(){var box=document.getElementById('loadSel');box.innerHTML='';
  for(var i=0;i<=5;i++)(function(i){var b=document.createElement('button');b.type='button';b.className='chip'+(S.mb===i?' on':'');b.textContent=(i*100)+' g';b.setAttribute('aria-pressed',S.mb===i?'true':'false');
-  b.onclick=function(){if(S.mb===i)return;S.mb=i;buildLoad();place();render();say('The block now carries '+(i*100)+' g and is back at the start mark.','ok')};box.appendChild(b)})(i)}
+  b.onclick=function(){if(S.mb===i)return;S.mb=i;buildLoad();place(true);render();say('The block now carries '+(i*100)+' g and is back at the start mark.'+(S.held?' You are holding it; it is let go as soon as you change the pan or tap the table.':''),'ok')};box.appendChild(b)})(i)}
 var wb=document.getElementById('wbox');
 BOX.forEach(function(b){var btn=document.createElement('button');btn.type='button';btn.dataset.v=b[0];btn.innerHTML='+'+b[0]+' g<small></small>';
- btn.onclick=function(){if(S.state!=='rest'){say('The block has already slid. Pull it back to the start before changing the weights.','bad');return}
-  if(left(b[0])<=0)return;S.pan.push(b[0]);render();if(!check(false))say('Added '+b[0]+' g. The block holds. Tap the table to see if it is ready to move.','');};wb.appendChild(btn)});
+ btn.onclick=function(){if(S.state!=='rest'){say('The block has already slid. Pull it back to the start first (you hold it there), then change the weights.','bad');return}
+  if(left(b[0])<=0)return;var h=letGo();S.pan.push(b[0]);render();if(!check(false))say((h?'You let go of the block. ':'')+'Added '+b[0]+' g. The block holds. Tap the table to see if it is ready to move.','');else render()};wb.appendChild(btn)});
 function left(v){var n=0;BOX.forEach(function(b){if(b[0]===v)n=b[1]});return n-S.pan.filter(function(x){return x===v}).length}
 function paintWB(){[].forEach.call(wb.children,function(b){var n=left(+b.dataset.v);b.disabled=n<=0;b.querySelector('small').textContent=n+' left'})}
-document.getElementById('undoW').onclick=function(){if(!S.pan.length)return;if(S.state!=='rest')S.panMoved=true;var v=S.pan.pop();render();say('Removed '+v+' g from the pan.'+(S.state!=='rest'?' The block stays at the stopper until you pull it back.':''),'')};
-document.getElementById('emptyW').onclick=function(){if(S.state!=='rest'&&S.pan.length)S.panMoved=true;S.pan=[];render();say('The pan is empty.','')};
-function tap(){if(S.mode!=='pull')return;if(S.state!=='rest'){say('The block has already slid.','');return}
+function panChange(fn){if(!S.pan.length)return;if(S.state!=='rest'){say('The block has slid to the stopper. Pull it back first (you hold it at the start mark), then remove weights.','bad');return}
+ var h=letGo(),t=fn();render();if(!check(false))say(t+(h?' You let go of the block and it holds. Now add weights again in 5 g steps, tapping the table each time.':''),h?'ok':'');else render()}
+document.getElementById('undoW').onclick=function(){panChange(function(){return 'Removed '+S.pan.pop()+' g from the pan.'})};
+document.getElementById('emptyW').onclick=function(){panChange(function(){S.pan=[];return 'The pan is empty.'})};
+function tap(){if(S.mode!=='pull')return;if(S.state!=='rest'){say('The block has already slid. Pull it back to the start mark first.','');return}
+ var h=letGo();
  var b=gBlock;b.setAttribute('transform','translate(0.6,0)');setTimeout(function(){b.removeAttribute('transform')},90);
- if(!check(true))say('Tap… the block holds. Static friction still balances the pull. Add a little more weight.','')}
+ if(!check(true))say((h?'You let go and tap… ':'Tap… ')+'the block holds. Static friction still balances the pull. Add a little more weight.','');else render()}
 document.getElementById('tapB').onclick=tap;tapZone.addEventListener('click',tap);
-function pullBack(){if(S.mode!=='pull')return;if(S.state==='rest'){say('The block is already at the start mark.','');return}place();render();if(S.state==='rest')say('The block is back at the start mark, on a fresh patch of the board. Now add weights again in small steps.','ok')}
+function pullBack(){if(S.mode!=='pull')return;if(S.state==='rest'){say('The block is already at the start mark.','');return}place(true);render();
+ say(S.held?'The block is back at the start mark, on a fresh patch of the board, and you are holding it. If it shot off, remove some weights now; it is let go as soon as you change the pan or tap the table. Then come up again in 5 g steps.':'The block is back at the start mark, on a fresh patch of the board. Add weights again in small steps.','ok')}
 document.getElementById('backB').onclick=pullBack;
 var drag=null;
 function svgX(evt){var pt=bench.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;return pt.matrixTransform(bench.getScreenCTM().inverse()).x}
@@ -674,7 +681,7 @@ function endDrag(){if(!drag)return;drag=null;gBlock.classList.remove('drag');if(
 gBlock.addEventListener('pointerup',endDrag);gBlock.addEventListener('pointercancel',endDrag);
 gBlock.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowLeft'){pullBack();e.preventDefault()}});
 document.getElementById('labels').onchange=function(){S.labels=this.checked;render()};
-document.getElementById('narrow').onchange=function(){S.face=this.checked?'narrow':'broad';if(S.mode!=='pull')setMode('pull');else{place();render()}
+document.getElementById('narrow').onchange=function(){S.face=this.checked?'narrow':'broad';if(S.mode!=='pull')setMode('pull');else{place(true);render()}
  say(this.checked?'Investigate: the block now stands on its narrow face (5 cm × 15 cm instead of 8 cm × 15 cm). Its mass is unchanged. Find the load at which it just slides and compare.':'The block is back on its broad face.','ok')};
 document.getElementById('newSet').onclick=function(){if(S.rows.length&&!confirmInline(this))return;newSet();setMode('weigh');document.getElementById('rM').value='';document.getElementById('rP').value=''};
 function confirmInline(btn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent='↺ New block';return true}
@@ -801,8 +808,10 @@ var PTXT={p1:{a:'roughly double',b:'stay the same',c:'become about half'},p2:{a:
 var EX=[
  {k:'e1',num:true,q:'Use the slope of <b>your</b> F–R graph. What limiting friction (in N) would act on this block if the normal reaction were 8.0 N?',
   why:'F = μR, so F = (slope) × 8.0 N.'},
- {k:'e2',q:'Look down the μ column of your table. As R increased from your first load to your last, μ = F/R…',o:{a:'stayed nearly the same',b:'increased steadily',c:'decreased steadily'},ans:'a',
-  why:'F grew in proportion to R, so their ratio stayed constant within a few per cent. μ depends on the two surfaces, not on how hard they are pressed together.'},
+ {k:'e2',q:'Look down the μ column of your table, from the lightest load to the heaviest. What does it tell you about μ for this block and board?',o:{a:'μ stays nearly the same; any small steady drift comes from a constant extra (or shortfall) in every F',b:'μ increases as the block is pressed down harder',c:'μ truly decreases as R grows, so a heavier load slides more easily'},ans:'a',
+  whys:{a:'F grew almost in proportion to R, so μ = F/R stayed nearly the same. Many tables show μ drifting slightly, most often falling from the lightest load to the heaviest: pulley friction, the error in reading p and the 0–5 g overshoot of the last step add a nearly constant amount to every F, and a constant extra is a bigger fraction of a small F. (If p was read a little low, the constant is a shortfall and μ rises slightly instead.) The slope of the F–R graph is not affected by a constant extra, so it gives μ for all loads. μ depends on the two surfaces, not on how hard they are pressed together.',
+   b:'A real rise would mean F grows faster than R, but your F–R graph is a straight line: F grew in proportion to R. Any small steady rise in your μ column comes from a constant shortfall in every F (for example, reading p a little low), which matters more when F is small. μ depends on the two surfaces, not on how hard they are pressed together.',
+   c:'Your μ values may well fall a little as R grows, but that is not a property of the surfaces. Pulley friction, the error in reading p and the 0–5 g overshoot of the last step add a nearly constant amount to every F; that extra is a bigger fraction of a small F, so μ looks larger at light loads. The F–R graph is still a straight line whose slope is the same μ for every load, and a heavier block needs proportionally more pull.'}},
  {k:'e3',q:'Your values of μ are close, but not exactly equal. The main reason is…',o:{a:'μ changes when more weight is placed on the block',b:'the board is not equally rough everywhere and the pan load can only be raised in 5 g steps, so the exact limit varies a little each time',c:'the value of g is different for each reading',d:'the block becomes lighter after each slide'},ans:'b',
   why:'Each time the block is put back it rests on a slightly different patch, and the 5 g steps mean it may slip with up to 5 g more than the exact limit. μ itself and g do not change.'},
  {k:'e4',inv:true,q:'Investigate: you stood the block on its narrow face and found the load at which it just slid. Compared with the broad face at the same load, the limiting friction was…',o:{a:'much larger',b:'much smaller',c:'about the same',d:'zero'},ans:'c',
@@ -822,7 +831,7 @@ function renderExplain(){var body=document.getElementById('exBody');if(!body)ret
   if(x.inv&&!S.l2.tried)h+='<p class="locked">Try it on the bench first: tick “Investigate: stand the block on its narrow face” in Step 2, load the pan until the block slides, then come back.</p>';
   else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="N" aria-label="Limiting friction in newtons" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
   else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
-  if(a&&r!==null&&!(x.inv&&!S.l2.tried))h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num&&!r?'F = μR: multiply the slope of your graph by 8.0 N.':x.why)+(x.num&&r?' With your slope '+FIT.b.toFixed(3)+' that is '+(FIT.b*8).toFixed(2)+' N.':'')+'</p>';
+  if(a&&r!==null&&!(x.inv&&!S.l2.tried))h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num&&!r?'F = μR: multiply the slope of your graph by 8.0 N.':(x.whys?x.whys[a]:x.why))+(x.num&&r?' With your slope '+FIT.b.toFixed(3)+' that is '+(FIT.b*8).toFixed(2)+' N.':'')+'</p>';
   h+='</div>'});
  body.innerHTML=h;document.getElementById('exPill').textContent=n+' / 4';
  var go=document.getElementById('exNumGo');if(go)go.onclick=function(){S.l2.e1=document.getElementById('exNum').value.trim();save();renderExplain()}}
