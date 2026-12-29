@@ -36,8 +36,8 @@ code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -813,7 +813,7 @@ function drawCard(){gCirc.innerHTML='';CIR={slots:[],gates:[]};var c=card();
    CIR.notOut=el('g',{},P);inverter(CIR.notOut,636,y0+124);
    CIR.notWire=el('path',{d:'M616 '+(y0+124)+' H660',stroke:'#4cc2a4','stroke-width':3.5,display:'none'},P);
    el('path',{d:'M658 '+(y0+124)+' H798',stroke:'#4cc2a4','stroke-width':3.5},P);
-   CIR.notTag=txt(636,y0+158,'output NOT',{fill:'#9fd8c6','font-size':12},P)}
+   CIR.notY=y0+158;CIR.notTag=txt(636,y0+158,'output NOT',{fill:'#9fd8c6','font-size':12},P)}
   else el('path',{d:'M592 '+(y0+124)+' H798',stroke:'#4cc2a4','stroke-width':3.5},P)})}
 
 /* ───────── LED close-up ───────── */
@@ -863,7 +863,7 @@ function renderBoard(){
  CIR.slots.forEach(function(sl,i){var on=!!S.b.n[i];sl.inv.setAttribute('display',on?'':'none');sl.cover.setAttribute('display',on?'':'none');sl.sock.setAttribute('display',on?'none':'');sl.plus.setAttribute('display',on?'none':'')});
  CIR.gates.forEach(function(g,j){g.body.setAttribute('d',gateD(S.b.o[j],g.c[0],g.c[1]));g.lab.textContent=S.b.o[j]});
  CIR.title.textContent='YOUR CIRCUIT   G = '+gStr();
- var inv=$('inv').checked;CIR.notOut.setAttribute('display',inv?'none':'');CIR.notWire.setAttribute('display',inv?'':'none');CIR.notTag.textContent=inv?'NOT removed (Investigate)':'output NOT';
+ var inv=$('inv').checked;CIR.notOut.setAttribute('display',inv?'none':'');CIR.notWire.setAttribute('display',inv?'':'none');CIR.notTag.textContent=inv?'NOT removed (Investigate)':'output NOT';CIR.notTag.setAttribute('y',CIR.notY+(inv?20:0));
  ['cardId','cardId2'].forEach(function(id){$(id).textContent='D-'+S.cardNo});$('fExp2').textContent='F = '+fStr();
  renderBuild();
  if(!bounceT)paintLeds(fNow(),gNow())}
@@ -1073,10 +1073,11 @@ var EX=[
  {k:'e4',num:true,inv:true,q:'Investigate: with the output NOT removed from F, on how many of the 8 combinations do LED F and LED G show the same value?',
   ans:function(){return 0},why:function(){return 'Without the NOT, LED F shows E, while your G equals F = E′. A signal and its complement are never equal, so the LEDs disagree in all 8 rows: 0 of 8. This is why the output NOT cannot simply be dropped — De Morgan moves it inside; it does not remove it.'},bad:'Think about what your G equals, and what LED F shows once its output NOT is gone.'}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num)return parseFloat(a)===x.ans();return a===x.ans}
+function lawsUsed(){var o=card().o,a=o.indexOf('AND')>=0,r=o.indexOf('OR')>=0;return a&&r?'both':a?'and':'or'}
 function renderExplain(){var body=$('exBody');if(!body)return;var h='',n=0;
  if(!equivDone()){body.innerHTML='<p class="locked">🔒 This opens after all 8 rows are read correctly with a circuit G that equals F in every row. Record your readings and press “Check my table”. You have '+goodCount()+' rows read correctly so far.</p>';$('exPill').textContent='0 / 4';return}
  var c=card(),flippedOps=[0,1].filter(function(j){return S.b.o[j]!==c.o[j]}).length,flippedVars=[0,1,2].filter(function(i){return S.b.n[i]!==c.n[i]}).length;
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said (A·B)′ = <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. In your working circuit, each gate inside the NOT changed type (AND ↔ OR) while its inputs were complemented, and LED F matched LED G in all 8 rows: the complement of a product is the sum of the complements. '+(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data shows (A·B)′ = A′ + B′.')+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said (A·B)′ = <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. '+({both:'Your bracket held one AND and one OR gate. Each gate changed type (AND ↔ OR) while its inputs were complemented, and LED F matched LED G in all 8 rows, so your data used both laws: the complement of a product is the sum of the complements, and the complement of a sum is the product of the complements. ',and:'Your bracket held only AND gates. Each AND became an OR while its inputs were complemented, and LED F matched LED G in all 8 rows: this is the first law extended to three variables — the complement of a product is the sum of the complements. ',or:'Your bracket held only OR gates, so your circuit tested the second law: each OR became an AND while its inputs were complemented, and LED F matched LED G in all 8 rows — the complement of a sum is the product of the complements, (A + B)′ = A′·B′ extended to three variables. Prediction 1 is about the first law, its dual, which this card did not exercise directly. '}[lawsUsed()])+(lawsUsed()==='or'?(S.l2.p1==='b'?'✓ Your prediction agrees with the first law, (A·B)′ = A′ + B′.':'✗ The first law is (A·B)′ = A′ + B′ — the dual of the law your data shows.'):(S.l2.p1==='b'?'✓ Your prediction matches your data.':'✗ Your data shows (A·B)′ = A′ + B′.'))+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said: <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. To make G equal F you changed '+flippedOps+' of 2 gates and changed '+flippedVars+' of 3 inputs (a NOT added where there was none, removed where there was one). '+(S.l2.p2==='b'?'✓ Your prediction was right.':'✗ Both are needed: every variable complemented and every operator swapped.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
@@ -1104,7 +1105,7 @@ function buildRecord(){var P=S.prog&&S.prog.card===S.card?S.prog:null,pg=progG()
   '<h2>Graphs</h2>'+(img||'<p>(Draw the waveforms of A, B, C, F and G for the 8 rows.)</p>')+
   '<h2>Program</h2><pre>'+esc(S.code)+'</pre><h2>Output</h2><pre>'+esc(TR?TR.out:'(run the program and paste its output)')+'</pre>'+
   '<h2>Result</h2><p>'+resLine+' Trainer: F = G in '+(te===null?'__':te)+' / 8 rows. Python (all 8 rows of the truth table): F = G in '+(pi===null?'__':pi)+' / 8 rows. Expression used in the program: G = '+esc(P&&P.expr?P.expr:'________')+'.</p><p><b>Random-test agreement over three runs: '+(U?fmt(U.m)+' ± '+fmt(U.d)+' %':'____')+'</b> (runs: '+(U?U.s.join(' %, ')+' %':'__')+').</p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that (A·B)′ equals '+esc(PTXT.p1[S.l2.p1]||'____')+', and that to remove the NOT one must '+esc(PTXT.p2[S.l2.p2]||'____')+'. '+(eq?'My circuit G, in which every variable is complemented and every AND/OR is swapped, gave the same output as F in all 8 rows, so (A·B)′ = A′ + B′ and (A + B)′ = A′·B′. ':'My finding: ______________________________________________. ')+'Random testing gave '+(U?fmt(U.m)+' ± '+fmt(U.d)+' %':'____')+' agreement, but only the check of all 8 rows proves the two expressions equal. '+(invTried()?'With the output NOT removed, F and G disagreed in every row.':'Investigate (output NOT removed): ______________________________.')+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that (A·B)′ equals '+esc(PTXT.p1[S.l2.p1]||'____')+', and that to remove the NOT one must '+esc(PTXT.p2[S.l2.p2]||'____')+'. '+(eq?'My circuit G, in which every variable is complemented and every AND/OR is swapped, gave the same output as F in all 8 rows. '+({both:'My card used both an AND and an OR gate, so this confirms both laws: (A·B)′ = A′ + B′ and (A + B)′ = A′·B′. ',and:'My card used only AND gates, so this confirms the first law, (A·B)′ = A′ + B′, here for three variables: the complement of a product is the sum of the complements. ',or:'My card used only OR gates, so this confirms the second law, (A + B)′ = A′·B′, here for three variables: the complement of a sum is the product of the complements. '}[lawsUsed()]):'My finding: ______________________________________________. ')+'Random testing gave '+(U?fmt(U.m)+' ± '+fmt(U.d)+' %':'____')+' agreement, but only the check of all 8 rows proves the two expressions equal. '+(invTried()?'With the output NOT removed, F and G disagreed in every row.':'Investigate (output NOT removed): ______________________________.')+'</p>'+
   '<h2>Precautions</h2><ol><li>Power off before placing a chip or wire.</li><li>Read the LEDs only after they settle; check the input LEDs.</li><li>Take rows in binary order.</li><li>Keep the grouping with brackets when operators are swapped.</li></ol>'+
   '<h2>Sources of error / limitations</h2><ol><li>Switch bounce.</li><li>Switch not in the position written for the row.</li><li>Complementing variables but not swapping operators.</li><li>Ideal-gate model: no propagation delay shown.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};
