@@ -221,7 +221,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
  39%{transform:translate(56px,286px)}46%{transform:translate(56px,165px)}49%{transform:translate(86px,165px)}52%{transform:translate(130px,165px)}
  56%{transform:translate(130px,206px)}60%{transform:translate(130px,236px)}64%{transform:translate(130px,266px)}67%{transform:translate(130px,286px)}
  72%{transform:translate(56px,286px)}78%{transform:translate(56px,165px)}81%{transform:translate(86px,165px)}84%{transform:translate(130px,165px)}
- 88%{transform:translate(222px,165px)}93%,100%{transform:translate(222px,206px)}}
+ 88%{transform:translate(222px,165px)}92%{transform:translate(222px,206px)}96%,100%{transform:translate(222px,245px)}}
 .sceneB .curB{animation:blink 1s steps(1) infinite}
 .sceneB .tk{opacity:0;animation:tk 12s infinite}
 .sceneB .tk2{animation-delay:1.5s}.sceneB .tk3{animation-delay:3s}.sceneB .tk4{animation-delay:4.5s}
@@ -295,14 +295,15 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
   <rect x="84" y="226" width="92" height="20"/>
   <rect x="84" y="256" width="92" height="20"/>
   <polygon points="196,196 254,196 248,216 190,216"/>
+  <rect x="190" y="234" width="64" height="22" rx="11"/>
  </g>
  <g fill="none" stroke="#1d2633" stroke-width="1.4" marker-end="url(#b-ah)">
   <path d="M130 73V84"/><path d="M130 108V118"/><path d="M130 140V145"/><path d="M130 183V194"/><path d="M130 216V224"/><path d="M130 246V254"/>
-  <path d="M130 276V286H56V165H84"/><path d="M174 165H222V194"/>
+  <path d="M130 276V286H56V165H84"/><path d="M174 165H222V194"/><path d="M222 216V232"/>
  </g>
  <g font-family="JetBrains Mono,monospace" font-size="12" fill="#1d2633" text-anchor="middle" font-weight="700">
   <text x="130" y="66">START</text><text x="130" y="101">INPUT N</text><text x="130" y="134">S ← 0</text><text x="130" y="169">N&gt;0?</text>
-  <text x="130" y="210">D ← N%10</text><text x="130" y="240">S ← S+D</text><text x="130" y="270">N ← N//10</text><text x="222" y="210">PRINT S</text>
+  <text x="130" y="210">D ← N%10</text><text x="130" y="240">S ← S+D</text><text x="130" y="270">N ← N//10</text><text x="222" y="210">PRINT S</text><text x="222" y="249">STOP</text>
  </g>
  <g font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#8a5a00"><text x="136" y="192">Yes</text><text x="186" y="159">No</text></g>
  <circle class="tokB" r="7" fill="url(#b-tok)" stroke="#5c4600"/>
@@ -550,8 +551,7 @@ WHILE N &gt; 0
     N ← N // 10
 PRINT S</p>
     <p>A <b>dry run</b> follows an algorithm by hand, writing the value of every variable at each step in a <b>trace table</b>. In Python the arrow <code>←</code> is written as <code>=</code>, and the decision with the arrow back becomes <code>while N &gt; 0:</code>.</p>
-    <p><b>Counting the work.</b> For a number with d digits the test is made d + 1 times and the loop body runs d times. With Start, Input, the starting value, Print and Stop outside the loop, the boxes executed are</p>
-    <p class="eq">T = 4 × d + 6     (4 boxes per pass: the test and 3 process boxes)</p>
+    <p><b>Counting the work.</b> To measure how much work the flowchart does, count every box the token visits, once each time it is visited: Start, Input, the starting value, every test, every process box, Print and Stop. Boxes outside the loop are visited once; boxes inside the loop are visited once per pass. The test is made once more than the loop body runs, because the last test (answer No) is what ends the loop. Plot the total T against the number of digits d and find the rule from your own graph.</p>
    </div>
    <div>
     <h3>Procedure</h3>
@@ -1183,7 +1183,7 @@ function buildRecord(){var p=P(),tt=trueTrace();
  $('record').innerHTML='<h2 class="rh">Experiment: Algorithm and flowchart — '+esc(p.title.toLowerCase())+' of a positive integer</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Job card: F-'+S.no+'</p>'+
   '<h2>Aim</h2><p>To develop an algorithm to '+p.ask.replace(/<[^>]+>/g,'')+', represent it as a flowchart, verify it by a dry run in a trace table, and code and test it in Python.</p>'+
   '<h2>Requirements</h2><p>Computer with Python 3, flowchart stencil, pencil and ruler.</p>'+
-  '<h2>Theory</h2><p>Flowchart symbols: oval (Start/Stop), parallelogram (input/output), rectangle (process), diamond (decision), arrows (flow). N % 10 gives the last digit and N // 10 removes it; the loop runs while N &gt; 0, once per digit. Boxes executed for d digits: T = 4d + 6.</p>'+
+  '<h2>Theory</h2><p>Flowchart symbols: oval (Start/Stop), parallelogram (input/output), rectangle (process), diamond (decision), arrows (flow). N % 10 gives the last digit and N // 10 removes it; the loop runs while N &gt; 0, once per digit. Work done: every box visited is counted once each time it is visited; the test is made once more than the loop body runs.</p>'+
   '<h2>Algorithm</h2><pre>1. Start\n2. Input N\n3. '+esc(TXT('init'))+'\n4. While N &gt; 0 repeat steps 5 to 7\n5. D ← N % 10\n6. '+esc(p.upd)+'\n7. N ← N // 10\n8. Print '+A+'\n9. Stop</pre>'+
   '<h2>Flowchart</h2>'+(S.fcOk&&fcs?fcs:'<p>(Draw the flowchart here.)</p>')+
   '<h2>Dry run: N = '+S.n0+'</h2><table><tr><th>Row</th><th>N at the test</th><th>N &gt; 0 ?</th><th>D</th><th>'+A+'</th><th>new N</th></tr>'+trRows+'</table><p>Output: '+esc(S.trace.out||'____')+' · Boxes executed: '+esc(S.trace.box||'____')+'</p>'+
