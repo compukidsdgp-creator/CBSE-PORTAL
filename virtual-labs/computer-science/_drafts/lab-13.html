@@ -92,7 +92,7 @@ code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
 .awhy{font-size:.84rem;margin-top:6px;padding:6px 10px;border-radius:8px;background:#1a2235;color:#d8e2ef}
 .awhy.ok{border-left:4px solid #4cc2a4}.awhy.no{border-left:4px solid #ff8a80}
 .lin{font:inherit;font-family:'JetBrains Mono',monospace;font-size:1rem;width:130px;padding:8px 10px;border-radius:10px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;min-height:42px}
-.lin.wide{width:170px}
+.lin.wide{width:200px;max-width:100%}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:#93a6bf;font-weight:700}
 /* algorithm order */
 .alg{list-style:none;counter-reset:a}
@@ -388,7 +388,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
      <h4><span>Run one test</span><span id="runTag">not run</span></h4>
      <div class="tools" style="margin-top:0;align-items:flex-end">
       <label class="fld">Meter reading (units)<input class="lin" id="tIn" inputmode="numeric" autocomplete="off" placeholder="e.g. 150" aria-label="Test input: units consumed"></label>
-      <label class="fld">Expected output (by hand)<input class="lin wide" id="tExp" autocomplete="off" placeholder="637.5 or Invalid" aria-label="Expected output worked out by hand"></label>
+      <label class="fld">Expected output (by hand)<input class="lin wide" id="tExp" autocomplete="off" placeholder="637.5 / Invalid" aria-label="Expected output worked out by hand"></label>
      </div>
      <p class="note" id="tWork" style="color:#b5c4d8;margin-top:6px;min-height:1.2em"></p>
      <div class="tools"><button class="btn gold" id="runTest" type="button">▶ Run this test</button></div>
@@ -415,7 +415,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
     <div class="panel">
      <h4><span>Trace one input</span><span id="runTag2">not run</span></h4>
      <div class="tools" style="margin-top:0;align-items:flex-end">
-      <label class="fld">Meter reading (units)<input class="lin" id="dIn" inputmode="numeric" autocomplete="off" placeholder="a failing test" aria-label="Input to trace"></label>
+      <label class="fld">Meter reading (units)<input class="lin" id="dIn" inputmode="numeric" autocomplete="off" placeholder="e.g. 100" aria-label="Input to trace: one of your failed tests"></label>
       <button class="btn gold" id="runTrace" type="button">▶ Run with trace</button>
      </div>
      <h4 style="margin-top:12px"><span>Console</span></h4>
@@ -1094,11 +1094,11 @@ $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2'
 var PTXT={p1:{a:'yes, one test in each slab is enough',b:'not necessarily, a reading such as exactly 0 or 100 can still go wrong',c:'yes, because it ran without an error'},p2:{a:'5 random readings',b:'5 readings chosen on purpose, including 100',c:'both are equally good'}};
 var EX=[
  {k:'e1',num:true,q:'Look at your test log. How many of your tests <b>failed</b> on the classmate’s program?',
-  ans:function(){return failRows().length},why:function(){var f=failRows();return f.length?'Test'+(f.length>1?'s ':' ')+f.map(function(i){return (i+1)+' ('+S.rows[i].u+' units)'}).join(', ')+' failed. '+(f.length>1?'They are':'It is')+' in '+clsPhrase(failCls())+', which '+(failCls().length>1?'point':'points')+' to the branch of the program that handles '+(f.length===1?'that reading':'those readings')+'.':'No test failed.'},bad:'Count the rows whose Result is Fail ✗.'},
+  ans:function(){return failRows().length},why:function(){var f=failRows();return f.length?'Test'+(f.length>1?'s ':' ')+f.map(function(i){return (i+1)+' ('+S.rows[i].u+' units)'}).join(', ')+' failed. '+(f.length>1?'They are':'It is')+' in '+clsPhrase(failCls())+', which '+(failCls().length>1?'point':'points')+' to the branch of the program that handles '+(f.length===1?'that reading':'those readings')+'.':'No test failed.'},bad:'Count the tests where the program’s actual output differs from the bill worked out from the tariff card.'},
  {k:'e2',q:'A test shows Fail. Before you change any code, what should you check first?',o:{a:'Whether Python needs to be installed again',b:'That your expected output was worked out correctly from the tariff card',c:'Whether the input should be typed more slowly'},ans:'b',
-  why:'A test can fail for two reasons: the program is wrong, or the expected output is wrong. A slip in the hand calculation makes a correct program look faulty. This is the commonest source of error in testing.'},
- {k:'e3',q:'The classmate’s program printed a wrong bill but no error message. This kind of error is a…',o:{a:'syntax error',b:'runtime error',c:'logical error'},ans:'c',
-  why:'The program followed the rules of Python and ran to the end, so it was neither a syntax error nor a runtime error. It simply did the wrong thing: a logical error. There is no error message, so such errors are found by testing (wrong output for a known input) and by tracing a dry run.'},
+  why:'A test can fail for two reasons: the program is wrong, or the expected output is wrong. A slip in the hand calculation makes a correct program look faulty, so always check your hand calculation first.'},
+ {k:'e3',q:'The classmate’s program gave a wrong output for one of your tests but showed no error message. This kind of error is a…',o:{a:'syntax error',b:'runtime error',c:'logical error'},ans:'c',
+  why:'The program followed the rules of Python and ran to the end, so it was neither a syntax error nor a runtime error. It simply gave the wrong output for that input: a logical error. There is no error message, so such errors are found by testing (wrong output for a known input) and by tracing a dry run.'},
  {k:'e4',inv:true,q:'Investigate: which kind of bug is random testing most likely to <b>miss</b>?',o:{a:'One that affects every reading above 200',b:'One that affects only a single exact reading, such as exactly 100 units',c:'One that affects every reading'},ans:'b',
   why:'A random reading from 0 to 400 is exactly 100 only once in 401 tries, so 5 random readings catch such a bug only about 1 time in 80. A bug that affects every reading above 200 is hit by about half of all random readings.'}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num)return parseInt(a,10)===x.ans()&&/^\d+$/.test(a.trim());return a===x.ans}
