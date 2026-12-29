@@ -4,18 +4,18 @@ Updated 2026-12-29 · 306 of 306 topics measured so far. Demand = median views/d
 
 | # | Topic | Class | Keyword | Views/day | Exact | Long | Our notes impr. | Score |
 |---|---|---|---|---|---|---|---|---|
-| 1 | class 10 sst | 10 | class 10 sst full syllabus one shot | 10,131 | 0 | 70% | – | 3.784 |
-| 2 | Coordination Compounds | 12 | coordination compounds class 12 one shot | 1,384 | 0 | 100% | 0 | 3.684 |
-| 3 | class 12 chemistry | 12 | class 12 chemistry one shot | 28,185 | 0 | 90% | – | 3.391 |
-| 4 | Chemical Reactions and Equations | 10 | chemical reactions and equations class 10 one shot | 700 | 0 | 100% | 1 | 3.255 |
-| 5 | Real Numbers | 10 | real numbers class 10 one shot | 6,012 | 0 | 100% | 0 | 3.231 |
-| 6 | Chemical Kinetics | 12 | chemical kinetics class 12 one shot | 1,255 | 2 | 100% | 0 | 3.162 |
-| 7 | Grammar | 10 | grammar class 10 one shot | 2,750 | 0 | 100% | 0 | 3.102 |
-| 8 | Probability | 12 | probability class 12 one shot | 933 | 2 | 100% | 0 | 3.03 |
-| 9 | class 12 english | 12 | class 12 english all chapter in one shot | 14,386 | 0 | 80% | – | 3.02 |
-| 10 | Application of Derivatives | 12 | application of derivatives class 12 one shot | 315 | 0 | 100% | 0 | 2.931 |
-| 11 | Accounting for Partnership: Basic Concepts | 12 | accounting for partnership basic concepts class 12 one shot | 1,754 | 0 | 100% | 0 | 2.926 |
-| 12 | Alcohols, Phenols and Ethers | 12 | alcohols phenols and ethers class 12 one shot | 1,139 | 0 | 100% | 0 | 2.904 |
-| 13 | class 12 ip | 12 | class 12 ip one shot | 535 | 0 | 90% | – | 2.882 |
-| 14 | Carbon and its Compounds | 10 | carbon and its compounds class 10 one shot | 817 | 1 | 90% | 0 | 2.876 |
-| 15 | class 12 physics | 12 | class 12 physics one shot | 50,040 | 0 | 70% | – | 2.844 |
+| 1 | Coordination Compounds | 12 | coordination compounds class 12 one shot | 1,384 | 0 | 100% | 0 | 3.684 |
+| 2 | Chemical Reactions and Equations | 10 | chemical reactions and equations class 10 one shot | 700 | 0 | 100% | 1 | 3.255 |
+| 3 | Real Numbers | 10 | real numbers class 10 one shot | 6,012 | 0 | 100% | 0 | 3.231 |
+| 4 | Chemical Kinetics | 12 | chemical kinetics class 12 one shot | 1,255 | 2 | 100% | 0 | 3.162 |
+| 5 | class 10 sst | 10 | class 10 sst full syllabus one shot | 9,214 | 0 | 70% | – | 3.119 |
+| 6 | Grammar | 10 | grammar class 10 one shot | 2,750 | 0 | 100% | 0 | 3.102 |
+| 7 | class 12 economics | 12 | class 12 economics one shot | 7,270 | 1 | 100% | – | 3.087 |
+| 8 | class 12 biology | 12 | class 12 biology one shot | 6,336 | 1 | 100% | – | 3.039 |
+| 9 | Probability | 12 | probability class 12 one shot | 933 | 2 | 100% | 0 | 3.03 |
+| 10 | class 12 english | 12 | class 12 english all chapter in one shot | 5,016 | 0 | 100% | – | 2.986 |
+| 11 | Application of Derivatives | 12 | application of derivatives class 12 one shot | 315 | 0 | 100% | 0 | 2.931 |
+| 12 | Accounting for Partnership: Basic Concepts | 12 | accounting for partnership basic concepts class 12 one shot | 1,754 | 0 | 100% | 0 | 2.926 |
+| 13 | Alcohols, Phenols and Ethers | 12 | alcohols phenols and ethers class 12 one shot | 1,139 | 0 | 100% | 0 | 2.904 |
+| 14 | class 12 ip | 12 | class 12 ip one shot | 535 | 0 | 90% | – | 2.882 |
+| 15 | Carbon and its Compounds | 10 | carbon and its compounds class 10 one shot | 817 | 1 | 90% | 0 | 2.876 |
