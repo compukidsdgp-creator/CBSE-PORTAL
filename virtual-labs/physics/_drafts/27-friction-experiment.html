@@ -56,7 +56,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 #bench .tapzone{cursor:pointer}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:700px){#bench{min-width:820px}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · tap the table top to tap it';position:absolute;right:8px;top:6px;font-size:.75rem;color:#e8cc6a;background:rgba(5,8,14,.75);padding:3px 8px;border-radius:99px;pointer-events:none}}
-.hint{position:absolute;left:12px;top:10px;font-size:.74rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;white-space:nowrap;font-size:.74rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
 .row2{display:grid;grid-template-columns:320px 1fr;gap:12px;margin-top:12px}
 @media(max-width:820px){.row2{grid-template-columns:1fr}}
 .panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
@@ -107,6 +107,7 @@ table.obs{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem}
 .result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
 .rbox small{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mu{text-transform:none;letter-spacing:0}
 .rbox b{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--navy)}
 @media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
 .rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
@@ -329,7 +330,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <h2>Graphs</h2>
   <p class="lead">They appear after 5 correct observations taken with at least 4 different loads on the block.</p>
   <div class="graphs">
-   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>F–R graph.</b> A straight line. Its slope ΔF/ΔR is the coefficient of limiting friction μ. A small intercept on the F-axis comes from pulley friction, the 5 g steps and reading p to the nearest 5 g, which add the same small amount to every F.</figcaption></figure>
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>F–R graph.</b> A straight line. Its slope ΔF/ΔR is the coefficient of limiting friction μ. A small intercept on the F-axis comes from pulley friction and the error in reading p, which add a constant amount to every F, and from the 5 g steps, which add 0–5 g (about 2.5 g on average) to each pan load.</figcaption></figure>
    <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>μ = F/R for each observation.</b> The points scatter about one value: μ does not depend on R.</figcaption></figure>
   </div>
  </section>
@@ -337,10 +338,10 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  <section class="card">
   <h2>Result</h2>
   <div class="result">
-   <div class="rbox"><small>Mean μ from your correct rows</small><b id="rT">—</b></div>
-   <div class="rbox"><small>μ from the slope of the F–R graph</small><b id="rG">—</b></div>
+   <div class="rbox"><small>Mean <span class="mu">μ</span> from your correct rows</small><b id="rT">—</b></div>
+   <div class="rbox"><small><span class="mu">μ</span> from the slope of the F–R graph</small><b id="rG">—</b></div>
    <div class="rbox"><small>Your result with uncertainty</small><b id="rU">—</b></div>
-   <div class="rbox true" id="trueBox" hidden><small>Actual μ for this block and board</small><b id="rTrue">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Actual <span class="mu">μ</span> for this block and board</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual value of μ</button><span class="note" id="err" aria-live="polite"></span></div>
   <p class="note" style="margin-top:10px">Least count of the spring balance = 5 g; smallest weight in the box = 5 g. The uncertainty shown is half the spread of your values of μ (never less than 0.010, roughly the change in μ that one 5 g step makes at a middle load). A good result is one where the actual value lies inside your range.</p>
@@ -782,7 +783,7 @@ function renderResult(){var U2=uncert();
  var tbx=document.getElementById('trueBox');tbx.hidden=!S.revealed;document.getElementById('rTrue').textContent=S.mu.toFixed(3);
  var e=document.getElementById('err');e.textContent='';
  if(S.revealed&&U2){var t='Your mean differs from the actual value by '+(Math.abs(U2.m-S.mu)/S.mu*100).toFixed(1)+'%'+(FIT?'; your graph slope by '+(Math.abs(FIT.b-S.mu)/S.mu*100).toFixed(1)+'%.':'.');
-  t+=Math.abs(U2.m-S.mu)<=U2.d+0.0005?' ✓ The actual value lies inside your range '+U2.m.toFixed(3)+' ± '+U2.d.toFixed(3)+'.':' ✗ The actual value lies outside your range. Pulley friction, the 5 g steps and reading p and M only to the nearest 5 g mark each add (or take away) the same small amount in every row, which shifts every μ the same way. The slope of the graph is not affected by such a constant extra.';
+  t+=Math.abs(U2.m-S.mu)<=U2.d+0.0005?' ✓ The actual value lies inside your range '+U2.m.toFixed(3)+' ± '+U2.d.toFixed(3)+'.':' ✗ The actual value lies outside your range. Pulley friction and the errors in reading p and M to the nearest 5 g mark add (or take away) a constant amount in every row, and the 5 g steps add 0–5 g (about 2.5 g on average) to each pan load; all of these push every μ the same way. A constant extra in F or R does not change the slope of the F–R graph, so compare your slope with the actual value too.';
   e.textContent=t}
  renderExplain()}
 document.getElementById('reveal').onclick=function(){
@@ -845,13 +846,18 @@ document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<detail
 
 /* ───────── printable record ───────── */
 function buildRecord(){
- var rows=S.rows.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+(r.t.f==='narrow'?'narrow':'broad')+'</td><td>'+(r.m||'')+'</td><td>'+(c?c.R.toFixed(3):'')+'</td><td>'+(r.w||'')+'</td><td>'+(c?c.F.toFixed(3):'')+'</td><td>'+(c?c.mu.toFixed(3):'')+'</td></tr>'}).join('');
+ var nRej=0,rows=S.rows.map(function(r,i){var c=calc(r),why=[];
+  if(S.Mr===null)why.push('block and pan not weighed');
+  if(!rowOk(r))why.push('m or w misread');
+  if(r.t.o>LC)why.push('pan heavier than needed');
+  if(why.length)nRej++;
+  return '<tr><td>'+(i+1)+'</td><td>'+(r.t.f==='narrow'?'narrow':'broad')+'</td><td>'+(r.m||'')+'</td><td>'+(c?c.R.toFixed(3):'')+'</td><td>'+(r.w||'')+'</td><td>'+(c?c.F.toFixed(3):'')+'</td><td>'+(c?c.mu.toFixed(3):'')+'</td><td>'+(why.length?'rejected — '+why.join('; '):'accepted')+'</td></tr>'}).join('');
  var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'" alt="F–R graph"><img src="'+document.getElementById('g2').toDataURL()+'" alt="mu graph">'}catch(e){}
  document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Limiting friction and coefficient of friction</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Block: B-'+S.setNo+'</p>'+
   '<h2>Aim</h2><p>To study the relationship between the force of limiting friction and the normal reaction, and to find the coefficient of friction between a block and a horizontal surface.</p>'+
   '<h2>Apparatus</h2><p>Wooden block with hook, horizontal board with a frictionless pulley, scale pan, weight box with slotted weights, string, spirit level, spring balance.</p>'+
   '<h2>Theory</h2><p>Limiting friction F = μR. On a level board R = (M + m)g; when the block is just about to slide, F = (p + w)g. So μ = (p + w)/(M + m). The F–R graph is a straight line with slope μ.</p>'+
-  '<h2>Observations</h2><p>Mass of block M = '+(S.Mr!==null?S.Mr:'____')+' g; mass of scale pan p = '+(S.pr!==null?S.pr:'____')+' g; g = 9.8 m s⁻²; least count of spring balance = 5 g.</p><table><tr><th>S. No.</th><th>Face</th><th>m (g)</th><th>R (N)</th><th>w (g)</th><th>F (N)</th><th>μ = F/R</th></tr>'+rows+'</table>'+
+  '<h2>Observations</h2><p>Mass of block M = '+(S.Mr!==null?S.Mr:'____')+' g; mass of scale pan p = '+(S.pr!==null?S.pr:'____')+' g; g = 9.8 m s⁻²; least count of spring balance = 5 g.</p><table><tr><th>S. No.</th><th>Face</th><th>m (g)</th><th>R (N)</th><th>w (g)</th><th>F (N)</th><th>μ = F/R</th><th>Remark</th></tr>'+rows+'</table>'+(S.rows.length?'<p>The result below uses the '+(S.rows.length-nRej)+' accepted observation'+(S.rows.length-nRej===1?'':'s')+' only'+(nRej?'; the '+nRej+' rejected one'+(nRej===1?' is':'s are')+' shown for the record but not used':'')+'.</p>':'')+
   '<h2>Graphs</h2>'+(FIT?img:'<p>(Plot F against R on graph paper.)</p>')+
   '<h2>Result</h2><p>Coefficient of limiting friction: mean from the table = '+document.getElementById('rT').textContent+'; from the slope of the F–R graph = '+document.getElementById('rG').textContent+'.</p><p><b>Result with uncertainty: '+document.getElementById('rU').textContent+'</b> (least count of spring balance and smallest weight 5 g).</p><p>The F–R graph is a straight line, so limiting friction is directly proportional to the normal reaction.</p>'+
   '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that doubling R would make the pull needed '+(PTXT.p1[S.l2.p1]||'______')+', and that standing the block on its narrow face would make the limiting friction '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that F increases in proportion to R, so μ = F/R stays nearly constant'+(S.l2.tried?', and that the limiting friction is about the same on the narrow face: it does not depend on the area of contact.':'. (Investigate the narrow face to test the second prediction.)')+'</p>'+
