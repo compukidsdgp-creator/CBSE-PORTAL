@@ -231,6 +231,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10
 .tk.cm.cur{background:rgba(147,166,191,.22)}
 .lay{display:inline-block;font:700 12px Inter,sans-serif;color:#0b1320;background:#93a6bf;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .lay.cur{background:#e8cc6a}
+.sv li.eof .eofl{font:italic 12px Inter,sans-serif;color:#8496b4;margin-right:4px}
 .tally{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tally span{font:700 13px 'JetBrains Mono',monospace;background:#152238;border:1px solid #2b3e5a;border-radius:99px;padding:4px 10px;color:#dfe8f3}
 .tally span.dim{color:#93a6bf;font-weight:500}
@@ -740,7 +741,7 @@ function newProg(){var t=ri(0,3),v={};
 function progLines(){var p=S.p,v=p.v;
  if(p.t===0)return ['# scan_me.py: result of one student','name = "'+v.who+'"',v.m+' = '+v.mk,'if '+v.m+' >= 33:','    print(name, "passed with", '+v.m+')','else:','    print(name, "needs a retest")'];
  if(p.t===1)return ['# scan_me.py: bill at the school canteen','price = '+v.pr,'qty = '+v.q,'total = price * qty','if total > 100 and qty < 5:','    total = total - '+v.d,'print("Pay Rs", total)'];
- if(p.t===2)return ['# scan_me.py: add the numbers 1 to '+(v.n-1),v.c+' = 0','for n in range(1, '+v.n+'):','    '+v.c+' += n','print("Sum is", '+v.c+')','is_big = '+v.c+' > '+v.lim];
+ if(p.t===2)return ['# scan_me.py: add the numbers 1 to '+(v.n-1),v.c+' = 0','for n in range(1, '+v.n+'):','    '+v.c+' += n','print("Sum is", '+v.c+')','is_big = '+v.c+' > '+v.lim,'print("Is it big?", is_big)'];
  return ['# scan_me.py: fruit basket','fruits = ["'+v.f[0]+'", "'+v.f[1]+'"]','fruits.append("'+v.f[2]+'")','size = len(fruits)','while size > 0:','    size = size - 1','print(fruits[0], size, '+v.b+')']}
 function progSrc(){return progLines().join('\n')}
 function invInfo(){return INV[S.p.t]}
@@ -753,7 +754,7 @@ function newNames(){var a=[{n:pick(POOL.valid),c:'valid'},{n:pick(POOL.trick),c:
 function blank1(){return [0,1,2,3,4,5,6].map(function(){return {K:'',I:'',L:'',O:'',P:''}})}
 var S={sid:0,p:null,names:null,code:'',truth:null,scanDone:false,t1:blank1(),first:null,tested:{},t2:[],lay:{orig:{src:'',sp:0,n:null},squeeze:{src:'',sp:0,n:null},spread:{src:'',sp:0,n:null}},t3:{orig:'',squeeze:'',spread:''},
  inv:{made:false,tried:false,n:null,first:'',run:''},mode:'scan',revealed:false,l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}};
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.p&&sv.names&&Array.isArray(sv.t1)&&sv.t1.length===7&&Array.isArray(sv.t2)&&sv.t2.length===6&&sv.lay&&sv.l2){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.p&&sv.names&&Array.isArray(sv.t1)&&sv.t1.length===7&&Array.isArray(sv.t2)&&sv.t2.length===6&&sv.lay&&sv.l2&&(!sv.truth||(sv.truth.lines&&sv.truth.lines.length===7))){for(var k in S)if(k in sv)S[k]=sv[k]}}catch(e){}
 if(!S.p)newSheet(true);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function newSheet(silent){
@@ -825,15 +826,15 @@ function doScan(){if(!gateOk())return;var src=ta.value;$('scan').disabled=true;
   $('runTag').textContent=r.err?'scan stopped':n+' tokens + '+(r.toks.length-n)+' layout';
   save();say(m,r.err?'bad':'ok');renderScan();renderAll()
  }).catch(pyFail).then(function(){$('scan').disabled=false})}
-var LAYTXT={NEWLINE:'the end of a statement (a layout token, not counted)',NL:'a line break that does not end a statement, as after a comment (layout, not counted)',INDENT:'the line is indented further, so a new block starts (layout, not counted)',
- DEDENT:'the indented block has ended (layout, not counted)',ENDMARKER:'the end of the file (layout, not counted)',COMMENT:'a comment: Python ignores it, so it is not one of the five kinds of token'};
+var LAYTXT={NEWLINE:'the end of a statement (a layout token, not counted)',NL:'a line break that does not end a statement, as after a comment (layout, not counted)',INDENT:'an INDENT: this line is indented further, so a new block starts (layout, not counted)',
+ DEDENT:'a DEDENT: the indented block has ended (layout, not counted)',ENDMARKER:'the ENDMARKER: the end of the file (layout, not counted)',COMMENT:'a comment: Python ignores it, so it is not one of the five kinds of token'};
 function hcls(c){if(!c)return '—';return c.split('').map(function(x){return C1[x]}).join(' or ')}
 function badge(t,i){var lab={NEWLINE:'↵ NEWLINE',NL:'↵ NL',INDENT:'⇥ INDENT',DEDENT:'⇤ DEDENT',ENDMARKER:'END'}[t[0]];return '<span class="lay'+(i===tpos?' cur':'')+'">'+lab+'</span>'}
 function renderScan(){var R=lastScan,help=$('helper').checked;
  if(!R){$('svCode').innerHTML=ta.value.split('\n').map(function(l){return '<li>'+(esc(l)||' ')+'</li>'}).join('');$('scInfo').textContent='Press “Scan into tokens”.';$('tally').innerHTML='';$('scTag').textContent='';
   $('tl').innerHTML='<tr><th>#</th><th>Line</th><th>Token</th><th>Python type</th></tr>';$('scrub').max=0;return}
  var lines=R.src.split('\n'),N=R.toks.length;if(tpos>N-1)tpos=Math.max(0,N-1);
- var by={};R.toks.forEach(function(t,i){var row=Math.min(t[2],lines.length);(by[row]=by[row]||[]).push(i)});
+ var by={},eof=[];R.toks.forEach(function(t,i){if(t[2]>lines.length){eof.push(i);return}(by[t[2]]=by[t[2]]||[]).push(i)});
  var cur=N?R.toks[tpos]:null,h='';
  lines.forEach(function(l,li){var row=li+1,ids=by[row]||[],pre='',post='',body='',pos=0;
   ids.forEach(function(i){var t=R.toks[i];
@@ -844,14 +845,15 @@ function renderScan(){var R=lastScan,help=$('helper').checked;
    body+='<span class="tk'+(t[0]==='COMMENT'?' cm':'')+(i===tpos?' cur':(i<tpos?' done':''))+'">'+esc(l.slice(t[3],t[5]))+'</span>';pos=t[5]});
   if(pos<l.length)body+=esc(l.slice(pos));
   if(pre){var m=body.match(/^ +/);body=m?m[0]+pre+body.slice(m[0].length):pre+body}
-  h+='<li'+(cur&&Math.min(cur[2],lines.length)===row?' class="cl"':'')+'>'+(body||' ')+post+'</li>'});
+  h+='<li'+(cur&&cur[2]===row?' class="cl"':'')+'>'+(body||' ')+post+'</li>'});
+ if(eof.length)h+='<li class="eof'+(cur&&cur[2]>lines.length?' cl':'')+'"><span class="eofl">end of file</span>'+eof.map(function(i){return badge(R.toks[i],i)}).join('')+'</li>';
  $('svCode').innerHTML=h;
  $('scrub').max=Math.max(0,N-1);$('scrub').value=tpos;
  $('scTag').textContent=N?'token '+(tpos+1)+' of '+N:'';
  var info;
  if(R.err)info='Scan stopped: '+R.err+'.';
  else if(!N)info='The file is empty.';
- else{var t=cur;info='Token '+(tpos+1)+' of '+N+': '+t[0]+(t[1]&&t[1]!=='\n'?' '+JSON.stringify(t[1]):'')+' — line '+t[2]+(t[1]&&t[1]!=='\n'?(t[5]-t[3]===1?', column '+(t[3]+1):', columns '+(t[3]+1)+'–'+t[5]):'')+'. ';
+ else{var t=cur;info='Token '+(tpos+1)+' of '+N+': '+t[0]+(t[1]&&t[1]!=='\n'?' '+JSON.stringify(t[1]):'')+' — line '+t[2]+(t[2]>lines.length?' (end of file, after the last line)':'')+(t[1]&&t[1]!=='\n'?(t[5]-t[3]===1?', column '+(t[3]+1):', columns '+(t[3]+1)+'–'+t[5]):'')+'. ';
   if(LAYOUT.indexOf(t[0])>=0)info+='This is '+LAYTXT[t[0]]+'.';
   else if(help)info+='→ '+hcls(t[6])+'.';
   else info+='Which of the five classes is it?'}
