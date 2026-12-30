@@ -26,18 +26,21 @@ def parse_placement(text, source):
             continue
         if re.search(r"(Ph\.?D|Financial Resources|Sustainability|Sanctioned)", ln, re.I) and not re.search(YR, ln): cur = None
         if not cur or cur[0] != "UG": continue
-        clean = re.sub(r"\([^)]*\)", " ", ln)
+        clean = re.sub(r"\((?:Rs\.?|Rupees)?\s*[A-Za-z][A-Za-z ,.\-]*\)?", " ", ln)
         toks = re.findall(rf"{YR}|\d[\d,]*", clean)
-        if len(toks) >= 8 and re.fullmatch(YR, toks[0]) and re.fullmatch(YR, toks[4]):
-            nums = [int(t.replace(",", "")) for t in toks[5:9] if not re.fullmatch(YR, t)]
-            if len(nums) < 3: continue
-            grad, placed, median = nums[0], nums[1], nums[2]
-            hs = nums[3] if len(nums) > 3 else None
-            if placed > grad * 1.05 + 5 or median > 50_000_000: continue   # misread row; skip rather than guess
-            row = {"programme": f"UG {cur[1]}-year", "year": toks[4], "graduates": grad, "placed": placed, "median_inr": median, "source": source}
-            if hs is not None: row["higher_studies"] = hs
-            k = row["programme"]
-            if k not in out or out[k]["year"] < row["year"]: out[k] = row
+        if len(toks) < 7 or not re.fullmatch(YR, toks[0]): continue
+        yi = [i for i, t in enumerate(toks) if re.fullmatch(YR, t)]
+        g = yi[-1]                                   # graduation year is the last year on the row
+        if g < 2: continue
+        nums = [int(t.replace(",", "")) for t in toks[g + 1:g + 5]]
+        if len(nums) < 3: continue
+        grad, placed, median = nums[0], nums[1], nums[2]
+        hs = nums[3] if len(nums) > 3 else None
+        if placed > grad * 1.05 + 5 or median > 50_000_000: continue   # misread row; skip rather than guess
+        row = {"programme": f"UG {cur[1]}-year", "year": toks[g], "graduates": grad, "placed": placed, "median_inr": median, "source": source}
+        if hs is not None: row["higher_studies"] = hs
+        k = row["programme"]
+        if k not in out or out[k]["year"] < row["year"]: out[k] = row
     return sorted(out.values(), key=lambda r: r["programme"])
 
 def nirf_files():
@@ -78,15 +81,17 @@ def main():
     todo = todo[:limit]
     log = {"run": datetime.date.today().isoformat(), "edition": ed, "tried": len(todo), "ok": 0, "empty": [], "failed": []}
     def one(k):
-        errs = []
+        errs = []; read = None
         for url in files[k]:
             try:
                 txt = pdf_text(url); pl = parse_placement(txt, url); time.sleep(.3)
                 if not pl and nsamp[0] < 3:
                     nsamp[0] += 1; (samples / f"{k}.txt").write_text(f"SOURCE {url}\n" + txt[:60000], encoding="utf-8")
-                if pl or url == files[k][-1]: return k, url, pl, None
+                if pl: return k, url, pl, None
+                read = read or url
             except Exception as e:
                 errs.append(f"{type(e).__name__}: {e}"[:120])
+        if read: return k, read, [], None
         return k, files[k][0], None, " | ".join(errs)[:200]
     with cf.ThreadPoolExecutor(4) as ex:
         for k, url, pl, e in ex.map(one, todo):
