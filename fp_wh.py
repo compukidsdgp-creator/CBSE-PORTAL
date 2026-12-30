@@ -54,6 +54,20 @@ def best_nirf(c):
     n = sorted(c.get("nirf") or [], key=lambda x: (x.get("rank") or 9999))
     return n[0] if n else None
 
+PROFILE_FIELDS = ["eligibility", "routes", "apply", "hostel", "accreditation", "scholarships", "placement", "fees"]
+def completeness(c):
+    ps = c["programmes"]
+    have = {"eligibility": all(p.get("eligibility") for p in ps), "routes": all(p.get("routes") for p in ps),
+            "apply": any(p.get("apply_url") for p in ps) or bool((c.get("admission_own") or {}).get("apply_url")),
+            "hostel": "hostel" in c, "accreditation": "accreditation" in c, "scholarships": "scholarships" in c,
+            "placement": bool(c.get("placement")) or "placement_note" in c, "fees": bool(c.get("fees")) or "fees_note" in c}
+    return have
+
+def placement_from_nirf(c):
+    if c.get("placement") or not c.get("nirf_key"): return c.get("placement") or []
+    d = jload(WH / "nirfdata" / f"{c['nirf_key']}.json")
+    return (d or {}).get("placement", [])
+
 def build():
     tax, zone_of = taxonomy()
     courses = [c["id"] for c in jload(DATA / "courses.json")]
@@ -95,13 +109,34 @@ def build():
         if rows:
             changed |= jsave(f, {"v": 1, "course": cid, "f": ["id", "name", "city", "official_url", "checked", "nirf", "programmes", "fee"], "r": rows}, compact=True)
         elif f.exists(): f.unlink(); changed = True
+    # per-college detail files: everything the profile, compare tool and PDF show
+    routes = {r["id"]: r for r in jload(DATA / "routes.json")}
+    keep = set()
+    for c in live:
+        pub = {k: v for k, v in c.items() if k not in ("checked_by", "official_domain_note")}
+        pub["placement"] = placement_from_nirf(c)
+        pub["fees"] = [f for f in c.get("fees", []) if f.get("confirmed")]
+        pub["complete"] = completeness({**c, "placement": pub["placement"]})
+        keep.add(f"{c['id']}.json")
+        changed |= jsave(SERVE / "college" / f"{c['id']}.json", pub, compact=True)
+    for f in (SERVE / "college").glob("*.json"):
+        if f.name not in keep: f.unlink(); changed = True
+    # depth queue: live colleges still missing profile fields, most important first (course-fit NIRF rank, then thin states)
+    def importance(c):
+        n = best_nirf(c); return (n["rank"] if n else 300)
+    depth = sorted((c for c in live if not all(completeness({**c, "placement": placement_from_nirf(c)}).values())), key=importance)
+    if not (SERVE / "notices.json").exists():
+        n = jload(WH / "notices.json", {})
+        jsave(SERVE / "notices.json", {k: {"changed": v.get("changed"), "seen": v.get("seen")} for k, v in n.items() if v.get("ok")}, compact=True)
     q = jload(WH / "queue.json", {})
     meta = {"careers": len(jload(DATA / "careers.json")), "courses": len(courses),
             "exams": len(jload(DATA / "exams.json")), "exams_verified": sum(1 for e in jload(DATA / "exams.json") if e.get("verified")),
             "colleges": len(live), "colleges_pending": len(institutions()) - len(live),
             "queue": {s: sum(1 for v in q.values() if v.get("status") == s) for s in ("queued", "done", "skipped")},
             "by_course": {cid: sum(1 for c in live if any(p["course"] == cid for p in c["programmes"])) for cid in courses},
-            "by_state": {s: sum(1 for c in live if c["state"] == s) for s in states}}
+            "by_state": {s: sum(1 for c in live if c["state"] == s) for s in states},
+            "full_profiles": sum(1 for c in live if all(completeness({**c, "placement": placement_from_nirf(c)}).values())),
+            "depth_next": [{"id": c["id"], "missing": [k for k, v in completeness({**c, "placement": placement_from_nirf(c)}).items() if not v]} for c in depth[:40]]}
     jsave(DATA / "meta.json", meta)
     return meta, changed
 

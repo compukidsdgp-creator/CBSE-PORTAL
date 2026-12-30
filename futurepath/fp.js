@@ -13,11 +13,12 @@ const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("
 let D = null;
 const KEY = "cbsm_futurepath";
 const fresh = () => ({v: 1, mode: "student", about: {name: "", cls: "", stream: "", marks: ""}, act: Array(20).fill(0), subj: {},
-                      style: {hands: 50, people: 50, structure: 50}, values: [], plan: {zones: [], home: "", relocate: "yes", budget: "", type: "any"}, step: 0});
+                      style: {hands: 50, people: 50, structure: 50}, values: [], plan: {zones: [], home: "", relocate: "yes", budget: "", type: "any"}, step: 0,
+                      short: [], cmp: [], steps: {}, tab: "dash"});
 let S = fresh();
 
 async function load() {
-  const names = ["taxonomy", "streams", "courses", "exams", "careers", "engine", "cities", "serve/index"];
+  const names = ["taxonomy", "streams", "courses", "exams", "careers", "engine", "cities", "routes", "serve/index"];
   const got = await Promise.all(names.map(n => fetch(`data/${n}.json`, {cache: "no-cache"}).then(r => r.json())));
   D = Object.fromEntries(names.map((n, i) => [n.replace("serve/", ""), got[i]]));
   D.course = Object.fromEntries(D.courses.map(c => [c.id, c]));
@@ -29,7 +30,8 @@ async function load() {
   const X = D.index, F = Object.fromEntries(X.f.map((k, i) => [k, i]));
   D.live = X.r.map(r => ({id: r[F.id], short: r[F.short], geo: {lat: r[F.lat], lon: r[F.lon]}, state: X.states[r[F.state]], zone: D.zoneOf[X.states[r[F.state]]],
     type: X.types[r[F.type]], courses: new Set(r[F.courses].map(i => X.courses[i])), nirfRank: r[F.nirf], programmes: [], nirf: [], fees: [], name: r[F.short]}));
-  D.byId = Object.fromEntries(D.live.map(c => [c.id, c])); D.shard = {};
+  D.byId = Object.fromEntries(D.live.map(c => [c.id, c])); D.shard = {}; D.det = {};
+  D.notices = await fetch("data/serve/notices.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 }
 
 /* course shards: full college rows for one course family, fetched only when a result needs them */
@@ -164,7 +166,8 @@ function nearYou(rows) {
           state: withKm.filter(x => x.km > 150 && x.c.state === city.s), nearest: withKm[0] || null};
 }
 function examsFor(k) {
-  const ids = [...new Set(k.courses.flatMap(id => D.course[id].exams))];
+  const home = S.plan.home, SE = {wbjee: "West Bengal", "mht-cet": "Maharashtra", kcet: "Karnataka"};
+  const ids = [...new Set(k.courses.flatMap(id => D.course[id].exams))].filter(id => !SE[id] || !home || SE[id] === home);
   return ids.map(id => D.exam[id]).filter(Boolean);
 }
 
@@ -271,7 +274,14 @@ document.addEventListener("click", e => {
   }
   if (b.dataset.open !== undefined) { const m = b.closest(".match"); m.classList.toggle("open"); b.setAttribute("aria-expanded", m.classList.contains("open")); return; }
   if (b.dataset.pdf !== undefined) { pdf(); return; }
-  if (b.dataset.colsearch !== undefined) { colAnalyse(); return; }
+  if (b.dataset.colsearch !== undefined) { if (S.tab !== "colleges") renderTab("colleges"); colAnalyse(); return; }
+  if (b.dataset.tab) { renderTab(b.dataset.tab); return; }
+  if (b.dataset.trkmore !== undefined) { $$(".trk tr.more").forEach(r => r.hidden = false); b.remove(); return; }
+  if (b.dataset.gocareer) { renderTab("careers", b.dataset.gocareer); return; }
+  if (b.dataset.prof) { openProfile(b.dataset.prof); return; }
+  if (b.dataset.close !== undefined) { $("#cprof").close(); return; }
+  if (b.dataset.save) { toggle("short", b.dataset.save); refreshPills(b.dataset.save); if (S.tab === "dash" && !b.closest("dialog")) renderTab("dash"); toast(S.short.includes(b.dataset.save) ? "Saved to your shortlist." : "Removed from your shortlist."); return; }
+  if (b.dataset.cmp) { if (toggle("cmp", b.dataset.cmp, 4)) { refreshPills(b.dataset.cmp); if (S.tab === "compare") renderCompare(); else toast(S.cmp.includes(b.dataset.cmp) ? `Added to compare (${S.cmp.length} of 4).` : "Removed from compare."); } return; }
   if (b.dataset.gocity !== undefined) { go(5); setTimeout(() => $("#cty")?.focus(), 300); return; }
   if (b.dataset.share !== undefined) { share(); return; }
   if (b.dataset.retake !== undefined) { const m = S.mode; S = fresh(); S.mode = m; go(0); return; }
@@ -301,6 +311,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = (cur + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; items.forEach((x, i) => x.classList.toggle("on", i === n)); e.target.setAttribute("aria-activedescendant", items[n].id); }
   else if (e.key === "Enter" && cur >= 0) { e.preventDefault(); pickCity(D.cityList[+items[cur].dataset.ci]); }
   else if (e.key === "Escape") closeCity();
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "cmp-add" && e.target.value) { toggle("cmp", e.target.value, 4); renderCompare(); }
+  if (e.target.dataset.step) { S.steps[e.target.dataset.step] = e.target.checked; store.set(KEY, S); }
 });
 document.addEventListener("input", e => { if (e.target.dataset.style) { S.style[e.target.dataset.style] = +e.target.value; store.set(KEY, S); } });
 
@@ -361,30 +375,98 @@ async function analyse() {
   await showResults(true);
 }
 
-/* ---------------- results ---------------- */
+/* ---------------- results: tabbed dashboard ---------------- */
 let LAST = null;
+const TABS = [["dash", "Dashboard"], ["careers", "Careers"], ["colleges", "Colleges"], ["compare", "Compare"], ["plan", "Action plan"]];
 function results(animate) {
   const ranked = scoreCareers(), th = ranked[0].th, top = ranked.slice(0, 6);
   LAST = {ranked, top, th};
   const name = S.about.name, P = S.mode === "parent";
-  const ths = Object.entries(th).sort((a, b) => b[1] - a[1]);
-  const styleTxt = D.taxonomy.style.map(s => S.style[s.id] >= 60 ? s.right : S.style[s.id] <= 40 ? s.left : null).filter(Boolean);
-  const streamCard = hasCls12()
-    ? `<h3>${P ? "Current stream" : "Your stream"}</h3><p><b>${H(D.stream[S.about.stream].name)}</b></p><p class="hint">${H(D.stream[S.about.stream].blurb)}</p><p class="hint">Matches below check each course's usual subject rule against this stream.</p>`
-    : `<h3>Streams to consider after Class 10</h3><ul class="streams">${streamAdvice(ranked).slice(0, 4).map((x, i) => `<li><div><b>${H(x.s.name)}</b><small>Opens ${x.fits.map(r => H(r.k.name)).join(", ") || "few of your top matches"}</small></div><div class="meter"><i data-w="${Math.round(x.score * 100)}"></i></div></li>`).join("")}</ul>`;
-  $("#app").innerHTML = `<div class="res-head"><div><h2>${name ? H(name) + "'s" : P ? "Your child's" : "Your"} FuturePath</h2><p class="sub2" style="margin:0">Ranked by how well each career family fits the answers. Open any match to see why it appears and what to do next.</p></div>
-    <div class="actions"><button class="btn btn-gold" data-pdf>Download PDF report</button><button class="btn btn-line" data-share>${P ? "Copy link" : "Share with a parent"}</button><button class="btn btn-line" data-retake>Retake</button></div></div>
-   <div class="grid2"><div class="card"><h3>Interest profile</h3>${radarSVG(th)}<div class="tags">${ths.slice(0, 3).map(([t]) => `<span class="tag t">${H(D.theme[t].name)}</span>`).join("")}</div>
-     ${styleTxt.length ? `<p class="hint">Likes: ${styleTxt.map(s => H(s.replace(/^I like /, ""))).join("; ")}.</p>` : ""}</div>
-    <div class="card">${streamCard}</div></div>
-   <div id="colzone">${S.colDone ? colResultsHTML() : colCTA()}</div>
-   <h2 style="margin-top:8px">Top matches</h2>
-   ${top.map((r, i) => matchCard(r, i)).join("")}
-   <p class="note">FuturePath is guidance, not an aptitude test, and never a prediction of admission. Subject rules shown are the usual ones; exact minimum marks, dates and fees change every year, so confirm on the official site linked beside each exam and college. Colleges appear only after their official website has been checked; more are added every week.</p>`;
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = "dash";
+  $("#app").innerHTML = `<div class="dhead"><div><h2>${name ? `Welcome, ${H(name)}` : P ? "Your child's FuturePath" : "Your FuturePath"}</h2>
+      <p class="sub2" style="margin:0">${P ? "Here is where the answers point. Explore the careers and colleges together." : "Here is where your answers point. Explore, save colleges, compare and plan."}</p></div>
+     <div class="actions"><button class="btn btn-gold" data-pdf>Download report</button><button class="btn btn-line" data-share>${P ? "Copy link" : "Share with a parent"}</button><button class="btn btn-line" data-retake>Retake</button></div></div>
+   <nav class="tabs" role="tablist" aria-label="FuturePath sections">${TABS.map(([id, l]) => `<button role="tab" id="tab-${id}" data-tab="${id}" aria-selected="${S.tab === id}" aria-controls="tabbody">${l}</button>`).join("")}</nav>
+   <div id="tabbody" role="tabpanel"></div>
+   <p class="note">FuturePath is guidance, not an aptitude test, and never a prediction of admission. Subject rules shown are the usual ones; exact minimum marks, dates and fees change every year, so confirm on the official site linked beside each exam and college. Colleges appear only after their official website has been checked; more are added every day.</p>
+   <dialog id="cprof" aria-labelledby="cprof-h"><div id="cprof-b"></div></dialog>`;
+  renderTab(S.tab);
   if (animate) scrollTo({top: $("#app").offsetTop - 10, behavior: reduce ? "auto" : "smooth"});
-  requestAnimationFrame(() => $$(".meter i").forEach(m => m.style.width = m.dataset.w + "%"));
-  if (S.colDone) drawFinalMap();
-  $(".match")?.classList.add("open"); $(".match>button")?.setAttribute("aria-expanded", "true");
+}
+function renderTab(t, focusCareer) {
+  S.tab = t; store.set(KEY, S);
+  $$(".tabs [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  const body = $("#tabbody"); body.setAttribute("aria-labelledby", "tab-" + t);
+  body.innerHTML = {dash: dashHTML, careers: careersHTML, colleges: collegesHTML, compare: () => `<div id="cmp">Loading…</div>`, plan: planHTML}[t]();
+  requestAnimationFrame(() => { $$(".meter i, .sbar2 i").forEach(m => m.style.width = m.dataset.w + "%"); $$(".ringarc").forEach(r => r.style.strokeDashoffset = r.dataset.off); });
+  if (t === "colleges" && S.colDone) drawFinalMap();
+  if (t === "compare") renderCompare();
+  if (t === "careers") { const m = focusCareer ? $(`.match[data-k="${focusCareer}"]`) : $(".match");
+    if (m) { m.classList.add("open"); $("button", m).setAttribute("aria-expanded", "true"); if (focusCareer) m.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); } }
+}
+
+/* dashboard */
+function ring(v, label, sub) {
+  const R = 54, C = 2 * Math.PI * R, off = C * (1 - v / 100);
+  return `<svg class="ring" viewBox="0 0 140 140" role="img" aria-label="${H(label)} ${v} out of 100"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#e6ecf3" stroke-width="12"/>
+    <circle cx="70" cy="70" r="${R}" fill="none" stroke="#0f8b8d" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 70 70)" data-off="${off.toFixed(1)}" class="ringarc"/>
+    <text x="70" y="76" text-anchor="middle" class="rv">${v}</text><text x="70" y="96" text-anchor="middle" class="rs">${H(sub)}</text></svg>`;
+}
+const THEME_COL = ["#0f8b8d", "#f0a202", "#22325a", "#d1495b", "#7fb7be", "#b9c4d6"];
+function donut(th) {
+  const ent = Object.entries(th).sort((a, b) => b[1] - a[1]), top = ent.slice(0, 5), rest = ent.slice(5).reduce((a, [, v]) => a + v, 0);
+  const parts = [...top, ["other", rest]], sum = parts.reduce((a, [, v]) => a + v, 0) || 1;
+  let a0 = -Math.PI / 2, segs = "";
+  parts.forEach(([, v], i) => { const a1 = a0 + v / sum * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0, r = 52, ri = 32;
+    const p = (a, rr) => `${(70 + Math.cos(a) * rr).toFixed(1)} ${(70 + Math.sin(a) * rr).toFixed(1)}`;
+    segs += `<path d="M${p(a0, r)} A${r} ${r} 0 ${large} 1 ${p(a1, r)} L${p(a1, ri)} A${ri} ${ri} 0 ${large} 0 ${p(a0, ri)} Z" fill="${THEME_COL[i]}"/>`; a0 = a1; });
+  return `<div class="donut"><svg viewBox="0 0 140 140" aria-hidden="true">${segs}</svg><ul>${parts.map(([t, v], i) => `<li><i style="background:${THEME_COL[i]}"></i>${t === "other" ? "Other interests" : H(D.theme[t].name)}<b>${Math.round(v / sum * 100)}%</b></li>`).join("")}</ul></div>`;
+}
+function dashHTML() {
+  const {top, th, ranked} = LAST, best = top[0], P = S.mode === "parent";
+  const strengths = Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const seenT = new Set(), steps = actionPlan().flatMap(m => m.items.map(it => ({...it, month: m.label}))).filter(s => !seenT.has(s.text) && seenT.add(s.text)).slice(0, 5);
+  const shortCards = S.short.map(id => D.byId[id]).filter(Boolean);
+  const streamCard = hasCls12()
+    ? `<h3>${P ? "Current stream" : "Your stream"}</h3><p style="margin:0 0 6px"><b>${H(D.stream[S.about.stream].name)}</b></p><p class="hint">${H(D.stream[S.about.stream].blurb)}</p>`
+    : `<h3>Streams to consider</h3><ul class="streams">${streamAdvice(ranked).slice(0, 3).map(x => `<li><div><b>${H(x.s.name)}</b><small>Opens ${x.fits.map(r => H(r.k.name)).join(", ") || "few of your top matches"}</small></div><div class="meter"><i data-w="${Math.round(x.score * 100)}"></i></div></li>`).join("")}</ul>`;
+  return `<div class="dgrid">
+   <div class="card dfit"><h3>Best fit</h3>${ring(Math.round(best.total * 100), "Fit", "out of 100")}<p class="fitname"><b>${H(best.k.name)}</b><span class="tag t">${bandOf(best.total)}</span></p>
+     <p class="hint">How closely this career family fits ${P ? "the" : "your"} answers. Not a measure of ability or a chance of admission.</p></div>
+   <div class="card"><h3>Interest strengths</h3><p class="hint" style="margin-top:-4px">How strongly ${P ? "the activities in each area were" : "you rated the activities in each area"}</p>
+     <ul class="sbars">${strengths.map(([t, v]) => `<li><span>${H(D.theme[t].name)}</span><span class="sbar2"><i data-w="${Math.round(v * 100)}"></i></span><b>${Math.round(v * 100)}%</b></li>`).join("")}</ul></div>
+   <div class="card"><h3>Interest mapping</h3>${donut(th)}</div>
+   <div class="card"><h3>Recommended career paths</h3><ol class="cpaths">${top.slice(0, 5).map((r, i) => `<li><button data-gocareer="${r.k.id}"><span class="rank">${i + 1}</span><span>${H(r.k.name)}</span><b>${Math.round(r.total * 100)}</b><span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ol></div>
+   <div class="card"><h3>Next steps</h3><ul class="checks">${steps.map(s => `<li><label><input type="checkbox" data-step="${s.id}"${S.steps[s.id] ? " checked" : ""}><span>${H(s.text)}<small>${H(s.month)}</small></span></label></li>`).join("")}</ul><button class="star" data-tab="plan">See the 12-month plan</button></div>
+   <div class="card">${streamCard}</div>
+   <div class="card dwide"><div class="colres-h"><h3>Your college shortlist</h3>${shortCards.length >= 2 ? `<button class="star" data-tab="compare">Compare</button>` : ""}</div>
+     ${shortCards.length ? `<ul class="shl">${shortCards.map(c => `<li><button class="linkish" data-prof="${c.id}">${H(c.name || c.short)}</button><small>${H(c.city || "")}${c.city ? ", " : ""}${H(c.state)}</small><button class="star" data-save="${c.id}" aria-label="Remove ${H(c.short)} from shortlist">Remove</button></li>`).join("")}</ul>`
+       : `<div class="empty">Save colleges with the ☆ button in the Colleges tab, then compare up to four side by side. <button class="star" data-tab="colleges">Find colleges</button></div>`}</div>
+   <div class="card dwide"><h3>Exams and admissions tracker</h3>${trackerHTML()}</div>
+  </div>`;
+}
+function relevantRoutes() {
+  const cs = new Set(LAST.top.slice(0, 3).flatMap(r => r.k.courses));
+  return (D.routes || []).filter(r => r.kind !== "own" && r.courses.some(c => cs.has(c)) && (r.kind !== "counselling" || !/^(wbjeeb|wbmcc|mht|kea|tnea|jac)/.test(r.id) || stateRoute(r)));
+}
+function stateRoute(r) { const st = {"wbjeeb-c": "West Bengal", wbmcc: "West Bengal", "mht-cap": "Maharashtra", "kea-c": "Karnataka", tnea: "Tamil Nadu", "jac-delhi": "Delhi"}[r.id]; return !st || st === S.plan.home; }
+const STATUS = {unknown: "Check the official site", "not-open": "Not open yet", open: "Open now", closed: "Closed", results: "Results out"};
+const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+function trackerHTML() {
+  const ex = [...new Map(LAST.top.slice(0, 3).flatMap(r => examsFor(r.k)).map(e => [e.id, e])).values()];
+  const rows = [...ex.map(e => ({id: e.id, name: e.name, body: e.body, url: e.official_url, kind: "Entrance exam", st: e.status, dates: e.dates || []})),
+                ...relevantRoutes().map(r => ({id: r.id, name: r.name, body: r.body, url: r.official_url, kind: "Admission route", st: r.verified ? r.status : "unknown", dates: r.dates}))];
+  const N = D.notices || {};
+  return `<table class="trk"><thead><tr><th>Exam or route</th><th>Status</th><th>Official site</th></tr></thead><tbody>${rows.map((x, i) => { const n = N[x.id], d = (x.dates || []).filter(d => d.date >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    return `<tr${i >= 8 ? ' hidden class="more"' : ""}><td><b>${H(x.name)}</b><small>${H(x.kind)} · ${H(x.body)}</small></td><td><span class="tag${x.st === "open" ? " t" : x.st === "closed" ? " c" : ""}">${STATUS[x.st || "unknown"]}</span>${d ? `<small>${H(d.what)}: ${fmtDate(d.date)}</small>` : ""}${n && n.changed ? `<small>Site updated ${fmtDate(n.changed)}</small>` : ""}</td>
+      <td><a href="${H(x.url)}" target="_blank" rel="noopener">Open</a></td></tr>`; }).join("")}</tbody></table>${rows.length > 8 ? `<button class="star" data-trkmore>Show all ${rows.length}</button>` : ""}
+    <p class="hint">Status and dates are filled from the official sites as soon as they are announced. Always confirm there before applying.</p>`;
+}
+function careersHTML() {
+  return `${LAST.top.map((r, i) => matchCard(r, i)).join("")}`;
+}
+function collegesHTML() {
+  return `<div id="colzone">${S.colDone ? colResultsHTML() : colCTA()}</div>`;
 }
 function matchCard(r, i) {
   const k = r.k, stream = hasCls12() ? S.about.stream : "";
@@ -397,7 +479,7 @@ function matchCard(r, i) {
   const colHTML = cols.length ? `<div class="cols" id="cl-${k.id}">${cols.map((x, j) => `<div class="col"${j >= 6 ? " hidden" : ""}><b>${H(x.c.short || x.c.name)}</b><small>${H(x.c.city)}, ${H(x.c.state)} · ${x.c.type === "government" ? "Government" : x.c.type === "deemed" ? "Deemed university" : "Private"}${x.nirf ? ` · NIRF ${H(x.nirf.category)} #${x.nirf.rank}` : ""}</small><br>
        <small>${H(x.p.name)}${x.fee ? ` · fee about ₹${(x.fee.annual_inr / 100000).toFixed(1)} lakh a year` : ""}</small><br><a href="${H(x.p.url || x.c.official_url)}" target="_blank" rel="noopener">Official page</a> <small>· checked ${H(x.c.checked)}</small></div>`).join("")}</div>${cols.length > 6 ? `<button class="star" data-more="${k.id}">Show all ${cols.length} colleges</button>` : ""}`
     : `<div class="empty">Insufficient verified information for colleges here yet. FuturePath shows a college only after its official page has been checked, and new records are added every week. Meanwhile, the entrance exam pages above list participating institutes.</div>`;
-  return `<div class="match"><button data-open aria-expanded="false"><span class="rank">${i + 1}</span><span><h3>${H(k.name)}</h3><p class="b">${H(k.blurb)}</p></span>
+  return `<div class="match" data-k="${k.id}"><button data-open aria-expanded="false"><span class="rank">${i + 1}</span><span><h3>${H(k.name)}</h3><p class="b">${H(k.blurb)}</p></span>
     <span class="mtr"><span class="fitband">${bandOf(r.total)}</span><span class="meter"><i data-w="${Math.round(r.total * 100)}"></i></span></span><span class="chev" aria-hidden="true">⌄</span></button>
    <div class="detail"><h4>Why this appears</h4><ul class="why">${why(r).map(w => `<li>${H(w)}</li>`).join("")}</ul>
     <h4>What the work is like</h4><p style="margin:0">${H(k.day)}</p>
@@ -480,12 +562,16 @@ function drawFinalMap() {
   const rows = collegeSearch(LAST.top); finalist(svg, rows, rows.slice(0, 10));
 }
 const kmTxt = x => x.km === null ? "" : x.km < 5 ? " · in your city" : ` · about ${Math.round(x.km / 5) * 5} km away`;
+const TIER = {reach: ["Reach", "Among the most competitive in India for this course"], target: ["Target", "Well ranked; admission is competitive"], alt: ["Alternative", "Good options with wider access"]};
+function tierOf(x) { const r = x.nirf?.rank; return r && r <= 25 ? "reach" : r && r <= 100 ? "target" : "alt"; }
 function colRow(x, i) {
-  return `<li class="crow"><span class="rank">${i + 1}</span><div><b>${H(x.c.name)}</b>
+  const t = tierOf(x), saved = S.short.includes(x.c.id), cmp = S.cmp.includes(x.c.id);
+  return `<li class="crow"><span class="rank">${i + 1}</span><div><span class="tier ${t}" title="${H(TIER[t][1])}">${TIER[t][0]}</span><b><button class="linkish" data-prof="${x.c.id}">${H(x.c.name)}</button></b>
     <small>${H(x.c.city)}, ${H(x.c.state)}${kmTxt(x)} · ${x.c.type === "government" ? "Government" : x.c.type === "deemed" ? "Deemed university" : "Private"}${x.nirf ? ` · NIRF ${H(x.nirf.category)} #${x.nirf.rank}` : ""}</small>
     <small>${H(x.p.name)} · for ${H(x.career.name.toLowerCase())}${x.fee ? ` · fee about ₹${(x.fee.annual_inr / 100000).toFixed(1)} lakh a year` : ""}</small>
     <span class="sbar" title="Fit ${Math.round(x.score * 100)} of 100">${PART.map(([k, , col]) => `<i style="width:${(x.parts[k] * 100).toFixed(1)}%;background:${col}"></i>`).join("")}</span>
-    <span class="cl"><a href="${H(x.p.url || x.c.official_url)}" target="_blank" rel="noopener">Official page</a> · checked ${H(x.c.checked)}</span></div></li>`;
+    <span class="cl"><a href="${H(x.p.url || x.c.official_url)}" target="_blank" rel="noopener">Official page</a> · checked ${H(x.c.checked)}</span>
+    <span class="cact"><button class="pill" data-save="${x.c.id}" aria-pressed="${saved}">${saved ? "★ Saved" : "☆ Save"}</button><button class="pill" data-cmp="${x.c.id}" aria-pressed="${cmp}">${cmp ? "✓ In compare" : "+ Compare"}</button><button class="pill" data-prof="${x.c.id}">Full profile</button></span></div></li>`;
 }
 function colResultsHTML() {
   const rows = collegeSearch(LAST.top), best = rows.slice(0, 10), near = nearYou(rows);
@@ -500,10 +586,171 @@ function colResultsHTML() {
       : `<div class="empty">No verified colleges for your top matches in ${H(near.city.s)} or within 150 km of ${H(near.city.n)} yet.${near.nearest ? ` The nearest is ${H(near.nearest.c.name)}, ${H(near.nearest.c.city)}, about ${Math.round(near.nearest.km / 5) * 5} km away.` : ""} More colleges are added every day.</div>`; }
   return `<div class="card colres"><div class="colres-h"><h3>Top colleges for you</h3><button class="star" data-colsearch>Run the search again</button></div>
     <p class="hint" style="margin-top:0">From ${D.live.length} verified colleges, ranked for your top 3 matches. The bar shows how each part of the fit adds up; it is not a chance of admission.</p>${legend}
+    <p class="hint tiers"><span class="tier reach">Reach</span> ${TIER.reach[1].toLowerCase()} · <span class="tier target">Target</span> ${TIER.target[1].toLowerCase()} · <span class="tier alt">Alternative</span> ${TIER.alt[1].toLowerCase()}. Based on NIRF rank for the course, not on ${S.mode === "parent" ? "your child's" : "your"} chances.</p>
     <div class="colgrid"><div id="fmap-box" class="fmap"></div><div>${list}</div></div></div>
    <div class="card colres"><h3>${near ? `Near ${H(near.city.n)}` : "Near you"}</h3><p class="hint" style="margin-top:0">Straight-line distance from home. Travel distance will be longer.</p>${nearHTML}</div>`;
 }
 
+/* ---------------- 12-month action plan and family considerations ---------------- */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function actionPlan() {
+  const now = new Date(), m0 = now.getMonth(), y0 = now.getFullYear();
+  const top = LAST.top, k1 = top[0].k, k2 = top[1]?.k, ex = [...new Map(top.slice(0, 3).flatMap(r => examsFor(r.k)).map(e => [e.id, e])).values()];
+  const exN = ex.slice(0, 3).map(e => e.name).join(", "), pr = top.slice(0, 3).flatMap(r => r.k.practice)[0];
+  const routes = relevantRoutes().slice(0, 2).map(r => r.name).join(" and ");
+  let cls = S.about.cls; const out = [];
+  for (let i = 0; i < 12; i++) {
+    const m = (m0 + i) % 12, y = y0 + Math.floor((m0 + i) / 12), items = [];
+    // the school year moves on in April
+    const c = i > 0 && m === 3 && ["9", "10", "11"].includes(cls) ? {"9": "10", "10": "11", "11": "12"}[cls] : i > 0 && m === 7 && ["12", "gap"].includes(cls) ? "college" : cls; cls = c;
+    const add = t => items.push({id: `${y}-${m}-${items.length}-${t.length}`, text: t});
+    if (c === "9") {
+      if ([3, 4, 5].includes(m)) add("Try one club, project or online course linked to " + k1.name.toLowerCase());
+      if ([6, 7, 8].includes(m)) add("Keep marks steady in the subjects " + k1.name.toLowerCase() + " uses most");
+      if ([9, 10].includes(m)) add("Talk to someone who works in " + (k2 || k1).name.toLowerCase() + " about their day");
+      if ([11, 0, 1].includes(m)) add("Revise for school exams with CBSEMock practice papers");
+      if (m === 2) add("Retake FuturePath to see how your interests have moved");
+    } else if (c === "10") {
+      if ([10, 11, 0].includes(m)) add("Revise for the board exams with CBSEMock mock tests" + (pr ? "" : ""));
+      if ([1, 2].includes(m)) add("Board exams: keep a steady routine and practise past papers");
+      if (m === 3) add("Choose your Class 11 stream: compare the streams on your dashboard with a teacher");
+      if ([4, 5].includes(m)) add("After results, retake FuturePath and confirm your stream choice");
+      if ([5, 6].includes(m)) add("Start Class 11 basics in the subjects your top careers need");
+      if ([6, 7, 8, 9].includes(m)) add("Join a club, project or competition linked to " + k1.name.toLowerCase());
+    } else if (c === "11") {
+      if ([3, 4, 5].includes(m)) add("Build strong Class 11 foundations; most entrance syllabi start here");
+      if ([6, 7].includes(m) && exN) add("Read the official syllabus of " + exN + " and mark the overlap with school");
+      if ([8, 9, 10].includes(m)) add("Practise topic tests every week; track weak chapters");
+      if ([11, 0, 1].includes(m)) add("Prepare for school exams; keep a list of colleges you like in your shortlist");
+      if (m === 2) add("Plan your Class 12 timetable: board syllabus plus entrance practice");
+    } else if (c === "12" || c === "gap") {
+      if ([10, 11].includes(m) && exN) add("Watch the official sites of " + exN + " for registration (see the tracker)");
+      if ([11, 0].includes(m)) add("Keep documents ready: Class 10 certificate, ID, photos, category certificate if any");
+      if ([0, 1, 2].includes(m) && c === "12") add("Board exams: past papers and timed mock tests on CBSEMock");
+      if ([0, 3, 4].includes(m) && exN) add("Entrance exams usually fall in these months: confirm your dates on the official sites");
+      if (m === 3) add("Keep entrance practice going; check the tracker for admit cards and exam notices");
+      if (m === 4) add("Results month: retake FuturePath and refresh your college shortlist");
+      if ([5, 6, 7].includes(m)) add(`Counselling usually runs now${routes ? " (" + routes + ")" : ""}: register on time and list choices from Reach, Target and Alternative`);
+      if ([6, 7].includes(m)) add("Apply for scholarships on scholarships.gov.in and your state portal");
+    } else if (c === "college") {
+      if ([6, 7].includes(m)) add("Join your college: hostel, fee receipts and documents in one folder");
+      if ([8, 9].includes(m)) add("Find a club, internship or project in your field in the first semester");
+    }
+    (D.routes || []).forEach(r => (r.dates || []).forEach(d => { const dd = new Date(d.date + "T00:00:00"); if (dd.getMonth() === m && dd.getFullYear() === y && relevantRoutes().includes(r)) add(`${r.name}: ${d.what} on ${fmtDate(d.date)} (official)`); }));
+    if (!items.length) add(i % 3 === 0 ? "Review your shortlist and the tracker for new official notices" : "Practise a little every week in the subjects your top careers use");
+    out.push({label: `${MONTHS[m]} ${y}`.replace(/ \d{4}$/, ""), month: m, year: y, items});
+  }
+  return out;
+}
+function considerations() {
+  const {top} = LAST, out = [], P = S.mode === "parent", rows = collegeSearch(top), near = nearYou(rows);
+  const stream = hasCls12() ? S.about.stream : "";
+  if (stream && !top[0].opens[0]) out.push(`The top match, ${top[0].k.name.toLowerCase()}, usually needs a different stream from ${D.stream[stream].name}. Talk to the school about the routes still open.`);
+  if (S.plan.relocate === "no" && near && near.nearest && near.nearest.km > 150) out.push(`Staying close to home limits the choice: the nearest verified college for these matches is about ${Math.round(near.nearest.km / 5) * 5} km away. Decide together how far is acceptable.`);
+  if (S.plan.budget && S.plan.budget !== "any") out.push(`Budget: only some colleges publish fees, and FuturePath shows a fee only once it is checked. Compare the published fees in the Compare tab and ask each college about scholarships and fee waivers.`);
+  const ex = [...new Set(top.slice(0, 3).flatMap(r => examsFor(r.k)).map(e => e.name))];
+  if (ex.length) out.push(`Entrance preparation: the top matches lead to ${ex.slice(0, 4).join(", ")}. Agree on how much time goes to entrance practice alongside school work.`);
+  if (S.values.length) out.push(`${P ? "Your child" : "You"} said ${S.values.map(v => D.taxonomy.values.find(x => x.id === v).name.toLowerCase()).join(", ")} matter${S.values.length === 1 ? "s" : ""} most. Talk about what each of you means by that.`);
+  out.push(P ? "Ask your child which answers they would change, and why. The student's own interest matters most." : "Share this report with a parent. Ask what they would add or worry about, and listen to each other.");
+  out.push("Keep two or three options open until results are in, and confirm every rule on the official websites.");
+  return out;
+}
+function planHTML() {
+  const plan = actionPlan();
+  return `<div class="grid2 plan2"><div class="card"><h3>12-month action plan</h3><p class="hint" style="margin-top:-4px">Built from ${S.mode === "parent" ? "the" : "your"} class and top matches. Tick items as they are done; ticks stay on this device.</p>
+     <ol class="plan">${plan.map(m => `<li><b>${H(m.label)}</b><ul class="checks">${m.items.map(it => `<li><label><input type="checkbox" data-step="${it.id}"${S.steps[it.id] ? " checked" : ""}><span>${H(it.text)}</span></label></li>`).join("")}</ul></li>`).join("")}</ol></div>
+    <div class="card"><h3>To talk about at home</h3><ul class="why">${considerations().map(c => `<li>${H(c)}</li>`).join("")}</ul></div></div>`;
+}
+
+/* ---------------- college details, profile, compare ---------------- */
+async function getDet(id) {
+  if (D.det[id]) return D.det[id];
+  const d = await fetch(`data/serve/college/${id}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  return D.det[id] = d;
+}
+const NIRF_FIT = {"btech-cse": "Engineering", "btech-ai": "Engineering", "btech-core": "Engineering", "btech-biotech": "Engineering", mbbs: "Medical", bds: "Dental", ballb: "Law", barch: "Architecture", bpharm: "Pharmacy", "bsc-agri": "Agriculture", bba: "Management", ipm: "Management", bcom: "College", "ba-hum": "College", "bsc-sci": "College"};
+function nirfList(d, cid) { const fit = NIRF_FIT[cid]; return [...(d.nirf || [])].sort((a, b) => (b.category === fit) - (a.category === fit) || (b.category === "Overall") - (a.category === "Overall") || a.rank - b.rank); }
+const courseYears = (p, cid) => p?.years || (() => { const m = (D.course[cid]?.duration || "").match(/^(\d+(?:\.\d)?) years?/); return m ? +m[1] : null; })();
+function feeInfo(d, cid) {
+  const p = d.programmes.find(x => x.course === cid) || d.programmes[0], f = (d.fees || []).find(x => x.course === (p && p.course));
+  const yrs = p ? courseYears(p, p.course) : null;
+  return f ? {annual: f.annual_inr, what: f.what, years: yrs, total: yrs ? Math.round(f.annual_inr * Math.ceil(yrs)) : null, source: f.source} : null;
+}
+const lakh = n => n >= 100000 ? `₹${(n / 100000).toFixed(n >= 1000000 ? 1 : 2).replace(/\.?0+$/, "")} lakh` : `₹${n.toLocaleString("en-IN")}`;
+const ACC_TXT = a => `${a.body}${a.grade ? " " + a.grade : ""}${a.note ? ` (${a.note})` : ""}`;
+function routeNames(p) { return (p.routes || []).map(id => (D.routes.find(r => r.id === id) || {}).name).filter(Boolean); }
+function admissionTxt(d) {
+  const ao = d.admission_own;
+  if (ao) return `${STATUS[ao.status] || "Check the official site"}${ao.deadline ? `, apply by ${fmtDate(ao.deadline)}` : ao.opens ? `, opens ${fmtDate(ao.opens)}` : ""}`;
+  const rs = [...new Set(d.programmes.flatMap(p => p.routes || []))].map(id => D.routes.find(r => r.id === id)).filter(Boolean);
+  if (!rs.length) return "See the official admission page";
+  return rs.map(r => `${r.name}: ${STATUS[r.verified ? r.status : "unknown"]}${(r.dates || []).length ? ` (${r.dates.map(x => `${x.what} ${fmtDate(x.date)}`).join(", ")})` : ""}`).join("; ");
+}
+function applyLink(d) { const p = d.programmes.find(x => x.apply_url); return d.admission_own?.apply_url || p?.apply_url || ""; }
+function placementTxt(d) { const pl = (d.placement || [])[0];
+  return pl ? `${pl.programme}: ${pl.placed ?? "?"} placed of ${pl.graduates ?? "?"} graduates${pl.median_inr ? `, median salary ${lakh(pl.median_inr)} a year` : ""} (${pl.year}, as published in the NIRF data)` : ""; }
+async function openProfile(id) {
+  const dlg = $("#cprof"), b = $("#cprof-b"); b.innerHTML = `<p>Loading…</p>`; dlg.showModal();
+  const d = await getDet(id), x = D.byId[id];
+  if (!d) { b.innerHTML = `<p>Could not load this college. Try again.</p><button class="btn btn-line" data-close>Close</button>`; return; }
+  const km = S.plan.city && x?.geo ? distKm(S.plan.city, x.geo) : null, nirf = nirfList(d, (collegeSearch(LAST.top).find(r => r.c.id === id) || {}).p?.course || d.programmes[0]?.course).slice(0, 3).map(n => `${n.category} #${n.rank}`).join(", ");
+  const row = (k, v, miss = "Not published yet") => `<tr><th>${k}</th><td>${v || `<span class="miss">${miss}</span>`}</td></tr>`;
+  const prog = d.programmes.map(p => { const f = feeInfo({...d, programmes: [p]}, p.course);
+    return `<div class="route"><b>${H(p.name)}</b><span class="rn">${H(D.course[p.course]?.name || "")}${courseYears(p, p.course) ? ` · ${courseYears(p, p.course)} years` : ""}</span>
+      <table class="kv">${row("Eligibility", H(p.eligibility || D.course[p.course]?.eligibility_note))}${row("Entrance exams", (p.exams || []).map(e => D.exam[e]?.name || e).join(", ") || (D.course[p.course]?.exams || []).map(e => D.exam[e]?.name).join(", "))}
+      ${row("Admission route", routeNames(p).join(", "), "See the official admission page")}${row("Fees", f ? `${lakh(f.annual)} a year${f.what ? ` (${H(f.what)})` : ""}${f.total ? `; about ${lakh(f.total)} for ${Math.ceil(f.years)} years (estimate)` : ""}` : "")}</table>
+      ${p.url ? `<a href="${H(p.url)}" target="_blank" rel="noopener">Programme page</a>` : ""}${p.apply_url ? ` · <a href="${H(p.apply_url)}" target="_blank" rel="noopener">Apply</a>` : ""}</div>`; }).join("");
+  const saved = S.short.includes(id), cmp = S.cmp.includes(id);
+  b.innerHTML = `<div class="ph"><div><h2 id="cprof-h">${H(d.name)}</h2><p class="hint" style="margin:0">${H(d.city)}, ${H(d.state)}${km !== null ? ` · about ${Math.round(km / 5) * 5} km from ${H(S.plan.city.n)}` : ""} · ${d.type === "government" ? "Government" : d.type === "deemed" ? "Deemed university" : "Private"}</p></div><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="cact"><button class="pill" data-save="${id}" aria-pressed="${saved}">${saved ? "★ Saved" : "☆ Save"}</button><button class="pill" data-cmp="${id}" aria-pressed="${cmp}">${cmp ? "✓ In compare" : "+ Compare"}</button>
+      <a class="pill" href="${H(d.official_url)}" target="_blank" rel="noopener">Official website</a>${applyLink(d) ? `<a class="pill gold" href="${H(applyLink(d))}" target="_blank" rel="noopener">Apply</a>` : ""}</div>
+    <table class="kv">${row("NIRF", nirf, "Not ranked by NIRF")}${row("Accreditation", (d.accreditation || []).map(ACC_TXT).map(H).join(", "))}
+      ${row("Hostel", d.hostel ? (d.hostel.available === true ? "Available" : d.hostel.available === false ? "Not available" : "Not stated") + (d.hostel.note ? `: ${H(d.hostel.note)}` : "") : "")}
+      ${row("Placements", H(placementTxt(d)))}${row("Scholarships", (d.scholarships || []).map(s => H(s.name)).join(", ") + (d.scholarships ? (d.scholarships.length ? "; " : "") + `national schemes on <a href="https://scholarships.gov.in/" target="_blank" rel="noopener">scholarships.gov.in</a>` : ""))}
+      ${row("Admission status", H(admissionTxt(d)))}</table>
+    <h4>Programmes</h4><div class="routes">${prog}</div>
+    <p class="hint">Checked on the official website on ${H(d.checked)}. Fees, dates and rules change every year: confirm on the official site before applying.</p>`;
+}
+function toggle(list, id, max) {
+  const i = S[list].indexOf(id);
+  if (i >= 0) S[list].splice(i, 1); else { if (max && S[list].length >= max) { toast(`Compare holds ${max} colleges. Remove one first.`); return false; } S[list].push(id); }
+  store.set(KEY, S); return true;
+}
+function refreshPills(id) {
+  $$(`[data-save="${id}"].pill`).forEach(b => { const on = S.short.includes(id); b.setAttribute("aria-pressed", on); b.textContent = on ? "★ Saved" : "☆ Save"; });
+  $$(`[data-cmp="${id}"]`).forEach(b => { const on = S.cmp.includes(id); b.setAttribute("aria-pressed", on); b.textContent = on ? "✓ In compare" : "+ Compare"; });
+}
+async function renderCompare() {
+  const box = $("#cmp"); if (!box) return;
+  const ids = S.cmp.slice(0, 4), dets = await Promise.all(ids.map(getDet));
+  const pool = [...new Set([...S.short, ...collegeSearch(LAST.top).slice(0, 25).map(x => x.c.id)])].filter(id => !ids.includes(id) && D.byId[id]);
+  const cid = id => { const x = collegeSearch(LAST.top).find(r => r.c.id === id); return x ? x.p.course : null; };
+  const info = dets.map((d, i) => { if (!d) return null; const id = ids[i], c = cid(id) || d.programmes[0]?.course, p = d.programmes.find(x => x.course === c) || d.programmes[0], x = D.byId[id];
+    return {id, d, c, p, f: feeInfo(d, c), km: S.plan.city && x?.geo ? distKm(S.plan.city, x.geo) : null, yrs: courseYears(p, c)}; }).filter(Boolean);
+  const max = Math.max(1, ...info.map(o => (o.f && o.f.total) || 0));
+  const costCell = o => { const f = o.f;
+    if (!(f && f.total)) return `<div class="nofee">Fee not published yet<br><a href="${H(o.d.official_url)}" target="_blank" rel="noopener">Check the official site</a></div>`;
+    const R = 46, C = 2 * Math.PI * R, n = Math.ceil(f.years);
+    return `<svg class="ring sm" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#e6ecf3" stroke-width="10"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="#0f8b8d" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - f.total / max)).toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="65" text-anchor="middle" class="rv sm">${lakh(f.total).replace(" lakh", " L")}</text></svg>
+      <p class="cost"><b>${lakh(f.total)}</b> estimated for ${n} years<br><small>${lakh(f.annual)} a year${f.what ? `, ${H(f.what)}` : ""}</small></p>
+      <div class="ybars">${Array.from({length: n}, (_, y) => `<span><small>Year ${y + 1}</small><i style="width:${((y + 1) / n * 100).toFixed(0)}%"></i><small>${lakh(f.annual * (y + 1))}</small></span>`).join("")}</div>`; };
+  const hostel = d => d.hostel ? (d.hostel.available === true ? "Available" : d.hostel.available === false ? "Not available" : "Not stated") : "";
+  const ROWS = [["Course", o => H(o.p?.name)], ["Duration", o => o.yrs ? `${o.yrs} years` : ""], ["Eligibility", o => H(o.p?.eligibility || D.course[o.c]?.eligibility_note)],
+    ["Entrance exam", o => ((o.p?.exams?.length ? o.p.exams : D.course[o.c]?.exams) || []).map(e => D.exam[e]?.name).filter(Boolean).join(", ")],
+    ["Location", o => `${H(o.d.city)}, ${H(o.d.state)}${o.km !== null ? `<br><small>about ${Math.round(o.km / 5) * 5} km away</small>` : ""}`], ["Hostel", o => hostel(o.d)],
+    ["Accreditation", o => (o.d.accreditation || []).map(ACC_TXT).map(H).join(", ")], ["NIRF", o => nirfList(o.d, o.c).slice(0, 2).map(n => `${n.category} #${n.rank}`).join(", ")],
+    ["Placements", o => H(placementTxt(o.d))], ["Scholarships", o => o.d.scholarships ? (o.d.scholarships.map(s => H(s.name)).join(", ") || "National schemes only") : ""],
+    ["Admission and deadline", o => H(admissionTxt(o.d))],
+    ["Links", o => `<a class="pill" href="${H(o.d.official_url)}" target="_blank" rel="noopener">Official website</a>${applyLink(o.d) ? ` <a class="pill gold" href="${H(applyLink(o.d))}" target="_blank" rel="noopener">Apply</a>` : ""}`]];
+  const addOpts = `<option value="">Choose…</option>${S.short.filter(id => !ids.includes(id) && D.byId[id]).length ? `<optgroup label="My shortlist">${S.short.filter(id => !ids.includes(id) && D.byId[id]).map(id => `<option value="${id}">${H(D.byId[id].name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="Top colleges for you">${pool.filter(id => !S.short.includes(id)).map(id => `<option value="${id}">${H(D.byId[id].name)}</option>`).join("")}</optgroup>`;
+  const addCol = ids.length < 4 ? `<th class="addc" rowspan="${ROWS.length + 2}"><label for="cmp-add"><b>Add college</b></label><select id="cmp-add">${addOpts}</select><span class="plus" aria-hidden="true">+</span></th>` : "";
+  const table = `<div class="cmpwrap"><table class="cmpt"><thead><tr><td></td>${info.map(o => `<th scope="col"><div class="chead"><b>${H(o.d.name)}</b><button class="x" data-cmp="${o.id}" aria-label="Remove ${H(o.d.name)} from compare">×</button></div></th>`).join("")}</tr></thead>
+    <tbody><tr><th scope="row">Estimated total fees</th>${info.map(o => `<td class="costc">${costCell(o)}</td>`).join("")}</tr>
+    ${ROWS.map(([k, fn]) => `<tr><th scope="row">${k}</th>${info.map(o => { const v = fn(o); return `<td>${v || `<span class="miss">Not published yet</span>`}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  box.innerHTML = `<div class="colres-h"><h3 style="margin:0">Compare colleges <span class="hint">${ids.length} of 4</span></h3>${ids.length < 4 && info.length ? `<span class="addinl"><label for="cmp-add">Add college</label> <select id="cmp-add">${addOpts}</select></span>` : ""}</div>
+    <p class="hint">Estimated total = published yearly fee × course length. Rows show "Not published yet" until the official site has been checked.</p>
+    ${info.length ? table : `<div class="empty">Add colleges with the + Compare button in the Colleges tab, or choose one here.</div><div class="addsolo"><label for="cmp-add"><b>Add college</b></label> <select id="cmp-add">${addOpts}</select></div>`}`;
+}
 /* ---------------- share ---------------- */
 function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function dec(s) { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))))); }
@@ -535,83 +782,157 @@ function radarPNG(th) {
   return cv.toDataURL("image/png");
 }
 async function pdf() {
-  const btn = $("[data-pdf]"); const old = btn.textContent; btn.textContent = "Preparing PDF…"; btn.disabled = true;
+  const btn = $("[data-pdf]"); const old = btn.textContent; btn.textContent = "Preparing report…"; btn.disabled = true;
   try { await loadJsPDF(); } catch (e) { toast("Could not load the PDF tool. Check your connection and try again."); btn.textContent = old; btn.disabled = false; return; }
   ev("fp_pdf", {mode: S.mode});
-  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: "mm", format: "a4"}), Wp = 210, M = 16, CW = Wp - 2 * M;
   const {ranked, top, th} = LAST, P = S.mode === "parent", name = S.about.name;
-  const clean = s => String(s).replace(/₹/g, "Rs ").replace(/[–—]/g, "-").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[^\x00-\xFF]/g, "");
+  const crows = collegeSearch(top);
+  const feeIds = [...new Set([...S.short, ...S.cmp, ...crows.slice(0, 8).map(x => x.c.id)])].filter(id => D.byId[id]).slice(0, 12);
+  const dets = Object.fromEntries((await Promise.all(feeIds.map(async id => [id, await getDet(id)]))).filter(([, d]) => d));
+  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: "mm", format: "a4"}), Wp = 210, M = 16, CW = Wp - 2 * M;
+  const clean = s => String(s ?? "").replace(/₹/g, "Rs ").replace(/[–—]/g, "-").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/·/g, "-").replace(/[^\x00-\xFF]/g, "");
   let y = 0;
-  const ink = [20, 33, 61], teal = [15, 139, 141], gold = [240, 162, 2], mute = [92, 107, 128];
+  const ink = [20, 33, 61], teal = [15, 139, 141], gold = [240, 162, 2], mute = [92, 107, 128], line = [219, 226, 236], chalk = [243, 246, 250];
   const footer = () => { doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...mute);
-    doc.text(clean("Guidance, not a guarantee of admission. Rules, dates and fees change each year: confirm on the official sites linked. cbsemock.org.in/futurepath"), M, 289);
+    doc.text(clean("CBSEMock FuturePath - guidance, not a guarantee of admission. Confirm rules, dates and fees on the official sites linked."), M, 289);
     doc.text(String(doc.getNumberOfPages()), Wp - M, 289, {align: "right"}); };
   const need = h => { if (y + h > 280) { footer(); doc.addPage(); y = 18; } };
-  const para = (t, size = 10, color = ink, style = "normal", indent = 0, gap = 1.5) => { doc.setFont("helvetica", style); doc.setFontSize(size);
-    const lines = doc.splitTextToSize(clean(t), CW - indent); const lh = size * .42; need(lines.length * lh + (style === "bold" ? 9 : 0));
-    doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); doc.text(lines, M + indent, y + lh * .8); y += lines.length * lh + gap; };
-  const bullet = (t, indent = 4) => { doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); const lines = doc.splitTextToSize(clean(t), CW - indent - 3), lh = 4;
-    need(lines.length * lh); doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setFillColor(...teal); doc.circle(M + indent - 1.6, y + 2.2, .7, "F"); doc.setTextColor(...ink); doc.text(lines, M + indent + 1, y + 3.2); y += lines.length * lh + .8; };
-  const head = (t) => { need(14); y += 3; doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...ink); doc.text(clean(t), M, y + 5); y += 7; doc.setDrawColor(...gold); doc.setLineWidth(.8); doc.line(M, y, M + 18, y); y += 4; };
-  const link = (label, url, size = 9) => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); need(5); doc.setFont("helvetica", "normal"); doc.setFontSize(size); doc.setTextColor(...teal); doc.textWithLink(clean(label), M + 4, y + 3.4, {url}); y += 4.6; };
-
-  doc.setFillColor(...ink); doc.rect(0, 0, Wp, 42, "F"); doc.setFillColor(...gold); doc.rect(0, 42, Wp, 1.6, "F");
-  doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.text("CBSEMock FuturePath", M, 18);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(207, 216, 234);
-  doc.text(clean(`Career guidance report${name ? " for " + name : ""}`), M, 27);
-  const dt = new Date().toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
+  const font = (size, style = "normal", color = ink) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
+  const para = (t, size = 10, color = ink, style = "normal", indent = 0, gap = 1.5) => { font(size, style, color);
+    const lines = doc.splitTextToSize(clean(t), CW - indent), lh = size * .42; need(lines.length * lh + (style === "bold" ? 9 : 0)); font(size, style, color); doc.text(lines, M + indent, y + lh * .8); y += lines.length * lh + gap; };
+  const bullet = (t, indent = 4, size = 9.5) => { font(size); const lines = doc.splitTextToSize(clean(t), CW - indent - 3), lh = size * .42;
+    need(lines.length * lh); font(size); doc.setFillColor(...teal); doc.circle(M + indent - 1.6, y + 2.2, .7, "F"); doc.text(lines, M + indent + 1, y + 3.2); y += lines.length * lh + .8; };
+  let secN = 0;
+  const head = t => { need(18); y += 4; secN++; doc.setFillColor(...gold); doc.circle(M + 3.4, y + 3.6, 3.4, "F"); font(9, "bold"); doc.text(String(secN), M + 3.4, y + 4.9, {align: "center"});
+    font(13.5, "bold"); doc.text(clean(t), M + 9.5, y + 5.2); y += 10; };
+  const sub = t => { need(24); font(10.5, "bold"); doc.text(clean(t), M, y + 4); y += 6; };
+  const link = (label, url, size = 8.5, indent = 4) => { need(4.6); font(size, "normal", teal); doc.textWithLink(clean(label).slice(0, 110), M + indent, y + 3.3, {url}); y += 4.4; };
+  // table: widths in mm, cells are strings or {t, url}
+  const table = (heads, widths, rows, size = 8.5) => {
+    const lh = size * .4, pad = 1.8, drawHead = () => { need(8); doc.setFillColor(...chalk); doc.rect(M, y, CW, 6.6, "F"); font(size - .3, "bold", mute);
+      let x = M; heads.forEach((h, i) => { doc.text(clean(h), x + pad, y + 4.4); x += widths[i]; }); y += 6.6; };
+    drawHead();
+    rows.forEach(r => { const cells = r.map((c, i) => doc.splitTextToSize(clean(typeof c === "object" && c ? c.t : c), widths[i] - 2 * pad));
+      const h = Math.max(...cells.map(c => c.length)) * lh + 2 * pad + 1;
+      if (y + h > 280) { footer(); doc.addPage(); y = 18; drawHead(); }
+      let x = M; cells.forEach((c, i) => { const cell = r[i]; font(size, i === 0 ? "bold" : "normal", cell && cell.url ? teal : ink);
+        if (cell && cell.url) doc.textWithLink(c[0] || "", x + pad, y + pad + lh * .9, {url: cell.url}); else doc.text(c, x + pad, y + pad + lh * .9); x += widths[i]; });
+      y += h; doc.setDrawColor(...line); doc.setLineWidth(.2); doc.line(M, y, M + CW, y); });
+    y += 3; };
+  const yesno = v => v === true ? "Available" : v === false ? "Not available" : "Not stated";
   const cls = {"9": "Class 9", "10": "Class 10", "11": "Class 11", "12": "Class 12", gap: "Finished Class 12"}[S.about.cls];
-  doc.text(clean(`${cls}${hasCls12() ? " · " + D.stream[S.about.stream].name : ""}${S.plan.city ? " · " + S.plan.city.n : ""} · ${dt}`), M, 34);
-  y = 52;
-  head("Interest profile");
-  const img = radarPNG(th), top3 = Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => D.theme[t]);
-  const y0 = y; doc.addImage(img, "PNG", M + CW - 92, y - 2, 96, 56);
-  const sw = CW - 92; const sp = (t, s = 10, st = "normal", col = ink) => { doc.setFont("helvetica", st); doc.setFontSize(s); doc.setTextColor(...col); const l = doc.splitTextToSize(clean(t), sw); doc.text(l, M, y + s * .34); y += l.length * s * .42 + 1.6; };
-  sp(`${P ? "Strongest interests" : "Your strongest interests"}:`, 10, "bold");
-  top3.forEach(t => sp(`${t.name}: ${t.blurb}`, 9.5));
+  const dt = new Date().toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
+
+  /* cover */
+  doc.setFillColor(...ink); doc.rect(0, 0, Wp, 62, "F"); doc.setFillColor(...gold); doc.rect(0, 62, Wp, 1.6, "F");
+  doc.setDrawColor(...gold); doc.setLineWidth(1.2); doc.lines([[30, -2], [25, -14], [40, -10]], 120, 52, [1, 1], "S");
+  font(10, "normal", [159, 176, 207]); doc.text("CBSEMock FuturePath", M, 16);
+  font(22, "bold", [255, 255, 255]); doc.text("Personal counselling report", M, 30);
+  font(11.5, "normal", [207, 216, 234]); doc.text(clean(`${name ? "Prepared for " + name : "Prepared for the student"} - ${cls}${hasCls12() ? ", " + D.stream[S.about.stream].name : ""}`), M, 40);
+  doc.text(clean(`${dt}${S.plan.city ? " - " + S.plan.city.n + ", " + S.plan.city.s : ""}`), M, 47);
+  y = 74; font(11, "bold"); doc.text("What is in this report", M, y); y += 6;
+  const SECT = ["Student profile", "Interest and strength analysis", hasCls12() ? "Stream check" : "Recommended academic streams", "Top five career families", "Recommended courses", "Relevant entrance examinations",
+    "Reach, target and alternative colleges", "College fee comparison", "Admission notifications", "Parent and student considerations", "12-month action plan", "Official sources and disclaimers"];
+  SECT.forEach((s, i) => { font(9.5, "normal", i % 2 ? ink : ink); doc.text(`${i + 1}.  ${s}`, M + (i < 6 ? 0 : 90), y + (i % 6) * 6); }); y += 40;
+  para("This report is built from the answers given in FuturePath and from published records: course rules, entrance exams, NIRF rankings and each college's official website. It is guidance to talk through with a parent and a teacher, not a test of ability and not a prediction of admission.", 9.5, mute);
+
+  /* 1 profile */
+  head("Student profile");
+  const zones = S.plan.zones.includes("any") || !S.plan.zones.length ? "Anywhere in India" : S.plan.zones.map(z => ({north: "North", east: "East", northeast: "North-east", west: "West", central: "Central", south: "South"}[z])).join(", ");
+  table(["Detail", ""], [52, CW - 52], [["Name", name || "Not given"], ["Class", cls], ["Stream", hasCls12() ? D.stream[S.about.stream].name : "Not chosen yet"],
+    ["Marks so far", {"90": "90% and above", "75": "75 to 90%", "60": "60 to 75%", "0": "Below 60%", ns: "Not sure"}[S.about.marks] || "Not given"],
+    ["Home", S.plan.city ? `${S.plan.city.n}, ${S.plan.city.s}` : S.plan.home || "Not given"], ["Would study in", zones],
+    ["Moving away", {yes: "Happy to move", maybe: "If the college is right", no: "Prefers to stay close"}[S.plan.relocate] || "Not given"],
+    ["Yearly fee budget", {low: "Under Rs 1 lakh", mid: "Rs 1 to 3 lakh", high: "Rs 3 to 6 lakh", any: "Not a constraint"}[S.plan.budget] || "Not given"],
+    ["College type", {any: "Either", government: "Government", private: "Private"}[S.plan.type]], ["Answered by", P ? "A parent" : "The student"]]);
+
+  /* 2 interests */
+  need(84); head("Interest and strength analysis");
+  const img = radarPNG(th), y0 = y; doc.addImage(img, "PNG", M + CW - 92, y - 2, 96, 56);
+  const st = Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  font(9, "normal", mute); doc.text(clean(P ? "How strongly the activities in each area were rated" : "How strongly you rated the activities in each area"), M, y + 3); y += 6;
+  st.forEach(([t, v]) => { font(9.5); doc.text(clean(D.theme[t].name), M, y + 3.4); doc.setFillColor(...chalk); doc.rect(M + 42, y + .8, 34, 3.2, "F"); doc.setFillColor(...teal); doc.rect(M + 42, y + .8, 34 * v, 3.2, "F");
+    font(9, "bold"); doc.text(`${Math.round(v * 100)}%`, M + 80, y + 3.4); y += 6.2; });
+  y = Math.max(y, y0 + 58) + 2;
   const styleTxt = D.taxonomy.style.map(s => S.style[s.id] >= 60 ? s.right : S.style[s.id] <= 40 ? s.left : null).filter(Boolean);
-  if (styleTxt.length) { y += 1; sp("Work style:", 10, "bold"); styleTxt.forEach(s => sp(s, 9.5)); }
-  if (S.values.length) { y += 1; sp("What matters most:", 10, "bold"); sp(S.values.map(v => D.taxonomy.values.find(x => x.id === v).name).join(", "), 9.5); }
-  y = Math.max(y, y0 + 62);
-  if (!hasCls12()) {
-    head("Streams to consider after Class 10");
-    streamAdvice(ranked).slice(0, 4).forEach((x, i) => { para(`${i + 1}. ${x.s.name}`, 10.5, ink, "bold", 0, .6); para(x.s.blurb, 9.2, mute, "normal", 4, .6); para(`Opens: ${x.fits.map(r => r.k.name).join(", ")}`, 9.2, teal, "normal", 4, 2.5); });
-  }
-  const crow = rows => rows.forEach((x, i) => { para(`${i + 1}. ${x.c.name}`, 10, ink, "bold", 0, .4);
-    para(`${x.c.city}, ${x.c.state}${kmTxt(x).replace(" · ", ", ")}; ${x.c.type}${x.nirf ? `; NIRF ${x.nirf.category} rank ${x.nirf.rank}` : ""}. ${x.p.name}, for ${x.career.name.toLowerCase()}. Fit ${Math.round(x.score * 100)} of 100. Checked ${x.c.checked}.`, 9, mute, "normal", 4, .4);
-    link(x.p.url || x.c.official_url, x.p.url || x.c.official_url, 8.5); y += 1; });
-  const crows = collegeSearch(top);
-  head("Top colleges for you");
-  if (crows.length) { para("Ranked for your top 3 matches by course, subject rule, location, budget, college type and NIRF rank. A fit score, not a chance of admission.", 9, mute); crow(crows.slice(0, 8)); }
-  else para("No verified colleges match all your choices yet. New colleges are verified every day; check FuturePath again soon.", 9.5, mute);
-  const nr = nearYou(crows);
-  if (nr) { head(`Near ${nr.city.n}`); const g = [...nr.g50, ...nr.g150, ...nr.state].slice(0, 6);
-    if (g.length) { para("Straight-line distance from home; travel distance will be longer.", 9, mute); crow(g); }
-    else para(`No verified colleges for these matches within 150 km or in ${nr.city.s} yet.${nr.nearest ? ` The nearest is ${nr.nearest.c.name}, ${nr.nearest.c.city}, about ${Math.round(nr.nearest.km / 5) * 5} km away.` : ""}`, 9.5, mute); }
-  head("Top career matches");
-  top.forEach((r, i) => {
-    const k = r.k; need(30);
-    doc.setFillColor(...(i === 0 ? gold : [255, 242, 207])); doc.circle(M + 3.5, y + 3.2, 3.5, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...ink); doc.text(String(i + 1), M + 3.5, y + 4.6, {align: "center"});
-    doc.setFontSize(12.5); doc.text(clean(k.name), M + 10, y + 4.6); doc.setFontSize(9); doc.setTextColor(...teal); doc.text(bandOf(r.total), Wp - M, y + 4.6, {align: "right"}); y += 9;
-    para(k.blurb, 9.5, mute, "normal", 0, 1.5);
-    para("Why this appears", 10, ink, "bold", 0, .8); why(r).forEach(w => bullet(w));
-    para("Courses that lead here", 10, ink, "bold", 0, .8);
-    k.courses.forEach((id, j) => { const c = D.course[id]; const st = hasCls12() ? (r.opens[j] ? " (open with your stream)" : " (needs a different stream)") : "";
-      bullet(`${c.name}, ${c.duration}${st}. ${c.eligibility_note}`); });
-    const ex = examsFor(k); if (ex.length) { para("Entrance exams (official websites)", 10, ink, "bold", 0, .8); ex.forEach(e => link(`${e.name} - ${e.body} - ${e.official_url}`, e.official_url)); }
-    const cols = collegesFor(k).slice(0, 5);
-    para("Colleges", 10, ink, "bold", 0, .8);
-    if (cols.length) cols.forEach(x => { bullet(`${x.c.name}, ${x.c.city} (${x.c.type})${x.nirf ? `, NIRF ${x.nirf.category} rank ${x.nirf.rank}` : ""}. ${x.p.name}. Checked ${x.c.checked}.`); link(x.p.url || x.c.official_url, x.p.url || x.c.official_url, 8.5); });
-    else bullet("Insufficient verified information yet. Colleges are added only after their official page is checked; see the exam websites above for participating institutes.");
-    para("First steps", 10, ink, "bold", 0, .8); k.first_steps.forEach(s => bullet(s));
-    y += 4; doc.setDrawColor(219, 226, 236); doc.setLineWidth(.3); need(4); doc.line(M, y, Wp - M, y); y += 5;
-  });
-  head("Before you decide");
-  ["Talk this report through with a parent and a teacher who knows your work.", "Read the official notice of each exam you plan to take. Rules change every year.",
-   "Keep two or three options open until your Class 12 results are in.", "Retake FuturePath any time at cbsemock.org.in/futurepath; your answers stay on your device."].forEach(b => bullet(b));
+  if (styleTxt.length) { sub("Work style"); styleTxt.forEach(s => bullet(s)); }
+  if (S.values.length) { sub("What matters most"); bullet(S.values.map(v => D.taxonomy.values.find(x => x.id === v).name).join(", ")); }
+  para("These are interests, not abilities: FuturePath does not test aptitude. Strong interest plus steady practice is what usually turns into strength.", 8.5, mute);
+
+  /* 3 streams */
+  head(SECT[2]);
+  if (!hasCls12()) streamAdvice(ranked).slice(0, 4).forEach((x, i) => { sub(`${i + 1}. ${x.s.name}`); para(x.s.blurb, 9.2, mute, "normal", 0, .8); para(`Opens: ${x.fits.map(r => r.k.name).join(", ") || "few of the top matches"}`, 9.2, teal, "normal", 0, 3); });
+  else { para(`Current stream: ${D.stream[S.about.stream].name}.`, 10, ink, "bold");
+    top.slice(0, 5).forEach(r => bullet(`${r.k.name}: ${r.opens[0] ? "the main course is open with this stream" : r.opens.some(Boolean) ? "the main course needs a different stream, but other routes are open" : "the usual subject rules need a different stream; ask the institute about bridge options"}.`)); }
+
+  /* 4 careers */
+  head("Top five career families");
+  top.slice(0, 5).forEach((r, i) => { const k = r.k; need(26);
+    font(12, "bold"); doc.text(clean(`${i + 1}. ${k.name}`), M, y + 4.5); font(9, "bold", teal); doc.text(clean(`${bandOf(r.total)} - fit ${Math.round(r.total * 100)} of 100`), Wp - M, y + 4.5, {align: "right"}); y += 8;
+    para(k.blurb, 9.3, mute, "normal", 0, 1.2); para("Why it appears", 9.5, ink, "bold", 0, .6); why(r).forEach(w => bullet(w));
+    para("What the work is like", 9.5, ink, "bold", 0, .6); para(k.day, 9.2, ink, "normal", 4, 1);
+    para("First steps", 9.5, ink, "bold", 0, .6); k.first_steps.forEach(s => bullet(s)); y += 3; });
+
+  /* 5 courses */
+  head("Recommended courses");
+  const cmap = new Map(); top.slice(0, 5).forEach(r => r.k.courses.forEach((id, j) => { const o = cmap.get(id) || {c: D.course[id], for: [], open: r.opens[j]}; o.for.push(r.k.name); cmap.set(id, o); }));
+  table(["Course", "Length", "Usual subject rule", "Leads to"], [48, 24, 66, CW - 138], [...cmap.values()].map(o => [o.c.name + (hasCls12() ? (o.open ? " (open with your stream)" : " (needs a different stream)") : ""), o.c.duration, o.c.eligibility_note.replace(/ Exact minimum.*$/, ""), [...new Set(o.for)].join(", ")]));
+  para("Exact minimum marks and subject rules differ by institute and change each year. Check the official admission notice.", 8.5, mute);
+
+  /* 6 exams */
+  head("Relevant entrance examinations");
+  const exs = [...new Map(top.slice(0, 5).flatMap(r => examsFor(r.k)).map(e => [e.id, e])).values()];
+  table(["Exam", "Conducted by", "Used for", "Official site"], [30, 44, 58, CW - 132], exs.map(e => [e.name, e.body, e.for, {t: e.official_url.replace(/^https:\/\/(www\.)?/, ""), url: e.official_url}]));
+
+  /* 7 tiers */
+  head("Reach, target and alternative colleges");
+  para(`Reach: among the most competitive in India for the course (NIRF rank 1 to 25 in its category). Target: well ranked, admission is competitive (26 to 100). Alternative: good options with wider access. These labels describe how competitive admission usually is, not ${P ? "your child's" : "your"} chances.`, 8.8, mute);
+  if (!crows.length) para("No verified colleges match all the choices yet. New colleges are verified every day; check FuturePath again soon.", 9.5, mute);
+  [["reach", "Reach"], ["target", "Target"], ["alt", "Alternative"]].forEach(([t, l]) => { const g = crows.filter(x => tierOf(x) === t).slice(0, 5); if (!g.length) return;
+    sub(l); table(["College", "Where", "Programme", "NIRF", "Official site"], [50, 34, 46, 22, CW - 152], g.map(x => [x.c.name, `${x.c.city}, ${x.c.state}${x.km !== null ? `, ~${Math.round(x.km / 5) * 5} km` : ""}`, x.p.name, x.nirf ? `${x.nirf.category} #${x.nirf.rank}` : "-", {t: "Open", url: x.p.url || x.c.official_url}])); });
+  const near = nearYou(crows);
+  if (near) { const g = [...near.g50, ...near.g150, ...near.state].slice(0, 5);
+    sub(`Near ${near.city.n}`); if (g.length) table(["College", "Distance", "Programme", "Official site"], [62, 26, 60, CW - 148], g.map(x => [x.c.name, `~${Math.round(x.km / 5) * 5} km`, x.p.name, {t: "Open", url: x.p.url || x.c.official_url}]));
+    else para(`No verified colleges for these matches within 150 km or in ${near.city.s} yet.${near.nearest ? ` The nearest is ${near.nearest.c.name}, about ${Math.round(near.nearest.km / 5) * 5} km away.` : ""}`, 9.3, mute); }
+
+  /* 8 fees */
+  head("College fee comparison");
+  const frows = feeIds.map(id => { const d = dets[id]; if (!d) return null; const x = crows.find(r => r.c.id === id), c = x ? x.p.course : d.programmes[0]?.course, f = feeInfo(d, c), p = d.programmes.find(q => q.course === c) || d.programmes[0];
+    return [d.name, p?.name || "", f ? lakh(f.annual) + " a year" : "Not published yet", f && f.total ? `about ${lakh(f.total)} for ${Math.ceil(f.years)} years` : "-", yesno(d.hostel?.available), f ? {t: "Fee source", url: f.source} : {t: "Official site", url: d.official_url}]; }).filter(Boolean);
+  if (frows.length) table(["College", "Programme", "Yearly fee", "Estimated total", "Hostel", "Source"], [46, 40, 26, 30, 18, CW - 160], frows);
+  para("Estimated total = the published yearly fee multiplied by the course length; hostel, mess and other charges may be extra. A fee appears only after two independent checks of the college's own fee page. Ask each college about scholarships and fee waivers, and see the National Scholarship Portal (scholarships.gov.in).", 8.5, mute);
+
+  /* 9 notices */
+  head("Admission notifications");
+  const N = D.notices || {};
+  const nrows = [...exs.map(e => ({n: e.name, b: e.body, st: e.status, dates: e.dates || [], id: e.id, url: e.official_url})), ...relevantRoutes().map(r => ({n: r.name, b: r.body, st: r.verified ? r.status : "unknown", dates: r.dates, id: r.id, url: r.official_url}))];
+  table(["Exam or route", "Status", "Dates announced", "Official site"], [52, 30, 58, CW - 140], nrows.map(x => [x.n, STATUS[x.st || "unknown"], (x.dates || []).map(d => `${d.what}: ${fmtDate(d.date)}`).join("; ") || (N[x.id]?.changed ? `Site updated ${fmtDate(N[x.id].changed)}` : "Not announced yet"), {t: x.url.replace(/^https:\/\/(www\.)?/, ""), url: x.url}]));
+  para("Status and dates are read from the official sites and change quickly. Always confirm on the official site before applying.", 8.5, mute);
+
+  /* 10 considerations */
+  head("Parent and student considerations");
+  considerations().forEach(c => bullet(c));
+
+  /* 11 plan */
+  head("12-month action plan");
+  actionPlan().forEach(m => { need(10); font(10, "bold"); doc.text(clean(m.label), M, y + 4); y += 5.5; m.items.forEach(it => bullet(it.text, 6, 9.2)); y += 1.5; });
+
+  /* 12 sources */
+  head("Official sources and disclaimers");
+  const urls = new Map();
+  exs.forEach(e => urls.set(e.official_url, e.name)); relevantRoutes().forEach(r => urls.set(r.official_url, r.name));
+  crows.slice(0, 12).forEach(x => urls.set(x.c.official_url, x.c.name));
+  urls.set("https://www.nirfindia.org/", "NIRF rankings and institution data (Ministry of Education)"); urls.set("https://scholarships.gov.in/", "National Scholarship Portal");
+  [...urls].forEach(([u, n]) => { font(8.5); need(4.4); doc.text(doc.splitTextToSize(clean(n), 66)[0], M, y + 3.3); font(8.5, "normal", teal); doc.textWithLink(clean(u.replace(/^https:\/\//, "")).slice(0, 70), M + 70, y + 3.3, {url: u}); y += 4.4; });
+  y += 3;
+  ["FuturePath gives guidance, not a guarantee of admission, placement or salary. It is not an aptitude test.",
+   "Course rules, exam dates, fees and seats change every year. Every record in this report links to its official source; confirm there before acting.",
+   "Placement figures are as published by each institution in its NIRF data, for the year shown. Past placements do not promise future ones.",
+   "Colleges appear only after their official website has been checked. A college missing here may simply not be verified yet.",
+   "CBSEMock is not affiliated with CBSE, NTA, NIRF or any institution named. Answers stay on the device they were entered on."].forEach(t => bullet(t, 4, 8.8));
   footer();
-  doc.save(`FuturePath-${(name || "report").replace(/[^A-Za-z0-9]+/g, "-")}.pdf`);
-  btn.textContent = old; btn.disabled = false; toast("PDF downloaded.");
+  doc.save(`FuturePath-report-${(name || "student").replace(/[^A-Za-z0-9]+/g, "-")}.pdf`);
+  btn.textContent = old; btn.disabled = false; toast("Report downloaded.");
 }
 
 /* ---------------- landing ---------------- */

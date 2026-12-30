@@ -53,6 +53,27 @@ One file per institution: `futurepath/warehouse/institutions/<id>.json` (file na
 - Never invent or estimate a number. If a fact can't be found on an official page, leave it out.
 - No exam year in visible text fields (names, notes). Dates live only in `checked`.
 
+
+### Full profile fields (added by the depth run)
+
+```json
+"programmes": [{"course": "btech-cse", "name": "B.Tech Computer Science and Engineering", "url": "...", "exams": ["jee-adv"],
+                "years": 4, "eligibility": "Class 12 with Physics, Chemistry and Mathematics; JEE Advanced rank; at least 75% in Class 12 or top 20 percentile of the board (general category)",
+                "routes": ["josaa"], "apply_url": "https://josaa.nic.in/"}],
+"hostel": {"available": true, "note": "for all first-year students", "source": "https://.../hostel"},
+"accreditation": [{"body": "NAAC", "grade": "A++", "source": "https://..."}, {"body": "NBA", "note": "B.Tech CSE", "source": "https://..."}, {"body": "AICTE", "note": "approved", "source": "https://..."}],
+"scholarships": [{"name": "Merit-cum-means scholarship", "note": "family income limit applies", "source": "https://..."}],
+"admission_own": {"status": "open", "opens": "2027-01-10", "deadline": "2027-03-31", "apply_url": "https://...", "source": "https://...", "checked": "2027-01-12"},
+"placement": [{"programme": "UG 4-year", "year": "2023-24", "graduates": 714, "placed": 549, "median_inr": 1750000, "higher_studies": 153, "source": "https://..."}]
+```
+
+- `eligibility` is the institute's own rule in plain words, at most 500 characters, without exam years.
+- `routes` are ids from `data/routes.json` (JoSAA, CSAB, MCC, state counselling, CUET university admissions). Use `own` plus `admission_own` for colleges with their own application form.
+- `apply_url` is the official application page (the route's site or the college's own admissions page).
+- `accreditation[].body` is one of NAAC, NBA, AICTE, UGC, NMC, DCI, BCI, COA, PCI, INC, ICAR, NCTE, VCI, NCISM, NCH, AIU. Take it from the institute's site or the accrediting body's site.
+- `placement` comes automatically from NIRF data files for institutions with a `nirf_key`. For others, use the institute's own placement report only if it states the year and the numbers; otherwise leave it out.
+- When the official site does not publish a field, record that it was checked, so the page shows "Not published yet" and the run does not repeat the work: `"hostel": {"available": null, "note": "not stated on the official site", "source": "<official_url>"}`, `"accreditation": []`, `"scholarships": []`, `"fees_note": "not published"`, `"placement_note": "not published"`.
+
 ## Builder run (adds colleges)
 
 1. `git pull`. Read this file, `data/meta.json` and `warehouse/queue.json`.
@@ -62,12 +83,21 @@ One file per institution: `futurepath/warehouse/institutions/<id>.json` (file na
 5. `python3 fp_check.py` must pass with 0 errors (it also rebuilds the serving files). Then `python3 fp_pages.py`.
 6. Commit `futurepath/` with a message like `FuturePath: +24 colleges (18 from queue, 6 in Bihar)` and push.
 
+
+## Depth run (full profiles)
+
+1. `git pull`. Read this file and `data/meta.json`. `depth_next` lists live colleges still missing profile fields, most important first, with the fields each is missing.
+2. Take the first 10 to 12. For each, open the official admission, programme, fee, hostel, accreditation and scholarship pages and fill every missing field by the rules above. Record "checked, not published" where a field is not on the official site.
+3. `python3 fp_check.py` (0 errors), `python3 fp_pages.py`, commit `futurepath/` with a message like `FuturePath: 11 full profiles (IIT Madras, ...)` and push.
+
 ## Checker run (independent second check)
 
 1. `git pull`. Work through up to 25 items, in this order:
    - institutions listed in `warehouse/health.json` with broken links: open the official site; fix moved links from the official site, or set `verified: false` with a `note` if the institute or programme is gone.
+   - exams and routes whose official site changed (`warehouse/notices.json`, `changed` is recent, `new` lists the new notice titles): read the new notices on the official site and update `status` and `dates` in `data/exams.json` or `data/routes.json` (each date: `what` in plain words without the exam year, `date` YYYY-MM-DD, `source` the notice URL), set `verified: true` and `checked`.
    - exams with `verified` false: open `official_url`; if it is the right official site, set `verified: true` and `checked`; if it moved, fix the URL.
    - institutions whose `checked_by` lacks `checker`, or whose `checked` is older than 90 days: open the official and programme pages again. If they match, add `checker` to `checked_by` and update `checked`. If not, fix or set `verified: false` with a `note`.
+   - full-profile fields added by the depth run (eligibility, hostel, accreditation, scholarships, admission_own): open each source and confirm, or fix from the official site.
    - fees with `confirmed` false: find the fee on the official source yourself. If it matches, add `checker` and set `confirmed: true`. If it differs, correct it from the official source and leave `confirmed` false.
 2. `python3 fp_check.py` (0 errors), `python3 fp_pages.py`, commit and push.
 

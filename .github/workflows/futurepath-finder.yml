@@ -1,13 +1,16 @@
 name: FuturePath finder
 
-# Reads the official NIRF ranking tables, refreshes ranks on warehouse records, queues new institutions for the
-# scheduled Claude builder, and checks every official link. Free: runs on GitHub, no Claude usage.
+# Free data collection on GitHub (no Claude usage):
+#  daily  - notice watcher: exam and counselling sites, flags new notices for the checker run
+#  Monday - NIRF rankings, NIRF data files (placements), link health
+#  Thursday - link health
 on:
   schedule:
-    - cron: '17 21 * * 0'       # NIRF + links: Monday ~02:47 IST
-    - cron: '17 21 * * 3'       # links again: Thursday ~02:47 IST
+    - cron: '41 0 * * *'        # notices: daily ~06:11 IST
+    - cron: '17 21 * * 0'       # NIRF + data files + links: Monday ~02:47 IST
+    - cron: '17 21 * * 3'       # links: Thursday ~02:47 IST
   push:
-    paths: ['fp_nirf.py', 'fp_nirfdata.py', 'fp_health.py', '.github/workflows/futurepath-finder.yml']
+    paths: ['fp_nirf.py', 'fp_nirfdata.py', 'fp_health.py', 'fp_notices.py', '.github/workflows/futurepath-finder.yml']
   workflow_dispatch:
 
 concurrency: { group: futurepath-data, cancel-in-progress: false }
@@ -15,19 +18,26 @@ concurrency: { group: futurepath-data, cancel-in-progress: false }
 jobs:
   find:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     permissions:
       contents: write
+    env:
+      WEEKLY: ${{ github.event.schedule == '17 21 * * 0' || github.event_name != 'schedule' }}
+      LINKS: ${{ github.event.schedule != '41 0 * * *' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Watch notices
+        run: python3 fp_notices.py || echo "notice watch failed"
       - name: Read NIRF rankings
-        if: github.event.schedule != '17 21 * * 3'
+        if: env.WEEKLY == 'true'
         run: python3 fp_nirf.py || echo "NIRF read failed; keeping last snapshot"
       - name: Read NIRF data files (placements)
-        if: github.event.schedule != '17 21 * * 3'
+        if: env.WEEKLY == 'true'
         run: |
-          sudo apt-get install -y -qq poppler-utils >/dev/null
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq poppler-utils >/dev/null
           python3 fp_nirfdata.py || echo "NIRF data read failed"
       - name: Check links
+        if: env.LINKS == 'true'
         run: python3 fp_health.py || echo "link check failed"
       - name: Rebuild serving files and guides
         run: |
@@ -39,5 +49,5 @@ jobs:
           git config user.email "bot@cbsemock.org.in"
           git add futurepath
           git diff --cached --quiet && exit 0
-          git commit -q -m "FuturePath finder: NIRF ranks, queue and link health"
+          git commit -q -m "FuturePath finder: notices, NIRF, placements and link health"
           for i in 1 2 3 4; do git pull --no-rebase -q && git push -q && break; sleep 5; done

@@ -13,6 +13,12 @@ for f in fp_wh.INST.glob("*.json"):
     if f.stem != (fp_wh.jload(f) or {}).get("id"): err.append(f"{f.name}: file name must equal the record id")
 today = datetime.date.today()
 CID = {c["id"] for c in courses}; EID = {e["id"] for e in exams}
+routes = L("routes"); RID = {r["id"] for r in routes}
+ACC = {"NAAC", "NBA", "AICTE", "UGC", "NMC", "DCI", "BCI", "COA", "PCI", "INC", "ICAR", "NCTE", "VCI", "NCISM", "NCH", "AIU", "NIRF"}
+for r_ in routes:
+    if r_["status"] not in ("unknown", "not-open", "open", "closed", "results"): err.append(f"route {r_['id']}: bad status")
+    for d_ in r_.get("dates", []):
+        if not (d_.get("what") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d_.get("date", "")) and str(d_.get("source", "")).startswith("https://")): err.append(f"route {r_['id']}: each date needs what, YYYY-MM-DD date and https source")
 zone_of = {s: z for z, ss in tax["zones"].items() for s in ss}
 OFFICIAL = re.compile(r"(\.ac\.in|\.edu\.in|\.gov\.in|\.nic\.in|\.res\.in|\.edu|\.org\.in|\.ac\.uk)$")
 
@@ -34,6 +40,9 @@ for c in courses:
         if e not in EID: err.append(f"course {c['id']}: unknown exam {e}")
 for e in exams:
     if not e["official_url"].startswith("https://"): err.append(f"exam {e['id']}: official_url must be https")
+    if e.get("status", "unknown") not in ("unknown", "not-open", "open", "closed", "results"): err.append(f"exam {e['id']}: bad status")
+    for d_ in e.get("dates", []):
+        if not (d_.get("what") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d_.get("date", "")) and str(d_.get("source", "")).startswith("https://")): err.append(f"exam {e['id']}: each date needs what, YYYY-MM-DD date and https source")
     if e.get("verified") and not e.get("checked"): err.append(f"exam {e['id']}: verified without checked date")
     if e.get("checked"): date_ok(e["checked"], f"exam {e['id']}")
 
@@ -65,6 +74,33 @@ for c in colleges:
         if p.get("url") and not same_site(p["url"], c["official_url"]): err.append(f"{w}: programme url {p['url']} is not on the official site")
         for e in p.get("exams", []):
             if e not in EID: err.append(f"{w}: unknown exam {e}")
+    # richer profile fields (all optional; when present they must carry an official https source)
+    for p_ in c["programmes"]:
+        if "years" in p_ and not (isinstance(p_["years"], (int, float)) and 1 <= p_["years"] <= 6.5): err.append(f"{w}: programme years must be 1 to 6.5")
+        if len(p_.get("eligibility", "")) > 500: err.append(f"{w}: programme eligibility longer than 500 characters")
+        if p_.get("apply_url") and not p_["apply_url"].startswith("https://"): err.append(f"{w}: apply_url must be https")
+        for r_ in p_.get("routes", []):
+            if r_ not in RID: err.append(f"{w}: unknown admission route {r_}")
+    h_ = c.get("hostel")
+    if h_ is not None:
+        if h_.get("available") not in (True, False, None): err.append(f"{w}: hostel.available must be true, false or null")
+        if not str(h_.get("source", "")).startswith("https://"): err.append(f"{w}: hostel needs an https source")
+    for a_ in c.get("accreditation", []):
+        if a_.get("body") not in ACC: err.append(f"{w}: accreditation body {a_.get('body')!r} not in {sorted(ACC)}")
+        if not str(a_.get("source", "")).startswith("https://"): err.append(f"{w}: accreditation needs an https source")
+    for s_ in c.get("scholarships", []):
+        if not s_.get("name") or not str(s_.get("source", "")).startswith("https://"): err.append(f"{w}: scholarship needs name and https source")
+    ao = c.get("admission_own")
+    if ao:
+        if ao.get("status") not in ("not-open", "open", "closed"): err.append(f"{w}: admission_own.status must be not-open, open or closed")
+        for k_ in ("opens", "deadline", "checked"):
+            if ao.get(k_): date_ok(ao[k_], f"{w} admission_own.{k_}") if k_ == "checked" else (None if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ao[k_]) else err.append(f"{w}: admission_own.{k_} must be YYYY-MM-DD"))
+        if not str(ao.get("source", "")).startswith("https://"): err.append(f"{w}: admission_own needs an https source")
+    for pl in c.get("placement", []):
+        if not re.fullmatch(r"\d{4}-\d{2}", str(pl.get("year", ""))): err.append(f"{w}: placement year must look like 2023-24")
+        for k_ in ("graduates", "placed", "median_inr"):
+            if k_ in pl and not isinstance(pl[k_], int): err.append(f"{w}: placement {k_} must be a whole number")
+        if not str(pl.get("source", "")).startswith("https://"): err.append(f"{w}: placement needs an https source")
     for n in c.get("nirf", []):
         if host(n.get("source", "")) not in ("nirfindia.org",): err.append(f"{w}: NIRF rank needs a nirfindia.org source")
         if not isinstance(n.get("rank"), int): err.append(f"{w}: NIRF rank must be a number")
