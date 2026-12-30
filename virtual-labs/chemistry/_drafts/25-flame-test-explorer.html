@@ -779,17 +779,17 @@ function opts(o,sel,ph){return '<option value="">'+ph+'</option>'+Object.keys(o)
 var IONS={};KEYS.forEach(function(k){IONS[k]=SALT[k].ion});
 function renderTables(){
  var c=corr();
- tbA.innerHTML=S.A.length?'':'<tr><td colspan="4" class="note" style="padding:14px">No readings yet. In Step 2, hold NaCl in the flame and press “Record a sodium-line reading”.</td></tr>';
+ tbA.innerHTML=S.A.length?'':'<tr><td colspan="4" class="note" style="padding:14px">No readings yet. In the Extension (spectroscope) tab, hold NaCl in the flame and press “Record a sodium-line reading”.</td></tr>';
  S.A.forEach(function(r,i){var tr=document.createElement('tr');var v=num(r.v);
   tr.innerHTML='<td>'+(i+1)+'</td><td><input inputmode="decimal" value="'+r.v+'" aria-label="Scale reading of the sodium line, reading '+(i+1)+'"></td><td class="n">'+(v===null?'–':(NA_LINE-v).toFixed(1))+'</td><td><button class="del" type="button" aria-label="Delete reading">✕</button></td>';
   var inp=tr.querySelector('input');inp.oninput=function(){r.v=inp.value.trim();inp.classList.remove('bad','good');save();tr.querySelector('td.n').textContent=num(r.v)===null?'–':(NA_LINE-num(r.v)).toFixed(1);renderSums()};
   tr.querySelector('.del').onclick=function(){S.A.splice(i,1);save();renderTables()};tbA.appendChild(tr)});
- tbB.innerHTML=S.B.length?'':'<tr><td colspan="6" class="note" style="padding:14px">No tests yet. In Step 3, hold a salt in the flame and press “Record this flame test”.</td></tr>';
+ tbB.innerHTML=S.B.length?'':'<tr><td colspan="6" class="note" style="padding:14px">No tests yet. In Step 2 (Flame tests), hold a salt in the flame and press “Record this flame test”.</td></tr>';
  S.B.forEach(function(r,i){var tr=document.createElement('tr');
   tr.innerHTML='<td>'+(i+1)+'</td><td>'+(r.t.lab==='X'?'<b>Sample X</b>':SALT[r.t.lab].f)+(r.t.glass?'<span class="tag">viewed through glass</span>':'')+'</td><td><select data-k="c" aria-label="Flame colour, test '+(i+1)+'">'+opts(COL,r.c,'choose…')+'</select></td><td><select data-k="g" aria-label="Colour through cobalt glass, test '+(i+1)+'">'+opts(GL,r.g,'choose…')+'</select></td><td><select data-k="ion" aria-label="Ion present, test '+(i+1)+'">'+opts(IONS,r.ion,'choose…')+'</select></td><td><button class="del" type="button" aria-label="Delete test">✕</button></td>';
   tr.querySelectorAll('select').forEach(function(s){s.onchange=function(){r[s.dataset.k]=s.value;s.classList.remove('bad','good');save();renderSums()}});
   tr.querySelector('.del').onclick=function(){S.B.splice(i,1);save();renderTables()};tbB.appendChild(tr)});
- tbC.innerHTML=S.C.length?'':'<tr><td colspan="4" class="note" style="padding:14px">No readings yet. Hold sample X in the flame, put the crosshair on a sharp line and press “Record a line of sample X”.</td></tr>';
+ tbC.innerHTML=S.C.length?'':'<tr><td colspan="4" class="note" style="padding:14px">No readings yet. In the Extension (spectroscope) tab, hold sample X in the flame, put the crosshair on a sharp line and press “Record a line of sample X”.</td></tr>';
  S.C.forEach(function(r,i){var tr=document.createElement('tr');var v=num(r.v);
   tr.innerHTML='<td>'+(i+1)+'</td><td><input inputmode="decimal" value="'+r.v+'" aria-label="Scale reading of the line of X, reading '+(i+1)+'"></td><td class="n">'+(v===null||!c?'–':(v+c.c).toFixed(1))+'</td><td><button class="del" type="button" aria-label="Delete reading">✕</button></td>';
   var inp=tr.querySelector('input');inp.oninput=function(){r.v=inp.value.trim();inp.classList.remove('bad','good');save();var cc=corr();tr.querySelector('td.n').textContent=num(r.v)===null||!cc?'–':(num(r.v)+cc.c).toFixed(1);renderSums()};
@@ -847,14 +847,13 @@ function drawGraph(){var c=document.getElementById('g1'),r=c.getBoundingClientRe
  var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ccc',sm=w<500;
  var rows=['Na'],kn={};goodB().forEach(function(rw){if(rw.t.lab!=='X'&&!kn[rw.t.lab]){kn[rw.t.lab]=1}});KEYS.forEach(function(k){if(k!=='Na'&&kn[k])rows.push(k)});
  var hasX=goodB().some(function(rw){return rw.t.lab==='X'})||goodC().length>0;if(hasX)rows.push('X');
- var L=sm?56:70,R=12,T=40,B=40,W=w-L-R,H=h-T-B,rh=H/rows.length,X0=400,X1=780;function px(l){return L+(l-X0)/(X1-X0)*W}
+ var xr=xResult(),L=sm?56:70,R=12,T0=40,T=T0+(xr?30:0),B=40,W=w-L-R,H=h-T-B,rh=H/rows.length,X0=400,X1=780;function px(l){return L+(l-X0)/(X1-X0)*W}
  x.font='12px Inter, sans-serif';x.textAlign='center';x.fillStyle=mut;x.strokeStyle=bd;
  for(var l=400;l<=780;l+=50){var p=px(l);x.beginPath();x.moveTo(p,T);x.lineTo(p,T+H);x.stroke();if(!sm||l%100===0)x.fillText(String(l),p,T+H+16)}
  x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.fillText('Corrected wavelength λ (nm)',L+W/2,h-6);
- x.fillStyle=mut;x.font='12px Inter, sans-serif';[3.0,2.5,2.0,1.75].forEach(function(E){var l=HC/E;if(l<X0||l>X1)return;var p=px(l);x.fillText(E.toFixed(2),p,T-8);x.beginPath();x.moveTo(p,T-4);x.lineTo(p,T);x.stroke()});
- x.textAlign='left';x.fillText(sm?'E (eV)':'Photon energy E (eV)',L,T-24);
+ x.fillStyle=mut;x.font='12px Inter, sans-serif';[3.0,2.5,2.0,1.75].forEach(function(E){var l=HC/E;if(l<X0||l>X1)return;var p=px(l);x.fillText(E.toFixed(2),p,T0-8);x.beginPath();x.moveTo(p,T0-4);x.lineTo(p,T0);x.stroke()});
+ x.textAlign='left';x.fillText(sm?'E (eV)':'Photon energy E (eV)',L,T0-24);
  rows.forEach(function(k,i){x.fillStyle='#05070c';x.fillRect(L,T+i*rh+4,W,rh-8)});
- var xr=xResult();
  // the band and mean line go BEHIND the spectra, so every salt's own lines (and X's) stay visible on top
  if(xr){var a=px(xr.m-xr.d),b=px(xr.m+xr.d);x.fillStyle='rgba(201,162,39,.38)';x.fillRect(a,T,b-a,H);x.strokeStyle=css('--gold')||'#c9a227';x.lineWidth=1;x.beginPath();x.moveTo(a,T);x.lineTo(a,T+H);x.moveTo(b,T);x.lineTo(b,T+H);x.stroke();
   x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.moveTo(px(xr.m),T);x.lineTo(px(xr.m),T+H);x.stroke();x.setLineDash([])}
@@ -862,7 +861,7 @@ function drawGraph(){var c=document.getElementById('g1'),r=c.getBoundingClientRe
   for(var q=0;q<W;q++){var lam=X0+(X1-X0)*(q+.5)/W,R2=0,G2=0,B2=0;SALT[kk].feat.forEach(function(f){var wd=f[3]?.9:f[2],d=(lam-f[0])/wd;if(d>4||d<-4)return;var a=f[4]*Math.exp(-.5*d*d),co=wl2rgb(f[0]);R2+=co[0]*a;G2+=co[1]*a;B2+=co[2]*a});
    if(R2+G2+B2<.01)continue;x.fillStyle='rgb('+Math.min(255,R2*255|0)+','+Math.min(255,G2*255|0)+','+Math.min(255,B2*255|0)+')';x.fillRect(L+q,y0,1.2,y1-y0)}
   x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='right';x.fillText(k==='X'?'X':SALT[k].f,L-6,(y0+y1)/2+4)});
- if(xr){x.font='700 12px Inter, sans-serif';var lab='X: λ = '+xr.m.toFixed(1)+' ± '+xr.d.toFixed(1)+' nm',tw=x.measureText(lab).width+12,right=px(xr.m)>L+W*.6,bx=right?px(xr.m)-8-tw:px(xr.m)+8;x.fillStyle='#fff4d6';x.fillRect(bx,T+4,tw,20);x.strokeStyle='#c9a227';x.lineWidth=1;x.strokeRect(bx,T+4,tw,20);x.fillStyle='#3b2c00';x.textAlign='left';x.fillText(lab,bx+6,T+18)}
+ if(xr){x.font='700 12px Inter, sans-serif';var lab='X: λ = '+xr.m.toFixed(1)+' ± '+xr.d.toFixed(1)+' nm',tw=x.measureText(lab).width+12,bx=Math.max(L,Math.min(L+W-tw,px(xr.m)-tw/2)),by=T0+3;x.fillStyle='#fff4d6';x.fillRect(bx,by,tw,22);x.strokeStyle='#c9a227';x.lineWidth=1;x.strokeRect(bx,by,tw,22);x.beginPath();x.moveTo(px(xr.m),by+22);x.lineTo(px(xr.m),T);x.stroke();x.fillStyle='#3b2c00';x.textAlign='left';x.fillText(lab,bx+6,by+15)}
  FIT=xr}
 var FIT=null;window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraph,150)});
 
@@ -902,7 +901,7 @@ var EX=[
  {k:'e2',q:'In a school lab, the mistake that most often gives a wrong flame colour is…',o:{a:'traces of sodium compounds on the wire, the salt or from fingers',b:'the flame being too hot',c:'using chlorides instead of other salts',d:'holding the wire too far from the burner'},ans:'a',
   why:'Sodium is everywhere (sweat, dust, glass, impurities), and its yellow light is so intense that even a trace hides fainter colours such as the lilac of potassium. That is why the wire is cleaned until it gives no colour.'},
  {k:'e3',q:'Why is the salt made into a paste with concentrated HCl before it goes into the flame?',o:{a:'HCl gives the colour to the flame',b:'it forms metal chlorides, which are volatile and vaporise easily in the flame',c:'it makes the flame hotter',d:'it dissolves the wire'},ans:'b',
-  why:'Chlorides vaporise more easily than most other salts (or the oxides that form on heating), so more metal atoms reach the flame and the colour is brighter. You saw this on the bench: a dry wire picks up very little salt.'},
+  why:'Chlorides vaporise more easily than most other salts (or the oxides that form on heating), so more metal atoms reach the flame and the colour is brighter. HCl also helps the salt form a paste that sticks to the loop, but that is a separate point: the brighter colour comes from the chloride being volatile.'},
  {k:'e4',inv:true,q:'Investigate: you held KCl with a trace of NaCl in the flame and looked through the cobalt-blue glass. What did the glass show?',o:{a:'nothing at all',b:'the pinkish-violet colour of potassium, because the glass absorbs the yellow of sodium',c:'a brighter yellow',d:'a green colour'},ans:'b',
   why:'Cobalt-blue glass absorbs yellow light (589 nm) almost completely but lets violet and deep red through. Sodium’s yellow is removed and potassium’s colour, from its violet and deep-red lines, can be seen.'},
  {k:'e5',num:true,enr:true,q:'Use your own corrected wavelength of the line of sample X from the extension. What is the energy of one photon of this light, in electronvolts? (E = hc/λ ≈ 1240/λ, with λ in nm.)'}];
@@ -910,8 +909,8 @@ function sci(v){var e=Math.floor(Math.log10(v)),m=v/Math.pow(10,e),sup={'-':'⁻
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var xr=xResult();if(!xr)return null;var v=num(a);return v!==null&&Math.abs(v-HC/xr.m)<=.01*HC/xr.m}return a===(x.own?S.unk:x.ans)}
 function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var h='',n=0;
  if(!enough()){body.innerHTML='<p class="locked">🔒 This opens when Table B is complete and correct (press “Check my tables”): correct tests of sample X and of at least three known salts.</p>';document.getElementById('exPill').textContent='0 / 4';return}
- var gb=goodB(),cols={};gb.forEach(function(r){cols[COL[r.c]]=1});var nc=Object.keys(cols).length,ns=0,seen={};gb.forEach(function(r){if(!seen[r.t.lab]){seen[r.t.lab]=1;ns++}});
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the colour comes from <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. You tested '+ns+' different chlorides and saw '+nc+' different flame colours ('+Object.keys(cols).join(', ')+'). The chloride is the same in all of them, so '+(S.l2.p1==='b'?'✓ your data support your prediction: the colour comes from the metal.':'✗ your data show the colour must come from the metal, which is the part that changes.')+'</div>';
+ var gb=goodB(),cols={};gb.forEach(function(r){cols[COL[r.c]]=1});var nc=Object.keys(cols).length,ns=0,seen={};gb.forEach(function(r){var k=real(r.t.lab);if(!seen[k]){seen[k]=1;ns++}});
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the colour comes from <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your '+gb.length+' correct test'+(gb.length===1?'':'s')+' covered '+ns+' different chloride'+(ns===1?'':'s')+' (sample X counted as the salt it turned out to be) and showed '+nc+' different flame colour'+(nc===1?'':'s')+' ('+Object.keys(cols).join(', ')+'). The chloride is the same in all of them, so '+(S.l2.p1==='b'?'✓ your data support your prediction: the colour comes from the metal.':'✗ your data show the colour must come from the metal, which is the part that changes.')+'</div>';
  h+='<div class="pv"><b>Prediction 2</b>You said you would see <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. '+(S.l2.tried?'In Investigate you saw '+S.l2.triedSaw+'. '+(S.l2.p2==='b'?'✓ Your prediction was right: sodium’s yellow hides the lilac.':'✗ The yellow of even a trace of sodium hides the lilac completely.'):'Switch on “Investigate” in the bench controls and test the KCl watch glass to find out.')+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r&&!x.enr)n++;
   var O=x.own?confOpts():x.o,ans=x.own?S.unk:x.ans;
