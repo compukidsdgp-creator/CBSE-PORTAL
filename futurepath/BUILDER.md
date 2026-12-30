@@ -26,12 +26,14 @@ Two scheduled runs keep the data growing and correct. Nobody needs to approve re
  "programmes": [{"course": "btech-cse", "name": "B.Tech Computer Science and Engineering", "url": "https://www.iitb.ac.in/...", "exams": ["jee-adv"]}],
  "nirf": [{"category": "Engineering", "rank": 3, "source": "https://www.nirfindia.org/..."}],
  "fees": [{"course": "btech-cse", "annual_inr": 230000, "what": "tuition and other institute fees, first year", "source": "https://www.iitb.ac.in/...pdf", "checked_by": ["builder"], "confirmed": false}],
+ "geo": {"lat": 19.133, "lon": 72.913, "precision": "campus"},
  "checked": "2026-12-30", "checked_by": ["builder"], "verified": true
 }
 ```
 
 - `zone` must match the state's zone in `taxonomy.json`; `type` is government, private or deemed.
 - `state` uses the exact names in `taxonomy.json` zones.
+- `geo` is required: the campus latitude and longitude (from the institute's contact page, its Wikipedia article or OpenStreetMap), rounded to 3 decimals, with `precision: "campus"`. If only the city is known, use the city's coordinates from `data/cities.json` and `precision: "city"`. It powers the "Near you" distances.
 - `official_url` is the institute's own https home page, opened with WebFetch during the run.
 - A programme's `url` must be on the official site (same domain) and must have been opened during the run. It must show that the programme exists.
 - `nirf` comes only from nirfindia.org pages opened during the run; use the latest published list; store only `category`, `rank` and `source`.
@@ -45,8 +47,9 @@ Two scheduled runs keep the data growing and correct. Nobody needs to approve re
 2. Pick the two course families with the fewest live colleges, in this priority order:
    btech-cse, mbbs, btech-core, ballb, bcom, ba-eco, bba, ipm, barch, bdes, bpharm, bsc-nursing, bs-ms, bsc-sci, btech-ai, bds, bdes-fashion, bjmc, ba-psych, ba-hum, bsc-agri, bhm, bca, bsc-cs, bsc-stats, bvsc, ayush, allied-health, bsc-biotech, btech-biotech, animation, bfa, itep, bsw, bsc-env, marine, bped.
 3. For each, add 8 to 12 institutions (or new programmes on existing ones): the top of the latest relevant NIRF list, plus well-regarded government and private options spread across zones (aim for every zone, including east and north-east). Open the official site and the programme page for each.
-4. `python3 fp_check.py` must pass with 0 errors. Then `python3 fp_pages.py`.
-5. Commit `futurepath/` with a message like `FuturePath: +11 colleges for B.Tech CSE and MBBS` and push.
+4. State coverage: also add 4 to 8 of the best colleges in the one state (or union territory) with the fewest live colleges, from `meta.json` `by_state`. Pick well-regarded government and private colleges there for courses students ask about most (engineering, medicine, commerce, science, arts, law), using the state's NIRF entries first. Each run covers a different state until every state has colleges, then keeps deepening the thinnest ones.
+5. `python3 fp_check.py` must pass with 0 errors. Then `python3 fp_pages.py`.
+6. Commit `futurepath/` with a message like `FuturePath: +11 colleges for B.Tech CSE and MBBS` and push.
 
 ## Checker run (independent second check)
 

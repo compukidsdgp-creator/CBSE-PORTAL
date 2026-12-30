@@ -50,6 +50,10 @@ for c in colleges:
         warn.append(f"{w}: {host(c['official_url'])} is not an .ac.in/.edu.in/.gov.in domain; add official_domain_note saying how it was confirmed")
     d = date_ok(c.get("checked", ""), w)
     if d and c.get("verified") and (today - d).days > engine["stale_days"]: warn.append(f"{w}: stale, last checked {d} (hidden on the site until re-checked)")
+    g = c.get("geo") or {}
+    if not (isinstance(g.get("lat"), (int, float)) and 6 <= g["lat"] <= 37.6 and isinstance(g.get("lon"), (int, float)) and 68 <= g["lon"] <= 97.6):
+        err.append(f"{w}: geo needs lat/lon inside India")
+    elif g.get("precision") not in ("campus", "city"): err.append(f"{w}: geo precision must be campus or city")
     if not c["programmes"]: err.append(f"{w}: no programmes")
     for p in c["programmes"]:
         if p.get("course") not in CID: err.append(f"{w}: unknown course {p.get('course')}")
@@ -69,6 +73,7 @@ live = [c for c in colleges if c.get("verified")]
 meta = {"careers": len(careers), "courses": len(courses), "exams": len(exams), "exams_verified": sum(1 for e in exams if e.get("verified")),
         "colleges": len(live), "colleges_pending": len(colleges) - len(live),
         "by_course": {cid: sum(1 for c in live if any(p["course"] == cid for p in c["programmes"])) for cid in sorted(CID)},
+        "by_state": {s: sum(1 for c in live if c["state"] == s) for s in sorted(zone_of)},
         "updated": today.isoformat()}
 (D / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 for x in warn: print("warn:", x)
