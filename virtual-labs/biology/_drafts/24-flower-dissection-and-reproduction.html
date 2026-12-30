@@ -58,6 +58,7 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .benchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:700px){#bench{min-width:820px;touch-action:pan-x}.hint{display:none}.benchbox::after{content:'⟷ swipe the bench · drag a stand to move it';position:absolute;right:8px;bottom:6px;font-size:.7rem;color:#e8cc6a;background:rgba(5,8,14,.7);padding:3px 8px;border-radius:99px;pointer-events:none}}
 .hint{position:absolute;left:12px;top:10px;font-size:.74rem;color:#8ea2bd;background:rgba(5,8,14,.6);padding:4px 9px;border-radius:99px;pointer-events:none}
+.hint.hintR{display:none}
 .row2{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:12px}
 @media(max-width:820px){.row2{grid-template-columns:1fr}}
 .panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
@@ -979,7 +980,7 @@ function drawMic(){var s=DEFS,obj=S.obj,sl=curSlide();
   '<rect x="'+(obj===10?100:122)+'" y="168" width="12" height="'+(obj===10?34:54)+'" rx="3" fill="#cfd6de" stroke="#59626e"/><rect x="'+(obj===10?120:98)+'" y="166" width="11" height="'+(obj===10?52:30)+'" rx="3" fill="#59626e" opacity=".6" transform="rotate('+(obj===10?18:-18)+' 116 166)"/>'+
   '<g transform="translate(176 270) rotate('+(S.z*6%360)+')"><circle r="24" fill="#2d333c" stroke="#8a939f" stroke-width="2"/><path d="M0 -24 L0 -14" stroke="#e8cc6a" stroke-width="3"/></g>'+
   '<g transform="translate(176 316) rotate('+(S.z*36%360)+')"><circle r="13" fill="#3a414b" stroke="#8a939f" stroke-width="2"/><path d="M0 -13 L0 -6" stroke="#e8cc6a" stroke-width="2"/></g>'+
-  T(206,262,'coarse',{s:16})+T(196,334,'fine',{s:16})+T(0,222,'stage',{s:16})+T(124,34,'eyepiece',{s:16})+T(142,206,obj+'×',{s:17,c:'#e8cc6a',w:800})+
+  T(206,262,'coarse',{s:16})+T(196,334,'fine',{s:16})+T(0,222,'stage',{s:16})+T(128,52,'eyepiece',{s:16})+T(142,206,obj+'×',{s:17,c:'#e8cc6a',w:800})+
   '</g>';
  s+='<rect x="390" y="30" width="584" height="340" rx="14" fill="#151a22" stroke="#2c3340"/>';
  s+=T(682,62,'MOUNT THE POLLEN · tap 1 → 2 → 3',{a:'middle',s:17});
@@ -990,11 +991,11 @@ function drawMic(){var s=DEFS,obj=S.obj,sl=curSlide();
  // moist chamber
  s+='<g transform="translate(860 146)"><ellipse rx="86" ry="44" fill="#1c2a24" stroke="#8fb7a2" stroke-width="2"/><ellipse rx="74" ry="34" fill="#2f4a3c"/>'+(sl.prep>=3?'<rect x="-46" y="-10" width="92" height="20" rx="3" fill="#cfe7f7" opacity=".8"/>':'')+'</g>';
  s+=T(860,214,'moist chamber',{a:'middle',s:16});
- s+=hot('prep1',404,236,180,70,'1 · drop: '+(W.conc===0?'water':W.conc+'% sucrose'),sl.prep>=1)+hot('prep2',594,236,180,70,'2 · dust pollen',sl.prep>=2)+hot('prep3',784,236,180,70,'3 · coverslip',sl.prep>=3);
+ s+=hot('prep1',394,236,188,70,'1 · drop: '+(W.conc===0?'water':W.conc+'% sucrose'),sl.prep>=1,15)+hot('prep2',588,236,188,70,'2 · dust pollen',sl.prep>=2,15)+hot('prep3',782,236,188,70,'3 · coverslip',sl.prep>=3,15);
  s+=T(682,346,sl.prep>=3?'✓ Mounted in '+concName(W.conc)+' · '+sl.t+' min since mounting':'slide for '+concName(W.conc),{a:'middle',s:17,w:600,c:sl.prep>=3?'#7fe0b8':'#c9d6e6'});
  bench.innerHTML=s;
  [1,2,3].forEach(function(n){bindHot('prep'+n,function(){prep(n)})})}
-function hot(id,x,y,w,h,label,done){return '<g class="hot" id="'+id+'" role="button" tabindex="0" aria-label="'+label+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="'+(done?'#173a2f':'#1d2a3f')+'" stroke="'+(done?'#4cc2a4':'#e8cc6a')+'" stroke-width="2"/>'+T(x+w/2,y+h/2+6,(done?'✓ ':'')+label,{a:'middle',s:16,c:'#fff'})+'</g>'}
+function hot(id,x,y,w,h,label,done,fs){return '<g class="hot" id="'+id+'" role="button" tabindex="0" aria-label="'+label+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="'+(done?'#173a2f':'#1d2a3f')+'" stroke="'+(done?'#4cc2a4':'#e8cc6a')+'" stroke-width="2"/>'+T(x+w/2,y+h/2+6,(done?'✓ ':'')+label,{a:'middle',s:fs||16,c:'#fff'})+'</g>'}
 function bindHot(id,fn){var g=$(id);if(!g)return;g.onclick=fn;g.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}}
 function prep(n){var sl=curSlide();if(sl.prep>=n)return;
  if(n>=2&&!stamensOut()){say('Dissect the flower first (Step 1): the pollen comes from the anthers of your flower.','bad');return}
@@ -1070,7 +1071,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(
  var lens=m==='dis'||m==='ov'||m==='an';
  $('disCtl').hidden=m!=='dis';$('cutCtl').hidden=!(m==='ov'||m==='an');$('srcBox').hidden=m!=='an';$('fdCtl').hidden=m!=='fd';$('micCtl').hidden=m!=='ger';
  $('lensPanel').hidden=!lens;$('fieldPanel').hidden=m!=='ger';$('row2').classList.toggle('solo',m==='fd');
- $('hint').textContent=m==='dis'?'Tap the flower to remove its outermost whorl':m==='ov'||m==='an'?'Drag the blade, or use the ▲ ▼ buttons':m==='fd'?'Drawn from your tables':'Tap 1 → 2 → 3 to mount the pollen';
+ $('hint').textContent=m==='dis'?'Tap the flower to remove its outermost whorl':m==='ov'||m==='an'?'Drag the blade, or use the ▲ ▼ buttons':m==='fd'?'Drawn from your tables':'Tap 1 → 2 → 3 to mount the pollen';$('hint').classList.toggle('hintR',m==='ger');
  if(m==='ger'){S.obj=10;S.z=0}
  if(m!=='dis'){var bs=$('benchScroll');bs.scrollLeft=0}
  $('task').innerHTML=TASK[m];say('');render()}
@@ -1193,29 +1194,41 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||700),h=Math.max(240,w*.62);
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 var GR=null;
-function axes(g,ylab,xlab){var x=g.x,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',L=54,B=46,R=14,T=16,Wd=g.w-L-R,H=g.h-T-B;
+function axes(g,ylab,xlab,top){var x=g.x,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',L=54,B=46,R=14,T=top||16,Wd=g.w-L-R,H=g.h-T-B;
  x.font='12px Inter, sans-serif';for(var v=0;v<=100;v+=20){var y=T+H-v/100*H;x.strokeStyle=bd;x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(L+Wd,y);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(v,L-6,y+4)}
  x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+Wd,T+H);x.stroke();
  x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText(xlab,L+Wd/2,g.h-8);x.save();x.translate(14,T+H/2);x.rotate(-Math.PI/2);x.fillText(ylab,0,0);x.restore();
  return {L:L,T:T,Wd:Wd,H:H,mut:mut,txt:txt}}
 function drawGraphs(){var g=canvas('g1'),x=g.x,rows=goodF(10),mut=css('--muted')||'#666',gold=css('--gold')||'#c9a227',red='#c0392b';GR=null;x.clearRect(0,0,g.w,g.h);
  if(rows.length<5){x.fillStyle=mut;x.font='14px Inter, sans-serif';x.textAlign='center';x.fillText('Needs 5 correct fields in 10% sucrose ('+rows.length+' so far)',g.w/2,g.h/2)}
- else{var U=uncert(),A=axes(g,'% germination','Field'),n=rows.length,bw=A.Wd/n;function Y(v){return A.T+A.H-v/100*A.H}
+ else{var U=uncert(),A=axes(g,'% germination','Field',44),n=rows.length,bw=A.Wd/n;function Y(v){return A.T+A.H-v/100*A.H}
   x.fillStyle='rgba(192,57,43,.13)';x.fillRect(A.L,Y(Math.min(100,U.m+U.d)),A.Wd,Y(Math.max(0,U.m-U.d))-Y(Math.min(100,U.m+U.d)));
   rows.forEach(function(r,i){var x0=A.L+i*bw+bw*.18,w=bw*.64;x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.fillRect(x0,Y(r.pct),w,Y(0)-Y(r.pct));x.strokeRect(x0,Y(r.pct),w,Y(0)-Y(r.pct));
-   x.fillStyle=mut;x.font='12px Inter, sans-serif';x.textAlign='center';x.fillText('F'+(r.f+1),x0+w/2,A.T+A.H+15);x.fillText(r.pct.toFixed(0),x0+w/2,Y(r.pct)-4)});
+   x.fillStyle=mut;x.font='12px Inter, sans-serif';x.textAlign='center';x.fillText('F'+(r.f+1),x0+w/2,A.T+A.H+15)});
   x.strokeStyle=red;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(A.L,Y(U.m));x.lineTo(A.L+A.Wd,Y(U.m));x.stroke();x.setLineDash([]);
-  x.font='700 12px Inter, sans-serif';x.textAlign='right';var mt='mean = '+U.m.toFixed(1)+' %',mw=x.measureText(mt).width,my=Y(U.m)+18;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(A.L+A.Wd-8-mw,my-13,mw+8,17);x.fillStyle=red;x.fillText(mt,A.L+A.Wd-4,my);GR={m:U.m}}
+  x.font='700 12px Inter, sans-serif';x.textAlign='right';var mt='mean = '+U.m.toFixed(1)+' %  ·  band ± '+U.d.toFixed(1)+' %',mw=x.measureText(mt).width,lx=A.L+A.Wd-mw-4;x.fillStyle=red;x.fillText(mt,A.L+A.Wd,18);x.strokeStyle=red;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(lx-30,14);x.lineTo(lx-4,14);x.stroke();x.setLineDash([]);var mBox={l:0,t:-99,r:0,b:-99},yM=Y(U.m),card=css('--card')||'#fff';
+  rows.forEach(function(r,i){var cx=A.L+i*bw+bw/2,yt=Y(r.pct),bh=Y(0)-yt,lab=r.pct.toFixed(0);x.font='12px Inter, sans-serif';x.textAlign='center';var lw=x.measureText(lab).width+8;
+   function clash(t){var b=t+16;if(yM>t-2&&yM<b+2)return true;return cx+lw/2>mBox.l&&cx-lw/2<mBox.r&&b>mBox.t&&t<mBox.b}
+   var top=yt-18,inside=bh>=22&&!clash(yt+3);if(!clash(top)||!inside){if(clash(top)&&bh<22)top=yM-22;x.fillStyle=card;x.fillRect(cx-lw/2,top,lw,16);x.fillStyle=mut;x.fillText(lab,cx,top+12)}
+   else{x.fillStyle='#3a2d00';x.font='700 12px Inter, sans-serif';x.fillText(lab,cx,yt+15)}});GR={m:U.m}}
  var g2=canvas('g2'),y2=g2.x,pts=[];y2.clearRect(0,0,g2.w,g2.h);
  [0,5,10,20,30].forEach(function(c){var r=goodF(c);if(r.length)pts.push({c:c,m:r.reduce(function(a,b){return a+b.pct},0)/r.length,n:r.length})});
  if(pts.length<2){y2.fillStyle=mut;y2.font='14px Inter, sans-serif';y2.textAlign='center';y2.fillText('Needs correct fields at two or more sucrose levels',g2.w/2,g2.h/2-8);y2.fillText('(Investigate in Step 5)',g2.w/2,g2.h/2+12);return}
- var A2=axes(g2,'% germination','Sucrose concentration (%)');function X2(c){return A2.L+c/30*A2.Wd}function Y2(v){return A2.T+A2.H-v/100*A2.H}
- y2.fillStyle=A2.mut;y2.font='12px Inter, sans-serif';y2.textAlign='center';[0,5,10,15,20,25,30].forEach(function(c){y2.fillText(c,X2(c),A2.T+A2.H+15)});
+ var A2=axes(g2,'% germination','Sucrose concentration (%)',44);function X2(c){return A2.L+(c+1.2)/31.2*A2.Wd}function Y2(v){return A2.T+A2.H-v/100*A2.H}
+ y2.fillStyle=A2.mut;y2.font='12px Inter, sans-serif';y2.textAlign='center';[0,5,10,15,20,25,30].forEach(function(c){y2.fillText(c,X2(c),A2.T+A2.H+18)});
  y2.strokeStyle=css('--navy')||'#1a3a6b';if(matchMedia('(prefers-color-scheme: dark)').matches)y2.strokeStyle='#e8cc6a';y2.lineWidth=2;y2.beginPath();pts.forEach(function(p,i){i?y2.lineTo(X2(p.c),Y2(p.m)):y2.moveTo(X2(p.c),Y2(p.m))});y2.stroke();
  var best=pts.reduce(function(a,b){return b.m>a.m?b:a});
  pts.forEach(function(p){y2.fillStyle=p===best?red:gold;y2.beginPath();y2.arc(X2(p.c),Y2(p.m),6,0,7);y2.fill();y2.strokeStyle='#5c4600';y2.lineWidth=1;y2.stroke();
-  y2.fillStyle=A2.txt;y2.font='600 12px Inter, sans-serif';var edge=X2(p.c)<A2.L+24;y2.textAlign=edge?'left':'center';y2.fillText(p.m.toFixed(0)+'%',X2(p.c)+(edge?10:0),Y2(p.m)-11)});
- y2.fillStyle=red;y2.font='700 12px Inter, sans-serif';y2.textAlign='right';y2.fillText('● highest of your points: '+best.c+'% sucrose',A2.L+A2.Wd-4,A2.T+14)}
+  });
+ var segs=[];for(var i=1;i<pts.length;i++)segs.push([X2(pts[i-1].c),Y2(pts[i-1].m),X2(pts[i].c),Y2(pts[i].m)]);var card2=css('--card')||'#fff';y2.font='600 12px Inter, sans-serif';var placed=[];
+ function segHit(l,t,r,b){var n=0;segs.forEach(function(q){for(var k=0;k<=40;k++){var px=q[0]+(q[2]-q[0])*k/40,py=q[1]+(q[3]-q[1])*k/40;if(px>l-2&&px<r+2&&py>t-2&&py<b+2)n++}});return n}
+ pts.forEach(function(p){var px=X2(p.c),py=Y2(p.m),lab=p.m.toFixed(0)+'%',lw=y2.measureText(lab).width+8,lh=17,bestC=null,bs=1e9;
+  var cand=[];[1,1.3,1.6,2,2.6].forEach(function(f,ri){[[0,-1],[-1,-1],[1,-1],[1,0],[-1,0],[0,1],[-1,1],[1,1],[.5,-1],[-.5,-1],[1,-.5],[1,.5]].forEach(function(d,k){cand.push([d[0]*f,d[1]*f,ri*1.5+k*.05])})});
+  cand.forEach(function(d){var cx=px+d[0]*(lw/2+10),cy=py+d[1]*(lh/2+10),l=cx-lw/2,t=cy-lh/2,r=l+lw,b=t+lh;
+   var sc=segHit(l,t,r,b)*10+d[2];var dO=Math.hypot(cx-px,cy-py);pts.forEach(function(o){var ox=X2(o.c),oy=Y2(o.m);if(ox>l-8&&ox<r+8&&oy>t-8&&oy<b+8)sc+=50;if(o!==p&&Math.hypot(cx-ox,cy-oy)<dO*1.15)sc+=60});
+   placed.forEach(function(q){if(l<q.r&&r>q.l&&t<q.b&&b>q.t)sc+=50});if(l<A2.L+2||r>A2.L+A2.Wd||t<26||b>A2.T+A2.H-2)sc+=100;if(sc<bs){bs=sc;bestC={l:l,t:t,r:r,b:b}}});
+  placed.push(bestC);y2.fillStyle=card2;y2.fillRect(bestC.l,bestC.t,bestC.r-bestC.l,bestC.b-bestC.t);y2.fillStyle=A2.txt;y2.textAlign='center';y2.fillText(lab,(bestC.l+bestC.r)/2,bestC.b-4)});
+ y2.fillStyle=red;y2.font='700 12px Inter, sans-serif';y2.textAlign='right';y2.fillText('● highest of your points: '+best.c+'% sucrose',A2.L+A2.Wd,18)}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
 /* ───────── result ───────── */
