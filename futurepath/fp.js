@@ -455,6 +455,7 @@ const TABS = [["dash", "Dashboard"], ["careers", "Careers"], ["colleges", "Colle
 function results(animate) {
   const ranked = scoreCareers(), th = ranked[0].th, top = ranked.slice(0, 6);
   LAST = {ranked, top, th};
+  if (!VIEW_ONLY) try { localStorage.setItem("cbsm_fp_summary", JSON.stringify({top: top.slice(0, 3).map(r => ({id: r.k.id, name: r.k.name, fit: Math.round(r.total * 100)})), d: new Date().toISOString().slice(0, 10)})); } catch (e) {}
   const name = S.about.name, P = S.mode === "parent";
   if (!TABS.some(t => t[0] === S.tab)) S.tab = "dash";
   $("#app").innerHTML = `<div class="dhead"><div><h2>${name ? `Welcome, ${H(name)}` : P ? "Your child's FuturePath" : "Your FuturePath"}</h2>
