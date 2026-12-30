@@ -2,11 +2,15 @@
 Rules (see futurepath/BUILDER.md): a college is public only when verified, with an official https site and a checked date;
 fees show only with an official source and two independent confirmations; NIRF ranks only from nirfindia.org."""
 import json, sys, datetime, pathlib, re
+err, warn = [], []
 from urllib.parse import urlparse
 D = pathlib.Path(__file__).parent / "futurepath" / "data"
 L = lambda n: json.loads((D / f"{n}.json").read_text(encoding="utf-8"))
-tax, courses, exams, careers, colleges, engine = (L(n) for n in ["taxonomy", "courses", "exams", "careers", "colleges", "engine"])
-err, warn = [], []
+import fp_wh
+tax, courses, exams, careers, engine = (L(n) for n in ["taxonomy", "courses", "exams", "careers", "engine"])
+colleges = fp_wh.institutions()
+for f in fp_wh.INST.glob("*.json"):
+    if f.stem != (fp_wh.jload(f) or {}).get("id"): err.append(f"{f.name}: file name must equal the record id")
 today = datetime.date.today()
 CID = {c["id"] for c in courses}; EID = {e["id"] for e in exams}
 zone_of = {s: z for z, ss in tax["zones"].items() for s in ss}
@@ -69,13 +73,17 @@ for c in colleges:
         if not isinstance(fe.get("annual_inr"), int): err.append(f"{w}: fee annual_inr must be a whole number of rupees")
         if fe.get("confirmed") and len(set(fe.get("checked_by", []))) < 2: err.append(f"{w}: fee marked confirmed needs two different checkers in checked_by")
 
-live = [c for c in colleges if c.get("verified")]
-meta = {"careers": len(careers), "courses": len(courses), "exams": len(exams), "exams_verified": sum(1 for e in exams if e.get("verified")),
-        "colleges": len(live), "colleges_pending": len(colleges) - len(live),
-        "by_course": {cid: sum(1 for c in live if any(p["course"] == cid for p in c["programmes"])) for cid in sorted(CID)},
-        "by_state": {s: sum(1 for c in live if c["state"] == s) for s in sorted(zone_of)},
-        "updated": today.isoformat()}
-(D / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+nk = {}
+for c in colleges:
+    if c.get("nirf_key"):
+        if c["nirf_key"] in nk: err.append(f"college {c['id']}: nirf_key {c['nirf_key']} also used by {nk[c['nirf_key']]}")
+        nk[c["nirf_key"]] = c["id"]
+queue = fp_wh.jload(fp_wh.WH / "queue.json", {})
+for k, q in queue.items():
+    if q.get("status") not in ("queued", "done", "skipped"): err.append(f"queue {k}: status must be queued, done or skipped")
+    if q.get("status") == "done" and q.get("inst") not in {c["id"] for c in colleges}: err.append(f"queue {k}: done but inst {q.get('inst')!r} has no record")
+    if q.get("status") == "skipped" and not q.get("reason"): err.append(f"queue {k}: skipped needs a reason")
+meta, _ = fp_wh.build()
 for x in warn: print("warn:", x)
 for x in err: print("ERROR:", x)
 print(f"FuturePath data: {meta['colleges']} live colleges, {meta['colleges_pending']} pending, {meta['exams_verified']}/{meta['exams']} exams verified; {len(err)} errors, {len(warn)} warnings")

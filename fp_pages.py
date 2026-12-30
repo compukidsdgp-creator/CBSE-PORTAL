@@ -3,7 +3,9 @@ python3 fp_pages.py      — run by the data builder after each data change, and
 import json, pathlib, datetime, html
 R = pathlib.Path(__file__).parent; D = R / "futurepath" / "data"; OUT = R / "futurepath" / "careers"
 L = lambda n: json.loads((D / f"{n}.json").read_text(encoding="utf-8"))
-tax, streams, courses, exams, careers, colleges, engine = (L(n) for n in ["taxonomy", "streams", "courses", "exams", "careers", "colleges", "engine"])
+import fp_wh
+tax, streams, courses, exams, careers, engine = (L(n) for n in ["taxonomy", "streams", "courses", "exams", "careers", "engine"])
+colleges = fp_wh.institutions()
 E = lambda s: html.escape(str(s or ""), quote=True)
 C = {c["id"]: c for c in courses}; X = {e["id"]: e for e in exams}; TH = {t["id"]: t for t in tax["themes"]}
 today = datetime.date.today()

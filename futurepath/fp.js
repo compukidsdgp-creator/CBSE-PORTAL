@@ -17,16 +17,38 @@ const fresh = () => ({v: 1, mode: "student", about: {name: "", cls: "", stream: 
 let S = fresh();
 
 async function load() {
-  const names = ["taxonomy", "streams", "courses", "exams", "careers", "colleges", "engine", "cities"];
+  const names = ["taxonomy", "streams", "courses", "exams", "careers", "engine", "cities", "serve/index"];
   const got = await Promise.all(names.map(n => fetch(`data/${n}.json`, {cache: "no-cache"}).then(r => r.json())));
-  D = Object.fromEntries(names.map((n, i) => [n, got[i]]));
+  D = Object.fromEntries(names.map((n, i) => [n.replace("serve/", ""), got[i]]));
   D.course = Object.fromEntries(D.courses.map(c => [c.id, c]));
   D.exam = Object.fromEntries(D.exams.map(e => [e.id, e]));
   D.stream = Object.fromEntries(D.streams.map(s => [s.id, s]));
   D.theme = Object.fromEntries(D.taxonomy.themes.map(t => [t.id, t]));
   D.zoneOf = {}; for (const [z, st] of Object.entries(D.taxonomy.zones)) st.forEach(s => D.zoneOf[s] = z);
   D.cityList = D.cities.cities.map(([n, s, lat, lon]) => ({n, s: D.cities.states[s], lat, lon, key: n.toLowerCase()}));
-  D.live = D.colleges.filter(c => c.verified && (Date.now() - Date.parse(c.checked)) / 864e5 <= D.engine.stale_days);
+  const X = D.index, F = Object.fromEntries(X.f.map((k, i) => [k, i]));
+  D.live = X.r.map(r => ({id: r[F.id], short: r[F.short], geo: {lat: r[F.lat], lon: r[F.lon]}, state: X.states[r[F.state]], zone: D.zoneOf[X.states[r[F.state]]],
+    type: X.types[r[F.type]], courses: new Set(r[F.courses].map(i => X.courses[i])), nirfRank: r[F.nirf], programmes: [], nirf: [], fees: [], name: r[F.short]}));
+  D.byId = Object.fromEntries(D.live.map(c => [c.id, c])); D.shard = {};
+}
+
+/* course shards: full college rows for one course family, fetched only when a result needs them */
+async function ensureShards(courseIds) {
+  const need = [...new Set(courseIds)].filter(id => !D.shard[id] && D.live.some(c => c.courses.has(id)));
+  await Promise.all(need.map(id => fetch(`data/serve/course/${id}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null).then(s => {
+    D.shard[id] = true; if (!s) return;
+    const F = Object.fromEntries(s.f.map((k, i) => [k, i]));
+    for (const r of s.r) { const c = D.byId[r[F.id]]; if (!c) continue;
+      Object.assign(c, {name: r[F.name], city: r[F.city], official_url: r[F.official_url], checked: r[F.checked]});
+      if (r[F.nirf] && !c.nirf.length) c.nirf = [{category: r[F.nirf][0], rank: r[F.nirf][1]}];
+      r[F.programmes].forEach(([name, url, exams]) => c.programmes.push({course: id, name, url, exams}));
+      if (r[F.fee]) c.fees.push({course: id, annual_inr: r[F.fee][0], what: r[F.fee][1], confirmed: true}); }
+  })));
+}
+async function showResults(animate) {
+  const top = scoreCareers().slice(0, 6);
+  await ensureShards(top.flatMap(r => r.k.courses));
+  results(animate);
 }
 
 /* ---------------- engine ---------------- */
@@ -284,7 +306,7 @@ document.addEventListener("input", e => { if (e.target.dataset.style) { S.style[
 
 function start(resume) {
   document.body.classList.add("in-app");
-  if (resume && S.done) return results(false);
+  if (resume && S.done) return showResults(false);
   go(resume ? S.step : 0);
 }
 
@@ -336,7 +358,7 @@ async function analyse() {
     lis[i].className = "ok";
   }
   pb.style.width = "100%"; await sleep(450); alive = false;
-  results(true);
+  await showResults(true);
 }
 
 /* ---------------- results ---------------- */
@@ -421,8 +443,8 @@ async function colAnalyse() {
   ev("fp_college_search", {city: S.plan.city ? "yes" : "no"});
   const {top} = LAST, rows = collegeSearch(top), best = rows.slice(0, 10);
   const courses = new Set(top.slice(0, 3).flatMap(r => r.k.courses)), stream = hasCls12() ? S.about.stream : "";
-  const A = D.live.filter(c => c.geo), B = A.filter(c => c.programmes.some(p => courses.has(p.course))),
-        C = B.filter(c => c.programmes.some(p => courses.has(p.course) && courseOpen(D.course[p.course], stream))), keep = new Set(rows.map(r => r.c.id));
+  const A = D.live.filter(c => c.geo), B = A.filter(c => [...c.courses].some(x => courses.has(x))),
+        C = B.filter(c => [...c.courses].some(x => courses.has(x) && courseOpen(D.course[x], stream))), keep = new Set(rows.map(r => r.c.id));
   const steps = [[`Plotting ${A.length} verified colleges across India`, A.length], [S.plan.city ? `Scanning outwards from ${S.plan.city.n}` : "Scanning every region", A.length],
     [`Keeping colleges that teach your top 3 matches`, B.length], [stream ? "Checking your stream against each course rule" : "Checking subject rules for each course", C.length],
     ["Applying your regions and travel choice", rows.length], ["Weighing budget, college type and NIRF rank", rows.length], [`Ranking the top ${best.length}`, best.length]];
@@ -612,7 +634,7 @@ function explore() {
 load().then(() => {
   explore(); hero();
   const m = location.hash.match(/^#p=(.+)/);
-  if (m) { try { S = Object.assign(fresh(), dec(m[1])); S.done = true; ev("fp_open_shared"); results(false); document.body.classList.add("in-app");
-      $("#app").insertAdjacentHTML("afterbegin", `<div class="empty" style="margin-bottom:14px">This is a shared FuturePath report. <a href="./">Start your own</a></div>`); } catch (e) {} }
+  if (m) { try { S = Object.assign(fresh(), dec(m[1])); S.done = true; ev("fp_open_shared"); document.body.classList.add("in-app"); showResults(false).then(() =>
+      $("#app").insertAdjacentHTML("afterbegin", `<div class="empty" style="margin-bottom:14px">This is a shared FuturePath report. <a href="./">Start your own</a></div>`)); } catch (e) {} }
 }).catch(() => { $(".hero .cta").insertAdjacentHTML("afterend", `<p class="trust">FuturePath could not load. Refresh the page to try again.</p>`); });
 })();

@@ -1,0 +1,38 @@
+name: FuturePath finder
+
+# Reads the official NIRF ranking tables, refreshes ranks on warehouse records, queues new institutions for the
+# scheduled Claude builder, and checks every official link. Free: runs on GitHub, no Claude usage.
+on:
+  schedule:
+    - cron: '17 21 * * 0'       # NIRF + links: Monday ~02:47 IST
+    - cron: '17 21 * * 3'       # links again: Thursday ~02:47 IST
+  push:
+    paths: ['fp_nirf.py', 'fp_health.py', '.github/workflows/futurepath-finder.yml']
+  workflow_dispatch:
+
+concurrency: { group: futurepath-data, cancel-in-progress: false }
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read NIRF rankings
+        if: github.event.schedule != '17 21 * * 3'
+        run: python3 fp_nirf.py || echo "NIRF read failed; keeping last snapshot"
+      - name: Check links
+        run: python3 fp_health.py || echo "link check failed"
+      - name: Rebuild serving files and guides
+        run: |
+          python3 fp_check.py
+          python3 fp_pages.py
+      - name: Save
+        run: |
+          git config user.name  "cbsemock-bot"
+          git config user.email "bot@cbsemock.org.in"
+          git add futurepath
+          git diff --cached --quiet && exit 0
+          git commit -q -m "FuturePath finder: NIRF ranks, queue and link health"
+          for i in 1 2 3 4; do git pull --no-rebase -q && git push -q && break; sleep 5; done
