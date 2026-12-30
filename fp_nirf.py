@@ -62,7 +62,7 @@ def parse(page_html, states):
         rank = score = city = state = None
         # from the end: rank (int), score (float), state, city
         tail = [c for c in block[1:] if not re.fullmatch(r"(more details|details|pdf|.*\(100\))", c, re.I)]
-        name = re.sub(r"\s*(More Details|Details)\s*$", "", name, flags=re.I).strip()
+        name = clean_name(name)
         for k in range(len(tail) - 1, 2, -1):
             if re.fullmatch(r"\d{1,3}", tail[k]) and re.fullmatch(r"\d{1,3}\.\d+", tail[k - 1]):
                 rank, score, state, city = int(tail[k]), float(tail[k - 1]), tail[k - 2], tail[k - 3]; break
@@ -72,6 +72,10 @@ def parse(page_html, states):
         i = j
     return out
 
+def clean_name(n):
+    n = re.split(r"\s*More\s*Details", n or "", flags=re.I)[0]
+    return " ".join(n.replace("|", " ").split()).strip(" -,")
+
 def canon_state(s, states):
     if not s: return None
     t = " ".join(s.replace("&", "and").split()).lower()
@@ -79,6 +83,20 @@ def canon_state(s, states):
     for x in states:
         if x.lower() == t.lower(): return x
     return None
+
+def fuzzy(e, insts, taken):
+    """Same state, same city, and names that are near-identical once common words are dropped."""
+    import difflib
+    n = fp_wh.norm(e["name"]); best, score = None, 0
+    for c in insts:
+        if c.get("nirf_key") or c["state"] != e["state"]: continue
+        if fp_wh.norm(c.get("city", "")) != fp_wh.norm(e.get("city", "")) and fp_wh.norm(e.get("city", "")) not in fp_wh.norm(c["name"]): continue
+        for cand in {fp_wh.norm(c["name"]), fp_wh.norm(c.get("short", ""))} - {""}:
+            s = difflib.SequenceMatcher(None, n, cand).ratio()
+            a, b = set(n.split()), set(cand.split())
+            if (a <= b or b <= a) and min(len(a), len(b)) >= 3 and min(len(a), len(b)) / max(len(a), len(b)) >= .6: s = max(s, .9)
+            if s > score: best, score = c, s
+    return best if score >= .88 else None
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (CBSEMock FuturePath finder; +https://cbsemock.org.in/futurepath/)"})
@@ -90,8 +108,12 @@ def main():
     html_dir = sys.argv[sys.argv.index("--html-dir") + 1] if "--html-dir" in sys.argv else None
     today = datetime.date.today()
     get = (lambda ed, page: (pathlib.Path(html_dir) / page).read_text(encoding="utf-8")) if html_dir else (lambda ed, page: fetch(BASE.format(ed=ed, page=page)))
+    snap = "--from-snapshots" in sys.argv
     edition = None
-    for ed in ([today.year] if html_dir else range(today.year, today.year - 4, -1)):
+    if snap:
+        eds = sorted(int(d.name) for d in (fp_wh.WH / "nirf").iterdir() if d.name.isdigit())
+        edition = eds[-1] if eds else None
+    for ed in ([] if snap else ([today.year] if html_dir else range(today.year, today.year - 4, -1))):
         try:
             if len(parse(get(ed, CATS["Overall"][0]), states)) >= 20: edition = ed; break
         except Exception as e:
@@ -100,7 +122,12 @@ def main():
     print("NIRF edition", edition)
     ranked = {}
     for cat, (page, _) in CATS.items():
-        try: rows = parse(get(edition, page), states)
+        try:
+            if snap:
+                s = fp_wh.jload(fp_wh.WH / "nirf" / str(edition) / f"{cat.replace(' ', '')}.json")
+                if not s: continue
+                rows = [{**r, "name": clean_name(r["name"])} for r in s["rows"]]
+            else: rows = parse(get(edition, page), states)
         except Exception as e: print(f"  {cat}: skipped ({e})"); continue
         print(f"  {cat}: {len(rows)} rows")
         if not rows: continue
@@ -117,6 +144,7 @@ def main():
     for key, entries in ranked.items():
         e0 = min(entries, key=lambda x: x["rank"])
         rec = by_key.get(key) or next((by_name.get((fp_wh.norm(x["name"]), x["state"])) for x in entries if by_name.get((fp_wh.norm(x["name"]), x["state"]))), None)
+        if not rec: rec = fuzzy(e0, insts, set(by_key))
         nirf = sorted(({"category": x["category"], "rank": x["rank"], "source": x["source"]} for x in entries if x["category"] != "Innovation"), key=lambda n: n["rank"])
         if rec:
             if not rec.get("nirf_key"): rec["nirf_key"] = key; by_key[key] = rec; linked += 1

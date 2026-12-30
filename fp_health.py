@@ -1,4 +1,4 @@
-"""FuturePath link health: opens every official and programme link in the warehouse and records what answered.
+"""FuturePath link health (bad = the site answered 404/410: a dead link; unreachable = refused or errored from GitHub's servers, often just blocking foreign traffic): opens every official and programme link in the warehouse and records what answered.
 Run by .github/workflows/futurepath-finder.yml. The scheduled checker run re-verifies records with broken links first.
 Never hides a record by itself (college sites are often briefly down); it only flags."""
 import json, datetime, urllib.request, urllib.error, ssl, concurrent.futures as cf
@@ -31,13 +31,16 @@ def main():
     for url, ids in jobs.items():
         st, badcert = res[url]
         ok = isinstance(st, int) and st < 400
+        if not ok and not (isinstance(st, int) and st in (404, 410)):   # network refusals (many .gov.in/.nic.in sites block foreign servers), 403/5xx: not proof of a dead link
+            for i in ids: out.setdefault(i, {"checked": today, "bad": [], "bad_cert": [], "unreachable": []}).setdefault("unreachable", []).append({"url": url, "status": st})
+            continue
         for i in ids:
-            o = out.setdefault(i, {"checked": today, "bad": [], "bad_cert": []})
+            o = out.setdefault(i, {"checked": today, "bad": [], "bad_cert": [], "unreachable": []})
             if not ok:
                 prev = next((b for b in old.get(i, {}).get("bad", []) if b["url"] == url), None)
                 o["bad"].append({"url": url, "status": st, "since": prev["since"] if prev else today})
             elif badcert: o["bad_cert"].append(url)
-    out = {k: v for k, v in sorted(out.items()) if v["bad"] or v["bad_cert"]}
+    out = {k: v for k, v in sorted(out.items()) if v["bad"] or v["bad_cert"] or v.get("unreachable")}
     fp_wh.jsave(fp_wh.WH / "health.json", out)
     nb = sum(len(v["bad"]) for v in out.values())
     print(f"link health: {len(jobs)} links checked, {nb} broken across {sum(1 for v in out.values() if v['bad'])} institutions")

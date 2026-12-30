@@ -69,13 +69,22 @@ def build():
     built = datetime.date.today().isoformat()
     changed = jsave(SERVE / "index.json", {"v": 1, "built": built, "states": states, "courses": courses, "types": TYPES,
                      "f": ["id", "short", "lat", "lon", "state", "type", "courses", "nirf"], "r": idx_rows}, compact=True)
-    # shards: per course family
+    # shards: per course family; show the NIRF category that fits the course (Law for law, Medical for MBBS...)
+    import fp_nirf
+    fit = {}
+    for cat, (_, hints) in fp_nirf.CATS.items():
+        for h in hints: fit.setdefault(h, []).append(cat)
+    def nirf_for(c, cid):
+        ns = {n["category"]: n for n in c.get("nirf") or []}
+        for cat in fit.get(cid, []) + ["Overall", "University", "College"]:
+            if cat in ns: return ns[cat]
+        return None
     for cid in courses:
         rows = []
         for c in live:
             ps = [p for p in c["programmes"] if p["course"] == cid]
             if not ps: continue
-            n = best_nirf(c)
+            n = nirf_for(c, cid)
             fee = next((f for f in c.get("fees", []) if f.get("course") == cid and f.get("confirmed")), None)
             rows.append([c["id"], c["name"], c["city"], c["official_url"], c["checked"],
                          [n["category"], n["rank"]] if n else 0,

@@ -36,6 +36,14 @@ HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 </head><body><div class="top"><div class="wrap"><a href="/">← CBSEMock</a><span aria-hidden="true" style="opacity:.4">|</span><a href="../"><b>FuturePath</b></a><span style="flex:1"></span><a href="../#explore">All careers</a></div></div>
 """
 
+import fp_nirf
+FIT = {}
+for _cat, (_, _hints) in fp_nirf.CATS.items():
+    for _h in _hints: FIT.setdefault(_h, []).append(_cat)
+def nirf_fit(c, cid):
+    ns = {n["category"]: n for n in c.get("nirf") or []}
+    return next((ns[x] for x in FIT.get(cid, []) + ["Overall", "University", "College"] if x in ns), None)
+
 def page(k):
     url = f"https://cbsemock.org.in/futurepath/careers/{k['id']}.html"
     main = C[k["courses"][0]]
@@ -46,7 +54,7 @@ def page(k):
     for c in LIVE:
         ps = [p for p in c["programmes"] if p["course"] in k["courses"]]
         if ps: rows.append((c, ps))
-    rows.sort(key=lambda r: ((r[0].get("nirf") or [{}])[0].get("rank", 999), r[0]["name"]))
+    rows.sort(key=lambda r: ((nirf_fit(r[0], r[1][0]["course"]) or {}).get("rank", 999), r[0]["name"]))
     title = f"{k['name']} after Class 12: stream, courses, entrance exams and colleges | CBSEMock FuturePath"
     desc = f"{k['blurb']} Which stream to choose after Class 10, the courses and entrance exams that lead to {k['name'].lower()}, and colleges in India with official links."[:300]
     ld = json.dumps({"@context": "https://schema.org", "@graph": [
@@ -69,7 +77,7 @@ def page(k):
     if rows:
         h += '<table><thead><tr><th>Institute</th><th>Location</th><th>Programme</th><th>Checked</th></tr></thead><tbody>'
         for c, ps in rows:
-            nirf = (c.get("nirf") or [None])[0]
+            nirf = nirf_fit(c, ps[0]["course"])
             h += (f'<tr><td><a href="{E(c["official_url"])}" target="_blank" rel="noopener"><b>{E(c["name"])}</b></a><br><span class="hint">{TYPE.get(c["type"], "")}'
                   + (f' · NIRF {E(nirf["category"])} rank {nirf["rank"]}' if nirf else "") + f'</span></td><td>{E(c["city"])}, {E(c["state"])}</td><td>'
                   + "<br>".join((f'<a href="{E(p["url"])}" target="_blank" rel="noopener">{E(p["name"])}</a>' if p.get("url") else E(p["name"])) for p in ps)
