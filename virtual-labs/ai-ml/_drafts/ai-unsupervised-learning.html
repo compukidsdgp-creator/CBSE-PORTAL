@@ -258,7 +258,7 @@ table.t1{min-width:640px}table.t2{min-width:640px}
 <rect x="44" y="180" width="112" height="112" rx="4" fill="#fbf8ef" stroke="#bfb69c"/>
 <text x="100" y="200" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="#333" text-anchor="middle">APNA BAZAAR</text>
 <path d="M54 212h92" stroke="#c9c2ae" stroke-dasharray="3 3"/>
-<g font-family="'JetBrains Mono',monospace" font-size="10" fill="#444"><text x="56" y="228">Cust #17</text><text x="56" y="244">visits 21</text><text x="56" y="260">bill ₹310</text><text x="56" y="276">no group</text></g>
+<g font-family="'JetBrains Mono',monospace" font-size="10" fill="#444"><text x="56" y="228">Cust #17</text><text x="56" y="244">visits 21</text><text x="56" y="260">bill ₹312.40</text><text x="56" y="276">no group</text></g>
 <path d="M44 292l8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6" fill="none" stroke="#bfb69c"/></g>
 <g class="rcB"><rect x="160" y="226" width="20" height="14" rx="2" fill="#fbf8ef" stroke="#bfb69c"/></g>
 <!-- laptop running k-means -->
@@ -343,12 +343,12 @@ table.t1{min-width:640px}table.t2{min-width:640px}
     <div class="tools"><button class="btn ghost" id="csv" type="button">⬇ customers.csv</button><button class="btn ghost" id="newD" type="button">↺ New customer data</button></div>
    </div>
   </div>
-  <details class="dd"><summary>🐍 The same experiment in Python (pandas + scikit-learn)</summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Download customers.csv, keep it in the same folder and run the code in Python 3 with pandas and scikit-learn. It scales the two features to 0–10 in the same way and starts k-means from the same starting customers as the run now on the bench; <code>inertia_</code> is the WCSS.</p><pre class="code" id="py"></pre></div></details>
+  <details class="dd"><summary>🐍 The same experiment in Python (pandas + scikit-learn)</summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Download customers.csv, keep it in the same folder and run the code in Python 3 with pandas and scikit-learn. It scales the two features to 0–10 in the same way and starts k-means from the same starting customers as the run now on the bench. With <code>tol=0</code> it stops only when no customer changes cluster, as this page does, so it prints the same final WCSS and cluster sizes as the bench (<code>inertia_</code> is the WCSS).</p><pre class="code" id="py"></pre></div></details>
  </section>
 
  <section class="card" style="margin-top:22px">
   <h2>Observation table 1 · WCSS for k = 1 to 6 <span class="pill" id="n1">0 / 6</span></h2>
-  <p class="lead">One row for each k, with the lowest WCSS you could get for that k. Drop = WCSS for (k − 1) − WCSS for k. Bend ratio = drop to this k ÷ drop to the next k: the larger it is, the sharper the bend. Least count of the WCSS reading = 0.1.</p>
+  <p class="lead">One row for each k, with the lowest WCSS of the 8 starts on this page for that k. Drop = WCSS for (k − 1) − WCSS for k. Bend ratio = drop to this k ÷ drop to the next k: the larger it is, the sharper the bend. Least count of the WCSS reading = 0.1.</p>
   <p class="swp">⟷ swipe the table</p>
   <div class="tbl"><table class="obs t1"><thead><tr><th>S. No.</th><th>k</th><th>Start<br>no.</th><th>Final<br>WCSS</th><th>Drop from<br>k − 1</th><th>Bend<br>ratio</th><th>Status</th><th></th></tr></thead><tbody id="tb1"></tbody></table></div>
   <div class="tools" style="margin-top:12px"><button class="btn navy" id="chk1" type="button">✓ Check my table</button><button class="btn ghost" id="print" type="button">🖨 Print practical record</button></div>
@@ -393,7 +393,7 @@ table.t1{min-width:640px}table.t2{min-width:640px}
   <h3>Aim</h3>
   <p>To group unlabelled customer data with the k-means clustering algorithm, to choose the number of groups by the elbow method, to repeat the clustering from different random starts and report the range, and to study the effect of feature scaling.</p>
   <h3>Apparatus / requirements</h3>
-  <p>A computer or phone with a browser; the dataset customers.csv (60 customers of a supermarket, each with two features: visits per month and average bill in ₹, and <b>no labels</b>); a k-means program that runs on this page; the practical file. To repeat it in Python: Python 3 with pandas and scikit-learn.</p>
+  <p>A computer or phone with a browser; the dataset customers.csv (60 customers of a supermarket, each with two features: visits per month and average bill in ₹ (to the paisa), and <b>no labels</b>); a k-means program that runs on this page; the practical file. To repeat it in Python: Python 3 with pandas and scikit-learn.</p>
   <h3>Theory</h3>
   <p><b>Unsupervised learning</b> is a way of training an AI model on <b>unlabelled data</b>: nobody tells the model the right answer for any example. The model looks for patterns, similarities and structure in the data by itself. Its two main kinds are <b>clustering</b>, which puts similar data points into groups (clusters), and <b>association</b>, which finds items that often occur together (“customers who buy bread also buy butter”). In <b>supervised learning</b> every training example has a label; in <b>reinforcement learning</b> the model learns from rewards.</p>
   <p><b>k-means clustering</b> divides the data into k clusters. Each cluster has a centre (centroid), the mean of its points.</p>
@@ -403,19 +403,19 @@ table.t1{min-width:640px}table.t2{min-width:640px}
    <li><b>Move:</b> move every centre to the mean of the customers given to it.</li>
    <li>Repeat Assign and Move until no customer changes cluster. The algorithm has then <b>converged</b>.</li>
   </ol>
-  <p>Distance is measured on the scatter plot (straight-line, or Euclidean, distance). The <b>WCSS</b> (within-cluster sum of squares) measures how tight the clusters are:</p>
+  <p>Distance is the straight-line (Euclidean) distance between a customer and a centre, worked out from the <b>scaled</b> 0–10 values (the Scaled visits and Scaled bill columns of the dataset), not from the axes of the scatter plot, which show the raw visits and rupees. With scaling switched off, it is worked out from the raw values. The <b>WCSS</b> (within-cluster sum of squares) measures how tight the clusters are:</p>
   <p class="eq">WCSS = Σ (distance of each customer from its cluster centre)²</p>
   <p><b>Elbow method.</b> More clusters always let the centres sit closer to the customers, so the lowest WCSS can only go down as k goes up, and it is 0 when every customer is its own cluster. So the smallest WCSS does not tell you the right k. Instead, plot WCSS against k: it falls steeply while real groups are being separated, then only a little once each real group has its own centre. The k at the bend, the <b>elbow</b>, is the number of groups. On this page the elbow is marked at the k with the largest bend ratio, (drop to k) ÷ (drop to k + 1).</p>
   <p><b>Feature scaling.</b> Visits run from about 1 to 25, but bills run into thousands of rupees. Without scaling, a ₹100 difference in bill counts as much as 100 visits, so the bill alone would decide the groups. Min–max scaling puts each feature on 0–10:</p>
   <p class="eq">scaled value = 10 × (value − smallest) ÷ (largest − smallest)</p>
-  <p><b>Random starts.</b> k-means always reaches a grouping in which no customer wants to move, but from a poor start this can be a poorer grouping (a <b>local minimum</b>), for example two centres sharing one real group. So k-means is run from several starts and the run with the lowest WCSS is kept. scikit-learn does this for you with <code>n_init</code>.</p>
-  <p><b>Detail</b> <span class="enr">Enrichment – not assessed</span>: if a centre is left with no customers, this program moves it to the customer who is farthest from its own centre, as scikit-learn does. A customer exactly as close to two centres goes to the lower-numbered one. Starting centres are numbered from the lowest average bill to the highest.</p>
+  <p><b>Random starts.</b> k-means always reaches a grouping in which no customer wants to move, but from a poor start this can be a poorer grouping (a <b>local minimum</b>), for example two centres sharing one real group. So k-means is run from several starts and the run with the lowest WCSS is kept. scikit-learn does this for you with <code>n_init</code>. On this page, “the lowest WCSS” for a k always means <b>the lowest of the 8 starts on this page</b>. Python with many more starts can sometimes find a slightly lower WCSS for some k; that does not make your table wrong.</p>
+  <p><b>Detail</b> <span class="enr">Enrichment – not assessed</span>: if a centre is left with no customers after an Assign step, this program does what scikit-learn does: it takes the customer who is farthest from the centre it was just assigned to, moves the empty centre onto that customer, and leaves that customer out when the mean of its old cluster is worked out. Every dataset on this page is checked so that no customer is ever exactly as close to two centres; with such a tie, rounding inside the computer could send the customer either way. Starting centres are numbered from the lowest average bill to the highest.</p>
   <div class="two"><div>
   <h3>Procedure</h3>
   <ol>
    <li>Look at the dataset and the scatter plot. Note that no customer has a group or label.</li>
    <li>Choose k = 1 and a start. Press Assign and Move in turn (or Run to the end) until the output says “Converged”. Read the final WCSS and record it.</li>
-   <li>Repeat for k = 2, 3, 4, 5 and 6. For each k, run from at least two starts and record the lowest WCSS.</li>
+   <li>Repeat for k = 2, 3, 4, 5 and 6. For each k, run from several of the 8 starts and record the lowest WCSS of the 8 starts.</li>
    <li>Check Table 1 and draw the elbow graph. Read the elbow k.</li>
    <li>In Step 2, keep k at the elbow value and run from at least three different starts. Record the WCSS and the number of customers in each cluster for every run.</li>
    <li>In Step 3, switch on “Investigate” to switch off feature scaling, run k-means at the elbow k and compare the groups.</li>
@@ -477,26 +477,38 @@ var ARCH=[
 function gauss(r){var u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function makeData(seed){var r=rng(seed),K=r()<.5?3:4,ar=shuffle([0,1,2,3,4],r).slice(0,K),sz,left;
  do{sz=[];left=60;for(var i=0;i<K-1;i++){var n=10+Math.floor(r()*(left-10*(K-i)+1));n=Math.min(n,25);sz.push(n);left-=n}sz.push(left)}while(left>25||left<10);
- var C=[];ar.forEach(function(a,j){var A=ARCH[a];for(var i=0;i<sz[j];i++){var v=Math.round(A.v+A.sv*gauss(r)),b=Math.round((A.b+A.sb*gauss(r))/10)*10;C.push({v:Math.max(1,Math.min(28,v)),b:Math.max(100,b),seg:j})}});
+ var C=[];ar.forEach(function(a,j){var A=ARCH[a];for(var i=0;i<sz[j];i++){var v=Math.round(A.v+A.sv*gauss(r)),b=Math.round((A.b+A.sb*gauss(r))*100)/100;C.push({v:Math.max(1,Math.min(28,v)),b:Math.max(100,b),seg:j})}});
  shuffle(C,r);C.forEach(function(c,i){c.id=i+1});
  var vs=C.map(function(c){return c.v}),bs=C.map(function(c){return c.b}),mn={v:Math.min.apply(null,vs),V:Math.max.apply(null,vs),b:Math.min.apply(null,bs),B:Math.max.apply(null,bs)};
- C.forEach(function(c){c.x=10*(c.v-mn.v)/(mn.V-mn.v);c.y=10*(c.b-mn.b)/(mn.B-mn.b)});
+ var sv=10/(mn.V-mn.v),sb=10/(mn.B-mn.b);C.forEach(function(c){c.x=c.v*sv+(0-mn.v*sv);c.y=c.b*sb+(0-mn.b*sb)});   /* the same arithmetic as MinMaxScaler(feature_range=(0, 10)) */
  return {seed:seed,K:K,ar:ar,sz:sz,C:C,mn:mn,X:{s:C.map(function(c){return [c.x,c.y]}),raw:C.map(function(c){return [c.v,c.b]})},R:{}}}
 /* start no. s for k: k different customers picked at random (Forgy), numbered from the lowest average bill up */
 function startIdx(D,k,s){var r=rng(D.seed*97+k*1009+s*7919+3),a=shuffle(D.C.map(function(c,i){return i}),r),o=[],seen={};
  for(var i=0;i<a.length&&o.length<k;i++){var c=D.C[a[i]],key=c.v+':'+c.b;if(seen[key])continue;seen[key]=1;o.push(a[i])}
  return o.sort(function(p,q){return D.C[p].b-D.C[q].b||D.C[p].v-D.C[q].v})}
 function d2(p,q){var dx=p[0]-q[0],dy=p[1]-q[1];return dx*dx+dy*dy}
-/* Lloyd's k-means: assign to the nearest centre, move centres to the means, until no customer changes cluster */
-function kmeans(X,st){var k=st.length,cen=st.map(function(i){return X[i].slice()}),lab=null,log=[];
- for(var it=1;it<=100;it++){var nl=X.map(function(p){var bj=0,bd=Infinity;for(var j=0;j<k;j++){var d=d2(p,cen[j]);if(d<bd-1e-12){bd=d;bj=j}}return bj});
-  var ch=lab?nl.filter(function(l,i){return l!==lab[i]}).length:X.length,w=0;X.forEach(function(p,i){w+=d2(p,cen[nl[i]])});
-  log.push({ch:ch,w:w,cen:cen.map(function(c){return c.slice()}),lab:nl});lab=nl;if(it>1&&ch===0)break;
-  var nc=cen.map(function(c,j){var s=[0,0],n=0;X.forEach(function(p,i){if(lab[i]===j){s[0]+=p[0];s[1]+=p[1];n++}});return n?[s[0]/n,s[1]/n]:null});
-  nc.forEach(function(c,j){if(c)return;var fi=0,fd=-1;X.forEach(function(p,i){var q=nc[lab[i]]||cen[lab[i]],d=d2(p,q);if(d>fd&&!nc.some(function(z){return z&&z[0]===p[0]&&z[1]===p[1]})){fd=d;fi=i}});nc[j]=X[fi].slice()});
-  cen=nc}
+/* Lloyd's k-means, step for step as scikit-learn 1.9 (KMeans, algorithm="lloyd", tol=0): assign to the nearest centre, move each centre to the mean of its customers, until no customer changes cluster.
+   An empty cluster takes the customer farthest from its centre of the Assign step, and that customer is taken out of its old cluster's mean. */
+function kmeans(X,st){var k=st.length,cen=st.map(function(i){return X[i].slice()}),lab=null,log=[],it,strict=false,tie=false;
+ function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,a,b)}
+ function assign(c){return X.map(function(p){var bj=0,bd=Infinity,d,j;for(j=0;j<k;j++){d=d2(p,c[j]);if(d<bd-1e-12){bd=d;bj=j}}for(j=0;j<k;j++)if(j!==bj&&near(d2(p,c[j]),bd))tie=true;return bj})}
+ function wcss(c,l){var w=0;X.forEach(function(p,i){w+=d2(p,c[l[i]])});return w}
+ for(it=1;it<=300;it++){var nl=assign(cen),ch=lab?nl.filter(function(l,i){return l!==lab[i]}).length:X.length;
+  log.push({ch:ch,w:wcss(cen,nl),cen:cen.map(function(c){return c.slice()}),lab:nl});
+  var sm=cen.map(function(){return [0,0]}),n=cen.map(function(){return 0});X.forEach(function(p,i){sm[nl[i]][0]+=p[0];sm[nl[i]][1]+=p[1];n[nl[i]]++});
+  var em=[];n.forEach(function(v,j){if(v===0)em.push(j)});
+  if(em.length){var dist=X.map(function(p,i){return d2(p,cen[nl[i]])}),mx=Math.max.apply(null,dist);
+   if(mx>0){var far=dist.map(function(d,i){return i}).sort(function(a,b){return dist[b]-dist[a]||a-b}).slice(0,em.length);
+    var srt=dist.map(function(d,i){return i}).sort(function(a,b){return dist[b]-dist[a]||a-b});for(var q=0;q<em.length&&q+1<srt.length;q++){var A=X[srt[q]],B=X[srt[q+1]];if(near(dist[srt[q]],dist[srt[q+1]])&&(A[0]!==B[0]||A[1]!==B[1]))tie=true}
+    em.forEach(function(j,q){var f=far[q],o=nl[f];sm[o][0]-=X[f][0];sm[o][1]-=X[f][1];sm[j]=[X[f][0],X[f][1]];n[j]=1;n[o]-=1})}}
+  var big=0;n.forEach(function(v,j){if(v>n[big])big=j});
+  var nc=sm.map(function(s,j){if(n[j]>0){var a=1/n[j];return [s[0]*a,s[1]*a]}return null});nc=nc.map(function(c){return c||nc[big].slice()});
+  var sh=0;nc.forEach(function(c,j){sh+=d2(c,cen[j])});
+  var conv=lab&&ch===0;cen=nc;lab=nl;if(conv){strict=true;break}if(sh<=0)break}
+ if(!strict){lab=assign(cen);log.push({ch:log.length?lab.filter(function(l,i){return l!==log[log.length-1].lab[i]}).length:0,w:wcss(cen,lab),cen:cen.map(function(c){return c.slice()}),lab:lab})}
  var sizes=[];for(var j=0;j<k;j++)sizes.push(lab.filter(function(l){return l===j}).length);
- return {lab:lab,cen:cen,w:log[log.length-1].w,log:log,sizes:sizes,st:st}}
+ var w=wcss(cen,lab),f=Math.abs(w*10-Math.floor(w*10)-0.5);if(f<1e-6)tie=true;   /* WCSS too close to a rounding boundary */
+ return {lab:lab,cen:cen,w:w,log:log,sizes:sizes,st:st,tie:tie}}
 function perms(n){if(n===1)return [[0]];var o=[];perms(n-1).forEach(function(p){for(var i=0;i<=p.length;i++){var q=p.slice();q.splice(i,0,n-1);o.push(q)}});return o}
 function agree(a,b,k){var best=0;perms(k).forEach(function(p){var s=0;a.forEach(function(l,i){if(p[l]===b[i])s++});if(s>best)best=s});return best}
 function run(D,mode,k,s){var key=mode+':'+k+':'+s;return D.R[key]||(D.R[key]=kmeans(D.X[mode],startIdx(D,k,s)))}
@@ -512,11 +524,15 @@ function judge(seed){var D=makeData(seed),W=[],K=D.K;for(var k=1;k<=6;k++)W[k]=l
  if(Math.abs(rk[0]-W[K])>0.01)return 0;if(!rk.slice(1,4).some(function(w){return w>W[K]*1.05}))return 0;if(rk.filter(function(w){return Math.abs(w-W[K])<0.01}).length<4)return 0;
  var b=run(D,'s',K,1);if(agree(b.lab,D.C.map(function(c){return c.seg}),K)<56)return 0;
  var raw=run(D,'raw',K,1),bill=kmeans(D.C.map(function(c){return [0,c.b]}),startIdx(D,K,1));
- if(agree(raw.lab,bill.lab,K)<58||agree(raw.lab,b.lab,K)>52)return 0;return D}
+ if(agree(raw.lab,bill.lab,K)<58||agree(raw.lab,b.lab,K)>52)return 0;
+ /* every run a student can make (k = 1 to 6, starts 1 to 8, scaled or not) must be free of exact ties, so that scikit-learn gives the same result */
+ for(k=1;k<=6;k++)for(s=1;s<=8;s++)if(run(D,'s',k,s).tie||run(D,'raw',k,s).tie)return 0;
+ /* the reveal compares with the lowest of 58 starts: it must be the lowest of the 8 starts a student can use */
+ for(s=9;s<=58;s++)if(r1(run(D,'s',K,s).w)<W[K]-0.01)return 0;return D}
 function goodSeed(){for(var t=0;t<500;t++){var s=1+Math.floor(Math.random()*899999);if(judge(s))return s}return 424902}
 
 /* ───────── state ───────── */
-var KEY='cbse-lab-unsupervised-l2';
+var KEY='cbse-lab-unsupervised-l3';
 function fresh(seed){return {seed:seed,step:1,k:1,s:1,inv:false,t1:[],t2:[],tried:false,rev:false,chk:[0,0],l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}}}
 var S=null;
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.l2&&sv.chk)S=sv}catch(e){}
@@ -576,7 +592,7 @@ function consoleText(){var R=cur(),L=R.log,o=[],sc=S.inv?' (no scaling: rupees d
  var h=o.map(esc).join('\n');
  if(done()){var ww=S.inv?Math.round(R.w).toLocaleString('en-IN'):f1(R.w);h+='\n<span class="ok">✓ Converged: no customer changed cluster.</span>\n<span class="w">Final WCSS = '+ww+sc+'</span>\nCustomers in each cluster: '+R.sizes.map(function(n,j){return 'C'+(j+1)+' '+n}).join(', ')}
  return h}
-function drawData(){var V=view();$('dsb').innerHTML=D.C.map(function(c,i){var j=V.lab?V.lab[i]:-1;return '<tr><td class="m">#'+c.id+'</td><td class="m">'+c.v+'</td><td class="m">'+c.b+'</td><td class="m s">'+c.x.toFixed(2)+'</td><td class="m s">'+c.y.toFixed(2)+'</td><td>'+(j<0?'–':icon(j)+' C'+(j+1))+'</td></tr>'}).join('');
+function drawData(){var V=view();$('dsb').innerHTML=D.C.map(function(c,i){var j=V.lab?V.lab[i]:-1;return '<tr><td class="m">#'+c.id+'</td><td class="m">'+c.v+'</td><td class="m">'+c.b.toFixed(2)+'</td><td class="m s">'+c.x.toFixed(2)+'</td><td class="m s">'+c.y.toFixed(2)+'</td><td>'+(j<0?'–':icon(j)+' C'+(j+1))+'</td></tr>'}).join('');
  $('dsN').textContent='60 customers · 2 features'}
 function drawBench(){var R=cur();
  $('kSel').innerHTML=[1,2,3,4,5,6].map(function(k){return '<button type="button" class="chip'+(S.k===k?' on':'')+'" data-k="'+k+'" aria-pressed="'+(S.k===k)+'">'+(S.k===k?'✓ ':'')+'k = '+k+'</button>'}).join('');
@@ -623,7 +639,7 @@ $('recB').onclick=function(){if(!gate())return;
 
 /* ───────── tables and checks ───────── */
 function bad1(r){var R=run(D,'s',r.k,r.s),t=r1(R.w),o=[];if(Math.abs(r.w-t)>0.051)o.push('the WCSS you typed is not the final WCSS of this run: re-read the last lines of the output for k = '+r.k+', start '+r.s);
- else if(t>lowest(D,r.k)+0.051)o.push('start '+r.s+' got stuck in a poorer grouping: another start gives a lower WCSS for k = '+r.k+'. Delete the row, run k = '+r.k+' from other starts and record the lowest');return o}
+ else if(t>lowest(D,r.k)+0.051)o.push('start '+r.s+' got stuck in a poorer grouping: another of the 8 starts on this page gives a lower WCSS for k = '+r.k+'. Delete the row, run k = '+r.k+' from other starts and record the lowest of the 8 starts');return o}
 function good1(){return S.t1.filter(function(r){return !bad1(r).length})}
 function ok1(){var g=good1();return [1,2,3,4,5,6].every(function(k){return g.some(function(r){return r.k===k})})}
 function W1(){var W=[];good1().forEach(function(r){W[r.k]=r.w});return W}
@@ -654,11 +670,11 @@ $('chk2').onclick=function(){S.chk[1]=1;save();var a=[];
  if(elbow()==null)a.push('First complete Table 1 with correct rows for k = 1 to 6, so that you know your elbow k.');
  else{S.t2.forEach(function(r,i){var m=bad2(r);if(m.length)a.push('✗ Run '+(i+1)+' (start '+r.s+'): '+m.join('; ')+'.')});
   if(good2().length<3)a.push('You need at least 3 correct runs from different starts (now '+good2().length+').');
-  if(!a.length){var s=st2();a.push('✓ All runs are correct. Your WCSS ranged from '+s.lo.toFixed(1)+' to '+s.hi.toFixed(1)+'. '+(s.hi>s.lo*1.01?'Some starts ended in a poorer grouping: keep the run with the lowest WCSS.':'All your runs reached the same grouping.')+' Now try Step 3.')}}
+  if(!a.length){var s=st2();a.push('✓ All runs are correct. '+(s.hi>s.lo?'Your WCSS ranged from '+s.lo.toFixed(1)+' to '+s.hi.toFixed(1)+'. ':'Every run gave a WCSS of '+s.lo.toFixed(1)+'. ')+(s.hi>s.lo*1.01?'Some starts ended in a poorer grouping: keep the run with the lowest WCSS.':'All your runs reached the same grouping. But not every start does: '+otherTxt()+'.')+' Now try Step 3.')}}
  renderT2();after();fb('fb2',a)};
 
 /* ───────── steps ───────── */
-var TASK={1:'<b>Step 1.</b> Choose <b>k = 1</b> and a start. Press <b>① Assign</b> and <b>② Move</b> in turn and watch the centres ✚ walk into the groups, until the output says <b>Converged</b>. Read the <b>final WCSS</b>, type it in and record. Repeat for k = 2 to 6. For each k try <b>at least two starts</b> and record the lowest WCSS.',
+var TASK={1:'<b>Step 1.</b> Choose <b>k = 1</b> and a start. Press <b>① Assign</b> and <b>② Move</b> in turn and watch the centres ✚ walk into the groups, until the output says <b>Converged</b>. Read the <b>final WCSS</b>, type it in and record. Repeat for k = 2 to 6. For each k try <b>several of the 8 starts</b> and record the <b>lowest WCSS of the 8 starts</b>.',
  2:'<b>Step 2.</b> Set k to your <b>elbow</b> value (see the elbow graph). Run k-means from <b>at least three different starts</b>. For each run read the final WCSS and the number of customers in each cluster, and record them.',
  3:'<b>Step 3 · Investigate.</b> Tick <b>“Investigate: switch off feature scaling”</b>, keep k at your elbow value and run to the end. Compare the shapes with the scaled run: which feature now decides the groups?'};
 function setStep(n){S.step=n;save();document.querySelectorAll('.tab').forEach(function(t){var on=+t.dataset.step===n;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});$('task').innerHTML=TASK[n];say('');
@@ -670,11 +686,11 @@ $('newD').onclick=function(){var b=this;if(!b.dataset.sure&&(S.t1.length||S.t2.l
  delete b.dataset.sure;b.textContent='↺ New customer data';var l=S.l2;S=fresh(goodSeed());S.l2.safe=l.safe;S.l2.p1=l.p1;S.l2.p2=l.p2;D=makeData(S.seed);GBEST=null;['fb1','fb2'].forEach(function(i){$(i).innerHTML=''});drawAxes();all();setStep(1);say('A new hidden set of 60 customers has been drawn. Start again from k = 1.','ok')};
 
 /* ───────── CSV and Python ───────── */
-function csvText(){return 'customer,visits_per_month,avg_bill_rs\n'+D.C.map(function(c){return c.id+','+c.v+','+c.b}).join('\n')+'\n'}
+function csvText(){return 'customer,visits_per_month,avg_bill_rs\n'+D.C.map(function(c){return c.id+','+c.v+','+c.b.toFixed(2)}).join('\n')+'\n'}
 $('csv').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv'}));a.download='customers.csv';document.body.appendChild(a);a.click();a.remove()};
 function pyCode(){var R=cur();return ['# customers.csv: dataset #'+S.seed+' · k = '+S.k+' · start '+S.s+(S.inv?' · NO scaling':''),'import pandas as pd',S.inv?'':'from sklearn.preprocessing import MinMaxScaler','from sklearn.cluster import KMeans','','df = pd.read_csv("customers.csv")',
  S.inv?'X = df[["visits_per_month", "avg_bill_rs"]].to_numpy(dtype=float)   # raw values':'X = MinMaxScaler(feature_range=(0, 10)).fit_transform(df[["visits_per_month", "avg_bill_rs"]])','',
- 'start = ['+R.st.map(function(i){return D.C[i].id}).join(', ')+']   # customer numbers of the starting centres','init = X[[c - 1 for c in start]]','model = KMeans(n_clusters='+S.k+', init=init, n_init=1)   # unsupervised: no labels are given','model.fit(X)','',
+ 'start = ['+R.st.map(function(i){return D.C[i].id}).join(', ')+']   # customer numbers of the starting centres','init = X[[c - 1 for c in start]]','model = KMeans(n_clusters='+S.k+', init=init, n_init=1, tol=0)   # unsupervised: no labels are given','model.fit(X)','',
  'print("Final WCSS:", round(model.inertia_, 1))','print("Customers in each cluster:", pd.Series(model.labels_).value_counts().sort_index().tolist())'].filter(function(l,i){return !(i===2&&!l)}).join('\n')}
 
 /* ───────── graphs ───────── */
@@ -729,7 +745,12 @@ $('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s=
 $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
 var PT={p1:{a:'keep going down',b:'go down to a lowest value at the right k, then go up',c:'stay about the same'},p2:{a:'be exactly the same every time',b:'usually be the same, but some starts can end in a poorer grouping',c:'be completely different every time'}};
 function pr1(){var W=W1();for(var k=2;k<=6;k++)if(!(W[k]<W[k-1]))return 'x';return 'a'}
-function pr2(){var s=st2();return s.hi>s.lo*1.01?'b':'a'}
+/* the right answer to P2 is always b: judge() makes sure some starts end in a poorer grouping */
+function pr2(){return 'b'}
+function varied(s){return s.hi>s.lo*1.01}
+/* a start (1-8) at the elbow k that ends with a clearly different WCSS from the student's runs */
+function otherStart(){var s=st2(),el=elbow(),lo=lowest(D,el),q,w;for(q=1;q<=8;q++){w=r1(run(D,'s',el,q).w);if(s.lo<=lo+0.051?w>lo*1.01:Math.abs(w-lo)<0.051)return {s:q,w:w}}return null}
+function otherTxt(){var o=otherStart(),s=st2();return o?'start '+o.s+' ends with WCSS '+o.w.toFixed(1)+(o.w>s.lo?', a poorer grouping':', a better grouping'):''}
 function newCust(){var R=bestRun(),P=profile(R),r=rng(S.seed*13+7),j=Math.floor(r()*P.length),q=P[j];
  var v=Math.max(1,Math.round(q.v+(r()-.5)*2)),b=Math.max(100,Math.round((q.b+(r()-.5)*140)/10)*10),m=D.mn,x=10*(v-m.v)/(m.V-m.v),y=10*(b-m.b)/(m.B-m.b);
  var ds=R.cen.map(function(c){return Math.sqrt(d2([x,y],c))}),a=0;ds.forEach(function(d,i){if(d<ds[a])a=i});return {v:v,b:b,x:x,y:y,ds:ds,ans:a,P:P}}
@@ -737,15 +758,19 @@ var EX=[{k:'e1',own:true},
  {k:'e2',q:'',o:{a:'k-means starts from centres picked at random and can settle in a poorer grouping (a local minimum), for example with two centres sharing one real group',b:'the customer data change slightly between runs',c:'the computer makes small arithmetic errors in each run',d:'some runs secretly use the customers’ hidden groups'},ans:'a',why:'Every run uses exactly the same 60 customers and exact arithmetic. Only the starting centres change. From some starts, two centres end up inside one real group and another centre has to cover two groups; no customer then wants to move, so the algorithm stops there. That is why k-means is run from several starts and the run with the lowest WCSS is kept.'},
  {k:'e3',q:'What made this practical <b>unsupervised</b> learning?',o:{a:'The data had no labels: nobody told the model which group any customer belongs to, and it found the groups by itself',b:'The data contained numbers, not words',c:'The shopkeeper labelled each customer before training',d:'The model got a reward for every correct group'},ans:'a',why:'Unsupervised learning works on unlabelled data and finds structure (here, clusters) on its own. If every customer already had a correct group label, it would be supervised learning; learning from rewards is reinforcement learning. Using numbers has nothing to do with it.'},
  {k:'e4',inv:true,q:'Investigate: with feature scaling switched off, the groups were decided almost entirely by…',o:{a:'the visits per month',b:'the average bill',c:'both features equally',d:'the customer number'},ans:'b',why:''}];
+function p2Text(){var s=st2(),v=varied(s),a=S.l2.p2,o=v?'':' Your three runs happened to reach the same grouping, but not every start does: '+otherTxt()+'.';
+ if(a==='b')return '✓ Your prediction is right.'+(v?' Most starts reach the same grouping, but some of yours ended in a poorer one with a higher WCSS.':o+' So the groups are usually the same, but some starts end in a poorer grouping.');
+ if(a==='a')return '✗ Not right.'+(v?' Your runs did not all reach the same grouping: some ended in a poorer one with a higher WCSS.':o)+' k-means does not give exactly the same groups from every start, so it is always run from several starts.';
+ return '✗ Not right. Most starts reach the same grouping, so the groups are not completely different every time; but some starts end in a poorer grouping'+(v?' with a higher WCSS, as some of your runs did.':': '+otherTxt()+'.')}
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.own)return +a===newCust().ans;return a===x.ans}
 function renderExplain(){var B=$('exBody');if(!enough()){B.innerHTML='<p class="locked">🔒 This opens when Table 1 has correct rows for k = 1 to 6 (now '+good1().length+') and Table 2 has 3 correct repeat runs (now '+good2().length+').</p>';$('exPill').textContent='0 / 4';return}
  var s=st2(),W=W1(),n=0,h='',m=D.mn,nc=newCust();
- EX[1].q=(s.hi>s.lo*1.01?'Your repeat runs ended with WCSS from '+s.lo.toFixed(1)+' to '+s.hi.toFixed(1)+', although every run used the same customers and the same k.':'Your repeat runs all reached the same WCSS, '+s.lo.toFixed(1)+'. But k-means does not always do this: runs from other starts can end with a higher WCSS.')+' The main reason a run can end in a different, poorer grouping is…';
- EX[3].why=S.tried?'Visits range from '+m.v+' to '+m.V+' (a difference of '+(m.V-m.v)+'), but bills range from ₹'+m.b+' to ₹'+m.B+' (a difference of '+(m.B-m.b)+'). Without scaling, a ₹10 difference in bill counts as much as 10 visits, so the distances, and so the groups, are decided by the bill: on the plot the clusters became horizontal bands. Scaling both features to 0–10 lets each one count fairly. The customer number is never a feature.':'';
+ EX[1].q=(s.hi>s.lo*1.01?'Your repeat runs ended with WCSS from '+s.lo.toFixed(1)+' to '+s.hi.toFixed(1)+', although every run used the same customers and the same k.':'Your repeat runs all reached the same WCSS, '+s.lo.toFixed(1)+'. But k-means does not always do this: '+otherTxt()+'.')+' The main reason a run can end in a different, poorer grouping is…';
+ EX[3].why=S.tried?'Visits range from '+m.v+' to '+m.V+' (a difference of '+(m.V-m.v)+'), but bills range from ₹'+m.b.toFixed(2)+' to ₹'+m.B.toFixed(2)+' (a difference of about '+Math.round(m.B-m.b)+'). Without scaling, a ₹10 difference in bill counts as much as 10 visits, so the distances, and so the groups, are decided by the bill: on the plot the clusters became horizontal bands. Scaling both features to 0–10 lets each one count fairly. The customer number is never a feature.':'';
  h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said the WCSS would <i>'+(PT.p1[S.l2.p1]||'—')+'</i> as k goes up. Your Table 1: '+[1,2,3,4,5,6].map(function(k){return W[k].toFixed(1)}).join(' → ')+'. '+(S.l2.p1===pr1()?'✓ Your prediction matches your data.':'✗ Your data show that the WCSS keeps going down: more centres can always sit closer to the customers. That is why we look for the bend (elbow), not the lowest WCSS.')+'</div>'+
-  '<div class="pv"><b>Prediction 2</b>You said the groups would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Your repeat runs gave WCSS '+s.v.map(function(w){return w.toFixed(1)}).join(', ')+'. '+(S.l2.p2===pr2()?'✓ Your prediction matches your data.':pr2()==='b'?'✗ Your data show that most starts reach the same grouping, but some end in a poorer one with a higher WCSS.':'✗ Your runs all reached the same grouping'+(S.l2.p2==='c'?', not a different one each time.':'. Runs from other starts can still end in a poorer grouping, so k-means is always run several times.'))+'</div></div>';
+  '<div class="pv"><b>Prediction 2</b>You said the groups would <i>'+(PT.p2[S.l2.p2]||'—')+'</i>. Your repeat runs gave WCSS '+s.v.map(function(w){return w.toFixed(1)}).join(', ')+'. '+p2Text()+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),v=S.l2[x.k],lock=x.inv&&!S.tried;if(r&&!lock)n++;
-  var q=x.own?'Use your own cluster profile. A new customer visits <b>'+nc.v+'</b> times a month and her average bill is <b>₹'+nc.b+'</b>. Which of your clusters would k-means put her in?':x.q;
+  var q=x.own?'Use your own cluster profile. A new customer visits <b>'+(nc.v===1?'once':nc.v+' times')+'</b> a month and her average bill is <b>₹'+nc.b+'</b>. Which of your clusters would k-means put her in?':x.q;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+q+'</p>';
   if(lock)h+='<p class="locked">Try it first: in Step 3, tick “Investigate: switch off feature scaling” and run k-means to the end with k = 2 or more. Then come back.</p>';
   else{var opts=x.own?nc.P.map(function(p){return [String(p.j),'C'+(p.j+1)+': about '+p.v.toFixed(0)+' visits, ₹'+Math.round(p.b/10)*10]}):Object.keys(x.o).map(function(k){return [k,x.o[k]]}),ans=x.own?String(nc.ans):x.ans;
@@ -781,11 +806,11 @@ function buildRecord(){var s=st2(),U='______',el=elbow(),ok=enough();
  '<h2>Aim</h2><p>To group unlabelled customer data with the k-means clustering algorithm, to choose the number of groups by the elbow method, to repeat the clustering from different random starts and report the range, and to study the effect of feature scaling.</p>'+
  '<h2>Requirements</h2><p>Computer or phone with a browser; customers.csv (60 customers: visits per month and average bill in ₹, no labels); k-means program running in the browser.</p>'+
  '<h2>Theory</h2><p>Unsupervised learning finds patterns in unlabelled data; clustering puts similar data points into groups. k-means places k centres, assigns every point to its nearest centre, moves each centre to the mean of its points, and repeats until no point changes cluster. WCSS = Σ (distance of each point from its cluster centre)². The lowest WCSS always falls as k rises, so k is chosen at the bend (elbow) of the WCSS–k graph. Features are scaled to 0–10: scaled value = 10 × (value − smallest) ÷ (largest − smallest). A run can stop in a poorer grouping, so k-means is repeated from several starts.</p>'+
- '<h2>Procedure</h2><ol><li>Scale the two features to 0–10.</li><li>Run k-means for k = 1 to 6, from at least two starts each, and record the lowest final WCSS.</li><li>Plot WCSS against k and read the elbow.</li><li>At the elbow k, run k-means from at least three starts; record the WCSS and cluster sizes.</li><li>Switch off scaling and compare the groups.</li></ol>'+
+ '<h2>Procedure</h2><ol><li>Scale the two features to 0–10.</li><li>Run k-means for k = 1 to 6, from several of the 8 starts each, and record the lowest final WCSS of the 8 starts.</li><li>Plot WCSS against k and read the elbow.</li><li>At the elbow k, run k-means from at least three starts; record the WCSS and cluster sizes.</li><li>Switch off scaling and compare the groups.</li></ol>'+
  '<h2>Observation table 1: WCSS for k = 1 to 6</h2><table><tr><th>S. No.</th><th>k</th><th>Start no.</th><th>Final WCSS</th><th>Drop from k − 1</th></tr>'+rows(S.t1,function(r){return [r.k,r.s,r.w.toFixed(1),W[r.k-1]!=null?f1(W[r.k-1]-r.w):'—']})+'</table>'+
  '<h2>Observation table 2: repeat runs</h2><table><tr><th>Run</th><th>Start no.</th><th>k</th><th>Final WCSS</th><th>Customers in each cluster</th></tr>'+rows(S.t2,function(r){return [r.s,r.k,r.w.toFixed(1),r.z.join(', ')]})+'</table>'+(g?'<h2>Graphs</h2>'+g:'')+
  '<h2>Result</h2><p><b>Number of customer groups (elbow) k = '+(el!=null?el:U)+'. Repeat runs at this k gave WCSS from '+(s?s.lo.toFixed(1)+' to '+s.hi.toFixed(1):U)+'; best grouping WCSS = '+(s?pmv(s):U)+'</b> (least count 0.1; '+(s?s.nb+' of '+s.n:U)+' runs reached it). Customers in each cluster: '+(s?s.row.z.join(', '):U)+'.</p>'+prof+(S.rev&&ok?'<p>Hidden segments in the data: '+D.K+'.</p>':'')+
- '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that as k goes up the WCSS would '+(PT.p1[p1]||U)+', and that repeat runs would '+(PT.p2[p2]||U)+'. '+(ok?'My data showed that the WCSS fell at every step from '+W[1].toFixed(1)+' to '+W[6].toFixed(1)+', so my first prediction was '+(p1===pr1()?'right':'not right')+'; my repeat runs gave '+s.v.map(function(w){return w.toFixed(1)}).join(', ')+', so my second prediction was '+(p2===pr2()?'right':'not right')+'. I conclude that k-means finds groups in data without any labels, that the number of groups is read from the elbow and not from the lowest WCSS, that k-means must be repeated from several starts, and that features must be scaled'+(S.tried?' (without scaling, the bill alone decided the groups)':'')+'.':'')+'</p>'+
+ '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that as k goes up the WCSS would '+(PT.p1[p1]||U)+', and that repeat runs would '+(PT.p2[p2]||U)+'. '+(ok?'My data showed that the WCSS fell at every step from '+W[1].toFixed(1)+' to '+W[6].toFixed(1)+', so my first prediction was '+(p1===pr1()?'right':'not right')+'; my repeat runs gave '+s.v.map(function(w){return w.toFixed(1)}).join(', ')+(varied(s)?'':' (all the same grouping, but '+otherTxt()+')')+', so my second prediction was '+(p2===pr2()?'right':'not right')+'. I conclude that k-means finds groups in data without any labels, that the number of groups is read from the elbow and not from the lowest WCSS, that k-means must be repeated from several starts, and that features must be scaled'+(S.tried?' (without scaling, the bill alone decided the groups)':'')+'.':'')+'</p>'+
  '<h2>Precautions</h2><ol><li>The features were scaled before clustering.</li><li>The customer number was not used as a feature.</li><li>Each run was taken to convergence before reading the WCSS.</li><li>Each k was run from more than one start and the lowest WCSS kept.</li></ol>'+
  '<h2>Sources of error / limitations</h2><ol><li>A run can stop in a poorer grouping that depends on the random start.</li><li>Choosing the elbow is a judgement.</li><li>k-means suits round groups of similar spread; outliers can mislead it.</li><li>The data are small and made up, with only two features.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();setTimeout(function(){window.print()},60)};
