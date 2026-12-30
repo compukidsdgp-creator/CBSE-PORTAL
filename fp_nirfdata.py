@@ -51,7 +51,10 @@ def nirf_files():
         s = fp_wh.jload(f)
         for r in s["rows"]:
             if r.get("data_pdf"): by.setdefault(r["key"], {})[s["category"]] = r["data_pdf"]
-    return ed, {k: [v[c] for c in PREF + sorted(v) if c in v] for k, v in by.items()}
+    def variants(u):   # the server is case-sensitive and only the capitalised category folder answers for many files
+        m = re.match(r"(.*/pdf/)([^/]+)(/.*)", u)
+        return [m.group(1) + m.group(2).upper() + m.group(3), u] if m and m.group(2) != m.group(2).upper() else [u]
+    return ed, {k: [x for c in PREF + sorted(v) if c in v for x in variants(v[c])] for k, v in by.items()}
 
 def pdf_text(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
