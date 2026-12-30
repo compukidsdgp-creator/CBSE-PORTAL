@@ -135,6 +135,7 @@ def build():
             "queue": {s: sum(1 for v in q.values() if v.get("status") == s) for s in ("queued", "done", "skipped")},
             "by_course": {cid: sum(1 for c in live if any(p["course"] == cid for p in c["programmes"])) for cid in courses},
             "by_state": {s: sum(1 for c in live if c["state"] == s) for s in states},
+            "with_placement": sum(1 for c in live if placement_from_nirf(c)),
             "full_profiles": sum(1 for c in live if all(completeness({**c, "placement": placement_from_nirf(c)}).values())),
             "depth_next": [{"id": c["id"], "missing": [k for k, v in completeness({**c, "placement": placement_from_nirf(c)}).items() if not v]} for c in depth[:40]]}
     jsave(DATA / "meta.json", meta)
