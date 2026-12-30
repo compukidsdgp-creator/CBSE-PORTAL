@@ -4,8 +4,9 @@
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const H = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const ev = (n, p) => { try { gtag("event", n, p || {}); } catch (e) {} };
+let VIEW_ONLY = false;   // shared or sample report: never overwrite the visitor's own saved answers
 const store = {get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-               set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+               set(k, v) { if (VIEW_ONLY) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
 const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); };
@@ -51,6 +52,25 @@ async function showResults(animate) {
   const top = scoreCareers().slice(0, 6);
   await ensureShards(top.flatMap(r => r.k.courses));
   results(animate);
+}
+
+/* theme icons and colours */
+const TICON = {tech: "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+  digital: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", science: "M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2l-6-10V3M6.5 15h11",
+  health: "M20.8 6.6a5 5 0 0 0-8.8-2 5 5 0 0 0-8.8 2c-.9 4 3 7.6 8.8 12.4 5.8-4.8 9.7-8.4 8.8-12.4zM5 11.5h3.5l1.5-2.5 3 5 1.5-2.5H19", nature: "M5 21c0-9 6-15 16-16-1 10-7 16-16 16zM5 21l8-8",
+  create: "M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-2 0-1.4.9-2 2.3-2H19a2 2 0 0 0 2-2 9 9 0 0 0-9-12zM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01", words: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M8.5 7.5h7M8.5 11h7",
+  business: "M3 21h18M6.5 17v-5M11.5 17V8M16.5 17v-3M20 17V5", lead: "M5 21V3.5M5 4h11l-2.2 4L16 12H5", people: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"};
+const TCOL = {tech: "#22325a", digital: "#0f8b8d", science: "#6a4c93", health: "#d1495b", nature: "#4c8c4a", create: "#e07a1f", words: "#8a5a44", business: "#1d6fa5", lead: "#b08900", people: "#c0577d"};
+const SS = {pcm: "PCM", pcm_cs: "PCM", pcb: "PCB", pcmb: "PCMB", com_m: "Commerce with Maths", com: "Commerce", hum: "Humanities", hum_m: "Humanities"};
+const streamTxt = ids => ids.length >= 7 ? "Any stream" : [...new Set(ids.map(s => SS[s]))].filter((x, i, a) => !(x === "PCMB" && a.length > 1)).slice(0, 2).join(" or ") || "Any stream";
+const topTheme = k => Object.entries(k.themes).sort((a, b) => b[1] - a[1])[0][0];
+const icon = (t, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TICON[t]}"/></svg>`;
+const itile = (t, size = 44) => `<span class="itile" style="--tc:${TCOL[t]};width:${size}px;height:${size}px">${icon(t, Math.round(size * .5))}</span>`;
+function careerChips(k) {
+  const main = D.course[k.courses[0]], ss = bestStreamsFor(k), ex = (main.exams || []).map(e => D.exam[e]).filter(Boolean)[0];
+  const n = D.live.filter(c => k.courses.some(x => c.courses.has(x))).length;
+  const stream = streamTxt(ss);
+  return `<span class="chips2"><span>${H(stream)}</span>${ex ? `<span>${H(ex.name)}</span>` : ""}<span>${n ? `${n} college${n === 1 ? "" : "s"} verified` : "Colleges being added"}</span></span>`;
 }
 
 /* ---------------- engine ---------------- */
@@ -194,15 +214,31 @@ function stepAbout() {
    <div class="q"><span class="qt">How are the marks going overall?</span>${seg("marks", [["90", "90% and above"], ["75", "75 to 90%"], ["60", "60 to 75%"], ["0", "Below 60%"], ["ns", "Not sure"]], a.marks)}
     <p class="hint">Used only to word your report. FuturePath does not predict admission.</p></div>`, 0);
 }
+function earlyRead() {
+  const th = themeScores(), n = S.act.filter(Boolean).length;
+  if (n < 6) return "";
+  const t = Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 2);
+  return `<div class="early"><span class="elab">Early read</span><span>${S.mode === "parent" ? "Your child leans" : "You lean"} towards ${t.map(([k]) => `<b style="color:${TCOL[k]}">${H(D.theme[k].name.toLowerCase())}</b>`).join(" and ")}.${n < 20 ? ` ${20 - n} more answers sharpen this.` : ""}</span></div>`;
+}
+function minsLeft() {
+  const left = S.act.filter(v => !v).length * 5 + (S.step <= 3 ? 40 : 0) + (S.step <= 4 ? 35 : 0) + 40;
+  return Math.max(1, Math.round(left / 60));
+}
+const ALAB = ["Not me", "Not really", "Maybe", "I like it", "Love it"];
 function stepAct(half) {
-  const from = half * 10, list = D.taxonomy.activities.slice(from, from + 10);
-  const lab = ["Not me", "Not really", "Maybe", "I like it", "Love it"];
-  shell(`<h2>How much would ${you()} enjoy this?</h2><p class="sub2">Go with the first feeling. There are no right answers.</p>
-   ${list.map((a, j) => { const i = from + j; return `<div class="q" id="a${i}"><span class="qt">${H(a.text)}</span><div class="scale" data-act-i="${i}" role="group" aria-label="${H(a.text)}">${lab.map((l, v) => `<button type="button" data-v="${v + 1}" aria-pressed="${S.act[i] === v + 1}">${l}</button>`).join("")}</div></div>`; }).join("")}`, 1 + half);
+  const from = half * 10, to = from + 10;
+  let i = S.act.slice(from, to).findIndex(v => !v); i = i < 0 ? (S.cur != null && S.cur >= from && S.cur < to ? S.cur : to - 1) : from + i; S.cur = i;
+  const a = D.taxonomy.activities[i], nm = S.about.name, P = S.mode === "parent";
+  shell(`${half ? earlyRead() : ""}<h2>${nm && !P ? H(nm) + ", how" : "How"} much would ${you()} enjoy this?</h2><p class="sub2">Go with the first feeling. There are no right answers. <span class="kbd">Keys 1 to 5 work too.</span></p>
+   <div class="acard" id="acard" style="--tc:${TCOL[a.theme]}"><div class="acount"><span>${i + 1} of 20</span><span>About ${minsLeft()} min left</span></div>
+    <div class="adots" aria-hidden="true">${Array.from({length: 20}, (_, k) => `<i class="${S.act[k] ? "on" : ""}${k === i ? " now" : ""}"></i>`).join("")}</div>
+    <div class="aico">${itile(a.theme, 56)}</div><p class="atext" id="a${i}">${H(a.text)}</p>
+    <div class="scale big" data-act-i="${i}" role="group" aria-label="${H(a.text)}">${ALAB.map((l, v) => `<button type="button" data-v="${v + 1}" aria-pressed="${S.act[i] === v + 1}"><b>${v + 1}</b>${l}</button>`).join("")}</div>
+    <div class="aprev">${i > from ? `<button class="star" data-aprev>← Previous statement</button>` : "<span></span>"}${S.act[i] && i < to - 1 ? `<button class="star" data-anext>Next statement →</button>` : ""}</div></div>`, 1 + half);
 }
 function stepSubj() {
   const lab = ["Avoid", "Okay", "Enjoy"];
-  shell(`<h2>Which subjects ${S.mode === "parent" ? "does your child" : "do you"} enjoy?</h2><p class="sub2">Tap a subject to switch between Enjoy, Okay and Avoid. Leave the ones ${you()} ${S.mode === "parent" ? "hasn't" : "haven't"} studied.</p>
+  shell(`${earlyRead()}<h2>${S.about.name && S.mode !== "parent" ? H(S.about.name) + ", which" : "Which"} subjects ${S.mode === "parent" ? "does your child" : "do you"} enjoy?</h2><p class="sub2">Tap a subject to switch between Enjoy, Okay and Avoid. Leave the ones ${you()} ${S.mode === "parent" ? "hasn't" : "haven't"} studied.</p>
    <div class="subj">${D.taxonomy.subjects.map(s => { const v = S.subj[s.id]; return `<button type="button" data-subj="${s.id}" data-s="${v ?? ""}" aria-label="${H(s.name)}: ${v === undefined ? "not set" : lab[v]}"><span>${H(s.name)}</span><i>${v === undefined ? "Tap" : lab[v]}</i></button>`; }).join("")}</div>`, 3);
 }
 function stepStyle() {
@@ -235,7 +271,7 @@ function validate() {
   }
   if (S.step === 1 || S.step === 2) {
     const from = (S.step - 1) * 10, miss = S.act.slice(from, from + 10).map((v, j) => v ? -1 : from + j).filter(x => x >= 0);
-    if (miss.length) { e.textContent = `${miss.length} left to answer.`; $("#a" + miss[0]).scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"}); return false; }
+    if (miss.length) { e.textContent = `${miss.length} left to answer.`; S.cur = miss[0]; stepActAt(S.step - 1, miss[0]); return false; }
   }
   if (S.step === 3 && Object.keys(S.subj).length < 3) return e.textContent = "Mark at least 3 subjects.", false;
   if (S.step === 5) {
@@ -256,8 +292,9 @@ document.addEventListener("click", e => {
   if (act === "back") { if (S.step === 0) return; if (S.step === 5) S.plan.home = $("#hs").value; go(S.step - 1); return; }
   if (act === "home") { store.set(KEY, S); document.body.classList.remove("in-app"); history.replaceState(null, "", location.pathname); hero(); scrollTo(0, 0); return; }
   const scale = b.closest("[data-act-i]");
-  if (scale) { const i = +scale.dataset.actI; S.act[i] = +b.dataset.v; $$("button", scale).forEach(x => x.setAttribute("aria-pressed", x === b)); store.set(KEY, S);
-    const nx = $("#a" + (i + 1)); if (nx && !S.act[i + 1] && !reduce) setTimeout(() => nx.scrollIntoView({behavior: "smooth", block: "center"}), 120); return; }
+  if (scale) { const i = +scale.dataset.actI; S.act[i] = +b.dataset.v; $$("button", scale).forEach(x => x.setAttribute("aria-pressed", x === b)); store.set(KEY, S); answerNext(i); return; }
+  if (b.dataset.aprev !== undefined) { S.cur = Math.max(S.step === 2 ? 10 : 0, S.cur - 1); renderCard(); return; }
+  if (b.dataset.anext !== undefined) { S.cur = Math.min((S.step === 2 ? 20 : 10) - 1, S.cur + 1); renderCard(); return; }
   if (b.dataset.subj) { const id = b.dataset.subj, v = S.subj[id], nv = v === undefined ? 2 : v === 2 ? 1 : v === 1 ? 0 : undefined;
     if (nv === undefined) delete S.subj[id]; else S.subj[id] = nv; b.dataset.s = nv ?? ""; $("i", b).textContent = nv === undefined ? "Tap" : ["Avoid", "Okay", "Enjoy"][nv]; store.set(KEY, S); return; }
   const grp = b.closest("[data-name]");
@@ -284,6 +321,7 @@ document.addEventListener("click", e => {
   if (b.dataset.cmp) { if (toggle("cmp", b.dataset.cmp, 4)) { refreshPills(b.dataset.cmp); if (S.tab === "compare") renderCompare(); else toast(S.cmp.includes(b.dataset.cmp) ? `Added to compare (${S.cmp.length} of 4).` : "Removed from compare."); } return; }
   if (b.dataset.gocity !== undefined) { go(5); setTimeout(() => $("#cty")?.focus(), 300); return; }
   if (b.dataset.share !== undefined) { share(); return; }
+  if (b.dataset.retake !== undefined && VIEW_ONLY) { location.href = "./"; return; }
   if (b.dataset.retake !== undefined) { const m = S.mode; S = fresh(); S.mode = m; go(0); return; }
   if (b.dataset.more) { const box = $("#cl-" + b.dataset.more); box.querySelectorAll("[hidden]").forEach(x => x.hidden = false); b.remove(); return; }
 });
@@ -318,6 +356,42 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => { if (e.target.dataset.style) { S.style[e.target.dataset.style] = +e.target.value; store.set(KEY, S); } });
 
+function renderCard() {
+  const half = S.step - 1, from = half * 10;
+  const keep = S.act.slice(); const cur = S.cur;
+  // render the chosen statement: temporarily treat it as the first unanswered one
+  const card = $("#acard"); if (card) card.classList.add("out");
+  setTimeout(() => { const saved = S.act.slice(from, from + 10);
+    const firstGap = saved.findIndex(v => !v);
+    if (firstGap >= 0 && from + firstGap < cur) { S.cur = from + firstGap; }
+    const i = S.cur, a = D.taxonomy.activities[i];
+    stepActAt(half, i); }, reduce ? 0 : 140);
+}
+function stepActAt(half, i) {
+  const from = half * 10, to = from + 10, a = D.taxonomy.activities[i], nm = S.about.name, P = S.mode === "parent";
+  const app = $("#acard"); if (!app) return stepAct(half);
+  app.style.setProperty("--tc", TCOL[a.theme]);
+  app.innerHTML = `<div class="acount"><span>${i + 1} of 20</span><span>About ${minsLeft()} min left</span></div>
+    <div class="adots" aria-hidden="true">${Array.from({length: 20}, (_, k) => `<i class="${S.act[k] ? "on" : ""}${k === i ? " now" : ""}"></i>`).join("")}</div>
+    <div class="aico">${itile(a.theme, 56)}</div><p class="atext" id="a${i}">${H(a.text)}</p>
+    <div class="scale big" data-act-i="${i}" role="group" aria-label="${H(a.text)}">${ALAB.map((l, v) => `<button type="button" data-v="${v + 1}" aria-pressed="${S.act[i] === v + 1}"><b>${v + 1}</b>${l}</button>`).join("")}</div>
+    <div class="aprev">${i > from ? `<button class="star" data-aprev>← Previous statement</button>` : "<span></span>"}${S.act[i] && i < to - 1 ? `<button class="star" data-anext>Next statement →</button>` : ""}</div>`;
+  app.classList.remove("out"); app.classList.add("in"); setTimeout(() => app.classList.remove("in"), 260);
+  $("#err").textContent = "";
+}
+function answerNext(i) {
+  const to = (S.step === 2 ? 20 : 10);
+  const next = S.act.findIndex((v, k) => !v && k > i && k < to);
+  setTimeout(() => {
+    if (next >= 0) { S.cur = next; stepActAt(S.step - 1, next); }
+    else if (S.act.slice(to - 10, to).every(Boolean)) { store.set(KEY, S); go(S.step + 1); }
+    else { const gap = S.act.findIndex((v, k) => !v && k >= to - 10 && k < to); S.cur = gap; stepActAt(S.step - 1, gap); }
+  }, reduce ? 60 : 260);
+}
+document.addEventListener("keydown", e => {
+  if (!["1", "2", "3", "4", "5"].includes(e.key) || !$("#acard") || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+  const btn = $(`#acard [data-v="${e.key}"]`); if (btn) { e.preventDefault(); btn.click(); }
+});
 function start(resume) {
   document.body.classList.add("in-app");
   if (resume && S.done) return showResults(false);
@@ -436,7 +510,7 @@ function dashHTML() {
    <div class="card"><h3>Interest strengths</h3><p class="hint" style="margin-top:-4px">How strongly ${P ? "the activities in each area were" : "you rated the activities in each area"}</p>
      <ul class="sbars">${strengths.map(([t, v]) => `<li><span>${H(D.theme[t].name)}</span><span class="sbar2"><i data-w="${Math.round(v * 100)}"></i></span><b>${Math.round(v * 100)}%</b></li>`).join("")}</ul></div>
    <div class="card"><h3>Interest mapping</h3>${donut(th)}</div>
-   <div class="card"><h3>Recommended career paths</h3><ol class="cpaths">${top.slice(0, 5).map((r, i) => `<li><button data-gocareer="${r.k.id}"><span class="rank">${i + 1}</span><span>${H(r.k.name)}</span><b>${Math.round(r.total * 100)}</b><span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ol></div>
+   <div class="card"><h3>Recommended career paths</h3><ol class="cpaths">${top.slice(0, 5).map((r, i) => `<li><button data-gocareer="${r.k.id}">${itile(topTheme(r.k), 30)}<span>${H(r.k.name)}</span><b>${Math.round(r.total * 100)}</b><span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ol></div>
    <div class="card"><h3>Next steps</h3><ul class="checks">${steps.map(s => `<li><label><input type="checkbox" data-step="${s.id}"${S.steps[s.id] ? " checked" : ""}><span>${H(s.text)}<small>${H(s.month)}</small></span></label></li>`).join("")}</ul><button class="star" data-tab="plan">See the 12-month plan</button></div>
    <div class="card">${streamCard}</div>
    <div class="card dwide"><div class="colres-h"><h3>Your college shortlist</h3>${shortCards.length >= 2 ? `<button class="star" data-tab="compare">Compare</button>` : ""}</div>
@@ -471,7 +545,7 @@ function collegesHTML() {
 function matchCard(r, i) {
   const k = r.k, stream = hasCls12() ? S.about.stream : "";
   const routes = k.courses.map((id, j) => { const c = D.course[id], ok = r.opens[j];
-    const fit = !stream ? (() => { const ss = bestStreamsFor({courses: [id]}); return `<span class="tag">${ss.length >= 7 ? "Any stream" : H(ss.map(s => D.stream[s].name.replace(/ \(.*\)/, "")).slice(0, 2).join(" or "))}</span>`; })()
+    const fit = !stream ? `<span class="tag">${H(streamTxt(bestStreamsFor({courses: [id]})))}</span>`
       : ok ? `<span class="tag t">Open with your stream</span>` : `<span class="tag c">Needs a different stream</span>`;
     return `<div class="route"><b>${H(c.name)}</b><span class="rn">${H(c.duration)} · ${H(c.eligibility_note)}</span><div class="tags">${fit}</div></div>`; }).join("");
   const ex = examsFor(k);
@@ -479,7 +553,7 @@ function matchCard(r, i) {
   const colHTML = cols.length ? `<div class="cols" id="cl-${k.id}">${cols.map((x, j) => `<div class="col"${j >= 6 ? " hidden" : ""}><b>${H(x.c.short || x.c.name)}</b><small>${H(x.c.city)}, ${H(x.c.state)} · ${x.c.type === "government" ? "Government" : x.c.type === "deemed" ? "Deemed university" : "Private"}${x.nirf ? ` · NIRF ${H(x.nirf.category)} #${x.nirf.rank}` : ""}</small><br>
        <small>${H(x.p.name)}${x.fee ? ` · fee about ₹${(x.fee.annual_inr / 100000).toFixed(1)} lakh a year` : ""}</small><br><a href="${H(x.p.url || x.c.official_url)}" target="_blank" rel="noopener">Official page</a> <small>· checked ${H(x.c.checked)}</small></div>`).join("")}</div>${cols.length > 6 ? `<button class="star" data-more="${k.id}">Show all ${cols.length} colleges</button>` : ""}`
     : `<div class="empty">Insufficient verified information for colleges here yet. FuturePath shows a college only after its official page has been checked, and new records are added every week. Meanwhile, the entrance exam pages above list participating institutes.</div>`;
-  return `<div class="match" data-k="${k.id}"><button data-open aria-expanded="false"><span class="rank">${i + 1}</span><span><h3>${H(k.name)}</h3><p class="b">${H(k.blurb)}</p></span>
+  return `<div class="match" data-k="${k.id}" style="--tc:${TCOL[topTheme(k)]}"><button data-open aria-expanded="false"><span class="mico">${itile(topTheme(k), 46)}<span class="rank sm">${i + 1}</span></span><span><h3>${H(k.name)}</h3><p class="b">${H(k.blurb)}</p>${careerChips(k)}</span>
     <span class="mtr"><span class="fitband">${bandOf(r.total)}</span><span class="meter"><i data-w="${Math.round(r.total * 100)}"></i></span></span><span class="chev" aria-hidden="true">⌄</span></button>
    <div class="detail"><h4>Why this appears</h4><ul class="why">${why(r).map(w => `<li>${H(w)}</li>`).join("")}</ul>
     <h4>What the work is like</h4><p style="margin:0">${H(k.day)}</p>
@@ -943,19 +1017,42 @@ function hero() {
   if (saved && (saved.done || saved.step > 0)) { S = Object.assign(fresh(), saved);
     cta.insertAdjacentHTML("beforeend", `<button class="btn btn-ghost" data-resume>${saved.done ? "See my last results" : "Continue where I left off"}</button>`); }
 }
+const SAMPLE = {v: 1, mode: "student", about: {name: "Riya (sample)", cls: "10", stream: "", marks: "75"}, act: [3, 2, 4, 3, 4, 5, 5, 4, 3, 2, 2, 3, 3, 4, 2, 2, 3, 2, 4, 5],
+  subj: {bio: 2, chem: 2, physics: 1, maths: 1, english: 1, social: 0}, style: {hands: 70, people: 85, structure: 65}, values: ["service", "security"],
+  plan: {zones: ["east"], home: "West Bengal", relocate: "maybe", budget: "mid", type: "any", city: {n: "Kolkata", s: "West Bengal", lat: 22.563, lon: 88.363}}, short: [], cmp: [], steps: {}, tab: "dash", done: true};
+function preview() {
+  const box = $("#preview"); if (!box) return;
+  const dots = D.cityList.filter((_, i) => i % 3 === 0).map(c => `<circle cx="${MX(c.lon).toFixed(0)}" cy="${MY(c.lat).toFixed(0)}" r="1.6" fill="#2b3c66"/>`).join("");
+  const cols = D.live.map(c => `<circle cx="${MX(c.geo.lon).toFixed(0)}" cy="${MY(c.geo.lat).toFixed(0)}" r="5" fill="#f0a202"/>`).join("");
+  const th = {digital: .9, tech: .82, science: .64, business: .5, create: .4};
+  box.innerHTML = `<div class="pv"><div class="pvart pvdash">${ring(84, "Fit", "out of 100").replace('stroke-dashoffset="', 'data-x="').replace("data-off", "stroke-dashoffset")}<ul class="sbars">${Object.entries(th).map(([t, v]) => `<li><span>${H(D.theme[t].name)}</span><span class="sbar2"><i style="width:${v * 100}%"></i></span></li>`).join("")}</ul></div>
+      <h3>A dashboard of your own</h3><p>Your best-fit careers with the reasons, interest strengths, a shortlist and a tracker for exams and deadlines.</p></div>
+    <div class="pv"><div class="pvart pvmap"><svg viewBox="0 0 484 560" aria-hidden="true">${dots}${cols}</svg></div>
+      <h3>Colleges, near and far</h3><p>The analyser scans ${D.live.length} verified colleges, then shows the best ones for you and the ones near home, with fees, hostel, placements and official links.</p></div>
+    <div class="pv"><div class="pvart pvpdf"><span class="pg p3"></span><span class="pg p2"></span><span class="pg p1"><b>Personal counselling report</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i></span></div>
+      <h3>A 12-part report</h3><p>Streams, careers, courses, exams, Reach, Target and Alternative colleges, a fee comparison and a 12-month plan, as a PDF to share at home.</p></div>`;
+  fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()).then(m => {
+    const pl = Object.values(m.by_course || {}).length;
+    $("#trust").innerHTML = [[m.colleges, "colleges checked on their official websites"], [(m.queue || {}).queued || 0, "more ranked institutions being added"], [m.careers, "career families"], [m.exams, "entrance exams tracked"]]
+      .map(([n, l]) => `<div><b>${Number(n).toLocaleString("en-IN")}</b><span>${l}</span></div>`).join("");
+  }).catch(() => {});
+}
 function explore() {
   const fx = $("#fx"), cg = $("#cg");
   const draw = t => { cg.innerHTML = D.careers.filter(k => !t || k.themes[t]).sort((a, b) => (b.themes[t] || 0) - (a.themes[t] || 0))
-      .map(k => `<a class="cg" href="careers/${k.id}.html"><b>${H(k.name)}</b><span>${H(k.blurb)}</span></a>`).join(""); };
+      .map(k => `<a class="cg" href="careers/${k.id}.html" style="--tc:${TCOL[topTheme(k)]}">${itile(topTheme(k), 40)}<b>${H(k.name)}</b><span>${H(k.blurb)}</span>${careerChips(k)}</a>`).join(""); };
   fx.innerHTML = `<button type="button" data-f="" aria-pressed="true">All</button>` + D.taxonomy.themes.map(t => `<button type="button" data-f="${t.id}" aria-pressed="false">${H(t.name)}</button>`).join("");
   fx.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("button", fx).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(b.dataset.f); });
   draw("");
 }
 
+addEventListener("hashchange", () => { if (location.hash === "#sample" || location.hash.startsWith("#p=")) location.reload(); });
 load().then(() => {
-  explore(); hero();
+  explore(); hero(); preview();
   const m = location.hash.match(/^#p=(.+)/);
-  if (m) { try { S = Object.assign(fresh(), dec(m[1])); S.done = true; ev("fp_open_shared"); document.body.classList.add("in-app"); showResults(false).then(() =>
+  if (location.hash === "#sample") { VIEW_ONLY = true; S = Object.assign(fresh(), JSON.parse(JSON.stringify(SAMPLE))); document.body.classList.add("in-app"); ev("fp_open_sample");
+    showResults(false).then(() => $("#app").insertAdjacentHTML("afterbegin", `<div class="empty sample-note">This is a sample result for a made-up Class 10 student. <a class="btn btn-gold" href="./" data-start-own>Start your own</a></div>`)); return; }
+  if (m) { try { VIEW_ONLY = true; S = Object.assign(fresh(), dec(m[1])); S.done = true; ev("fp_open_shared"); document.body.classList.add("in-app"); showResults(false).then(() =>
       $("#app").insertAdjacentHTML("afterbegin", `<div class="empty" style="margin-bottom:14px">This is a shared FuturePath report. <a href="./">Start your own</a></div>`)); } catch (e) {} }
 }).catch(() => { $(".hero .cta").insertAdjacentHTML("afterend", `<p class="trust">FuturePath could not load. Refresh the page to try again.</p>`); });
 })();
