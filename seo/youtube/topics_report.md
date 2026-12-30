@@ -1,6 +1,6 @@
 # Long-video topics ranked by YouTube demand (last 6 months)
 
-Updated 2026-12-29 · 306 of 306 topics measured so far. Demand = median views/day of the top 10 YouTube results published in the last 6 months (India) for the keyword; exact = how many of those titles already use the keyword; long = share of videos ≥ 10 min.
+Updated 2026-12-30 · 306 of 306 topics measured so far. Demand = median views/day of the top 10 YouTube results published in the last 6 months (India) for the keyword; exact = how many of those titles already use the keyword; long = share of videos ≥ 10 min.
 
 | # | Topic | Class | Keyword | Views/day | Exact | Long | Our notes impr. | Score |
 |---|---|---|---|---|---|---|---|---|
