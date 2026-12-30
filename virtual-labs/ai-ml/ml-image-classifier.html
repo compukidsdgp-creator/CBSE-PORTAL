@@ -1,202 +1,834 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><title>Image classification workflow · CBSEMOCK AI Studio</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#27376f,#0b1227 48%,#080d1d);font-family:Inter,Segoe UI,Arial,sans-serif;color:#f4f7ff}.top{padding:17px 4vw;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#080d1ddd;backdrop-filter:blur(14px);z-index:3}.logo{font-weight:900}.logo em{color:#5eead4;font-style:normal}.top a{color:#b8c7e2;text-decoration:none;font-size:12px;border:1px solid #354565;padding:8px 12px;border-radius:9px}main{max-width:1220px;margin:auto;padding:28px 18px 55px}.crumb{font-size:10px;letter-spacing:1.5px;color:#8295b8}.hero{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:20px 0}.eyebrow{font-size:10px;color:#5eead4;letter-spacing:2px;font-weight:900}h1{font-size:clamp(29px,4vw,45px);margin:8px 0}.hero p{color:#aab9d4;margin:0;line-height:1.55}.tag{border:1px solid #46577a;border-radius:99px;padding:8px 12px;font-size:11px;color:#cbd8ed}.layout{display:grid;grid-template-columns:1.5fr .9fr;gap:16px}.panel{background:linear-gradient(145deg,#141f3b,#10192e);border:1px solid #283957;border-radius:19px;padding:19px;margin-bottom:15px;box-shadow:0 15px 40px #0003}.panel h2{font-size:16px;margin:0 0 12px}.task{font-size:15px;line-height:1.6}.muted{font-size:11px;color:#95a7c7;line-height:1.5}.visual{background:linear-gradient(145deg,#0b1530,#111e3d);border:1px solid #2a3c60;border-radius:16px;padding:16px;margin-top:14px;overflow:hidden}.vhead{font-size:10px;letter-spacing:1.4px;font-weight:900;color:#b8c9e6}.vhead span{float:right;color:#9b8cf4;font-size:9px}.network{width:100%;max-height:240px;margin:14px auto}.sliderrow{display:flex;gap:18px;flex-wrap:wrap}.sliderrow label,.fullslider{display:grid;gap:7px;flex:1;min-width:160px;font-size:11px;color:#b8c8e3;margin-top:12px}.sliderrow b,.fullslider b{color:#5eead4}input[type=range]{width:100%;accent-color:#5eead4}.readout{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;border-top:1px solid #ffffff18;padding-top:13px;color:#9aacca;font-size:11px}.readout strong{font-size:17px;color:white}.readout span{margin-left:auto;color:#5eead4}.metricrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.metricrow div{background:#1a2949;border:1px solid #34496e;border-radius:12px;padding:11px}.metricrow small{display:block;color:#92a5c8;font-size:9px}.metricrow b{font-size:24px}.matrix-title{font-size:10px;color:#9eb0cf;margin:15px 0 8px}.matrixgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;text-align:center;font-size:10px;color:#aebdd7}.matrixgrid>*{border:1px solid #35496a;background:#1b2a4b;border-radius:8px;padding:9px}.matrixgrid button{color:#fff;cursor:pointer}.matrixgrid button b{display:block;font-size:18px}.matrixgrid button:nth-child(5){background:#0e4947}.matrixgrid button:nth-child(6){background:#532d49}.matrixgrid button:nth-child(8){background:#57431f}.matrixgrid button:nth-child(9){background:#0e4947}.matrix p{font-size:11px;color:#b9c9e3;line-height:1.5}.bars{height:190px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:15px 8px 0;border-bottom:1px solid #536282;margin-top:15px}.bars div{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;flex:1}.bars i{width:min(42px,75%);background:linear-gradient(#5eead4,#665ce4);border-radius:8px 8px 2px 2px;transition:height .2s}.bars small,.bars b{font-size:10px;color:#b5c4df}.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:18px}.stages button{background:#192847;border:1px solid #394b70;border-radius:10px;padding:10px 5px;color:#dce6f8;cursor:pointer;font-size:10px}.stages button b{display:block;color:#5eead4;margin-bottom:8px}.stages button.active{background:#104044;border-color:#5eead4}.stageinfo{margin-top:12px;padding:14px;background:#1a2948;border-radius:10px;font-size:12px;line-height:1.5;color:#c7d6ed}.checks{display:grid;gap:8px;margin-top:14px}.checks label{display:flex;gap:10px;padding:12px;background:#1a2948;border:1px solid #34486c;border-radius:11px;font-size:12px;cursor:pointer}.checks input{accent-color:#5eead4}.checks small{display:block;color:#94a8c9;font-size:10px;margin-top:4px}.perception{display:flex;justify-content:space-around;align-items:center;gap:8px;margin:22px 0}.perception div{background:#1b2b4c;border:1px solid #40547b;border-radius:13px;padding:17px 12px;text-align:center;font-size:25px;flex:1}.perception small{display:block;font-size:8px;color:#a8b9d6;margin-top:6px}.perception strong{color:#5eead4}.flow{display:flex;align-items:center;justify-content:center;gap:8px;margin:32px 0;flex-wrap:wrap}.flow div{background:#1b3651;border:1px solid #4a8b92;border-radius:13px;padding:15px;min-width:100px;display:grid;gap:7px}.flow div:nth-of-type(2){background:#2a2450;border-color:#6656a9}.flow div:nth-of-type(3){background:#103d40;border-color:#277b73}.flow b{font-size:14px}.flow small{font-size:9px;color:#a9bdd7}.flow i{color:#a5b4fc}.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.term,.target{width:100%;padding:10px;border-radius:10px;border:1px solid #394d72;background:#1b2a49;color:#e1eafa;text-align:left;font-size:10px;min-height:43px;cursor:pointer;margin-bottom:7px}.term{font-weight:800}.term.selected{border-color:#5eead4;background:#104044}.target small{display:block;color:#8ea2c5;font-size:9px;margin-top:5px}.target.done{border-color:#2bb59e;background:#10413f}.target.wrong{border-color:#e8798f;background:#4b263c}.option{display:block;padding:10px;border:1px solid #34486a;border-radius:10px;margin:7px 0;font-size:11px;cursor:pointer}.option:has(input:checked){border-color:#a78bfa;background:#292451}.option input{accent-color:#a78bfa}.btn{border:1px solid #465a7e;background:#1e3052;color:#e4edff;border-radius:9px;padding:9px 12px;font-size:10px;font-weight:800;cursor:pointer}.btn.primary{border:0;background:linear-gradient(100deg,#0f9f91,#6559dc)}.btnrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.status{font-size:10px;color:#7eead5;min-height:18px;margin-top:8px}.progress{height:7px;background:#283650;border-radius:8px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5eead4,#a78bfa)}textarea{width:100%;min-height:90px;background:#0b1530;border:1px solid #394c6d;border-radius:10px;color:#e6edfa;padding:11px;font:inherit;font-size:11px}.fine{font-size:10px;color:#7f91b3;line-height:1.5;margin-top:15px}@media(max-width:800px){.layout{grid-template-columns:1fr}}@media(max-width:540px){.matchgrid{grid-template-columns:1fr}.stages{grid-template-columns:repeat(3,1fr)}.perception{flex-wrap:wrap}.perception div{min-width:25%}.top{padding:14px}.metricrow b{font-size:20px}}
-/* CBSEMOCK Gold Standard common layer */
-.adslot{max-width:1280px;min-height:54px;margin:10px auto;border:1px dashed #49647c;border-radius:10px;display:grid;place-items:center;color:#8198b3;background:#101c32;font-size:9px;letter-spacing:1.3px;text-align:center;padding:8px}.student-record{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:13px;background:#0d1b31;border:1px solid #34486b;border-radius:13px;margin:14px 0}.student-record label{font-size:10px;color:#9fb2d2;display:grid;gap:5px}.student-record input{width:100%;min-width:0;background:#09152a;border:1px solid #3b4e70;border-radius:8px;padding:9px;color:#edf5ff}.teacher-rubric{margin-top:16px;background:linear-gradient(145deg,#141f3b,#10192e);border:1px solid #283957;border-radius:17px;padding:18px}.teacher-rubric h2{font-size:16px;margin:0 0 8px}.rubric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rubric-grid label{display:grid;gap:6px;color:#aebfdb;font-size:10px}.rubric-grid input{width:100%;accent-color:#5eead4}.rubric-total{font-size:22px;font-weight:900;color:#5eead4}.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.record-actions button{cursor:pointer}@media(max-width:800px){.student-record{grid-template-columns:repeat(2,minmax(0,1fr))}.rubric-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.student-record{grid-template-columns:1fr}.rubric-grid{grid-template-columns:1fr}}@media print{.adslot,.record-actions,.top{display:none!important}body{background:white!important;color:#111!important}.panel,.teacher-rubric{break-inside:avoid}}
-
-.immersive-visual{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(230px,.78fr) minmax(300px,1.22fr);gap:12px;align-items:center;padding:18px 22px;margin:4px 0 18px;border:1px solid #4b5d91;border-radius:20px;background:radial-gradient(ellipse at 80% 50%,#29376b 0,#172344 43%,#101a31 100%);box-shadow:0 18px 48px #0003}.iv-copy{position:relative;z-index:2}.iv-kicker{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#70e8e2}.iv-copy h2{font-size:clamp(19px,2.4vw,27px);line-height:1.15;margin:9px 0;color:#f3f7ff}.iv-copy p{font-size:12px;line-height:1.6;color:#b8c8e4;max-width:360px;margin:0}.iv-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;color:#aebfda;font-size:9px}.iv-legend span{display:flex;align-items:center;gap:5px}.dot{width:7px;height:7px;border-radius:50%;display:inline-block}.dot.cyan{background:#55ddea;box-shadow:0 0 10px #55ddea}.dot.violet{background:#a08cff;box-shadow:0 0 10px #a08cff}.dot.mint{background:#73e5b3;box-shadow:0 0 10px #73e5b3}.iv-art{position:relative;z-index:1;min-width:0}.iv-art svg{display:block;width:100%;height:auto;max-height:225px;overflow:visible}.iv-art .edge{stroke:#5ddce7;stroke-width:1.4;opacity:.38;stroke-dasharray:5 7;animation:edgeFlow 4s linear infinite;animation-delay:var(--d)}.iv-art .node{fill:#253c78;stroke:#79e9ec;stroke-width:2;filter:url(#glow);animation:nodePulse 2.8s ease-in-out infinite;animation-delay:var(--d)}.iv-art .axis{stroke:#8296bc;stroke-width:1.3;opacity:.6}.iv-art .svgtxt{fill:#b9c9e7;font:9px Inter,Arial,sans-serif;letter-spacing:1.1px}.iv-art .bar{fill:url(#g);transform-origin:bottom;animation:barRise 1.2s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}.iv-art .spark{fill:#b7ffdf;filter:url(#glow)}.iv-art .point{fill:#7be7d1;stroke:#132647;stroke-width:2}.iv-art .trend{fill:none;stroke:url(#g);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:650;stroke-dashoffset:650;animation:drawLine 2.4s ease forwards}.iv-art .stepbox{fill:#1a2d52;stroke:#6178a8;stroke-width:1.2}.iv-art .badrow{stroke:#ff9caa;stroke-width:4;stroke-linecap:round}.iv-art .goodrow{stroke:#75e9b7;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.iv-art .balance{fill:#6f79dc33;stroke:#8f9cff;stroke-width:2}.iv-art .token rect{fill:#243a68;stroke:#70dfe1;stroke-width:1}.iv-art .pixel{fill:#5adbdc;opacity:.5;animation:nodePulse 3s ease-in-out infinite;animation-delay:var(--d)}.iv-art .detect{fill:none;stroke:#7cf0bc;stroke-width:2.5;stroke-dasharray:7 5;animation:edgeFlow 6s linear infinite}.iv-art .heat{fill:#7c80f8;stroke:#9eabff;stroke-width:1}.iv-glow{position:absolute;z-index:-1;width:240px;height:240px;border-radius:50%;right:12%;top:5%;background:#536bff22;filter:blur(35px)}@keyframes edgeFlow{to{stroke-dashoffset:-48}}@keyframes nodePulse{50%{opacity:.65;filter:drop-shadow(0 0 8px #73e9e9)}}@keyframes barRise{from{transform:scaleY(.08);opacity:.2}to{transform:scaleY(1);opacity:1}}@keyframes drawLine{to{stroke-dashoffset:0}}@media(max-width:760px){.immersive-visual{grid-template-columns:1fr;padding:16px}.iv-art svg{max-height:190px}.iv-copy p{max-width:none}}@media(prefers-reduced-motion:reduce){.immersive-visual *,.landing-art *{animation:none!important;transition:none!important}}
-
-/* ── SHARE BUTTONS FAB (injected) ── */
-.share-fab-wrap{
-  position:fixed;bottom:28px;right:16px;z-index:1000;
-  display:flex;flex-direction:column;gap:10px;
-  align-items:center;
-}
-.share-fab{
-  display:flex;align-items:center;justify-content:center;
-  width:48px;height:48px;border-radius:50%;border:none;
-  cursor:pointer;text-decoration:none;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-  transition:transform .18s,box-shadow .18s;
-  font-size:1.35rem;
-}
-.share-fab:hover{transform:scale(1.12);box-shadow:0 6px 20px rgba(0,0,0,.45);}
-.share-fab.wa{background:#25D366;}
-.share-fab.fb{background:#1877F2;}
-.share-fab .fab-tooltip{
-  position:absolute;right:58px;
-  background:rgba(20,20,40,.85);color:#fff;
-  font-size:.7rem;font-weight:600;white-space:nowrap;
-  padding:4px 9px;border-radius:6px;
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-}
-.share-fab:hover .fab-tooltip{opacity:1;}
-/* On desktop shift up so it doesn't overlap news FAB */
-@media(min-width:768px){
-  .share-fab-wrap{bottom:28px;right:20px;}
-}
-</style><link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ml-image-classifier.html">
-<meta name="description" content="Explore this interactive Image classification workflow virtual lab for CBSE students. Image dataset, labels, training and prediction">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="author" content="CBSE Board Exam Hub">
-<meta name="keywords" content="CBSE, CBSE board exam preparation, Image, classification, workflow, CBSEMOCK, Studio, mock tests, practice papers">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="CBSE Board Exam Hub">
-<meta property="og:url" content="https://cbsemock.org.in/virtual-labs/ai-ml/ml-image-classifier.html">
-<meta property="og:title" content="Image classification workflow · CBSEMOCK AI Studio">
-<meta property="og:description" content="Explore this interactive Image classification workflow virtual lab for CBSE students. Image dataset, labels, training and prediction">
-<meta property="og:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta property="og:image:alt" content="CBSE Board Exam Hub — CBSE study resources and mock tests">
-<meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Image classification workflow · CBSEMOCK AI Studio">
-<meta name="twitter:description" content="Explore this interactive Image classification workflow virtual lab for CBSE students. Image dataset, labels, training and prediction">
-<meta name="twitter:image" content="https://cbsemock.org.in/og-image.jpg">
-<meta name="theme-color" content="#17345f">
-<!-- CBSEMOCK SEO STRUCTURED DATA -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LearningResource",
-  "name": "Image classification workflow · CBSEMOCK AI Studio",
-  "description": "Explore this interactive Image classification workflow virtual lab for CBSE students. Image dataset, labels, training and prediction",
-  "url": "https://cbsemock.org.in/virtual-labs/ai-ml/ml-image-classifier.html",
-  "inLanguage": "en-IN",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "CBSE Board Exam Hub",
-    "url": "https://cbsemock.org.in/"
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://cbsemock.org.in/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Virtual Labs",
-      "item": "https://cbsemock.org.in/virtual-labs/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Ai Ml",
-      "item": "https://cbsemock.org.in/virtual-labs/ai-ml/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "Image classification workflow · CBSEMOCK AI Studio",
-      "item": "https://cbsemock.org.in/virtual-labs/ai-ml/ml-image-classifier.html"
-    }
-  ]
-}
-</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2810600896966939" crossorigin="anonymous"></script>
-<style>.pp-leader{display:flex;justify-content:center;padding:10px 0;}</style>
-
-<!-- Google tag (gtag.js) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- favicon --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Image Classification Workflow (Handwritten Digits) — Virtual Lab | CBSEMock</title>
+<meta name="description" content="Image classification lab: read the pixels of real handwritten digits, split train and test sets, train a k-NN model in your browser, read its confusion matrix.">
+<meta name="cbse-lab-standard" content="2026-11">
+<meta name="cbse-lab-level" content="2">
+<link rel="canonical" href="https://cbsemock.org.in/virtual-labs/ai-ml/ml-image-classifier.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Image classification workflow with handwritten digits — virtual lab","url":"https://cbsemock.org.in/virtual-labs/ai-ml/ml-image-classifier.html","learningResourceType":["Simulation","Lab"],"educationalLevel":["Class 10","Class 11","Class 12"],"inLanguage":"en-IN","isAccessibleForFree":true,"teaches":["Pixels and pixel values","Image classification","Training and testing sets","Confusion matrix","Accuracy","k-nearest neighbours"],"provider":{"@type":"Organization","@id":"https://cbsemock.org.in/#organization","name":"CBSEMOCK","url":"https://cbsemock.org.in/"}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
-<!-- MOBILE-FIX:START --><style id="mobile-fix">@media (max-width:768px){html body section.student-record > label,html body main > div.crumb,html body div.hero > div > div.eyebrow,html body div.hero > div.tag,html body div.iv-copy > div.iv-kicker,html body div.iv-legend > span,html body div.panel > p.muted,html body div.visual > div.vhead,html body div.vhead > span,html body div.bars > div > small,html body div.bars > div > b,html body #valC,html body div.visual > label.fullslider,html body #dataVal,html body #download,html body div.btnrow > button.btn,html body div.matchgrid > div > button.term,html body div.matchgrid > div > button.target,html body button.target > small,html body #check,html body #clear,html body div.panel > label.option,html body #quiz,html body #progressText,html body div.panel > p.fine,html body main > p.fine,html body section.teacher-rubric > p.muted,html body div.rubric-grid > label,html body #recordExport,html body div.record-actions > button.btn,html body section.teacher-rubric > p.fine,html body #shareWa > span.fab-tooltip,html body #shareFb > span.fab-tooltip{font-size:12px!important;}html body #dataRange,html body div.rubric-grid > label > input.rubric-score{padding-top:5px!important;padding-bottom:5px!important;}html body label.option > input{padding-top:7px!important;padding-bottom:7px!important;}}</style><!-- MOBILE-FIX:END -->
-<!-- LAB-MOBILE:START -->
 <style>
-@media (max-width:760px){
- .portal-backbar #portal-back,.portal-backbar a{min-height:40px;display:inline-flex;align-items:center}
- .share-fab-wrap{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;right:10px!important;gap:8px!important}
- .share-fab{width:42px!important;height:42px!important;opacity:.92}
- .share-fab .fab-tooltip{display:none!important}
- body{padding-bottom:64px}
- input[type=range]{min-height:36px;touch-action:pan-y}
- input[type=checkbox],input[type=radio]{min-width:22px;min-height:22px}
- input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=color]),select,textarea{min-height:40px;font-size:max(16px,1em)}
- button:not(.toggle):not(.share-fab),.btn,[role=button],a.button{min-height:40px}
- .toggle{position:relative}.toggle::before{content:"";position:absolute;inset:-9px -4px}
- img,video,canvas{max-width:100%}
- pre,code{white-space:pre-wrap;word-break:break-word}
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+ --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4ae;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.hero{background:var(--grd);color:#fff;padding:0 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,204,106,.25),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{color:#fff;text-decoration:none;font-weight:800;padding:8px 0}.brand b{color:var(--gold2)}
+.nb{color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);transition:all .18s;min-height:40px;display:inline-flex;align-items:center}
+.nb:hover{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.crumb{font-size:.8rem;color:rgba(255,255,255,.72);margin-bottom:8px}.crumb a{color:var(--gold2);text-decoration:none;display:inline-block;padding:5px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
+.card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.lead{color:var(--muted);margin-bottom:12px}
+.pill{font-family:Inter,sans-serif;font-size:.75rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
+
+/* ── lab workspace ── */
+.lab{margin-top:24px;scroll-margin-top:12px;background:#0b1320;border:1px solid #22324a;border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,35,71,.25);color:#e8eef6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 220px;text-align:left;cursor:pointer;border:1.5px solid #2c3e58;background:#111c2e;color:#c9d6e6;border-radius:14px;padding:10px 14px;font:inherit;transition:all .15s;min-height:44px}
+.tab b{display:block;color:#fff;font-size:.95rem}.tab small{font-size:.78rem;color:#a3b4ca}
+.tab.on{border-color:var(--gold);background:linear-gradient(135deg,#1d3253,#142540);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.tab:hover{border-color:#4b6488}
+.task{background:#13213a;border:1px solid #2b4163;border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#d8e2ef;margin-bottom:12px}
+.task b{color:var(--gold2)}
+.row2{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.row2>*{min-width:0}
+.panel{background:#101a2b;border:1px solid #23344d;border-radius:14px;padding:12px}
+.panel h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#a3b4ca;margin:4px 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel h4+h4,.panel .sub{margin-top:14px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.lbl{font-size:.8rem;color:#c9d6e6;font-weight:700;margin-top:6px}
+.chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:99px;min-height:40px;min-width:44px}
+.chip.on{background:var(--gold);color:var(--navy2);border-color:var(--gold)}
+.chip.on::before{content:'✓ '}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:#c9d6e6;cursor:pointer;padding:6px 0;min-height:40px}
+.sw input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.labtools{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:-4px 0 4px}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;font-size:.88rem;padding:10px 16px;border-radius:99px;min-height:42px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.btn.gold{background:var(--gold);color:var(--navy2)}.btn.navy{background:var(--grd);color:#ffe4a0}.btn.ghost{background:transparent;border:1.5px solid #3a5276;color:#d6e1ef}
+.card .btn.ghost{color:var(--navy);border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.card .btn.ghost{color:var(--gold2)}}
+.rough{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:.9rem}
+.rough label{display:inline-flex;align-items:center;gap:6px}
+.rough input,.obs input{font-family:'JetBrains Mono',monospace;font-size:16px;width:76px;padding:8px;border-radius:8px;border:1.5px solid #3a5276;background:#0b1320;color:#fff;min-height:42px}
+.msg{font-size:.88rem;margin-top:8px;min-height:1.2em}.msg.ok{color:#7fe0b8}.msg.bad{color:#ffb4a8}
+.note2{font-size:.8rem;color:#a3b4ca;margin-top:8px}
+/* step 1: thumbnails, magnifier, shade chart */
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.thumbs button{cursor:pointer;aspect-ratio:1;min-height:44px;border-radius:8px;border:2px solid #2f4566;background:#fff;padding:3px;display:flex;align-items:center;justify-content:center}
+.thumbs button.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.35)}
+.thumbs canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.thumbcap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:2px}
+.magrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center}
+@media(max-width:520px){.magrow{grid-template-columns:minmax(0,1fr)}}
+#magn{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;border-radius:10px}
+.cmp{display:flex;gap:10px;justify-content:center}
+.cmp div{text-align:center;font-size:.8rem;color:#c9d6e6}
+.cmp i{display:block;width:64px;height:64px;border-radius:8px;border:2px solid #4b6488;margin:0 auto 4px}
+.chart{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
+@media(max-width:520px){.chart{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.chart button{cursor:pointer;min-height:40px;border-radius:6px;border:2px solid #4b6488;font:700 .8rem 'JetBrains Mono',monospace}
+.chart button.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.5)}
+/* step 2: console, matrix, gallery */
+.con{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.5;background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;color:#cfe3d8;min-height:96px}
+.con .c{color:#8fb6ff}.con .w{color:#ffcf73}
+.cmwrap{overflow-x:auto}
+table.cm{border-collapse:separate;border-spacing:4px;margin:0 auto;font-family:'JetBrains Mono',monospace}
+.cm th{font:700 .8rem Inter,sans-serif;color:#c9d6e6;padding:4px 6px}
+.cm td{width:52px;height:44px;text-align:center;font-size:1rem;font-weight:700;border-radius:8px;color:#fff;background:#18263d;border:2px solid transparent}
+.cm td.dg{border-color:var(--gold)}
+.cm .corner{font-size:.75rem;color:#a3b4ca;text-align:left;line-height:1.25}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:330px;overflow-y:auto;padding:2px}
+.gal figure{background:#fff;border-radius:7px;padding:3px;border:2px solid #3b8f72;text-align:center}
+.gal figure.x{border-color:#ff8a7a;border-style:dashed}
+.gal canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block}
+.gal figcaption{font:700 12px Inter,sans-serif;color:#1a1a1a;line-height:1.3}
+.gal figure.x figcaption{color:#a1170c}
+/* table */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.obs{border-collapse:collapse;width:100%;font-size:.88rem}
+table.obs.w{min-width:760px}
+.obs th,.obs td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:center}
+.obs th{background:var(--soft);font-weight:700;font-size:.78rem;line-height:1.3}
+.obs td.n{font-family:'JetBrains Mono',monospace}
+.obs input{background:var(--card);color:var(--text);border-color:var(--border);width:78px}
+.obs input.bad{border-color:var(--red);background:rgba(179,38,30,.08)}
+.obs input.good{border-color:var(--green)}
+.obs .del{cursor:pointer;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:40px;min-height:40px}
+.obs tr.flag td{background:rgba(201,162,39,.1)}
+.note{font-size:.82rem;color:var(--muted)}
+.fb{margin-top:10px;font-size:.9rem}.fb li{margin:4px 0 4px 18px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.graphs{grid-template-columns:minmax(0,1fr)}}
+.graphs figure{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);min-width:0}
+.graphs canvas{display:block;width:100%;aspect-ratio:4/3}
+.graphs figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rbox{background:var(--soft);border-radius:14px;padding:12px 14px}
+.rbox small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rbox b{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
+.rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
+.theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
+.eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem}
+.enr{border:2px dashed var(--gold);border-radius:14px;padding:12px 16px;margin:14px 0}
+.enr .tagE{display:inline-block;font:800 .75rem Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--gold);color:var(--navy2);padding:3px 10px;border-radius:99px}
+pre.code{font-family:'JetBrains Mono',monospace;font-size:.82rem;background:#0b1320;color:#dfe8f3;border-radius:10px;padding:12px;overflow-x:auto;margin-top:8px;line-height:1.5}
+details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
+details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
+details.q p{margin-top:8px;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
+.links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
+.links li:nth-child(2) a{background:linear-gradient(135deg,#2b9a80,#12483e)}.links li:nth-child(3) a{background:linear-gradient(135deg,#8b6bc2,#392653)}
+footer{text-align:center;padding:26px 16px;font-size:.82rem;color:rgba(255,255,255,.75);background:var(--grd)}
+footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:10px 4px}
+#record{display:none}
+/* ── header: lab scene ── */
+.hv{padding-bottom:26px}
+.hv .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 0 10px}
+.hv .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.hv .chips span{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.hv .go{display:inline-block;background:var(--gold);color:var(--navy2);text-decoration:none;font-weight:800;padding:11px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.hv .go:hover{transform:translateY(-2px)}
+.hsteps{max-width:1180px;margin:22px auto 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsteps li{display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);position:relative}
+.hsteps li b{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy2);font-size:.8rem}
+.hsteps li:not(:last-child)::after{content:'›';position:absolute;right:-8px;color:var(--gold2);font-size:1.1rem;z-index:1}
+@media(max-width:640px){.hsteps{grid-template-columns:1fr 1fr}.hsteps li:nth-child(2)::after{display:none}}
+.hv-b{background:radial-gradient(ellipse at 70% 60%,#1a2c4a 0,#0b1424 55%,#060a12 100%)}
+.hB{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;align-items:end;min-height:380px}
+.hB-txt{padding:18px 0 10px}
+.hB h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 14px}
+.hB h1 .g1{display:block;background:linear-gradient(90deg,#fff3c4,#e8cc6a 50%,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hB h1 .g2{display:block;font-size:.55em;color:#fff;margin-top:6px}
+.hB p{color:rgba(255,255,255,.84)}
+.sceneB{display:block;width:100%;height:auto}
+.sceneB .tB{fill:rgba(255,255,255,.7);font:600 13px Inter,sans-serif;text-anchor:middle;letter-spacing:.06em}
+.sceneB .beamB{animation:pulse 2.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.45}}
+.sceneB .scanB{animation:scan 3.2s linear infinite}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(126px)}}
+.sceneB .bitB{animation:bit 2.4s linear infinite}@keyframes bit{from{stroke-dashoffset:0}to{stroke-dashoffset:-60}}
+.sceneB .vote{transform-box:fill-box;transform-origin:50% 100%;animation:vote 3.2s ease-in-out infinite}@keyframes vote{0%{transform:scaleY(.15)}45%,100%{transform:scaleY(1)}}
+.sceneB .ledB{animation:pulse 1s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.sceneB .beamB,.sceneB .scanB,.sceneB .bitB,.sceneB .vote,.sceneB .ledB{animation:none}}
+@media(max-width:860px){.hB{grid-template-columns:1fr;min-height:0}.hB-scene{margin:0 -10px}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ body>*:not(#record){display:none!important}
+ #record{display:block;padding:0}
+ #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+ #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
+ #record img{width:48%;margin:1%;border:1px solid #bbb}
 }
+@media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.rbox small{font-size:12px}}
+
+/* ── Level 2: predict · safety · explain ── */
+.l2grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.l2grid{grid-template-columns:minmax(0,1fr)}}
+.l2 h3{font-family:Inter,sans-serif;font-size:.95rem;margin:0 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;cursor:pointer;min-height:42px}.tick input{width:22px;height:22px;flex:none;margin-top:1px}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-size:.95rem}.qq p b{font-family:Inter,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-align:left;background:var(--soft);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:9px 14px;min-height:42px}
+.opt2[aria-pressed="true"]{border-color:var(--navy);background:rgba(26,58,107,.1)}
+.opt2.ok{border-color:var(--green);background:rgba(35,125,105,.12)}.opt2.no{border-color:var(--red);background:rgba(179,38,30,.08)}
+@media(prefers-color-scheme:dark){.opt2[aria-pressed="true"]{border-color:var(--gold2);background:rgba(232,204,106,.12)}}
+.why{font-size:.88rem;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}.why.ok{border-left:4px solid var(--green)}.why.no{border-left:4px solid var(--red)}
+.numin{font:inherit;font-size:16px;width:110px;padding:9px 10px;border:2px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);min-height:42px}
+.locked{font-size:.9rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px}
+.reallab{font-size:.86rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}@media(max-width:600px){.pvs{grid-template-columns:minmax(0,1fr)}}
+.pv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem}.pv b{display:block;font-family:Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
+</head>
+<body>
+<header class="hero hv hv-b">
+ <div class="topbar"><a class="brand" href="../../index.html">CBSE<b>Mock</b></a><a class="nb" href="../../virtual-labs/index.html">🔬 All virtual labs</a></div>
+ <div class="hB">
+  <div class="hB-txt"><nav class="crumb"><a href="../../index.html">Home</a> › <a href="../../virtual-labs/index.html">Virtual Labs</a> › <a href="../../virtual-labs/ai-ml/index.html">AI / ML</a> › Image classification</nav>
+   <div class="eyebrow">Experiment · Digit camera + k-NN model</div>
+   <h1><span class="g1">Image Classification</span><span class="g2">Workflow with Handwritten Digits</span></h1>
+   <p>Zoom into real handwritten digits and read their pixels. Then split the pictures into training and test sets, train a model in your browser and read its confusion matrix to find out how often it is right.</p>
+   <div class="chips"><span>Class 10 AI · Computer Vision</span><span>Class 10 AI · Evaluating models</span><span>⏱ about 30 min</span></div>
+   <a class="go" href="#lab">Open the digit lab ↓</a>
+  </div>
+  <div class="hB-scene"><svg class="sceneB" viewBox="0 0 760 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <linearGradient id="b-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#24170c"/></linearGradient>
+ <linearGradient id="b-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6672"/><stop offset=".45" stop-color="#e3e8ee"/><stop offset="1" stop-color="#4b535e"/></linearGradient>
+ <linearGradient id="b-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a414b"/><stop offset="1" stop-color="#1c2128"/></linearGradient>
+ <linearGradient id="b-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".06"/></linearGradient>
+ <linearGradient id="b-scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1a2c"/><stop offset="1" stop-color="#091221"/></linearGradient>
+ <linearGradient id="b-paper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6e1d3"/><stop offset=".5" stop-color="#fffdf6"/><stop offset="1" stop-color="#d9d3c2"/></linearGradient>
+ <linearGradient id="b-scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cc6a" stop-opacity="0"/><stop offset="1" stop-color="#e8cc6a" stop-opacity=".55"/></linearGradient>
+ <clipPath id="b-gridclip"><rect x="452" y="112" width="143" height="143"/></clipPath>
+</defs>
+<rect x="0" y="292" width="760" height="68" fill="url(#b-wood)"/>
+<path d="M0 300 Q190 296 380 301 T760 299" stroke="#000" stroke-opacity=".15" fill="none"/>
+<!-- document camera -->
+<rect x="70" y="280" width="170" height="14" rx="4" fill="url(#b-body)"/>
+<rect x="96" y="112" width="9" height="170" fill="url(#b-steel)"/>
+<circle cx="100" cy="112" r="9" fill="#2d333c" stroke="#59626e"/>
+<path d="M100 112 L186 92" stroke="#8a939f" stroke-width="9" stroke-linecap="round"/>
+<rect x="166" y="80" width="58" height="26" rx="6" fill="url(#b-body)" stroke="#59626e"/>
+<circle cx="195" cy="106" r="8" fill="#101418" stroke="#8a939f" stroke-width="2"/><circle cx="193" cy="104" r="2.2" fill="#9fd6ff"/>
+<circle class="ledB" cx="214" cy="88" r="2.6" fill="#7fe0b8"/>
+<polygon class="beamB" points="187,112 203,112 262,268 128,268" fill="url(#b-beam)"/>
+<!-- digit card -->
+<path d="M122 266 L268 266 L278 288 L112 288 Z" fill="url(#b-paper)" stroke="#b9b29f"/>
+<g transform="translate(195 277) scale(1 .8)" fill="none" stroke="#1c2430" stroke-width="2.6"><ellipse cy="-6" rx="6" ry="5"/><ellipse cy="6.5" rx="7.5" ry="6.5"/></g>
+<!-- cable -->
+<path class="bitB" d="M238 288 C300 300 340 300 400 284" stroke="#e8cc6a" stroke-width="2.5" fill="none" stroke-dasharray="4 8"/>
+<path d="M238 288 C300 300 340 300 400 284" stroke="#3a414b" stroke-width="5" fill="none" opacity=".55"/>
+<!-- laptop -->
+<rect x="420" y="88" width="290" height="186" rx="10" fill="#2a3039" stroke="#59626e"/>
+<rect x="430" y="98" width="270" height="166" rx="4" fill="url(#b-scr)"/>
+<path d="M398 274 L732 274 L748 292 L382 292 Z" fill="#3a414b"/><rect x="530" y="276" width="70" height="5" rx="2" fill="#59626e"/>
+<rect x="450" y="110" width="147" height="147" fill="#fff"/>
+<rect x="452" y="112" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="112" width="17" height="17" fill="rgb(255,255,255)"/><rect x="488" y="112" width="17" height="17" fill="rgb(112,112,112)"/><rect x="506" y="112" width="17" height="17" fill="rgb(32,32,32)"/><rect x="524" y="112" width="17" height="17" fill="rgb(128,128,128)"/><rect x="542" y="112" width="17" height="17" fill="rgb(239,239,239)"/><rect x="560" y="112" width="17" height="17" fill="rgb(255,255,255)"/><rect x="578" y="112" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="130" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="130" width="17" height="17" fill="rgb(255,255,255)"/><rect x="488" y="130" width="17" height="17" fill="rgb(64,64,64)"/><rect x="506" y="130" width="17" height="17" fill="rgb(32,32,32)"/><rect x="524" y="130" width="17" height="17" fill="rgb(32,32,32)"/><rect x="542" y="130" width="17" height="17" fill="rgb(64,64,64)"/><rect x="560" y="130" width="17" height="17" fill="rgb(255,255,255)"/><rect x="578" y="130" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="148" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="148" width="17" height="17" fill="rgb(255,255,255)"/><rect x="488" y="148" width="17" height="17" fill="rgb(112,112,112)"/><rect x="506" y="148" width="17" height="17" fill="rgb(96,96,96)"/><rect x="524" y="148" width="17" height="17" fill="rgb(255,255,255)"/><rect x="542" y="148" width="17" height="17" fill="rgb(16,16,16)"/><rect x="560" y="148" width="17" height="17" fill="rgb(191,191,191)"/><rect x="578" y="148" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="166" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="166" width="17" height="17" fill="rgb(255,255,255)"/><rect x="488" y="166" width="17" height="17" fill="rgb(207,207,207)"/><rect x="506" y="166" width="17" height="17" fill="rgb(0,0,0)"/><rect x="524" y="166" width="17" height="17" fill="rgb(64,64,64)"/><rect x="542" y="166" width="17" height="17" fill="rgb(32,32,32)"/><rect x="560" y="166" width="17" height="17" fill="rgb(223,223,223)"/><rect x="578" y="166" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="184" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="184" width="17" height="17" fill="rgb(255,255,255)"/><rect x="488" y="184" width="17" height="17" fill="rgb(191,191,191)"/><rect x="506" y="184" width="17" height="17" fill="rgb(0,0,0)"/><rect x="524" y="184" width="17" height="17" fill="rgb(0,0,0)"/><rect x="542" y="184" width="17" height="17" fill="rgb(223,223,223)"/><rect x="560" y="184" width="17" height="17" fill="rgb(255,255,255)"/><rect x="578" y="184" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="202" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="202" width="17" height="17" fill="rgb(207,207,207)"/><rect x="488" y="202" width="17" height="17" fill="rgb(0,0,0)"/><rect x="506" y="202" width="17" height="17" fill="rgb(128,128,128)"/><rect x="524" y="202" width="17" height="17" fill="rgb(96,96,96)"/><rect x="542" y="202" width="17" height="17" fill="rgb(48,48,48)"/><rect x="560" y="202" width="17" height="17" fill="rgb(223,223,223)"/><rect x="578" y="202" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="220" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="220" width="17" height="17" fill="rgb(239,239,239)"/><rect x="488" y="220" width="17" height="17" fill="rgb(16,16,16)"/><rect x="506" y="220" width="17" height="17" fill="rgb(239,239,239)"/><rect x="524" y="220" width="17" height="17" fill="rgb(207,207,207)"/><rect x="542" y="220" width="17" height="17" fill="rgb(0,0,0)"/><rect x="560" y="220" width="17" height="17" fill="rgb(128,128,128)"/><rect x="578" y="220" width="17" height="17" fill="rgb(255,255,255)"/><rect x="452" y="238" width="17" height="17" fill="rgb(255,255,255)"/><rect x="470" y="238" width="17" height="17" fill="rgb(255,255,255)"/><rect x="488" y="238" width="17" height="17" fill="rgb(80,80,80)"/><rect x="506" y="238" width="17" height="17" fill="rgb(0,0,0)"/><rect x="524" y="238" width="17" height="17" fill="rgb(16,16,16)"/><rect x="542" y="238" width="17" height="17" fill="rgb(80,80,80)"/><rect x="560" y="238" width="17" height="17" fill="rgb(239,239,239)"/><rect x="578" y="238" width="17" height="17" fill="rgb(255,255,255)"/>
+<g clip-path="url(#b-gridclip)"><rect class="scanB" x="452" y="98" width="143" height="16" fill="url(#b-scan)"/></g>
+<!-- k-NN vote -->
+<line x1="612" y1="238" x2="690" y2="238" stroke="#59626e"/>
+<rect class="vote" x="616" y="226" width="12" height="12" fill="#5c7bb0"/><rect class="vote" x="636" y="230" width="12" height="8" fill="#5c7bb0"/><rect class="vote" x="656" y="160" width="12" height="78" fill="#e8cc6a"/><rect class="vote" x="676" y="222" width="12" height="16" fill="#5c7bb0"/>
+<g font-family="JetBrains Mono" font-size="12" fill="#c9d6e6" text-anchor="middle"><text x="622" y="252">3</text><text x="642" y="252">5</text><text x="662" y="252" fill="#e8cc6a">8</text><text x="682" y="252">9</text></g>
+<text x="652" y="128" font-family="Inter" font-weight="700" font-size="15" fill="#e8cc6a" text-anchor="middle">“8”</text>
+<text x="160" y="66" class="tB">DOCUMENT CAMERA</text><text x="196" y="318" class="tB">DIGIT CARD</text><text x="524" y="84" class="tB">8 × 8 PIXELS</text><text x="652" y="84" class="tB">K-NN VOTE</text>
+</svg></div>
+ </div>
+ <ol class="hsteps"><li><b>1</b>Read the pixels</li><li><b>2</b>Split &amp; train</li><li><b>3</b>Test &amp; record</li><li><b>4</b>Result &amp; viva</li></ol>
+</header>
+
+<main class="wrap">
+ <section class="card l2" id="before" aria-label="Before you start" style="margin-top:22px">
+  <h2>Before you start <span class="pill" id="b4pill">0 / 5</span></h2>
+  <div class="l2grid">
+   <div id="safety">
+    <h3>Set-up check</h3>
+    <label class="tick"><input type="checkbox" data-s="0"><span>I will keep the test images apart: the model must never see them while it is being trained.</span></label>
+    <label class="tick"><input type="checkbox" data-s="1"><span>I know how the confusion matrix is laid out: each row is the <b>actual</b> digit and each column is the digit the model <b>predicted</b>.</span></label>
+    <label class="tick"><input type="checkbox" data-s="2"><span>I will change only one setting at a time (training images, k or split) and record every run, not just the best one.</span></label>
+    <p class="reallab"><b>In the real lab:</b> you would usually collect and label your own pictures (for example with a webcam in a no-code tool such as Teachable Machine or Orange) or load them in Python. Real photos are bigger and in colour, with values 0–255 for each of red, green and blue. Here the pictures are real handwritten digits from a public dataset, already reduced to 8 × 8 pixels, and the model really runs in your browser on 4 of the 10 digits.</p>
+   </div>
+   <div id="predict">
+    <h3>Predict first — there are no marks for this</h3>
+    <div class="qq"><p><b>P1.</b> If the model is given more training images of each digit, its accuracy on the test images will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">go up</button><button class="opt2" type="button" data-v="b">go down</button><button class="opt2" type="button" data-v="c">stay the same</button></div></div>
+    <div class="qq"><p><b>P2.</b> You split the same pictures into training and test sets again, in a different random way, and retrain with the same settings. The accuracy will be…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">exactly the same</button><button class="opt2" type="button" data-v="b">a little different</button><button class="opt2" type="button" data-v="c">completely different every time</button></div></div>
+    <p class="note">You will compare these with your own results at the end.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="lab" id="lab" aria-label="Digit classification lab">
+  <div class="tabs" role="tablist">
+   <button class="tab on" data-mode="pix" role="tab" type="button"><b>Step 1 · Read the pixels</b><small>Zoom in and read 3 pixel values</small></button>
+   <button class="tab" data-mode="run" role="tab" type="button"><b>Step 2 · Split, train and test</b><small>Run the model, read its confusion matrix</small></button>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="labtools">
+   <label class="sw"><input type="checkbox" id="helper"> Show readings (helper)</label>
+   <span class="note2" id="sampTag" style="margin:0">Picture set S-?</span>
+   <button class="btn ghost" id="newSample" type="button">↺ New picture set</button>
+  </div>
+
+  <div id="v1">
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Sample pictures · tap one</span><span id="thumbTag"></span></h4>
+     <div class="thumbs" id="thumbs"></div>
+     <p class="note2">Every picture is a real handwritten digit (3, 5, 8 or 9). The computer stores it as 8 × 8 = 64 numbers, one for each pixel. In this dataset a pixel’s number counts the ink in it: <b>0 = no ink (white)</b>, <b>16 = full ink (black)</b>.</p>
+    </div>
+    <div class="panel">
+     <h4><span>Pixel magnifier</span><span id="imgTag" class="mono"></span></h4>
+     <div class="magrow">
+      <svg id="magn" viewBox="0 0 300 300" role="img" aria-label="The selected picture enlarged, showing its 8 by 8 pixels with three marked pixels A, B and C"></svg>
+      <div>
+       <div class="cmp"><div><i id="cmpPix"></i><span id="cmpPixL">Pixel A</span></div><div><i id="cmpSw"></i><span id="cmpSwL">Chart —</span></div></div>
+       <p class="note2" style="text-align:center">Hold the chart next to the pixel: tap chart shades until both squares match.</p>
+      </div>
+     </div>
+     <div class="lbl">Compare pixel</div>
+     <div class="sel" id="pixSel"></div>
+     <div class="lbl">Shade chart (ink value)</div>
+     <div class="chart" id="chart"></div>
+     <div class="rough">
+      <label>A <input id="pA" inputmode="numeric" placeholder="0–16" aria-label="Value of pixel A"></label>
+      <label>B <input id="pB" inputmode="numeric" placeholder="0–16" aria-label="Value of pixel B"></label>
+      <label>C <input id="pC" inputmode="numeric" placeholder="0–16" aria-label="Value of pixel C"></label>
+      <button class="btn gold" id="savePix" type="button">Save pixel readings</button>
+     </div>
+     <div class="msg" id="msg1" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <div id="v2" hidden>
+   <div class="row2">
+    <div class="panel">
+     <h4><span>Model settings</span><span id="splitTag" class="mono">Split 1</span></h4>
+     <div class="lbl">Training images per digit</div>
+     <div class="sel" id="selN"></div>
+     <div class="lbl">k (number of neighbours that vote)</div>
+     <div class="sel" id="selK"></div>
+     <div class="lbl">Score the model on</div>
+     <div class="sel" id="selScore"></div>
+     <div class="tools">
+      <button class="btn ghost" id="newSplit" type="button">↺ New random split</button>
+      <label class="sw"><input type="checkbox" id="shift"> Investigate: shift the test images 1 pixel to the right</label>
+     </div>
+     <div class="tools">
+      <button class="btn gold" id="train" type="button">▶ Train and test</button>
+      <button class="btn navy" id="recBtn" type="button">＋ Record this run</button>
+     </div>
+     <p class="note2">Each split keeps 20 pictures of each digit as the test set. The training images come from the other 40 pictures of each digit.</p>
+     <div class="msg" id="msg2" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+     <h4><span>Console</span><span id="runTag" class="mono"></span></h4>
+     <div class="con" id="con" aria-live="polite">Press “▶ Train and test” to run the model.</div>
+     <h4 class="sub"><span>Confusion matrix</span><span>rows = actual · columns = predicted</span></h4>
+     <div class="cmwrap"><table class="cm" id="cm" aria-label="Confusion matrix"></table></div>
+     <p class="note2" id="cmHelp">The outlined cells on the diagonal are the correct predictions (actual digit = predicted digit).</p>
+     <h4 class="sub"><span>Pictures the model scored</span><span>✓ right · ✗ wrong</span></h4>
+     <div class="gal" id="gal"></div>
+     <div class="tools"><button class="btn ghost" id="dlCsv" type="button">⬇ Download this run’s data (CSV)</button></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" style="margin-top:22px">
+  <h2>Observation table 1 · Pixel readings <span class="pill" id="nPix">0 / 3</span></h2>
+  <p class="lead">Ink value of three marked pixels of one picture, read by comparing each pixel with the shade chart. Rows and columns are counted from the top-left corner, 1 to 8.</p>
+  <div class="tbl"><table class="obs">
+   <thead><tr><th>Pixel</th><th>Row</th><th>Column</th><th>Ink value read<br>(0–16)</th><th>Ink as % of full<br>(value ÷ 16 × 100)</th></tr></thead>
+   <tbody id="tbP"><tr><td colspan="5" class="note" style="padding:16px">No pixel readings yet. Do Step 1 and press “Save pixel readings”.</td></tr></tbody>
+  </table></div>
+ </section>
+
+ <section class="card">
+  <h2>Observation table 2 · Model runs <span class="pill" id="nObs">0</span></h2>
+  <p class="lead">For each run, count from the confusion matrix: <b>test images</b> = the sum of all its cells, <b>correct</b> = the sum of the diagonal cells. You need k = 3 runs at 5, 10, 20 and 40 training images per digit, and at 20 per digit on three different splits.</p>
+  <div class="tbl"><table class="obs w">
+   <thead><tr><th>S. No.</th><th>Split</th><th>Training images<br>per digit</th><th>k</th><th>Scored on</th><th>Test images<br>(from matrix)</th><th>Correct<br>(diagonal)</th><th>Accuracy (%)<br>= correct ÷ total × 100</th><th>Error rate (%)</th><th></th></tr></thead>
+   <tbody id="tb"><tr><td colspan="10" class="note" style="padding:16px">No runs yet. Go to Step 2, press “Train and test”, then “Record this run”.</td></tr></tbody>
+  </table></div>
+  <div class="tools" style="margin-top:12px">
+   <button class="btn navy" id="check" type="button">✓ Check my tables</button>
+   <button class="btn ghost" id="print" type="button">🖨 Print practical record</button>
+  </div>
+  <ul class="fb" id="fb" aria-live="polite"></ul>
+ </section>
+
+ <section class="card">
+  <h2>Graphs</h2>
+  <p class="lead">They appear when your table has correct k = 3 runs at all four training sizes, and three splits at 20 per digit.</p>
+  <div class="graphs">
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption id="g1cap"><b>Learning curve.</b> Test accuracy against the number of training images per digit (k = 3). Dots are your runs; the line joins the mean at each size.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption id="g2cap"><b>Confusion matrix</b> of your three runs at 20 per digit, added together. Darker = more pictures.</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Result</h2>
+  <div class="result">
+   <div class="rbox"><small>Mean accuracy · 20 per digit, k = 3</small><b id="rT">—</b></div>
+   <div class="rbox"><small>From the learning curve: gain from 5 to 40 per digit</small><b id="rG">—</b></div>
+   <div class="rbox"><small>Your result with uncertainty</small><b id="rU">—</b></div>
+   <div class="rbox true" id="trueBox" hidden><small>Long-run accuracy (200 random splits)</small><b id="rTrue">—</b></div>
+  </div>
+  <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the long-run accuracy</button><span class="note" id="err" aria-live="polite"></span></div>
+  <p class="note" style="margin-top:10px">The smallest step in accuracy is one test picture out of 80 = 1.25 % (this plays the part of the least count). The uncertainty shown is half the spread of your repeated runs on different splits, never less than 1.25 %. The long-run accuracy is the mean over 200 random splits of this picture set with the same settings, worked out by the same model in your browser. A good result is one where the long-run value lies inside your range.</p>
+ </section>
+
+ <section class="card l2" id="explain" aria-label="Explain with your own data">
+  <h2>Explain with your own data <span class="pill" id="exPill">0 / 4</span></h2>
+  <p class="lead">A practical is complete only when you can explain what your results show. These questions use <b>your</b> tables.</p>
+  <div id="exBody"></div>
+ </section>
+
+ <section class="card theory">
+  <h2>Aim, theory and procedure</h2>
+  <div class="two">
+   <div>
+    <h3>Aim</h3>
+    <p>To follow the image classification workflow on real handwritten digits: read pixel values, split the images into training and test sets, train a classifier, and evaluate it with a confusion matrix and accuracy.</p>
+    <h3>Apparatus / requirements</h3>
+    <p>A computer with a web browser; a labelled set of handwritten digit images (3, 5, 8 and 9) from the public “Optical Recognition of Handwritten Digits” dataset (E. Alpaydin and C. Kaynak, UCI Machine Learning Repository, 8 × 8 version); a k-nearest-neighbour classifier that runs in the page; a notebook for the practical file.</p>
+    <h3>Theory</h3>
+    <p><b>Images are numbers.</b> A digital image is a grid of tiny squares called <b>pixels</b>. The number of pixels (width × height) is its <b>resolution</b>. In an ordinary greyscale image each pixel holds one value from 0 (black) to 255 (white); in a colour (RGB) image each pixel holds three values, for red, green and blue.</p>
+    <p>The digits here were scanned as 32 × 32 black-and-white pictures and then reduced to 8 × 8: each new pixel counts how many of the 16 small pixels in its 4 × 4 block had ink. So the values run from 0 (no ink) to 16 (all ink). One picture is a list of 64 numbers — its <b>features</b>.</p>
+    <p><b>Image classification</b> gives one label to a whole picture (“this is an 8”). It is one computer-vision task; others are object detection (find each object and draw a box round it) and segmentation (label every pixel).</p>
+    <p><b>The workflow:</b> define the problem → collect and label images → explore and prepare them (same size, greyscale) → split into a training set and a test set → train the model → evaluate it on the test set → improve and use it.</p>
+    <p><b>Evaluation.</b> The confusion matrix counts how the test pictures were labelled: rows are the actual digits, columns are the predicted digits, so the diagonal holds the correct predictions.</p>
+    <p class="eq">Accuracy = correct predictions ÷ total test images × 100 %</p>
+    <p><b>How real vision models see.</b> Modern image classifiers are convolutional neural networks (CNNs). A convolution layer slides small filters (kernels) over the image to pick out features such as edges and curves; ReLU keeps the useful responses; pooling shrinks the feature maps, which also makes them less sensitive to a small shift; a fully connected layer finally gives a score for each class. The simple model in this lab compares raw pixels instead, which is why a 1-pixel shift (Investigate) hurts it so much.</p>
+    <div class="enr"><span class="tagE">Enrichment – not assessed</span>
+     <p><b>The model used here: k-nearest neighbours (k-NN).</b> “Training” only stores the labelled pictures. To label a new picture q, it measures how far q is from every stored picture p, using the straight-line distance over the 64 pixel values:</p>
+     <p class="eq">d = √[(p₁ − q₁)² + (p₂ − q₂)² + … + (p₆₄ − q₆₄)²]</p>
+     <p>The k nearest stored pictures vote and the digit with the most votes wins. If two or more digits get the same number of votes, the smallest of those digits wins — the same rule that scikit-learn’s KNeighborsClassifier uses.</p>
+     <p>To repeat a run in Python, download its CSV and run:</p>
+<pre class="code">import pandas as pd
+from sklearn.neighbors import KNeighborsClassifier
+df = pd.read_csv("run.csv")
+X = df.filter(regex=r"^p\d+$"); y = df["label"]
+train, test = df["set"] == "train", df["set"] == "test"
+model = KNeighborsClassifier(n_neighbors=3)   # same k as the run
+model.fit(X[train], y[train])
+pred = model.predict(X[test])
+print((pred == y[test]).sum(), "correct of", test.sum())</pre>
+     <p class="note">When “Scored on” is the training images, the CSV’s “test” rows are those training pictures. Very rarely two stored pictures are exactly the same distance away at the k-th place; programs may then pick a different one of the two, so another program can give one different prediction.</p>
+    </div>
+   </div>
+   <div>
+    <h3>Procedure</h3>
+    <ol>
+     <li>Tick the set-up check and make your two predictions.</li>
+     <li><b>Step 1:</b> tap a sample picture. In the magnifier, select pixel A, tap chart shades until the two comparison squares match, and note the value. Do the same for B and C, type the three values and save them.</li>
+     <li><b>Step 2:</b> keep k = 3 and “Test images”. Choose 5 training images per digit and press “Train and test”.</li>
+     <li>Read the confusion matrix. Add all its cells (test images) and the diagonal cells (correct). Press “Record this run” and type the two counts into Table 2.</li>
+     <li>Repeat on the same split with 10, 20 and 40 training images per digit.</li>
+     <li>Press “New random split”, run and record 20 per digit again. Do this once more, so that you have 20 per digit on three different splits.</li>
+     <li>Press “Check my tables”. Correct any misread counts, then study the graphs and the Result.</li>
+     <li><b>Investigate:</b> switch on the 1-pixel shift, train and test again, and compare the accuracy.</li>
+     <li>Answer the Explain questions and print your practical record.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Precautions</h3>
+    <ul>
+     <li>Never score the model on the images it was trained on; that measures memory, not learning.</li>
+     <li>Shuffle before splitting, and keep every digit in both sets in the same proportion (here 20 test pictures of each).</li>
+     <li>When comparing training sizes, use the same test set (the same split), so that only one thing changes.</li>
+     <li>Record every run, including the poor ones; picking only the best run gives a false result.</li>
+     <li>Look at the whole confusion matrix, not just the accuracy, to see which digits are confused.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations and sources of error</h3>
+    <ul>
+     <li>The test set is small (80 pictures), so one picture changes the accuracy by 1.25 % and different splits give different values.</li>
+     <li>The split is random, so a lucky or unlucky split can make the model look better or worse than it is.</li>
+     <li>Only four digits at a low resolution (8 × 8) are used; real images are larger and messier (light, angle, background).</li>
+     <li>The pictures come from a limited number of writers, so the model may do worse on handwriting unlike theirs (data bias).</li>
+     <li>Comparing raw pixels is very sensitive to position, size and stroke thickness.</li>
+     <li>Judging a pixel’s shade against the chart by eye can be off by one level.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Viva voce</h2>
+  <p class="lead">Questions examiners often ask about this practical. Try to answer before you open each one.</p>
+  <div id="viva"></div>
+ </section>
+
+ <section class="card">
+  <h2>Keep going</h2>
+  <ul class="links">
+   <li><a href="../../virtual-labs/ai-ml/ai-computer-vision.html">🔬 Computer vision lab</a></li>
+   <li><a href="../../virtual-labs/ai-ml/ai-confusion-matrix.html">🔬 Confusion matrix lab</a></li>
+   <li><a href="../../virtual-labs/ai-ml/ml-knn.html">🔬 k-NN classification lab</a></li>
+   <li><a href="../../chapters/ml-concepts-10.html">📘 Machine learning concepts notes</a></li>
+   <li><a href="../../cbse-class-10-ai-mock-papers.html">📄 Class 10 AI mock papers</a></li>
+  </ul>
+ </section>
+</main>
+<footer>&copy; CBSEMock.org.in · <a href="../../about.html">About Us</a> · <a href="../../privacy.html">Privacy Policy</a> · <a href="../../contact.html">Contact</a></footer>
+
+<div id="record"></div>
+
 <script>
-(function(){if(!window.matchMedia||!matchMedia('(max-width:760px)').matches)return;var runs=0,t=null;
-function lift(){runs++;var els=document.body.getElementsByTagName('*');for(var i=0;i<els.length;i++){var e=els[i];if(e.closest&&e.closest('svg'))continue;
- var txt=false;for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim().length>1){txt=true;break}}if(!txt)continue;
- var fs=parseFloat(getComputedStyle(e).fontSize);if(fs&&fs<12)e.style.fontSize='12px'}}
-function soon(){if(runs>25)return;clearTimeout(t);t=setTimeout(lift,450)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lift);else lift();
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+var RAW={"3": "007fd10008d6f400021dd000002fb1000001cc1000001a8000845e90007dd900029fe93004d89g800006ef30000be2000002fb0000002f400156dg6002ccdb00018cfe4003b88cc000002d700002fc100000d50000009d000078ef0000efb200009gd6000065gg000008f5000005e30000009f2000000bc00048bfc000bec80001afb1000388bc000005ef10000bf2000004f2000000ca000034ag1000dgfa0000afe4000046dg200003g9000001g6000000ac0000001g4001956g7000ecfb2000ege600007agg300005gg100002g8000000cd1000004g700059eg7000dgga1003gge7100199fg400007gc100009g2000003f70000009f0001aagg3002dgc50002dfa4000054df200000bg400000gc000000db0000008d000168ec0002ceb10000dgf4000098dg300000dg700001gc000000fa0000008f000036fg7000fggb1004eggc1002c7eg600005ga000004g7000004g6000001fb00018aga0005ggf10002fggd2001a8eg800000gf100000g8000000ee000000bg1002edgg3002fge50004dggc300374dg600008f500000c80000007c0000004c000017cb00003fc200003ggcc6000445e800000bb000004g3000000cb0000009e000037f40003ge400006ggf70002bcgg500000ef200001gb000000ee0000005g900037cg7003ggfb1001bce60001648g7000003g500002e9000004g7000001ed000001ce0005cf910001aggb0005a8cg400001ae000006g4000007g5000001cg4000249g4001feb40004cdd60006e8dg000000bg200000gf000000cg3000004g900014cg8002dgc60002ff600000adg5000002g9000003gb000000de1000007g500146df1003feb20001afgd3005e55f8000002f6000009g0000009g0000004g600023dc0000fd700002ege40004b5dc000002f7000004g4000001dd1000002g400013bf2001cg920002egc60001a8eg100000af200002gc000003gc000000bg20007aff2003db720000fgb300004aff300000eg500005gc000003gb100002dg90006fgc3000fe710001ccd8100089fg200003ga000007g6000005ga0000007g700038fd2002ega10002bgg81002c99ga000004g900002fg000003ge000000dg30004bg80003fc4000005bgg8000fe8cf000002e900000bc100001g5000001e9000014f900007gb20000aga10006e6g3000545f000000ce1000003bf1000000a8000988f60009ff900006fga0003gbfa0004aag400004gf3000019gf2000003g600039cg50009gg800008ee40005c47c000423d500000gf10000039e100000078000344d7000bgf500007fgc0004gbcc000271db00000dg600000bfg3000001f80005gcf80007ggd2002bgf2000cfcg4000336g200002fc000003ggc1000016fa0006c8eb001gggb30007egb0002gbbg200033f900000ag8000003ef2000001g60003cdf20006gc50002dggb000ab4cc000114e800002gg80000079g8000000ac00059ag9000fgd70001agg60007e9cc000115f500003ge300001beg6000000cb00078dg5000fgc500008ef60004gceb000481e700000eg500000bgg2000001f70004b8e7000bgga0000cggd1004f9cg200020bf00000cg4000008gd1000006g6000466g6000cgg90002aeb10007f8g4000116f100000f9000001gf91000016f8002846f7002dgf90001cga00007b7e1000223e000003e600000cgg60000205f6001b44d8002eggd10006dga0004d54g000001a800000cg30000037f100000098000863b70004egb10019fg90006c12g0000108e00000af3000007f50000004d2002744e30009gga00008cce3000bbag2000009d00000egd0000088g4000300g4001g99f2001bef30000aga00008geg20003f8g300000bg7000003af2000a00e8001g68d8001fgda10003dd10000afg7000053fa000000gf1002704g8005d00e9000eb9g80003cd800006fe20005gbec0005b3g500000eg7000008ag3001400c7007g56g50018fgc10003ad70001edfe0000f5e900000ag5000007eg3004502g400aga8g30005ce800003ed00002g9g20004c3g000029fga10000b8g6000600c8000ea5g70003dgb10004de20000faba0003f2c6000038g70000049g2000a30d6000g57g30007dd800005e900001gdg00002dae000004gg70000245g4000000e7000b88g40008dfa00007db00006gbg0000385g000003fg60000078g5006800b9000g66e60006fga00006fb00006gdg000027d9000003gf5000003bg2000000g7000gbag70005gf900009a200008gga0000774g2000008g500000age2000002e7000ba4bc0008egf6002dg40000cccf0000527e000003ff700004ccg3000000f7003g89g6001bce900006ea00006geg00005abg0000009gc0000003g7004603g8005f9gd10009f80000019f50000eb5b0004f14e000061d9000000ad10000008a000c944f0001agfb1003af60004g94g2008e09a000147g2000002f70000001e1000c81b700068gf50002bc10002e998000ac0d6000652d200000a90000001a91000670c60001cgg50001afa0001db8c000290d6000000g1000000ea10000019a000d702g0002bfgc00019g60004eaba000ca0d6000674g50000007c10000008a0008d30e30008ggd3004cge7002g607c000703d300001g60000009c0000200d5003g71c40003cgf200006fc1004cgcg300fg64g300451fc000007ga1000324f7000cf8be00018fgb00007da0000ad5d0007c088000663f1000002d90000000b70005912c00009fg900017c30004gcca000e90b8000750f4000002e70000002d90005a40e50019fgg80006d70000ad6f0000c84c000001f300000af20000015f2000ea25b00027df800006f60001bd8b0009d09a000893f3000005e30000305d20009c5a700006cf50003bf80004e8de0008b3f6000119e0000000da0000001d70009826b0004aega00029d80001eb8e0009e0e6000024f0000006cc200000099000ed4ab0003aef50003cge0003fgfe0003c1f8000009g800000agg8000025d80002bbf50003gg900004eg50004ggg8000cc0f8000215gd100001bfb000000bc0002dcg70003gf800006dg80005gfec0009c2f8000009c000000fgd3000039fb00018eg80007ge6000019ff1000de8c4005b12d100140b6000000fe1000003d600004ag20000cd400006egg2005gdbg000072fc000007gd1000006fa000000f90003b8g60007gg800017dgb000bgdfg000382g9000008g4000005gg5000003eb00038eg80007gc700004dgb0009g9af000540cb000005gc1000019f80000008c000168g80005gf91001bfg90003gaag100021eb00000eg700000dgg5000002g800068df5000fgc500015cge2008gggg300692cc000005g8000001dg9000001ea0001bff50006gc5000069b9000dgfff000452f6000003f60000006f60000005c00005dg90003dc710007fc00003f8e2000052b000001b8200008ggf4000142c600024dc00005d9100006eb00003g9g0000375c000001e8200002ggg4000000b800004af20005gc40001agg8000agdgc000133g900000de100002ggc300005bgb00027eg6000bgd50001dgc1000195g10000095000009a0000008fgb1000002c7000246f3000egb50001cgd20005e6dc000003f700002g8000001cgb1000005f7000604e7000ggf81002bea10006c8fa000000ab000008e2000007gf1000002d8002512c7001cgga0001bgd40001f7ee1000006f10001af600005fe70000105g3005b11g4000afga10018ef20002d9e8000000c900002dd000003fg6000110ce0005d56g10019cd90000fgd60000cced000000b900001bf200008ggc1001849g3005e7af1002cge600007ggga000aa5cg200007f60001dgd000007cg6000002g600029be10005gf500008ggg3000688fa000007g50001ag900000fgc000001dg500078bg20006ggb00006cga0004f8ce000000d8000006e1000005f80000002f5000145f80005ge91001be910003g8g4000003g300001ed0000007ea0000003g4001318g4003agg80000agg4000098da000004f600000dg7000005dg1000000g4000735g2000bgga00007ff20000d6c6000000f200000da0000008fc0003702f1002f66g10004fg700006cdc0000ec7g100066e900000eb1000005g50000006e1000a83g10004egc00006dc2000077ac000001c9000007g70000005e10017007b001g409b0005dcg30009ga1000083g4000005e200002gf70000003f2004600d7006d15g3000agf50002dgf10007dag4000008g200008gga000014ag8000000g9002c66g6001fgg91001agf10003fag400001bf00000cgf3000001bf1008303g700df68g6000cgg700008fb10000a4a6000001d600000fg20000048f100110097004d53a80007egf20008cd50004d49b000006d400000af40000004f2007800c7008913g3000agg600001eg800002a5e0000027f000006ga0000003e4000d004c000d648d0000cgf60007gc10000gbg8000039g600000dgf1000125e8005e009f004g76de0007ggg40003fgc00006g6e6000031f600001eg300582dg3005g009d001fb8cg1003egg90006ed30000c23e0000008d00000cg30000008d10017007b003d207d0005eef60002fg900003dbg000002dc000009gb0003316f800bd00ac003gc7g80003fga00009fe2000093980000006a00000af200002abf2003100e400ad72c40007ega0000egf3000065d8000008g500000bga0001304f8006f009f005g56ee001bgge20006cd90007e67g300465e600000ce40000003e200000097000310980005ecd20007dg50006f76e000951a9000008g50000016f10000001c0004525d0006cge50006egb0006e74g4007705g20000eg5000004db0000000b8000024ac0009ggb30007ef70006g87g400b61ae100104g6000002bd1000000b7000348e3000adc40000bgga001eg9bg101e30ce000006g70000008g5000000ca000245ed000bggg40009ggf4008g97eb00551df10000ag7000001bg4000000e8000346g4000egg80001dgga0008f8ff000385g6000004g90000006g50000005g000866dc001fgge3001cgg9000bf97g300d31af10000bg8000005fg5000000ad000748f9000dggc1001aed4000cb58e000832c800003ff40000147e50000007c000001bb000cgg91001afgb0008b47e000712d700000ag60000001e500000079000203b7000fgg700003bec3002da4ac002b209900003aa10007gg2000030e3000001d200037e500001cgd7000cb44f0008306e200009g80000015d3000000780000009a000aade1001dggc100cf6cg300daag900005gf4000002ae1000001g7000315g9001eggb10019fg6000dfagb000534g7000008g7000001df5000002db000c53de000agge50007egd1009f8ag700510ee100004gc000002gd0000006g7000976g90005fgb30018aea000ca66g2003007e1000009b0000002g10000008c000402b9000cgec4002afgge007b46f900006fc00003g9000005g8000000bf2000016g20001gg6000029fgf200bb59g3000009c0000006f1000000e9000000cc000536f7000cgf910008egd100a946g300001ad000007e2000007d10000008d1000003g4000egd900009egg2007f74e8000005f400000g4000000f40000007c0000f28e0000afc30002dggf4007c88gc000008g700000ea000000cf3000002gb000447ga002fggc1003cfgg3006g99g600030bf100004g7000007g4000000db000045fe0003ggf60000aggb0001b76g300000af000000f7000000f90000007d000054ag0000agga00017fg9001de7ee000618g800003g9000000bf61000007fb000510bg200aggg70005cga0008f5cd000003g4000005g3000002f80000002e7000000db0005ggb3004dggf300ac78g800001cf200004ga000008g4000001ga000574fd0005ggg70004eggf200cb24g500201bc00000fg3000004fa0000001ea001703e8004fggb00009ggc2003d54e5000007f200005gb0000008g7000000d8000455f4000cgf50001dgg8000bd4d7000717g100005gf90000368f80006107d004g52da001cggb10009ggc0002g89g000180de00000dg5000008ef50000009e000960bf0008ggg60008ggc0000ecae000033aa000008g5000007g60000407e0002g5ag00007gg700007gge0000gcaf1000a4ga000009gb1000007g8000000g700084af2000cgg600005fgf100agb8g500ca1af100008gb100001aga0000207g0008d5fc0005fge3000agga1004gbbg300191af100005ga0000007fa0000007g002c74ef100bggf4000dgg90002g77g000040ba00001de3000007fb1000012da000891cb000bggf1000agga0008f76e000130f800000cd1000007f40000008c000060ca0000dgf30001cge20007f4d7000020c7000006g800000fdf90000108f000841ca001dggd10005gga0002geee0002e4ea000008g80000008g6000000cd0007b8gb0008gga10009gg7000df9cf000540dd00000bg500000bga3000004cd000711ce0009gge50008g800000g6f10004a0c2000007g3000005dg3000000b6000c99g20008gf70000cgf10005gaf8000173e600000cg7000003dg6000400fb002gabg7000agga1001cf500004f8f3000031e400004eg100001aef4000000c800484ag4002cgd600008dc30006f79c0000007b000004f300000ag90000004f7000b21f70008ggc0002agg2000af9g4000536g200002fg500001aeg3000510da000gdafb000bggd30008db10004f5c6000000a4000006g4000005df30001007c001f87cc0006egf5001bgg40007g8eb00000ag600000fg60000008g2001500e9004gabg6001dgga0001cgg90002e59e000001cb00000cg60000028f5000200b9004e44e6000fggb10019fd40005c4a6000003f200000fd10000029e2000000b8000a64b70008fg91000dgg50005f6bd000022d800004gf200003bfg5000002fb000349g6000fgga0000bgc20007g6ad0000203g000003c900000agc0000303f7003g76e80019fgc10005cd30004g98c0002305b000003ba000006ef30000007b000a649b0006gge20008fc40005e4b7000001e300002fe1000008db0000000d5000c23c7000dgf800004gg9000019ag100005fg10000ag5000002g6000000aa0000b8ce10005dgf00003bdf3004gebg800250ef100000gb000000ba0000008c00008bf800002ce30000agf70006g6ag200865fc00000dg2000005g4000000ag000001bg1000bgg81002gggc000195cg200006fe20001gg100000cg1000006g600000cg50001ggd10000bfga0008g8fg00056ag800004gb100002f90000009g2000008g50000dgf00002bee90003a7ag300004dc00000df200000f90000009f000001d900001fd1000009gga0000999f0000006e000002f700001eg400005gg8000006g40000bgc000008ggd0000ab9g200004gc00002gf100002fb0000004g30003c2e400009gg50001bggc0008gdgg300157ge00000bg4000002f9000000bd000037fe0000egg600006gf500002ded000002ee100003ga000000ea000000ae000087cg00006ggc10006ff40006ggge0007gegd000037g6000002g9000000ef00007age00007ff400007fga0000e9ag100025fe00000bg5000002g8000000ad0000b9fg10008ggc00008fg60000dddd000026g9000003g2000000aa0000005f000074bg10007gg800016cf50007eeg700002ea00000bg2000002bgc0000004e7000245e70006ge800018dgd0001dcfg000005f800005f5000006gb100002dgb000002eg4000dgf70004dgg70008cggd00009gg30000fg600000ab92000017fd2000347ga002bfb820008eggf100665cc10002bc30005e9000009g9000001bg7000027g700009d5000005dga1007gggg700052be50000af600009gd200004bfe000022dg10005ef900006bgd5002ggggc000005g40000af500009g300000dgd1000005ge00005eb600004cd100004gg500009ga00008ggb4000048gg7000002ee00004fgb0005ge800019ggc100078ag9000009g40005dd30000dg8000000bg8000035ef0000agb400007ggf8000cffgb00003ef20001ec100001gf5000003cf000004ce1000afa40000affb4001a57ga00001ee00000bd0000005g5000001ae0000027f30006bg800003dg50006f9f7000006ga00007eg300009gge3000032fa00045cge0005de820017dgd0007ggge00017ga10001gf0000008fe3000001ef300015dg70008fa60002acg8000485dg000007f700006ga0000005gb0000006g300000ag5002egc900", "5": "00ca000000egge0000dgfa1000bgg70000047g7000004g900054cg40009gga0005cdgg200bgf840008eb100008gge0000166g0000005g300015fd00004fg200000c8870003ggb70002e1000005e5000002fg90000002g2000048g40000be900002dgggb005ga541006g7300009ggg6000384bf000001cf00004dg60002gf800006d5881008gggg6006g9640006ggf5000045fc000003g900018df30004gf300003f8860004gggd2003g9200002ggf3000076c9000001ea00005ef20001fe100001f4000002ggge2006gb883005gb500000bee1000005g700006gg40000ee400001dfcc5004g8860007d0000008fdf70001658c000000cb00002de10003ea100000dd820005gggc0001fc000000cd7100008ggc0000049g300015ef1000agg60000cgg80003gd850002g3000000gd900000agg7000001ad00002bga0000bgc00000fggc2002gfcc3004g8000008gc400000cgg0000003g8000269g80001fgf30002fgge2003ge9a1007g6000003ef6000001dc0000008g000009gb00003gd1000006d200004gggb0000cb161000cea2000018cc0000009e000049g500009e400004ggga300cg98c300ag2000003gc0000007g9000000cg10003aff10004gd300004fggg4004gf971000fe1000005g9000000eg0000009g50003adg40005ggc00002eggd5007gd88100af000000ag0000007g6000001cg8000018ga00003gf100005gggb1004gfa81004gc000001dg5000006gd000000ag400004dg20002fg900006gggfa009gd86500cg100000ag7000003ff3000003gd000015g900009gb000002fggd2007gd883004g4000000gb000000cg3000002db000038f800002ff100007gggb2005gc861009g1000002gf3000005ge1000002ga00017dg30004fg600002ggge5009gb683009g2000003gd1000008gc000000cg400001bg60004gg800004gggg500bg858300ag2000003g6000000g9000000cg2000006gb00004gc100003fdc81004gecc2000g4000000c90000007g3000000e8000005fa00002fg200000dgc70004gfcc3004g5000003g9000000fg2000004ge000019eg00001dga00003bfc71004gdb96004f0000003g8000000bg8000000dc000017g300005d6000004d9830005gecc6008g1000003gb1000008g9000000ag000011ce00004ee30000068ce0005gfc70008gd400002b8eb0000000f1000000e500198ce1000afc30000fggf9006gdccb203fe2000006g5000000eb000000c800001eea00000dg300000b7cf1001ge960008c0000005eff5000164a90000004b0000a4d80000cga10000688d3001eec93004g8200004gdf70000003f0000003f000068d800009f80000038990006gc85000bd0000009ga50000038da1000000a7000524d80007ge800015bf40008gd62000b7000000bggb20000445c30000005b000160ab0002cgf20006eedb000ec542003gg400002bbg30000007a0000001b000037c800007eb100002ag4001aggf4000gga10000fgg700005b5f2000000b900003ag900002gf2000058cg4003gb710003e6400005gce60000204c0000004a000068e700007d7000005bgc0000gc430004g6300004fgg90000003g6000000b6000018f10006gd10002cdgf1008geb70008g7000007ggb1000026f90000009f000017gb0001ggd100007bce2008g943000af5000003cge4000002dg2000000f9000248f9000agd80004afgge00bge852006g8000000af1000002g5000000da00005aea00003gf300000cdccc000gdcbb000gdb20003geg7000000bb0000008b0001ebf90000aec00001889d8002ggge9003g2000005ggf10005a8f5000000d70000fcg20000bg90000068bee001ggdc7000g7100004ggf1000156d9000060c90000cag40000ae800001edc85004gbcf7008ggd1000397f7000000890000206c0000g8cb0000cec400018cgg7007gccc5004d3000004ggd0000286f60000709c0000gbdc00005dc50000baceb000gggg7001gggc000152bf0000102g0003c03f0006f8db00009e920000389be1009gggd000g5800004ggg60002929a0000008800008cd500005da100004cggb200fd8b8102fdg80006gddg2007b22g6000005f200096da00007ed100009defd000gdcc5004g0000008ggb1000178gc0000009d0000c8ca0000agd30002gcce7003g9884002ga400004gdg4000030ca0006309b000bb9g30003cf70000188bfa004ggbc6004g4000001gf8000004ag6000000cc0006f9da0001dgd40000bffg9004ge893004c0000006gf300003bbc0000002g00002c9g00000bg80000038bde002dgddd001g0000003gba10003geea0000839b00007feb00002cd200009egd2000d8264000g2980003ffbe4005g60c2005703d000057d60000ag900000dddc4001g5594004d0210005ebgd2005f6098000300a8003e57f10019ef40001degf7004f3341004d5850006gc8e2000400c4000001e2002c3b90001bgd10000dgggd004g9854009f782000bggef1001304g4000008e0000b8g60001fga0000098cd1003f854000692620006ge9d4002700780000007a000856e3000aef500008cgg4000f6a50004c2860008ee8d500370088000000c2000525c00007ff20000bdcc3005e4472007a1410008fecf2002700c4000001g300183ac0001cgc200019cdb0003f4330005c7600005ged70001802c0000002e000062a60000bgd100009ggd2002f233000790140008c7de7006g805800130096000341f00007gc700008cec3000c5030000g2410004gecf400040088001000b5006e12f10008eg40000acdg2004f6440005a0000005ggg90002b33c0000002d0000419a0000ggd10000aaege000e8400000g06b5003geaa9003e5098000006d000039d300008d100003ccef3004f4440005c0020005fcff5005c6088000000a7001907e1002fge300006dfgb000ab885002d0000004b7850007geae2001712c300058e600008c500001acfb0008gd940005f1000008a0000002eg70000014d7000006bb00009ge20001dggb1008ggdb100bd100000ad2000002ef60000008g6000069f90000dgf300002ffgb0008gb30000d9000005g39b300affggb006ga7g500034f800004f700000dggg8002gd841007g100000bfc500005ggg3000006g200003f900000be000000fcb62004gfcca007e100000ac3100008gge2000188g800001bf20000dg6000008cgg9004ggd9200be4000007fa100000cgd1000004g400005ag300009ga000006ggga000df960006g400000cf4200008gggf1000689g400013df10007gf300002gff80007gfc7003f8100009f4420005gggf2000568g300001ea00002gd10000aggd0004gfc40008g4000004gb6100008ggd2000017ec00006dga000cge60000bgggg205ggea4005g5000001fa0000006g80000009e0000005g30000agd100008egg1006gg83000ee100000af4000003fg60000018f200002df00000ag400003aggg200ege93000gc000000ce0000006g30000009g3000004ed00002fg800002dgggf208gc841005gd1000008g8000000ag0000009g000003dc00002gg6000018ggga008ge851009g2000002gf2000003f4000013c400005ef400001dc000002cdgg400bgd74100de0000001fc0000006g3000000d7000035g700003df000000da887004ggggf200ag5000000dc0000006f0000008f000016ac00001dg5000006fgfb001fe887004g5000007g8000001bg8000000fb000000eb000009g500001cgggc009gd685008gf3000004eb000000cc000000cd000003fb00000cd2000009ggga004ge8bb00bg7000005fg6000001ef0000008g000009de00000cg7000007d860000gfgea004gd100001ag90000005d0000005f000008b8000009g300002ddb9000agggfa00bg9000003fg8000002be0000008g000001bb00001gf400000dfbcb004gfgd9103g9000000cg9000000ce1000117g20008cbg30001dgc00001fggg5007ggc9100dg3000005gb000000ag6000001fb000014ec00003fg600001dgggc106gecb5002ff5000008ef1000003g6000003g500007ag40000fga00001ccfg7007ggd6100cg3000003ef1000001g7000000f8000057g700003fg500000eccd3000g8861000e7500000ffg20000d3680000003d0000548c1001ffb30001cdd00004b6300007b8610005fcdc0000000d400000088002a87f3001dgc500009ce20000c6400000c13000009ggc0000440c60000004c000974ab0009ege5001accb0007e8860007b7300008gdd80001301e50000004c000b30ac000agge4000accf4000g8853004f8600006fce80000102g0000000e3000b48f3000agf50003cce40001d4400004e4300005dcea0000000b60000004800062088002dggg2003ggg20004ea500006gga30004fced0000201f80000008d003ga79g003dfgg8000ccef1001fb650006fc400006b8d60000001d000000093002616e3001bgd80000c9981002f8882008c8500008f9e90002101e30000006b001845e9001bgc70003abcc6008eb884008a7300008gef4000220690000004c000184aa0002fgd200009ccc6001e6442004fc910004f8bb0000100e4000000a8000a10880009ggf40007cd40000g6620004d7820007gaae1002200a600000088000b10a80008fff2002gggg4004g6871004g7200004ggg6000054af0000001e6002e44g8003dggf10018fgg9008gc885008e7000009ggc00008d8g3000001g4000008f10000cf5000017fgge00agb631007ggc00008gcg4000140d8000000f8000007g20000df5000005aegb002ff541002g9410002gggb0002910e4000001e300002d700007e7000008fgg6002gb500003g5000005ggd0000ad6f5000310b8000006g400009g8000006bgg3005gf50000bgf20000cfcc0000214g0000000g4000002g300005gd000007ggg6000cd510000f7100003ggd0000bf5g4000531g300000bc000007f1000019ggf3008gc883006g9300008ggg4000364db0000008d000058fa0000bgb1000008gg7000fga81003gc500008ggg30008b2d9000000bd000000cb00000be20001cggg4004ga411006d0000006gc500007bbf0000004g200002da00002gb000001dggb000ag7000005f4000002ge500003fgg3000010bb000015f90000dgd100002agc0002fe810002g4000006ged3000ag7bc0000104g0000007g20002eg80000agf82009gc89300dg9000007gga00007d8g4000001g500002cf10000dg6000001agd0002ff960005g1000008ge50000bgdf3000130bc000002da00001ef300005cg90007ga300008d0000009e4600004ecdd1000000f4000004f70004cd80001cggf0007g943000af100000bf8710002dggf5000000de00027dg9000egc50005fccc400aecc9700cb0000005fa0000003g3000000f4000017g400004fc0000017egc1007g96b100bc410000cggf6000394bc0000008g000000ed00006gf30003gdfgb005gec8a002gc0000007gc0000007g8000000db000368g70002ff900003eegga009f971000agb1000017e90000007g0000006f000011ba00003fg4000002cgg7000ad783002f600000be7510005gggf6000444e8000047e50002ff50000acgg8004ggb5400ac300000cb0000006ge8000005ag3000048g30000dgb000009gg70007gc7b200dd100000aga7000008cga0000005g300010bg10007gg60007ggggb008g9601003g3000000bc0000004g1000040e4000099g300005fd000000fdcc2004ggc60000g4000000b70000007e0000000e6000045e800001fg4000047dgg400bge92000e5000000c80000009c0000002dg9000013eg30004egd00008gcfg700dge64100ca0000003ga0000006f90000004g2000146g50007gga00000cggg7001ef641008g2000009gcc91001888fa000000dc000826g5001bgg80005gggga004a444000aa0000004gd71000028ee2000001g700332bf0005ggc100006fgg3000eg661003e500000bf8400001acg80000005g000005de00004ge30002gggg3001gd640009g3000009gd700003bdg90000007g1002b5ce0003ggg500008gg90001gfb80001ea000007ga600002cgga0000017f0000b5dd0000bgg60001egge1000ad640003fb300005ggg6000001af000000bb00007cg50002ff5000009ggg7003gb441006g1000009g94000006ag80000208e0000d78e0000agg400007gga0000ed740005g600000ef8610004ccgd2000001f6000566g40007ggb100049dd0001df62000097000000d3400002ggg80002b30a4000254f10003ce800007gf400003d42000099000000e7000000dgd2000004b8000001d600006ge00000bggb0000ag720001g9000000dg80000004f4000000e8000038g40000eg9000009ggg40008g540001f9000009f8730003cceg5000001bc000121ba0009ggg4000eggg2007g510000ed7300004cdg90000006f0000009e00005eg30001fb400001cccf6001e5541000c0000008ggf80001445c7000000b400272ac0002gf810000ba8c1000gdca0005e2000007ggd80000448g700000098000947g5000ege700026ac1000eda51000a6000000adcc50002857e80000005c000221aa0005gge1000eccc6002f8884005c0000008gcb70001449f700000088001b45e7000cgg810029bcf6006g9881004d0000004gcb50001548e500000088001645f3003ggg80000898c8000cea85001e2000006gcc80001447f7000000a7001c49f10009ge30000eccd0001g8860004f8400002ccfd1000001d8000000b7005e47f2001agf5000078684000cdcc5000d0000005fc920003878f200000068000601d40007ff50000bcde4000d8442000b0000005c6300005ccdb0000200d0004b03f00009gg600009ccd7000f5542004fa400002bbfb0000000a500000077005b45e10009gd3000099cc0000ea830000d6300000dgfc2000000590000002c000512b8000aggb1000fef90000ca764001e2000005gca40004b8bf5000000d7004gabe1001agf40001dege3004e8730006b0000005gfb5000277ag0000003g000075db0000fga10000bega0006f8640005c200000cgf100003bb6000000ca000005g900000dg3000004dge0002egc4000dg500000bga100005fg5000002f9000005f9000004g500000agge0004gea8000dg810000cggd2000389g5000003g600005cf20000cf5000007fgg1009gga5000eggf0000bedg2000006g100000cc000006g700000ad000008dfgg8009ggdb5006gc000001ee0000008g2000008f000003eb000009g60000005fed2000cf971005g8000009gg700006ce7000000b6000002g3000007e000004gggf300bge88100ce3000008g4000002g9000000ac000001eb000005g3000000cggf3004gg62100eg4000009gg5000007f8000000cb000005g700000ef0000005gg300009g700000cf200001fgf400009dg9000000ec00005cg800003ff100007cf6000egf60000ggd00000age80000028d000000af000004df000007g700000fddd0000ggb30000cd0000005g3000000ba000000ae000009ga00000bf10000039e90005ge50000cb300000dgc100004bd80000007b000001cc000002f7000003ege0003cg81000fgc00000agg8000007bf1000007g100008fg200004g9000009fgf2004g5310004e0000005e9ef2005d98f8000000d500005be0000bc7100008egg0000ed880002g6000006gdgd0003ggcg7000412e600016gb0000bf8100003af80000ce810001g3000002g9bg3004ge9f7001400f300003c800002a800000fgc50001gfb70004g9000008gec70007geag300010ag40001aga0000df50000049cg8000ff882004gb410008ggge0000b98g0000007g000008gc00003d9100007bd81001f986000ag0000008ggg9000065ad000001eg00006ee40001ae2000008cfg5000ab230000d5000002gacb1001gd8e7000100d300016ca0000aa7000007cg90004g6730004g2830007gfdg3005b11g8000007g00000ag60000ab4000003agc0000dc020004g2000000gege2006gc5g5001c10e700003dd10001da100009ce60000g6000002f0000008fcg91001862c7000000b7000008f2000ce920000cgg70003ga220004g5000003gcc91001fgcf9000003eb00039gg7000acc400001aed10008c640000e4000005gcdc0002bb8e4000000g4000006f20000ce40000agf10000gc500002g9400004ggge2001a41g4000002g700078eg30006da400", "8": "009e810000ceec00009a0f40003gce20004gg20003g8ad2001f13g8000bgfb1000a7d900009acf20004bab00001ga10000cd400000c1c00001a2e00000be500000ab400000afdd10008b0e40000dfd0001bgg00001f39a0000e6fa00008e71000077dg4000dd6c7000a4ab10008ga00003eg0000088b500004a9800001bg600000bac40000cd9g10007dbg00001ge40000agd00000e7c70004e4cd0001bec4000048g500009g8b00005a0d20000d4f200009g800008fe50000g5e400006gc100035ed60009gcac0006g3cb0001dag60000aga00001fga00000gcg000003fg500019gfa0006g87g3000begb1001dg600008fg300005eab00000f7g30000bg80000049d50001ggcb0000b85g00007ada00004gd00000dfc00000b9e500000ag8000036e500007ffd00003edc00000gd100002g800000a9e00000c4f200004fe000005ef400008gge00005gg900000fg100001gd00000bfe50000cc8f10005ggg2000549a0000a8bg20008cee10005f700000ec000001ed300000cd5000007g5000007df500008ggc00007gf300006g5000005g2000008g600000ccd000005da000005cd20003gegd1004g9gc10019gf10001dgg50003g5cg0003f7ec00006gd300003dd30002eccb0004g85f3001deg70000bgd10001gcde1000dd9g70003dga10002dd100008ge400005ga840001gga2002fdc00005c3f10000e3d400003fd100006fd30000defc0000ebdf50009gf80002ggg20008g2ea0005g9eb00008ed200002d4000008eb00000a6e520002ece00001fd20000bde10000d8a400002bg700005fd30000cfce0000ccee00003ge300009ef30001f58c1000g44g40005ggc2000ad000000efb00000c9g820005egb10003ga00000cbg00001g7g50000bgd100000ac300008gfe00005gag10005gga1001gcg80001g34g4000cb4g90002aed40002cc000007gf910006edf30001gg400007ge00001f9g50002ddga00001bc500003ed100009gg900008gbf10002egf20006gg60000fbac0001gbbf00005df700002ga100007ggc00003ggf00002ge000008fg60000d89d0000ca7g00003dfa00000cf600005gdf00002ggc10000bge10007gfa0001g82e5000ca4c70002bgd30005ef20000de9a0000f82f3000bc9e20007ge20000deg40003f8ea00006gg800001add1001da4e4008d07c0002cef200005ff20000873d3000880d40001bgg20002cga0000c71d4003g08c0004gbe100007g6000006cf2000087d400003dg300002bgc2000b7478005e4084002f96b00003gb000009db00000cag100002cg300004fea100079098000b92d70004fe400006ff10004e1d70007d15d00007egg10005cfa1002e7497007f70980015fbd30003fg50000f9c70000f58c00004egb00004dge2002f54e4008f61f1004ggda000019ga00004e3e60009a3d80003fgb10004df90004e65g0007c22g0004gfe700009gg50000a68f2000b94db0002egf60003acc2001dc6d8008g88e1005egg30000cgf20003g2fa0004g8cc00009gf300007dgb0003g54e2008b14f2003ceg800008gf10001f5bc0003g57g10005egf20004be40005d4970007aad200019gf20000879c0000c01e5000b60780002fgf40003cfe3001g508c006gb2d70029fg400003eg70000956f0000ba7g20003cgd00001dge4002b84b7006g33d20009ee400007ga00000cag10000baf400001ef1000016893000dfcb7000db0970005fff00001egg0000b90g10009aad00003b9200005b870003gb9g4000e37f00005ff30000afe10004d0970003b5d700006a6000001be50001ge6d1009e20g4005d06g1001fggc00005e3d40003f7g10000bg800004fd30001gdgf1006f04g4003fege00004ggb0000bc8g5000gacg30007gd700005c910000g9f90002e1ac00009egb00003fg90000ca3d1000b85g30004a83000039e70003fb8f2004g52g70004fdg700006gg10002f8g70004g4f70000afa0000176b1000dbfg7000d6bg40003fg700004fe70001e31d0002c23c00001a81000046b50002e72f0004800a2000e88d1000fag70001a01a4000c20680006ab710003ae30008gbad0007e01f2002g9gg1000cgff2000ca0880009c47c0002bgg90006a940000eagg1004f19g0003ggg80000ceg50000c19c0000g6e900008c6100005ff70002gbgg8002g54g8001cgga00007gg50000f9ea0000ecg800005ec100005dd80000gbdg6001g52e90009ggf0000agee0005f40g6006e76g40007fga00008b8a0003f8cg4003c03g2000bafa00004gg60000794g0000cb5g00003a93000005fd20000c7b600009cf100018g40003f8d00007c0a70000cba8000006da000009g600004f6f00008b9b00008ge20000bgd00006e2c90005gb5d400038dg90002de60000ad5g0000994e00004ff500005ge10000e6890000d71b50003bfgc00006fb20006d4d50007b0d30002fd70003dcg20008f19800007e8g100005cg200009g900003f5g00007c7c00001gg500002ge10003g89b0000cd4c800008ege00006e400004d2c0000860c00002c6e00001cg90000db6b00009b27800005afd00006ea00003g7d20004g3e10000bg900005eg60003f41d4002eb55c00006aff00007d800002g8f00004c8b00002gg300005gg20002g79b00009c1e600006ffc00007cd10008b1a8000c21b7000aae800017g900007g7e300007d5e000006fe200003ed30000c9880000c8b600007eb10018cf50006e04c00007c1f200003df200003ca00001e6f00000g6a00000eg200003ef30001g49900004d47800003abf20002dd00000cag00007d8b00005gg400003gg40002e97d1001b839800005afg00004cf40003e4a80004c5e20004ge30001cfd00006d1c60000ad5e100004ag80004bf20002g9890004f05g3000bbg900004gf10000d96c1000f30950005ddc50005cg70005e49f5004d6e62001eg200003fc900005c0a70003f42f00005ee700003de40000f87b0000g00b3000a6ee10005ge10000ca8c0000e30980004efc40006ed40004gbaf0009b0cb0007b8g30000dga00000ddc90000c80f10005ggb00004cg60004ga5g4008d05f5006c7f30000cgc10000ba9b0000c60d30006dd800002cga0003fa7g400980ba0003fbe10000ag900000e7d40000976a00001cg500003cb40004fdcg0009e00c2000db7f30000fg700005gae2000bd0880002cgg70004ee00005ggg51009d0dg2003gdf500007gd00000ade70000abaf00004db3000008f91000becf8000f56e2000eef10001dg600006g9d00002dfg4000019f200004cg80005gbag4008d01d4003gdfd30009gg70000e75f6000ac7da0003dda10004f700001dcg22007b0bc100486d30003gf100002ge600003gae3000029c300003df50001fdaf0002g3290000cde70000ag900001g49b1000f30880003cfc70004bf70002fe9f1008f16g5006edf60001gg600004fbf10001c37900004eg600003d800004gge0000bb9a00008ef9000007gf500004g3d90005f4db0001ff8200002f5000024ac0003fea80008f1b400018fg0000006gc100004ef400002eb000008e900009fgf0004f58e0008e1e70001fdc00000dgd00000caf700002ag500002ce80000ddfc0005f2a60002ede100000bfd10001f3e70006d1g40001cgb00002ae90002ebcg0004g10f0002dc7d000018gc000004ef40000d7e40000efa000009da10009c4f5000g40c4003f93e100029ga000004ef20000a8e30000agc0000bea10000gfed0001e83g20007gdg20000cg900001egc0000agfg00007efb00002df10001edf40005e2f00006e8d000007gc100001fad10004d4d60000bge100018ee2001dggg5007gaag4003gefc00003cga000009gg30000fgg40000bgc20001bef3001dgcg8008g46g5005fbde00002cgd00000dgg60000ggg70000bdc10006eg50002ggg70002fgf200006gf70000ea6g3001g30g7000abbf30003eg600000ad50003egcf000ag8bg0008e5e900007eg500000bgg10000egg40000bgb0000287000006fg20006fbg40005gag10002fgd000002gc930004e0ce1001ca700007fe60005g5ag4006f2ae1001dge10000adf80000f23f6000f38f60006gb400007db10006ece90005e3a900008fe200001eg60000993f4000c51b80007gg91000aea10004e6d70006c0770001gaf100005gf30000d66f5003f04c7000cgf800007ef40007f49c0006f14e00009de700002gg40000e73f4000g30d80007gga10001bf60002fagf0001e56b00005ee300001eg60000a86f1000994g30001ff600007ec10007e58a0008b17a00019gf400001eec00007b0c7000b50b80004egc10005cgf2006f9af4003e31e4000agfd10006ffa0000f32f3000g81e40004fgb20003bgf0000fg5d0002g90c00019faa000006gc10002e2g50008a1e40003fg90000ag800007d4e70007d27800007gg50001cdf60003g24d6004g41bc0007fge20002be81003e98d4006b14e10009ef600000cea00004c2d50004b1b800019ge20008gf60005e44f0006d01f2001bbda00001gg30000c95d2000g21d80008fge10007fg80000g76f3004g07d4000g28e8000cee700009g600000b3e200005baa0000eg800000g4d88000c7ce50004fg500000ee000008ab20000d0c30000efc10002fc100004gdd00000e3fc50005ggb0002dde20005d0680004b01f0002cgg70001de200007e9500006d3c64001eceg40002gg70000be8d0004g42e2001ced600004fg60000dbbf0000fdfg70007ggb20005fg20000g9cb0002g68g00007ed800009g600003g1ga8000f6g800003gb000001ec0000069b20000c1d00000ce300001ee600002g1e20000a7a640001cge50003eg40001f56c0004a01f0001ccc50000af800000g4b35000e57a70004dcb00002ec00001e7c40007a03c0001abca00009ee30004d14b0001e1b76000fd9c30001ee000005ec00000c1950000bcd30000fc300000f9e10000caf100005g4a70000beb00001cdb0000c6094000f45d6001eggb2000e92ab0005g5e50000cgg50007ee80001e36b0004808b0002dcf20003e5000002ff3110006g4d80000eed10002fd10001e8f00005c0c30002edf30003g9200003gdc00000cbea60002fga20006ef10003f4970006d1a90002bce40001a9b5001e812b000e30b50002ccb000002fe40000b51c2000d00e20009dg90000agg80005g67e0003g3d90000df900000ag100000gf600001fcb000005ga00001cfgd1004gf7f4000g6bf20009gf400008g800000ffb00002gac00002dga00001d98d200a700c200960960001daa000009g200002c5c1000490950001cb800000decf4000g55g5000d7f40000bg200002da60000851f0000581g00001ag8000005cga0006gd3f100b855a0004b2c200006g6000002f8000008d8000005f4000029gdd200bb42a4006c24c00006ed200001ec0000087d00000c5c00000de300000bg980000ed6f2000966a00001ed000001d80000057c00000d0a00000de8000013ff2002ggcg6001f76e00005eea000007g7000006fd800008c7g00004fge0000bgge0001gfdf1000efg600008g7000008g700000ded00000gbf00000cga00000dggf2000edbg2000bdf600005ga00000aef00001e3f70006b0f60001dgf30000egd91000ca9g30009edd10003dg600005gc90000d8e60001gbf10001dg600000dg940000f99f1000b9db00005ge100007ga00000eag20000g4f70000bgg300004fd30004dead0008g88d0000fcfb00006gd10000bff20000c8f800005fg500004ge3002egcab000dc9fa0003eeg400009g800000cfe10000ccg400004fg3000068fd1001ggbf4000f98f2000agga0000dga00004fac00002f5f000008ga000007ag90000fgdf1000adag20001ggb00008gg50000f8e70000g7g400009ge000003fd20000agcd0000dd9e00006ffb00004ge10000bef500009ae900004gf200006eg60006gg8f0007eece0000dag600004ga00000bdg20000f5f400008gf100002ge20001cgga0004gccc0001fbg600006gd000009ee80000ac6f00002dgc00006cd70000gagc0000d7g900001fd000002gd00000a7a20000d4d300007f9000008fe70000cgeg00003fee10000bg100005ee40000c6880001g29700009gb100002ff30003cfad0003gebe00007gg900005gd00000dgb00000dgf000002fa000004ff40006ggce000bb6ec0003ede10000cg500001gd900000daf000003ff00000a9ea0002ff4e2000d59c00004ge20000bca00000f1c00003c2d000009g7000004cd50003f8af2003e22f3000agg7000007df30002b1c5000791e20004gg700003cfb2000bd7d8007f15f3001cgg500000dff20002d0a50004b4b60002dgc00001ed40003fcbf0008b17d0001deg100000ede20002c0980003d4c600009ed10001cc41000ddde8006f00c7002gdcd10000eg900006a2g0000b85g00003cg700002bd50000gadg7000ea0ab0004egd10000bdc10008a2e3000aa3f10002fg6000004ee10003eca4003d4086003f92f10002agd000000ce400002c9300002ge000029dc2001ed7a6000d81770003dee000000ff1000095850000d4d20000df600003cg90000c9dg9003g508c0009gad200004gc00000b9g00001f2c00002gg600001agf5000cc99a004g1077004ed8b000016ge100008be50000c8f20000af5000018fb3000bc9eb002e00d6007f8c900006dg800000d9f40000g8e30000bf800002bec3000ee9f8005c05f2003gbf300001eg400000f5f00001gab00000fd2000029fc5000cbbcb001g108b003fcaf20001bg900000bfc00000cf800000ad200001ab20000cc8f4006b01c7004g7fc00005ff300000e7e00004c7a00001gg3000018d100006gg90001fgga0006fe60000376600001a2b000004bd2000005c500005cgf0003g89g0004geg70005gf500008f60000048e000003ag1000006f20000009ga00001f5g3000d40f5000fbeg2008ggd50003ff1000009ga000000af0000008f400003gab00006cbd0000agg90001gcb50002d0290000862c000019e900007ff60004ggbf0007gaag1003bgg60001fga00005g5e00001d3e100005ff200000ag700002f4e20000d8g00000age10008gg70001f68c0001d5c900001bf6000009f900008f5c2000ff3d3000bggd0004gaf00003c0870000c8ab000009d400002ab100005e3c00006d3f00008ff90002gb900002e2a0000076d000001f60000019fa10002c8c40000b1b3000088f4002fgg70002f5b00000e4c000003e900001ba811003fb3c60004ggc00000bg500005dcc0000d71g4001f47e0001ee810002ce300007g1041000dggf10007ge10000feg00002g1f70005g6f70001ge900000fd033000ff8f50008gg700007gg10000ccfa0003g0af1002g57f3001cgf700007eb00001gd221003g94d40007gge0000bgg90000g9af0001g25g40007fgg3001fe200006e0032002g32d3000bef900007gb00000fde00002f4g30001fgc100006e952007f62c8005f28f1001ceg400001gb000004ag3000092d800005eb300007ca00003ggg910008ggb1000agg00003geg40004d07f0004e22g00006ba500005cd40003ga259000febf30007gf100003gg400008edc0000ccdb00007gb20000age50002gg8000009gg500007gg30000eedb0005g16f0007e9df1001bgf600008g301000ge5ec0008gg900003ge10000cgg20000gbg40003ggg60000aga100005c801000bg5d60002fgc10000ag600001fg700008ggb0000bgg900006cc300001bf10000dg821000gfag50008gg700009gg40000gegf0000fffg000029d60000ae810002ge610000ff8f00005gga0000cffc0004g64g6008ga8g80018cec10", "9": "00bc000002gggd0003gcae0001g1cf0000dg9f20000309b000009f40009cd300006e400000bga000008eg200001ccb0000000b30000005b0001447g2007ggdb1009d700000cgg20000cdg600006gge0000002g30000009a00037ceg2007cccb0002d8000006gg600005fdb000007gf0000000e30000007b0000344g2002fded200da100005ge700004g8e00002egg60000149d1000000d60005859e000ddfgd0019gd70007e4ac0006f9gb00009b7e0000000f2000000b6003d85e50009eda10006cd60006g9cg2007g9fd0000bfg400000ca000003g4000001g2000006b000001cd400004ggg30004ggga00006geg0000000g4000000d7001237ea002cgec30009de50004gadg0000dfeg1000037g3000004g0000001g3001f58g20007fg900009f500000ded700006ead100009cf5000000aa0000007e000389ff0005cc910000ce100009ga500008d5e00002egg4000004aa0000004g0002649g0001bgf7000cg700002g5c30000e63g20002egc000000aa000000a8000082d70000bgg300001bf80000ceag5000g7dg40009fdg4000001f4000000g4008ge9g40002aff20005f500000cbd80000b9ag00003fgg1000000e6000000d8000630e60002dgf30006da40004gfdd0004gegg1002aggg5000003g5000000g8000028g80007ge910005d400000fee50000c78g10004dgg1000000f2000000e6000278g40006cda00002d6000004gf500001fcf00000agg1000002g2000000f5000446g30002ega00002d8600007eeg0000793g40005efg4000032d5000300c6001c60b70003cgg10006f600000ebd40000b77d00005ggg1000000e7000000ad0002b0bc0005ge940006f500001fff30002g6be0000fefg100038ag5000003g800004ag80007cdc1000af700004gdbb000agcfg4003cceg400000ag4000009g400044ff0001cfc30000bg800006gbd90007g09g0002fcgg3000577g4000005g500037gb0000dgb100005f700000egg50000deef00003beg3000006g2000004g700001bg60004fga00007gb10001fccc0002g26g2001g66g60007gfg9000000cb000336g50008ge600003c500001feg60006g06g6005gbeg40008acg0000117f10008aag20002de700006cd50002g98f2008c03f8004fcgd100022g6000001g1000005g000003ge000004egf1005g84g7008d04gc007gfgd30006cg400000bc000000g7000003g2000009gc20000g35a0000d4eg40004ggg7000034a400000086000c11d30008fg900003bd50000ac5g00007a6f40002dge6000000790000004b0009708b00039gg60007dg70002g65c1004c01g4001ccdg3000048d0000004d000083aa00006ff300004cgc0005g84c200c600d4006gdgg7000341880000004c000892990002dgf300009fg9000ad4c7005e12f3004ecgf000011d7000004f100000b8000000c4000003eg80003f84f1008a03g8003fdge100025g4000008b000000f2000002d0000002agd0003g82g1008d02g6006gcgg7000248c100001f3000009a000001g3000003bfd2002fb8e7008e02d2003dggf100000e5000007e000001f4000002g10000005dg80008f67e002g11ba004gfgg6000445f10000098000002f1000006a00000029ga0007f87c001f30bc008e9dg8001773d4000005d000000a9000000e4000009fc1001bc5f4006e00d7005gccg400038e8000002f1000009a000000a9000007ed80001fdee0000dddg30004edg4000000c4000000e4007g9af20018df800005gb00000cddb0000d86g00007egg4000078e70004008c001fb8db0005bce30003ea30000aedf1000c44g40006ffg8000188e80002009b000ga8cc0007cee60005eb10000gaed0000e28g6000c7ag80005ggf8001312b9001f64cb0006gec30009gb10005gag90006e19f0001f6bg20007gfg7000031b9003e99ec000cggd30017cd30007d6fe0006a0dg0001ddfg1000041c8000000c8000cd5e80005cgb1000agd50007d5ec0009a0de0004fdgf3000263c8000000c8000c65f40009dg800007ea70005gege0007b09e1004e7bg50009ffc800001189000ebaf90009dd900004ad30004gdg80005f0eb0003ffgg1000598e8000000c80009fae70004ceb20006cb00002geeb0008f18g0003f5bg5000bgfe80004236c002gdaec0008cdd50003ae30004gdfb0008d1dg2006geee6000571b800181088002gb8e70005ce910002aga0000e96gg000g65eb0005eeg6000001g3000314g3002fdbd10003cd400005df60002g9gd0004e0ag2004fbfg10007a3d8000300c5000db4g40007egb10003bf80003ea5f2008a03g400891ag7001fg99700000058000465d70003gf810001cge2000db3g5004e00f6006c8dg50009c4a8000300b5000ge5f40003cgb10008cd10005c26d000b506c0007a4df0001bc7c400000049000a503d0006cgda0002agb1000ddag8004e18e1004fcf8000067e5000120c50008f6d400005bg300003afe4002e79g8007c3eg0002egdg0000000g0001300e0005f82g00004bgf00002aea0001f99g1007909c000773ff0002ff7g1000120940005d4890001afg600018ef5001e81e8007c07g8004ecc9800013098000000d6000ca4g000028g700006bd60007e67d000a707a0004dcfa0000140c0000000b1000820c00006efc00005bd60004f87g3008704g1004b1ag4002ff8g4000000d6001g90c50004bgg20002bd40001d78f0006b05d000972ee0003ef8f1000000b5000b70a70004aff30004dc60004f5ag0004g1bg0001agdg2000040f3000000c4000660980005cfg70005ee82003f30d8005c02f8002f9ee8000130c5000000c4006f20e10017ec900003de40000dceg0001g3eg4001e9gg6000284b9000220ca000ee4b900048bg900003dgb0004fb8g302f96df304ggggb000786g2000006e000000e9000003g40000017fb0000b83d000a62cb001gcgg7002ge7c2000003b00000079000000960000017ee0003f71e002ga5e8004fgcg5000531f0000004c0000007a0000007c0000008ea0000979c000980c9004g8cg2005ggaf0000405b00000089000000aa000001cge0003edfd004gfdg4003gggg300077ee000000cb000000da000000dc0000008f90001c82b000ab0b8005geff3002ca4e0000006900000096000000960000017ce1001d84d000ag9fb001gffg3000b93e0000005900000078000000860000008d30000cbb5000b88g0002gggf0002gb7a00000087000000a8000000970000005fa00008bf70006dag7003gecf4001b81e2000003d0000006a000000940000005be1000ad8f200b949c005gggg6000fgdg3000231f00000055000000600000018de2002d94e400d909e104geeg6001ba7e00000088000000b5000000b30000019g90001bdec101fd4gg302gggfc000784e5000005e00000089000000c6000003cgf1003g9ag000ed7fa002gggg2002c9d8000000f5000003g1000003e100005bd30000gdf90004g0dd0001bgff3000000c70000006c0006429b0006dgg600015cd0000bdfg1002e0ac4005dc3c0000560c4000000f2000450g300004ed00002ag60000agge0000fagg2000cgcd8000171ab0055008c003fa2bc0003agga0002aab0000a99g0000e06f0000be9g1000000d3000000c300a950f10002egd000034a00003f8e3000870a60003b8fb0000173d3000000690009610g00003bgg3003eg90000da6g7005g32e6000aggg4000000c5000000d4003b25f00004cga000017da0002deeg4004g5cg20006bcg5000000f8001100db000c84d800007fga0007d410001fdfb0007g1dg4003gcgg70004b5g8000002g5000c69e10006dg5000019db0000abcg1000f4cg1000cgbf1000000e0000003e0004c8ab000029g600002ed80000cdcd0000b66g40005gfg8000024b8000000b9002d71ba0002afg20002adc3000bd8g7000c99g80006ade5000000c8008100f2004e94g00002cge000019fb3000c91b6000d76g80004acf4000000c6008700f5001ca4g30000dg800004bce0000fceg4000g9gd30005cbc700000088000000a7006d40e40007dge10007e900001g5a70000d23d00005fgg1000005a70000002e0004200e3005fggc1007ea00007f49b0009d07g0003fggg3000044c80000004c000b507d0005dge6001aff30006d4ac0004b07f0002egge2000143a60000002c0003302d000agggb0009fe80006g42g3005g55g40009ggg40000009800000088002a21c6001deeb10006ef70003f62e3004d01g4000ab9g600018ae50000008b001c50ab0007dgg40007da10001f39a0003g4db00006ccg0000000c50000005b001b207b0007dgf40005fe30002e74d0002f55g10007fgg30000137a0000002e0008942g1004bdgb0008gb10000e2590000e15c00006gge1000037a70000004c0006102e0009gggc0003dd30000c73d0000g05c0000adeg2000176d40014005b002e629b0004agg4001cga10008c3b8000cd6c80003fggg1000000d60000006b000d005c000cggg80006cd20003g61f0005gdcg2002dgcf40000008800010088003g20a70005bgd1000be500006c4d4000aa04e0007d5dg2001acce80000007c0001001f000b845g101bda10008c3da0008b2bg1001fggg20002839600000079002c309c0019fgd3001bgb10006bgg7000129gb0002ecgc0000384d4000000a80004cge6000e8400000cfd20001g55d00017d084006bddf40019ccd1000000b60000005e000adcf60009d600000e7b3000478580008afe90000479d10000005b000202c6000aee70000ce600002g7da0000g21d40009d8g20006ggd0000023g000016da0000d9820000ad910002g7a80000cc7b0003ggg7000058ca1000000b70000003f000bggg80005fe30000c72c0000g30c1000cbaf00002afd1000000e400006cf20007d4000007cb10000ca5e0006dd3f00089bg80001ba9b1000000d6000000ac0008cgd2001cfa20004e16c2007f01e4003fcfa00003f10000003d1000000a60000bcd40000bc200000f8d200007b990004ccg70002ac9c10000007b0000000g2006ccdb000cgf60000fc7f1001ff7g4001cgge100004ad0000001f3000302g6000dggf10008f900001gag9000262gg100399ge000075c50000007c1000002g40009dca10002c9000001f7900000b1e1000a8bd10009eg90000001a30000003e2005edea100ffa20000g58b00009c1e40006ggf200004b1000000770000002b0000acdb00009gf30006gbac0007f11f5003g69g90005bdea000000aa000000db000aggf60008ga20000cdeb0000ad8g20004ffg8000038bd0000005g4001227g5003eggb100de910005gccc1006g22g5003g53g90009ggga000067f9000006g5000aggc00019fd40008c4880009b05g3004d8gg6000482b9000000a8000703e60007ge800006ce40002f21f0002e03g2000d5ee60002847900000099000505e30007dc400017ea0000ac597000a606f0005bbef1000271a500000095000530d50004eec20009ga20000geba0001g9cf00007fgg80000a6ga000001f9000017g80006gge10009gg70002gb4f2004g22g6000dbdga0001adg6000003g700002de1000bff600017de3000ad25a000c407g0006a9df1000240e4000000d2000605e00005ee50002egg70006f56d0004f09g6002dggf9000142f8000001g600001cf2001egg60001egf40004g9bf3006g18g2002eafg60003b8f5000001g500033bf1000dge400009gga0002g9bb0000f7cg30007gff7000000aa000000ba000b26g60009ggb10009fd30002e2650004900f4001d57g6000277e3000001e100031a90000bf910000dd100007gdcd0008d1fg4004fdffa0006b39d0000005g0017019f101dggg60008g400006c2ed000961ee0002bc8g2000000b800000079000201c600089d700019e800008b37b100c703g4003dcee70000006700000099000002g10008de500006e760001e6dg1005c09g3001fedb80000008800000078001e21c10004df500003d600000ebf80000f1eg1000bdcd50003818a00000096000943g20004ee700003cc10003d69c0009502f000794cg10009b3a2000000b3000a21d00003dg400000ce500006b4f0000898g30003edd4000000a700000078000d61790001aef20008g630002d5ae0004e19g0000cd8d0000030b2000000c2000410e10006fga00008gd20002g8be1003g1cg5000cggd90000429e0004508d001gb1d70008fgf10006cf91005e45g300983dg4003ff7a8000010c8000000b2000745d00005ef400018bdc0005904g1007505g5001dbd680003414800000075002812e00008db300001bc95000e61fa002c4c7a001dc3480000004800034076000c73b00003df300005cdc0007d58f0004e4dg30006c8940000008800000068000132d60006gg81000bggc0003g7eg1000fefg60002a9f90000009a000000c80006b6f50009ggc00008de50005d4b90004d1ce00008ebc40000007800000048000220b70008ggd2001bfd20008d5e90003f1ac00007feg3000000d8000000c8002845g7001fgf810009cd60000g88f2000ga9g50004cbc50000008800000097000847g2000agg70001ege80005c5e90002f9dc0000388g2000000b600040088004e45e7001dgga1001ad920002c4ca0000e5bb0000288f2000000c50000004c0004108b000bgge3004feb20007a1bb0001d4dg20003b7960000005800000058003c03d5002dgg800005de50002f6bf1001g58g40004c9d800000088000000b7000775f20005fg70002bdb20007c4d80006d5ed00003b9b5000000880000003b0002019a001fgge2000a8840008fcee0009b0ag40019cac800000088000000a7000b64f4000dgg700006ggb0001g88g60008gegb000143a800000097000001e100047b900009ga100009dfa1001f57g5000f7ag6000277a800000088000000b5000e6ac00009gc10000019e70005e98a002egbd3003gggg5000671b7000001d30000068000000a0000007ggb0006gggg000bggg900029bea000000a6000004b100002e200000b30000007cggf009ga4ga00egdec1004gggc000000ga000007f000001f700000c60000004bff201agdee205gggge000988f9000001g200000aa000001g6000003g2000004cgb000fc059004g56f3003fge100003ag2000000e2000000c0000004c000006egf1009gc9g300cgbed0007fge0000028g5000006g400002dc000009g100000029d6000bf89a003ga4d5001fgff7000001e100000b6000001d00000054000001da10000c67a0000aabf00001egg5000000aa0000005b000244eb0002bfg500008ae3001dd9c8006g88g4005ggg9000058ec000003g500000f8000001c2000007gf40000bgfc00005gge0000038f5000000aa000000bb000105f90006fgg20007gg80000ecbe0000bfgc00005ff4000003ce0001a07f0001e6dc00007ggb00007fgc000cgbgd000fgge50008gc0000002c90000009d000002g800000ac1000001adc5000dd44c003g74c6002fgf5000019g0000002f000000b6000000f0000018df50008e7ge000ac1ag2002cefg4000044f800000099000971ac0006dgf60008ec30006g6ee0006d08e0002eeeg3000246g5000000g5000005g30007gg800004dd40000gaa80000e76b00006ffg2000000b500000079001446ca0016bfc10005eb30001f8da0001f99f2000aggg3000001g4000000f4000759g00006cd90000cge80007gaeg0004gbeg40005egg8000000g8000004g6002c9gf10019ge300009ge60006g5ag0002f7ag300048cg4000000g7000001g8000308g1000agd40000ag910007g9eb0008e17e2002eeef3000244g4000300d9002f88e80008fda00008gb00002f8g70003d1ed0000aggg3000025f4000000c6000565f40006fgc10007g982005gegg4008e06g4001ggfg6000044d8000000d8000c9bg70007fe700005eb80004f2gg0008c0cg0002fggf400004ag2000004g2003d8eg00007fc500004ef60005gggg0005gggg300028dg5000008g6000004g800016dg60004df900004ad60001gecg3004g63g4000cggg5000044g8000000f5000577g40002ef900002a700000eggf1004g73g7005ga7g40005eeg4000000g2000477g20005cgc00"};
 </script>
-<!-- LAB-MOBILE:END -->
-</head><body>
-<!-- Vendor: Top Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-top" style="width:100%;max-width:728px;"></div></div>
-
-    <nav class="top"><div class="logo">✦ CBSEMOCK <em>AI STUDIO</em></div><a href="index.html">← Discovery Hub</a></nav><main><div class="adslot">ADVERTISEMENT · TOP BANNER RESERVED SPACE</div><section class="student-record" aria-label="Student details"><label>Student name<input id="studentName" type="text" placeholder="Enter student name"></label><label>Class / section<input id="studentClass" type="text" placeholder="e.g. Class 10 A"></label><label>Roll number<input id="studentRoll" type="text" placeholder="Roll number"></label><label>Experiment date<input id="studentDate" type="date"></label></section>
-    <div class="crumb">DISCOVERY STUDIO / MACHINE LEARNING / CLASS 11–12 ENRICHMENT</div><div class="hero"><div><div class="eyebrow">Machine Learning · EXPERIMENT 31</div><h1>Image classification workflow</h1><p>Image dataset, labels, training and prediction</p></div><div class="tag">Class 11–12 enrichment · Guided experience</div></div>
-    <section class="immersive-visual" aria-label="Visual concept illustration"><div class="iv-copy"><div class="iv-kicker">VISUAL CONCEPT MAP · VISION</div><h2>Image classification workflow</h2><p>See how images become pixels, features and model predictions.</p><div class="iv-legend"><span><i class="dot cyan"></i> Input / evidence</span><span><i class="dot violet"></i> Processing</span><span><i class="dot mint"></i> Output / insight</span></div></div><div class="iv-art"><svg viewBox="0 0 520 245" role="img" aria-label="Computer vision pixel grid and detection frame"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#37d8e7"/><stop offset=".55" stop-color="#7c75ff"/><stop offset="1" stop-color="#63e6b1"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="145" y="25" width="190" height="190" rx="14" class="stepbox"/><rect x="170" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="192" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="214" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="236" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="258" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="280" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="302" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="324" y="43" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="170" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="192" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="214" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="236" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="258" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="280" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="302" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="324" y="65" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="170" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="192" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="214" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="236" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="258" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="280" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="302" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="324" y="87" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="170" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="192" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="214" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="236" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="258" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="280" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="302" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="324" y="109" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="170" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="192" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="214" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="236" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="258" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="280" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="302" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="324" y="131" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="170" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="192" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="214" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="236" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="258" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="280" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="302" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="324" y="153" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="170" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="192" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="214" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="236" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="258" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="280" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="302" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="324" y="175" width="19" height="19" rx="3" class="pixel" style="--d:0.06s"/><rect x="170" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.12s"/><rect x="192" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.18s"/><rect x="214" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.24s"/><rect x="236" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.3s"/><rect x="258" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.36s"/><rect x="280" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.42s"/><rect x="302" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.48s"/><rect x="324" y="197" width="19" height="19" rx="3" class="pixel" style="--d:0.0s"/><rect x="156" y="38" width="150" height="160" rx="8" class="detect"/><path d="M340 62h125M340 92h90M340 122h112M340 152h78" class="trend"/><text x="350" y="190" class="svgtxt">PIXELS → FEATURES</text></svg></div><div class="iv-glow"></div></section><div class="layout"><section><div class="panel"><h2>Mission briefing</h2><div class="task">Plan a flower species image classifier.</div><p class="muted">Explore the concept, change an input, observe the result and explain what it means.</p><div class="visual"><div class="vhead">▥ DATA EXPLORER <span>SYNTHETIC DATASET</span></div><div class="bars"><div><i style="height:42%"></i><small>A</small><b>42</b></div><div><i style="height:68%"></i><small>B</small><b>68</b></div><div><i id="barC" style="height:55%"></i><small>C</small><b id="valC">55</b></div><div><i style="height:86%"></i><small>D</small><b>86</b></div><div><i style="height:63%"></i><small>E</small><b>63</b></div></div><label class="fullslider">Adjust Group C <b id="dataVal">55</b><input id="dataRange" type="range" min="10" max="100" value="55"></label></div></div><div class="panel"><h2>✎ Observation log</h2><p class="muted">Record what you observed, what changed and one limitation.</p><textarea id="notes" placeholder="My observation..."></textarea><div class="btnrow"><button class="btn" id="download">Download lab notes</button><button class="btn" onclick="window.print()">Print experiment</button></div></div></section>
-    <aside><div class="panel"><h2>Concept match <span style="float:right;color:#9b8cf4;font-size:9px">DRAG OR TAP</span></h2><p class="muted">Connect each term to its meaning. On mobile, tap a term and then its definition.</p><div class="matchgrid"><div><button class="term" draggable="true" data-term="Label">Label</button><button class="term" draggable="true" data-term="Augmentation">Augmentation</button><button class="term" draggable="true" data-term="Inference">Inference</button></div><div><button class="target" data-answer="Label">Known class for an image<small>Tap or drop here</small></button><button class="target" data-answer="Augmentation">Creates modified training examples<small>Tap or drop here</small></button><button class="target" data-answer="Inference">Using a trained model to predict<small>Tap or drop here</small></button></div></div><div class="btnrow"><button class="btn primary" id="check">Check matches</button><button class="btn" id="clear">Reset</button></div><div id="matchStatus" class="status"></div></div>
-    <div class="panel"><h2>Knowledge check</h2><p class="task" style="font-size:13px">What is inference?</p><label class="option"><input type="radio" name="q" value="0"> Using a trained model to make predictions</label><label class="option"><input type="radio" name="q" value="1"> Training from scratch</label><label class="option"><input type="radio" name="q" value="2"> Labelling every test image</label><div class="btnrow"><button class="btn primary" id="quiz">Check answer</button></div><div id="quizStatus" class="status"></div></div>
-    <div class="panel"><h2>Experiment progress <span id="pct" style="float:right;color:#5eead4">0%</span></h2><div class="progress"><i id="bar"></i></div><p class="muted" id="progressText">0 of 3 milestones completed</p><p class="fine">Complete the simulator, concept match and quiz to finish this experiment.</p></div></aside></div>
-    <p class="fine">CBSEMOCK AI & ML Virtual Labs · Educational conceptual model. Outputs are illustrative, not evidence of a validated or trained production AI system. Confirm class-wise syllabus alignment before assessment.</p><section class="teacher-rubric"><h2>Teacher review · Practical rubric</h2><p class="muted">Suggested assessment framework. Teacher may adjust marks to suit the class and task.</p><div class="rubric-grid"><label>Concept understanding · /2<input type="range" min="0" max="2" step="1" value="1" class="rubric-score"></label><label>Experiment and method · /3<input type="range" min="0" max="3" step="1" value="1" class="rubric-score"></label><label>Analysis and interpretation · /3<input type="range" min="0" max="3" step="1" value="1" class="rubric-score"></label><label>Conclusion and reflection · /2<input type="range" min="0" max="2" step="1" value="1" class="rubric-score"></label></div><p>Teacher rubric score: <span class="rubric-total" id="rubricTotal">4 / 10</span></p><div class="record-actions"><button class="btn primary" id="recordExport" type="button">Download complete practical record</button><button class="btn" type="button" onclick="window.print()">Print / Save PDF</button></div><p class="fine">Complete record includes student details, practical notes, experiment title, date and teacher rubric. Existing lab-specific notebook and activities are retained.</p></section><div class="adslot">ADVERTISEMENT · BOTTOM BANNER RESERVED SPACE</div></main>
-    <script>
-let selected=null,done=new Set();const terms=[...document.querySelectorAll('.term')],targets=[...document.querySelectorAll('.target')];
-function update(){let p=Math.round(done.size/3*100);document.getElementById('bar').style.width=p+'%';document.getElementById('pct').textContent=p+'%';document.getElementById('progressText').textContent=done.size+' of 3 milestones completed';}
-function place(t,v){t.dataset.placed=v;t.querySelector('small').textContent='Selected: '+v;t.classList.remove('done','wrong');}
-terms.forEach(t=>{t.addEventListener('dragstart',ev=>ev.dataTransfer.setData('text/plain',t.dataset.term));t.onclick=()=>{terms.forEach(x=>x.classList.remove('selected'));selected=t;t.classList.add('selected');};});
-targets.forEach(t=>{t.ondragover=ev=>ev.preventDefault();t.ondrop=ev=>{ev.preventDefault();place(t,ev.dataTransfer.getData('text/plain'));};t.onclick=()=>{if(selected){place(t,selected.dataset.term);selected.classList.remove('selected');selected=null;}};});
-document.getElementById('check').onclick=()=>{let n=0;targets.forEach(t=>{let ok=t.dataset.placed===t.dataset.answer;t.classList.toggle('done',ok);t.classList.toggle('wrong',!ok);if(ok)n++;});document.getElementById('matchStatus').textContent=n+'/'+targets.length+' correct';if(n===targets.length)done.add('match');else done.delete('match');update();};
-document.getElementById('clear').onclick=()=>{targets.forEach(t=>{delete t.dataset.placed;t.querySelector('small').textContent='Tap or drop here';t.classList.remove('done','wrong');});document.getElementById('matchStatus').textContent='';done.delete('match');update();};
-document.getElementById('quiz').onclick=()=>{let a=document.querySelector('input[name=q]:checked'),s=document.getElementById('quizStatus');if(!a){s.textContent='Choose an answer first.';return;}if(+a.value===0){s.textContent='✓ Correct — excellent reasoning.';done.add('quiz');}else{s.textContent='Not quite. Revisit the concept and try again.';done.delete('quiz');}update();};
-document.getElementById('download').onclick=()=>{let txt='CBSEMOCK AI DISCOVERY STUDIO\nImage classification workflow\nMachine Learning · Class 11–12 enrichment\n\nObservation:\n'+document.getElementById('notes').value;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='ml-image-classifier_lab_notes.txt';a.click();URL.revokeObjectURL(a.href);};
-document.getElementById('dataRange').oninput=e=>{let n=+e.target.value;document.getElementById('dataVal').textContent=n;document.getElementById('valC').textContent=n;document.getElementById('barC').style.height=n+'%'};</script>
-<script>
-(()=>{const $=id=>document.getElementById(id);const scores=[...document.querySelectorAll('.rubric-score')];function total(){const n=scores.reduce((a,x)=>a+(+x.value||0),0);const el=$('rubricTotal');if(el)el.textContent=n+' / 10';}scores.forEach(x=>x.addEventListener('input',total));total();const b=$('recordExport');if(b)b.addEventListener('click',()=>{const title=document.querySelector('h1')?.textContent?.trim()||document.title;const notes=$('notes')?.value||'No written observations recorded.';const body=['CBSEMOCK AI & ML VIRTUAL LABS','Experiment: '+title,'Student: '+($('studentName')?.value||'Not entered'),'Class: '+($('studentClass')?.value||'Not entered'),'Roll: '+($('studentRoll')?.value||'Not entered'),'Date: '+($('studentDate')?.value||new Date().toISOString().slice(0,10)),'','STUDENT OBSERVATIONS',notes,'','TEACHER RUBRIC',...scores.map((x,i)=>'Criterion '+(i+1)+': '+x.value+'/'+x.max),'Total: '+scores.reduce((a,x)=>a+(+x.value||0),0)+'/10','','Generated by CBSEMOCK AI Studio'];const blob=new Blob([body.join('\n')],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='CBSEMOCK_AI_Practical_Record.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});})();
-</script>
-
-<!-- Vendor: Bottom Leaderboard -->
-<div class="pp-leader"><div id="ad-leader-bottom" style="width:100%;max-width:728px;"></div></div>
-
-<script src="../../ads.js"></script>
-<script src="../../portal-shell.js"></script>
-<!-- Google AdSense Auto Ads -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-2810600896966939"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<!-- end AdSense -->
-<!-- Share FABs -->
-<div class="share-fab-wrap">
-  <a class="share-fab wa" id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.5-1.75A13.94 13.94 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5a11.44 11.44 0 01-5.84-1.6l-.42-.25-4.45 1.04 1.06-4.33-.28-.45A11.46 11.46 0 014.5 16C4.5 9.6 9.6 4.5 16 4.5S27.5 9.6 27.5 16 22.4 27.5 16 27.5zm6.3-8.56c-.34-.17-2.02-1-2.33-1.11-.32-.11-.55-.17-.78.17-.23.34-.89 1.11-1.09 1.34-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.01-1.9-2.35-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.78-1.88-1.07-2.57-.28-.67-.57-.58-.78-.59h-.67c-.23 0-.6.09-.91.43-.32.34-1.2 1.17-1.2 2.86s1.23 3.32 1.4 3.55c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.31-1.62.28-.8.28-1.48.2-1.62-.09-.14-.32-.23-.66-.4z"/></svg>
-    <span class="fab-tooltip">Share on WhatsApp</span>
-  </a>
-  <a class="share-fab fb" id="shareFb" href="#" target="_blank" rel="noopener" aria-label="Share on Facebook">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="#fff"><path d="M29 16C29 8.82 23.18 3 16 3S3 8.82 3 16c0 6.49 4.75 11.87 10.97 12.84V19.7H10.4V16h3.57v-3.1c0-3.52 2.1-5.47 5.31-5.47 1.54 0 3.14.28 3.14.28v3.46h-1.77c-1.74 0-2.28 1.08-2.28 2.19V16h3.89l-.62 3.7h-3.27v9.14C24.25 27.87 29 22.49 29 16z"/></svg>
-    <span class="fab-tooltip">Share on Facebook</span>
-  </a>
-</div>
 <script>
 (function(){
-  var url = encodeURIComponent(window.location.href);
-  var title = encodeURIComponent(document.title);
-  var wa = document.getElementById('shareWa');
-  var fb = document.getElementById('shareFb');
-  if(wa) wa.href = 'https://wa.me/?text=' + title + '%20' + url;
-  if(fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+'use strict';
+/* ───────── data + model ───────── */
+var CL=[3,5,8,9],NPOOL=60,NTEST=20,SIZES=[5,10,20,40],KS=[1,3,5,7],RES_N=20,RES_K=3,LONG=200,STEP=1.25;
+var A16='0123456789abcdefg';
+var IM={};CL.forEach(function(c){var s=RAW[c],n=s.length/64,a=[];for(var i=0;i<n;i++){var x=new Array(64);for(var j=0;j<64;j++)x[j]=A16.indexOf(s.charAt(i*64+j));a.push(x)}IM[c]=a});
+function rng(a){a=a>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function mix(a,b,c){var h=(a^0x9e3779b9)>>>0;h=Math.imul(h^((b+0x7f4a7c15)>>>0),2246822519)>>>0;h=Math.imul(h^((c+0x165667b1)>>>0),3266489917)>>>0;return (h^(h>>>16))>>>0}
+function shuf(arr,r){for(var i=arr.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t}return arr}
+function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a}
+var POOL={};
+function makePool(){CL.forEach(function(c){POOL[c]=shuf(range(IM[c].length),rng(mix(S.seed,0,c))).slice(0,NPOOL)})}
+function split(s){var sp={};CL.forEach(function(c){var p=shuf(POOL[c].slice(),rng(mix(S.seed,s,c)));sp[c]={test:p.slice(0,NTEST),train:p.slice(NTEST)}});return sp}
+function trainSet(sp,n){var a=[];CL.forEach(function(c){sp[c].train.slice(0,n).forEach(function(i){a.push({c:c,i:i,x:IM[c][i]})})});return a}
+function testSet(sp){var a=[];CL.forEach(function(c){sp[c].test.forEach(function(i){a.push({c:c,i:i,x:IM[c][i]})})});return a}
+function shiftImg(x){var o=new Array(64);for(var r=0;r<8;r++)for(var q=0;q<8;q++)o[r*8+q]=q?x[r*8+q-1]:0;return o}
+function predict(tr,x,k){var n=tr.length,d=new Array(n),i,j;
+ for(i=0;i<n;i++){var s=0,t=tr[i].x;for(j=0;j<64;j++){var e=t[j]-x[j];s+=e*e}d[i]=s}
+ var o=range(n).sort(function(a,b){return d[a]-d[b]||a-b}).slice(0,k),cnt={},best=0;
+ o.forEach(function(i){var c=tr[i].c;cnt[c]=(cnt[c]||0)+1;if(cnt[c]>best)best=cnt[c]});
+ for(var q=0;q<CL.length;q++){if(cnt[CL[q]]===best)return CL[q]}}
+function evaluate(s,n,k,score,shift){var sp=split(s),tr=trainSet(sp,n),ev=(score==='train'?tr:testSet(sp)).map(function(o){return {c:o.c,i:o.i,x:shift?shiftImg(o.x):o.x}});
+ var cm=CL.map(function(){return [0,0,0,0]}),cor=0;
+ ev.forEach(function(o){o.p=predict(tr,o.x,k);cm[CL.indexOf(o.c)][CL.indexOf(o.p)]++;if(o.p===o.c)cor++});
+ return {s:s,n:n,k:k,score:score,shift:!!shift,tr:tr,ev:ev,cm:cm,total:ev.length,correct:cor,acc:cor/ev.length*100}}
+function longRun(){var sum=0;for(var i=1;i<=LONG;i++)sum+=evaluate(1000+i,RES_N,RES_K,'test',false).acc;return sum/LONG}
+
+/* ───────── state ───────── */
+var KEY='cbse-lab-imgclf-l2';
+var S={seed:0,setNo:0,split:1,n:5,k:3,score:'test',shift:false,helper:false,mode:'pix',img:null,cmpPt:0,sw:null,pix:null,rows:[],revealed:false,long:null,
+ l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',covered:false,inv:null}};
+var LAST=null;
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed){['seed','setNo','split','pix','rows','revealed','long','img'].forEach(function(k){if(sv[k]!==undefined)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2]}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({seed:S.seed,setNo:S.setNo,split:S.split,pix:S.pix,rows:S.rows,revealed:S.revealed,long:S.long,img:S.img,l2:S.l2}))}catch(e){}}
+function newSet(){S.seed=(Math.floor(Math.random()*4294967295)>>>0)||1;S.setNo=Math.floor(100+Math.random()*900);S.split=1;S.pix=null;S.rows=[];S.revealed=false;S.long=null;S.img=null;LAST=null;
+ S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.covered=false;S.l2.inv=null;makePool();save()}
+if(!S.seed)newSet();else makePool();
+
+/* ───────── helpers ───────── */
+var NS='http://www.w3.org/2000/svg';
+function $(id){return document.getElementById(id)}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function grey(v){var g=Math.round(255-v*255/16);return 'rgb('+g+','+g+','+g+')'}
+function paintCanvas(cv,x){cv.width=8;cv.height=8;var c=cv.getContext('2d'),d=c.createImageData(8,8);for(var i=0;i<64;i++){var g=Math.round(255-x[i]*255/16);d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=g;d.data[i*4+3]=255}c.putImageData(d,0,0)}
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+function chips(box,list,cur,label,fn){box.innerHTML='';list.forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip'+(cur===v[0]?' on':'');b.textContent=v[1];b.setAttribute('aria-pressed',cur===v[0]);b.onclick=function(){fn(v[0])};box.appendChild(b)})}
+function say(id,t,c){var m=$(id);m.textContent=t;m.className='msg '+(c||'')}
+
+/* ───────── Step 1: pixels ───────── */
+function samples(){var a=[];var sp=split(1);CL.forEach(function(c){sp[c].train.slice(0,6).forEach(function(i){a.push({c:c,i:i})})});return a}
+function points(c,i){var x=IM[c][i],r=rng(mix(S.seed,77,c*1000+i));
+ function pick(f,used){var p=range(64).filter(function(j){return f(x[j])&&used.indexOf(j)<0});return p.length?p[Math.floor(r()*p.length)]:range(64).filter(function(j){return used.indexOf(j)<0&&x[j]>0})[0]}
+ var a=pick(function(v){return v>=12},[]),b=pick(function(v){return v>=4&&v<=11},[a]),cc=pick(function(v){return v>=1&&v<=15&&Math.abs(v-x[b])>=2},[a,b]);
+ return [a,b,cc].map(function(j){return {j:j,r:Math.floor(j/8)+1,c:j%8+1,v:x[j]}})}
+function buildThumbs(){var box=$('thumbs');box.innerHTML='';var sm=samples();if(!S.img)S.img={c:sm[0].c,i:sm[0].i};
+ sm.forEach(function(o,n){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Picture '+(n+1)+' (a handwritten '+o.c+')');
+  if(o.c===S.img.c&&o.i===S.img.i)b.className='on';var cv=document.createElement('canvas');paintCanvas(cv,IM[o.c][o.i]);b.appendChild(cv);
+  b.onclick=function(){S.img={c:o.c,i:o.i};S.cmpPt=0;save();buildThumbs();drawMag()};box.appendChild(b)});
+ $('thumbTag').textContent='24 of '+(NPOOL*4)}
+var magn=$('magn');
+function drawMag(){magn.innerHTML='';var x=IM[S.img.c][S.img.i],P=points(S.img.c,S.img.i),L=28,C=34;
+ el('rect',{x:0,y:0,width:300,height:300,fill:'#101a2b'},magn);
+ for(var r=0;r<8;r++)for(var q=0;q<8;q++){var v=x[r*8+q];el('rect',{x:L+q*C,y:L+r*C,width:C,height:C,fill:grey(v),stroke:'#8ea2bd','stroke-width':.5},magn);
+  if(S.helper){var t=el('text',{x:L+q*C+C/2,y:L+r*C+C/2+5,'text-anchor':'middle','font-family':'JetBrains Mono','font-size':13,'font-weight':700,fill:v>8?'#fff':'#000'},magn);t.textContent=v}}
+ for(var n=0;n<8;n++){var t1=el('text',{x:L+n*C+C/2,y:20,'text-anchor':'middle','font-family':'Inter','font-size':13,fill:'#a3b4ca'},magn);t1.textContent=n+1;
+  var t2=el('text',{x:14,y:L+n*C+C/2+5,'text-anchor':'middle','font-family':'Inter','font-size':13,fill:'#a3b4ca'},magn);t2.textContent=n+1}
+ P.forEach(function(p,k){var xx=L+(p.c-1)*C,yy=L+(p.r-1)*C,on=S.cmpPt===k;
+  el('rect',{x:xx+1.5,y:yy+1.5,width:C-3,height:C-3,fill:'none',stroke:on?'#ffb000':'#e8cc6a','stroke-width':on?4:2.5},magn);
+  el('rect',{x:xx,y:yy,width:13,height:13,fill:'#c9a227'},magn);var t=el('text',{x:xx+6.5,y:yy+11,'text-anchor':'middle','font-family':'Inter','font-size':11,'font-weight':800,fill:'#0f2347'},magn);t.textContent='ABC'[k]});
+ $('imgTag').textContent='picture of a '+S.img.c;
+ chips($('pixSel'),[[0,'Pixel A'],[1,'Pixel B'],[2,'Pixel C']],S.cmpPt,'',function(v){S.cmpPt=v;drawMag()});
+ $('cmpPix').style.background=grey(P[S.cmpPt].v);$('cmpPixL').textContent='Pixel '+'ABC'[S.cmpPt]+' (row '+P[S.cmpPt].r+', col '+P[S.cmpPt].c+')';
+ $('cmpSw').style.background=S.sw==null?'transparent':grey(S.sw);$('cmpSwL').textContent='Chart '+(S.sw==null?'—':S.sw);
+ [].forEach.call($('chart').children,function(b){b.classList.toggle('on',+b.dataset.v===S.sw);b.setAttribute('aria-pressed',+b.dataset.v===S.sw)})}
+(function(){var box=$('chart');for(var v=0;v<=16;v++){var b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=v;b.style.background=grey(v);b.style.color=v>8?'#fff':'#000';b.setAttribute('aria-label','Chart shade '+v);
+ b.onclick=function(){S.sw=+this.dataset.v;drawMag()};box.appendChild(b)}})();
+$('savePix').onclick=function(){
+ if(b4count()<5){gate('msg1');return}
+ var P=points(S.img.c,S.img.i),vals=['pA','pB','pC'].map(function(id){return $(id).value.trim()});
+ if(vals.some(function(v){return !/^\d{1,2}$/.test(v)||+v>16})){say('msg1','Type a whole number from 0 to 16 for each of A, B and C.','bad');return}
+ S.pix={c:S.img.c,i:S.img.i,pts:P.map(function(p,k){return {r:p.r,c:p.c,v:p.v,t:vals[k]}})};save();renderPix();
+ say('msg1','Pixel readings saved in Table 1. Now go to Step 2.','ok')};
+function renderPix(){var tb=$('tbP');if(!S.pix){tb.innerHTML='<tr><td colspan="5" class="note" style="padding:16px">No pixel readings yet. Do Step 1 and press “Save pixel readings”.</td></tr>';$('nPix').textContent='0 / 3';return}
+ tb.innerHTML=S.pix.pts.map(function(p,k){var v=+p.t;return '<tr><td><b>'+'ABC'[k]+'</b></td><td class="n">'+p.r+'</td><td class="n">'+p.c+'</td><td><input data-p="'+k+'" value="'+p.t+'" inputmode="numeric" aria-label="Ink value of pixel '+'ABC'[k]+'"></td><td class="n">'+(p.t!==''&&!isNaN(v)?(v/16*100).toFixed(1):'–')+'</td></tr>'}).join('');
+ $('nPix').textContent='3 / 3 · picture of a '+S.pix.c;
+ tb.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){S.pix.pts[+inp.dataset.p].t=inp.value.trim();save();var v=parseFloat(inp.value);inp.parentNode.nextSibling.textContent=isNaN(v)?'–':(v/16*100).toFixed(1);inp.classList.remove('bad','good')}})}
+function pixOk(p){var v=parseFloat(p.t);return !isNaN(v)&&Math.abs(v-p.v)<=1}
+
+/* ───────── Step 2: runs ───────── */
+function setKey(){return [S.split,S.n,S.k,S.score,S.shift].join('|')}
+function buildSettings(){
+ chips($('selN'),SIZES.map(function(v){return [v,String(v)]}),S.n,'',function(v){S.n=v;buildSettings();stale()});
+ chips($('selK'),KS.map(function(v){return [v,String(v)]}),S.k,'',function(v){S.k=v;buildSettings();stale()});
+ chips($('selScore'),[['test','Test images (unseen)'],['train','Training images (already seen)']],S.score,'',function(v){S.score=v;buildSettings();stale()});
+ $('splitTag').textContent='Split '+S.split}
+function stale(){if(LAST&&LAST.key!==setKey())say('msg2','Settings changed. Press “▶ Train and test” to run the model with them.','')}
+$('newSplit').onclick=function(){S.split++;save();buildSettings();say('msg2','Split '+S.split+': a new random choice of which 20 pictures of each digit are the test set. Train and test again.','ok')};
+$('shift').onchange=function(){S.shift=this.checked;stale()};
+$('train').onclick=function(){
+ var t0=performance.now(),R=evaluate(S.split,S.n,S.k,S.score,S.shift),ms=Math.max(1,Math.round(performance.now()-t0));R.key=setKey();LAST=R;
+ if(S.shift&&S.score==='test'){var R0=evaluate(S.split,S.n,S.k,'test',false);S.l2.covered=true;S.l2.inv={s:S.split,n:S.n,k:S.k,a0:R0.acc,a1:R.acc};save();renderExplain()}
+ showRun(R,ms);
+ say('msg2',S.shift?'Investigate run done. Compare it with the same settings without the shift.':'Run done. Read the confusion matrix, then press “Record this run”.','ok')};
+function showRun(R,ms){
+ var h='<span class="c">Split '+R.s+' · digits 3, 5, 8, 9 · k = '+R.k+'</span>\n'+
+  'Training: stored '+R.tr.length+' labelled pictures ('+R.n+' of each digit), 64 pixel values each.\n'+
+  'k-NN keeps the examples; it learns nothing else.\n'+
+  (R.score==='train'?'<span class="w">Scoring on its own '+R.total+' training pictures — the model has already seen these.</span>\n':'Scoring on '+R.total+' test pictures the model has never seen.\n')+
+  (R.shift?'<span class="w">[Investigate] test pictures shifted 1 pixel to the right.</span>\n':'')+
+  'Done: '+R.total+' predictions in '+(ms||1)+' ms. Read the confusion matrix below.'+
+  (S.helper?'\n<span class="c">[helper] total = '+R.total+', correct = '+R.correct+', accuracy = '+f2(R.acc)+' %</span>':'');
+ $('con').innerHTML=h;$('runTag').textContent=R.n+'/digit · k '+R.k;
+ var mx=0;R.cm.forEach(function(r){r.forEach(function(v){if(v>mx)mx=v})});
+ var t='<tr><th class="corner">Actual ↓<br>Predicted →</th>'+CL.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>';
+ R.cm.forEach(function(row,a){t+='<tr><th>'+CL[a]+'</th>'+row.map(function(v,p){var al=v?(.18+.62*v/mx):0;return '<td class="'+(a===p?'dg':'')+'" style="background:'+(v?'rgba(201,162,39,'+al.toFixed(2)+')':'#18263d')+';color:'+(al>.55?'#0f2347':'#fff')+'">'+v+'</td>'}).join('')+'</tr>'});
+ $('cm').innerHTML=t;
+ $('cmHelp').textContent='The outlined cells on the diagonal are the correct predictions (actual digit = predicted digit).'+(S.helper?' Helper: total = '+R.total+', diagonal = '+R.correct+'.':'');
+ var g=$('gal');g.innerHTML='';R.ev.forEach(function(o){var f=document.createElement('figure');if(o.p!==o.c)f.className='x';var cv=document.createElement('canvas');paintCanvas(cv,o.x);f.appendChild(cv);
+  var fc=document.createElement('figcaption');fc.textContent=(o.p===o.c?'✓ ':'✗ ')+o.p;fc.title='actual '+o.c+', predicted '+o.p;f.appendChild(fc);f.setAttribute('aria-label','actual '+o.c+', predicted '+o.p);g.appendChild(f)})}
+$('recBtn').onclick=function(){
+ if(b4count()<5){gate('msg2');return}
+ if(!LAST){say('msg2','Press “▶ Train and test” first, then record the run.','bad');return}
+ if(LAST.key!==setKey()){say('msg2','The settings were changed after the last run. Press “▶ Train and test” again before recording.','bad');return}
+ if(S.rows.length>=14){say('msg2','Fourteen runs is plenty. Delete one to add another.','bad');return}
+ S.rows.push({t:{s:LAST.s,n:LAST.n,k:LAST.k,score:LAST.score,shift:LAST.shift,total:LAST.total,correct:LAST.correct},tot:'',cor:''});save();renderTable();
+ say('msg2','Run '+S.rows.length+' recorded. Type the test-image count and the correct count into Table 2.','ok');
+ var ins=document.querySelectorAll('#tb tr:last-child input');if(ins[0])ins[0].focus({preventScroll:true})};
+function gate(mid){say(mid,'First finish “Before you start” above the lab: tick the three set-up checks and make your two predictions.','bad');$('before').scrollIntoView({behavior:'smooth',block:'start'})}
+$('dlCsv').onclick=function(){if(!LAST){say('msg2','Run the model first.','bad');return}
+ var lines=['id,set,label,'+range(64).map(function(j){return 'p'+(j+1)}).join(',')];
+ LAST.tr.forEach(function(o){lines.push(o.c+'-'+o.i+',train,'+o.c+','+o.x.join(','))});
+ LAST.ev.forEach(function(o){lines.push(o.c+'-'+o.i+',test,'+o.c+','+o.x.join(','))});
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='run-split'+LAST.s+'-n'+LAST.n+'-k'+LAST.k+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
+
+/* ───────── modes ───────── */
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
+function setMode(m){S.mode=m;document.querySelectorAll('.tab').forEach(function(t){var on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+ $('v1').hidden=m!=='pix';$('v2').hidden=m!=='run';
+ $('task').innerHTML=m==='pix'
+  ?'<b>Step 1.</b> Tap a sample picture. Choose pixel A, then tap chart shades until the two comparison squares look the same. Note the value, repeat for B and C, type all three and press <b>Save pixel readings</b>.'
+  :'<b>Step 2.</b> With k = 3 and “Test images”, run and record <b>5, 10, 20 and 40</b> training images per digit on split 1. Then press <b>New random split</b> twice, recording 20 per digit each time. Count the totals from the confusion matrix yourself.';
+ if(m==='pix'){buildThumbs();drawMag()}else buildSettings()}
+$('helper').onchange=function(){S.helper=this.checked;drawMag();if(LAST)showRun(LAST,0)};
+$('newSample').onclick=function(){var b=this;if((S.rows.length||S.pix)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear all readings';setTimeout(function(){delete b.dataset.sure;b.textContent='↺ New picture set'},3500);return}
+ delete b.dataset.sure;b.textContent='↺ New picture set';newSet();$('sampTag').textContent='Picture set S-'+S.setNo;$('con').textContent='Press “▶ Train and test” to run the model.';$('cm').innerHTML='';$('gal').innerHTML='';
+ renderPix();renderTable();setMode(S.mode);say('msg1','A new set of 240 pictures has been drawn from the dataset. Start again from Step 1.','ok')};
+
+/* ───────── table ───────── */
+var tb=$('tb');
+function acc(r){var t=parseFloat(r.tot),c=parseFloat(r.cor);if(isNaN(t)||isNaN(c)||t<=0||c<0||c>t)return null;return c/t*100}
+function rowOk(r){return parseFloat(r.tot)===r.t.total&&parseFloat(r.cor)===r.t.correct}
+function rowGood(r){return rowOk(r)&&r.t.score==='test'&&!r.t.shift}
+function renderTable(){
+ $('nObs').textContent=S.rows.length+(S.rows.length===1?' run':' runs');
+ if(!S.rows.length){tb.innerHTML='<tr><td colspan="10" class="note" style="padding:16px">No runs yet. Go to Step 2, press “Train and test”, then “Record this run”.</td></tr>';drawGraphs();renderResult();return}
+ tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td class="n">'+r.t.s+'</td><td class="n">'+r.t.n+'</td><td class="n">'+r.t.k+'</td><td>'+(r.t.score==='test'?'test':'training')+(r.t.shift?' · shifted':'')+'</td>'+
+   '<td><input data-k="tot" value="'+r.tot+'" inputmode="numeric" aria-label="Test images in run '+(i+1)+'"></td><td><input data-k="cor" value="'+r.cor+'" inputmode="numeric" aria-label="Correct predictions in run '+(i+1)+'"></td>'+
+   '<td class="n"></td><td class="n"></td><td><button class="del" type="button" aria-label="Delete run '+(i+1)+'">✕</button></td>';
+  tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){r[inp.dataset.k]=inp.value.trim();inp.classList.remove('bad','good');fill(tr,r);save();drawGraphs();renderResult()}});
+  tr.querySelector('.del').onclick=function(){S.rows.splice(i,1);save();renderTable()};
+  fill(tr,r);tb.appendChild(tr)});
+ drawGraphs();renderResult()}
+function fill(tr,r){var a=acc(r),td=tr.querySelectorAll('td.n');td[3].textContent=a==null?'–':f2(a);td[4].textContent=a==null?'–':f2(100-a)}
+$('check').onclick=function(){var fb=[],trs=tb.querySelectorAll('tr');
+ if(!S.pix)fb.push('Table 1: save your three pixel readings in Step 1.');
+ else{var ins=document.querySelectorAll('#tbP input');S.pix.pts.forEach(function(p,k){var ok=pixOk(p);ins[k].classList.toggle('bad',!ok);ins[k].classList.toggle('good',ok);
+  if(!ok)fb.push('Table 1, pixel '+'ABC'[k]+': re-read it — compare its shade with the chart again (it is '+(parseFloat(p.t)>p.v?'lighter':'darker')+' than the shade you chose).')})}
+ if(!S.rows.length)fb.push('Table 2: record some runs first.');
+ S.rows.forEach(function(r,i){var tr=trs[i],m=[],a=tr.querySelector('input[data-k="tot"]'),c=tr.querySelector('input[data-k="cor"]');
+  var okT=parseFloat(r.tot)===r.t.total,okC=parseFloat(r.cor)===r.t.correct;a.classList.toggle('bad',!okT);a.classList.toggle('good',okT);c.classList.toggle('bad',!okC);c.classList.toggle('good',okC);
+  if(!okT)m.push('re-count the test images — add up every cell of the confusion matrix');
+  if(!okC)m.push('re-count the correct predictions — add up only the diagonal cells, where actual = predicted');
+  if(r.t.score==='train')m.push('this run was scored on the training pictures the model had already stored, so it is not a fair test — score it on the test images and record it again');
+  if(r.t.shift)m.push('this run had the Investigate shift switched on, so it is left out of the graphs and result');
+  if(r.t.k!==RES_K&&!m.length)m.push('k = '+r.t.k+' is fine to explore, but the graphs and result use k = 3');
+  tr.classList.toggle('flag',m.length>0);if(m.length)fb.push('Run '+(i+1)+': '+m.join('; ')+'.')});
+ var G=curve(),miss=SIZES.filter(function(n){return !G.by[n].length});
+ if(miss.length)fb.push('For the learning curve you still need a correct k = 3 test run at '+miss.join(', ')+' training images per digit.');
+ var RR=resRuns();if(RR.length<3)fb.push('For the result you need 20 per digit, k = 3 on three different splits (now '+RR.length+'). Press “New random split” between them.');
+ if(!fb.length)fb.push('✓ All readings are correct and every run is a fair test. See your graphs, Result and the Explain questions below.');
+ $('fb').innerHTML=fb.map(function(x){return '<li>'+x+'</li>'}).join('')};
+function curve(){var by={};SIZES.forEach(function(n){by[n]=[]});S.rows.forEach(function(r){if(rowGood(r)&&r.t.k===RES_K&&by[r.t.n])by[r.t.n].push(acc(r))});
+ var mean={};SIZES.forEach(function(n){mean[n]=by[n].length?by[n].reduce(function(a,b){return a+b},0)/by[n].length:null});return {by:by,mean:mean,ok:SIZES.every(function(n){return by[n].length})}}
+function resRuns(){var seen={},out=[];S.rows.forEach(function(r){if(rowGood(r)&&r.t.k===RES_K&&r.t.n===RES_N&&!seen[r.t.s]){seen[r.t.s]=1;out.push(r)}});return out}
+function ready(){return curve().ok&&resRuns().length>=3}
+
+/* ───────── graphs ───────── */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function canvas(id){var c=$(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,r.width||560),h=w*.75;
+ c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
+function empty(g,t){g.x.clearRect(0,0,g.w,g.h);g.x.fillStyle=css('--muted')||'#777';g.x.font='14px Inter, sans-serif';g.x.textAlign='center';
+ var words=t.split(' '),line='',y=g.h/2-10,lines=[];words.forEach(function(w){if(g.x.measureText(line+w).width>g.w-30){lines.push(line);line=''}line+=w+' '});lines.push(line);lines.forEach(function(l,i){g.x.fillText(l.trim(),g.w/2,y+i*20)})}
+function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2'),G=curve(),RR=resRuns();
+ var txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd',gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b';
+ if(!G.ok){var miss=SIZES.filter(function(n){return !G.by[n].length});empty(g1,'Needs correct k = 3 test runs at '+miss.join(', ')+' per digit');$('g1cap').innerHTML='<b>Learning curve.</b> Test accuracy against the number of training images per digit (k = 3). Dots are your runs; the line joins the mean at each size.'}
+ else{var all=[];SIZES.forEach(function(n){all=all.concat(G.by[n])});var lo=Math.max(0,Math.floor((Math.min.apply(null,all)-5)/10)*10);
+  var x=g1.x,L=52,B=46,R=14,T=14,W=g1.w-L-R,H=g1.h-T-B;x.clearRect(0,0,g1.w,g1.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
+  function P(a,b){return [L+a/40*W,T+H-(b-lo)/(100-lo)*H]}
+  for(var v=0;v<=40;v+=5){var px=P(v,lo)[0];x.strokeStyle=bd;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();if(v%10===0||v===5){x.fillStyle=mut;x.textAlign='center';x.fillText(String(v),px,T+H+15)}}
+  var ys=(100-lo)>30?10:5;for(v=lo;v<=100;v+=ys){var py=P(0,v)[1];x.strokeStyle=bd;x.beginPath();x.moveTo(L,py);x.lineTo(L+W,py);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(String(v),L-6,py+4)}
+  x.strokeStyle=txt;x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();
+  x.fillStyle=txt;x.font='600 12px Inter, sans-serif';x.textAlign='center';x.fillText('training images per digit',L+W/2,g1.h-10);
+  x.save();x.translate(13,T+H/2);x.rotate(-Math.PI/2);x.fillText('test accuracy (%)',0,0);x.restore();
+  // read-off at 20
+  var q20=P(20,G.mean[20]);x.strokeStyle=red;x.setLineDash([3,4]);x.lineWidth=1.3;x.beginPath();x.moveTo(q20[0],T+H);x.lineTo(q20[0],q20[1]);x.lineTo(L,q20[1]);x.stroke();x.setLineDash([]);
+  x.strokeStyle=navy;x.lineWidth=2.2;x.beginPath();SIZES.forEach(function(n,i){var q=P(n,G.mean[n]);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1])});x.stroke();
+  SIZES.forEach(function(n){G.by[n].forEach(function(a){var q=P(n,a);x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()})});
+  x.fillStyle=red;x.beginPath();x.arc(q20[0],q20[1],4,0,7);x.fill();
+  $('g1cap').innerHTML='<b>Learning curve (k = 3).</b> Mean test accuracy: '+SIZES.map(function(n){return n+' per digit → '+f2(G.mean[n])+' %'}).join('; ')+'. The red dashed line reads off the value at 20 per digit. The accuracy axis starts at '+lo+' %.'}
+ if(RR.length<3){empty(g2,'Needs 20 per digit, k = 3 on three different splits ('+RR.length+' so far)');$('g2cap').innerHTML='<b>Confusion matrix</b> of your three runs at 20 per digit, added together. Darker = more pictures.';return}
+ var cm=CL.map(function(){return [0,0,0,0]});RR.slice(0,3).forEach(function(r){var R=evaluate(r.t.s,RES_N,RES_K,'test',false);R.cm.forEach(function(row,a){row.forEach(function(v,p){cm[a][p]+=v})})});
+ var y=g2.x,L2=70,T2=44,sz=Math.min((g2.w-L2-14)/4,(g2.h-T2-30)/4),mx=0;cm.forEach(function(r){r.forEach(function(v){if(v>mx)mx=v})});
+ y.clearRect(0,0,g2.w,g2.h);y.font='600 12px Inter, sans-serif';y.fillStyle=txt;y.textAlign='center';y.fillText('predicted digit →',L2+2*sz,14);
+ y.save();y.translate(14,T2+2*sz);y.rotate(-Math.PI/2);y.fillText('actual digit →',0,0);y.restore();
+ CL.forEach(function(c,i){y.font='700 14px Inter, sans-serif';y.fillStyle=txt;y.fillText(String(c),L2+i*sz+sz/2,T2-8);y.textAlign='right';y.fillText(String(c),L2-10,T2+i*sz+sz/2+5);y.textAlign='center'});
+ var worst=[0,[]];
+ cm.forEach(function(row,a){row.forEach(function(v,p){var al=v/mx,X0=L2+p*sz,Y0=T2+a*sz;y.fillStyle='rgba(26,58,107,'+(0.06+0.9*al).toFixed(2)+')';y.fillRect(X0+2,Y0+2,sz-4,sz-4);
+  if(a===p){y.strokeStyle=gold;y.lineWidth=3;y.strokeRect(X0+3,Y0+3,sz-6,sz-6)}
+  y.fillStyle=al>.5?'#fff':txt;y.font='700 '+Math.round(Math.min(18,sz/3.2))+'px JetBrains Mono, monospace';y.fillText(String(v),X0+sz/2,Y0+sz/2+6);
+  if(a!==p){if(v>worst[0])worst=[v,[[CL[a],CL[p]]]];else if(v===worst[0]&&v>0)worst[1].push([CL[a],CL[p]])}})});
+ $('g2cap').innerHTML='<b>Confusion matrix</b> of your three runs at 20 per digit, added together ('+cm.reduce(function(s,r){return s+r.reduce(function(a,b){return a+b},0)},0)+' test pictures; outlined diagonal = correct). '+(worst[0]?'Most frequent mistake: '+worst[1].map(function(w){return 'an actual '+w[0]+' predicted as '+w[1]}).join(', and ')+' ('+worst[0]+' time'+(worst[0]>1?'s':'')+(worst[1].length>1?' each':'')+').':'No mistakes at all in these three runs.')}
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+
+/* ───────── result ───────── */
+function uncert(){var RR=resRuns();if(RR.length<3)return null;var a=RR.map(acc),m=a.reduce(function(s,b){return s+b},0)/a.length;
+ return {m:m,d:Math.max(STEP,(Math.max.apply(null,a)-Math.min.apply(null,a))/2),a:a}}
+function renderResult(){var U=uncert(),G=curve();
+ $('rT').textContent=U?f2(U.m)+' %':'—';
+ $('rG').textContent=G.ok?((G.mean[40]-G.mean[5]>=0?'+':'')+f2(G.mean[40]-G.mean[5])+' points'):'—';
+ $('rU').textContent=U?f2(U.m)+' ± '+f2(U.d)+' %':'—';
+ $('trueBox').hidden=!(S.revealed&&S.long!=null);$('rTrue').textContent=S.long!=null?f2(S.long)+' %':'—';
+ var e=$('err');e.textContent='';
+ if(S.revealed&&S.long!=null&&U){var inside=Math.abs(U.m-S.long)<=U.d+1e-9;
+  e.textContent='Your mean differs from the long-run accuracy by '+(Math.abs(U.m-S.long)/S.long*100).toFixed(1)+' %. '+(inside?'✓ The long-run value lies inside your range '+f2(U.m-U.d)+'–'+f2(U.m+U.d)+' %.':'✗ The long-run value lies outside your range '+f2(U.m-U.d)+'–'+f2(U.m+U.d)+' %: your three splits happened to be '+(U.m>S.long?'easier':'harder')+' than average. Three splits is a small sample.')}
+ renderExplain()}
+$('reveal').onclick=function(){if(!ready()){$('err').textContent='First complete the learning-curve runs and three splits at 20 per digit, all correct (press “Check my tables”).';return}
+ $('err').textContent='Working out 200 random splits…';setTimeout(function(){if(S.long==null)S.long=longRun();S.revealed=true;save();renderResult()},30)};
+
+/* ───────── Level 2: set-up, predict, explain ───────── */
+function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p2?1:0)}
+function paintB4(){$('b4pill').textContent=b4count()+' / 5';
+ document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});
+ document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){var on=S.l2[q]===b.dataset.v;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=(on?'● ':'')+b.dataset.t})})}
+document.querySelectorAll('#predict .opt2').forEach(function(b){b.dataset.t=b.textContent});
+$('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
+$('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
+var PTXT={p1:{a:'go up',b:'go down',c:'stay the same'},p2:{a:'exactly the same',b:'a little different',c:'completely different every time'}};
+function exData(){var U=uncert(),G=curve(),I=S.l2.inv;return {U:U,G:G,I:I,up:G.ok&&G.mean[40]>G.mean[5],same:U&&U.a.every(function(v){return v===U.a[0]})}}
+function exList(D){var a5=D.G.ok?f2(D.G.mean[5]):'?',a40=D.G.ok?f2(D.G.mean[40]):'?',runs=D.U?D.U.a.map(f2).join(' %, ')+' %':'';
+ return [
+ {k:'e1',num:true,q:'Use your own mean accuracy at 20 per digit, k = 3 (the Result card). About how many of 200 new handwritten digits like these would this model get <b>wrong</b>?',
+  why:function(){var m=D.U.m;return 'Error rate = 100 % − accuracy = '+f2(100-m)+' %. Of 200 new pictures that is about 200 × '+f2(100-m)+' ÷ 100 ≈ '+(200*(100-m)/100).toFixed(1)+'.'}},
+ {k:'e2',q:'Your learning curve: going from 5 to 40 training images per digit, your mean test accuracy went from '+a5+' % to '+a40+' %. '+(D.up?'Why did it rise?':'Usually it rises. What does a k-NN model gain from more training images?'),
+  o:{a:'more stored examples of each digit, so a new picture is more likely to have a close neighbour of the right digit',b:'the test pictures became easier',c:'the model saw the test pictures during training'},ans:'a',
+  why:'k-NN labels a new picture by its nearest stored examples. More examples per digit cover more of the ways people write it, so a near neighbour of the right digit is more likely. On one split the test pictures stay exactly the same, and they are never used for training.'},
+ {k:'e3',q:D.same?'Your three runs at 20 per digit, k = 3 happened to give the same accuracy ('+runs.split(',')[0]+'). In general, why do repeated runs on different splits give different accuracies?':'Your three runs at 20 per digit, k = 3 gave '+runs+'. Why are they not all the same?',
+  o:{a:'k-NN makes random guesses each time',b:'each split puts different pictures in the training and test sets, and with only 80 test pictures one picture changes the accuracy by 1.25 %',c:'the computer makes rounding errors',d:'the digits change shape between runs'},ans:'b',
+  why:'The model and its rule are exactly the same each time; only the random split changes. A small test set makes the accuracy jump in steps of 1.25 %, and some splits contain harder pictures than others. That is why we repeat with several splits and report a range.'},
+ {k:'e4',inv:true,q:D.I?'Investigate: with the test pictures shifted 1 pixel to the right ('+D.I.n+' per digit, k = '+D.I.k+', split '+D.I.s+'), your accuracy went from '+f2(D.I.a0)+' % to '+f2(D.I.a1)+' %. What is the reason?':'Investigate: shift the test pictures 1 pixel to the right in Step 2 and train again. What happens, and why?',
+  o:{a:'the shifted pictures show a different digit',b:'k-NN compares pictures pixel by pixel at the same positions, so a shifted digit no longer lines up with its stored examples',c:'the shift changes the training pictures too',d:'the model forgets what it stored'},ans:'b',
+  why:'A 1-pixel shift does not change the digit for a person, but every ink pixel is now in a different position, so the distance to the right stored examples grows. Raw-pixel models are very sensitive to position; CNNs, whose filters and pooling respond to shapes wherever they are, are much less affected.'}]}
+function exRight(x,D){var a=S.l2[x.k];if(!a)return null;if(x.num){if(!D.U)return null;return Math.abs(parseFloat(a)-200*(100-D.U.m)/100)<=1.5}return a===x.ans}
+function renderExplain(){var body=$('exBody');if(!body)return;
+ if(!ready()){var G=curve();body.innerHTML='<p class="locked">🔒 This opens when your tables are complete and correct: k = 3 test runs at 5, 10, 20 and 40 per digit ('+SIZES.filter(function(n){return G.by[n].length}).length+' of 4 sizes done) and 20 per digit on three different splits ('+resRuns().length+' of 3). Press “Check my tables” to see what is missing.</p>';$('exPill').textContent='0 / 4';return}
+ var D=exData(),EX=exList(D),h='',n=0;
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said accuracy would <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i> with more training images. Your curve went from '+f2(D.G.mean[5])+' % (5 per digit) to '+f2(D.G.mean[40])+' % (40 per digit). '+
+  (D.up?(S.l2.p1==='a'?'✓ Your prediction matches your data.':'✗ Your data show the accuracy went up.'):(S.l2.p1==='a'?'Your data did not rise this time, which is unusual; across many splits more training images give higher accuracy.':'Your data did not rise this time, but across many splits more training images give higher accuracy.'))+'</div>'+
+  '<div class="pv"><b>Prediction 2</b>You said a new split would give accuracy that is <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your three splits gave '+D.U.a.map(f2).join(' %, ')+' %. '+
+  (D.same?'Yours happened to agree, but in general different splits give slightly different values (see the long-run spread). '+(S.l2.p2==='b'?'✓ Your prediction is right in general.':'✗ In general the value changes a little from split to split.'):(S.l2.p2==='b'?'✓ Your prediction matches your data: close, but not identical.':'✗ Your data show values that are close but not identical.'))+'</div></div>';
+ EX.forEach(function(x,i){var r=exRight(x,D),a=S.l2[x.k];if(r)n++;
+  h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
+  if(x.inv&&!S.l2.covered)h+='<p class="locked">Try it in the lab first: in Step 2 tick “Investigate: shift the test images 1 pixel to the right” (scored on test images), press “▶ Train and test”, then come back.</p>';
+  else if(x.num)h+='<div class="opts"><input class="numin" id="exNum" inputmode="decimal" placeholder="pictures" aria-label="Number of wrong pictures out of 200" value="'+(a||'')+'"><button class="btn navy" type="button" id="exNumGo">Check</button></div>';
+  else h+='<div class="opts" data-q="'+x.k+'">'+Object.keys(x.o).map(function(k){var c=a===k?(k===x.ans?' ok':' no'):'';return '<button class="opt2'+c+'" type="button" data-v="'+k+'" aria-pressed="'+(a===k)+'">'+(a===k?(k===x.ans?'✓ ':'✗ '):'')+x.o[k]+'</button>'}).join('')+'</div>';
+  if(a&&r!==null&&!(x.inv&&!S.l2.covered))h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+(x.num?(r?x.why():'Find the error rate first (100 % − your mean accuracy), then take that percentage of 200.'):x.why)+'</p>';
+  h+='</div>'});
+ body.innerHTML=h;$('exPill').textContent=n+' / 4';
+ var go=$('exNumGo');if(go)go.onclick=function(){S.l2.e1=$('exNum').value.trim();save();renderExplain()}}
+$('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain()});
+
+/* ───────── viva ───────── */
+var VIVA=[
+ ['What is a pixel?','The smallest square of a digital image. It stores a number (or three numbers for colour) that gives its brightness or colour.'],
+ ['What is meant by the resolution of an image?','The number of pixels it has, written as width × height. The pictures in this lab are 8 × 8, so each has 64 pixels.'],
+ ['How is a greyscale image different from an RGB image?','A greyscale pixel has one value, usually 0 (black) to 255 (white). An RGB pixel has three values, for red, green and blue, each from 0 to 255.'],
+ ['What is image classification, and how is it different from object detection?','Classification gives one label to the whole image. Object detection finds each object in the image, labels it and draws a box round it.'],
+ ['Why do we keep a separate test set?','To see how the model does on pictures it has never seen. Scoring on the training pictures gives a falsely high accuracy, because the model has already stored them.'],
+ ['What does a confusion matrix show?','How many test pictures of each actual class were predicted as each class. The diagonal holds the correct predictions; the other cells show which classes are mixed up.'],
+ ['A model labels 74 of 80 test pictures correctly. What is its accuracy?','Accuracy = 74 ÷ 80 × 100 = 92.5 %. Its error rate is 7.5 %.'],
+ ['Why did accuracy rise when you gave more training images?','With more examples of each digit, the model has seen more ways of writing it, so a new picture is more likely to match stored examples of the right digit.'],
+ ['What does a convolution layer do in a CNN?','It slides small filters (kernels) over the image and produces feature maps that show where features such as edges and curves are. Pooling then shrinks these maps.'],
+ ['With k = 1, the model scores 100 % on its own training pictures. Does this mean it is a good model?','No. Each training picture is its own nearest neighbour, so it is simply recalled. Only the accuracy on unseen test pictures shows how well the model generalises.'],
+ ['How could bias enter an image classifier?','If the training pictures come from a narrow group (for example a few writers, or only bright, clear photos), the model may do badly on others. The data should represent everyone who will use it.']];
+$('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
+
+/* ───────── printable record ───────── */
+function buildRecord(){
+ var pr=S.pix?S.pix.pts.map(function(p,k){var v=parseFloat(p.t);return '<tr><td>'+'ABC'[k]+'</td><td>'+p.r+'</td><td>'+p.c+'</td><td>'+p.t+'</td><td>'+(isNaN(v)?'':(v/16*100).toFixed(1))+'</td></tr>'}).join(''):'';
+ var rr=S.rows.map(function(r,i){var a=acc(r);return '<tr><td>'+(i+1)+'</td><td>'+r.t.s+'</td><td>'+r.t.n+'</td><td>'+r.t.k+'</td><td>'+(r.t.score==='test'?'test':'training')+(r.t.shift?', shifted':'')+'</td><td>'+r.tot+'</td><td>'+r.cor+'</td><td>'+(a==null?'':f2(a))+'</td><td>'+(a==null?'':f2(100-a))+'</td></tr>'}).join('');
+ var img='';try{if(curve().ok)img+='<img src="'+$('g1').toDataURL()+'">';if(resRuns().length>=3)img+='<img src="'+$('g2').toDataURL()+'">'}catch(e){}
+ var D=exData();
+ $('record').innerHTML='<h2 class="rh">Experiment: Image classification workflow (handwritten digits)</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Picture set: S-'+S.setNo+'</p>'+
+  '<h2>Aim</h2><p>To follow the image classification workflow on handwritten digits: read pixel values, split the images into training and test sets, train a classifier and evaluate it with a confusion matrix and accuracy.</p>'+
+  '<h2>Apparatus / requirements</h2><p>Computer with a web browser; labelled 8 × 8 images of handwritten digits 3, 5, 8, 9 (UCI Optical Recognition of Handwritten Digits dataset); k-nearest-neighbour classifier.</p>'+
+  '<h2>Theory</h2><p>An image is a grid of pixels, each storing a number. Here each pixel stores the ink in it, from 0 (none) to 16 (full). Accuracy = correct predictions ÷ total test images × 100 %. In a confusion matrix the rows are the actual classes, the columns the predicted classes and the diagonal the correct predictions.</p>'+
+  '<h2>Observations</h2><p>Table 1 · Pixel readings'+(S.pix?' (picture of a '+S.pix.c+')':'')+'</p><table><tr><th>Pixel</th><th>Row</th><th>Column</th><th>Ink value (0–16)</th><th>Ink %</th></tr>'+pr+'</table>'+
+  '<p style="margin-top:8pt">Table 2 · Model runs</p><table><tr><th>S. No.</th><th>Split</th><th>Training images per digit</th><th>k</th><th>Scored on</th><th>Test images</th><th>Correct</th><th>Accuracy (%)</th><th>Error rate (%)</th></tr>'+rr+'</table>'+
+  '<h2>Graphs</h2>'+(img||'<p>(Draw the learning curve: test accuracy against training images per digit.)</p>')+
+  '<h2>Result</h2><p>Mean accuracy at 20 training images per digit, k = 3: '+$('rT').textContent+'. Gain from 5 to 40 per digit: '+$('rG').textContent+'.</p><p><b>Result with uncertainty: accuracy = '+$('rU').textContent+'</b> (half the spread of three splits; smallest step 1.25 % = one test picture of 80).'+(S.revealed&&S.long!=null?' Long-run accuracy over 200 splits = '+f2(S.long)+' %.':'')+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that more training images would make the accuracy '+(PTXT.p1[S.l2.p1]||'______')+', and that a new random split would give an accuracy that is '+(PTXT.p2[S.l2.p2]||'______')+'. '+
+  (D.G.ok?'My learning curve went from '+f2(D.G.mean[5])+' % at 5 per digit to '+f2(D.G.mean[40])+' % at 40 per digit. ':'')+(D.U?'My three splits at 20 per digit gave '+D.U.a.map(f2).join(' %, ')+' %. ':'')+
+  'More training examples generally raise test accuracy, and repeated splits give slightly different accuracies, so the result is reported as a range. '+(D.I?'When the test pictures were shifted by 1 pixel, the accuracy '+(D.I.a1<D.I.a0?'fell':'changed')+' from '+f2(D.I.a0)+' % to '+f2(D.I.a1)+' %, because a model that compares raw pixels is very sensitive to position.':'')+'</p>'+
+  '<h2>Precautions</h2><ol><li>Never score the model on its own training images.</li><li>Keep the same number of pictures of every digit in the test set.</li><li>Compare training sizes on the same split.</li><li>Record every run, not just the best one.</li></ol>'+
+  '<h2>Limitations and sources of error</h2><ol><li>Small test set: one picture = 1.25 %.</li><li>Random split: lucky or unlucky splits.</li><li>Only four digits at 8 × 8; limited writers (possible bias).</li><li>Raw-pixel comparison is sensitive to position and thickness.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+$('print').onclick=function(){buildRecord();window.print()};
+window.addEventListener('beforeprint',buildRecord);
+
+/* ───────── start ───────── */
+if(/[?&]debug/.test(location.search))window.__lab={S:S,evaluate:evaluate,split:split,points:points,longRun:longRun,last:function(){return LAST},curve:curve,resRuns:resRuns,uncert:uncert,IM:IM,POOL:POOL,makePool:makePool,mix:mix,rng:rng,samples:samples};
+$('sampTag').textContent='Picture set S-'+S.setNo;
+setMode('pix');renderPix();renderTable();paintB4();renderExplain();
 })();
+
 </script>
-</body></html>
+<script src="/share-fab.js" defer></script>
+</body>
+</html>
