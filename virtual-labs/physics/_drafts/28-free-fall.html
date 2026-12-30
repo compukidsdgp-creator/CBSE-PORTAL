@@ -369,7 +369,7 @@ table.obs{min-width:1080px}
     <p>In this apparatus the timer starts the moment the magnet is switched off, but the ball lets go a few milliseconds later, because the iron core keeps a little magnetism (residual magnetism). The timer therefore reads t + δ, where δ is a constant delay. Writing t = √(2/g) · √h gives:</p>
     <p class="eq">t<sub>timer</sub> = √(2/g) · √h + δ</p>
     <p>A graph of t against √h is a straight line of slope k = √(2/g), so g = 2/k², and its intercept on the t-axis is δ. The delay does not change the slope, so this graph gives g free of the delay.</p>
-    <p>For a dense steel ball falling less than 2 m, air resistance changes the time by less than a millisecond, so the fall is very nearly free. g is about 9.78 m s⁻² at the equator and 9.83 m s⁻² at the poles, and it decreases slightly with height above sea level.</p>
+    <p>For a dense steel ball falling less than 2 m, air resistance changes the time by less than a millisecond, so the fall is very nearly free. Because it lengthens the longest falls most, it makes the t–√h slope slightly too steep, so g from the graph comes out slightly low (about 0.2–0.3%). g is about 9.78 m s⁻² at the equator and 9.83 m s⁻² at the poles, and it decreases slightly with height above sea level.</p>
    </div>
    <div>
     <h3>Procedure</h3>
@@ -403,7 +403,8 @@ table.obs{min-width:1080px}
      <li>The flap needs a small force and a short time to open and break the contact.</li>
      <li>Parallax when reading the scale at the bottom of the ball and the top of the flap.</li>
      <li>A stand that is not vertical makes the measured h differ from the true vertical drop.</li>
-     <li>Air resistance, which is very small for a steel ball over these heights.</li>
+     <li>Air resistance: under 1 ms per fall for a steel ball over these heights, but it lengthens the longest falls most, so g from the t–√h slope comes out slightly low (about 0.2–0.3%).</li>
+     <li>Random scatter of each timing (about 0.6 ms from the trap-door contact and release), which is why each height is timed three times.</li>
     </ul>
    </div>
   </div>
@@ -649,7 +650,9 @@ function drawBall(yFall){var rp=Math.max(6,BALLS[S.ball].d/2*PY),b=Y(ballBottom(
  ballHalo.setAttribute('opacity',S.sel==='ball'&&!S.anim?1:0)}
 function drawFlap(deg){flapPlate.setAttribute('transform','rotate('+deg+' 328 3)')}
 
-document.getElementById('saveBall').onclick=function(){var v=parseFloat(document.getElementById('rB').value);
+document.getElementById('saveBall').onclick=function(){
+ if(b4count()<5){say('First finish “Before you start” above the apparatus: tick the three safety checks and make your two predictions.','bad');document.getElementById('before').scrollIntoView({behavior:'smooth',block:'start'});return}
+ var v=parseFloat(document.getElementById('rB').value);
  if(isNaN(v)){say('Type the scale reading at the bottom of the ball, in cm to one decimal place.','bad');return}
  if(!S.rig.held&&!S.anim){S.rig.held=true;render();renderStatus()}
  if(Math.abs(v-ballBottom())>READ_TOL){say('Re-read the scale. Choose “Bottom of ball”: the reading is where the set-square edge touching the bottom of the ball crosses the scale (numbers grow downwards).','bad');return}
@@ -799,7 +802,7 @@ function renderResult(){var tm=tableMean();
  document.getElementById('trueBox').hidden=!S.revealed;document.getElementById('trueLbl').textContent='Actual g at '+site[0]+' · delay of this magnet';
  document.getElementById('rTrue').textContent=gt.toFixed(3)+' m s⁻² · '+(S.delta*1000).toFixed(1)+' ms';
  var e=document.getElementById('err');e.textContent='';
- if(S.revealed&&U2){e.textContent='g at '+site[0]+' (latitude '+site[1].toFixed(2)+'°, '+site[2]+' m above sea level) from the International Gravity Formula is '+gt.toFixed(3)+' m s⁻². Your t–√h value differs by '+(Math.abs(U2.m-gt)/gt*100).toFixed(2)+'%; your table mean of 2h/t² differs by '+(Math.abs(tm-gt)/gt*100).toFixed(1)+'% because it still contains the delay. '+(Math.abs(U2.m-gt)<=U2.d+0.005?'✓ The actual value lies inside your range '+U2.m.toFixed(2)+' ± '+U2.d.toFixed(2)+'.':'✗ The actual value lies just outside your range. Your readings all passed the check, so this comes from the random scatter of the timer (about ±1 ms per drop) and the rounding of each scale reading to the nearest mm: a range worked out from only a few heights can miss. More drops at each height would make it more reliable.')+' Your intercept gave a delay of '+(FIT.c*1000).toFixed(1)+' ms; the actual delay was '+(S.delta*1000).toFixed(1)+' ms.'}
+ if(S.revealed&&U2){e.textContent='g at '+site[0]+' (latitude '+site[1].toFixed(2)+'°, '+site[2]+' m above sea level) from the International Gravity Formula is '+gt.toFixed(3)+' m s⁻². Your t–√h value differs by '+(Math.abs(U2.m-gt)/gt*100).toFixed(2)+'%; your table mean of 2h/t² differs by '+(Math.abs(tm-gt)/gt*100).toFixed(1)+'% because it still contains the delay. '+(Math.abs(Math.round(U2.m*100)/100-gt)<=U2.d+1e-9?'✓ The actual value lies inside your range '+U2.m.toFixed(2)+' ± '+U2.d.toFixed(2)+'.':'✗ The actual value lies just outside your range '+U2.m.toFixed(2)+' ± '+U2.d.toFixed(2)+'. Your readings all passed the check, so this comes from two things. Air resistance, though under 1 ms per fall, lengthens the longest falls most, so the t–√h slope is a little too steep and g from it comes out slightly low (about 0.2–0.3%). On top of that, each timing has a random scatter of about 0.6 ms and each scale reading is rounded to the nearest mm, and a range worked out from only a few heights can miss. More drops at each height would make the random part smaller.')+' Your intercept gave a delay of '+(FIT.c*1000).toFixed(1)+' ms; the actual delay was '+(S.delta*1000).toFixed(1)+' ms.'}
  renderExplain()}
 document.getElementById('reveal').onclick=function(){
  if(goodRows().length<5){document.getElementById('err').textContent='Complete at least 5 heights with three correct drops first (press “Check my table”).';return}
@@ -875,7 +878,7 @@ function buildRecord(){
   '<h2>Result</h2><p>g from the table (mean of 2h/t²) = '+document.getElementById('rT').textContent+'; from the h–t² graph = '+document.getElementById('rG1').textContent+'; from the t–√h graph = '+document.getElementById('rG2').textContent+'. Timer delay from the intercept = '+document.getElementById('rD').textContent+'.</p><p><b>Result with uncertainty: '+(U2?'g = '+U2.m.toFixed(2)+' ± '+U2.d.toFixed(2)+' m s⁻²':'____')+'</b></p>'+
   '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that a ball four times as heavy would reach the trap-door '+(PTXT.p1[S.l2.p1]||'______')+', and that four times the height would take '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that the time of fall does not depend on the mass, that t is proportional to √h (h is proportional to t²), and that the timer adds a small constant delay which the t–√h graph removes.</p>'+
   '<h2>Precautions</h2><ol><li>The stand should be vertical.</li><li>h is measured from the bottom of the ball to the top of the flap, with a set-square and without parallax.</li><li>The timer is reset to 0.000 s and the flap closed before every drop.</li><li>Three drops are taken at each height.</li></ol>'+
-  '<h2>Sources of error</h2><ol><li>Release delay of the electromagnet (residual magnetism).</li><li>Time taken by the flap to open.</li><li>Parallax in reading the scale.</li><li>Stand not exactly vertical.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
+  '<h2>Sources of error</h2><ol><li>Release delay of the electromagnet (residual magnetism).</li><li>Time taken by the flap to open.</li><li>Parallax in reading the scale.</li><li>Stand not exactly vertical.</li><li>Air resistance, which makes g from the t–√h slope slightly low (about 0.2–0.3%).</li><li>Random scatter of each timing (about 0.6 ms).</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 document.getElementById('print').onclick=function(){buildRecord();window.print()};
 window.addEventListener('beforeprint',buildRecord);
 
