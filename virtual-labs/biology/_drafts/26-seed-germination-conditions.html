@@ -327,7 +327,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
      </div>
      <div class="inc" id="incBox" hidden>
       <svg id="incSvg" viewBox="0 0 300 120" aria-hidden="true"></svg>
-      <div class="lbl">Incubator temperature <span class="enrich">Enrichment – not assessed</span></div>
+      <div class="lbl">Incubator temperature</div>
       <div class="sel" id="tSel"></div>
       <div class="tools"><button class="btn gold" id="fRun" type="button">Run incubator +12 h</button><button class="btn ghost" id="fLook" type="button">Look inside F</button></div>
       <p class="note" style="color:#a9b9cd" id="fStat" aria-live="polite"></p>
@@ -620,7 +620,7 @@ var drag=null;
 function svgX(e){var pt=bench.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(bench.getScreenCTM().inverse()).x}
 function zoneAt(x){for(var z in ZONES)if(x>=ZONES[z].x0-10&&x<=ZONES[z].x1+10)return z;return null}
 KEYS.forEach(function(k){var g=BK[k].g;
- g.addEventListener('pointerdown',function(e){selectBk(k);if(S.mode!=='setup'||S.t>0)return;drag={k:k,x0:svgX(e),moved:false};g.classList.add('drag');g.setPointerCapture(e.pointerId);e.preventDefault()});
+ g.addEventListener('pointerdown',function(e){selectBk(k,true);if(S.mode!=='setup'||S.t>0)return;drag={k:k,x0:svgX(e),moved:false};g.classList.add('drag');g.setPointerCapture(e.pointerId);e.preventDefault()});
  g.addEventListener('pointermove',function(e){if(!drag||drag.k!==k)return;var x=svgX(e);if(Math.abs(x-drag.x0)>4)drag.moved=true;if(drag.moved)g.setAttribute('transform','translate('+x+','+zoneY(S.setup[k].z)+')')});
  g.addEventListener('pointerup',function(e){if(!drag||drag.k!==k)return;var x=svgX(e),mv=drag.moved;drag=null;g.classList.remove('drag');if(mv){var z=zoneAt(x);if(z)place(k,z);else renderBench()}});
  g.addEventListener('pointercancel',function(){drag=null;g.classList.remove('drag');renderBench()});
@@ -634,7 +634,13 @@ function place(k,z){if(S.t>0){say('The experiment has started: beakers stay wher
   if(n>=ZONES[z].slots.length){say('The '+ZONES[z].name+' has room for only '+ZONES[z].slots.length+' beakers.','bad');renderBench();return}
   S.setup[k].z=z;S.setOK=false;save()}
  selectBk(k)}
-function selectBk(k){S.sel=k;S.view=k;renderAll()}
+function selectBk(k,noScroll){S.sel=k;S.view=k;renderAll();if(!noScroll)scrollToBk(k)}
+/* on a phone the bench is wider than the screen: bring the chosen beaker to the middle of the scroller */
+function scrollToBk(k){var sc=document.getElementById('benchScroll');if(!sc||sc.scrollWidth<=sc.clientWidth+2)return;
+ var r=bench.getBoundingClientRect(),o=sc.getBoundingClientRect(),x=r.left-o.left+sc.scrollLeft+slotX(k)/1000*r.width,
+  left=Math.max(0,Math.min(sc.scrollWidth-sc.clientWidth,x-sc.clientWidth/2)),
+  rm=false;try{rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ try{sc.scrollTo({left:left,behavior:rm?'auto':'smooth'})}catch(e){sc.scrollLeft=left}}
 
 /* ───────── top view of a beaker (hand lens) ───────── */
 var dish=document.getElementById('dish');
@@ -899,10 +905,16 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');FIT=null;
  function free(b){if(b.x<PL.l||b.x+b.w>PL.r||b.y<PL.t||b.y+b.h>PL.b)return false;
   for(var i=0;i<obs.length;i++){var c=obs[i];if(c[0]>b.x-c[2]&&c[0]<b.x+b.w+c[2]&&c[1]>b.y-c[2]&&c[1]<b.y+b.h+c[2])return false}
   for(i=0;i<boxes.length;i++){var a=boxes[i];if(b.x<a.x+a.w+4&&b.x+b.w+4>a.x&&b.y<a.y+a.h+4&&b.y+b.h+4>a.y)return false}return true}
- function place(t,ax,ay,cands){y.font='700 12px Inter, sans-serif';var w=y.measureText(t).width+8,h=17,b=null;
-  for(var i=0;i<cands.length&&!b;i++){var c=cands[i](w,h),bb={x:c[0],y:c[1],w:w,h:h};if(free(bb))b=bb}
+ /* signed distance from the best-fit line: a box wholly on the anchor's side keeps its leader off the line */
+ var LL=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;
+ function sd(px,py){return ((p2[0]-p1[0])*(py-p1[1])-(p2[1]-p1[1])*(px-p1[0]))/LL}
+ function side(b,ax,ay){var sg=sd(ax,ay)>=0?1:-1;return [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].every(function(c){return sg*sd(c[0],c[1])>4})}
+ function place(t,ax,ay,cands,keepSide){y.font='700 12px Inter, sans-serif';var w=y.measureText(t).width+8,h=17,b=null;
+  var ok=function(bb){return free(bb)&&(!keepSide||side(bb,ax,ay))};
+  for(var i=0;i<cands.length&&!b;i++){var c=cands[i](w,h),bb={x:c[0],y:c[1],w:w,h:h};if(ok(bb))b=bb}
   if(!b){var stp=[];for(var yy=PL.t;yy+h<=PL.b;yy+=6)for(var xx=PL.l;xx+w<=PL.r;xx+=6)stp.push({x:xx,y:yy,w:w,h:h,d:Math.hypot(xx+w/2-ax,yy+h/2-ay)});
-   stp.sort(function(a,c){return a.d-c.d});for(i=0;i<stp.length&&!b;i++)if(free(stp[i]))b=stp[i]}
+   stp.sort(function(a,c){return a.d-c.d});for(i=0;i<stp.length&&!b;i++)if(ok(stp[i]))b=stp[i];
+   if(!b&&keepSide)for(i=0;i<stp.length&&!b;i++)if(free(stp[i]))b=stp[i]}
   if(!b)b={x:Math.max(PL.l,Math.min(PL.r-w,ax-w/2)),y:PL.t,w:w,h:h};
   boxes.push(b);var cx=Math.max(b.x,Math.min(b.x+b.w,ax)),cy=Math.max(b.y,Math.min(b.y+b.h,ay));
   if(Math.hypot(cx-ax,cy-ay)>8){y.strokeStyle=lab;y.lineWidth=1;y.beginPath();y.moveTo(cx,cy);y.lineTo(ax,ay);y.stroke()}
@@ -911,9 +923,11 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');FIT=null;
  var my=(s1[1]+s2[1])/2;
  place('slope = '+F.b.toFixed(1)+' mm/day',s2[0],my,[
   function(w,h){return [s2[0]+6,my-h/2]},
+  function(w,h){return [s2[0]-w-5,(s1[1]+my)/2-h/2]},
+  function(w,h){return [s2[0]-w-5,s1[1]-h-4]},
+  function(w,h){return [s2[0]-w,s1[1]+5]},
   function(w,h){return [(s1[0]+s2[0])/2-w/2,s1[1]+5]},
-  function(w,h){var m=Q(3,F.a+F.b*3);return [m[0]-w-8,m[1]-h-10]},
-  function(w,h){return [PL.l+4,PL.t+2]}]);
+  function(w,h){return [s2[0]-w,s1[1]+26]}],true);
  place('t₀ ≈ '+(F.t0*24).toFixed(0)+' h',p1[0],p1[1],[
   function(w,h){return [p1[0]+8,p1[1]-h-3]},
   function(w,h){return [p1[0]-w-6,p1[1]-h-4]},
