@@ -511,7 +511,7 @@
   "status": "approved",
   "at": "2026-12-22T18:50:00Z",
   "by": "owner",
-  "note": "Owner's ruling 23 Dec 2026: 'yes publish' \u2014 motor labs marked 'Enrichment \u2013 not assessed' may be published. The third independent double-check (18 Dec) found everything else right and said this exact version then passes unchanged."
+  "note": "Owner's ruling 23 Dec 2026: 'yes publish' — motor labs marked 'Enrichment – not assessed' may be published. The third independent double-check (18 Dec) found everything else right and said this exact version then passes unchanged."
  },
  "biology/14-enzyme-action-amylase": {
   "status": "approved",
@@ -732,5 +732,17 @@
   "status": "approved",
   "at": "2026-12-30T03:13:57.000Z",
   "by": "auto-sprint"
+ },
+ "chemistry/25-flame-test-explorer": {
+  "status": "changes",
+  "at": "2026-12-30T03:43:15Z",
+  "by": "double-check",
+  "note": "Checked on 30 Dec 2026 (Playwright, 1280 px and Pixel 5; full flow done twice, X = KCl and X = BaCl2). The science, the colour model and all the numbers are right: Na 3x586 gives correction +3.3 +/- 1.0 nm, X line 764 gives 767.3 +/- 2.0 nm against the actual 766.5 (0.10 %), E = 1.616 eV; on the phone run -2.7 nm, 553.3 +/- 2.0 against 553.5 (0.04 %), E = 2.241 eV. All match my own calculation. The gate, the wrong-reading rejection, the Investigate lock, the Explain reasons, the printable record, no console errors and no sideways scroll were all fine. It is held only for wrong text a student sees: 1) Script renderTables(), empty Table B note: 'No tests yet. In Step 3, hold a salt in the flame and press Record this flame test'. The flame tests and that button are on the 'Step 2 · Flame tests' tab. It should say 'In Step 2'. 2) Same function, empty Table A note: 'No readings yet. In Step 2, hold NaCl in the flame and press Record a sodium-line reading'. That button is only on the 'Extension · Spectroscope' tab, so it should say 'In the Extension (spectroscope) tab'. Make the step names in all task, empty-table and message texts match the three tabs (the header strip uses 4 different stage names; either is fine, but the in-lab hints must name the real tabs). 3) renderExplain(), Prediction 1 card: 'You tested '+ns+' different chlorides' counts sample X as one more different chloride, although X is always one of the known salts. Both of my runs said '8 different chlorides' when only 7 different salts had been tested. Count distinct real(r.t.lab), or write 'N tests of M different chlorides'. 4) Minor, fix in the same pass: in the reason for Explain Q3 (chlorides are volatile), the sentence 'You saw this on the bench: a dry wire picks up very little salt' is evidence for the paste sticking, not for volatility. Reword it or drop it. 5) Minor: on the phone, the gold 'X: λ = … ± … nm' label on the spectrum chart covers the NaCl row and reaches the right edge of the plot. Keep it inside the plot area, or put it above the rows."
+ },
+ "computer-science/lab-17": {
+  "status": "changes",
+  "at": "2026-12-30T03:53:39Z",
+  "by": "double-check",
+  "note": "1. Scanner view (#svCode, renderScan): tokens that Python reports on the line AFTER the last line (end-of-file DEDENT and ENDMARKER, row = len(lines)+1) are folded into the last line by Math.min(t[2],lines.length), and DEDENT/INDENT go into 'pre'. On sheet type 0 (if/else, last line '    print(name, \"needs a retest\")') line 7 is drawn as '⇥ INDENT ⇤ DEDENT print(...)', and stepping to token 39 highlights '⇤ DEDENT' BEFORE print while the info says 'DEDENT — line 8 … the indented block has ended'. This tells the student the block ends before the indented print, which is wrong: Python emits that DEDENT after line 7's NEWLINE, at end of file. Fix: render tokens with row > lines.length on their own extra row (e.g. '8  ⇤ DEDENT END' labelled 'end of file'), or at least append them to 'post' after NEWLINE, never in 'pre'. Check every sheet type whose last line is indented. 2. Token info text (renderScan: info+='This is '+LAYTXT[...]) produces broken English for two layout tokens: 'This is the indented block has ended (layout, not counted).' (DEDENT) and 'This is the line is indented further, so a new block starts …' (INDENT). Reword LAYTXT so every entry reads after 'This is …' (e.g. DEDENT: 'a DEDENT: the indented block has ended …'; INDENT: 'an INDENT: this line is indented further, so a new block starts …'), or drop the 'This is' prefix. Everything else checked correct and should stay as it is: lab_check 0 problems, mobile audit clean at 360/390, full run at 1280 px and Pixel 5 with no page errors and no sideways scroll; my own tokenize count matched the lab on two sheets (27 tokens = 2·8·5·3·9 and 31 tokens = 2·11·6·8·4), wrong rows rejected with correct reasons, table 2 isidentifier/iskeyword values and table 3 layouts (27/27/27, 31/31/31) correct, Investigate 5→4 and 9→8 tokens with SyntaxError, Explain reasons and printable record correct."
  }
 }
