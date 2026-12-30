@@ -490,6 +490,7 @@ var ZONES={bench:{x0:14,x1:572,slots:[84,190,296,402,508],T:28,light:true,name:'
            cup:{x0:586,x1:772,slots:[636,722],T:28,light:false,name:'dark cupboard',short:'Dark cupboard (28 °C)'},
            fridge:{x0:786,x1:990,slots:[846,930],T:5,light:false,name:'refrigerator',short:'Refrigerator (5 °C)'}};
 var WAT={dry:'Leave dry',moist:'Moisten cotton',boiled:'Boiled water + oil layer',tap:'Tap water (fill)'};
+var WCAP={dry:'dry cotton',moist:'moist cotton',boiled:'boiled + oil',tap:'tap water'};
 var WTXT={dry:'dry cotton',moist:'moist cotton',boiled:'under boiled water + oil',tap:'under tap water'};
 var READ_TOL=1.05;   // ruler least count 1 mm
 var TEMPS=[10,15,20,25,30,35,40,45];
@@ -501,10 +502,12 @@ function r1(x){return Math.round(x*10)/10}
    lag  = hours until the radicle comes out = (18 + 10u) / rate
    L(t) = radicle length (mm) = rate × (0.42 + 0.18w) mm per hour × (t − lag) */
 function rate(T){if(T<=10||T>=44)return 0;if(T<32)return (T-10)/22;if(T<=36)return 1;return (44-T)/8}
-function mkSeeds(p,tag){var a=[],tries=0;
+function mkSeeds(p,tag,nv){var a=[],tries=0;
  while(a.length<10&&tries<5000){tries++;var rr=Math.sqrt(Math.random())*24,th=Math.random()*Math.PI*2,x=rr*Math.cos(th),y=rr*Math.sin(th);
   if(a.some(function(s){return Math.hypot(s.x-x,s.y-y)<9.5}))continue;
   a.push({x:r1(x),y:r1(y),ang:Math.round(Math.random()*360),bend:Math.random()<.5?-1:1,v:Math.random()<p?1:0,u:Math.random(),w:Math.random(),tag:0})}
+ if(nv!=null){var idx=a.map(function(_,i){return i});for(var j=idx.length-1;j>0;j--){var q=Math.floor(Math.random()*(j+1)),tt=idx[j];idx[j]=idx[q];idx[q]=tt}
+  a.forEach(function(s){s.v=0});idx.slice(0,nv).forEach(function(i){a[i].v=1})}
  if(tag){var viable=a.filter(function(s){return s.v});var k=0;while(viable.length<3){a[k].v=1;viable=a.filter(function(s){return s.v});k++}
   viable.slice(0,3).forEach(function(s,i){s.tag=i+1})}
  return a}
@@ -527,7 +530,7 @@ function trueLen(i,t){return seedState(tagged(i),condOf('B'),t).L}
 function trueLook(k){var c=condOf(k);if(c.w==='dry')return 'dry';var tc=trueCount(k,72);return tc.lo>0?'root':'swollen'}
 
 /* ───────── state ───────── */
-var LS='cbse-lab-germination-l2';
+var LS='cbse-lab-germination-l2b';
 function blankT1(){var o={};KEYS.forEach(function(k){o[k]={c:'',look:'',n:'',te:null}});return o}
 function blankT2(){return {1:['','','',''],2:['','','',''],3:['','','','']}}
 function blankTe(){return {1:[null,null,null,null],2:[null,null,null,null],3:[null,null,null,null]}}
@@ -535,8 +538,12 @@ var S={mode:'setup',sel:'A',view:'A',tagSel:1,labels:false,t:0,setOK:false,revea
  setup:{A:{w:'dry',z:'bench'},B:{w:'dry',z:'bench'},C:{w:'dry',z:'bench'},D:{w:'dry',z:'bench'},E:{w:'dry',z:'bench'}},
  F:{T:15,t:0,seeds:[]},seen:{A:[],B:[],C:[],D:[],E:[]},seenR:{1:[],2:[],3:[]},t1:blankT1(),t2:blankT2(),t2te:blankTe(),
  l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:'',inv:false,runs:{}}};
+function binom(n,p){var c=0;for(var i=0;i<n;i++)if(Math.random()<p)c++;return c}
 function newLot(){S.p=[0.8,0.85,0.9,0.9,0.95][Math.floor(Math.random()*5)];S.lot='GG-'+Math.floor(rnd(1001,9999));
- S.dishes={};KEYS.forEach(function(k){S.dishes[k]=mkSeeds(S.p,k==='B')});S.F.seeds=mkSeeds(S.p,false);S.F.t=0;
+ /* B (light) and E (dark) are the fair comparison for light, so they get seeds from the same handful of the lot:
+    their numbers of live seeds differ by at most one. A, C and D are drawn from the lot independently. */
+ var vB=Math.max(3,binom(10,S.p)),vE=Math.min(10,Math.max(3,vB+[-1,0,0,1][Math.floor(Math.random()*4)]));
+ S.dishes={};KEYS.forEach(function(k){S.dishes[k]=mkSeeds(S.p,k==='B',k==='B'?vB:(k==='E'?vE:null))});S.F.seeds=mkSeeds(S.p,false);S.F.t=0;
  S.t=0;S.seen={A:[],B:[],C:[],D:[],E:[]};S.seenR={1:[],2:[],3:[]};S.t1=blankT1();S.t2=blankT2();S.t2te=blankTe();S.revealed=false;
  S.l2.e1=S.l2.e2=S.l2.e3=S.l2.e4='';S.l2.runs={};}
 try{var sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv&&sv.dishes&&sv.lot){['p','lot','dishes','setup','setOK','t','F','seen','seenR','t1','t2','t2te','revealed'].forEach(function(k){if(sv[k]!==undefined)S[k]=sv[k]});if(sv.l2)for(var k2 in sv.l2)S.l2[k2]=sv.l2[k2];S.l2.inv=false}}catch(e){}
@@ -558,11 +565,11 @@ var bench=document.getElementById('bench');
  '<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb2e6" stop-opacity=".5"/><stop offset="1" stop-color="#2e6ea6" stop-opacity=".55"/></linearGradient>'+
  '<linearGradient id="fr" x1="0" x2="1"><stop offset="0" stop-color="#dfe6ec"/><stop offset=".5" stop-color="#fbfcfd"/><stop offset="1" stop-color="#bfc9d2"/></linearGradient>'+
  '<radialGradient id="cold" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#d4efff"/><stop offset="1" stop-color="#86b9dc"/></radialGradient>'+
- '<linearGradient id="cab" x1="0" x2="1"><stop offset="0" stop-color="#5b3d22"/><stop offset=".5" stop-color="#7a5532"/><stop offset="1" stop-color="#4a3019"/></linearGradient>';
+ '<clipPath id="bkclip" clipPathUnits="userSpaceOnUse"><path d="M-37 -103 L-37 -5 Q-37 -1 -33 -1 L33 -1 Q37 -1 37 -5 L37 -103Z"/></clipPath><linearGradient id="cab" x1="0" x2="1"><stop offset="0" stop-color="#5b3d22"/><stop offset=".5" stop-color="#7a5532"/><stop offset="1" stop-color="#4a3019"/></linearGradient>';
  el('rect',{x:0,y:0,width:1000,height:330,fill:'url(#room)'},bench);
  // window + daylight on the bench zone
  var w=el('g',{},bench);w.innerHTML='<rect x="70" y="20" width="200" height="104" rx="4" fill="#cfe8ff" opacity=".9"/><path d="M170 20v104M70 72h200" stroke="#4b3a26" stroke-width="5"/><rect x="70" y="20" width="200" height="104" rx="4" fill="none" stroke="#4b3a26" stroke-width="7"/><polygon points="70,124 270,124 572,262 40,262" fill="url(#sunb)"/>';
- txt(bench,420,140,'BENCH · DAYLIGHT · 28 °C',{fill:'#e8cc6a','font-size':13,'font-weight':800,'letter-spacing':'.06em','text-anchor':'middle'});
+ txt(bench,420,44,'BENCH · DAYLIGHT · 28 °C',{fill:'#e8cc6a','font-size':13,'font-weight':800,'letter-spacing':'.06em','text-anchor':'middle'});
  // cupboard
  var c=el('g',{},bench);c.innerHTML='<rect x="586" y="40" width="186" height="224" rx="4" fill="url(#cab)"/><rect x="598" y="54" width="162" height="206" fill="#07090c"/><rect x="598" y="96" width="162" height="5" fill="#3a2716"/><path d="M586 40 l-26 12 v200 l26 12z" fill="#6a4729" stroke="#3a2716"/><circle cx="568" cy="150" r="4" fill="#c9a227"/>';
  txt(bench,679,32,'DARK CUPBOARD · 28 °C',{fill:'#e8cc6a','font-size':13,'font-weight':800,'text-anchor':'middle'});
@@ -579,7 +586,7 @@ KEYS.forEach(function(k){var g=el('g',{class:'bk','data-k':k,tabindex:0,role:'bu
  el('rect',{x:-48,y:-128,width:96,height:150,fill:'transparent'},g);   // big hit area
  var hl=el('rect',{x:-46,y:-126,width:92,height:146,rx:10,fill:'none',stroke:'#e8cc6a','stroke-width':2,'stroke-dasharray':'5 4',opacity:0,class:'hl'},g);
  el('ellipse',{cx:0,cy:2,rx:40,ry:5,fill:'#000',opacity:.35},g);
- var inner=el('g',{},g);
+ var inner=el('g',{'clip-path':'url(#bkclip)'},g);
  el('path',{d:'M-38 -104 L-38 -5 Q-38 0 -33 0 L33 0 Q38 0 38 -5 L38 -104',fill:'url(#glass)',stroke:'#d6f0ff','stroke-width':1.6},g);
  el('path',{d:'M-38 -104 h-4 M38 -104 h4',stroke:'#d6f0ff','stroke-width':2},g);
  el('path',{d:'M-31 -96 q3 40 2 84',stroke:'#fff','stroke-width':2.5,opacity:.3,fill:'none'},g);
@@ -597,13 +604,13 @@ function drawBeaker(k){var b=BK[k],c=condOf(k),t=S.mode==='obs'?S.t:0,h='';
  var seeds=S.dishes[k];
  seeds.forEach(function(s,i){var st=seedState(s,c,t),x=-28+i*6.2,y=-20-(i%2)*2.5,sz=st.s;
   var dir=Math.cos(s.ang*Math.PI/180)>=0?1:-1;
-  if(st.L>0){var Lp=Math.min(st.L*1.1,40);h+='<path d="M'+x+' '+(y+1)+' q'+(dir*Lp*.5)+' '+(Lp*.15)+' '+(dir*Lp)+' '+(Lp*.3)+'" stroke="#f3ecd6" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}
+  if(st.L>0){var room=function(d){return d>0?33-x:x+33};if(room(dir)<40&&room(-dir)>room(dir))dir=-dir;var Lp=Math.min(st.L*1.1,40,room(dir));h+='<path d="M'+x+' '+(y+1)+' q'+(dir*Lp*.5)+' '+(Lp*.15)+' '+(dir*Lp)+' '+(Lp*.3)+'" stroke="#f3ecd6" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}
   if(st.H>0){var Hp=Math.min(st.H*1.1,60),col=c.light?(st.H>5?'#8fbf55':'#d9dca0'):'#e6d77a';
    h+='<path d="M'+x+' '+(y-1)+' q'+(-dir*3)+' '+(-Hp*.7)+' '+(dir*4)+' '+(-Hp)+' q3 -2 5 2" stroke="'+col+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'}
   h+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(2.6*sz)+'" ry="'+(2*sz)+'" fill="'+(st.dead?'#7a6a3a':(sz>1.1?'#78a238':'#4d6a28'))+'"/>'});
  b.inner.innerHTML=h;
  var x=slotX(k);b.g.setAttribute('transform','translate('+x+','+zoneY(S.setup[k].z)+')');
- b.cap.textContent=WTXT[c.w];
+ b.cap.textContent=WCAP[c.w];
  b.hl.setAttribute('opacity',S.view===k?1:0);
 }
 function renderBench(){KEYS.forEach(drawBeaker)}
@@ -890,13 +897,19 @@ function uncert(){var a=[1,2,3].map(function(i){return num(S.t2[i][2])});if(a.so
  return {m:m,d:Math.max(1,Math.round((Math.max.apply(null,a)-Math.min.apply(null,a))/2*10)/10)}}
 function actual(){var L3=[1,2,3].map(function(i){return trueLen(i,72)}),c=condOf('B'),r=rate(c.T),g=[1,2,3].map(function(i){return r*(0.42+0.18*tagged(i).w)*24});
  return {m:(L3[0]+L3[1]+L3[2])/3,g:(g[0]+g[1]+g[2])/3,p:S.p}}
+function lightCmp(){var b=num(S.t1.B.n),e=num(S.t1.E.n);if(isNaN(b)||isNaN(e))return null;var d=Math.abs(b-e);
+ var sh='seeds in E germinated in the dark '+(d===0?'exactly':'about')+' as well as those in B in daylight ('+(d===0?e+' of 10 in each':e+' of 10 against '+b+' of 10')+')';
+ if(d===0)return {s:sh,t:sh};
+ if(d===1)return {s:sh,t:sh+'; a difference of one seed in 10 is the kind of difference that dead seeds in the lot cause on their own'};
+ sh='seeds in E germinated in the dark too ('+e+' of 10, against '+b+' of 10 in B)';
+ return {s:sh,t:sh+'; with only 10 seeds, a difference of '+d+' seeds comes from dead seeds in the lot, not from the light (the packet test of 100 seeds found '+(S.p*100).toFixed(0)+'%)'}}
 function renderResult(){
  document.getElementById('rG').textContent=KEYS.map(function(k){var n=num(S.t1[k].n);return k+' '+(isNaN(n)?'–':(n*10).toFixed(0)+'%')}).join(' · ');
  var U=uncert();document.getElementById('rU').textContent=U?U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' mm':'—';
  document.getElementById('rS').textContent=FIT?FIT.b.toFixed(1)+' mm per day':'—';
  document.getElementById('rT0').textContent=FIT?'≈ '+(FIT.t0*24).toFixed(0)+' h ('+FIT.t0.toFixed(1)+' days)':'—';
  var cc=document.getElementById('concl');
- if(t1Good()){var n=function(k){return num(S.t1[k].n)*10};cc.innerHTML='<b>Conclusion:</b> seeds germinated in B ('+n('B')+'%) and E ('+n('E')+'%) but not in A ('+n('A')+'%), C ('+n('C')+'%) or D ('+n('D')+'%). So <b>water, oxygen and a suitable temperature are necessary</b> for germination; <b>light is not necessary</b>, because E germinated in the dark about as well as B in daylight.'}
+ if(t1Good()){var n=function(k){return num(S.t1[k].n)*10};cc.innerHTML='<b>Conclusion:</b> seeds germinated in B ('+n('B')+'%) and E ('+n('E')+'%) but not in A ('+n('A')+'%), C ('+n('C')+'%) or D ('+n('D')+'%). So <b>water, oxygen and a suitable temperature are necessary</b> for germination; <b>light is not necessary</b>, because '+lightCmp().t+'.'}
  else cc.textContent='Your conclusion will appear here when Table 1 is correct.';
  var A=actual(),tb=document.getElementById('trueBox');tb.hidden=!S.revealed;
  document.getElementById('rTrue').textContent='Day 3 mean '+A.m.toFixed(1)+' mm · growth '+A.g.toFixed(1)+' mm/day · germination capacity '+(A.p*100).toFixed(0)+'%';
@@ -941,7 +954,7 @@ function renderExplain(){var body=document.getElementById('exBody');if(!body)ret
  if(!enough()){body.innerHTML='<p class="locked">🔒 This opens when Table 1 and the Day 2–4 lengths in Table 2 are all correct. Fill them in and press “Check my tables”.</p>';document.getElementById('exPill').textContent='0 / 4';return}
  var nB=num(S.t1.B.n)*10,nE=num(S.t1.E.n)*10,nC=num(S.t1.C.n)*10;
  var ok1=S.l2.p1==='b',ok2=S.l2.p2==='b';
- h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said seeds in the dark would <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your Table 1: E (dark) '+nE+'%, B (light) '+nB+'%. '+(ok1?'✓ Your prediction matches your data.':'✗ Your data show the seeds in the dark germinated about as well as those in light: light is not needed for germination.')+'</div>'+
+ h+='<div class="pvs"><div class="pv"><b>Prediction 1</b>You said seeds in the dark would <i>'+(PTXT.p1[S.l2.p1]||'—')+'</i>. Your Table 1: E (dark) '+nE+'%, B (light) '+nB+'%. '+(ok1?'✓ Your prediction matches your data.':'✗ Your data show that '+lightCmp().t+': light is not needed for germination.')+'</div>'+
   '<div class="pv"><b>Prediction 2</b>You said seeds under boiled water and oil would <i>'+(PTXT.p2[S.l2.p2]||'—')+'</i>. Your Table 1: C '+nC+'% — the seeds swelled but no radicle came out. '+(ok2?'✓ Your prediction was right.':(S.l2.p2==='a'?'✗ More water is not better: under water the seeds lack oxygen, so they cannot respire enough to grow.':'✗ They did not germinate even slowly: with almost no oxygen the embryo cannot get energy to grow.'))+'</div></div>';
  EX.forEach(function(x,i){var r=exRight(x),a=S.l2[x.k];if(r)n++;
   h+='<div class="qq"><p><b>Q'+(i+1)+'.</b> '+x.q+'</p>';
@@ -1007,7 +1020,7 @@ function buildRecord(){
   '<p style="margin-top:8pt">Table 2: Radicle length (mm) of tagged seedlings in beaker B (least count of ruler 1 mm)</p><table><tr><th>Seedling</th><th>Day 1</th><th>Day 2</th><th>Day 3</th><th>Day 4</th></tr>'+r2h+'</table>'+
   '<h2>Graphs</h2>'+(FIT?img:'<p>(Draw a bar graph of germination % for A–E, and a graph of mean radicle length against time for B.)</p>')+
   '<h2>Result</h2><p>Germination on Day 3: '+document.getElementById('rG').textContent+'.</p><p><b>Mean radicle length in B on Day 3 = '+(U?U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' mm':'________')+'</b> (least count 1 mm). Growth rate from the graph = '+document.getElementById('rS').textContent+'.</p><p>'+document.getElementById('concl').textContent+'</p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that seeds in the dark would '+(PTXT.p1[S.l2.p1]||'______')+', and that seeds under boiled water with oil would '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that seeds germinated in the dark (E) about as well as in light (B), and that seeds without water (A), without oxygen (C) or kept cold (D) did not germinate. So water, oxygen and a suitable temperature are necessary for germination, and light is not.</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that seeds in the dark would '+(PTXT.p1[S.l2.p1]||'______')+', and that seeds under boiled water with oil would '+(PTXT.p2[S.l2.p2]||'______')+'. My observations show that '+(lightCmp()?lightCmp().s:'seeds germinated in the dark (E) as well as in light (B)')+', and that seeds without water (A), without oxygen (C) or kept cold (D) did not germinate. So water, oxygen and a suitable temperature are necessary for germination, and light is not.</p>'+
   '<h2>Precautions</h2><ol><li>Use the same kind and number of healthy, unsoaked seeds in every beaker.</li><li>Change only one condition at a time.</li><li>Cool the boiled water before adding seeds and keep the oil layer unbroken.</li><li>Keep the cotton moist but not flooded in B, D and E.</li><li>Observe at the same time each day.</li></ol>'+
   '<h2>Sources of error</h2><ol><li>Only 10 seeds per beaker; some seeds may not be viable.</li><li>Uneven moisture in the cotton.</li><li>Air may dissolve again in C if the oil layer breaks.</li><li>The refrigerator temperature changes when its door is opened.</li><li>A curved radicle is hard to measure exactly.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 document.getElementById('print').onclick=function(){buildRecord();window.print()};
