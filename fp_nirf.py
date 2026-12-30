@@ -40,16 +40,20 @@ ID_RE = re.compile(r"^IR-([A-Z])-([A-Z])-(\d+)$")
 class Leaf(HTMLParser):
     """Collects each <td>/<th> cell's own text (not text of tables nested inside it), in the order the cells start."""
     def __init__(self):
-        super().__init__(); self.stack = []; self.cells = []
+        super().__init__(); self.stack = []; self.cells = []; self.links = []
     def handle_starttag(self, tag, a):
         if tag in ("td", "th"):
             self.cells.append(""); self.stack.append(len(self.cells) - 1)
+        elif tag == "a" and self.stack:
+            h = dict(a).get("href") or ""
+            if h: self.links.append((self.stack[-1], h))
     def handle_endtag(self, tag):
         if tag in ("td", "th") and self.stack: i = self.stack.pop(); self.cells[i] = " ".join(self.cells[i].split())
     def handle_data(self, d):
         if self.stack: self.cells[self.stack[-1]] += d
 
-def parse(page_html, states):
+def parse(page_html, states, base=""):
+    from urllib.parse import urljoin
     p = Leaf(); p.feed(page_html); cells = [htmlmod.unescape(c) for c in p.cells]
     out, i = [], 0
     while i < len(cells):
@@ -68,7 +72,8 @@ def parse(page_html, states):
                 rank, score, state, city = int(tail[k]), float(tail[k - 1]), tail[k - 2], tail[k - 3]; break
         st = canon_state(state, states)
         if name and rank and st:
-            out.append({"nid": cells[i], "key": f"IR-{m.group(2)}-{m.group(3)}", "name": name, "city": city, "state": st, "score": score, "rank": rank})
+            pdf = next((urljoin(base, h) for ci, h in p.links if i <= ci < j and h.lower().split("?")[0].endswith(".pdf")), "")
+            out.append({"nid": cells[i], "key": f"IR-{m.group(2)}-{m.group(3)}", "name": name, "city": city, "state": st, "score": score, "rank": rank, "data_pdf": pdf})
         i = j
     return out
 
@@ -115,7 +120,7 @@ def main():
         edition = eds[-1] if eds else None
     for ed in ([] if snap else ([today.year] if html_dir else range(today.year, today.year - 4, -1))):
         try:
-            if len(parse(get(ed, CATS["Overall"][0]), states)) >= 20: edition = ed; break
+            if len(parse(get(ed, CATS["Overall"][0]), states, BASE.format(ed=ed, page=CATS["Overall"][0]))) >= 20: edition = ed; break
         except Exception as e:
             print(f"edition {ed}: {e}")
     if not edition: print("no NIRF edition found"); return 1
@@ -127,7 +132,7 @@ def main():
                 s = fp_wh.jload(fp_wh.WH / "nirf" / str(edition) / f"{cat.replace(' ', '')}.json")
                 if not s: continue
                 rows = [{**r, "name": clean_name(r["name"])} for r in s["rows"]]
-            else: rows = parse(get(edition, page), states)
+            else: rows = parse(get(edition, page), states, BASE.format(ed=edition, page=page))
         except Exception as e: print(f"  {cat}: skipped ({e})"); continue
         print(f"  {cat}: {len(rows)} rows")
         if not rows: continue

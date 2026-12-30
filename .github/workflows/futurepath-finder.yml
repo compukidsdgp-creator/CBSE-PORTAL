@@ -7,7 +7,7 @@ on:
     - cron: '17 21 * * 0'       # NIRF + links: Monday ~02:47 IST
     - cron: '17 21 * * 3'       # links again: Thursday ~02:47 IST
   push:
-    paths: ['fp_nirf.py', 'fp_health.py', '.github/workflows/futurepath-finder.yml']
+    paths: ['fp_nirf.py', 'fp_nirfdata.py', 'fp_health.py', '.github/workflows/futurepath-finder.yml']
   workflow_dispatch:
 
 concurrency: { group: futurepath-data, cancel-in-progress: false }
@@ -22,6 +22,11 @@ jobs:
       - name: Read NIRF rankings
         if: github.event.schedule != '17 21 * * 3'
         run: python3 fp_nirf.py || echo "NIRF read failed; keeping last snapshot"
+      - name: Read NIRF data files (placements)
+        if: github.event.schedule != '17 21 * * 3'
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          python3 fp_nirfdata.py || echo "NIRF data read failed"
       - name: Check links
         run: python3 fp_health.py || echo "link check failed"
       - name: Rebuild serving files and guides
