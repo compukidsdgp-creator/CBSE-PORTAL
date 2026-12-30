@@ -48,10 +48,11 @@ def nirf_files():
         s = fp_wh.jload(f)
         for r in s["rows"]:
             if r.get("data_pdf"): by.setdefault(r["key"], {})[s["category"]] = r["data_pdf"]
-    return ed, {k: v[next(c for c in PREF + list(v) if c in v)] for k, v in by.items()}
+    return ed, {k: [v[c] for c in PREF + sorted(v) if c in v] for k, v in by.items()}
 
 def pdf_text(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (CBSEMock FuturePath; +https://cbsemock.org.in/futurepath/)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                                               "Referer": "https://www.nirfindia.org/", "Accept": "application/pdf,*/*"})
     with urllib.request.urlopen(req, timeout=90) as r, tempfile.NamedTemporaryFile(suffix=".pdf") as t:
         t.write(r.read()); t.flush()
         p = subprocess.run(["pdftotext", "-layout", t.name, "-"], capture_output=True, text=True, timeout=90)
@@ -68,21 +69,30 @@ def main():
     linked = {c.get("nirf_key") for c in fp_wh.institutions() if c.get("nirf_key")}
     queue = list(fp_wh.jload(fp_wh.WH / "queue.json", {}))
     order = [k for k in files if k in linked] + [k for k in queue if k in files and k not in linked]
-    todo = [k for k in order if (fp_wh.jload(OUT / f"{k}.json") or {}).get("edition") != ed]
+    def due(k):
+        o = fp_wh.jload(OUT / f"{k}.json") or {}
+        return o.get("edition") != ed or (not o.get("placement") and o.get("tries", 0) < 3)
+    todo = [k for k in order if due(k)]
+    samples = fp_wh.WH / "nirfdata" / "_samples"; samples.mkdir(parents=True, exist_ok=True); nsamp = [0]
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 600
     todo = todo[:limit]
     log = {"run": datetime.date.today().isoformat(), "edition": ed, "tried": len(todo), "ok": 0, "empty": [], "failed": []}
     def one(k):
-        url = files[k]
-        try:
-            pl = parse_placement(pdf_text(url), url); time.sleep(.3)
-            return k, url, pl, None
-        except Exception as e:
-            return k, url, None, f"{type(e).__name__}: {e}"[:160]
+        errs = []
+        for url in files[k]:
+            try:
+                txt = pdf_text(url); pl = parse_placement(txt, url); time.sleep(.3)
+                if not pl and nsamp[0] < 3:
+                    nsamp[0] += 1; (samples / f"{k}.txt").write_text(f"SOURCE {url}\n" + txt[:60000], encoding="utf-8")
+                if pl or url == files[k][-1]: return k, url, pl, None
+            except Exception as e:
+                errs.append(f"{type(e).__name__}: {e}"[:120])
+        return k, files[k][0], None, " | ".join(errs)[:200]
     with cf.ThreadPoolExecutor(4) as ex:
         for k, url, pl, e in ex.map(one, todo):
             if e: log["failed"].append({"key": k, "url": url, "error": e}); continue
-            fp_wh.jsave(OUT / f"{k}.json", {"edition": ed, "source": url, "placement": pl})
+            prev = fp_wh.jload(OUT / f"{k}.json") or {}
+            fp_wh.jsave(OUT / f"{k}.json", {"edition": ed, "source": url, "placement": pl, "tries": (prev.get("tries", 0) + 1) if not pl else 0})
             if pl: log["ok"] += 1
             else: log["empty"].append(k)
     log["empty"] = log["empty"][:50]; log["failed"] = log["failed"][:50]
