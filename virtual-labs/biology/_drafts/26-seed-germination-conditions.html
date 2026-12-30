@@ -765,6 +765,7 @@ document.getElementById('checkSet').onclick=function(){var bad=[];
 function setFb(a){var u=document.getElementById('setFb');if(!u){u=document.createElement('ul');u.id='setFb';u.className='fb';u.setAttribute('aria-live','polite');u.style.color='#d8e2ef';msgEl.parentNode.appendChild(u)}u.innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setMode(t.dataset.mode)}});
 function setMode(m){if(m==='obs'&&!S.setOK){say('First set up all five beakers correctly and press “Check my set-up”.','bad');m='setup'}
+ if(m!=='setup'){var fbu=document.getElementById('setFb');if(fbu)fbu.remove()}
  S.mode=m;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m);t.setAttribute('aria-selected',t.dataset.mode===m)});
  document.getElementById('setupBox').hidden=m!=='setup';document.getElementById('obsBox').hidden=m!=='obs';document.getElementById('rulerPanel').hidden=m!=='obs';
  document.getElementById('ctlHead').textContent=m==='setup'?'Set up the selected beaker':'Watch the beakers';
@@ -795,7 +796,7 @@ var rsb=document.getElementById('restart');
 rsb.onclick=function(){if(S.t>0&&!rsb.dataset.sure){rsb.dataset.sure=1;rsb.textContent='Tap again to clear all readings';setTimeout(function(){delete rsb.dataset.sure;rsb.textContent='↺ New seeds (restart)'},3500);return}
  delete rsb.dataset.sure;rsb.textContent='↺ New seeds (restart)';newLot();save();renderTables();renderResult();renderExplain();say('A new lot of seeds is in the beakers, with the same set-up. The clock is back at Day 0.','ok');renderAll()};
 
-function renderAll(){buildSel();renderBench();drawDish();if(S.mode==='obs')drawRuler();if(S.l2.inv)drawInc();
+function renderAll(){buildSel();refreshKept();renderBench();drawDish();if(S.mode==='obs')drawRuler();if(S.l2.inv)drawInc();
  document.getElementById('task').innerHTML=taskText();document.getElementById('hint').hidden=S.mode!=='setup';
  document.getElementById('clk').textContent='Day '+(S.t%24?(S.t/24).toFixed(2):S.t/24)+' · '+S.t+' h';
  document.getElementById('lotTag').textContent='Seed lot '+S.lot;document.getElementById('lot1').textContent=S.lot+' (green gram)';
@@ -808,7 +809,7 @@ function opts(map,v){return Object.keys(map).map(function(k){return '<option val
 var tb1=document.getElementById('tb1'),tb2=document.getElementById('tb2');
 function renderTables(){
  tb1.innerHTML='';KEYS.forEach(function(k){var r=S.t1[k],su=S.setup[k],tr=document.createElement('tr');tr.dataset.k=k;
-  tr.innerHTML='<td><b>'+k+'</b></td><td class="kept">'+WTXT[su.w]+'<br>'+ZONES[su.z].name+'</td><td><select data-f="c" aria-label="Condition missing in '+k+'">'+opts(CONDS,r.c)+'</select></td><td><select data-f="look" aria-label="How the seeds in '+k+' look">'+opts(LOOKS,r.look)+'</select></td>'+
+  tr.innerHTML='<td><b>'+k+'</b></td><td class="kept">'+keptTxt(k)+'</td><td><select data-f="c" aria-label="Condition missing in '+k+'">'+opts(CONDS,r.c)+'</select></td><td><select data-f="look" aria-label="How the seeds in '+k+' look">'+opts(LOOKS,r.look)+'</select></td>'+
    '<td><input data-f="n" inputmode="numeric" value="'+r.n+'" aria-label="Seeds germinated in '+k+'" placeholder="0–10"></td><td class="n"></td>';
   tr.querySelectorAll('select,input').forEach(function(inp){var h=function(){r[inp.dataset.f]=inp.value.trim();if(inp.dataset.f==='n')r.te=S.t;inp.classList.remove('bad','good');inp.removeAttribute('aria-invalid');fill1(tr,r);save();drawGraphs();renderResult()};inp.oninput=h;inp.onchange=h});
   fill1(tr,r);tb1.appendChild(tr)});
@@ -817,6 +818,8 @@ function renderTables(){
   tr.innerHTML=h;tr.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){var d=+inp.dataset.d;S.t2[i][d]=inp.value.trim();S.t2te[i][d]=S.t;inp.classList.remove('bad','good');inp.removeAttribute('aria-invalid');save();fillMean();drawGraphs();renderResult()}});tb2.appendChild(tr)});
  var mr=document.createElement('tr');mr.className='mean';mr.innerHTML='<td>Mean (mm)</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td>';tb2.appendChild(mr);
  fillMean();countPills();drawGraphs();renderResult()}
+function keptTxt(k){var su=S.setup[k];return WTXT[su.w]+', '+ZONES[su.z].name}
+function refreshKept(){tb1.querySelectorAll('tr[data-k]').forEach(function(tr){var c=tr.querySelector('td.kept'),t=keptTxt(tr.dataset.k);if(c&&c.textContent!==t)c.textContent=t})}
 function num(v){if(v===''||v==null)return NaN;var x=parseFloat(v);return isFinite(x)?x:NaN}
 function fill1(tr,r){var n=num(r.n);tr.querySelector('td.n').textContent=isNaN(n)||n<0||n>10?'–':(n*10).toFixed(0)+' %';countPills()}
 function dayMean(d){var a=[1,2,3].map(function(i){return num(S.t2[i][d])});if(a.some(isNaN))return NaN;return (a[0]+a[1]+a[2])/3}
@@ -1027,7 +1030,7 @@ function seedlingSVG(){return '<rect width="440" height="210" fill="none"/>'+
  '<path d="M268 52 L330 34" stroke="currentColor" stroke-width="1"/><text x="334" y="38">cotyledon</text>'+
  '<path d="M242 40 L300 14" stroke="currentColor" stroke-width="1"/><text x="304" y="18">plumule</text>'+
  '<path d="M198 110 L300 106" stroke="currentColor" stroke-width="1"/><text x="304" y="110">hypocotyl</text>'+
- '<path d="M192 182 L300 178" stroke="currentColor" stroke-width="1"/><text x="304" y="182">radicle (with root hairs)</text>'+
+ '<path d="M192 182 L300 178" stroke="currentColor" stroke-width="1"/><text x="304" y="182">radicle</text><text x="304" y="198">(with root hairs)</text>'+
  '<path d="M170 144 L100 120" stroke="currentColor" stroke-width="1"/><text x="20" y="116">seed coat (shed)</text>'+
  '<text x="20" y="166" font-weight="400" font-size="12">soil / cotton surface</text></g>'}
 document.getElementById('figSeedling').innerHTML=seedlingSVG();
