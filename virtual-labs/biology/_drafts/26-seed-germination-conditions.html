@@ -853,11 +853,13 @@ function mark(inp,ok){inp.classList.toggle('bad',!ok);inp.classList.toggle('good
 function showFb(a){document.getElementById('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
 
 /* ───────── graphs ───────── */
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+/* the printed record always gets the light (paper) colours, even when the page is in dark mode */
+var PRINTC=false,LIGHTC={'--text':'#1a1a1a','--muted':'#5d5d5d','--border':'#ddd8cc','--card':'#fff','--red':'#b3261e','--gold':'#c9a227'};
+function css(v){if(PRINTC&&LIGHTC[v])return LIGHTC[v];return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function canvas(id){var c=document.getElementById(id),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,r.width||560),h=w*.75;
  c.width=w*dpr;c.height=h*dpr;var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h}}
 function axes(g,xmax,ymax,xl,yl,xstep,ystep,fmt,xfmt){xfmt=xfmt||fmt;
- var x=g.x,L=56,B=44,R=16,T=16,W=g.w-L-R,H=g.h-T-B,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
+ var x=g.x,L=56,B=44,R=16,T=26,W=g.w-L-R,H=g.h-T-B,txt=css('--text')||'#222',mut=css('--muted')||'#666',bd=css('--border')||'#ddd';
  x.clearRect(0,0,g.w,g.h);x.font='12px Inter, sans-serif';x.lineWidth=1;
  for(var v=0;v<=xmax+1e-9;v+=xstep){var px=L+v/xmax*W;x.strokeStyle=bd;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+H);x.stroke();x.fillStyle=mut;x.textAlign='center';x.fillText(xfmt(v),px,T+H+15)}
  for(v=0;v<=ymax+1e-9;v+=ystep){var py=T+H-v/ymax*H;x.strokeStyle=bd;x.beginPath();x.moveTo(L,py);x.lineTo(L+W,py);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(fmt(v),L-6,py+4)}
@@ -878,7 +880,7 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');FIT=null;
   KEYS.forEach(function(k,i){var n=num(S.t1[k].n)*10,a=P(i+.2,n),b=P(i+.8,0);x.fillStyle=ROLE[k]==='none'||ROLE[k]==='light'?'#3b8f5a':'#9aa3ae';x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
    x.strokeStyle='#2b2b2b';x.lineWidth=1;x.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
    x.fillStyle=txt;x.font='700 12px Inter, sans-serif';x.textAlign='center';x.fillText(n.toFixed(0)+'%',(a[0]+b[0])/2,a[1]-5);
-   x.fillText(k,(a[0]+b[0])/2,base[1]+15);x.font='11px Inter, sans-serif';x.fillStyle=css('--muted')||'#666';x.fillText({none:'control',water:'no water',oxygen:'no O₂',warmth:'cold',light:'dark'}[ROLE[k]],(a[0]+b[0])/2,base[1]+28)})}
+   x.fillText(k,(a[0]+b[0])/2,base[1]+15);x.font='12px Inter, sans-serif';x.fillStyle=css('--muted')||'#666';x.fillText({none:'control',water:'dry',oxygen:'no O₂',warmth:'cold',light:'dark'}[ROLE[k]],(a[0]+b[0])/2,base[1]+28)})}
  var F=fitLine();
  if(!F){empty(g2,'Needs correct Day 2, 3 and 4 lengths');return}
  var means=[0,1,2,3].map(dayMean),ymx=Math.max.apply(null,means.filter(function(v){return !isNaN(v)}).concat([F.a+F.b*4.6]))*1.15;var st=ymx>40?10:5;ymx=Math.ceil(ymx/st)*st;
@@ -886,9 +888,37 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');FIT=null;
  var p1=Q(F.t0,0),p2=Q(4.6,F.a+F.b*4.6);y.strokeStyle=navy;y.lineWidth=2;y.beginPath();y.moveTo(p1[0],p1[1]);y.lineTo(p2[0],p2[1]);y.stroke();
  // slope triangle from day 2 to day 4 on the line
  var s1=Q(2,F.a+F.b*2),s2=Q(4,F.a+F.b*4);y.strokeStyle=red;y.setLineDash([4,4]);y.lineWidth=1.3;y.beginPath();y.moveTo(s1[0],s1[1]);y.lineTo(s2[0],s1[1]);y.lineTo(s2[0],s2[1]);y.stroke();y.setLineDash([]);
- y.fillStyle=red;y.font='700 12px Inter, sans-serif';y.textAlign='center';y.fillText('slope = '+F.b.toFixed(1)+' mm/day',(s1[0]+s2[0])/2,s1[1]+17);
- y.beginPath();y.arc(p1[0],p1[1],4.5,0,7);y.fill();y.textAlign='left';y.fillText('t₀ ≈ '+(F.t0*24).toFixed(0)+' h',p1[0]+6,p1[1]-8);
- for(var d=0;d<4;d++){var m=means[d];if(isNaN(m))continue;var q=Q(d+1,m);var good=t2GoodDays().indexOf(d)>=0;y.fillStyle=good?gold:'#bbb';y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],5,0,7);y.fill();y.stroke()}
+ var lab=css('--red')||red;y.fillStyle=red;y.beginPath();y.arc(p1[0],p1[1],4.5,0,7);y.fill();
+ var dots=[];for(var d=0;d<4;d++){var m=means[d];if(isNaN(m))continue;var q=Q(d+1,m);dots.push(q);var good=t2GoodDays().indexOf(d)>=0;y.fillStyle=good?gold:'#bbb';y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],5,0,7);y.fill();y.stroke()}
+ // place the two labels where they hit nothing: not the line, the dots, the triangle, the axes or each other
+ var o=Q(0,0),e=Q(5,ymx),PL={l:o[0]+2,r:e[0]-2,t:e[1]+2,b:o[1]-3},obs=[];
+ for(var k=0;k<=60;k++){var f=k/60,lx=p1[0]+(p2[0]-p1[0])*f,ly=p1[1]+(p2[1]-p1[1])*f;obs.push([lx,ly,3])}
+ dots.forEach(function(q){obs.push([q[0],q[1],7])});obs.push([p1[0],p1[1],6]);
+ for(k=0;k<=20;k++){f=k/20;obs.push([s1[0]+(s2[0]-s1[0])*f,s1[1],2]);obs.push([s2[0],s1[1]+(s2[1]-s1[1])*f,2])}
+ var boxes=[];
+ function free(b){if(b.x<PL.l||b.x+b.w>PL.r||b.y<PL.t||b.y+b.h>PL.b)return false;
+  for(var i=0;i<obs.length;i++){var c=obs[i];if(c[0]>b.x-c[2]&&c[0]<b.x+b.w+c[2]&&c[1]>b.y-c[2]&&c[1]<b.y+b.h+c[2])return false}
+  for(i=0;i<boxes.length;i++){var a=boxes[i];if(b.x<a.x+a.w+4&&b.x+b.w+4>a.x&&b.y<a.y+a.h+4&&b.y+b.h+4>a.y)return false}return true}
+ function place(t,ax,ay,cands){y.font='700 12px Inter, sans-serif';var w=y.measureText(t).width+8,h=17,b=null;
+  for(var i=0;i<cands.length&&!b;i++){var c=cands[i](w,h),bb={x:c[0],y:c[1],w:w,h:h};if(free(bb))b=bb}
+  if(!b){var stp=[];for(var yy=PL.t;yy+h<=PL.b;yy+=6)for(var xx=PL.l;xx+w<=PL.r;xx+=6)stp.push({x:xx,y:yy,w:w,h:h,d:Math.hypot(xx+w/2-ax,yy+h/2-ay)});
+   stp.sort(function(a,c){return a.d-c.d});for(i=0;i<stp.length&&!b;i++)if(free(stp[i]))b=stp[i]}
+  if(!b)b={x:Math.max(PL.l,Math.min(PL.r-w,ax-w/2)),y:PL.t,w:w,h:h};
+  boxes.push(b);var cx=Math.max(b.x,Math.min(b.x+b.w,ax)),cy=Math.max(b.y,Math.min(b.y+b.h,ay));
+  if(Math.hypot(cx-ax,cy-ay)>8){y.strokeStyle=lab;y.lineWidth=1;y.beginPath();y.moveTo(cx,cy);y.lineTo(ax,ay);y.stroke()}
+  y.fillStyle=css('--card')||'#fff';y.globalAlpha=.88;y.fillRect(b.x,b.y,b.w,b.h);y.globalAlpha=1;
+  y.fillStyle=lab;y.textAlign='left';y.textBaseline='middle';y.fillText(t,b.x+4,b.y+h/2+1);y.textBaseline='alphabetic'}
+ var my=(s1[1]+s2[1])/2;
+ place('slope = '+F.b.toFixed(1)+' mm/day',s2[0],my,[
+  function(w,h){return [s2[0]+6,my-h/2]},
+  function(w,h){return [(s1[0]+s2[0])/2-w/2,s1[1]+5]},
+  function(w,h){var m=Q(3,F.a+F.b*3);return [m[0]-w-8,m[1]-h-10]},
+  function(w,h){return [PL.l+4,PL.t+2]}]);
+ place('t₀ ≈ '+(F.t0*24).toFixed(0)+' h',p1[0],p1[1],[
+  function(w,h){return [p1[0]+8,p1[1]-h-3]},
+  function(w,h){return [p1[0]-w-6,p1[1]-h-4]},
+  function(w,h){return [p1[0]+14,p1[1]-h-1]},
+  function(w,h){return [PL.l+4,p1[1]-h-30]}]);
  FIT=F}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
@@ -926,7 +956,7 @@ function paintB4(){document.getElementById('b4pill').textContent=b4count()+' / 5
  document.querySelectorAll('#predict .opts').forEach(function(o){var q=o.dataset.q;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[q]===b.dataset.v?'true':'false')})})}
 document.getElementById('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
 document.getElementById('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
-var PTXT={p1:{a:'not germinate, because seeds need light',b:'germinate about as well as seeds kept in light',c:'germinate only after being moved into light'},p2:{a:'germinate best, because they have the most water',b:'swell but not germinate',c:'germinate, but more slowly than on moist cotton'}};
+var PTXT={p1:{a:'not germinate, because seeds need light',b:'germinate about as well as seeds kept in light',c:'germinate only after they are moved into light'},p2:{a:'germinate best, because they have the most water',b:'swell but not germinate',c:'germinate, but more slowly than on moist cotton'}};
 var EX=[
  {k:'e1',num:true,q:'Use your Table 2 means. What was the growth rate of the radicle between Day 2 and Day 4, in mm per day? (mean on Day 4 − mean on Day 2) ÷ 2',
   why:'The radicle grows at a fairly steady rate once it is out, so the change in length divided by the time taken gives the growth rate.'},
@@ -1008,7 +1038,7 @@ document.getElementById('viva').innerHTML=VIVA.map(function(q,i){return '<detail
 function buildRecord(){
  var r1h=KEYS.map(function(k){var r=S.t1[k],su=S.setup[k],n=num(r.n);return '<tr><td>'+k+'</td><td>'+WTXT[su.w]+', '+ZONES[su.z].name+'</td><td>'+(r.c?CONDS[r.c]:'')+'</td><td>'+(r.look?LOOKS[r.look]:'')+'</td><td>'+(r.n||'')+'</td><td>'+(isNaN(n)?'':(n*10).toFixed(0)+' %')+'</td></tr>'}).join('');
  var r2h=[1,2,3].map(function(i){return '<tr><td>'+i+'</td>'+S.t2[i].map(function(v){return '<td>'+(v||'')+'</td>'}).join('')+'</tr>'}).join('')+'<tr><td>Mean</td>'+[0,1,2,3].map(function(d){var m=dayMean(d);return '<td>'+(isNaN(m)?'':m.toFixed(1))+'</td>'}).join('')+'</tr>';
- var img='';try{img='<img src="'+document.getElementById('g1').toDataURL()+'"><img src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}
+ var img='';PRINTC=true;drawGraphs();try{img='<img src="'+document.getElementById('g1').toDataURL()+'"><img src="'+document.getElementById('g2').toDataURL()+'">'}catch(e){}PRINTC=false;drawGraphs();
  var U=uncert();
  document.getElementById('record').innerHTML='<h2 class="rh">Experiment: Conditions necessary for seed germination</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Seed lot: '+S.lot+'</p>'+
   '<h2>Aim</h2><p>To show that water, oxygen (air) and a suitable temperature are necessary for seed germination, and that light is not necessary.</p>'+
