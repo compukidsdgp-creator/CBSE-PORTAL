@@ -67,9 +67,8 @@
         '<p class="dc-q">' + esc(q.q) + '</p><div class="dc-o">' + q.o.map(function (o, j) {
           return '<button type="button" data-j="' + j + '">' + 'ABCD'[j] + '. ' + esc(o) + '</button>'; }).join('') + '</div>' +
         '<div class="dc-e" id="dc-e"><b id="dc-r"></b> ' + esc(q.e) + '<br><a class="eng-btn" href="' + esc(q.p) +
-        '">Practise this chapter — 10-minute test →</a><p style="margin:8px 0 0;font-size:.82rem;color:#666">A new question here every day at midnight (India time). ' +
-        'New tests and labs: <a href="https://t.me/cbsemockportal" target="_blank" rel="noopener">Telegram</a> · ' +
-        '<a href="https://whatsapp.com/channel/0029Vb9ZtCe11ulGrCTN9t3i" target="_blank" rel="noopener">WhatsApp Channel</a></p></div>';
+        '">Practise this chapter — 10-minute test →</a><p style="margin:8px 0 0;font-size:.82rem;color:#666">A new question every day at midnight (India time). ' +
+        '<a href="https://t.me/cbsemockportal" target="_blank" rel="noopener">Get it every morning on Telegram</a> as a quick quiz.</p></div>';
       var st = document.getElementById('dc-st');
       function showStreak() { var s = streak(); st.textContent = s ? '🔥 ' + s + '-day streak' : ''; }
       function reveal(j, fresh) {
