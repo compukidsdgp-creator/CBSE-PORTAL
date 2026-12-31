@@ -1,0 +1,37 @@
+name: Portal tour — upload to YouTube (one-off)
+# Owner approved on 31 Dec 2026. Uploads ads/tour's two videos once (scheduled to go public 1 Jan); ids kept in ads/tour/youtube.json.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Upload
+        env:
+          YT_CLIENT_ID:       ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET:   ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN:   ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: python3 ads/tour/upload.py
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add ads/tour/youtube.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Portal tour: uploaded to YouTube [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q && break; sleep $((i*5)); done
