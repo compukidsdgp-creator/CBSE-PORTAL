@@ -18,7 +18,7 @@ on:
         description: "probe · scan · collect · reply · all"
         default: all
         type: choice
-        options: [all, probe, scan, collect, reply]
+        options: [all, probe, scan, collect, reply, delink, delink-dry]
 
 permissions:
   contents: write
@@ -53,6 +53,8 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'all' }}"
           [ "${{ github.event_name }}" = "push" ] && MODE=reply
           if [ "$MODE" = "probe" ]; then python3 comments_kit.py probe; exit 0; fi
+          if [ "$MODE" = "delink-dry" ]; then python3 comments_kit.py delink --dry-run; exit 0; fi
+          if [ "$MODE" = "delink" ]; then python3 comments_kit.py delink; fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "reply" ];   then python3 comments_kit.py reply   || true; fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "scan" ];    then python3 comments_kit.py scan    || true; fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "collect" ]; then python3 comments_kit.py collect || true; fi

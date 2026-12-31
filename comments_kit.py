@@ -71,12 +71,12 @@ def _get(url, params, headers=None):
         return json.load(r)
 
 
-def _post(url, data, headers=None, as_json=False):
+def _post(url, data, headers=None, as_json=False, method="POST"):
     body = json.dumps(data).encode() if as_json else urllib.parse.urlencode(data).encode()
     h = dict(headers or {})
     if as_json:
         h["Content-Type"] = "application/json"
-    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h), timeout=40) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h, method=method), timeout=40) as r:
         return json.load(r)
 
 
@@ -113,7 +113,7 @@ def yt(path, params, method="GET", body=None):
         if key and not tok:
             params = dict(params, key=key)
         return _get(YT + path, params, h)
-    return _post(YT + path + "?" + urllib.parse.urlencode(params), body, h, as_json=True)
+    return _post(YT + path + "?" + urllib.parse.urlencode(params), body, h, as_json=True, method=method)
 
 
 def yt_read(path, params):
@@ -636,6 +636,51 @@ def probe():
 
 
 
+
+# ── 3. One-off: take the links out of doubt replies already posted (owner approved, 31 Dec 2026) ──────────────
+def delink(dry=False):
+    """For every posted doubt reply (promote/status.json "doubts/<date>/<id>" done), find OUR reply under that comment
+    and, if it still has a link, replace its text with the link-free reply from the kit. Log: promote/doubts/delinked.json.
+    Only text is changed; nothing is deleted. Never touches a reply that has no link."""
+    status = jload(ROOT / "promote/status.json", {})
+    log_f = DOUBTS / "delinked.json"
+    log = jload(log_f, {})
+    ch = _my_yt_channel()
+    if not ch:
+        print("[delink] cannot read our channel id"); return
+    stats = {"edited": 0, "no_link": 0, "not_found": 0, "failed": 0, "done_before": 0}
+    for f in sorted(DOUBTS.glob("2*.json")):
+        for it in jload(f, {}).get("items", []):
+            k = f"doubts/{f.stem}/{it['id']}"
+            st = status.get(k)
+            if not (st == "done" or (isinstance(st, dict) and st.get("s") == "done")):
+                continue
+            if k in log and log[k].get("result") in ("edited", "no_link"):
+                stats["done_before"] += 1; continue
+            try:
+                r = yt_read("comments", {"part": "snippet", "parentId": it["comment_id"], "maxResults": 100, "textFormat": "plainText"})
+            except urllib.error.HTTPError as e:
+                log[k] = {"result": "not_found", "why": _err(e)}; stats["not_found"] += 1; continue
+            mine = [c for c in r.get("items", []) if (c["snippet"].get("authorChannelId") or {}).get("value") == ch]
+            if not mine:
+                log[k] = {"result": "not_found", "why": "no reply from our channel (deleted, held or hidden)"}; stats["not_found"] += 1; continue
+            for c in mine:
+                txt = c["snippet"].get("textOriginal") or c["snippet"].get("textDisplay", "")
+                if not re.search(r"https?://|cbsemock", txt, re.I):
+                    log[k] = {"result": "no_link", "id": c["id"]}; stats["no_link"] += 1; continue
+                if dry:
+                    print(f"[delink] would edit {k} ({c['id']})"); continue
+                try:
+                    yt("comments", {"part": "snippet"}, "PUT", {"id": c["id"], "snippet": {"textOriginal": it["reply"]}})
+                    log[k] = {"result": "edited", "id": c["id"], "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}; stats["edited"] += 1
+                except urllib.error.HTTPError as e:
+                    log[k] = {"result": "failed", "id": c["id"], "why": _err(e)}; stats["failed"] += 1
+                    if e.code in (401, 403):
+                        print("[delink] YouTube refused the edit:", _err(e)); log_f.write_text(json.dumps(log, indent=1) + "\n"); print(stats); return
+    if not dry:
+        log_f.write_text(json.dumps(log, indent=1) + "\n", encoding="utf-8")
+    print("[delink]", stats)
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     cmd = a[0] if a else ""
@@ -649,6 +694,8 @@ if __name__ == "__main__":
         sys.exit(0 if check(a[1]) else 1)
     elif cmd == "collect":
         collect()
+    elif cmd == "delink":
+        delink("--dry-run" in a)
     elif cmd == "reply":
         reply()
     elif cmd == "check-replies" and len(a) == 2:
