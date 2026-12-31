@@ -21,7 +21,7 @@ def main():
             used.update(re.findall(r"([\w.\-]+\.mp4)", f.read_text(encoding="utf-8", errors="ignore")))
     n, saved = 0, 0
     for v in site.rglob("*.mp4"):
-        if v.name not in used:
+        if v.name not in used and "promo-posters" not in v.parts:   # campaign videos: downloaded from the admin page
             n += 1
             saved += v.stat().st_size
             if not dry:

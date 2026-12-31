@@ -45,6 +45,8 @@ CAMPAIGNS = {
 
 def visual(c, kind, W, H):
     if kind == "square": return ""
+    if kind == "portrait":
+        return f'<div class="vis">{india_map(W - 160, 300, c["accent"])}</div>' if c["prefix"] == "futurepath" else ""
     if c["prefix"] == "futurepath":
         mh = 600
         return f'<div class="vis">{india_map(W - 180, mh, c["accent"])}<p class="cap"><i></i>Colleges checked on their official websites</p></div>'
@@ -52,8 +54,8 @@ def visual(c, kind, W, H):
     return '<div class="vis"><div class="tiles">' + "".join(f'<span style="--c:{col}">{s}</span>' for s, col in subs) + '</div></div>'
 
 def page(c, kind, qr_b64):
-    W, H = {"poster": (1240, 1754), "story": (1080, 1920), "square": (1080, 1080)}[kind]
-    big = kind != "square"
+    W, H = {"poster": (1240, 1754), "story": (1080, 1920), "square": (1080, 1080), "portrait": (1080, 1350)}[kind]
+    big = kind not in ("square", "portrait")
     pts = c["points"] if big else c["points"][:3]
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:P;src:url({FONT})}}
@@ -92,11 +94,11 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for key, c in CAMPAIGNS.items():
-            out = R / "promote" / key / "assets"; out.mkdir(parents=True, exist_ok=True)
-            for kind, ref in [("poster", "qrposter"), ("story", "qrstory"), ("square", "qrsquare")]:
+            out = R / "promo-posters" / ("futurepath" if key == "careers" else "labs"); out.mkdir(parents=True, exist_ok=True)
+            for kind, ref in [("poster", "qrposter"), ("story", "qrstory"), ("square", "qrsquare")] + ([("portrait", "qrportrait")] if key == "careers" else []):
                 q = base64.b64encode(qr(f"{c['url']}?ref={ref}" if key == "careers" else f"{c['url']}?ref={ref}lab")).decode()
                 html = page(c, kind, q)
-                W, H = {"poster": (1240, 1754), "story": (1080, 1920), "square": (1080, 1080)}[kind]
+                W, H = {"poster": (1240, 1754), "story": (1080, 1920), "square": (1080, 1080), "portrait": (1080, 1350)}[kind]
                 pg = await b.new_page(viewport={"width": W, "height": H}, device_scale_factor=2 if kind == "poster" else 1)
                 await pg.set_content(html); await pg.wait_for_timeout(300)
                 name = f"{c['prefix']}-{'poster-a4' if kind == 'poster' else kind}"

@@ -1,0 +1,57 @@
+name: FuturePath social posts (Facebook + Instagram, 5:47 PM IST)
+# Posts the FuturePath career-guide images and video on the dates in promote/careers/social_schedule.json.
+# Owner approved this stream on 31 Dec. Each item posts once; a run more than 3 h late is skipped.
+on:
+  schedule:
+    - cron: "17 12 * * *"    # 17:47 IST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "post this schedule id now (optional)"
+        required: false
+        default: ""
+      dry_run:
+        description: "true for a dry run"
+        required: false
+        default: "false"
+permissions:
+  contents: write
+concurrency:
+  group: futurepath-social
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Post what is due
+        env:
+          FB_PAGE_ID:             ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN:   ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID:   ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN:     ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID:     ${{ secrets.SEO_REPORT_CHAT_ID }}
+          GITHUB_REPOSITORY:      ${{ github.repository }}
+          SCHEDULED:              ${{ github.event_name == 'schedule' && '1' || '0' }}
+        run: |
+          pip install --quiet numpy pillow
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          ARGS=""
+          [ -n "${{ github.event.inputs.force }}" ] && ARGS="--force ${{ github.event.inputs.force }}"
+          [ "${{ github.event.inputs.dry_run }}" = "true" ] && ARGS="$ARGS --dry-run"
+          python3 fp_social.py post $ARGS
+      - name: Save
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add promote/careers/social_posted.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "FuturePath social post [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done

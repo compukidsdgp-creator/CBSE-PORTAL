@@ -5,7 +5,7 @@ import asyncio, pathlib, subprocess, shutil, tempfile
 from playwright.async_api import async_playwright
 
 R = pathlib.Path(__file__).resolve().parent.parent
-OUT = R / "promote/careers/assets/futurepath-demo.mp4"
+OUT = R / "promo-posters/futurepath/futurepath-demo.mp4"
 BASE = "http://localhost:8765/futurepath/"
 OVERLAY = """
 (() => { const s = document.createElement('style'); s.textContent = `
@@ -66,7 +66,11 @@ async def main():
         lines += [f"file '{f}'", f"duration {max(.02, t2 - t):.3f}"]
     lines.append(f"file '{frames[-1][0]}'"); lst.write_text("\n".join(lines))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x14213d,fps=30,format=yuv420p",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-movflags", "+faststart", "-an", str(OUT)], check=True)
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-movflags", "+faststart", "-an", str(OUT) + ".v.mp4"], check=True)
+    # a silent stereo track: some Instagram and Facebook video uploads fail on files with no audio stream
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(OUT) + ".v.mp4", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(OUT)], check=True)
+    pathlib.Path(str(OUT) + ".v.mp4").unlink()
     shutil.rmtree(tmp, ignore_errors=True)
     print("video", OUT, OUT.stat().st_size // 1024, "KB")
 

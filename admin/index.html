@@ -236,6 +236,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}td.num{text-align:right;fon
 .sp-row .pb{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}.sp-row .pb i{display:block;height:100%;background:var(--cyan)}
 .sp-row .num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:700px){.subj summary{grid-template-columns:1fr;gap:6px}.subj .cnt{text-align:left}}
+.cm-sh{margin:18px 0 6px;font-size:15px}.cm-soc{display:grid;gap:8px}.cm-sp{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);font-size:13.5px}.cm-sp.done{opacity:.6}.cm-sp b{color:#ffd166}.cm-sp p{margin:3px 0 0;opacity:.8}.cm-spi img,.cm-spi video{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;background:#0f1d3a}
 </style>
 </head>
 <body>
@@ -993,7 +994,7 @@ function pkNav() {
 }
 const PK_TIPS = {
   careers: ['FuturePath is unique: free career guidance with streams, careers, exams, colleges near home and a PDF report. This campaign has everything ready: emails to schools, counsellors and coaching centres (a new list is researched for you every evening), messages for parent and student groups in English, Hindi and Bengali, a school circular, a PTM announcement, a press note, posters with QR codes and a 54-second video.',
-            'Send up to the daily limit from <b>📤 Today</b>, share 2–3 <b>💬 Messages</b> a day, and follow <b>📅 When to post</b>. Nothing is ever sent or posted for you.'],
+            'Send up to the daily limit from <b>📤 Today</b>, share 2–3 <b>💬 Messages</b> a day, and follow <b>📅 When to post</b>. The Facebook + Instagram posts in <b>📅 When to post</b> go out by themselves; emails and messages are only ever sent by you.'],
   settings: ['One place for the settings every campaign shares.'],
   outreach: ['Each week 5 new schools / e-libraries / teacher blogs are found for you. <b>📤 Today</b> shows only what to send today — the daily limit is shared with the Career Guide and Lab campaigns (⚙️ Settings), because all of them go from <b>cbsemock@gmail.com</b>.',
              'Tap <b>Open in Gmail</b>, read it once, press Send, then tap <b>✓ Sent</b>. When a reply comes, mark <b>Replied</b>; when they add CBSEMock to their page, mark <b>Linked ✓</b> — that is a real backlink.',
@@ -1647,6 +1648,7 @@ async function campLoad(key, force) {
   const get = async (path, d) => { try { return JSON.parse(fromB64((await gh('/contents/' + path + '?ref=main&t=' + Date.now())).content) || d); } catch (e) { return JSON.parse(d); } };
   if (!c.camp || force) [c.camp, c.rc] = await Promise.all([get(cfg.dir + '/campaign.json', '{"emails":[],"messages":[]}'), get(cfg.dir + '/recipients.json', '{"recipients":[]}').then(x => x.recipients || [])]);
   c.ls = await get('promote/launch/status.json', '{}');
+  if (key === 'careers') [c.soc, c.socDone] = await Promise.all([get(cfg.dir + '/social_schedule.json', '{"posts":[]}'), get(cfg.dir + '/social_posted.json', '{}')]);
   await pkStatus(force);
 }
 async function lcLoad(force) { return campLoad('labs', force); }
@@ -1728,6 +1730,11 @@ async function renderCamp(key, noReload) {
       return `<div class="as-card"><div class="as-prev">${prev}</div><b>${esc(a.title)}</b><span>${esc(a.use)}</span><div class="em-act">${a.files.map(f => `<a class="btn ghost sm" href="/${esc(f)}" download target="_blank" rel="noopener">⬇ ${esc(f.split('.').pop().toUpperCase())}</a>`).join('')}</div></div>`;
     }).join('') + '</div>';
   } else if (tab === 'plan') {
+    const SP = (c.soc && c.soc.posts) || [], SD = c.socDone || {}, KIND = {image: '🖼️ Image post', video: '🎬 Video (Reel)', story: '📱 Instagram story'};
+    if (SP.length) h += '<h4 class="cm-sh">📅 Facebook + Instagram — posts by itself at 5:47 PM IST</h4><p class="ln-note">These go out automatically on their date. Nothing for you to do. To change one, edit <code>promote/careers/social_schedule.json</code>.</p><div class="cm-soc">' + SP.map(x => {
+      const d = SD[x.id], to = (x.to || ['fb', 'ig']).map(t => t === 'fb' ? '📘 Facebook' : '📸 Instagram').join(' + '), img = /\.mp4$/.test(x.media) ? `<video src="/${esc(x.media)}" muted playsinline preload="metadata"></video>` : `<img src="/${esc(x.media)}" alt="" loading="lazy">`;
+      return `<div class="cm-sp${d ? ' done' : ''}"><div class="cm-spi">${img}</div><div><b>${esc(new Date(x.date + 'T12:00:00').toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short'}))}</b> · ${KIND[x.kind] || esc(x.kind)} · ${to}${d ? ' <span class="ln-done">posted ' + esc(d.at.slice(0, 10)) + (d.fb && d.ig ? '' : ' (' + (d.fb ? 'Facebook' : 'Instagram') + ' only)') + '</span>' : ' <span class="ln-auto">scheduled</span>'}<p>${esc(x.kind === 'story' ? 'Story image with the link sticker text' : x.caption.split('\n')[0])}</p></div></div>`;
+    }).join('') + '</div><h4 class="cm-sh">Your own posting plan</h4>';
     h += '<ol class="cm-plan">' + PL.map(p => `<li><b>${esc(p.when)}</b><span>${esc(p.what)}</span></li>`).join('') + '</ol>';
   } else if (tab === 'wait') h += waiting.length ? waiting.map(r => card(r, 'wait')).join('') : '<div class="em-empty">Nothing waiting.</div>';
   else if (tab === 'sent') h += sent.length ? '<p class="ln-note">“Message not delivered” from Gmail = <b>⚠️ Bounced</b>. Mark <b>💬 Replied</b> when someone writes back.</p>' + sent.sort((a, b) => S[pf + ':' + b.id].localeCompare(S[pf + ':' + a.id])).map(r => card(r, 'sent')).join('') : '<div class="em-empty">Nothing sent yet.</div>';
