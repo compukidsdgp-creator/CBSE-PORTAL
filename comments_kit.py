@@ -23,8 +23,8 @@
 
    probe   — prints which of the above our tokens allow (no secrets printed).
 
-Rules (enforced by check): one cbsemock.org.in link at most per reply (with ?ref=… tracking), no other links,
-no two replies alike, 6–8 doubt replies a day, a reply must answer the doubt in itself.
+Rules (enforced by check): doubt replies carry NO link and no site name (31 Dec 2026), no two replies alike,
+3–5 doubt replies a day, at most 1 per video, a reply must answer the doubt in itself. Own-channel YouTube replies: no links.
 """
 import json
 import os
@@ -316,44 +316,40 @@ def check(path):
     if p.stem != d.get("date"):
         errs.append("file name must be <date>.json and match \"date\"")
     items = d.get("items", [])
-    if not 6 <= len(items) <= 8:
-        errs.append(f"{len(items)} items (6–8 a day)")
+    if not 3 <= len(items) <= 5:
+        errs.append(f"{len(items)} items (3–5 a day)")
     cands = {c["comment_id"]: c for f in CAND.glob("*.json") for c in jload(f, {}).get("items", [])}
     earlier = [c["reply"] for f in DOUBTS.glob("*.json") if f.resolve() != p.resolve() for c in jload(f, {}).get("items", [])][-120:]
     ids, mine = set(), []
     from collections import Counter
     for v, n in Counter(a.get("video") for a in items).items():
-        if n > 2:
-            errs.append(f"{n} replies under one video ({v}) — at most 2 a day, so it never looks like spam")
+        if n > 1:
+            errs.append(f"{n} replies under one video ({v}) — at most 1 a day, so it never looks like spam")
     for a in items:
         tag = a.get("id", "?")
-        for k in ("id", "video", "comment_id", "comment", "subject", "link", "reply"):
+        for k in ("id", "video", "comment_id", "comment", "subject", "reply"):
             if not a.get(k):
                 errs.append(f"{tag}: missing {k}")
         if tag in ids:
             errs.append(f"{tag}: duplicate id")
         ids.add(tag)
-        if not a.get("reply") or not a.get("link"):
+        if not a.get("reply"):
             continue
         c = cands.get(a.get("comment_id"))
         if not c:
             errs.append(f"{tag}: comment_id not found in the scanned candidates")
         elif c["comment"] != a["comment"] or c["video"] != a["video"]:
             errs.append(f"{tag}: comment/video must be copied exactly from the candidate")
-        link = a["link"]
-        if "ref=ytd" not in link:
-            errs.append(f"{tag}: link must carry ?ref=ytd (tracking)")
-        if not live(link):
-            errs.append(f"{tag}: link is not a live public portal page: {link}")
         r = a["reply"]
-        if not _link_line_ok(r, link):
-            errs.append(f"{tag}: the reply must contain exactly one link — the item's link — and no other links")
+        # Link-free rule (31 Dec 2026): replies under OTHER channels' videos carry no link and no site name —
+        # YouTube's spam filter hides or strikes link replies, and the same Google account runs our channel.
+        if re.search(r"https?://|www\.|cbsemock|\b[\w-]+\.(?:org|com|in|net)\b", r, re.I):
+            errs.append(f"{tag}: no links or site names in replies under other channels' videos")
+        if re.search(r"\b(subscribe|my channel|our channel|check (my|our)|link in)\b", r, re.I):
+            errs.append(f"{tag}: no self-promotion (subscribe / channel / profile)")
         n = len(re.findall(r"[A-Za-z0-9ऀ-ॿ]+", r))
         if not 35 <= n <= 140:
             errs.append(f"{tag}: {n} words (35–140)")
-        line = next((l for l in r.splitlines() if "cbsemock.org.in" in l), "")
-        if not re.search(r"\b(our|my|I run|hamari|hamare|humari|humare|मेरी|हमारी|हमारे)\b", line, re.I):
-            errs.append(f"{tag}: the link line must say it is our site (e.g. 'Free step-by-step solution on our site: …')")
         if re.search(r"\b(I am|I'm) a student\b|\btopper\b|\b100% (sure|guaranteed)\b|guarantee", r, re.I):
             errs.append(f"{tag}: no student persona, no guarantees")
         if re.search(r"\b\d{1,3}\s?% of (students|toppers|people)\b", r, re.I):
@@ -473,6 +469,8 @@ def check_replies(path):
         if not 3 <= n <= 90:
             errs.append(f"{k}: {n} words (3–90)")
         urls = re.findall(r"https?://\S+|cbsemock\.org\.in\S*", t)
+        if urls and (q.get(k) or {}).get("platform", "").lower().startswith("y"):
+            errs.append(f"{k}: no links in YouTube comment replies (YouTube hides them as spam) — answer in words")
         if len(urls) > 1:
             errs.append(f"{k}: at most one link")
         for u in urls:

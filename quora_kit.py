@@ -9,7 +9,7 @@ One file per week: quora/answers/<monday>.json
       "subject": "Physics · Class 12",          # short label shown in admin
       "questions": ["How do I score 95+ in CBSE Class 12 Physics?", "..."],   # 1-3 phrasings to search on Quora
       "search": "score 95 CBSE class 12 physics", # Quora search box text
-      "link": "https://cbsemock.org.in/formula-board/",   # the ONE portal page the answer points to
+      "topic_page": "formula-board/",   # optional, for the writer only: the portal page the content draws on (never in the answer)
       "image": "formula-board/img/03b-physics-ray-optics-class12.jpg",      # optional: card to add mid-answer
       "answer": "markdown-lite: paragraphs, **bold**, '- ' bullets, '1. ' steps"
     }
@@ -20,6 +20,7 @@ Posted state (ticked in admin): quora/posted.json {"<week>/<id>": "<date>"}.
   python3 quora_kit.py next            # which week to write + every earlier question / link (avoid repeats) + pages to link
   python3 quora_kit.py check <file>    # validate a week file before committing
 """
+import difflib
 import json
 import re
 import sys
@@ -97,7 +98,7 @@ def check(path):
     ids = set()
     for a in A:
         tag = a.get("id", "?")
-        for k in ("id", "subject", "questions", "search", "link", "answer"):
+        for k in ("id", "subject", "questions", "search", "answer"):
             if not a.get(k):
                 errs.append(f"{tag}: missing {k}")
         if tag in ids:
@@ -107,22 +108,30 @@ def check(path):
             continue
         if a["questions"][0].lower() in seen_q:
             errs.append(f"{tag}: question already answered in an earlier week")
-        lp = local_path(a["link"])
-        if not lp or not lp.exists():
-            errs.append(f"{tag}: link is not a live portal page: {a['link']}")
+        if a.get("image"):
+            errs.append(f"{tag}: no images — our cards carry the site name, which counts as promotion")
         if a.get("image") and not (ROOT / a["image"]).exists():
             errs.append(f"{tag}: image not found: {a['image']}")
         md = a["answer"]
         n = words(md)
         if not 180 <= n <= 480:
             errs.append(f"{tag}: {n} words (keep 180-480)")
-        links = re.findall(r"cbsemock\.org\.in[^\s)*]*", md)
-        if len(links) != 1:
-            errs.append(f"{tag}: exactly one cbsemock.org.in link in the answer (found {len(links)})")
-        if "Disclosure: I run CBSEMock" not in md:
-            errs.append(f"{tag}: needs the line '(Disclosure: I run CBSEMock.)'")
-        if re.search(r"https?://(?!cbsemock\.org\.in|cbseacademic\.nic\.in|ncert\.nic\.in)", md):
-            errs.append(f"{tag}: other outside links not allowed (CBSE/NCERT official only)")
+        # Link-free rule (31 Dec 2026, after the CBSE-MOCK Quora account was banned for "driving traffic to an external site"):
+        # no links, no site name, no disclosure footer, no repeated sign-off. The answer is the whole value.
+        if re.search(r"https?://|www\.|\b[\w-]+\.(?:org|com|in|net|nic)\b", md, re.I):
+            errs.append(f"{tag}: no links or web addresses of any kind (Quora treats them as traffic-driving)")
+        if re.search(r"cbse\s?mock", md, re.I):
+            errs.append(f"{tag}: do not name CBSEMock or any website — no promotion at all")
+        if re.search(r"\b(link in (my )?bio|check (my|our) (profile|site|website|channel)|visit (my|our)|DM me|subscribe)\b", md, re.I):
+            errs.append(f"{tag}: no calls to visit a profile, site or channel")
+        last = [l for l in md.strip().splitlines() if l.strip()][-1]
+        for f in weeks():
+            if f.resolve() == p.resolve():
+                continue
+            for b in json.loads(f.read_text())["answers"]:
+                bl = [l for l in b["answer"].strip().splitlines() if l.strip()][-1]
+                if "Disclosure" not in bl and difflib.SequenceMatcher(None, last.lower(), bl.lower()).ratio() > 0.6:
+                    errs.append(f"{tag}: closing line is too like {f.stem}/{b['id']} — every answer ends in its own words"); break
         if re.search(r"<[a-z/][^>]*>|^#+ ", md, re.M):
             errs.append(f"{tag}: markdown-lite only (no HTML, no # headings) — use **bold**, '- ', '1. '")
     print("\n".join(errs) if errs else f"OK — {len(A)} answers, week {d.get('week')}")
