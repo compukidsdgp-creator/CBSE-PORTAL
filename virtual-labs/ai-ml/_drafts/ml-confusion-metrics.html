@@ -15,9 +15,9 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G9HPDB24Y7"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9HPDB24Y7');</script>
 <style>
-:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;
+:root{--navy:#1a3a6b;--navy2:#0f2347;--gold:#c9a227;--gold2:#e8cc6a;--bg:#f3f1ed;--card:#fff;--text:#1a1a1a;--muted:#5d5d5d;--border:#ddd8cc;--soft:#f1eee6;--green:#237d69;--red:#b3261e;--pc:#3b6fb8;--rc:#c0392b;
  --grd:linear-gradient(135deg,#1a3a6b 0%,#0f2347 100%)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80}}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--soft:#1f2630;--green:#4cc2a4;--red:#ff8a80;--pc:#7fb0ff;--rc:#ff8a80}}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{font:16px/1.65 Inter,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
@@ -35,8 +35,9 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
+.lg-p{color:var(--pc);font-weight:700}.lg-r{color:var(--rc);font-weight:700}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -149,7 +150,8 @@ details.q{border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;
 details.q summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px}
 details.q summary::before{content:'＋ ';color:var(--gold)}details.q[open] summary::before{content:'－ '}
 details.q p{margin-top:8px;color:var(--text)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.two>*,.graphs>*,.row2>*,.l2grid>*,.pvs>*,.result>*,.hB>*{min-width:0}@media(max-width:760px){.two{grid-template-columns:1fr}}
 .links{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .links a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#3b6fb8,#0f2347);transition:transform .2s}
 .links a::after{content:'→';color:var(--gold2)}.links a:hover{transform:translateY(-3px)}
@@ -404,8 +406,8 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <h2>Graphs</h2>
   <p class="lead">They appear after 6 correct rows in the observation table.</p>
   <div class="graphs">
-   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><span style="color:#3b6fb8;font-weight:700">● precision (solid)</span> · <span style="color:#c0392b;font-weight:700">■ recall (dashed)</span><br><b>Precision and recall against threshold.</b> Recall can only fall as the threshold rises; precision usually rises. The dashed line marks your best F1.</figcaption></figure>
-   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Precision–recall curve.</b> Each point is one threshold (labels are left out where points crowd together). The point nearest the top-right corner has the best balance (highest F1).</figcaption></figure>
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><span class="lg-p">● precision (solid)</span> · <span class="lg-r">■ recall (dashed)</span><br><b>Precision and recall against threshold.</b> Recall can only fall or stay the same as the threshold rises; precision usually rises. The dashed line marks your best F1.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Precision–recall curve.</b> Each point is one threshold; thresholds that give the same point share a label such as 0.40–0.80, and labels are left out where points crowd together. The ringed point is the threshold with the highest F1.</figcaption></figure>
   </div>
  </section>
 
@@ -419,7 +421,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="rbox true" id="trueBox" hidden><small>Actual F1 on 2,000 fresh messages</small><b id="rTrue">—</b></div>
   </div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual F1</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">One message in a 40-message test set changes recall by several percentage points, so a single run is not enough. The uncertainty shown is half the spread of your F1 values over the three runs (never less than 1 percentage point, the rounding used in the table). A good result is one where the actual value lies inside your range.</p>
+  <p class="note" style="margin-top:10px">One message in a 40-message test set changes recall by several percentage points, so a single run is not enough. The uncertainty shown is half the spread of your F1 values over the three runs (never less than 1 percentage point, a minimum set so that three runs which happen to agree closely are not reported as more exact than a 40-message test set can be). A good result is one where the actual value lies inside your range.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -668,7 +670,7 @@ function confirmInline(btn,label){if(btn.dataset.sure){delete btn.dataset.sure;b
 /* ───────── steps ───────── */
 function setStep(st){
  if(st==='count'&&!S.trained){say1('Split and train the filter first.','bad');st='train'}
- if(st==='repeat'&&chosen()===null){say('Step 3 opens after 6 correct rows in the observation table (press “Check my table”).','bad');st=S.trained?'count':'train'}
+ var early='';if(st==='repeat'&&chosen()===null){early='Step 3 opens after 6 correct rows in the observation table (press “Check my table”).';st=S.trained?'count':'train'}
  S.step=st;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.step===st);t.setAttribute('aria-selected',t.dataset.step===st?'true':'false')});
  $('trainView').hidden=st!=='train';$('countView').hidden=st==='train';
  $('countBox').hidden=st!=='count';$('repBox').hidden=st!=='repeat';$('invWrap').hidden=st!=='count';
@@ -678,7 +680,7 @@ function setStep(st){
  var T={train:'<b>Step 1.</b> Look at the labelled messages and their eight feature counts. Press <b>① Shuffle &amp; split</b>, then <b>② Train the filter</b> and watch the loss fall.',
   count:'<b>Step 2.</b> Set a threshold. Count the test messages yourself: <b>TP</b> = spam dots on or right of the gold line, <b>FP</b> = genuine squares on or right of it, <b>FN</b> = spam dots left of it, <b>TN</b> = genuine squares left of it. Record the row and type the four counts. Take 6 or more thresholds, from 0.30 or below to 0.70 or above.',
   repeat:'<b>Step 3.</b> The threshold is fixed at your best value, <b>'+(chosen()!==null?(chosen()/1000).toFixed(2):'?')+'</b>. Press <b>New split &amp; retrain</b>: a new 40-message test set is drawn and a new filter is trained on the other 160. Count the four cells and type them into “Repeated runs”. Do this twice.'};
- $('task').innerHTML=T[st];say('');renderView()}
+ $('task').innerHTML=T[st];if(early){if(st==='train')say1(early,'bad');say(early,'bad')}else say('');renderView()}
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setStep(t.dataset.step)}});
 
 /* ───────── Steps 2–3: dot plot, inbox, threshold ───────── */
@@ -872,7 +874,7 @@ function cross(){var g=goodRows().filter(function(r){return precc(r.t)!==null});
   if(da===0)return {th:a.th,v:precc(a.t)};if(da<0&&db>=0||da>0&&db<=0){var f=da/(da-db);return {th:a.th+f*(b.th-a.th),v:recc(a.t)+f*(recc(b.t)-recc(a.t))}}}return null}
 function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');
  if(!ready()){var t='Needs 6 correct rows from ≤0.30 to ≥0.70 ('+goodRows().length+' correct so far)';empty(g1,t);empty(g2,t);return}
- var rows=goodRows(),gold=css('--gold')||'#c9a227',blue='#3b6fb8',red='#c0392b',bst=best();
+ var rows=goodRows(),gold=css('--gold')||'#c9a227',blue=css('--pc')||'#3b6fb8',red=css('--rc')||'#c0392b',bst=best();
  var P=axes(g1,1,100,'threshold','percentage (%)',0.1,20,function(v){return v.toFixed(1)}),x=g1.x;
  function tag(ctx,t,px,py,al){ctx.font='700 12px Inter, sans-serif';var w=ctx.measureText(t).width,x0=al==='right'?px-w:px;ctx.fillStyle=css('--card')||'#fff';ctx.globalAlpha=.85;ctx.fillRect(x0-3,py-12,w+6,16);ctx.globalAlpha=1;ctx.fillStyle=css('--text')||'#222';ctx.textAlign='left';ctx.fillText(t,x0,py)}
  function line(ctx,pts,col,dash){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1])});ctx.stroke();ctx.setLineDash([])}
@@ -886,10 +888,24 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');
  // PR curve
  var Q=axes(g2,100,100,'recall (%)','precision (%)',20,20,function(v){return String(Math.round(v))}),y=g2.x;
  line(y,pr.map(function(r){return Q(recc(r.t),precc(r.t))}),blue);
- var lab=[];pr.forEach(function(r){var q=Q(recc(r.t),precc(r.t));y.fillStyle=gold;y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],4.5,0,7);y.fill();y.stroke();
-  if(lab.every(function(o){return Math.abs(o[0]-q[0])>34||Math.abs(o[1]-q[1])>16})){lab.push(q);y.fillStyle=css('--muted')||'#666';y.font='12px Inter, sans-serif';var right=q[0]>g2.w-50;y.textAlign=right?'right':'left';y.fillText((r.th/1000).toFixed(2),q[0]+(right?-7:6),q[1]-7)}});
- if(precc(bst.t)!==null){var k=Q(recc(bst.t),precc(bst.t));y.strokeStyle=red;y.lineWidth=2.5;y.beginPath();y.arc(k[0],k[1],9,0,7);y.stroke();
-  tag(y,'best F1 = '+f1c(bst.t).toFixed(1)+'%',k[0]+(recc(bst.t)>60?-12:12),k[1]+26,recc(bst.t)>60?'right':'left')}
+ var lab=[],boxes=[];function hit(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
+ var pts=pr.map(function(r){return {r:r,q:Q(recc(r.t),precc(r.t))}}),k=precc(bst.t)!==null?Q(recc(bst.t),precc(bst.t)):null;
+ pts.forEach(function(o){var q=o.q;y.fillStyle=gold;y.strokeStyle='#5c4600';y.lineWidth=1;y.beginPath();y.arc(q[0],q[1],4.5,0,7);y.fill();y.stroke();boxes.push([q[0]-7,q[1]-7,q[0]+7,q[1]+7])});
+ if(k)boxes.push([k[0]-11,k[1]-11,k[0]+11,k[1]+11]);
+ // threshold labels: each goes beside its point where it overlaps no other label or point; if there is no free spot it is left out
+ // thresholds that land on the same point share one label, e.g. "0.40–0.80"
+ var grp=[];pts.forEach(function(o){var g=grp.filter(function(G){return Math.abs(G.q[0]-o.q[0])<1&&Math.abs(G.q[1]-o.q[1])<1})[0];if(g)g.ths.push(o.r.th);else grp.push({q:o.q,ths:[o.r.th]})});
+ y.font='12px Inter, sans-serif';grp.forEach(function(o){var q=o.q,lo=Math.min.apply(null,o.ths),hi=Math.max.apply(null,o.ths),t=(lo/1000).toFixed(2)+(hi>lo?'–'+(hi/1000).toFixed(2):''),tw=y.measureText(t).width,ring=k&&o.ths.indexOf(bst.th)>=0?6:0;
+  [[6+ring,-7-ring,0],[-7-ring,-7-ring,1],[6+ring,17+ring,0],[-7-ring,17+ring,1],[9+ring,5,0],[-10-ring,5,1]].some(function(c){var lx=q[0]+c[0],ly=q[1]+c[1],bx=c[2]?[lx-tw-1,ly-12,lx+1,ly+3]:[lx-1,ly-12,lx+tw+1,ly+3];
+   if(bx[0]<52||bx[2]>g2.w-2||bx[1]<1||bx[3]>g2.h-46)return false;if(boxes.some(function(b){return hit(bx,b)}))return false;
+   y.fillStyle=css('--card')||'#fff';y.globalAlpha=.85;y.fillRect(bx[0],bx[1],bx[2]-bx[0],bx[3]-bx[1]);y.globalAlpha=1;y.fillStyle=css('--muted')||'#666';y.textAlign=c[2]?'right':'left';y.fillText(t,lx,ly);boxes.push(bx);return true})});
+ if(k){y.strokeStyle=red;y.lineWidth=2.5;y.beginPath();y.arc(k[0],k[1],9,0,7);y.stroke();
+  // place the tag where it covers no threshold label and no point; try spots round the ring, nearest first
+  var tt='best F1 = '+f1c(bst.t).toFixed(1)+'%';y.font='700 12px Inter, sans-serif';var tw2=y.measureText(tt).width,pick=null;
+  [[12,26],[-12,26],[12,44],[-12,44],[14,-16],[-14,-16],[12,62],[-12,62],[14,-34],[-14,-34],[12,80],[-12,80]].some(function(o){var px=k[0]+o[0],al=o[0]<0?'right':'left',x0=al==='right'?px-tw2:px,bx=[x0-3,k[1]+o[1]-12,x0+tw2+3,k[1]+o[1]+4];
+   if(bx[0]<52||bx[2]>g2.w-4||bx[1]<2||bx[3]>g2.h-46)return false;if(hit(bx,[k[0]-10,k[1]-10,k[0]+10,k[1]+10])||boxes.some(function(b){return hit(bx,b)}))return false;pick=[px,k[1]+o[1],al];return true});
+  if(!pick)pick=[k[0]+(recc(bst.t)>60?-12:12),k[1]+26,recc(bst.t)>60?'right':'left'];
+  tag(y,tt,pick[0],pick[1],pick[2])}
 }
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();if(S.step==='train')drawLoss(S.trained?run(S.split0).M:null)},150)});
 
@@ -903,7 +919,7 @@ function renderResult(){var b=best();
  if(S.revealed&&!U)S.revealed=false;
  $('trueBox').hidden=!S.revealed;var e=$('err');e.textContent='';
  if(S.revealed&&U){var tf=trueF1();$('rTrue').textContent=tf.toFixed(1)+' %';
-  e.textContent='Your mean F1 differs from the actual value by '+(Math.abs(U.m-tf)/tf*100).toFixed(1)+'%. '+(Math.abs(U.m-tf)<=U.d+0.05?'✓ The actual value lies inside your range '+U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %.':'✗ The actual value lies outside your range. Three 40-message test sets are a small sample, and because the threshold was chosen as the best one on run 1’s own test set, run 1 looks a little better than the filter really is.')}
+  e.textContent='Your mean F1 differs from the actual value by '+(Math.abs(U.m-tf)/tf*100).toFixed(1)+'%. '+(Math.abs(U.m-tf)<=U.d+0.05?'✓ The actual value lies inside your range '+U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %.':'✗ The actual value lies outside your range. Three 40-message test sets are a small sample, '+(U.m>tf?'and because the threshold was chosen as the best one on run 1’s own test set, run 1 looks a little better than the filter really is.':'so the mean of three runs can land some way from the true value in either direction; here your test sets happened to make the filter look a little worse than it really is.'))}
  renderExplain()}
 $('reveal').onclick=function(){if(!ready()){$('err').textContent='Complete at least 6 correct rows first (press “Check my table”).';return}
  if(!uncert()){$('err').textContent='Complete 3 correct runs in “Repeated runs” first (Step 3).';return}
@@ -952,6 +968,9 @@ function renderExplain(){var body=$('exBody');if(!body)return;var good=goodRows(
 $('exBody').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b||!b.parentNode.dataset.q)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();renderExplain()});
 
 /* ───────── printable record ───────── */
+function recInv(){var F=fest(),nf=F.filter(function(m){return !m.y}).length,t='Accuracy alone is misleading when spam is rare: in an inbox where '+nf+' of '+F.length+' messages are genuine, a filter that lets every message through is '+(100*nf/F.length).toFixed(0)+'% accurate while catching no spam.';
+ if(!S.l2.tried)return t;var d=invData();
+ return t+' With the same filter at threshold '+(d.th/1000).toFixed(2)+', precision was '+fmt(d.p0)+'% on my test inbox and '+fmt(d.p1)+'% on the festival inbox (1 spam in 10): '+(d.ans==='b'?'it fell, because with rarer spam the false alarms make up a bigger share of the spam folder.':d.ans==='a'?'here it happened to rise.':'here it stayed about the same, because the filter made almost no false alarms at this threshold.')}
 function buildRecord(){
  var rows=S.rows.map(function(r,i){var c=rc(r);return '<tr><td>'+(i+1)+'</td><td>'+(r.th/1000).toFixed(2)+'</td><td>'+esc(r.tp)+'</td><td>'+esc(r.fp)+'</td><td>'+esc(r.fn)+'</td><td>'+esc(r.tn)+'</td><td>'+(c?fmt(accc(c)):'')+'</td><td>'+(c?(precc(c)===null?'—':precc(c).toFixed(1)):'')+'</td><td>'+(c?fmt(recc(c)):'')+'</td><td>'+(c?f1c(c).toFixed(1):'')+'</td></tr>'}).join('');
  var reps=repRows().map(function(o){var c=rc(o.r);return '<tr><td>'+o.run+'</td><td>'+(o.r.th/1000).toFixed(2)+'</td><td>'+esc(o.r.tp)+'</td><td>'+esc(o.r.fp)+'</td><td>'+esc(o.r.fn)+'</td><td>'+esc(o.r.tn)+'</td><td>'+(c?f1c(c).toFixed(1):'')+'</td></tr>'}).join('');
@@ -965,7 +984,7 @@ function buildRecord(){
   '<h2>Repeated runs at the best threshold</h2><table><tr><th>Run</th><th>Threshold</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>F1 (%)</th></tr>'+reps+'</table>'+
   '<h2>Graphs</h2>'+(ready()?img:'<p>(Plot precision and recall against threshold, and precision against recall, on graph paper.)</p>')+
   '<h2>Result</h2><p>Best threshold = '+$('rBest').textContent+'; precision · recall there = '+$('rPR').textContent+'; precision = recall at '+$('rX').textContent+'.</p><p><b>F1 at the best threshold = '+$('rU').textContent+'</b> (mean ± half the spread of 3 runs).'+(S.revealed?' Actual F1 on 2,000 fresh messages = '+$('rTrue').textContent+'.':'')+'</p>'+
-  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that raising the threshold would make recall '+(PTXT.p1[S.l2.p1]||'______')+', and that a filter letting every message through an inbox with 1 spam in 10 would be about '+(PTXT.p2[S.l2.p2]||'____')+' accurate. My observations show that recall falls or stays the same as the threshold rises while precision usually rises, so the threshold trades one against the other. Accuracy alone is misleading when spam is rare: in the festival inbox precision changed although the filter was the same. '+(U?'My F1 at the best threshold is '+U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %.':'')+'</p>'+
+  '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that raising the threshold would make recall '+(PTXT.p1[S.l2.p1]||'______')+', and that a filter letting every message through an inbox with 1 spam in 10 would be about '+(PTXT.p2[S.l2.p2]||'____')+' accurate. My observations show that recall falls or stays the same as the threshold rises while precision usually rises, so the threshold trades one against the other. '+recInv()+' '+(U?'My F1 at the best threshold is '+U.m.toFixed(1)+' ± '+U.d.toFixed(1)+' %.':'')+'</p>'+
   '<h2>Precautions</h2><ol><li>Test messages were never used for training.</li><li>Spam was taken as the positive class in every row.</li><li>TP + FP + FN + TN = 40 and TP + FN = number of spam in the test set.</li><li>A score equal to the threshold was counted as spam.</li><li>Precision and recall were reported together.</li></ol>'+
   '<h2>Limitations and sources of error</h2><ol><li>Small test set: one message changes recall by several percent.</li><li>Generated messages are simpler than real SMS spam.</li><li>The filter uses eight counts, not the meaning of the words.</li><li>Thresholds were tried in steps of 0.05.</li></ol><p style="margin-top:18pt">Teacher’s signature: ____________________</p>'}
 $('print').onclick=function(){buildRecord();window.print()};
