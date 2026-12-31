@@ -35,8 +35,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 70px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:0 0 20px}
 .card>h2{font-size:1.55rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .card h3{font-size:1.2rem;color:var(--navy);margin:14px 0 6px}
+@media(prefers-color-scheme:dark){.card>h2,.card h3{color:var(--gold2)}}
 .lead{color:var(--muted);margin-bottom:12px}
 .pill{font-family:Inter,sans-serif;font-size:.72rem;font-weight:800;background:var(--grd);color:var(--gold2);padding:4px 10px;border-radius:99px}
 
@@ -113,7 +113,9 @@ table.obs{border-collapse:collapse;width:100%;font-size:.88rem}
 .rbox .cl{font-family:'JetBrains Mono',monospace;font-size:.88rem;line-height:1.6}
 @media(prefers-color-scheme:dark){.rbox b{color:var(--gold2)}}
 .rbox.true{background:rgba(35,125,105,.1);border:1.5px solid var(--green)}
-.ctab{border-collapse:collapse;font-size:.88rem;margin-top:6px;min-width:300px}.ctab th,.ctab td{border:1px solid var(--border);padding:5px 9px;text-align:center}.ctab th{background:var(--soft);font-size:.8rem}
+.ctab{border-collapse:collapse;font-size:.88rem;min-width:300px}.ctwrap{display:block;max-width:100%;width:max-content;margin-top:6px}
+@media(max-width:700px){.ctab{font-size:.8rem;min-width:0}.ctab th,.ctab td{padding:5px 6px!important}.ctab th{font-size:.75rem!important}}
+.ctswipe{font-size:12px;color:var(--muted);margin:6px 0 0}.ctab th,.ctab td{border:1px solid var(--border);padding:5px 9px;text-align:center}.ctab th{background:var(--soft);font-size:.8rem}
 .theory p,.theory li{margin:6px 0}.theory ul,.theory ol{padding-left:20px}
 .eq{font-family:'JetBrains Mono',monospace;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;text-align:center;font-size:1rem;overflow-x:auto}
 .code{font:13px/1.55 'JetBrains Mono',monospace;background:#0b1320;color:#d6e1ef;border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:8px 0}
@@ -365,7 +367,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   </div>
   <div id="ctab"></div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual orchards</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">The WCSS range is mid-value ± half the spread of your five seeds. Each centre's mass uncertainty is 2 × (standard deviation of its fruits) ÷ √(number of fruits), never less than the balance's least count of 1 g. A good result is one where the orchard's long-run average lies inside that range.</p>
+  <p class="note" style="margin-top:10px">The WCSS range is mid-value ± half the spread of your five seeds. Each centre's mass uncertainty is 2 × (standard deviation of its fruits) ÷ √(number of fruits), never less than the balance's least count of 1 g. A good result is one where the orchard's long-run average lies inside that range. Even a completely correct result falls just outside its range about 1 time in 13, purely by chance, so one ✗ on its own is not a mistake.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -462,7 +464,7 @@ for k in range(1, 7):
    <li><a href="../../../virtual-labs/ai-ml/ml-knn.html">🔬 k-NN classification lab</a></li>
    <li><a href="../../../virtual-labs/ai-ml/ai-unsupervised-learning.html">🔬 Unsupervised learning lab (Class 10 level)</a></li>
    <li><a href="../../../chapters/ml-concepts-10.html">📘 Machine learning concepts notes (Class 10 revision)</a></li>
-   <li><a href="../../../chapters/statistics-probability-10.html">📘 Mean and standard deviation notes (revision)</a></li>
+   <li><a href="../../../virtual-labs/ai-ml/ai-data-exploration.html">🔬 Data exploration lab: work out mean and standard deviation σ yourself</a></li>
   </ul>
  </section>
 </main>
@@ -512,7 +514,7 @@ function makeCrate(seed){
  // the fruit for the z-score check, and the start for the hand trace
  var r3=mulberry32(seed^0x5bd1e995),pick=function(){return Math.floor(r3()*n)};
  var zi=pick(),ci=[],ti;
- while(ci.length<3){var c2=pick();if(ci.indexOf(c2)<0)ci.push(c2)}
+ while(ci.length<3){var c2=pick();if(ci.indexOf(c2)<0&&ci.every(function(q){return pts[q].w!==pts[c2].w||pts[q].b!==pts[c2].b}))ci.push(c2)}
  do{ti=pick()}while(ci.indexOf(ti)>=0||ti===zi);
  return {K:K,C:C,sd:sd,pts:pts,n:n,ax:ax,mw:mw,mb:mb,sw:sw,sb:sb,zi:zi,ci:ci,ti:ti,
   sorted:C.map(function(c,v){return v})}}
@@ -523,10 +525,12 @@ function d2(a,b){return (a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])}
 function assign(X,C){return X.map(function(x){var best=0,bd=Infinity;C.forEach(function(c,j){var d=d2(x,c);if(d<bd-1e-12){bd=d;best=j}});return best})}
 function means(X,lab,C){return C.map(function(c,j){var s=[0,0],m=0;X.forEach(function(x,i){if(lab[i]===j){s[0]+=x[0];s[1]+=x[1];m++}});return m?[s[0]/m,s[1]/m]:c.slice()})}
 function wcss(X,lab,C){var s=0;X.forEach(function(x,i){s+=d2(x,C[lab[i]])});return s}
+/* an empty cluster gets the fruit farthest from its own centre, as scikit-learn does */
+function reseed(X,lab,C){C.forEach(function(c,j){if(lab.indexOf(j)>=0)return;var far=-1,fd=-1;X.forEach(function(x,i){var d=d2(x,C[lab[i]]);if(d>fd){fd=d;far=i}});C[j]=X[far].slice();lab[far]=j})}
 function kmeans(X,k,seed){
- var r=mulberry32(seed),idx=[];while(idx.length<k){var i=Math.floor(r()*X.length);if(idx.indexOf(i)<0)idx.push(i)}
+ var r=mulberry32(seed),idx=[];while(idx.length<k){var i=Math.floor(r()*X.length);if(idx.indexOf(i)<0&&idx.every(function(q){return d2(X[q],X[i])>1e-12}))idx.push(i)}
  var C=idx.map(function(i){return X[i].slice()}),lab=null,it=0;
- for(;it<100;){var nl=assign(X,C);it++;var same=lab&&nl.every(function(v,i){return v===lab[i]});lab=nl;if(same)break;C=means(X,lab,C)}
+ for(;it<100;){var nl=assign(X,C);it++;var same=lab&&nl.every(function(v,i){return v===lab[i]});lab=nl;if(same)break;C=means(X,lab,C);reseed(X,lab,C)}
  return {lab:lab,C:C,w:wcss(X,lab,C),it:it,start:idx}}
 
 /* ───────── state ───────── */
@@ -826,14 +830,16 @@ function renderResult(){
  document.getElementById('rTrue').innerHTML=D.K+' orchards<br>'+D.C.map(function(c,v){return 'Orchard '+VNAME[v]+': long-run '+Math.round(c[0])+' g, '+c[1].toFixed(1)+' °Brix ('+D.pts.filter(function(p){return p.v===v}).length+' fruits)'}).join('<br>');
  var e=document.getElementById('err'),ct=document.getElementById('ctab');e.innerHTML='';ct.innerHTML='';
  if(S.revealed&&F){
-  var h='<h3 style="font-size:1.05rem;margin-top:14px">Which orchard did each cluster’s fruits come from?</h3><div class="tbl" style="display:inline-block;max-width:100%"><table class="ctab"><tr><th>Cluster</th>'+D.C.map(function(c,v){return '<th>Orchard '+VNAME[v]+'</th>'}).join('')+'<th>Total</th></tr>';
+  var h='<h3 style="font-size:1.05rem;margin-top:14px">Which orchard did each cluster’s fruits come from?</h3><div class="tbl ctwrap" id="ctwrap"><table class="ctab"><tr><th rowspan="2">Cluster</th><th colspan="'+D.K+'">Orchard</th><th rowspan="2">Total</th></tr><tr>'+D.C.map(function(c,v){return '<th>'+VNAME[v]+'</th>'}).join('')+'</tr>';
   F.cl.forEach(function(c,j){if(!c)return;h+='<tr><td>'+SHAPEW[j]+' '+CNAME[j]+'</td>'+c.cnt.map(function(n,v){return '<td'+(v===c.maj?' style="font-weight:800"':'')+'>'+n+'</td>'}).join('')+'<td>'+c.n+'</td></tr>'});
-  ct.innerHTML=h+'</table></div>';
+  ct.innerHTML=h+'</table></div><p class="ctswipe" id="ctswipe" hidden>⟷ swipe the table to see every column</p>';ctHint();
   var pur=F.cl.reduce(function(s,c){return s+(c?c.cnt[c.maj]:0)},0)/D.n*100;
   var parts=F.cl.filter(Boolean).map(function(c){var t=D.C[c.maj][0],pe=Math.abs(c.w-t)/t*100,inside=Math.abs(c.w-t)<=c.u;
    return CNAME[c.j]+' ↔ orchard '+VNAME[c.maj]+': mass error '+pe.toFixed(1)+'% '+(inside?'✓ inside':'✗ outside')+' your ± range'});
-  e.innerHTML=(k===D.K?'✓ Your k = '+k+' matches the '+D.K+' orchards. ':'✗ Your k = '+k+', but the crate held '+D.K+' orchards — the elbow is a guide, not a guarantee. ')+'Agreement (purity): '+pur.toFixed(0)+'% of fruits are in a cluster whose majority is their own orchard.<br>'+parts.join('<br>')}
+  e.innerHTML=(k===D.K?'✓ Your k = '+k+' matches the '+D.K+' orchards. ':'✗ Your k = '+k+', but the crate held '+D.K+' orchards — the elbow is a guide, not a guarantee. ')+'Agreement (purity): '+pur.toFixed(0)+'% of fruits are in a cluster whose majority is their own orchard.<br>'+parts.join('<br>')+(F.cl.some(function(c){return c&&Math.abs(c.w-D.C[c.maj][0])>c.u})?'<br><small>A ✗ is not automatically a mistake: even a perfect clustering lands just outside its ± range about 1 time in 13 by chance.</small>':'')}
  renderExplain()}
+function ctHint(){var w=document.getElementById('ctwrap'),h=document.getElementById('ctswipe');if(w&&h)h.hidden=!(w.scrollWidth>w.clientWidth+1)}
+window.addEventListener('resize',ctHint);
 document.getElementById('reveal').onclick=function(){
  if(goodRows().length<6){document.getElementById('err').textContent='Record and check all six values of k first.';return}
  if(!S.kChosen){document.getElementById('err').textContent='Choose and check your elbow k under the graphs first.';return}
