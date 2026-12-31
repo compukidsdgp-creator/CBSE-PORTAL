@@ -662,6 +662,9 @@ def delink(dry=False):
             except urllib.error.HTTPError as e:
                 log[k] = {"result": "not_found", "why": _err(e)}; stats["not_found"] += 1; continue
             mine = [c for c in r.get("items", []) if (c["snippet"].get("authorChannelId") or {}).get("value") == ch]
+            if not mine and r.get("items"):
+                log[k] = {"result": "not_found", "why": "replies exist but none from our channel; authors: " + ", ".join(sorted({c["snippet"].get("authorDisplayName", "?") for c in r["items"]}))[:200]}
+                stats["not_found"] += 1; continue
             if not mine:
                 log[k] = {"result": "not_found", "why": "no reply from our channel (deleted, held or hidden)"}; stats["not_found"] += 1; continue
             for c in mine:
@@ -679,6 +682,11 @@ def delink(dry=False):
                         print("[delink] YouTube refused the edit:", _err(e)); log_f.write_text(json.dumps(log, indent=1) + "\n"); print(stats); return
     if not dry:
         log_f.write_text(json.dumps(log, indent=1) + "\n", encoding="utf-8")
+    from collections import Counter
+    print("[delink] our channel:", ch)
+    print("[delink] reasons:", dict(Counter(v.get("why", v["result"])[:90] for v in log.values())))
+    for k, v in list(log.items())[:3]:
+        print("[delink] sample", k, v)
     print("[delink]", stats)
 
 if __name__ == "__main__":
