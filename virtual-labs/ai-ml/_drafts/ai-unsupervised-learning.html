@@ -215,6 +215,7 @@ table.dt{border-collapse:collapse;width:100%;min-width:330px;font-size:13px}
 .dt td.m{font-family:'JetBrains Mono',monospace}
 .dt td.s{color:#5a5a5a}
 .dt svg{width:14px;height:14px;vertical-align:-2px}
+.prof svg{width:16px;height:16px;flex:none;vertical-align:-3px}
 .ctl{display:grid;gap:4px;margin-top:4px}
 .ctl .lbl{font-size:.82rem;color:#a9bad0;font-weight:700}
 .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rec .fld{flex:1 1 150px;margin:0}
@@ -224,6 +225,7 @@ table.t1{min-width:640px}table.t2{min-width:640px}
 .prof table{border-collapse:collapse;width:100%;min-width:420px;font-size:.88rem}
 .prof th,.prof td{border:1px solid var(--border);padding:6px 8px;text-align:center}
 .prof th{background:var(--soft)}
+.prof .seg{min-width:190px;text-align:left}
 .sceneB .cenB{animation:cmove 4.2s ease-in-out infinite alternate}
 .sceneB .cenB.c2{animation-delay:-1.4s}.sceneB .cenB.c3{animation-delay:-2.8s}
 @keyframes cmove{0%{transform:translate(var(--dx),var(--dy))}70%,100%{transform:translate(0,0)}}
@@ -408,9 +410,9 @@ table.t1{min-width:640px}table.t2{min-width:640px}
   <p>Distance is the straight-line (Euclidean) distance between a customer and a centre, worked out from the <b>scaled</b> 0–10 values (the Scaled visits and Scaled bill columns of the dataset), not from the axes of the scatter plot, which show the raw visits and rupees. With scaling switched off, it is worked out from the raw values. The <b>WCSS</b> (within-cluster sum of squares) <span class="enr">Enrichment – not assessed</span> measures how tight the clusters are:</p>
   <p class="eq">WCSS = Σ (distance of each customer from its cluster centre)²</p>
   <p><b>Elbow method</b> <span class="enr">Enrichment – not assessed</span>. More clusters always let the centres sit closer to the customers, so the lowest WCSS can only go down as k goes up, and it is 0 when every customer is its own cluster. So the smallest WCSS does not tell you the right k. Instead, plot WCSS against k: it falls steeply while real groups are being separated, then only a little once each real group has its own centre. The k at the bend, the <b>elbow</b>, is the number of groups. On this page the elbow is marked at the k with the largest bend ratio, (drop to k) ÷ (drop to k + 1).</p>
-  <p><b>Feature scaling</b> <span class="enr">Enrichment – not assessed</span>. Visits run from about 1 to 25, but bills run into thousands of rupees. Without scaling, a ₹100 difference in bill counts as much as 100 visits, so the bill alone would decide the groups. Min–max scaling puts each feature on 0–10:</p>
+  <p><b>Feature scaling</b> <span class="enr">Enrichment – not assessed</span>. In your customer data, visits per month run from <b id="thV">the smallest to the largest value in customers.csv</b>, but bills run from <b id="thB">a few hundred to a few thousand rupees</b>. Without scaling, a ₹100 difference in bill counts as much as 100 visits, so the bill alone would decide the groups. Min–max scaling puts each feature on 0–10:</p>
   <p class="eq">scaled value = 10 × (value − smallest) ÷ (largest − smallest)</p>
-  <p><b>Random starts</b> <span class="enr">Enrichment – not assessed</span>. k-means always reaches a grouping in which no customer wants to move, but from a poor start this can be a poorer grouping (a <b>local minimum</b>), for example two centres sharing one real group. So k-means is run from several starts and the run with the lowest WCSS is kept. scikit-learn does this for you with <code>n_init</code>. On this page, “the lowest WCSS” for a k always means <b>the lowest of the 8 starts on this page</b>. Python with many more starts can sometimes find a slightly lower WCSS for some k; that does not make your table wrong.</p>
+  <p><b>Random starts</b> <span class="enr">Enrichment – not assessed</span>. k-means always reaches a grouping in which no customer wants to move, but from a poor start this can be a poorer grouping (a <b>local minimum</b>), for example two centres sharing one real group. So k-means is run from several starts and the run with the lowest WCSS is kept. scikit-learn does this for you with <code>n_init</code>. On this page, “the lowest WCSS” for a k always means <b>the lowest of the 8 starts on this page</b>. This page only uses customer data in which, for every k from 1 to 6, the lowest of these 8 starts is also the lowest WCSS found from 1,200 starts. So Python with many more starts gives the same lowest WCSS as your table, and after the elbow each drop in Table 1 is smaller than the one before it. (With other data and only a few starts, a start that got stuck can make the later drops uneven; that is another reason to run k-means from many starts.)</p>
   <p><b>Detail</b> <span class="enr">Enrichment – not assessed</span>: if a centre is left with no customers after an Assign step, this program does what scikit-learn does: it takes the customer who is farthest from the centre it was just assigned to, moves the empty centre onto that customer, and leaves that customer out when the mean of its old cluster is worked out. Every dataset on this page is checked so that no customer is ever exactly as close to two centres; with such a tie, rounding inside the computer could send the customer either way. Starting centres are numbered from the lowest average bill to the highest.</p>
   <div class="two"><div>
   <h3>Procedure</h3>
@@ -529,12 +531,13 @@ function judge(seed){var D=makeData(seed),W=[],K=D.K;for(var k=1;k<=6;k++)W[k]=l
  if(agree(raw.lab,bill.lab,K)<58||agree(raw.lab,b.lab,K)>52)return 0;
  /* every run a student can make (k = 1 to 6, starts 1 to 8, scaled or not) must be free of exact ties, so that scikit-learn gives the same result */
  for(k=1;k<=6;k++)for(s=1;s<=8;s++)if(run(D,'s',k,s).tie||run(D,'raw',k,s).tie)return 0;
- /* the reveal compares with the lowest of 58 starts: it must be the lowest of the 8 starts a student can use */
- for(s=9;s<=58;s++)if(r1(run(D,'s',K,s).w)<W[K]-0.01)return 0;return D}
-function goodSeed(){for(var t=0;t<500;t++){var s=1+Math.floor(Math.random()*899999);if(judge(s))return s}return 424902}
+  for(k=K+1;k<6;k++)if(W[k]-W[k+1]>W[k-1]-W[k])return 0;
+ /* for EVERY k, the lowest of the 8 starts must also be the lowest of 1200 starts (150 for k ≤ 3), so that Table 1 holds the real lowest WCSS and scikit-learn with many starts agrees */
+ for(k=6;k>=1;k--)for(s=9;s<=(k>3?1200:150);s++)if(r1(run(D,'s',k,s).w)<W[k]-0.01)return 0;return D}
+function goodSeed(){for(var t=0;t<500;t++){var s=1+Math.floor(Math.random()*899999);if(judge(s))return s}return 425020}
 
 /* ───────── state ───────── */
-var KEY='cbse-lab-unsupervised-l3';
+var KEY='cbse-lab-unsupervised-l4';
 function fresh(seed){return {seed:seed,step:1,k:1,s:1,inv:false,t1:[],t2:[],tried:false,rev:false,chk:[0,0],l2:{safe:[0,0,0],p1:'',p2:'',e1:'',e2:'',e3:'',e4:''}}}
 var S=null;
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.seed&&sv.t1&&sv.t2&&sv.l2&&sv.chk)S=sv}catch(e){}
@@ -732,7 +735,7 @@ function pmv(s){return s.lo.toFixed(1)+' ± '+s.u.toFixed(1)}
 function gBest(){if(GBEST==null){var k=elbow(),m=Infinity;for(var s=1;s<=58;s++)m=Math.min(m,r1(run(D,'s',k,s).w));GBEST=m}return GBEST}
 function renderResult(){var s=st2(),el=elbow(),h='';
  h+=box('Elbow: number of groups',el!=null?'k = '+el:'—')+box('Range of your repeat runs (WCSS)',s?s.lo.toFixed(1)+' to '+s.hi.toFixed(1):'—')+box('Best grouping: WCSS ± uncertainty',s?pmv(s):'—')+box('Customers in each cluster (best run)',s?s.row.z.join(', '):'—');
- var p='';if(s){var R=bestRun();p='<div class="prof"><table><tr><th>Cluster</th><th>Customers</th><th>Mean visits / month</th><th>Mean bill (₹)</th>'+(S.rev&&enough()?'<th>Hidden segment it matches</th>':'')+'</tr>'+profile(R).map(function(q){return '<tr><td>'+icon(q.j)+' C'+(q.j+1)+'</td><td>'+q.n+'</td><td>'+q.v.toFixed(1)+'</td><td>'+Math.round(q.b)+'</td>'+(S.rev&&enough()?'<td>'+segOf(R,q.j)+'</td>':'')+'</tr>'}).join('')+'</table></div><p class="note" style="margin-top:6px">Cluster profile of your best run: the mean of each cluster in real units. Read it to describe each group in words.</p>'}
+ var p='';if(s){var R=bestRun();p='<p class="swp" style="margin:10px 0 0">⟷ swipe the table</p><div class="prof"><table><tr><th>Cluster</th><th>Customers</th><th>Mean visits / month</th><th>Mean bill (₹)</th>'+(S.rev&&enough()?'<th class="seg">Hidden segment it matches</th>':'')+'</tr>'+profile(R).map(function(q){return '<tr><td>'+icon(q.j)+' C'+(q.j+1)+'</td><td>'+q.n+'</td><td>'+q.v.toFixed(1)+'</td><td>'+Math.round(q.b)+'</td>'+(S.rev&&enough()?'<td class="seg">'+segOf(R,q.j)+'</td>':'')+'</tr>'}).join('')+'</table></div><p class="note" style="margin-top:6px">Cluster profile of your best run: the mean of each cluster in real units. Read it to describe each group in words.</p>'}
  if(S.rev&&enough()){var g=gBest(),R2=bestRun(),ag=agree(R2.lab,D.C.map(function(c){return c.seg}),el),inn=Math.abs(s.lo-g)<=s.u+1e-9,er=(60-ag)/60*100;
   h+=box('Hidden segments in the data',D.K+' kinds of shopper',1)+box('Lowest WCSS from 58 starts at k = '+el,g.toFixed(1),1);
   $('err').innerHTML=(el===D.K?'✓ Your elbow k = '+el+' equals the number of hidden segments.':'✗ Your elbow k = '+el+', but the data hide '+D.K+' segments.')+' '+(inn?'✓ The lowest WCSS lies inside your result '+pmv(s)+': your repeat runs found the best grouping.':'✗ The lowest WCSS lies outside your result '+pmv(s)+': all your runs got stuck. Do more runs from other starts.')+' Your best run put '+ag+' of the 60 customers in the same group as their hidden segment: grouping error = '+er.toFixed(1)+' %. The hidden segments were: '+D.ar.map(function(a,j){return '<b>'+ARCH[a].name+'</b> ('+D.sz[j]+' customers, who '+ARCH[a].desc+')'}).join('; ')+'.'}
@@ -795,7 +798,7 @@ var VIVA=[
  ['How does the elbow method choose k?','Plot WCSS against k. The curve falls steeply and then flattens. The k at the bend, the elbow, is chosen: after it, adding clusters reduces WCSS only a little.'],
  ['Why must the features be scaled before k-means?','k-means uses distances. A feature with large numbers, such as a bill in rupees, would swamp a feature with small numbers, such as visits per month. Scaling puts both on the same range so that each counts fairly.'],
  ['Why is k-means run from several random starts?','A run can stop in a poorer grouping (a local minimum) that depends on where the centres started. Running it several times and keeping the run with the lowest WCSS gives the best grouping.'],
- ['Does k-means tell us what each cluster means?','No. It only gives groups of numbers. A person has to study each cluster, for example its mean visits and mean bill, and give it a meaning such as “monthly bulk buyers”.'],
+ ['Does a clustering algorithm tell us what each group means?','No. Clustering only puts similar data points into groups; it gives no names or meanings. A person has to study each cluster, for example its mean visits and mean bill, and give it a meaning such as “monthly bulk buyers”.'],
  ['Give two real-life uses of clustering.','Customer segmentation for offers in a shop; grouping similar news articles; grouping pixels of similar colour in an image; finding areas of a city with similar crime or traffic patterns.']];
 var VTAG=['','','','','<span class="enr">Class 11 (843) · not assessed in Class 10</span>','<span class="enr">Class 11 (843) · not assessed in Class 10</span>','<span class="enr">Class 11 (843) · not assessed in Class 10</span>','<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>','<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>','<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>','<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>','',''];
 $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+(VTAG[i]?' '+VTAG[i]:' <span class="enr">Class 10 core</span>')+'</summary><p>'+q[1]+'</p></details>'}).join('');
@@ -821,7 +824,8 @@ $('print').onclick=function(){buildRecord();setTimeout(function(){window.print()
 window.addEventListener('beforeprint',buildRecord);
 
 /* ───────── start ───────── */
-function all(){paintB4();renderT1();after()}
+function thRange(){var m=D.mn;$('thV').textContent=m.v+' to '+m.V;$('thB').textContent='₹'+Math.round(m.b)+' to ₹'+Math.round(m.B)}
+function all(){thRange();paintB4();renderT1();after()}
 var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){drawGraphs();drawPlot()},150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawGraphs);
 if(/[?&]debug/.test(location.search))window.__lab={S:function(){return S},D:function(){return D},run:function(m,k,s){return run(D,m,k,s)},lowest:function(k){return lowest(D,k)},elbow:elbow,gBest:gBest,newCust:newCust,bestRun:bestRun,csv:csvText,py:pyCode};
