@@ -1,5 +1,5 @@
 """Voice clips for the Test Centre launch ad with AI4Bharat Indic Parler-TTS (Indian-accent English + Hindi).
-Runs on GitHub Actions (HF_TOKEN). Writes ads/test-centre/voice/<lang>/<beat>.opus for every clip that is missing."""
+Runs on GitHub Actions (HF_TOKEN). Writes <folder>/voice/<lang>/<beat>.opus (folder: first argument, default ads/test-centre) for every clip that is missing."""
 import json, subprocess, sys
 from pathlib import Path
 import soundfile as sf
@@ -7,7 +7,7 @@ import torch
 from parler_tts import ParlerTTSForConditionalGeneration
 from transformers import AutoTokenizer
 ROOT = Path(__file__).resolve().parent.parent
-AD = ROOT / "ads" / "test-centre"
+AD = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "ads/test-centre")
 S = json.loads((AD / "script.json").read_text(encoding="utf-8"))
 STYLE = {"rohit": "Rohit speaks with a clear, confident, energetic and expressive tone at a moderately fast pace, like an enthusiastic "
                   "presenter in an advertisement. The recording is very clear and close-sounding with no background noise.",
