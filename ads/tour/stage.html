@@ -189,8 +189,8 @@ function at(t){
     const vis = inA * (1 - outA), live = vis > 0.001;
     o.g.style.display = o.cap.style.display = live ? '' : 'none'; if (!live) return;
     const side = idx % 2 ? 1 : -1, u = seg(t, b.s, b.e);
-    const x = (1 - inA) * 900 - outA * 1100, z = -(1 - inA) * 1100 - outA * 900, ry = (1 - inA) * -55 + outA * 40;
-    o.g.style.opacity = cl(vis * 1.4);
+    const x = (1 - inA) * 900 - outA * 260, z = -(1 - inA) * 1100 - outA * 1500, ry = (1 - inA) * -55 + outA * 28;
+    o.g.style.opacity = cl(inA * 1.4) * Math.pow(1 - outA, 1.6);
     o.g.style.transform = `translate3d(${x}px,${(1 - inA) * 60}px,${z}px) rotateY(${ry}deg)`;
     const bob = Math.sin((t - b.s) * 1.1);
     o.win.style.transform = `rotateY(${-24 + side * 3 + u * 9}deg) rotateX(${7 + bob * 1.5}deg) translateZ(${u * 80}px)`;
@@ -202,9 +202,10 @@ function at(t){
     o.mv.style.transform = `translateY(${-Math.min(mh, 1500) * su}px)`;
     o.sh.style.transform = `translateX(${(u * 2.4 - 1.2) * 1120}px)`;
     // caption: staggered rise
-    o.cap.style.opacity = 1 - outA;
-    o.parts.forEach((p, i) => { const a = E.o(seg(t, b.s - .1 + i * .09, b.s + .55 + i * .09)); p.style.opacity = a; p.style.transform = `translateY(${(1 - a) * 34}px)`; });
-    o.cap.style.transform = `translateX(${-outA * 60}px)`;
+    const capOut = E.i(seg(t, b.e - .5, b.e - .05));          // the old caption is gone before the next one rises
+    o.cap.style.opacity = 1 - capOut;
+    o.parts.forEach((p, i) => { const a = E.o(seg(t, b.s + .05 + i * .09, b.s + .7 + i * .09)); p.style.opacity = a; p.style.transform = `translateY(${(1 - a) * 34}px)`; });
+    o.cap.style.transform = `translateX(${-capOut * 60}px)`;
   });
 }
 window.TOUR = {setup, at, get T(){ return T; }};

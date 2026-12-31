@@ -18,6 +18,7 @@ OUT = AD / "out"
 FPS, W, H = 30, 1920, 1080
 TEMPO = {"en": 1.04, "hi": 1.12}
 GAP = {"intro": 1.3, "outro": 2.6}
+PORT = 8766 + (sys.argv[1] == "hi" if len(sys.argv) > 1 else 0)
 
 
 def clip(lang, b, tmp):
@@ -35,7 +36,7 @@ def clip(lang, b, tmp):
 def serve():
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
     h.log_message = lambda *a: None
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 8766), h)
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), h)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s
 
@@ -70,7 +71,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch()
         pg = br.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
-        pg.goto("http://127.0.0.1:8766/ads/tour/stage.html")
+        pg.goto(f"http://127.0.0.1:{PORT}/ads/tour/stage.html")
         total = pg.evaluate("([l, b]) => TOUR.setup(l, b)", [lang, beats])
         print(f"[tour] {lang}: {len(beats)} beats, {total:.1f} s", flush=True)
         if stills:
@@ -78,6 +79,8 @@ def main():
                 pg.evaluate(f"TOUR.at({t})")
                 pg.screenshot(path=str(OUT / f"still-{lang}-{t:06.2f}.jpg"), type="jpeg", quality=90)
             br.close(); srv.shutdown(); print("[tour] stills written"); return
+        if os.environ.get("TOUR_TEST_SECONDS"):
+            total = float(os.environ["TOUR_TEST_SECONDS"])
         n = int(round(total * FPS))
         video = OUT / f".tour-{lang}-video.mp4"
         ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-",
@@ -105,7 +108,7 @@ def main():
             w = whoosh(sr); s = max(0, int((t0 - 0.45) * sr)); mix[s:s + len(w)] += np.c_[w, w][: len(mix) - s]
         t0 += b["d"]
     voice = Path(tmp) / "voice.wav"; sf.write(voice, mix[: int(total * sr)], sr)
-    final = OUT / f"tour-{lang}.mp4"; part = OUT / f".tour-{lang}.mp4"
+    final = OUT / f"tour-{lang}-master.mp4"; part = OUT / f".tour-{lang}.mp4"
     bgm = ROOT / "longvid" / "assets" / "bgm_loop.mp3"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-i", str(voice), "-stream_loop", "-1", "-i", str(bgm),
                     "-filter_complex", f"[2:a]volume=0.16,afade=t=in:d=1.5,afade=t=out:st={total - 2.5:.2f}:d=2.5[m];"
@@ -113,7 +116,15 @@ def main():
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{total:.3f}", "-movflags", "+faststart", str(part)], check=True)
     part.rename(final); video.unlink()
     shutil.rmtree(tmp, ignore_errors=True)
-    print("[tour] wrote", final)
+    # web copies served by the site: /tour/tour-<lang>.mp4 (1080p) and /tour/tour-<lang>-720.mp4 (phones), plus the poster
+    web = ROOT / "tour"; web.mkdir(exist_ok=True)
+    for name, extra in ((f"tour-{lang}.mp4", ["-crf", "25", "-maxrate", "2400k", "-bufsize", "4800k", "-c:a", "copy"]),
+                        (f"tour-{lang}-720.mp4", ["-vf", "scale=1280:720:flags=lanczos", "-crf", "26", "-maxrate", "1300k", "-bufsize", "2600k", "-c:a", "aac", "-b:a", "96k"])):
+        tmpf = web / f".{name}"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(final), "-c:v", "libx264", "-preset", "slow", *extra, "-movflags", "+faststart", "-f", "mp4", str(tmpf)], check=True)
+        tmpf.rename(web / name)
+    shutil.copy(OUT / f"tour-{lang}-poster.jpg", web / f"tour-{lang}.jpg")
+    print("[tour] wrote", final, "and the web copies in tour/")
 
 
 if __name__ == "__main__":
