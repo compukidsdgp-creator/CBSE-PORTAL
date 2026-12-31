@@ -197,10 +197,10 @@ pre.code{background:#05080e;border:1px solid #1f2d42;border-radius:10px;padding:
 #plot{display:block;width:100%;height:auto;font-family:Inter,sans-serif}
 #plot .ax{stroke:#333;stroke-width:1.6}#plot .gl{stroke:#ddd6c3;stroke-width:1}
 #plot .tk{font-size:14px;fill:#444}#plot .at{font-size:15px;font-weight:700;fill:#1b1b1b}
-#plot .ln{stroke-width:1;opacity:.45}
+#plot .ln{stroke-width:1.5;opacity:.6}
 #plot .cen{transition:transform .45s ease}
 #plot .cl{font:800 13px Inter,sans-serif;fill:#0b1320;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
-@media(max-width:700px){#plot .tk{font-size:25px}#plot .at{font-size:25px}#plot .cl{font-size:17px}}
+@media(max-width:700px){#plot .ln{stroke-width:3;opacity:.75}#plot .tk{font-size:25px}#plot .at{font-size:25px}#plot .cl{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#plot .cen{transition:none}}
 .legend3{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:#c9d6e6;margin:8px 0 2px}
 .legend3 span{display:inline-flex;align-items:center;gap:5px}
@@ -299,7 +299,7 @@ table.t1{min-width:640px}table.t2{min-width:640px}
    <div id="predict">
     <h3>Predict first — there are no marks for this</h3>
     <div class="qq"><p><b>P1.</b> You cluster the same customers into k = 1, 2, 3 … 6 groups. As k goes up, the WCSS (total squared distance of the customers from their group centres) will…</p><div class="opts" data-q="p1"><button class="opt2" type="button" data-v="a">keep going down</button><button class="opt2" type="button" data-v="b">go down to a lowest value at the right k, then go up</button><button class="opt2" type="button" data-v="c">stay about the same</button></div></div>
-    <div class="qq"><p><b>P2.</b> You run k-means with the same k several times, each time from different random starting centres. The groups it finds will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">be exactly the same every time</button><button class="opt2" type="button" data-v="b">usually be the same, but some starts can end in a poorer grouping</button><button class="opt2" type="button" data-v="c">be completely different every time</button></div></div>
+    <div class="qq"><p><b>P2.</b> You run k-means with the same k several times, each time from different random starting centres. The groups it finds will…</p><div class="opts" data-q="p2"><button class="opt2" type="button" data-v="a">be exactly the same every time</button><button class="opt2" type="button" data-v="b">be the same from several starts, but other starts can end in a poorer grouping</button><button class="opt2" type="button" data-v="c">be completely different every time</button></div></div>
     <p class="note">You will compare these with your own results at the end.</p>
    </div>
   </div>
@@ -345,7 +345,7 @@ table.t1{min-width:640px}table.t2{min-width:640px}
     <div class="tools"><button class="btn ghost" id="csv" type="button">⬇ customers.csv</button><button class="btn ghost" id="newD" type="button">↺ New customer data</button></div>
    </div>
   </div>
-  <details class="dd"><summary>🐍 The same experiment in Python (pandas + scikit-learn) <span class="enr">Enrichment – not assessed</span></summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Download customers.csv, keep it in the same folder and run the code in Python 3 with pandas and scikit-learn. It scales the two features to 0–10 in the same way and starts k-means from the same starting customers as the run now on the bench. With <code>tol=0</code> it stops only when no customer changes cluster, as this page does, so it prints the same final WCSS and cluster sizes as the bench (<code>inertia_</code> is the WCSS).</p><pre class="code" id="py"></pre></div></details>
+  <details class="dd"><summary>🐍 The same experiment in Python (pandas + scikit-learn) <span class="enr">Enrichment – not assessed</span></summary><div><p class="cap" style="margin:0 0 8px">This code is <b>not</b> run on this page. Download customers.csv, keep it in the same folder and run the code in Python 3 with pandas and scikit-learn. It scales the two features to 0–10 in the same way and starts k-means from the same starting customers as the run now on the bench. With <code>tol=0</code> it stops only when no customer changes cluster, as this page does, so it prints the same final WCSS and cluster sizes as the bench (<code>inertia_</code> is the WCSS). With scaling switched off, the bench rounds the WCSS to a whole number and writes it with Indian commas, while Python prints it to one decimal place: it is the same value written differently.</p><pre class="code" id="py"></pre></div></details>
  </section>
 
  <section class="card" style="margin-top:22px">
@@ -532,8 +532,8 @@ function judge(seed){var D=makeData(seed),W=[],K=D.K;for(var k=1;k<=6;k++)W[k]=l
  /* every run a student can make (k = 1 to 6, starts 1 to 8, scaled or not) must be free of exact ties, so that scikit-learn gives the same result */
  for(k=1;k<=6;k++)for(s=1;s<=8;s++)if(run(D,'s',k,s).tie||run(D,'raw',k,s).tie)return 0;
   for(k=K+1;k<6;k++)if(W[k]-W[k+1]>W[k-1]-W[k])return 0;
- /* for EVERY k, the lowest of the 8 starts must also be the lowest of 1200 starts (150 for k ≤ 3), so that Table 1 holds the real lowest WCSS and scikit-learn with many starts agrees */
- for(k=6;k>=1;k--)for(s=9;s<=(k>3?1200:150);s++)if(r1(run(D,'s',k,s).w)<W[k]-0.01)return 0;return D}
+ /* for EVERY k from 1 to 6, the lowest of the 8 starts must also be the lowest of 1200 starts, so that Table 1 holds the real lowest WCSS and scikit-learn with many starts agrees */
+ for(k=6;k>=1;k--)for(s=9;s<=1200;s++)if(r1(run(D,'s',k,s).w)<W[k]-0.01)return 0;return D}
 function goodSeed(){for(var t=0;t<500;t++){var s=1+Math.floor(Math.random()*899999);if(judge(s))return s}return 425020}
 
 /* ───────── state ───────── */
@@ -584,7 +584,20 @@ function drawPlot(){var SM=$('plot').getBoundingClientRect().width<520,RR=SM?10:
  var k=V.cen.length;if(gC.childNodes.length!==k){gC.innerHTML='';for(var j=0;j<k;j++){var g=document.createElementNS(NS,'g');g.setAttribute('class','cen');
    g.innerHTML='<circle r="15" fill="rgba(255,255,255,.75)" stroke="#0b1320" stroke-width="3.5"/><path d="M-11 0h22M0 -11v22" stroke="#0b1320" stroke-width="3.5"/><circle r="6" fill="'+COL[j]+'" stroke="#0b1320" stroke-width="1.5"/>';gC.appendChild(g)}
   var gT=$('gT');gT.innerHTML='';for(j=0;j<k;j++){var t=document.createElementNS(NS,'g');t.setAttribute('class','cen');t.innerHTML='<text class="cl" x="18" y="-12">C'+(j+1)+'</text>';gT.appendChild(t)}}
- V.cen.forEach(function(c,j){var q=toReal(c);var tf='translate('+px(clamp(q.v,0,XM)).toFixed(1)+'px,'+py(clamp(q.b,0,YM)).toFixed(1)+'px)'+(SM?' scale(1.45)':'');gC.childNodes[j].style.transform=tf;$('gT').childNodes[j].style.transform=tf})}
+ V.cen.forEach(function(c,j){var q=toReal(c);var tf='translate('+px(clamp(q.v,0,XM)).toFixed(1)+'px,'+py(clamp(q.b,0,YM)).toFixed(1)+'px)'+(SM?' scale(1.45)':'');gC.childNodes[j].style.transform=tf;$('gT').childNodes[j].style.transform=tf});placeLabels(V,SM)}
+/* put each centre label C1, C2… where it does not cover another centre, another label or many points */
+function placeLabels(V,SM){var sc=SM?1.45:1,bw=(SM?26:21)*sc,bh=(SM?19:15)*sc,
+ P=V.cen.map(function(c){var q=toReal(c);return [px(clamp(q.v,0,XM)),py(clamp(q.b,0,YM))]}),pts=D.C.map(function(c){return [px(c.v),py(c.b)]}),
+ cand=[[30,-18],[30,18],[-30,-18],[-30,18],[0,-31],[0,31],[34,0],[-34,0],[44,-30],[-44,-30],[44,30],[-44,30]],placed=[],gT=$('gT');
+ function hit(a,b){return Math.abs(a[0]-b[0])<(bw+b[2])/2&&Math.abs(a[1]-b[1])<(bh+b[3])/2}
+ P.forEach(function(p,j){var best=0,bs=1e9;cand.forEach(function(o,ci){var c=[p[0]+o[0]*sc,p[1]+o[1]*sc],s=ci*0.2;
+   if(c[0]-bw/2<PL||c[0]+bw/2>PL+PW||c[1]-bh/2<PTP||c[1]+bh/2>PTP+PH)s+=40;
+   P.forEach(function(q,i){if(i!==j&&hit(c,[q[0],q[1],32*sc,32*sc]))s+=100});
+   placed.forEach(function(q){if(hit(c,q))s+=100});
+   pts.forEach(function(q){if(hit(c,[q[0],q[1],8,8]))s+=2});
+   if(s<bs){bs=s;best=ci}});
+  var o=cand[best];placed.push([p[0]+o[0]*sc,p[1]+o[1]*sc,bw,bh]);
+  var tx=gT.childNodes[j]&&gT.childNodes[j].firstChild;if(tx){tx.setAttribute('x',o[0]);tx.setAttribute('y',o[1]+(SM?6:5));tx.setAttribute('text-anchor','middle')}})}
 function legend(){var V=view(),k=V.cen.length,h='';for(var j=0;j<k;j++){var n=V.lab?V.lab.filter(function(l){return l===j}).length:null;h+='<span>'+icon(j)+'C'+(j+1)+' ('+SNAME[j]+')'+(n!=null?': '+n:'')+'</span>'}
  $('legend').innerHTML=h+(V.lab?'':'<span>○ not yet assigned</span>')+'<span>✚ centre</span>'}
 function consoleText(){var R=cur(),L=R.log,o=[],sc=S.inv?' (no scaling: rupees dominate)':'';
@@ -749,7 +762,7 @@ function b4count(){return S.l2.safe.filter(Boolean).length+(S.l2.p1?1:0)+(S.l2.p
 function paintB4(){$('b4pill').textContent=b4count()+' / 5';document.querySelectorAll('#safety input').forEach(function(i){i.checked=!!S.l2.safe[+i.dataset.s]});document.querySelectorAll('#predict .opts').forEach(function(o){[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',S.l2[o.dataset.q]===b.dataset.v?'true':'false')})})}
 $('safety').addEventListener('change',function(e){var i=e.target;if(i.dataset.s==null)return;S.l2.safe[+i.dataset.s]=i.checked?1:0;save();paintB4()});
 $('predict').addEventListener('click',function(e){var b=e.target.closest('.opt2');if(!b)return;S.l2[b.parentNode.dataset.q]=b.dataset.v;save();paintB4();renderExplain()});
-var PT={p1:{a:'keep going down',b:'go down to a lowest value at the right k, then go up',c:'stay about the same'},p2:{a:'be exactly the same every time',b:'usually be the same, but some starts can end in a poorer grouping',c:'be completely different every time'}};
+var PT={p1:{a:'keep going down',b:'go down to a lowest value at the right k, then go up',c:'stay about the same'},p2:{a:'be exactly the same every time',b:'be the same from several starts, but other starts can end in a poorer grouping',c:'be completely different every time'}};
 function pr1(){var W=W1();for(var k=2;k<=6;k++)if(!(W[k]<W[k-1]))return 'x';return 'a'}
 /* the right answer to P2 is always b: judge() makes sure some starts end in a poorer grouping */
 function pr2(){return 'b'}
@@ -761,13 +774,13 @@ function newCust(){var R=bestRun(),P=profile(R),r=rng(S.seed*13+7),j=Math.floor(
  var v=Math.max(1,Math.round(q.v+(r()-.5)*2)),b=Math.max(100,Math.round((q.b+(r()-.5)*140)/10)*10),m=D.mn,x=10*(v-m.v)/(m.V-m.v),y=10*(b-m.b)/(m.B-m.b);
  var ds=R.cen.map(function(c){return Math.sqrt(d2([x,y],c))}),a=0;ds.forEach(function(d,i){if(d<ds[a])a=i});return {v:v,b:b,x:x,y:y,ds:ds,ans:a,P:P}}
 var EX=[{k:'e1',own:true,tag:'<span class="enr">Class 11 (843) · not assessed in Class 10</span>'},
- {k:'e2',tag:'<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>',q:'',o:{a:'k-means starts from centres picked at random and can settle in a poorer grouping (a local minimum), for example with two centres sharing one real group',b:'the customer data change slightly between runs',c:'the computer makes small arithmetic errors in each run',d:'some runs secretly use the customers’ hidden groups'},ans:'a',why:'Every run uses exactly the same 60 customers and exact arithmetic. Only the starting centres change. From some starts, two centres end up inside one real group and another centre has to cover two groups; no customer then wants to move, so the algorithm stops there. That is why k-means is run from several starts and the run with the lowest WCSS is kept.'},
+ {k:'e2',tag:'<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>',q:'',o:{a:'k-means starts from centres picked at random and can settle in a poorer grouping (a local minimum), for example with two centres sharing one real group',b:'the customer data change slightly between runs',c:'the computer makes small arithmetic errors in each run',d:'some runs secretly use the customers’ hidden groups'},ans:'a',why:'Every run uses the same 60 customers and does the same arithmetic in the same way, so nothing changes between runs except the starting centres. From some starts, two centres end up inside one real group and another centre has to cover two groups; no customer then wants to move, so the algorithm stops there. That is why k-means is run from several starts and the run with the lowest WCSS is kept.'},
  {k:'e3',q:'What made this practical <b>unsupervised</b> learning?',o:{a:'The data had no labels: nobody told the model which group any customer belongs to, and it found the groups by itself',b:'The data contained numbers, not words',c:'The shopkeeper labelled each customer before training',d:'The model got a reward for every correct group'},ans:'a',why:'Unsupervised learning works on unlabelled data and finds structure (here, clusters) on its own. If every customer already had a correct group label, it would be supervised learning; learning from rewards is reinforcement learning. Using numbers has nothing to do with it.'},
  {k:'e4',tag:'<span class="enr">Enrichment – not assessed (Class 10 and 11)</span>',inv:true,q:'Investigate: with feature scaling switched off, the groups were decided almost entirely by…',o:{a:'the visits per month',b:'the average bill',c:'both features equally',d:'the customer number'},ans:'b',why:''}];
 function p2Text(){var s=st2(),v=varied(s),a=S.l2.p2,o=v?'':' Your three runs happened to reach the same grouping, but not every start does: '+otherTxt()+'.';
- if(a==='b')return '✓ Your prediction is right.'+(v?' Most starts reach the same grouping, but some of yours ended in a poorer one with a higher WCSS.':o+' So the groups are usually the same, but some starts end in a poorer grouping.');
+ if(a==='b')return '✓ Your prediction is right.'+(v?' Several starts reach the same best grouping, but some of yours ended in a poorer one with a higher WCSS.':o+' So several starts reach the same best grouping, but some end in a poorer one.');
  if(a==='a')return '✗ Not right.'+(v?' Your runs did not all reach the same grouping: some ended in a poorer one with a higher WCSS.':o)+' k-means does not give exactly the same groups from every start, so it is always run from several starts.';
- return '✗ Not right. Most starts reach the same grouping, so the groups are not completely different every time; but some starts end in a poorer grouping'+(v?' with a higher WCSS, as some of your runs did.':': '+otherTxt()+'.')}
+ return '✗ Not right. Several starts reach the same best grouping, so the groups are not completely different every time; but some starts end in a poorer grouping'+(v?' with a higher WCSS, as some of your runs did.':': '+otherTxt()+'.')}
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.own)return +a===newCust().ans;return a===x.ans}
 function renderExplain(){var B=$('exBody');if(!enough()){B.innerHTML='<p class="locked">🔒 This opens when Table 1 has correct rows for k = 1 to 6 (now '+good1().length+') and Table 2 has 3 correct repeat runs (now '+good2().length+').</p>';$('exPill').textContent='0 / 4';return}
  var s=st2(),W=W1(),n=0,h='',m=D.mn,nc=newCust();
