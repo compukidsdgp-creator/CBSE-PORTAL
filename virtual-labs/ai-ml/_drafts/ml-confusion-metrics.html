@@ -321,7 +321,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
    <div class="panel">
     <h4><span>Labelled messages — first 8 of the training set</span><span id="setTag">Inbox #—</span></h4>
     <div class="dtbl"><table class="dset"><thead><tr><th>#</th><th>From</th><th>Message</th><th>links</th><th>money<br>words</th><th>urgency<br>words</th><th>CAPITAL<br>words</th><th>‘!’</th><th>long<br>numbers</th><th>saved<br>contact</th><th>words</th><th>label</th></tr></thead><tbody id="dsBody"></tbody></table></div>
-    <p class="note" style="color:#93a6bf;margin-top:6px">The eight feature columns are counted from each message by the page’s own code. The label column is the answer the model learns from.</p>
+    <p class="note" style="color:#93a6bf;margin-top:6px">The eight feature columns are counted from each message by the page’s own code. A link counts once, in the links column; words and numbers inside a link (such as “free” in http://…/free) are not counted again. The label column is the answer the model learns from.</p>
    </div>
    <div class="row2">
     <div class="panel">
@@ -406,7 +406,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <h2>Graphs</h2>
   <p class="lead">They appear after 6 correct rows in the observation table.</p>
   <div class="graphs">
-   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><span class="lg-p">● precision (solid)</span> · <span class="lg-r">■ recall (dashed)</span><br><b>Precision and recall against threshold.</b> Recall can only fall or stay the same as the threshold rises; precision usually rises. The dashed line marks your best F1.</figcaption></figure>
+   <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><span class="lg-p">● precision (solid)</span> · <span class="lg-r">■ recall (dashed)</span> · <span style="color:var(--gold);font-weight:700">● precision = recall</span><br><b>Precision and recall against threshold.</b> Recall can only fall or stay the same as the threshold rises; precision usually rises. The dashed line marks your best F1.</figcaption></figure>
    <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Precision–recall curve.</b> Each point is one threshold; thresholds that give the same point share a label such as 0.40–0.80, and labels are left out where points crowd together. The ringed point is the threshold with the highest F1.</figcaption></figure>
   </div>
  </section>
@@ -582,8 +582,9 @@ function make(r,spam){var tp=spam?(r()<0.62?pick(r,SPAM_A):pick(r,SPAM_B)):(r()<
 function gen(seed,n,frac){var r=rng32(seed),ns=Math.round(n*frac),a=[];for(var i=0;i<n;i++)a.push(make(r,i<ns));
  for(i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function cnt(re,s){var m=s.match(re);return m?m.length:0}
-function feats(t,saved){return [cnt(/https?:\/\/\S+/g,t),cnt(/\b(rs|won|win|prize|free|loan|earn|offer|cash|lakh|reward|gift|off)\b/gi,t),
- cnt(/\b(urgent|now|today|immediately|expires?|blocked|last|limited|hurry|important|tonight)\b/gi,t),cnt(/\b[A-Z]{3,}\b/g,t),cnt(/!/g,t),cnt(/\d{5,}/g,t),saved?1:0,t.split(/\s+/).filter(Boolean).length]}
+function feats(t,saved){var u=t.replace(/https?:\/\/\S+/g,' '); // words inside a link are not counted as money/urgency/CAPITAL words
+ return [cnt(/https?:\/\/\S+/g,t),cnt(/\b(rs|won|win|prize|free|loan|earn|offer|cash|lakh|reward|gift|off)\b/gi,u),
+ cnt(/\b(urgent|now|today|immediately|expires?|blocked|last|limited|hurry|important|tonight)\b/gi,u),cnt(/\b[A-Z]{3,}\b/g,u),cnt(/!/g,u),cnt(/\d{5,}/g,u),saved?1:0,t.split(/\s+/).filter(Boolean).length]}
 var FNAMES=['links','money words','urgency words','CAPITAL words','‘!’ marks','long numbers','saved contact','words'];
 
 /* ───────── logistic regression (plain JavaScript) ───────── */
@@ -782,7 +783,7 @@ function num(v){return /^\d+$/.test(String(v).trim())?parseInt(v,10):NaN}
 function rc(r){var c={tp:num(r.tp),fp:num(r.fp),fn:num(r.fn),tn:num(r.tn)};return [c.tp,c.fp,c.fn,c.tn].some(isNaN)?null:c}
 function same(a,b){return a.tp===b.tp&&a.fp===b.fp&&a.fn===b.fn&&a.tn===b.tn}
 function renderTable(){
- $('nObs').textContent=goodRows().length+' / 6';
+ $('nObs').textContent=obsPill();
  if(!S.rows.length){tb.innerHTML='<tr><td colspan="12" class="note" style="padding:16px">No rows yet. Train the filter, go to Step 2, set a threshold and press “Record this threshold”.</td></tr>';afterData();return}
  tb.innerHTML='';S.rows.forEach(function(r,i){var tr=document.createElement('tr');tr.dataset.th=r.th;
   tr.innerHTML='<td>'+(i+1)+'</td><td class="n">'+(r.th/1000).toFixed(2)+'</td>'+['tp','fp','fn','tn'].map(function(k){return '<td><input data-k="'+k+'" value="'+esc(r[k])+'" inputmode="numeric" aria-label="'+k.toUpperCase()+' at threshold '+(r.th/1000).toFixed(2)+'"></td>'}).join('')+
@@ -883,8 +884,24 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');
  pr.forEach(function(r){var q=P(r.th/1000,precc(r.t));x.fillStyle=blue;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill()});
  rows.forEach(function(r){var q=P(r.th/1000,recc(r.t));x.fillStyle=red;x.fillRect(q[0]-4,q[1]-4,8,8)});
  var b=P(bst.th/1000,0),b2=P(bst.th/1000,100);x.strokeStyle=gold;x.lineWidth=1.5;x.setLineDash([4,4]);x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b2[0],b2[1]);x.stroke();x.setLineDash([]);
- tag(x,'best F1 at '+(bst.th/1000).toFixed(2),b[0]+(bst.th>600?-6:6),P(0,6)[1],bst.th>600?'right':'left');
- var cx=cross();if(cx){var q=P(cx.th/1000,cx.v);x.strokeStyle='#5c4600';x.fillStyle=gold;x.beginPath();x.arc(q[0],q[1],6,0,7);x.fill();x.stroke();tag(x,'P = R',q[0]+9,q[1]+20,'left')}
+ var bt='best F1 at '+(bst.th/1000).toFixed(2),bpx=b[0]+(bst.th>600?-6:6),bpy=P(0,6)[1];x.font='700 12px Inter, sans-serif';var bw=x.measureText(bt).width,bx0=bst.th>600?bpx-bw:bpx,bestBox=[bx0-3,bpy-12,bx0+bw+3,bpy+4];
+ tag(x,bt,bpx,bpy,bst.th>600?'right':'left');
+ var cx=cross();if(cx){var q=P(cx.th/1000,cx.v);x.strokeStyle='#5c4600';x.fillStyle=gold;x.beginPath();x.arc(q[0],q[1],6,0,7);x.fill();x.stroke();
+  // put the tag where its box touches no plotted point, no line segment and the best-F1 tag; if there is no such spot, leave the text out (the caption explains the gold dot)
+  x.font='700 12px Inter, sans-serif';var tw=x.measureText('P = R').width,pts1=[],segs=[],bl=[],ln;
+  pr.forEach(function(r){pts1.push(P(r.th/1000,precc(r.t)))});rows.forEach(function(r){pts1.push(P(r.th/1000,recc(r.t)))});
+  [pr.map(function(r){return P(r.th/1000,precc(r.t))}),rows.map(function(r){return P(r.th/1000,recc(r.t))})].forEach(function(a){for(var i=0;i+1<a.length;i++)segs.push([a[i],a[i+1]])});
+  segs.push([b,b2]);bl.push(bestBox);
+  function segHit(bx,s){var a=s[0],c=s[1];if(Math.max(a[0],c[0])<bx[0]||Math.min(a[0],c[0])>bx[2]||Math.max(a[1],c[1])<bx[1]||Math.min(a[1],c[1])>bx[3])return false;
+   for(var k=0;k<=40;k++){var t=k/40,px=a[0]+(c[0]-a[0])*t,py=a[1]+(c[1]-a[1])*t;if(px>=bx[0]&&px<=bx[2]&&py>=bx[1]&&py<=bx[3])return true}return false}
+  var cand=[];[14,26,40,56,74,94].forEach(function(d){cand.push([9,d],[-9,d],[9,-d+6],[-9,-d+6])});
+  cand.some(function(o){var al=o[0]<0?'right':'left',px=q[0]+o[0],py=q[1]+o[1],x0=al==='right'?px-tw:px,bx=[x0-5,py-14,x0+tw+5,py+6];
+   if(bx[0]<52||bx[2]>g1.w-4||bx[1]<2||bx[3]>g1.h-46)return false;
+   if(pts1.some(function(p){return p[0]+6>bx[0]&&p[0]-6<bx[2]&&p[1]+6>bx[1]&&p[1]-6<bx[3]}))return false;
+   if(q[0]+8>bx[0]&&q[0]-8<bx[2]&&q[1]+8>bx[1]&&q[1]-8<bx[3])return false;
+   if(bl.some(function(B){return B[0]<bx[2]&&bx[0]<B[2]&&B[1]<bx[3]&&bx[1]<B[3]}))return false;
+   if(segs.some(function(s){return segHit(bx,s)}))return false;ln=[px,py,al];return true});
+  window.__prTag=ln||null;if(ln)tag(x,'P = R',ln[0],ln[1],ln[2])}
  // PR curve
  var Q=axes(g2,100,100,'recall (%)','precision (%)',20,20,function(v){return String(Math.round(v))}),y=g2.x;
  line(y,pr.map(function(r){return Q(recc(r.t),precc(r.t))}),blue);
@@ -910,7 +927,8 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2');
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();if(S.step==='train')drawLoss(S.trained?run(S.split0).M:null)},150)});
 
 /* ───────── result ───────── */
-function afterData(){renderReps();drawGraphs();renderResult();$('nObs').textContent=goodRows().length+' / 6'}
+function afterData(){renderReps();drawGraphs();renderResult();$('nObs').textContent=obsPill()}
+function obsPill(){var n=goodRows().length;return n>6?n+' correct (6 needed)':n+' / 6'}
 function renderResult(){var b=best();
  $('rBest').textContent=b?(b.th/1000).toFixed(2):'—';
  $('rPR').textContent=b?(precc(b.t)===null?'—':precc(b.t).toFixed(1))+'% · '+recc(b.t).toFixed(1)+'%':'—';
@@ -943,6 +961,9 @@ var EX=[
  {k:'e3',q:'For this SMS filter, which mistake does more harm to a user, and which metric should be kept high to avoid it?',o:{a:'a false positive — a genuine message such as an OTP or a school notice hidden in the spam folder; keep precision high',b:'a false negative — keep precision high',c:'a true negative — keep recall high',d:'a false positive — keep recall high'},ans:'a',
   why:'A hidden genuine message can mean a missed OTP or notice, while a spam message left in the inbox is only annoying. False positives sit in the denominator of precision, TP / (TP + FP), so few false positives means high precision. Recall is about false negatives.'},
  {k:'e4',inv:true,q:'Investigate: with the same filter and threshold, how did precision on the festival inbox (1 spam in 10) compare with precision on your normal test inbox?',o:{a:'it was higher',b:'it was lower',c:'it was about the same'}}];
+function invWhy(d){var g0=d.c0.fp+d.c0.tn,g1=d.c1.fp+d.c1.tn,f0=100*d.c0.fp/g0,f1=100*d.c1.fp/g1,r0=recc(d.c0),r1=recc(d.c1),dp=Math.abs(d.p1-d.p0),dr=Math.abs(r1-r0);
+ var t='The filter wrongly flagged '+d.c0.fp+' of '+g0+' genuine messages ('+f0.toFixed(1)+'%) in your test inbox and '+d.c1.fp+' of '+g1+' ('+f1.toFixed(1)+'%) in the festival inbox'+(Math.abs(f1-f0)<=3&&Math.max(f0,f1)<=15?' — a similar, small fraction':'')+'. But the festival inbox has nine genuine messages for every spam, so its false alarms make up a bigger share of the spam folder, and precision falls. ';
+ t+='Recall was '+fmt(r0)+'% on your test inbox and '+fmt(r1)+'% on the festival inbox. Recall = TP ÷ (TP + FN) uses only the spam messages, so it does not depend on how many genuine messages there are'+(dr<dp?' — here it changed less than precision.':', but with only 20 spam in the festival inbox it still varies by chance — here it changed '+(dr>dp?'even more than':'as much as')+' precision.');return t}
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var b=best();if(!b)return null;var v=parseFloat(a);return !isNaN(v)&&Math.abs(v-f1c(b.t))<=1}
  if(x.inv)return a===invData().ans;return a===x.ans}
 function renderExplain(){var body=$('exBody');if(!body)return;var good=goodRows().length,h='',n=0;
@@ -958,7 +979,7 @@ function renderExplain(){var body=$('exBody');if(!body)return;var good=goodRows(
   if(a&&r!==null&&!(x.inv&&!S.l2.tried)){var why;
    if(x.num){var b=best();why='At '+(b.th/1000).toFixed(2)+' your counts are TP = '+b.t.tp+', FP = '+b.t.fp+', FN = '+b.t.fn+', so F1 = 2×'+b.t.tp+' ÷ (2×'+b.t.tp+' + '+b.t.fp+' + '+b.t.fn+') = '+f1c(b.t).toFixed(1)+'%.'+(r?'':' Use the TP, FP and FN of your best row, not the accuracy.')}
    else if(x.inv){var d=invData();why='At threshold '+(d.th/1000).toFixed(2)+' precision was '+fmt(d.p0)+'% on your test inbox ('+d.c0.tp+' TP, '+d.c0.fp+' FP) and '+fmt(d.p1)+'% on the festival inbox ('+d.c1.tp+' TP, '+d.c1.fp+' FP). '+
-    (d.ans==='b'?'The filter wrongly flags about the same fraction of genuine messages, but the festival inbox has nine genuine messages for every spam, so false alarms make up a bigger share of the spam folder. Recall depends only on the spam messages, so it changed much less.':d.ans==='a'?'Here precision happened to rise; at most thresholds rarer spam lowers precision, because each spam is outnumbered by more genuine messages that can be false alarms.':'At this threshold the filter made almost no false alarms in either inbox, so precision stayed about the same. Try a lower threshold and you will see precision fall on the festival inbox.')}
+    (d.ans==='b'?invWhy(d):d.ans==='a'?'Here precision happened to rise; at most thresholds rarer spam lowers precision, because each spam is outnumbered by more genuine messages that can be false alarms.':'At this threshold the filter made almost no false alarms in either inbox, so precision stayed about the same. Try a lower threshold and you will see precision fall on the festival inbox.')}
    else if(x.dyn){var U=uncert(),ns=best().t.tp+best().t.fn;why=x.why.replace('a small number of spam messages',ns+' spam messages in your run 1 test set')+(U?' Your three F1 values were '+U.fs.map(function(v){return v.toFixed(1)}).join(', ')+' %.':'');why=why.replace('several percentage points','about '+(100/ns).toFixed(0)+' percentage points')}
    else why=x.why;
    h+='<p class="why '+(r?'ok':'no')+'">'+(r?'✓ Correct. ':'✗ Not quite. ')+why+'</p>'}
