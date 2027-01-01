@@ -22,6 +22,27 @@ stays still too long. It comes from the owner's review of the first video (22 De
 8. **endcard**: silent, `"hold": 16`, two dashed slots for YouTube's end-screen elements (next video and
    subscribe). End screens are added in YouTube Studio, not by upload: use "Import from video" after the first one.
 
+## Format v2 (owner, 2 Jan 2027 — from the YouTube comparison in seo/youtube/compare/real10)
+
+Small channels that break through on "important questions" searches run 10–35 minutes; ours ran 7. From now on a
+long video is **15–20 minutes**:
+
+1. **hook** (12–15 s) as before.
+2. **recap** — a 3–4 minute concept recap right after the intro: the definitions, formulas and results the questions
+   use, one idea per screen, each lit as it is spoken. Label it "Quick recap".
+3. **8–10 board questions** (2-, 3- and 5-mark mix, in rising difficulty). Call them PYQs (title, thumbnail, speech)
+   only when every one of them is a real past CBSE board question with its year checked; otherwise "board-style".
+4. mid-video pointer, **3 mistakes**, outro with "score out of N" (N = the number of questions), end card — as before.
+
+Packaging v2: thumbnail style "face" (the owner's photo, `longvid/assets/owner_cutout.png`, rendered automatically
+for every bold/face spec), `num` = the number of questions, Hindi punch line `punch` (default "ज़रूरी सवाल", must stay
+true); title `<keyword> 🔥 Most Expected + 3 Mistakes | CBSE Board` (meta.py checks it). Topic demand is measured on
+important-questions / PYQ searches only (longvid_topics.py WE_MAKE).
+
+**Extending a finished 5-question video** (a change request whose note starts with "FORMAT V2"): keep every existing
+scene and clip, add the recap scene after the intro and 3–5 new questions after the existing ones, renumber the spoken
+question numbers and the score line ("दस में से…"), set `thumb.num` and the description, then the normal fix steps.
+
 ## On screen
 
 - Nothing stays still for more than about 5 seconds while narration runs (`render.py` warns above 6 s).

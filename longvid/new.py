@@ -22,7 +22,7 @@ import clips as C
 
 GREETING = "नमस्ते दोस्तों! सीबीएसई मॉक में आपका स्वागत है।"
 HOWTO = "हर सवाल पर रुककर पहले खुद हल करने की कोशिश कीजिए, फिर तरीका देखिए। चलिए, शुरू करते हैं।"
-SCORE = "तो पाँच में से आपके कितने सही हुए? अपना स्कोर कमेंट में लिखिए — शून्य से पाँच तक।"
+SCORE = "तो दस में से आपके कितने सही हुए? अपना स्कोर कमेंट में लिखिए — शून्य से दस तक।"   # format v2: 8–10 questions; match N
 LIKE = "अगर ये सवाल आपके काम आए, तो वीडियो लाइक कीजिए, और रोज़ नए सवालों के लिए हमारा व्हाट्सऐप चैनल फ़ॉलो कीजिए।"
 
 
@@ -70,10 +70,11 @@ def main():
             "scenes": [
                 {"id": "hook", "label": "", "say": []},
                 {"id": "intro", "say": [{"me": GREETING}, HOWTO]},
+                {"id": "recap", "label": "Quick recap", "say": []},
                 {"id": "outro", "label": "Your score + today's tip", "say": [SCORE, LIKE, {"me": "आज का टिप: …"}]},
                 {"id": "endcard", "say": [], "hold": 16}],
             "thumb": {"style": "bold", "class": slot["cls"], "subject": slot["subject"], "theme": (slot["subject"] or "").lower(),
-                      "pill": f"Class {slot['cls']} {slot['subject']}", "title": [], "num": "5",
+                      "pill": f"Class {slot['cls']} {slot['subject']}", "title": [], "num": "10", "punch": "ज़रूरी सवाल",
                       "num_label": ["HIGH-YIELD", "QUESTIONS"], "badge": "3 Common Mistakes", "stamp": "CBSE BOARD",
                       "visual": "", "hook": ""},
             "seo": {}}

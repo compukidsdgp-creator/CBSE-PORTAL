@@ -80,7 +80,7 @@ def seo_rules(sid, spec):
     if len(kw) > 75:
         p.append("keyword longer than 75 characters — it must fit in the title's visible part on a phone")
     if PROMISE.search(seo["title"]) or PROMISE.search(kw):
-        p.append("title promises a one-shot / full chapter — this video is 5 questions + 3 mistakes; viewers who "
+        p.append("title promises a one-shot / full chapter — this video is a recap + 8–10 questions + 3 mistakes; viewers who "
                  "expect more leave early, and early exits hurt ranking")
     tags = [t.lower() for t in seo.get("tags", [])]
     if len(tags) < 8:

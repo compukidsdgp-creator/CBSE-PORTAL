@@ -177,6 +177,7 @@ EXTRA = {
 FORMATS = [("important questions", 1.0), ("one shot", 0.95), ("pyq", 0.9), ("revision", 0.85), ("previous year questions", 0.9),
            ("most important questions", 1.0), ("explained", 0.7), ("full chapter", 0.8), ("numericals", 0.85), ("derivations", 0.85),
            ("case study", 0.8), ("mcq", 0.75), ("question answer", 0.8)]
+WE_MAKE = {"important questions", "most important questions", "pyq", "previous year questions"}   # our long-video format
 UNFIT = re.compile(r"pdf|notes|handwritten|ppt|mind ?map|\bisc\b|\bicse\b|\bup board\b|\bbihar\b|\bmp board\b|\brbse\b|\bhbse\b|"
                    r"\bwbbse\b|\bmaharashtra\b|\bstate board\b|\bssc\b|\bhsc\b|[^\x00-\x7Fऀ-ॿ]", re.I)
 BRANDS = re.compile(r"\b(pw|physics ?wallah|vedantu|unacademy|byju|allen|aakash|magnet ?brains|toppr|doubtnut|"
@@ -351,8 +352,11 @@ def run(limit):
         fmts = best_format(t["seed"], sug)
         t["suggestions"] = [s for s in sug if not UNFIT.search(s) and not BRANDS.search(s)][:20]
         t["formats"] = [{"phrase": s, "format": f, "w": w} for w, s, f in fmts[:6]]
-        q = fmts[0][1] if fmts else f"{t['seed']} important questions"
-        t["keyword"], t["format_weight"] = q, (fmts[0][0] if fmts else 0.6)
+        # Demand is measured on the format we make (owner, 2 Jan 2027 — seo/youtube/compare/real10: Real Numbers was picked
+        # on "one shot" demand, ~6,000 views/day, but our important-questions video competes where the median is ~340).
+        ours = [x for x in fmts if x[2] in WE_MAKE]
+        q = ours[0][1] if ours else f"{t['seed']} important questions"
+        t["keyword"], t["format_weight"] = q, (ours[0][0] if ours else 0.6)
         if key:
             try:
                 t["competition"] = compete(q, key)

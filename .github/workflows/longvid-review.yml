@@ -1,0 +1,43 @@
+name: Long videos — day 7 and day 28 review (Telegram note to the owner)
+# Owner, 2 Jan 2027. Read-only on YouTube: compares each long video with the top videos on its searches and sends a short note.
+on:
+  schedule:
+    - cron: "47 3 * * *"     # 09:17 IST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "review this spec now (optional)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Review
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_MANAGE_REFRESH_TOKEN: ${{ secrets.YT_MANAGE_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SEO_REPORT_CHAT_ID: ${{ secrets.SEO_REPORT_CHAT_ID }}
+        run: |
+          pip install --quiet google-auth requests
+          if [ -n "${{ github.event.inputs.force }}" ]; then python3 longvid_review.py --force "${{ github.event.inputs.force }}"; else python3 longvid_review.py; fi
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seo/youtube/compare
+          git diff --cached --quiet && exit 0
+          git commit -q -m "long videos: review notes [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q && break; sleep $((i*5)); done
