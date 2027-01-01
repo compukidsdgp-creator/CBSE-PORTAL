@@ -110,6 +110,9 @@ def build(sid):
         probs.append("title must start with the keyword")
     if len(seo["title"]) > 100:
         probs.append(f"title too long ({len(seo['title'])})")
+    # packaging rule (owner, 2 Jan 2027, from seo/youtube/compare/real10): 12 of the top 15 titles carry an emoji
+    if "🔥" not in seo["title"] and "Mistakes" in seo["title"]:
+        probs.append("title needs the series marker: '<keyword> 🔥 Most Expected + 3 Mistakes | CBSE Board'")
     if seo["keyword"].lower() not in seo["lead"][0].lower():
         probs.append("first description line must contain the keyword")
     year = re.compile(r"\b20\d\d\b")

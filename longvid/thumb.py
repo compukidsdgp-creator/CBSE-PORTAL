@@ -155,8 +155,64 @@ def build_bold(t):
                        brush1=_brush(1, 1, 1, 12), brush2=_brush(1, 1, 2, 14, 34), brush3=_brush(1, 1, 3, 9))
 
 
+# ── "face" style (owner, 2 Jan 2027): the owner's photo blended in on the right, three text blocks only ──────────
+# Comparison with the top YouTube videos (seo/youtube/compare/real10): 9 of 10 leading thumbnails show the teacher's
+# face and use 2–4 huge words. Blocks: small class pill + logo, the 2-line chapter title, one red band with the number
+# of questions and a Hindi punch line. The photo gets a subject-colour rim light and a glow, so it sits in the scene.
+OWNER = HERE / "assets" / "owner_cutout.png"
+DEVA = (HERE.parent / "assets" / "fonts" / "NotoSansDevanagari-Bold.woff2")
+FACE = """<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{{font-family:PB;font-weight:900;font-style:italic;src:url('{fonts}/poppins-latin-900-italic.woff2')}}
+@font-face{{font-family:PB;font-weight:800;font-style:italic;src:url('{fonts}/poppins-latin-800-italic.woff2')}}
+@font-face{{font-family:DV;font-weight:700;src:url('{deva}')}}
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:1280px;height:720px;overflow:hidden;position:relative;font-family:PB,DV,sans-serif;background:#040b1c}}
+.bg{{position:absolute;inset:0;background:radial-gradient(560px 520px at 80% 52%,{g}88 0%,{g}22 45%,transparent 72%),radial-gradient(520px 360px at 8% 10%,#1f6bff3a 0%,transparent 70%),linear-gradient(160deg,#0a1b40 0%,#030814 100%)}}
+.rays{{position:absolute;left:560px;top:-120px;width:900px;height:900px;opacity:.16;background:repeating-conic-gradient(from 0deg at 50% 50%,{g} 0deg 6deg,transparent 6deg 18deg);mask-image:radial-gradient(closest-side,#000 20%,transparent 75%)}}
+.hex{{position:absolute;inset:0;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146'%3E%3Cpath d='M42 0l42 24v48L42 97 0 72V24zM42 97v49' fill='none' stroke='%2389d4ff' stroke-width='2'/%3E%3C/svg%3E")}}
+.me{{position:absolute;right:-96px;bottom:-34px;height:770px;filter:drop-shadow(0 0 2px {g}) drop-shadow(0 0 22px {g}aa) drop-shadow(-18px 10px 30px #000c)}}
+.fade{{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#030814cc)}}
+.logo{{position:absolute;left:30px;top:22px;font:900 italic 38px PB;color:#fff;letter-spacing:-1px;text-shadow:0 3px 0 #000a}}
+.logo i{{color:#ffc928}}
+.pill{{position:absolute;left:290px;top:18px;background:linear-gradient(#ffe45c,#ffc21a);color:#120c00;font:800 italic 38px PB;padding:4px 28px 6px;border-radius:40px;border:3px solid #8a6400;box-shadow:0 6px 0 #000a}}
+.tit{{position:absolute;left:28px;top:104px;width:700px}}
+.t{{display:block;width:max-content;padding-right:.12em;font:900 italic {ts}px/1.0 PB;letter-spacing:-3px;white-space:nowrap;-webkit-text-stroke:6px #071430;paint-order:stroke fill;filter:drop-shadow(0 7px 0 #000000aa) drop-shadow(0 0 22px #000000aa)}}
+.t1{{background:linear-gradient(#ffffff 30%,#d2dae6 62%,#93a0b2);-webkit-background-clip:text;color:transparent}}
+.t2{{background:linear-gradient(#fff48a 10%,#ffc400 55%,#ff8a00);-webkit-background-clip:text;color:transparent}}
+.band{{position:absolute;left:10px;top:{by}px;width:720px;height:196px;background:linear-gradient(#ee2b30,#9d0c12);clip-path:{brush2};transform:rotate(-3deg);box-shadow:0 0 0 4px #000}}
+.num{{position:absolute;left:44px;top:{ny}px;display:flex;align-items:center;gap:18px;transform:rotate(-3deg)}}
+.num b{{font:900 italic 200px/0.8 PB;background:linear-gradient(#fff58c 15%,#ffc400 60%,#ff8a00);-webkit-background-clip:text;color:transparent;-webkit-text-stroke:6px #3d0004;paint-order:stroke fill;filter:drop-shadow(0 8px 0 #00000099)}}
+.num span{{display:flex;flex-direction:column;gap:4px}}
+.num span em{{font:700 76px/1.05 DV;font-style:normal;color:#fff;-webkit-text-stroke:5px #3d0004;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #00000099)}}
+.num span u{{text-decoration:none;font:700 46px/1.1 DV;color:#ffd21f;-webkit-text-stroke:4px #3d0004;paint-order:stroke fill}}
+</style></head><body><div class="bg"></div><div class="rays"></div><div class="hex"></div>
+<img class="me" src="{owner}"><div class="fade"></div>
+<div class="logo">CBSE<i>Mock</i></div><div class="pill">{pill}</div>
+<div class="tit"><div class="t t1">{t1}</div><div class="t t2">{t2}</div></div>
+<div class="band"></div><div class="num"><b>{num}</b><span><em>{hi1}</em>{hi2}</span></div>
+<script>for(const el of document.querySelectorAll('.t')){{let f=parseFloat(getComputedStyle(el).fontSize);while(el.getBoundingClientRect().width>{tmax}&&f>60){{f-=2;el.style.fontSize=f+'px'}}}}</script>
+</body></html>"""
+
+
+def build_face(t):
+    g, _ = THEMES.get(t.get("theme", "default"), THEMES["default"])
+    t1, t2 = (t["title"] + [""])[:2]
+    longest = max(len(t1), len(t2))
+    ts = 138 if longest <= 9 else 122 if longest <= 11 else 106 if longest <= 13 else 94
+    hi1 = t.get("punch") or "ज़रूरी सवाल"                      # Hindi punch line; must stay true to the video
+    mis = t.get("badge", "")
+    n_mis = "".join(c for c in mis if c.isdigit())
+    hi2 = t.get("punch2") or (f"+ {n_mis} आम गलतियाँ" if n_mis else "")
+    return FACE.format(fonts=FONTS.as_uri(), deva=DEVA.as_uri(), owner=OWNER.as_uri(), g=g,
+                       pill=t.get("pill") or f"Class {t['class']} {t['subject']}", t1=t1, t2=t2, ts=ts, tmax=660,
+                       by=430, ny=446, num=t.get("num", "5"), hi1=hi1, hi2=f"<u>{hi2}</u>" if hi2 else "",
+                       brush2=_brush(1, 1, 2, 14, 34))
+
+
 def build(spec):
     t = spec["thumb"]
+    if t.get("style") in ("bold", "face") and OWNER.exists() and not t.get("no_face"):
+        return build_face(t)               # owner's choice, 2 Jan 2027: every long video gets the face thumbnail
     if t.get("style") == "bold":
         return build_bold(t)
     g, p = THEMES.get(t.get("theme", "default"), THEMES["default"])
