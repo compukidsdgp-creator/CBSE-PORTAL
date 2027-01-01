@@ -1,0 +1,37 @@
+name: YouTube — compare a long video with the top videos on its topic (read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "longvid spec id, e.g. real10"
+        required: true
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Collect
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_MANAGE_REFRESH_TOKEN: ${{ secrets.YT_MANAGE_REFRESH_TOKEN }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 tools/yt_compare.py "${{ inputs.spec }}"
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seo/youtube/compare
+          git diff --cached --quiet && exit 0
+          git commit -q -m "yt-compare: ${{ inputs.spec }} [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q && break; sleep $((i*5)); done
