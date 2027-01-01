@@ -369,7 +369,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   </div>
   <div id="ctab"></div>
   <div class="tools" style="margin-top:12px"><button class="btn gold" id="reveal" type="button">Reveal the actual orchards</button><span class="note" id="err" aria-live="polite"></span></div>
-  <p class="note" style="margin-top:10px">The WCSS range is mid-value ± half the spread of your five seeds. Each centre's mass uncertainty is 2 × (standard deviation of its fruits) ÷ √(number of fruits), never less than the balance's least count of 1 g. A good result is one where the orchard's long-run average lies inside that range. Even a completely correct result falls just outside its range about 1 time in 13, purely by chance, so one ✗ on its own is not a mistake.</p>
+  <p class="note" style="margin-top:10px">The WCSS range is mid-value ± half the spread of your five seeds, never less than 0.01 (the last printed digit), so five seeds that all agree give ± 0.01. Each centre's mass uncertainty is 2 × (standard deviation of its fruits) ÷ √(number of fruits), never less than the balance's least count of 1 g. A good result is one where the orchard's long-run average lies inside that range. Even a completely correct result falls just outside its range about 1 time in 13, purely by chance, so one ✗ on its own is not a mistake.</p>
  </section>
 
  <section class="card l2" id="explain" aria-label="Explain with your own data">
@@ -465,7 +465,7 @@ for k in range(1, 7):
    <li><a href="../../../virtual-labs/ai-ml/ml-preprocessing.html">🔬 Data pre-processing lab</a></li>
    <li><a href="../../../virtual-labs/ai-ml/ml-knn.html">🔬 k-NN classification lab</a></li>
    <li><a href="../../../virtual-labs/ai-ml/ai-unsupervised-learning.html">🔬 Unsupervised learning lab (Class 10 level)</a></li>
-   <li><a href="../../../chapters/ml-concepts-10.html">📘 Machine learning concepts notes (Class 10 revision)</a></li>
+   <li><a href="../../../chapters/ml-concepts-10.html">📝 Machine learning concepts MCQ practice (Class 10 revision)</a></li>
    <li><a href="../../../virtual-labs/ai-ml/ai-data-exploration.html">🔬 Data exploration lab: work out mean and standard deviation σ yourself</a></li>
   </ul>
  </section>
@@ -516,8 +516,17 @@ function makeCrate(seed){
  // the fruit for the z-score check, and the start for the hand trace
  var r3=mulberry32(seed^0x5bd1e995),pick=function(){return Math.floor(r3()*n)};
  var zi=pick(),ci=[],ti;
- while(ci.length<3){var c2=pick();if(ci.indexOf(c2)<0&&ci.every(function(q){return pts[q].w!==pts[c2].w||pts[q].b!==pts[c2].b}))ci.push(c2)}
- do{ti=pick()}while(ci.indexOf(ti)>=0||ti===zi);
+ // the traced fruit must have ONE clear nearest centroid: the same with the rounded z shown on screen and with the
+ // exact z the computer uses, and the two smallest (rounded) distances at least 0.10 apart, so the hand answer can
+ // never disagree with what step ① does
+ function dl(t,cs,rnd){var f=rnd?r2:function(x){return x};return cs.map(function(c){return Math.hypot(f(pts[t].zw)-f(pts[c].zw),f(pts[t].zb)-f(pts[c].zb))})}
+ function clear(t,cs){var a=dl(t,cs,true),e=dl(t,cs,false),sa=a.slice().sort(function(x,y){return x-y}),se=e.slice().sort(function(x,y){return x-y});
+  return a.indexOf(sa[0])===e.indexOf(se[0])&&sa[1]-sa[0]>=0.10&&se[1]-se[0]>=0.10}
+ for(var att=0;att<400;att++){ci=[];
+  while(ci.length<3){var c2=pick();if(ci.indexOf(c2)<0&&c2!==zi&&ci.every(function(q){return pts[q].w!==pts[c2].w||pts[q].b!==pts[c2].b}))ci.push(c2)}
+  var cand=[];for(var q=0;q<n;q++)if(ci.indexOf(q)<0&&q!==zi&&clear(q,ci))cand.push(q);
+  if(cand.length){ti=cand[Math.floor(r3()*cand.length)];break}}
+ if(ti===undefined){do{ti=pick()}while(ci.indexOf(ti)>=0||ti===zi)}
  return {K:K,C:C,sd:sd,pts:pts,n:n,ax:ax,mw:mw,mb:mb,sw:sw,sb:sb,zi:zi,ci:ci,ti:ti,
   sorted:C.map(function(c,v){return v})}}
 
@@ -687,7 +696,12 @@ document.getElementById('bRun').onclick=function(){
  for(var i=0;i<5;i++){var sd=1+Math.floor(Math.random()*9998),R=kmeans(X,k,sd);runs.push({seed:sd,it:R.it,w:R.w})}
  var B={k:k,raw:RAW,runs:runs};S.batches[k+(RAW?'r':'')]=B;S.lastRaw=RAW;S.lastK=k;
  if(RAW&&k>=2){S.l2.rawTried=true}
- S._last=B;save();printBatch(B);showBatch(B);renderExplain();
+ S._last=B;
+ var old=S.rows.filter(function(r){return r.k===k&&!!r.t.raw===!!RAW})[0],reRec=false;
+ if(old){var ws=runs.map(function(x){return RAW?Math.round(x.w):r2(x.w)}),best=runs.reduce(function(a,b){return b.w<a.w?b:a});
+  old.lo='';old.hi='';old.t={lo:Math.min.apply(null,ws),hi:Math.max.apply(null,ws),raw:RAW,ws:ws,best:best.seed};reRec=true}
+ save();printBatch(B);showBatch(B);if(reRec)renderTable();renderExplain();
+ if(reRec){say('New seeds for k = '+k+': its table row now uses this new batch, so the old numbers were cleared. Type the lowest and highest WCSS from the console again.','ok');return}
  say(RAW?'Raw-data run done for k = '+k+'. Compare the plot with the scaled run: which feature decides the groups now?':'Five seeds done for k = '+k+'. Read the lowest and highest WCSS in the console, then record this k.','ok')};
 document.getElementById('bRec').onclick=function(){if(!gate())return;
  var B=S._last;if(!B||B.k!==S.k){say('Run 5 random seeds at k = '+S.k+' first.','bad');return}
@@ -743,8 +757,8 @@ document.getElementById('check').onclick=function(){
   ['lo','hi'].forEach(function(f){var inp=tr.querySelector('input[data-f="'+f+'"]'),ok=!r.t.raw&&near(v[f],r.t[f]);inp.classList.toggle('bad',!ok);inp.classList.toggle('good',ok)});
   if(r.t.raw){msgs.push('this batch was run on the raw, unscaled data (Investigate was on). Its WCSS is in unscaled units (mostly g²) and cannot go on the same graph — switch Investigate off, run k = '+r.k+' again and re-record it')}
   else{
-   if(v.lo===null)msgs.push('type the lowest WCSS');else if(!near(v.lo,r.t.lo)){var j=r.t.ws.findIndex(function(w){return near(v.lo,w)});msgs.push(j>=0?'the lowest WCSS is not run '+(j+1)+' ('+r.t.ws[j].toFixed(2)+'): look down the whole column for the smallest value':'re-read the lowest WCSS in the console')}
-   if(v.hi===null)msgs.push('type the highest WCSS');else if(!near(v.hi,r.t.hi)){var j2=r.t.ws.findIndex(function(w){return near(v.hi,w)});msgs.push(j2>=0?'the highest WCSS is not run '+(j2+1)+' ('+r.t.ws[j2].toFixed(2)+'): find the largest of the five':'re-read the highest WCSS in the console')}
+   if(v.lo===null)msgs.push('type the lowest WCSS');else if(!near(v.lo,r.t.lo)){var j=r.t.ws.findIndex(function(w){return near(v.lo,w)});msgs.push(j>=0?'the lowest WCSS is not run '+(j+1)+' ('+r.t.ws[j].toFixed(2)+'): look down the whole column for the smallest value':'re-read the lowest WCSS in the console for k = '+r.k+' (if you ran new seeds since, use the newest batch)')}
+   if(v.hi===null)msgs.push('type the highest WCSS');else if(!near(v.hi,r.t.hi)){var j2=r.t.ws.findIndex(function(w){return near(v.hi,w)});msgs.push(j2>=0?'the highest WCSS is not run '+(j2+1)+' ('+r.t.ws[j2].toFixed(2)+'): find the largest of the five':'re-read the highest WCSS in the console for k = '+r.k+' (if you ran new seeds since, use the newest batch)')}
    if(v.lo!==null&&v.hi!==null&&v.lo>v.hi)msgs.push('lowest is bigger than highest — the two values are swapped');
    if(stuck(r))msgs.push('even your best run here ('+r.t.lo.toFixed(2)+') is worse than the best at k = '+(r.k-1)+'. All five starts got stuck in local minima (the true minimum WCSS never goes up when k increases) — run 5 new seeds at k = '+r.k+' and record it again')}
   tr.classList.toggle('flag',msgs.length>0);if(msgs.length)fb.push('k = '+r.k+': '+msgs.join('; ')+'.')});
@@ -867,7 +881,7 @@ var EX=[
  {k:'e3',q:'Why do we pick k at the elbow instead of the k with the lowest WCSS?',o:{a:'the lowest WCSS is always at the largest k — with k = n every fruit is its own cluster and WCSS = 0 — so it tells us nothing',b:'the lowest WCSS is always at k = 1',c:'WCSS rises after the correct k',d:'the elbow gives the highest accuracy on the test set'},ans:'a',
   why:'WCSS can only fall when you add a cluster, so “lowest” always means “as many clusters as possible”. The elbow balances a small WCSS against a simple model. Clustering has no labels, so there is no test-set accuracy to use.'},
  {k:'e4',inv:true,q:'Investigate: run k-means on the raw (unscaled) data and look at the plot. The clusters were then decided mainly by…',o:{a:'mass',b:'sugar',c:'mass and sugar equally',d:'nothing — the clusters were random'},ans:'a',
-  why:'Distances add squared differences. Masses differ by about '+'100 g while sugar differs by a few °Brix, so (Δmass)² is hundreds of times bigger and decides almost everything: the raw clusters are vertical bands of mass. Two orchards with similar mass but different sugar get merged. Standardising gives both features an equal say.'}];
+  why:'Distances add squared differences. Masses differ by about '+'100 g while sugar differs by a few °Brix, so (Δmass)² is hundreds of times bigger and decides almost everything: the raw clusters are vertical bands of mass. So sugar no longer separates the two orchards that have similar mass but different sugar: their fruits are mixed together in one band, or cut apart by mass, but never grouped by sugar. Standardising gives both features an equal say.'}];
 function exRight(x){var a=S.l2[x.k];if(!a)return null;if(x.num){var f=fallPct();if(f===null)return null;return Math.abs(parseFloat(a)-f)<=0.6}return a===x.ans}
 function renderExplain(){var body=document.getElementById('exBody');if(!body)return;var good=goodRows().length,h='',n=0;
  if(good<6){body.innerHTML='<p class="locked">🔒 This opens after all six rows of your table are correct. Record k = 1 to 6 and press “Check my table”. You have '+good+' so far.</p>';document.getElementById('exPill').textContent='0 / 4';return}
