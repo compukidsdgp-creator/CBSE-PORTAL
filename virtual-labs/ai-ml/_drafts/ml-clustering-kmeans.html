@@ -58,7 +58,8 @@ h1,h2,h3{font-family:'Crimson Pro',Georgia,serif;line-height:1.2}
 #plot{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-family:Inter,sans-serif}
 .pinfo{font-size:.82rem;color:#c9d6e6;min-height:1.4em;margin-top:6px}
 .console{background:#03060b;border:1px solid #1f2d42;border-radius:12px;height:300px;overflow:auto;padding:10px 12px}
-.console pre{font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;color:#cfe3d4;white-space:pre}
+.console pre{font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;color:#cfe3d4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.console pre span{display:block;padding-left:2ch;text-indent:-2ch}
 .console .c-in{color:#e8cc6a}.console .c-dim{color:#7d8fa6}.console .c-hl{color:#7fe0b8}.console .c-warn{color:#ffab9e}
 .sel{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{cursor:pointer;border:1.5px solid #2f4566;background:#13213a;color:#d6e1ef;font:inherit;font-size:.85rem;font-weight:700;padding:8px 13px;border-radius:99px;min-height:42px;min-width:42px}
@@ -166,6 +167,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
  #record h2.rh{font-size:18pt;margin-bottom:4pt}#record h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
  #record table{border-collapse:collapse;width:100%;font-size:9.5pt}#record td,#record th{border:1px solid #777;padding:3pt;text-align:center}
  #record img{width:48%;margin:1%;border:1px solid #bbb}
+ #record ol,#record ul{padding-left:20pt;margin:2pt 0}#record li{margin:1pt 0}
 }
 @media(max-width:700px){.hv .eyebrow,.pill,.panel h4,.panel h4 span,.rbox small,.tab small,.mini th,.flist th,.obs th{font-size:12px}.console pre{font-size:12px}.console{height:260px}.code{font-size:12px}}
 
@@ -548,7 +550,7 @@ var RAW=false;
 
 /* ───────── console ───────── */
 var con=document.getElementById('con'),conBox=document.getElementById('conBox');
-function out(t,c){var s=document.createElement('span');if(c)s.className=c;s.textContent=t+'\n';con.appendChild(s);while(con.childNodes.length>260)con.removeChild(con.firstChild);conBox.scrollTop=conBox.scrollHeight}
+function out(t,c){var s=document.createElement('span');if(c)s.className=c;s.textContent=t;con.appendChild(s);while(con.childNodes.length>260)con.removeChild(con.firstChild);conBox.scrollTop=conBox.scrollHeight}
 function pad(s,n){s=String(s);while(s.length<n)s=' '+s;return s}
 function describe(){
  out('>>> df.describe()   # std row recomputed with ddof=0','c-in');
@@ -559,15 +561,15 @@ function describe(){
  out('std     '+pad(f2(D.sw),12)+pad(f2(D.sb),12));
  out('min     '+pad(Math.min.apply(null,w),12)+pad(Math.min.apply(null,b).toFixed(1),12));
  out('max     '+pad(Math.max.apply(null,w),12)+pad(Math.max.apply(null,b).toFixed(1),12));
- out('(std here divides by n, as StandardScaler does; pandas\' own describe() divides by n − 1)','c-dim')}
+ out('(std here divides by n, as StandardScaler does;','c-dim');out(' pandas\' own describe() divides by n − 1)','c-dim')}
 function printBatch(B){
  out('>>> for seed in seeds: KMeans(n_clusters='+B.k+', init="random", n_init=1, random_state=seed).fit('+(B.raw?'X_raw':'X_scaled')+')','c-in');
  if(B.raw)out('    ! X_raw: unscaled grams and °Brix','c-warn');
- out('  run   seed   iterations        WCSS','c-dim');
+ out('  run  seed  iters        WCSS','c-dim');
  var lo=Math.min.apply(null,B.runs.map(function(x){return x.w})),hi=Math.max.apply(null,B.runs.map(function(x){return x.w}));
  B.runs.forEach(function(x,i){var t=B.raw?x.w.toFixed(0):f2(x.w);var tag='';
   if(document.getElementById('helper').checked){if(x.w===lo)tag='  ◀ lowest';else if(x.w===hi)tag='  ◀ highest'}
-  out('  '+pad(i+1,3)+pad(x.seed,7)+pad(x.it,13)+pad(t,12)+tag,tag?'c-hl':'')})}
+  out('  '+pad(i+1,3)+pad(x.seed,6)+pad(x.it,7)+pad(t,12)+tag,tag?'c-hl':'')})}
 
 /* ───────── plot (SVG) ───────── */
 var plot=document.getElementById('plot');
@@ -585,10 +587,11 @@ function mark(g,shape,x,y,r,fill,stroke){
  else p=[[-.35,-1.1],[.35,-1.1],[.35,-.35],[1.1,-.35],[1.1,.35],[.35,.35],[.35,1.1],[-.35,1.1],[-.35,.35],[-1.1,.35],[-1.1,-.35],[-.35,-.35]];
  a.points=p.map(function(q){return (x+q[0]*r).toFixed(1)+','+(y+q[1]*r).toFixed(1)}).join(' ');return el('polygon',a,g)}
 function drawPlot(){
- plot.innerHTML='';var view=S.view,A=axesFor(view);
+ plot.innerHTML='';var pw=plot.getBoundingClientRect().width||(plot.parentNode&&plot.parentNode.clientWidth)||480,NR=pw<440;
+ PL.W=NR?330:480;PL.H=NR?300:380;PL.L=NR?58:62;PL.B=NR?54:56;plot.setAttribute('viewBox','0 0 '+PL.W+' '+PL.H);var MR=NR?5.5:6.5;var view=S.view,A=axesFor(view);
  var W=PL.W-PL.L-PL.R,H=PL.H-PL.T-PL.B;
  function X(v){return PL.L+(v-A.x0)/(A.x1-A.x0)*W}function Y(v){return PL.T+H-(v-A.y0)/(A.y1-A.y0)*H}
- el('rect',{x:0,y:0,width:480,height:380,fill:'#060b14'},plot);
+ el('rect',{x:0,y:0,width:PL.W,height:PL.H,fill:'#060b14'},plot);
  var g=el('g',{},plot),t;
  for(var v=Math.ceil(A.x0/A.xs)*A.xs;v<=A.x1+1e-9;v+=A.xs){el('line',{x1:X(v),x2:X(v),y1:PL.T,y2:PL.T+H,stroke:'#1a2638'},g);
   if(view==='z'||v%100===0){t=el('text',{x:X(v),y:PL.T+H+21,fill:'#a9b8cc','font-size':16,'text-anchor':'middle'},g);t.textContent=A.fmt(v)}}
@@ -605,7 +608,7 @@ function drawPlot(){
  if(S.step===2&&TR&&TR.phase===0&&view==='z'){var tp=D.pts[D.ti];TR.C.forEach(function(c,j){el('line',{x1:X(tp.zw),y1:Y(tp.zb),x2:X(c[0]),y2:Y(c[1]),stroke:COL[j],'stroke-width':1.6,'stroke-dasharray':'5 5',opacity:.9},g)})}
  var pg=el('g',{},plot);
  D.pts.forEach(function(p,i){var x=X(A.fx(p)),y=Y(A.fy(p));
-  if(lab)mark(pg,SHAPE[lab[i]],x,y,6.5,COL[lab[i]]);else mark(pg,'circle',x,y,6,'#9fb3cc');
+  if(lab)mark(pg,SHAPE[lab[i]],x,y,MR,COL[lab[i]]);else mark(pg,'circle',x,y,MR-.5,'#9fb3cc');
   var hi=(S.step===1&&i===D.zi)||(S.step===2&&i===D.ti)||i===SELP;
   if(hi)el('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'#fff','stroke-width':2.2},pg)});
  if(C){C.forEach(function(c,j){var cx,cy;
@@ -613,7 +616,7 @@ function drawPlot(){
    else{if(Craw){cx=c[0];cy=c[1]}else{cx=c[0]*D.sw+D.mw;cy=c[1]*D.sb+D.mb}}
    var x=X(cx),y=Y(cy);el('path',{d:'M'+(x-9)+' '+(y-9)+'L'+(x+9)+' '+(y+9)+'M'+(x+9)+' '+(y-9)+'L'+(x-9)+' '+(y+9),stroke:'#0b1320','stroke-width':7,'stroke-linecap':'round'},pg);
    el('path',{d:'M'+(x-9)+' '+(y-9)+'L'+(x+9)+' '+(y+9)+'M'+(x+9)+' '+(y-9)+'L'+(x-9)+' '+(y+9),stroke:COL[j],'stroke-width':3.5,'stroke-linecap':'round'},pg);
-   var tt=el('text',{x:x+12,y:y-10,fill:'#fff','font-size':15,'font-weight':800,stroke:'#060b14','stroke-width':3,'paint-order':'stroke'},pg);tt.textContent=CNAME[j]})}
+   var tt=el('text',{x:x+12,y:y-10,fill:'#fff','font-size':16,'font-weight':800,stroke:'#060b14','stroke-width':3,'paint-order':'stroke'},pg);tt.textContent=CNAME[j]})}
  PLOTMAP={X:X,Y:Y,A:A};
  document.getElementById('viewName').textContent=view==='z'?'z-scores':'raw units';
  document.querySelectorAll('#viewSel .chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view===view?'true':'false')});
@@ -666,12 +669,12 @@ document.getElementById('trCheck').onclick=function(){if(!gate())return;
  say('✓ Right: '+D.pts[D.ti].id+' is nearest to '+CNAME[nearest]+' ('+f2(td[nearest])+'). Now press ① to let the computer do this for every fruit.','ok')};
 function trButtons(){var ok=S.tr.done;document.getElementById('bAssign').disabled=!ok||!TR||(TR.phase!==1&&TR.phase!==3);document.getElementById('bUpdate').disabled=!ok||!TR||TR.phase!==2;document.getElementById('bConv').disabled=!ok||!TR||TR.phase===4}
 document.getElementById('bAssign').onclick=function(){var X=feats(false),nl=assign(X,TR.C),ch=TR.lab?nl.filter(function(v,i){return v!==TR.lab[i]}).length:D.n;TR.lab=nl;TR.iter++;
- var w=wcss(X,TR.lab,TR.C);out('>>> assign step '+TR.iter+': '+(TR.iter===1?'all '+D.n+' fruits placed':ch+' fruit(s) changed cluster')+'   WCSS = '+f2(w),'c-in');
+ var w=wcss(X,TR.lab,TR.C);out('>>> assign step '+TR.iter+': '+(TR.iter===1?'all '+D.n+' fruits placed':ch+' fruit(s) changed cluster'),'c-in');out('    WCSS = '+f2(w),'c-hl');
  var cnt=[0,0,0];nl.forEach(function(v){cnt[v]++});out('    cluster sizes: '+cnt.map(function(c,j){return CNAME[j]+'='+c}).join('  '));
- if(TR.iter>1&&ch===0){TR.phase=4;out('    no fruit changed cluster → k-means has converged','c-hl');say('Converged after '+TR.iter+' assign steps. WCSS can no longer fall from this start. Go to Step 3.','ok')}else TR.phase=2;
+ if(TR.iter>1&&ch===0){TR.phase=4;out('    no fruit changed cluster','c-hl');out('    → k-means has converged','c-hl');say('Converged after '+TR.iter+' assign steps. WCSS can no longer fall from this start. Go to Step 3.','ok')}else TR.phase=2;
  drawPlot();trButtons()};
 document.getElementById('bUpdate').onclick=function(){var X=feats(false),NC=means(X,TR.lab,TR.C),mv=Math.max.apply(null,NC.map(function(c,j){return Math.sqrt(d2(c,TR.C[j]))}));TR.C=NC;
- out('>>> update: centroids moved to the cluster means (largest move '+f2(mv)+')   WCSS = '+f2(wcss(X,TR.lab,TR.C)),'c-in');
+ out('>>> update: centroids moved to the cluster means','c-in');out('    largest move '+f2(mv));out('    WCSS = '+f2(wcss(X,TR.lab,TR.C)),'c-hl');
  TR.C.forEach(function(c,j){out('    '+CNAME[j]+' = ('+f2(c[0])+', '+f2(c[1])+')')});TR.phase=3;drawPlot();trButtons()};
 document.getElementById('bConv').onclick=function(){var g=0;while(TR.phase!==4&&g<60){g++;if(TR.phase===2)document.getElementById('bUpdate').onclick();else document.getElementById('bAssign').onclick()}};
 
@@ -707,6 +710,7 @@ function setStep(n){S.step=n;save();document.querySelectorAll('.tab').forEach(fu
   2:'<b>Step 2.</b> k = 3. The three starting centroids are three fruits chosen at random (seed fixed for this crate). For fruit <b>'+D.pts[D.ti].id+'</b>, work out its distance to each centroid in z-units and pick the nearest. Then let the computer finish the iterations and watch WCSS fall.',
   3:'<b>Step 3.</b> For each k from 1 to 6: press “Run 5 random seeds”, read the five WCSS values in the console, press “Record this k” and type the <b>lowest</b> and <b>highest</b> into the table.'};
  document.getElementById('task').innerHTML=tk[n];
+ if(n===1)S.view='raw';
  if(n===2){if(!TR)trStart();S.view='z';if(S.tr.done&&TR.phase===0)TR.phase=1;trTable()}
  if(n===3){kChips();if(S._last&&S._last.k===S.k&&!!S._last.raw===RAW)showBatch(S._last);else RUNV=null}
  say('');drawPlot()}
@@ -787,7 +791,7 @@ function finalAt(k){var r=goodRows().filter(function(x){return x.k===k})[0];if(!
 function drawGraphs(){
  var g1=canvas('g1'),g2=canvas('g2'),W=wList();
  if(!W){var t='Needs all 6 values of k correct ('+goodRows().length+' so far)';empty(g1,t);empty(g2,t);return}
- var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red='#c0392b',mut=css('--muted')||'#666';
+ var gold=css('--gold')||'#c9a227',navy='#3b6fb8',red=css('--red')||'#b3261e',mut=css('--muted')||'#666';
  var E0=elbow(W).k,rows=goodRows(),ymax=Math.max.apply(null,rows.map(function(r){return rowVal(r).hi}))*1.22,st=nice(ymax);ymax=Math.ceil(ymax/st)*st;
  var P=axes(g1,0.5,6.5,0,ymax,'number of clusters k','WCSS (z-units²)',1,st,function(v){return v%1?'':String(v)},function(v){return String(Math.round(v*10)/10)}),x=g1.x;
  // range bars
@@ -807,7 +811,7 @@ function drawGraphs(){
  FIN.cl.forEach(function(c){if(!c)return;var pq=Q(c.w,c.b);y.strokeStyle='#111';y.lineWidth=6;y.beginPath();y.moveTo(pq[0]-8,pq[1]-8);y.lineTo(pq[0]+8,pq[1]+8);y.moveTo(pq[0]+8,pq[1]-8);y.lineTo(pq[0]-8,pq[1]+8);y.stroke();
   y.strokeStyle=COL[c.j];y.lineWidth=3;y.stroke();y.fillStyle=css('--text')||'#111';y.font='800 13px Inter, sans-serif';y.textAlign='left';y.lineWidth=3;y.strokeStyle=css('--card')||'#fff';y.strokeText(CNAME[c.j],pq[0]+11,pq[1]-11);y.fillText(CNAME[c.j],pq[0]+11,pq[1]-11)});
  var gk=document.getElementById('g2k');if(gk)gk.textContent=' Shown: k = '+kc+(S.kChosen?' (your elbow).':' (computed elbow, until you choose).')}
-window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
+window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(function(){drawGraphs();drawPlot()},150)});
 document.getElementById('kGo').onclick=function(){var W=wList(),m=document.getElementById('kMsg'),v=parseInt(document.getElementById('kIn').value,10);S.kIn=document.getElementById('kIn').value;
  if(!W){m.textContent='Complete and check all six rows of the table first.';return}
  if(isNaN(v)||v<1||v>6){m.textContent='Type a whole number from 1 to 6.';return}
@@ -834,9 +838,9 @@ function renderResult(){
   F.cl.forEach(function(c,j){if(!c)return;h+='<tr><td>'+SHAPEW[j]+' '+CNAME[j]+'</td>'+c.cnt.map(function(n,v){return '<td'+(v===c.maj?' style="font-weight:800"':'')+'>'+n+'</td>'}).join('')+'<td>'+c.n+'</td></tr>'});
   ct.innerHTML=h+'</table></div><p class="ctswipe" id="ctswipe" hidden>⟷ swipe the table to see every column</p>';ctHint();
   var pur=F.cl.reduce(function(s,c){return s+(c?c.cnt[c.maj]:0)},0)/D.n*100;
-  var parts=F.cl.filter(Boolean).map(function(c){var t=D.C[c.maj][0],pe=Math.abs(c.w-t)/t*100,inside=Math.abs(c.w-t)<=c.u;
+  var parts=F.cl.filter(Boolean).map(function(c){var t=D.C[c.maj][0],pe=Math.abs(c.w-t)/t*100,inside=Math.abs(Math.round(c.w)-Math.round(t))<=Math.round(c.u);
    return CNAME[c.j]+' ↔ orchard '+VNAME[c.maj]+': mass error '+pe.toFixed(1)+'% '+(inside?'✓ inside':'✗ outside')+' your ± range'});
-  e.innerHTML=(k===D.K?'✓ Your k = '+k+' matches the '+D.K+' orchards. ':'✗ Your k = '+k+', but the crate held '+D.K+' orchards — the elbow is a guide, not a guarantee. ')+'Agreement (purity): '+pur.toFixed(0)+'% of fruits are in a cluster whose majority is their own orchard.<br>'+parts.join('<br>')+(F.cl.some(function(c){return c&&Math.abs(c.w-D.C[c.maj][0])>c.u})?'<br><small>A ✗ is not automatically a mistake: even a perfect clustering lands just outside its ± range about 1 time in 13 by chance.</small>':'')}
+  e.innerHTML=(k===D.K?'✓ Your k = '+k+' matches the '+D.K+' orchards. ':'✗ Your k = '+k+', but the crate held '+D.K+' orchards — the elbow is a guide, not a guarantee. ')+'Agreement (purity): '+pur.toFixed(0)+'% of fruits are in a cluster whose majority is their own orchard.<br>'+parts.join('<br>')+(F.cl.some(function(c){return c&&Math.abs(Math.round(c.w)-Math.round(D.C[c.maj][0]))>Math.round(c.u)})?'<br><small>A ✗ is not automatically a mistake: even a perfect clustering lands just outside its ± range about 1 time in 13 by chance.</small>':'')}
  renderExplain()}
 function ctHint(){var w=document.getElementById('ctwrap'),h=document.getElementById('ctswipe');if(w&&h)h.hidden=!(w.scrollWidth>w.clientWidth+1)}
 window.addEventListener('resize',ctHint);
