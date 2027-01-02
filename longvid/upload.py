@@ -122,6 +122,9 @@ def due(only=None):
         spec = jload(HERE / "specs" / f"{sid}.json", {})
         if not spec.get("approved"):
             continue
+        if (spec.get("changes") or {}).get("done") is False:      # never upload a video while a change is still open
+            skipped.append(f"{sid}: a change request is still open")
+            continue
         if not (HERE / "voice" / sid / "ending-v2.txt").exists():
             skipped.append(f"{sid}: waiting for the new own-voice ending (owner, 29 Dec 2026)")
             continue
@@ -129,6 +132,20 @@ def due(only=None):
             skipped.append(f"{sid}: slot {s['date']} {s['time']} has passed — give it a new slot")
             continue
         out.append(s)
+    # a slot within 3 days whose video is not (re-)approved: tell the owner once a day, so nothing goes missing silently
+    soon = []
+    for sl in plan.get("slots", []):
+        sid = sl.get("spec")
+        if sid and not sl.get("youtube_id") and now < slot_utc(sl) < now + timedelta(days=3):
+            sp = jload(HERE / "specs" / f"{sid}.json", {})
+            if not sp.get("approved") or (sp.get("changes") or {}).get("done") is False:
+                soon.append(f"{sl['date']} {sid}")
+    if soon and os.environ.get("TELEGRAM_BOT_TOKEN") and not only:
+        try:
+            import youtube_upload as Y
+            Y.owner("⏰ Long video slot(s) in the next 3 days still need your approval in Admin → Long videos: " + ", ".join(soon))
+        except Exception as e:
+            print("[upload] owner alert failed:", e)
     return out, skipped
 
 
