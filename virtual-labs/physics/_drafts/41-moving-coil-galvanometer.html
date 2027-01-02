@@ -427,7 +427,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
   <p class="lead">The first graph appears after 3 correct observations. The second fills in as you Investigate in Step 1.</p>
   <div class="graphs">
    <figure><canvas id="g1" width="560" height="420"></canvas><figcaption><b>θ against 1/(R+G).</b> A straight line through the origin shows θ ∝ I. Its slope is E/k, so k = E ÷ slope.</figcaption></figure>
-   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Investigate: deflection against current.</b> ● curved poles and core (radial field) · ■ flat poles (uniform field). Current is shown as a fraction of the full-scale current.</figcaption></figure>
+   <figure><canvas id="g2" width="560" height="420"></canvas><figcaption><b>Investigate: deflection against current.</b> ● curved poles and core (radial field) · ■ flat poles (uniform field). Current is shown as a fraction of the full-scale current. A setting that drives the needle past full scale (30 div, the solid line) puts it against its stop: that is not a reading, so it is not plotted.</figcaption></figure>
   </div>
  </section>
 
@@ -458,7 +458,7 @@ footer a{color:var(--gold2);text-decoration:none;display:inline-block;padding:6p
     <h3>Aim</h3>
     <p>To determine the resistance of a galvanometer by the half-deflection method and to find its figure of merit.</p>
     <h3>Apparatus</h3>
-    <p>A moving coil (Weston type) galvanometer with a 30–0–30 scale, a lead accumulator or battery of known emf (here 2.00 V), a high resistance box R (0–10 kΩ), a low resistance box S (0–200 Ω), two one-way plug keys K₁ and K₂, connecting wires and sandpaper.</p>
+    <p>A moving coil (Weston type) galvanometer with a 30–0–30 scale, a lead accumulator or battery of known emf (here 2.00 V), a high resistance box R (0–10 kΩ type, 11 110 Ω in all), a low resistance box S (0–200 Ω type, 210 Ω in all), two one-way plug keys K₁ and K₂, connecting wires and sandpaper.</p>
     <h3>Theory</h3>
     <p><b>Torque on the coil.</b> A rectangular coil of N turns and area A, carrying current I in a magnetic field B, feels a torque</p>
     <p class="eq">τ = N I A B sin θ</p>
@@ -548,7 +548,7 @@ function fill0(n){var a=[];for(var i=0;i<n;i++)a.push(false);return a}
 var ST={G:null,K:null,no:0,rOut:fill0(16),sOut:fill0(9),k1:false,k2:false,uni:false,mode:'coil',labels:false,rows:[],inv:[],revealed:false,
  l2:{safe:[0,0,0],p1:'',p2:'',w1:'',w2:'',e1:'',e2:'',e3:'',e4:'',uniTried:false}};
 var KEY='cbse-lab-galvo-l2';
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.G){ST.G=sv.G;ST.K=sv.K;ST.no=sv.no;ST.rows=sv.rows||[];ST.inv=sv.inv||[];
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.G){ST.G=sv.G;ST.K=sv.K;ST.no=sv.no;ST.rows=sv.rows||[];ST.inv=(sv.inv||[]).filter(function(p){return p.y<=30});
  if(sv.rOut&&sv.rOut.length===16)ST.rOut=sv.rOut;if(sv.sOut&&sv.sOut.length===9)ST.sOut=sv.sOut;if(sv.l2)for(var k2 in sv.l2)ST.l2[k2]=sv.l2[k2]}}catch(e){}
 if(!ST.G)newG(true);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({G:ST.G,K:ST.K,no:ST.no,rows:ST.rows,inv:ST.inv,rOut:ST.rOut,sOut:ST.sOut,l2:ST.l2}))}catch(e){}}
@@ -746,7 +746,7 @@ function update(){
  if(reduce){np=Math.min(STOP,th);nv=0;drawNeedle()}
  // Investigate data: one point for each R and field type with K₁ closed and K₂ open
  if(ST.k1&&!ST.k2&&i>0){var x=linDiv(i)/30,key=(ST.uni?'u':'r')+R;if(key!==lastInv&&x<=1.4){lastInv=key;
-  ST.inv=ST.inv.filter(function(p){return !(p.f===(ST.uni?'u':'r')&&p.R===R)});ST.inv.push({f:ST.uni?'u':'r',R:R,x:Math.round(x*1000)/1000,y:Math.round(Math.min(STOP,th)*100)/100});
+  ST.inv=ST.inv.filter(function(p){return !(p.f===(ST.uni?'u':'r')&&p.R===R)});if(th<=30)ST.inv.push({f:ST.uni?'u':'r',R:R,x:Math.round(x*1000)/1000,y:Math.round(th*100)/100});   // past full scale (30 div) the needle is on its stop: not a reading, so not plotted
   if(ST.inv.length>40)ST.inv.shift();save();drawGraphs();renderExplain()}}
  drawCoil()}
 function drawNeedle(){var d=Math.max(-STOP,Math.min(STOP,np)),jit=(ST.k1&&!reduce)?(Math.random()-.5)*0.08:0,a=(d+jit)*DA*Math.PI/180;
@@ -799,7 +799,6 @@ $('check').onclick=function(){var fb=[],rows=tb.querySelectorAll('tr');
  showFb(fb);renderTable()};
 function showFb(a){$('fb').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')}
 function goodRows(){return ST.rows.filter(function(r,i){return calc(r)&&!rowProblems(r,i).length}).map(calc)}
-function validRows(){return ST.rows.map(calc).filter(Boolean)}
 function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
 
 /* ───────── graphs ───────── */
@@ -829,23 +828,30 @@ function drawGraphs(){var g1=canvas('g1'),g2=canvas('g2'),rows=goodRows();FIT=nu
   x.strokeStyle=navy;x.lineWidth=2;x.beginPath();var a=P(0,0),b=P(mx,m*mx);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
   // slope triangle
   var xa=mx*.3,xb=mx*.75,pa=P(xa,m*xa),pb=P(xb,m*xa),pc=P(xb,m*xb);x.strokeStyle=red;x.setLineDash([4,4]);x.lineWidth=1.3;x.beginPath();x.moveTo(pa[0],pa[1]);x.lineTo(pb[0],pb[1]);x.lineTo(pc[0],pc[1]);x.stroke();x.setLineDash([]);
-  var kg=E/(m*1e4)*1e6;x.fillStyle=red;x.font='700 12px Inter, sans-serif';x.textAlign='left';x.fillText('slope = '+(m*1e4).toFixed(0)+' div·Ω',pb[0]+6,(pb[1]+pc[1])/2);
-  x.textAlign='left';x.fillText('k = E/slope = '+kg.toFixed(2)+' ×10⁻⁶ A/div',P(0,0)[0]+10,P(0,my)[1]+14);
+  var kg=E/(m*1e4)*1e6;x.fillStyle=red;x.font='700 12px Inter, sans-serif';var sl='slope = '+(m*1e4).toFixed(0)+' div·Ω',sw=x.measureText(sl).width,pL=P(0,0)[0],pR=P(mx,0)[0],pBot=P(0,0)[1],ly=(pb[1]+pc[1])/2;
+  if(pb[0]+6+sw<=pR-2){x.textAlign='left';x.fillText(sl,pb[0]+6,ly)}
+  else{var cx=Math.max(pL+4+sw/2,Math.min(pR-4-sw/2,(pa[0]+pb[0])/2)),cy=Math.min(pBot-6,pb[1]+17);   // below the horizontal leg, kept inside the plot
+   x.fillStyle=css('--card')||'#fff';x.globalAlpha=.85;x.fillRect(cx-sw/2-3,cy-12,sw+6,16);x.globalAlpha=1;x.fillStyle=red;x.textAlign='center';x.fillText(sl,cx,cy)}
+  var kl='k = E/slope = '+kg.toFixed(2)+' ×10⁻⁶ A/div',ky=P(0,my)[1]+14;x.textAlign='left';
+  if(pL+10+x.measureText(kl).width<=pR-2)x.fillText(kl,pL+10,ky);
+  else{x.fillText('k = E/slope',pL+10,ky);x.fillText('= '+kg.toFixed(2)+' ×10⁻⁶ A/div',pL+10,ky+16)}
   X1.forEach(function(v,i){var q=P(v,Y1[i]);x.fillStyle=gold;x.strokeStyle='#5c4600';x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()});
   FIT={k:kg}}
  // investigate plot
  var pts=ST.inv;if(!pts.length){empty(g2,'Close K₁ in Step 1 and try both fields');return}
  var xm=Math.max(1.1,Math.max.apply(null,pts.map(function(p){return p.x}))*1.05),sx2=xm>2?0.5:0.2,ym=35;
  var Q=axes(g2,xm,ym,'current I ÷ full-scale current','θ (div)',sx2,5,function(v){return v.toFixed(1)},function(v){return String(v)}),y=g2.x;
- y.strokeStyle=css('--muted')||'#888';y.setLineDash([5,5]);y.lineWidth=1;y.beginPath();var o=Q(0,0),e=Q(xm,30*xm);y.moveTo(o[0],o[1]);y.lineTo(e[0],e[1]);y.stroke();y.setLineDash([]);
+ var o=Q(0,0),tr=Q(xm,ym);y.save();y.beginPath();y.rect(o[0],tr[1],tr[0]-o[0],o[1]-tr[1]);y.clip();
+ y.strokeStyle=css('--muted')||'#888';y.setLineDash([5,5]);y.lineWidth=1;y.beginPath();var e=Q(xm,30*xm);y.moveTo(o[0],o[1]);y.lineTo(e[0],e[1]);y.stroke();y.setLineDash([]);
+ y.strokeStyle=css('--muted')||'#888';y.lineWidth=1;y.beginPath();var f1=Q(0,30),f2=Q(xm,30);y.moveTo(f1[0],f1[1]);y.lineTo(f2[0],f2[1]);y.stroke();y.restore();
  pts.forEach(function(p){var q=Q(p.x,p.y);y.lineWidth=1;if(p.f==='r'){y.fillStyle=gold;y.strokeStyle='#5c4600';y.beginPath();y.arc(q[0],q[1],5,0,7);y.fill();y.stroke()}else{y.fillStyle=navy;y.strokeStyle='#0f2347';y.fillRect(q[0]-5,q[1]-5,10,10);y.strokeRect(q[0]-5,q[1]-5,10,10)}});
- y.fillStyle=css('--muted')||'#666';y.font='12px Inter, sans-serif';y.textAlign='left';y.fillText('dashed: θ ∝ I',Q(0,0)[0]+8,Q(0,ym)[1]+14)}
+ y.fillStyle=css('--muted')||'#666';y.font='12px Inter, sans-serif';y.textAlign='left';y.fillText('dashed: θ ∝ I',Q(0,0)[0]+8,Q(0,ym)[1]+14);var fl='full scale 30 div',fw=y.measureText(fl).width,fx=Q(xm,0)[0]-4,fy=Q(0,30)[1]-5;y.fillStyle=css('--card')||'#fff';y.fillRect(fx-fw-3,fy-12,fw+6,15);y.fillStyle=css('--muted')||'#666';y.textAlign='right';y.fillText(fl,fx,fy)}
 window.addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(drawGraphs,150)});
 
 /* ───────── result ───────── */
-function uncert(key,floor){var v=validRows();if(v.length<3)return null;var a=v.map(function(c){return c[key]}),m=mean(a);
+function uncert(key,floor){var v=goodRows();if(v.length<3)return null;var a=v.map(function(c){return c[key]}),m=mean(a);
  return {m:m,d:Math.max(floor,(Math.max.apply(null,a)-Math.min.apply(null,a))/2)}}
-function renderResult(){var v=validRows();
+function renderResult(){var v=goodRows();   // only rows accepted by Check my table
  $('rG').textContent=v.length?mean(v.map(function(c){return c.G})).toFixed(1)+' Ω':'—';
  $('rK').textContent=v.length?mean(v.map(function(c){return c.k})).toFixed(2)+' ×10⁻⁶ A/div':'—';
  $('rKg').textContent=FIT?FIT.k.toFixed(2)+' ×10⁻⁶ A/div':'—';
@@ -914,13 +920,13 @@ var VIVA=[
 $('viva').innerHTML=VIVA.map(function(q,i){return '<details class="q"><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('');
 
 /* ───────── printable record ───────── */
-function buildRecord(){var rows=ST.rows.map(function(r,i){var c=calc(r);return '<tr><td>'+(i+1)+'</td><td>'+(r.R||'')+'</td><td>'+(r.th||'')+'</td><td>'+(r.S||'')+'</td><td>'+(r.h||'')+'</td><td>'+(c?c.G.toFixed(1):'')+'</td><td>'+(c?c.k.toFixed(2):'')+'</td></tr>'}).join('');
+function buildRecord(){var rows=ST.rows.map(function(r,i){var c=calc(r),bad=c&&rowProblems(r,i).length;return '<tr><td>'+(i+1)+(bad?' ✗':'')+'</td><td>'+(r.R||'')+'</td><td>'+(r.th||'')+'</td><td>'+(r.S||'')+'</td><td>'+(r.h||'')+'</td><td>'+(c?c.G.toFixed(1):'')+'</td><td>'+(c?c.k.toFixed(2):'')+'</td></tr>'}).join('');
  var img='';try{if(FIT)img='<img src="'+$('g1').toDataURL()+'">'}catch(e){}
  $('record').innerHTML='<h2 class="rh">Experiment: Resistance of a galvanometer by half deflection, and its figure of merit</h2><p>Name: ____________________ &nbsp; Class/Section: ________ &nbsp; Date: ___________ &nbsp; Galvanometer: G-'+ST.no+'</p>'+
   '<h2>Aim</h2><p>To determine the resistance of a galvanometer by the half-deflection method and to find its figure of merit.</p>'+
-  '<h2>Apparatus</h2><p>Moving coil galvanometer (30–0–30), lead accumulator (E = 2.00 V), high resistance box R (0–10 kΩ), low resistance box S (0–200 Ω), two one-way keys, connecting wires, sandpaper.</p>'+
+  '<h2>Apparatus</h2><p>Moving coil galvanometer (30–0–30), lead accumulator (E = 2.00 V), high resistance box R (0–10 kΩ type, 11 110 Ω in all), low resistance box S (0–200 Ω type, 210 Ω in all), two one-way keys, connecting wires, sandpaper.</p>'+
   '<h2>Theory</h2><p>Torque on the coil τ = NIAB sin θ; in a radial field τ = NIAB = cφ, so φ ∝ I. Without the shunt, I = E/(R+G). With the shunt S giving half deflection, G = RS/(R − S). Figure of merit k = E/((R+G)θ).</p>'+
-  '<h2>Observations</h2><p>E = 2.00 V. Least count: galvanometer 1 div; resistance boxes 1 Ω.</p><table><tr><th>S. No.</th><th>R (Ω)</th><th>θ (div)</th><th>S (Ω)</th><th>θ/2 (div)</th><th>G (Ω)</th><th>k (×10⁻⁶ A/div)</th></tr>'+rows+'</table>'+
+  '<h2>Observations</h2><p>E = 2.00 V. Least count: galvanometer 1 div; resistance boxes 1 Ω.</p><table><tr><th>S. No.</th><th>R (Ω)</th><th>θ (div)</th><th>S (Ω)</th><th>θ/2 (div)</th><th>G (Ω)</th><th>k (×10⁻⁶ A/div)</th></tr>'+rows+'</table>'+(rows.indexOf(' ✗<\/td>')>=0?'<p>Rows marked ✗ were flagged by the check and are left out of the result.</p>':'')+
   '<h2>Graph</h2>'+(img||'<p>(Plot θ against 1/(R+G) on graph paper; k = E ÷ slope.)</p>')+
   '<h2>Result</h2><p>Resistance of the galvanometer G = <b>'+$('rGu').textContent+'</b>. Figure of merit k = <b>'+$('rKu').textContent+'</b> (from the table); from the graph k = '+$('rKg').textContent+'.</p>'+
   '<h2>Prediction and conclusion</h2><p>Before the experiment I predicted that doubling the current would make the deflection '+(PTXT.p1[ST.l2.p1]||'______')+', and that the shunt for half deflection would be '+(PTXT.p2[ST.l2.p2]||'______')+'. My readings show that θ × (R + G) is constant, so the deflection is proportional to the current, and that S is a little less than G (S = RG/(R+G)). With flat pole pieces (uniform field) the deflection was no longer proportional to the current, which is why a galvanometer uses a radial field.</p>'+
